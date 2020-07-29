@@ -910,11 +910,6 @@ public abstract class Entity implements Nameable, CommandOutput {
         }
     }
 
-    @Nullable
-    public Box getCollisionBox() {
-        return null;
-    }
-
     public boolean isFireImmune() {
         return this.getType().isFireImmune();
     }
@@ -1146,7 +1141,7 @@ public abstract class Entity implements Nameable, CommandOutput {
         this.updatePosition(g, e, h);
     }
 
-    public void method_29495(Vec3d vec3d) {
+    public void refreshPositionAfterTeleport(Vec3d vec3d) {
         this.refreshPositionAfterTeleport(vec3d.x, vec3d.y, vec3d.z);
     }
 
@@ -1311,6 +1306,14 @@ public abstract class Entity implements Nameable, CommandOutput {
             );
     }
 
+    @Environment(EnvType.CLIENT)
+    public final Vec3d method_30950(float f) {
+        double d = MathHelper.lerp(f, this.prevX, this.getX());
+        double e = MathHelper.lerp(f, this.prevY, this.getY());
+        double g = MathHelper.lerp(f, this.prevZ, this.getZ());
+        return new Vec3d(d, e, g);
+    }
+
     public boolean collides() {
         return false;
     }
@@ -1322,6 +1325,17 @@ public abstract class Entity implements Nameable, CommandOutput {
     public void updateKilledAdvancementCriterion(Entity killer, int score, DamageSource damageSource) {
         if (killer instanceof ServerPlayerEntity) {
             Criteria.ENTITY_KILLED_PLAYER.trigger((ServerPlayerEntity)killer, this, damageSource);
+        }
+    }
+
+    public boolean saveSelfToTag(CompoundTag tag) {
+        String string = this.getSavedEntityId();
+        if (!this.removed && string != null) {
+            tag.putString("id", string);
+            this.toTag(tag);
+            return true;
+        } else {
+            return false;
         }
     }
 
@@ -1343,17 +1357,6 @@ public abstract class Entity implements Nameable, CommandOutput {
 
         d *= 64.0 * renderDistanceMultiplier;
         return distance < d * d;
-    }
-
-    public boolean saveSelfToTag(CompoundTag tag) {
-        String string = this.getSavedEntityId();
-        if (!this.removed && string != null) {
-            tag.putString("id", string);
-            this.toTag(tag);
-            return true;
-        } else {
-            return false;
-        }
     }
 
     public boolean saveToTag(CompoundTag tag) {
@@ -1598,9 +1601,12 @@ public abstract class Entity implements Nameable, CommandOutput {
         return ActionResult.PASS;
     }
 
-    @Nullable
-    public Box getHardCollisionBox(Entity collidingEntity) {
-        return null;
+    public boolean method_30949(Entity entity) {
+        return entity.method_30948() && !this.isConnectedThroughVehicle(entity);
+    }
+
+    public boolean method_30948() {
+        return false;
     }
 
     public void tickRiding() {
@@ -2886,6 +2892,11 @@ public abstract class Entity implements Nameable, CommandOutput {
     }
 
     public void checkDespawn() {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d method_30951(float f) {
+        return this.method_30950(f).add(0.0, this.standingEyeHeight * 0.7, 0.0);
     }
 
     @FunctionalInterface

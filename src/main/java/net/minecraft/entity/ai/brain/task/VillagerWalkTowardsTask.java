@@ -50,21 +50,16 @@ public class VillagerWalkTowardsTask extends Task<VillagerEntity> {
         brain.getOptionalMemory(this.destination)
             .ifPresent(
                 globalPos -> {
-                    if (this.shouldGiveUp(serverWorld, villagerEntity)) {
+                    if (this.method_30952(serverWorld, globalPos) || this.shouldGiveUp(serverWorld, villagerEntity)) {
                         this.giveUp(villagerEntity, l);
-                    } else if (this.exceedsMaxRange(serverWorld, villagerEntity, globalPos)) {
+                    } else if (this.exceedsMaxRange(villagerEntity, globalPos)) {
                         Vec3d vec3d = null;
                         int i = 0;
                         int j = 1000;
 
                         while (
                             i < 1000
-                                && (
-                                    vec3d == null
-                                        || this.exceedsMaxRange(
-                                            serverWorld, villagerEntity, GlobalPos.create(serverWorld.getRegistryKey(), new BlockPos(vec3d))
-                                        )
-                                )
+                                && (vec3d == null || this.exceedsMaxRange(villagerEntity, GlobalPos.create(serverWorld.getRegistryKey(), new BlockPos(vec3d))))
                         ) {
                             vec3d = TargetFinder.findTargetTowards(villagerEntity, 15, 7, Vec3d.ofBottomCenter(globalPos.getPos()));
                             i++;
@@ -88,8 +83,12 @@ public class VillagerWalkTowardsTask extends Task<VillagerEntity> {
         return optional.isPresent() ? world.getTime() - optional.get() > this.maxRunTime : false;
     }
 
-    private boolean exceedsMaxRange(ServerWorld world, VillagerEntity villager, GlobalPos pos) {
-        return pos.getDimension() != world.getRegistryKey() || pos.getPos().getManhattanDistance(villager.getBlockPos()) > this.maxRange;
+    private boolean exceedsMaxRange(VillagerEntity villagerEntity, GlobalPos globalPos) {
+        return globalPos.getPos().getManhattanDistance(villagerEntity.getBlockPos()) > this.maxRange;
+    }
+
+    private boolean method_30952(ServerWorld serverWorld, GlobalPos globalPos) {
+        return globalPos.getDimension() != serverWorld.getRegistryKey();
     }
 
     private boolean reachedDestination(ServerWorld world, VillagerEntity villager, GlobalPos pos) {

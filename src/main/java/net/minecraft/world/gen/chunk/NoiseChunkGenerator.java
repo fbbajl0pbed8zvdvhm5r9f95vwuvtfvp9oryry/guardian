@@ -37,6 +37,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.SpawnSettings;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.TheEndBiomeSource;
 import net.minecraft.world.chunk.Chunk;
@@ -51,7 +52,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
         instance -> instance.group(
                 BiomeSource.field_24713.fieldOf("biome_source").forGetter(noiseChunkGenerator -> noiseChunkGenerator.biomeSource),
                 Codec.LONG.fieldOf("seed").stable().forGetter(noiseChunkGenerator -> noiseChunkGenerator.worldSeed),
-                ChunkGeneratorType.field_24781.fieldOf("settings").forGetter(noiseChunkGenerator -> noiseChunkGenerator.settings)
+                ChunkGeneratorSettings.REGISTRY_CODEC.fieldOf("settings").forGetter(noiseChunkGenerator -> noiseChunkGenerator.settings)
             )
             .apply(instance, instance.stable(NoiseChunkGenerator::new))
     );
@@ -89,37 +90,37 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
     protected final BlockState defaultBlock;
     protected final BlockState defaultFluid;
     private final long worldSeed;
-    protected final Supplier<ChunkGeneratorType> settings;
+    protected final Supplier<ChunkGeneratorSettings> settings;
     private final int worldHeight;
 
-    public NoiseChunkGenerator(BiomeSource biomeSource, long l, Supplier<ChunkGeneratorType> supplier) {
+    public NoiseChunkGenerator(BiomeSource biomeSource, long l, Supplier<ChunkGeneratorSettings> supplier) {
         this(biomeSource, biomeSource, l, supplier);
     }
 
-    private NoiseChunkGenerator(BiomeSource biomeSource, BiomeSource biomeSource2, long worldSeed, Supplier<ChunkGeneratorType> supplier) {
-        super(biomeSource, biomeSource2, supplier.get().getConfig(), worldSeed);
+    private NoiseChunkGenerator(BiomeSource biomeSource, BiomeSource biomeSource2, long worldSeed, Supplier<ChunkGeneratorSettings> supplier) {
+        super(biomeSource, biomeSource2, supplier.get().getStructuresConfig(), worldSeed);
         this.worldSeed = worldSeed;
-        ChunkGeneratorType chunkGeneratorType = supplier.get();
+        ChunkGeneratorSettings chunkGeneratorSettings = supplier.get();
         this.settings = supplier;
-        NoiseConfig noiseConfig = chunkGeneratorType.getNoiseConfig();
-        this.worldHeight = noiseConfig.getHeight();
-        this.verticalNoiseResolution = noiseConfig.getSizeVertical() * 4;
-        this.horizontalNoiseResolution = noiseConfig.getSizeHorizontal() * 4;
-        this.defaultBlock = chunkGeneratorType.getDefaultBlock();
-        this.defaultFluid = chunkGeneratorType.getDefaultFluid();
+        GenerationShapeConfig generationShapeConfig = chunkGeneratorSettings.getGenerationShapeConfig();
+        this.worldHeight = generationShapeConfig.getHeight();
+        this.verticalNoiseResolution = generationShapeConfig.getSizeVertical() * 4;
+        this.horizontalNoiseResolution = generationShapeConfig.getSizeHorizontal() * 4;
+        this.defaultBlock = chunkGeneratorSettings.getDefaultBlock();
+        this.defaultFluid = chunkGeneratorSettings.getDefaultFluid();
         this.noiseSizeX = 16 / this.horizontalNoiseResolution;
-        this.noiseSizeY = noiseConfig.getHeight() / this.verticalNoiseResolution;
+        this.noiseSizeY = generationShapeConfig.getHeight() / this.verticalNoiseResolution;
         this.noiseSizeZ = 16 / this.horizontalNoiseResolution;
         this.random = new ChunkRandom(worldSeed);
         this.lowerInterpolatedNoise = new OctavePerlinNoiseSampler(this.random, IntStream.rangeClosed(-15, 0));
         this.upperInterpolatedNoise = new OctavePerlinNoiseSampler(this.random, IntStream.rangeClosed(-15, 0));
         this.interpolationNoise = new OctavePerlinNoiseSampler(this.random, IntStream.rangeClosed(-7, 0));
-        this.surfaceDepthNoise = noiseConfig.hasSimplexSurfaceNoise()
+        this.surfaceDepthNoise = generationShapeConfig.hasSimplexSurfaceNoise()
             ? new OctaveSimplexNoiseSampler(this.random, IntStream.rangeClosed(-3, 0))
             : new OctavePerlinNoiseSampler(this.random, IntStream.rangeClosed(-3, 0));
         this.random.consume(2620);
         this.densityNoise = new OctavePerlinNoiseSampler(this.random, IntStream.rangeClosed(-15, 0));
-        if (noiseConfig.hasIslandNoiseOverride()) {
+        if (generationShapeConfig.hasIslandNoiseOverride()) {
             ChunkRandom chunkRandom = new ChunkRandom(worldSeed);
             chunkRandom.consume(17292);
             this.islandNoise = new SimplexNoiseSampler(chunkRandom);
@@ -139,8 +140,8 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
         return new NoiseChunkGenerator(this.biomeSource.withSeed(seed), seed, this.settings);
     }
 
-    public boolean method_28548(long l, ChunkGeneratorType chunkGeneratorType) {
-        return this.worldSeed == l && this.settings.get().method_28555(chunkGeneratorType);
+    public boolean method_28548(long l, ChunkGeneratorSettings chunkGeneratorSettings) {
+        return this.worldSeed == l && this.settings.get().isIdEqual(chunkGeneratorSettings);
     }
 
     private double sampleNoise(int x, int y, int z, double horizontalScale, double verticalScale, double horizontalStretch, double verticalStretch) {
@@ -192,7 +193,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
     }
 
     private void sampleNoiseColumn(double[] buffer, int x, int z) {
-        NoiseConfig noiseConfig = this.settings.get().getNoiseConfig();
+        GenerationShapeConfig generationShapeConfig = this.settings.get().getGenerationShapeConfig();
         double d;
         double e;
         if (this.islandNoise != null) {
@@ -217,7 +218,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                     float p = biome.getScale();
                     float q;
                     float r;
-                    if (noiseConfig.isAmplified() && o > 0.0F) {
+                    if (generationShapeConfig.isAmplified() && o > 0.0F) {
                         q = 1.0F + o * 2.0F;
                         r = 1.0F + p * 4.0F;
                     } else {
@@ -241,19 +242,19 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
             e = 96.0 / bb;
         }
 
-        double eb = 684.412 * noiseConfig.getSampling().getXZScale();
-        double fb = 684.412 * noiseConfig.getSampling().getYScale();
-        double gb = eb / noiseConfig.getSampling().getXZFactor();
-        double hb = fb / noiseConfig.getSampling().getYFactor();
-        double ib = noiseConfig.getTopSlide().getTarget();
-        double jb = noiseConfig.getTopSlide().getSize();
-        double kb = noiseConfig.getTopSlide().getOffset();
-        double lb = noiseConfig.getBottomSlide().getTarget();
-        double mb = noiseConfig.getBottomSlide().getSize();
-        double nb = noiseConfig.getBottomSlide().getOffset();
-        double ob = noiseConfig.hasRandomDensityOffset() ? this.getRandomDensityAt(x, z) : 0.0;
-        double pb = noiseConfig.getDensityFactor();
-        double qb = noiseConfig.getDensityOffset();
+        double eb = 684.412 * generationShapeConfig.getSampling().getXZScale();
+        double fb = 684.412 * generationShapeConfig.getSampling().getYScale();
+        double gb = eb / generationShapeConfig.getSampling().getXZFactor();
+        double hb = fb / generationShapeConfig.getSampling().getYFactor();
+        double ib = generationShapeConfig.getTopSlide().getTarget();
+        double jb = generationShapeConfig.getTopSlide().getSize();
+        double kb = generationShapeConfig.getTopSlide().getOffset();
+        double lb = generationShapeConfig.getBottomSlide().getTarget();
+        double mb = generationShapeConfig.getBottomSlide().getSize();
+        double nb = generationShapeConfig.getBottomSlide().getOffset();
+        double ob = generationShapeConfig.hasRandomDensityOffset() ? this.getRandomDensityAt(x, z) : 0.0;
+        double pb = generationShapeConfig.getDensityFactor();
+        double qb = generationShapeConfig.getDensityOffset();
 
         for (int rb = 0; rb <= this.noiseSizeY; rb++) {
             double sb = this.sampleNoise(x, rb, z, eb, fb, gb, hb);
@@ -388,9 +389,9 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         int i = chunk.getPos().getStartX();
         int j = chunk.getPos().getStartZ();
-        ChunkGeneratorType chunkGeneratorType = this.settings.get();
-        int k = chunkGeneratorType.getBedrockFloorY();
-        int l = this.worldHeight - 1 - chunkGeneratorType.getBedrockCeilingY();
+        ChunkGeneratorSettings chunkGeneratorSettings = this.settings.get();
+        int k = chunkGeneratorSettings.getBedrockFloorY();
+        int l = this.worldHeight - 1 - chunkGeneratorSettings.getBedrockCeilingY();
         int m = 5;
         boolean bl = l + 4 >= 0 && l < this.worldHeight;
         boolean bl2 = k + 4 >= 0 && k < this.worldHeight;
@@ -602,7 +603,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public List<Biome.SpawnEntry> getEntitySpawnList(Biome biome, StructureAccessor accessor, SpawnGroup group, BlockPos pos) {
+    public List<SpawnSettings.SpawnEntry> getEntitySpawnList(Biome biome, StructureAccessor accessor, SpawnGroup group, BlockPos pos) {
         if (accessor.getStructureAt(pos, true, StructureFeature.SWAMP_HUT).hasChildren()) {
             if (group == SpawnGroup.MONSTER) {
                 return StructureFeature.SWAMP_HUT.getMonsterSpawns();
@@ -632,7 +633,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
 
     @Override
     public void populateEntities(ChunkRegion region) {
-        if (!this.settings.get().method_28562()) {
+        if (!this.settings.get().isMobGenerationDisabled()) {
             int i = region.getCenterChunkX();
             int j = region.getCenterChunkZ();
             Biome biome = region.getBiome(new ChunkPos(i, j).getCenterBlockPos());

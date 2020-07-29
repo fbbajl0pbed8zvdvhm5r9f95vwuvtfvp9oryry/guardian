@@ -6,6 +6,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4985$class_5494;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FluidBlock;
@@ -15,6 +16,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemSteerable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Saddleable;
@@ -145,9 +147,10 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
     protected void initGoals() {
         this.escapeDangerGoal = new EscapeDangerGoal(this, 1.65);
         this.goalSelector.add(1, this.escapeDangerGoal);
-        this.goalSelector.add(3, new AnimalMateGoal(this, 1.0));
+        this.goalSelector.add(2, new AnimalMateGoal(this, 1.0));
         this.temptGoal = new TemptGoal(this, 1.4, false, ATTRACTING_INGREDIENT);
-        this.goalSelector.add(4, this.temptGoal);
+        this.goalSelector.add(3, this.temptGoal);
+        this.goalSelector.add(4, new class_4985$class_5494(this, 1.5));
         this.goalSelector.add(5, new FollowParentGoal(this, 1.1));
         this.goalSelector.add(7, new WanderAroundGoal(this, 1.0, 60));
         this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
@@ -168,22 +171,11 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
         return fluid.isIn(FluidTags.LAVA);
     }
 
-    @Nullable
-    @Override
-    public Box getHardCollisionBox(Entity collidingEntity) {
-        return collidingEntity.isPushable() ? collidingEntity.getBoundingBox() : null;
-    }
-
-    @Override
-    public boolean isPushable() {
-        return true;
-    }
-
     @Override
     public double getMountedHeightOffset() {
         float f = Math.min(0.25F, this.limbDistance);
         float g = this.limbAngle;
-        return this.getHeight() - 0.3 + 0.12F * MathHelper.cos(g * 1.5F) * 2.0F * f;
+        return this.getHeight() - 0.19 + 0.12F * MathHelper.cos(g * 1.5F) * 2.0F * f;
     }
 
     @Override
@@ -382,7 +374,11 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
 
     @Override
     public float getPathfindingFavor(BlockPos pos, WorldView world) {
-        return world.getBlockState(pos).getFluidState().isIn(FluidTags.LAVA) ? 10.0F : 0.0F;
+        if (world.getBlockState(pos).getFluidState().isIn(FluidTags.LAVA)) {
+            return 10.0F;
+        } else {
+            return this.isInLava() ? Float.NEGATIVE_INFINITY : 0.0F;
+        }
     }
 
     public StriderEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
@@ -458,6 +454,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
         if (this.random.nextInt(30) == 0) {
             MobEntity mobEntity = EntityType.ZOMBIFIED_PIGLIN.create(serverWorldAccess.toServerWorld());
             entityData = this.method_30336(serverWorldAccess, difficulty, mobEntity, new ZombieEntity.ZombieData(ZombieEntity.method_29936(this.random), false));
+            mobEntity.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.WARPED_FUNGUS_ON_A_STICK));
             this.saddle(null);
         } else if (this.random.nextInt(10) == 0) {
             PassiveEntity passiveEntity = EntityType.STRIDER.create(serverWorldAccess.toServerWorld());

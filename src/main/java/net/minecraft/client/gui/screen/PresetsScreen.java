@@ -450,7 +450,7 @@ public class PresetsScreen extends Screen {
             ) {
                 PresetsScreen.SuperflatPreset superflatPreset = PresetsScreen.presets.get(index);
                 this.method_2200(matrices, x, y, superflatPreset.icon);
-                PresetsScreen.this.textRenderer.method_30883(matrices, superflatPreset.name, x + 18 + 5, y + 6, 16777215);
+                PresetsScreen.this.textRenderer.draw(matrices, superflatPreset.name, x + 18 + 5, y + 6, 16777215);
             }
 
             @Override

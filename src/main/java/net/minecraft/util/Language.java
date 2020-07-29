@@ -19,9 +19,9 @@ import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5481;
 import net.minecraft.client.font.TextVisitFactory;
-import net.minecraft.text.StringRenderable;
+import net.minecraft.text.OrderedText;
+import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Style;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -62,11 +62,9 @@ public abstract class Language {
 
             @Environment(EnvType.CLIENT)
             @Override
-            public class_5481 method_30934(StringRenderable stringRenderable) {
-                return characterVisitor -> stringRenderable.visit(
-                        (style, string) -> TextVisitFactory.visitFormatted(string, style, characterVisitor)
-                            ? Optional.empty()
-                            : StringRenderable.TERMINATE_VISIT,
+            public OrderedText reorder(StringVisitable text) {
+                return visitor -> text.visit(
+                        (style, string) -> TextVisitFactory.visitFormatted(string, style, visitor) ? Optional.empty() : StringVisitable.TERMINATE_VISIT,
                         Style.EMPTY
                     )
                     .isPresent();
@@ -100,11 +98,11 @@ public abstract class Language {
     public abstract boolean isRightToLeft();
 
     @Environment(EnvType.CLIENT)
-    public abstract class_5481 method_30934(StringRenderable stringRenderable);
+    public abstract OrderedText reorder(StringVisitable text);
 
     @Environment(EnvType.CLIENT)
-    public List<class_5481> method_30933(List<StringRenderable> list) {
-        return list.stream().map(getInstance()::method_30934).collect(ImmutableList.toImmutableList());
+    public List<OrderedText> reorder(List<StringVisitable> texts) {
+        return texts.stream().map(getInstance()::reorder).collect(ImmutableList.toImmutableList());
     }
 }
 

@@ -98,7 +98,7 @@ public class RealmsInviteScreen extends RealmsScreen {
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         this.renderBackground(matrices);
-        this.textRenderer.method_30883(matrices, field_26489, this.width / 2 - 100, row(1), 10526880);
+        this.textRenderer.draw(matrices, field_26489, this.width / 2 - 100, row(1), 10526880);
         if (this.errorMsg != null) {
             drawCenteredText(matrices, this.textRenderer, this.errorMsg, this.width / 2, row(5), 16711680);
         }

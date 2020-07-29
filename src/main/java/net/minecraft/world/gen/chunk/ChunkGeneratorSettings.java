@@ -2,7 +2,6 @@ package net.minecraft.world.gen.chunk;
 
 import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 import java.util.Objects;
@@ -16,81 +15,98 @@ import net.minecraft.util.registry.BuiltinRegistries;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.gen.feature.StructureFeature;
 
-public final class ChunkGeneratorType {
-    public static final MapCodec<ChunkGeneratorType> field_24780 = RecordCodecBuilder.mapCodec(
+public final class ChunkGeneratorSettings {
+    public static final Codec<ChunkGeneratorSettings> field_24780 = RecordCodecBuilder.create(
         instance -> instance.group(
-                StructuresConfig.CODEC.fieldOf("structures").forGetter(ChunkGeneratorType::getConfig),
-                NoiseConfig.CODEC.fieldOf("noise").forGetter(ChunkGeneratorType::getNoiseConfig),
-                BlockState.CODEC.fieldOf("default_block").forGetter(ChunkGeneratorType::getDefaultBlock),
-                BlockState.CODEC.fieldOf("default_fluid").forGetter(ChunkGeneratorType::getDefaultFluid),
-                Codec.intRange(-20, 276).fieldOf("bedrock_roof_position").forGetter(ChunkGeneratorType::getBedrockCeilingY),
-                Codec.intRange(-20, 276).fieldOf("bedrock_floor_position").forGetter(ChunkGeneratorType::getBedrockFloorY),
-                Codec.intRange(0, 255).fieldOf("sea_level").forGetter(ChunkGeneratorType::getSeaLevel),
-                Codec.BOOL.fieldOf("disable_mob_generation").forGetter(ChunkGeneratorType::method_28562)
+                StructuresConfig.CODEC.fieldOf("structures").forGetter(ChunkGeneratorSettings::getStructuresConfig),
+                GenerationShapeConfig.CODEC.fieldOf("noise").forGetter(ChunkGeneratorSettings::getGenerationShapeConfig),
+                BlockState.CODEC.fieldOf("default_block").forGetter(ChunkGeneratorSettings::getDefaultBlock),
+                BlockState.CODEC.fieldOf("default_fluid").forGetter(ChunkGeneratorSettings::getDefaultFluid),
+                Codec.intRange(-20, 276).fieldOf("bedrock_roof_position").forGetter(ChunkGeneratorSettings::getBedrockCeilingY),
+                Codec.intRange(-20, 276).fieldOf("bedrock_floor_position").forGetter(ChunkGeneratorSettings::getBedrockFloorY),
+                Codec.intRange(0, 255).fieldOf("sea_level").forGetter(ChunkGeneratorSettings::getSeaLevel),
+                Codec.BOOL.fieldOf("disable_mob_generation").forGetter(ChunkGeneratorSettings::isMobGenerationDisabled)
             )
-            .apply(instance, ChunkGeneratorType::new)
+            .apply(instance, ChunkGeneratorSettings::new)
     );
-    public static final Codec<Supplier<ChunkGeneratorType>> field_24781 = RegistryElementCodec.of(Registry.NOISE_SETTINGS_WORLDGEN, field_24780);
-    private final StructuresConfig config;
-    private final NoiseConfig noiseConfig;
+    public static final Codec<Supplier<ChunkGeneratorSettings>> REGISTRY_CODEC = RegistryElementCodec.of(Registry.NOISE_SETTINGS_WORLDGEN, field_24780);
+    private final StructuresConfig structuresConfig;
+    private final GenerationShapeConfig generationShapeConfig;
     private final BlockState defaultBlock;
     private final BlockState defaultFluid;
     private final int bedrockCeilingY;
     private final int bedrockFloorY;
     private final int seaLevel;
-    private final boolean field_24786;
-    private final Optional<Identifier> field_24787;
-    public static final ChunkGeneratorType field_26355 = method_30644(method_30643(new StructuresConfig(true), false, new Identifier("overworld")));
-    public static final ChunkGeneratorType field_26356 = method_30644(method_30643(new StructuresConfig(true), true, new Identifier("amplified")));
-    public static final ChunkGeneratorType field_26357 = method_30644(
+    private final boolean mobGenerationDisabled;
+    private final Optional<Identifier> id;
+    public static final ChunkGeneratorSettings OVERWORLD = register(method_30643(new StructuresConfig(true), false, new Identifier("overworld")));
+    public static final ChunkGeneratorSettings AMPLIFIED = register(method_30643(new StructuresConfig(true), true, new Identifier("amplified")));
+    public static final ChunkGeneratorSettings NETHER = register(
         method_30641(new StructuresConfig(false), Blocks.NETHERRACK.getDefaultState(), Blocks.LAVA.getDefaultState(), new Identifier("nether"))
     );
-    public static final ChunkGeneratorType field_26358 = method_30644(
+    public static final ChunkGeneratorSettings END = register(
         method_30642(new StructuresConfig(false), Blocks.END_STONE.getDefaultState(), Blocks.AIR.getDefaultState(), new Identifier("end"), true, true)
     );
-    public static final ChunkGeneratorType field_26359 = method_30644(
+    public static final ChunkGeneratorSettings CAVES = register(
         method_30641(new StructuresConfig(false), Blocks.STONE.getDefaultState(), Blocks.WATER.getDefaultState(), new Identifier("caves"))
     );
-    public static final ChunkGeneratorType field_26360 = method_30644(
+    public static final ChunkGeneratorSettings FLOATING_ISLANDS = register(
         method_30642(
             new StructuresConfig(false), Blocks.STONE.getDefaultState(), Blocks.WATER.getDefaultState(), new Identifier("floating_islands"), false, false
         )
     );
 
-    private ChunkGeneratorType(
-        StructuresConfig config, NoiseConfig noiseConfig, BlockState defaultBlock, BlockState defaultFluid, int i, int j, int seaLevel, boolean bl
-    ) {
-        this(config, noiseConfig, defaultBlock, defaultFluid, i, j, seaLevel, bl, Optional.empty());
-    }
-
-    private ChunkGeneratorType(
-        StructuresConfig config,
-        NoiseConfig noiseConfig,
+    private ChunkGeneratorSettings(
+        StructuresConfig structuresConfig,
+        GenerationShapeConfig generationShapeConfig,
         BlockState defaultBlock,
         BlockState defaultFluid,
-        int i,
-        int j,
+        int bedrockCeilingY,
+        int bedrockFloorY,
         int seaLevel,
-        boolean bl,
-        Optional<Identifier> optional
+        boolean mobGenerationDisabled
     ) {
-        this.config = config;
-        this.noiseConfig = noiseConfig;
+        this(
+            structuresConfig,
+            generationShapeConfig,
+            defaultBlock,
+            defaultFluid,
+            bedrockCeilingY,
+            bedrockFloorY,
+            seaLevel,
+            mobGenerationDisabled,
+            Optional.empty()
+        );
+    }
+
+    private ChunkGeneratorSettings(
+        StructuresConfig structuresConfig,
+        GenerationShapeConfig generationShapeConfig,
+        BlockState defaultBlock,
+        BlockState defaultFluid,
+        int bedrockCeilingY,
+        int bedrockFloorY,
+        int seaLevel,
+        boolean mobGenerationDisabled,
+        Optional<Identifier> id
+    ) {
+        this.structuresConfig = structuresConfig;
+        this.generationShapeConfig = generationShapeConfig;
         this.defaultBlock = defaultBlock;
         this.defaultFluid = defaultFluid;
-        this.bedrockCeilingY = i;
-        this.bedrockFloorY = j;
+        this.bedrockCeilingY = bedrockCeilingY;
+        this.bedrockFloorY = bedrockFloorY;
         this.seaLevel = seaLevel;
-        this.field_24786 = bl;
-        this.field_24787 = optional;
+        this.mobGenerationDisabled = mobGenerationDisabled;
+        this.id = id;
     }
 
-    public StructuresConfig getConfig() {
-        return this.config;
+    public StructuresConfig getStructuresConfig() {
+        return this.structuresConfig;
     }
 
-    public NoiseConfig getNoiseConfig() {
-        return this.noiseConfig;
+    public GenerationShapeConfig getGenerationShapeConfig() {
+        return this.generationShapeConfig;
     }
 
     public BlockState getDefaultBlock() {
@@ -124,25 +140,25 @@ public final class ChunkGeneratorType {
     }
 
     @Deprecated
-    protected boolean method_28562() {
-        return this.field_24786;
+    protected boolean isMobGenerationDisabled() {
+        return this.mobGenerationDisabled;
     }
 
-    public boolean method_28555(ChunkGeneratorType chunkGeneratorType) {
-        return Objects.equals(this.field_24787, chunkGeneratorType.field_24787);
+    public boolean isIdEqual(ChunkGeneratorSettings settings) {
+        return Objects.equals(this.id, settings.id);
     }
 
-    private static ChunkGeneratorType method_30644(ChunkGeneratorType chunkGeneratorType) {
-        BuiltinRegistries.add(BuiltinRegistries.field_26375, chunkGeneratorType.field_24787.orElseThrow(IllegalStateException::new), chunkGeneratorType);
-        return chunkGeneratorType;
+    private static ChunkGeneratorSettings register(ChunkGeneratorSettings settings) {
+        BuiltinRegistries.add(BuiltinRegistries.CHUNK_GENERATOR_SETTINGS, settings.id.orElseThrow(IllegalStateException::new), settings);
+        return settings;
     }
 
-    private static ChunkGeneratorType method_30642(
+    private static ChunkGeneratorSettings method_30642(
         StructuresConfig structuresConfig, BlockState blockState, BlockState blockState2, Identifier identifier, boolean bl, boolean bl2
     ) {
-        return new ChunkGeneratorType(
+        return new ChunkGeneratorSettings(
             structuresConfig,
-            new NoiseConfig(
+            new GenerationShapeConfig(
                 128,
                 new NoiseSamplingConfig(2.0, 1.0, 80.0, 160.0),
                 new SlideConfig(-3000, 64, -46),
@@ -166,12 +182,12 @@ public final class ChunkGeneratorType {
         );
     }
 
-    private static ChunkGeneratorType method_30641(StructuresConfig structuresConfig, BlockState blockState, BlockState blockState2, Identifier identifier) {
+    private static ChunkGeneratorSettings method_30641(StructuresConfig structuresConfig, BlockState blockState, BlockState blockState2, Identifier identifier) {
         Map<StructureFeature<?>, StructureConfig> map = Maps.newHashMap(StructuresConfig.DEFAULT_STRUCTURES);
         map.put(StructureFeature.RUINED_PORTAL, new StructureConfig(25, 10, 34222645));
-        return new ChunkGeneratorType(
+        return new ChunkGeneratorSettings(
             new StructuresConfig(Optional.ofNullable(structuresConfig.getStronghold()), map),
-            new NoiseConfig(
+            new GenerationShapeConfig(
                 128,
                 new NoiseSamplingConfig(1.0, 3.0, 80.0, 60.0),
                 new SlideConfig(120, 3, 0),
@@ -195,11 +211,11 @@ public final class ChunkGeneratorType {
         );
     }
 
-    private static ChunkGeneratorType method_30643(StructuresConfig structuresConfig, boolean bl, Identifier identifier) {
+    private static ChunkGeneratorSettings method_30643(StructuresConfig structuresConfig, boolean bl, Identifier identifier) {
         double d = 0.9999999814507745;
-        return new ChunkGeneratorType(
+        return new ChunkGeneratorSettings(
             structuresConfig,
-            new NoiseConfig(
+            new GenerationShapeConfig(
                 256,
                 new NoiseSamplingConfig(0.9999999814507745, 0.9999999814507745, 80.0, 160.0),
                 new SlideConfig(-10, 3, 0),

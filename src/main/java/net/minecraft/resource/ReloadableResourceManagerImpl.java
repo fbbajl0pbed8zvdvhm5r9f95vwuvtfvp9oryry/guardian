@@ -1,6 +1,5 @@
 package net.minecraft.resource;
 
-import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -83,12 +82,6 @@ public class ReloadableResourceManagerImpl implements ReloadableResourceManager 
     public boolean containsResource(Identifier id) {
         ResourceManager resourceManager = this.namespaceManagers.get(id.getNamespace());
         return resourceManager != null ? resourceManager.containsResource(id) : false;
-    }
-
-    @Override
-    public Collection<Identifier> findResources(Identifier resourceType, Predicate<String> predicate) {
-        ResourceManager resourceManager = this.namespaceManagers.get(resourceType.getNamespace());
-        return resourceManager != null ? resourceManager.findResources(resourceType.getPath(), predicate) : ImmutableSet.of();
     }
 
     @Override

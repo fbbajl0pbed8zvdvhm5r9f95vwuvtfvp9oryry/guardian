@@ -5,7 +5,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.function.BiConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5481;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
@@ -13,6 +12,7 @@ import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Matrix4f;
@@ -109,36 +109,38 @@ public abstract class DrawableHelper {
         RenderSystem.enableTexture();
     }
 
-    protected static void fillGradient(Matrix4f matrix4f, BufferBuilder bufferBuilder, int xStart, int yStart, int xEnd, int yEnd, int i, int j, int k) {
-        float f = (j >> 24 & 0xFF) / 255.0F;
-        float g = (j >> 16 & 0xFF) / 255.0F;
-        float h = (j >> 8 & 0xFF) / 255.0F;
-        float l = (j & 0xFF) / 255.0F;
-        float m = (k >> 24 & 0xFF) / 255.0F;
-        float n = (k >> 16 & 0xFF) / 255.0F;
-        float o = (k >> 8 & 0xFF) / 255.0F;
-        float p = (k & 0xFF) / 255.0F;
-        bufferBuilder.vertex(matrix4f, xEnd, yStart, i).color(g, h, l, f).next();
-        bufferBuilder.vertex(matrix4f, xStart, yStart, i).color(g, h, l, f).next();
-        bufferBuilder.vertex(matrix4f, xStart, yEnd, i).color(n, o, p, m).next();
-        bufferBuilder.vertex(matrix4f, xEnd, yEnd, i).color(n, o, p, m).next();
+    protected static void fillGradient(
+        Matrix4f matrix, BufferBuilder bufferBuilder, int xStart, int yStart, int xEnd, int yEnd, int z, int colorStart, int colorEnd
+    ) {
+        float f = (colorStart >> 24 & 0xFF) / 255.0F;
+        float g = (colorStart >> 16 & 0xFF) / 255.0F;
+        float h = (colorStart >> 8 & 0xFF) / 255.0F;
+        float i = (colorStart & 0xFF) / 255.0F;
+        float j = (colorEnd >> 24 & 0xFF) / 255.0F;
+        float k = (colorEnd >> 16 & 0xFF) / 255.0F;
+        float l = (colorEnd >> 8 & 0xFF) / 255.0F;
+        float m = (colorEnd & 0xFF) / 255.0F;
+        bufferBuilder.vertex(matrix, xEnd, yStart, z).color(g, h, i, f).next();
+        bufferBuilder.vertex(matrix, xStart, yStart, z).color(g, h, i, f).next();
+        bufferBuilder.vertex(matrix, xStart, yEnd, z).color(k, l, m, j).next();
+        bufferBuilder.vertex(matrix, xEnd, yEnd, z).color(k, l, m, j).next();
     }
 
-    public static void drawCenteredString(MatrixStack matrixStack, TextRenderer textRenderer, String string, int i, int j, int k) {
-        textRenderer.drawWithShadow(matrixStack, string, i - textRenderer.getWidth(string) / 2, j, k);
+    public static void drawCenteredString(MatrixStack matrices, TextRenderer textRenderer, String text, int centerX, int y, int color) {
+        textRenderer.drawWithShadow(matrices, text, centerX - textRenderer.getWidth(text) / 2, y, color);
     }
 
-    public static void drawCenteredText(MatrixStack matrixStack, TextRenderer textRenderer, Text text, int i, int j, int k) {
-        class_5481 lvt6 = text.method_30937();
-        textRenderer.drawWithShadow(matrixStack, lvt6, i - textRenderer.method_30880(lvt6) / 2, j, k);
+    public static void drawCenteredText(MatrixStack matrices, TextRenderer textRenderer, Text text, int centerX, int y, int color) {
+        OrderedText orderedText = text.asOrderedText();
+        textRenderer.drawWithShadow(matrices, orderedText, centerX - textRenderer.getWidth(orderedText) / 2, y, color);
     }
 
-    public static void drawStringWithShadow(MatrixStack matrixStack, TextRenderer textRenderer, String string, int i, int j, int k) {
-        textRenderer.drawWithShadow(matrixStack, string, i, j, k);
+    public static void drawStringWithShadow(MatrixStack matrices, TextRenderer textRenderer, String text, int x, int y, int color) {
+        textRenderer.drawWithShadow(matrices, text, x, y, color);
     }
 
-    public static void drawTextWithShadow(MatrixStack matrixStack, TextRenderer textRenderer, Text text, int i, int j, int k) {
-        textRenderer.method_30881(matrixStack, text, i, j, k);
+    public static void drawTextWithShadow(MatrixStack matrices, TextRenderer textRenderer, Text text, int x, int y, int color) {
+        textRenderer.drawWithShadow(matrices, text, x, y, color);
     }
 
     public void method_29343(int i, int j, BiConsumer<Integer, Integer> biConsumer) {

@@ -192,7 +192,7 @@ public class CustomizeFlatLevelScreen extends Screen {
 
                 ItemStack itemStack = new ItemStack(item);
                 this.method_19375(matrices, x, y, itemStack);
-                CustomizeFlatLevelScreen.this.textRenderer.method_30883(matrices, item.getName(itemStack), x + 18 + 5, y + 3, 16777215);
+                CustomizeFlatLevelScreen.this.textRenderer.draw(matrices, item.getName(itemStack), x + 18 + 5, y + 3, 16777215);
                 String string;
                 if (index == 0) {
                     string = I18n.translate("createWorld.customize.flat.layer.top", flatChunkGeneratorLayer.getThickness());

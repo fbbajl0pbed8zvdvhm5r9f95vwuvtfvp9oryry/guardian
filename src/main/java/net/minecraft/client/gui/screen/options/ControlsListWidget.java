@@ -74,9 +74,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
         ) {
             ControlsListWidget.this.client
                 .textRenderer
-                .method_30883(
-                    matrices, this.text, ControlsListWidget.this.client.currentScreen.width / 2 - this.textWidth / 2, y + entryHeight - 9 - 1, 16777215
-                );
+                .draw(matrices, this.text, ControlsListWidget.this.client.currentScreen.width / 2 - this.textWidth / 2, y + entryHeight - 9 - 1, 16777215);
         }
 
         @Override
@@ -130,7 +128,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
             boolean bl = ControlsListWidget.this.parent.focusedBinding == this.binding;
             ControlsListWidget.this.client
                 .textRenderer
-                .method_30883(matrices, this.bindingName, x + 90 - ControlsListWidget.this.maxKeyNameLength, y + entryHeight / 2 - 9 / 2, 16777215);
+                .draw(matrices, this.bindingName, x + 90 - ControlsListWidget.this.maxKeyNameLength, y + entryHeight / 2 - 9 / 2, 16777215);
             this.resetButton.x = x + 190;
             this.resetButton.y = y;
             this.resetButton.active = !this.binding.isDefault();

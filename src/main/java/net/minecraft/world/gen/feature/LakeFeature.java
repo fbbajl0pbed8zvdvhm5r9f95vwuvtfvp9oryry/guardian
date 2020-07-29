@@ -109,7 +109,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                         if (isSoil(structureWorldAccess.getBlockState(blockPos2).getBlock())
                             && structureWorldAccess.getLightLevel(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
                             Biome biome = structureWorldAccess.getBiome(blockPos2);
-                            if (biome.getSurfaceConfig().getTopMaterial().isOf(Blocks.MYCELIUM)) {
+                            if (biome.getGenerationSettings().getSurfaceConfig().getTopMaterial().isOf(Blocks.MYCELIUM)) {
                                 structureWorldAccess.setBlockState(blockPos2, Blocks.MYCELIUM.getDefaultState(), 2);
                             } else {
                                 structureWorldAccess.setBlockState(blockPos2, Blocks.GRASS_BLOCK.getDefaultState(), 2);

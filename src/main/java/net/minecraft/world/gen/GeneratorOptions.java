@@ -30,7 +30,7 @@ import net.minecraft.world.biome.source.VanillaLayeredBiomeSource;
 import net.minecraft.world.dimension.DimensionOptions;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.chunk.ChunkGeneratorType;
+import net.minecraft.world.gen.chunk.ChunkGeneratorSettings;
 import net.minecraft.world.gen.chunk.DebugChunkGenerator;
 import net.minecraft.world.gen.chunk.FlatChunkGenerator;
 import net.minecraft.world.gen.chunk.FlatChunkGeneratorConfig;
@@ -92,7 +92,7 @@ public class GeneratorOptions {
     }
 
     public static NoiseChunkGenerator createOverworldGenerator(long seed) {
-        return new NoiseChunkGenerator(new VanillaLayeredBiomeSource(seed, false, false), seed, () -> ChunkGeneratorType.field_26355);
+        return new NoiseChunkGenerator(new VanillaLayeredBiomeSource(seed, false, false), seed, () -> ChunkGeneratorSettings.OVERWORLD);
     }
 
     public long getSeed() {
@@ -118,15 +118,11 @@ public class GeneratorOptions {
     ) {
         SimpleRegistry<DimensionOptions> simpleRegistry2 = new SimpleRegistry<>(Registry.DIMENSION_OPTIONS, Lifecycle.experimental());
         simpleRegistry2.add(DimensionOptions.OVERWORLD, new DimensionOptions(supplier, chunkGenerator));
-        simpleRegistry2.markLoaded(DimensionOptions.OVERWORLD);
 
         for (Entry<RegistryKey<DimensionOptions>, DimensionOptions> entry : simpleRegistry.getEntries()) {
             RegistryKey<DimensionOptions> registryKey = entry.getKey();
             if (registryKey != DimensionOptions.OVERWORLD) {
                 simpleRegistry2.add(registryKey, entry.getValue());
-                if (simpleRegistry.isLoaded(registryKey)) {
-                    simpleRegistry2.markLoaded(registryKey);
-                }
             }
         }
 
@@ -214,7 +210,7 @@ public class GeneratorOptions {
                     bl,
                     false,
                     method_28608(
-                        simpleRegistry, new NoiseChunkGenerator(new VanillaLayeredBiomeSource(l, false, false), l, () -> ChunkGeneratorType.field_26356)
+                        simpleRegistry, new NoiseChunkGenerator(new VanillaLayeredBiomeSource(l, false, false), l, () -> ChunkGeneratorSettings.AMPLIFIED)
                     )
                 );
             case "largebiomes":
@@ -223,7 +219,7 @@ public class GeneratorOptions {
                     bl,
                     false,
                     method_28608(
-                        simpleRegistry, new NoiseChunkGenerator(new VanillaLayeredBiomeSource(l, false, true), l, () -> ChunkGeneratorType.field_26355)
+                        simpleRegistry, new NoiseChunkGenerator(new VanillaLayeredBiomeSource(l, false, true), l, () -> ChunkGeneratorSettings.OVERWORLD)
                     )
                 );
             default:
@@ -259,9 +255,6 @@ public class GeneratorOptions {
                 simpleRegistry.add(
                     registryKey, new DimensionOptions(entry.getValue().getDimensionTypeSupplier(), entry.getValue().getChunkGenerator().withSeed(m))
                 );
-                if (this.options.isLoaded(registryKey)) {
-                    simpleRegistry.markLoaded(registryKey);
-                }
             }
         } else {
             simpleRegistry = this.options;

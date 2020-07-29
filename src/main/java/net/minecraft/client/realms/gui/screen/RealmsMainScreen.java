@@ -888,7 +888,7 @@ public class RealmsMainScreen extends RealmsScreen {
             Text text = m == 0 ? field_26447 : field_26448;
             int s = this.textRenderer.getWidth(text);
             this.fillGradient(matrixStack, q - 3, r - 3, q + s + 3, r + 8 + 3, -1073741824, -1073741824);
-            this.textRenderer.method_30881(matrixStack, text, q, r, -1);
+            this.textRenderer.drawWithShadow(matrixStack, text, q, r, -1);
         }
     }
 
@@ -1034,7 +1034,7 @@ public class RealmsMainScreen extends RealmsScreen {
             for (Text text2 : list) {
                 int p = o - (k == 0 ? 3 : 0) + k;
                 this.fillGradient(matrixStack, n - 3, p, n + l + 3, o + 8 + 3 + k, -1073741824, -1073741824);
-                this.textRenderer.method_30881(matrixStack, text2, n, o + k, 16777215);
+                this.textRenderer.drawWithShadow(matrixStack, text2, n, o + k, 16777215);
                 k += 10;
             }
         }
@@ -1465,13 +1465,13 @@ public class RealmsMainScreen extends RealmsScreen {
                     RenderSystem.disableBlend();
                     int u = j + 11 + 5;
                     int v = bl ? 16777120 : 16777215;
-                    RealmsMainScreen.this.textRenderer.method_30883(matrixStack, text, i + 2, u + 1, 15553363);
+                    RealmsMainScreen.this.textRenderer.draw(matrixStack, text, i + 2, u + 1, 15553363);
                     DrawableHelper.drawCenteredText(matrixStack, RealmsMainScreen.this.textRenderer, text2, r + p / 2, u + 1, v);
                 } else {
                     if (serverData.worldType == RealmsServer.WorldType.MINIGAME) {
                         int w = 13413468;
                         int x = RealmsMainScreen.this.textRenderer.getWidth(RealmsMainScreen.field_26455);
-                        RealmsMainScreen.this.textRenderer.method_30883(matrixStack, RealmsMainScreen.field_26455, i + 2, j + 12, 13413468);
+                        RealmsMainScreen.this.textRenderer.draw(matrixStack, RealmsMainScreen.field_26455, i + 2, j + 12, 13413468);
                         RealmsMainScreen.this.textRenderer.draw(matrixStack, serverData.getMinigameName(), i + 2 + x, j + 12, 7105644);
                     } else {
                         RealmsMainScreen.this.textRenderer.draw(matrixStack, serverData.getDescription(), i + 2, j + 12, 7105644);

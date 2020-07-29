@@ -370,7 +370,7 @@ public class CatEntity extends TameableEntity {
         @Nullable CompoundTag entityTag
     ) {
         entityData = super.initialize(serverWorldAccess, difficulty, spawnReason, entityData, entityTag);
-        if (serverWorldAccess.method_30272() > 0.9F) {
+        if (serverWorldAccess.getMoonSize() > 0.9F) {
             this.setCatType(this.random.nextInt(11));
         } else {
             this.setCatType(this.random.nextInt(10));

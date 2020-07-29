@@ -239,7 +239,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
             this.drawServerStatus(matrices, l, 7, mouseX, mouseY);
             if (this.isMinigame()) {
                 this.textRenderer
-                    .method_30883(matrices, field_26481.shallowCopy().append(this.server.getMinigameName()), this.left_x + 80 + 20 + 10, row(13), 16777215);
+                    .draw(matrices, field_26481.shallowCopy().append(this.server.getMinigameName()), this.left_x + 80 + 20 + 10, row(13), 16777215);
             }
 
             if (this.toolTip != null) {
@@ -276,30 +276,24 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
     }
 
     private void fetchServerData(long worldId) {
-        new Thread(
-                () -> {
-                    RealmsClient realmsClient = RealmsClient.createRealmsClient();
+        new Thread(() -> {
+            RealmsClient realmsClient = RealmsClient.createRealmsClient();
 
-                    try {
-                        this.server = realmsClient.getOwnWorld(worldId);
-                        this.disableButtons();
-                        if (this.isMinigame()) {
-                            this.addButton(this.switchMinigameButton);
-                        } else {
-                            this.addButton(this.optionsButton);
-                            this.addButton(this.backupButton);
-                            this.addButton(this.resetWorldButton);
-                        }
-                    } catch (RealmsServiceException realmsServiceException) {
-                        LOGGER.error("Couldn't get own world");
-                        this.client
-                            .execute(
-                                () -> this.client.openScreen(new RealmsGenericErrorScreen(Text.method_30163(realmsServiceException.getMessage()), this.parent))
-                            );
-                    }
+            try {
+                this.server = realmsClient.getOwnWorld(worldId);
+                this.disableButtons();
+                if (this.isMinigame()) {
+                    this.addButton(this.switchMinigameButton);
+                } else {
+                    this.addButton(this.optionsButton);
+                    this.addButton(this.backupButton);
+                    this.addButton(this.resetWorldButton);
                 }
-            )
-            .start();
+            } catch (RealmsServiceException realmsServiceException) {
+                LOGGER.error("Couldn't get own world");
+                this.client.execute(() -> this.client.openScreen(new RealmsGenericErrorScreen(Text.of(realmsServiceException.getMessage()), this.parent)));
+            }
+        }).start();
     }
 
     private void disableButtons() {
@@ -394,7 +388,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreenWithCallback {
         }
 
         this.fillGradient(matrixStack, k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
-        this.textRenderer.method_30881(matrixStack, text, k, l, 16777215);
+        this.textRenderer.drawWithShadow(matrixStack, text, k, l, 16777215);
     }
 
     private void drawServerStatus(MatrixStack matrixStack, int i, int j, int k, int l) {

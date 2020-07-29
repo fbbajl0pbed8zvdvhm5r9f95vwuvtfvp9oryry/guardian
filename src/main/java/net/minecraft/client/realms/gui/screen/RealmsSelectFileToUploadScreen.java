@@ -76,8 +76,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             this.loadLevelList();
         } catch (Exception exception) {
             LOGGER.error("Couldn't load level list", exception);
-            this.client
-                .openScreen(new RealmsGenericErrorScreen(new LiteralText("Unable to load worlds"), Text.method_30163(exception.getMessage()), this.parent));
+            this.client.openScreen(new RealmsGenericErrorScreen(new LiteralText("Unable to load worlds"), Text.of(exception.getMessage()), this.parent));
             return;
         }
 
@@ -195,7 +194,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
 
             RealmsSelectFileToUploadScreen.this.textRenderer.draw(matrixStack, string, j + 2, k + 1, 16777215);
             RealmsSelectFileToUploadScreen.this.textRenderer.draw(matrixStack, this.field_26510, j + 2, k + 12, 8421504);
-            RealmsSelectFileToUploadScreen.this.textRenderer.method_30883(matrixStack, this.field_26511, j + 2, k + 12 + 10, 8421504);
+            RealmsSelectFileToUploadScreen.this.textRenderer.draw(matrixStack, this.field_26511, j + 2, k + 12 + 10, 8421504);
         }
     }
 

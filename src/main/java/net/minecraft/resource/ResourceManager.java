@@ -24,8 +24,6 @@ public interface ResourceManager {
     @Environment(EnvType.CLIENT)
     boolean containsResource(Identifier id);
 
-    Collection<Identifier> findResources(Identifier resourceType, Predicate<String> predicate);
-
     Collection<Identifier> findResources(String resourceType, Predicate<String> pathPredicate);
 
     @Environment(EnvType.CLIENT)
@@ -54,11 +52,6 @@ public interface ResourceManager {
         @Override
         public boolean containsResource(Identifier id) {
             return false;
-        }
-
-        @Override
-        public Collection<Identifier> findResources(Identifier resourceType, Predicate<String> predicate) {
-            return ImmutableSet.of();
         }
 
         @Override
