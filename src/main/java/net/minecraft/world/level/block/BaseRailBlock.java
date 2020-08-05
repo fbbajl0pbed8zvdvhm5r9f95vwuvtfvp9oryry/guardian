@@ -62,13 +62,10 @@ public abstract class BaseRailBlock extends Block {
     }
 
     public void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide && level.getBlockState(blockPos).is(this)) {
             RailShape railShape = (RailShape)blockState.getValue(this.getShapeProperty());
-            if (shouldBeRemoved(blockPos, level, railShape) && !level.isEmptyBlock(blockPos)) {
-                if (!bl) {
-                    dropResources(blockState, level, blockPos);
-                }
-
+            if (shouldBeRemoved(blockPos, level, railShape)) {
+                dropResources(blockState, level, blockPos);
                 level.removeBlock(blockPos, bl);
             } else {
                 this.updateState(blockState, level, blockPos, block);

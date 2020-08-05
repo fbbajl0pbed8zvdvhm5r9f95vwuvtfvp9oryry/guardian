@@ -1,7 +1,6 @@
 package net.minecraft.server.level;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -1156,7 +1155,9 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     @Nullable
     public BlockPos findNearestBiome(Biome biome, BlockPos blockPos, int i, int j) {
-        return this.getChunkSource().getGenerator().getBiomeSource().findBiomeHorizontal(blockPos.getX(), blockPos.getY(), blockPos.getZ(), i, j, ImmutableList.of(biome), this.random, true);
+        return this.getChunkSource().getGenerator().getBiomeSource().findBiomeHorizontal(blockPos.getX(), blockPos.getY(), blockPos.getZ(), i, j, (biome2) -> {
+            return biome2 == biome;
+        }, this.random, true);
     }
 
     public RecipeManager getRecipeManager() {
@@ -1338,8 +1339,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var109) {
-                        var4.addSuppressed(var109);
+                    } catch (Throwable var111) {
+                        var4.addSuppressed(var111);
                     }
                 } else {
                     writer.close();
@@ -1363,8 +1364,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var125 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var110) {
-                        var125.addSuppressed(var110);
+                    } catch (Throwable var112) {
+                        var125.addSuppressed(var112);
                     }
                 } else {
                     writer2.close();
@@ -1387,8 +1388,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var128 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var111) {
-                        var128.addSuppressed(var111);
+                    } catch (Throwable var110) {
+                        var128.addSuppressed(var110);
                     }
                 } else {
                     writer3.close();
@@ -1411,8 +1412,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var131 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var112) {
-                        var131.addSuppressed(var112);
+                    } catch (Throwable var109) {
+                        var131.addSuppressed(var109);
                     }
                 } else {
                     writer4.close();

@@ -217,7 +217,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                     this.killedBy = new TranslatableComponent("stat_type.minecraft.killed_by.none", new Object[]{this.mobName});
                     this.wasKilledBy = false;
                 } else {
-                    this.killedBy = new TranslatableComponent("stat_type.minecraft.killed_by", new Object[]{j, this.mobName});
+                    this.killedBy = new TranslatableComponent("stat_type.minecraft.killed_by", new Object[]{this.mobName, j});
                     this.wasKilledBy = true;
                 }
 

@@ -40,6 +40,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.RegistryReadOps;
+import net.minecraft.resources.RegistryWriteOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerResources;
 import net.minecraft.server.packs.repository.FolderRepositorySource;
@@ -47,6 +48,7 @@ import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.server.packs.repository.ServerPacksSource;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
@@ -176,7 +178,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
                     return;
                 }
 
-                RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.create(JsonOps.INSTANCE, serverResources2.getResourceManager(), registryHolder);
+                RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.create(JsonOps.INSTANCE, (ResourceManager)serverResources2.getResourceManager(), registryHolder);
                 JsonParser jsonParser = new JsonParser();
 
                 DataResult dataResult3;
@@ -244,7 +246,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
     }
 
     private void importSettings(RegistryAccess.RegistryHolder registryHolder, WorldGenSettings worldGenSettings) {
-        this.setRegistryHolder(registryHolder);
+        this.registryHolder = registryHolder;
         this.settings = worldGenSettings;
         this.preset = WorldPreset.of(worldGenSettings);
         this.seed = OptionalLong.of(worldGenSettings.seed());
@@ -335,8 +337,19 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
         return this.registryHolder;
     }
 
-    protected void setRegistryHolder(RegistryAccess.RegistryHolder registryHolder) {
-        this.registryHolder = registryHolder;
+    void updateDataPacks(ServerResources serverResources) {
+        RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
+        RegistryWriteOps<JsonElement> registryWriteOps = RegistryWriteOps.create(JsonOps.INSTANCE, this.registryHolder);
+        RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.create(JsonOps.INSTANCE, (ResourceManager)serverResources.getResourceManager(), registryHolder);
+        DataResult<WorldGenSettings> dataResult = WorldGenSettings.CODEC.encodeStart(registryWriteOps, this.settings).flatMap((jsonElement) -> {
+            return WorldGenSettings.CODEC.parse(registryReadOps, jsonElement);
+        });
+        Logger var10002 = LOGGER;
+        var10002.getClass();
+        dataResult.resultOrPartial(Util.prefix("Error parsing worldgen settings after loading data packs: ", var10002::error)).ifPresent((worldGenSettings) -> {
+            this.settings = worldGenSettings;
+            this.registryHolder = registryHolder;
+        });
     }
 }
 

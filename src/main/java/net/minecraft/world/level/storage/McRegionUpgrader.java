@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
@@ -22,6 +23,7 @@ import net.minecraft.util.ProgressListener;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
@@ -55,19 +57,20 @@ public class McRegionUpgrader {
         int i = list.size() + list2.size() + list3.size();
         LOGGER.info((String)"Total conversion count is {}", (Object)i);
         RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
-        RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(NbtOps.INSTANCE, ResourceManager.Empty.INSTANCE, registryHolder);
+        RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(NbtOps.INSTANCE, (ResourceManager)ResourceManager.Empty.INSTANCE, registryHolder);
         WorldData worldData = levelStorageAccess.getDataTag(registryReadOps, DataPackConfig.DEFAULT);
         long l = worldData != null ? worldData.worldGenSettings().seed() : 0L;
+        Registry<Biome> registry = registryHolder.registryOrThrow(Registry.BIOME_REGISTRY);
         Object biomeSource2;
         if (worldData != null && worldData.worldGenSettings().isFlatWorld()) {
-            biomeSource2 = new FixedBiomeSource(Biomes.PLAINS);
+            biomeSource2 = new FixedBiomeSource((Biome)registry.getOrThrow(Biomes.PLAINS));
         } else {
-            biomeSource2 = new OverworldBiomeSource(l, false, false);
+            biomeSource2 = new OverworldBiomeSource(l, false, false, registry);
         }
 
         convertRegions(registryHolder, new File(file, "region"), list, (BiomeSource)biomeSource2, 0, i, progressListener);
-        convertRegions(registryHolder, new File(file2, "region"), list2, new FixedBiomeSource(Biomes.NETHER_WASTES), list.size(), i, progressListener);
-        convertRegions(registryHolder, new File(file3, "region"), list3, new FixedBiomeSource(Biomes.THE_END), list.size() + list2.size(), i, progressListener);
+        convertRegions(registryHolder, new File(file2, "region"), list2, new FixedBiomeSource((Biome)registry.getOrThrow(Biomes.NETHER_WASTES)), list.size(), i, progressListener);
+        convertRegions(registryHolder, new File(file3, "region"), list3, new FixedBiomeSource((Biome)registry.getOrThrow(Biomes.THE_END)), list.size() + list2.size(), i, progressListener);
         makeMcrLevelDatBackup(levelStorageAccess);
         levelStorageAccess.saveDataTag(registryHolder, worldData);
         return true;

@@ -103,7 +103,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
         }
 
         if (this.cachedList.isEmpty()) {
-            this.minecraft.setScreen(new CreateWorldScreen((Screen)null));
+            this.minecraft.setScreen(CreateWorldScreen.create((Screen)null));
         } else {
             String string = ((String)supplier.get()).toLowerCase(Locale.ROOT);
             Iterator var5 = this.cachedList.iterator();

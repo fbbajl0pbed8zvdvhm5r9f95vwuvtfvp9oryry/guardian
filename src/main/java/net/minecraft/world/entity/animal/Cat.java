@@ -554,7 +554,7 @@ public class Cat extends TamableAnimal {
             this.cat.randomTeleport((double)(mutableBlockPos.getX() + random.nextInt(11) - 5), (double)(mutableBlockPos.getY() + random.nextInt(5) - 2), (double)(mutableBlockPos.getZ() + random.nextInt(11) - 5), false);
             mutableBlockPos.set(this.cat.blockPosition());
             LootTable lootTable = this.cat.level.getServer().getLootTables().get(BuiltInLootTables.CAT_MORNING_GIFT);
-            LootContext.Builder builder = (new LootContext.Builder((ServerLevel)this.cat.level)).withParameter(LootContextParams.BLOCK_POS, mutableBlockPos).withParameter(LootContextParams.THIS_ENTITY, this.cat).withRandom(random);
+            LootContext.Builder builder = (new LootContext.Builder((ServerLevel)this.cat.level)).withParameter(LootContextParams.ORIGIN, this.cat.position()).withParameter(LootContextParams.THIS_ENTITY, this.cat).withRandom(random);
             List<ItemStack> list = lootTable.getRandomItems(builder.create(LootContextParamSets.GIFT));
             Iterator var6 = list.iterator();
 

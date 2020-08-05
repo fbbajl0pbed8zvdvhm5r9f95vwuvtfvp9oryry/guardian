@@ -58,7 +58,7 @@ public final class LevelStem {
             ResourceKey<LevelStem> resourceKey = (ResourceKey)var2.next();
             LevelStem levelStem = (LevelStem)mappedRegistry.get(resourceKey);
             if (levelStem != null) {
-                mappedRegistry2.register(resourceKey, levelStem);
+                mappedRegistry2.register(resourceKey, levelStem, mappedRegistry.lifecycle(levelStem));
             }
         }
 
@@ -68,7 +68,7 @@ public final class LevelStem {
             Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var2.next();
             ResourceKey<LevelStem> resourceKey2 = (ResourceKey)entry.getKey();
             if (!BUILTIN_ORDER.contains(resourceKey2)) {
-                mappedRegistry2.register(resourceKey2, entry.getValue());
+                mappedRegistry2.register(resourceKey2, entry.getValue(), mappedRegistry.lifecycle(entry.getValue()));
             }
         }
 
@@ -84,11 +84,11 @@ public final class LevelStem {
             Map.Entry<ResourceKey<LevelStem>, LevelStem> entry2 = (Map.Entry)list.get(1);
             Map.Entry<ResourceKey<LevelStem>, LevelStem> entry3 = (Map.Entry)list.get(2);
             if (entry.getKey() == OVERWORLD && entry2.getKey() == NETHER && entry3.getKey() == END) {
-                if (((LevelStem)entry.getValue()).type() != DimensionType.DEFAULT_OVERWORLD && ((LevelStem)entry.getValue()).type() != DimensionType.DEFAULT_OVERWORLD_CAVES) {
+                if (!((LevelStem)entry.getValue()).type().equalTo(DimensionType.DEFAULT_OVERWORLD) && ((LevelStem)entry.getValue()).type() != DimensionType.DEFAULT_OVERWORLD_CAVES) {
                     return false;
-                } else if (((LevelStem)entry2.getValue()).type() != DimensionType.DEFAULT_NETHER) {
+                } else if (!((LevelStem)entry2.getValue()).type().equalTo(DimensionType.DEFAULT_NETHER)) {
                     return false;
-                } else if (((LevelStem)entry3.getValue()).type() != DimensionType.DEFAULT_END) {
+                } else if (!((LevelStem)entry3.getValue()).type().equalTo(DimensionType.DEFAULT_END)) {
                     return false;
                 } else if (((LevelStem)entry2.getValue()).generator() instanceof NoiseBasedChunkGenerator && ((LevelStem)entry3.getValue()).generator() instanceof NoiseBasedChunkGenerator) {
                     NoiseBasedChunkGenerator noiseBasedChunkGenerator = (NoiseBasedChunkGenerator)((LevelStem)entry2.getValue()).generator();

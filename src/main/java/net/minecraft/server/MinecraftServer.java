@@ -118,7 +118,6 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Block;
@@ -334,8 +333,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         Object chunkGenerator2;
         DimensionType dimensionType2;
         if (levelStem == null) {
-            dimensionType2 = DimensionType.defaultOverworld();
-            chunkGenerator2 = WorldGenSettings.makeDefaultOverworld((new Random()).nextLong());
+            dimensionType2 = (DimensionType)this.registryHolder.dimensionTypes().getOrThrow(DimensionType.OVERWORLD_LOCATION);
+            chunkGenerator2 = WorldGenSettings.makeDefaultOverworld(this.registryHolder.registryOrThrow(Registry.BIOME_REGISTRY), this.registryHolder.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY), (new Random()).nextLong());
         } else {
             dimensionType2 = levelStem.type();
             chunkGenerator2 = levelStem.generator();
@@ -406,19 +405,20 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             serverLevelData.setSpawn(BlockPos.ZERO.above(), 0.0F);
         } else {
             BiomeSource biomeSource = chunkGenerator.getBiomeSource();
-            List<Biome> list = biomeSource.getPlayerSpawnBiomes();
             Random random = new Random(serverLevel.getSeed());
-            BlockPos blockPos = biomeSource.findBiomeHorizontal(0, serverLevel.getSeaLevel(), 0, 256, list, random);
+            BlockPos blockPos = biomeSource.findBiomeHorizontal(0, serverLevel.getSeaLevel(), 0, 256, (biome) -> {
+                return biome.getMobSettings().playerSpawnFriendly();
+            }, random);
             ChunkPos chunkPos = blockPos == null ? new ChunkPos(0, 0) : new ChunkPos(blockPos);
             if (blockPos == null) {
                 LOGGER.warn("Unable to find spawn biome");
             }
 
             boolean bl4 = false;
-            Iterator var12 = BlockTags.VALID_SPAWN.getValues().iterator();
+            Iterator var11 = BlockTags.VALID_SPAWN.getValues().iterator();
 
-            while(var12.hasNext()) {
-                Block block = (Block)var12.next();
+            while(var11.hasNext()) {
+                Block block = (Block)var11.next();
                 if (biomeSource.getSurfaceBlocks().contains(block.defaultBlockState())) {
                     bl4 = true;
                     break;

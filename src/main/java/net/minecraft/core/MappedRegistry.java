@@ -6,6 +6,7 @@ import com.google.common.collect.HashBiMap;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterators;
+import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
@@ -21,9 +22,12 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.resources.RegistryDataPackCodec;
 import net.minecraft.resources.ResourceKey;
@@ -38,6 +42,8 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     private final Object2IntMap<T> toId = new Object2IntOpenCustomHashMap(Util.identityStrategy());
     private final BiMap<ResourceLocation, T> storage;
     private final BiMap<ResourceKey<T>, T> keyStorage;
+    private final Map<T, Lifecycle> lifecycles;
+    private Lifecycle elementsLifecycle;
     protected Object[] randomCache;
     private int nextId;
 
@@ -46,6 +52,8 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         this.toId.defaultReturnValue(-1);
         this.storage = HashBiMap.create();
         this.keyStorage = HashBiMap.create();
+        this.lifecycles = Maps.newIdentityHashMap();
+        this.elementsLifecycle = lifecycle;
     }
 
     public static <T> MapCodec<RegistryEntry<T>> withNameAndId(ResourceKey<? extends Registry<T>> resourceKey, MapCodec<T> mapCodec) {
@@ -60,11 +68,11 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         });
     }
 
-    public <V extends T> V registerMapping(int i, ResourceKey<T> resourceKey, V object) {
-        return this.registerMapping(i, resourceKey, object, true);
+    public <V extends T> V registerMapping(int i, ResourceKey<T> resourceKey, V object, Lifecycle lifecycle) {
+        return this.registerMapping(i, resourceKey, object, lifecycle, true);
     }
 
-    private <V extends T> V registerMapping(int i, ResourceKey<T> resourceKey, V object, boolean bl) {
+    private <V extends T> V registerMapping(int i, ResourceKey<T> resourceKey, V object, Lifecycle lifecycle, boolean bl) {
         Validate.notNull(resourceKey);
         Validate.notNull(object);
         this.byId.size(Math.max(this.byId.size(), i + 1));
@@ -81,6 +89,8 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
 
         this.storage.put(resourceKey.location(), object);
         this.keyStorage.put(resourceKey, object);
+        this.lifecycles.put(object, lifecycle);
+        this.elementsLifecycle = this.elementsLifecycle.add(lifecycle);
         if (this.nextId <= i) {
             this.nextId = i + 1;
         }
@@ -88,23 +98,27 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return object;
     }
 
-    public <V extends T> V register(ResourceKey<T> resourceKey, V object) {
-        return this.registerMapping(this.nextId, resourceKey, object);
+    public <V extends T> V register(ResourceKey<T> resourceKey, V object, Lifecycle lifecycle) {
+        return this.registerMapping(this.nextId, resourceKey, object, lifecycle);
     }
 
-    public <V extends T> V registerOrOverride(ResourceKey<T> resourceKey, V object) {
+    public <V extends T> V registerOrOverride(OptionalInt optionalInt, ResourceKey<T> resourceKey, V object, Lifecycle lifecycle) {
         Validate.notNull(resourceKey);
         Validate.notNull(object);
         T object2 = this.keyStorage.get(resourceKey);
         int j;
         if (object2 == null) {
-            j = this.nextId;
+            j = optionalInt.isPresent() ? optionalInt.getAsInt() : this.nextId;
         } else {
             j = this.toId.getInt(object2);
+            if (optionalInt.isPresent() && optionalInt.getAsInt() != j) {
+                throw new IllegalStateException("ID mismatch");
+            }
+
             this.toId.removeInt(object2);
         }
 
-        return this.registerMapping(j, resourceKey, object, false);
+        return this.registerMapping(j, resourceKey, object, lifecycle, false);
     }
 
     @Nullable
@@ -128,6 +142,14 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     @Nullable
     public T byId(int i) {
         return i >= 0 && i < this.byId.size() ? this.byId.get(i) : null;
+    }
+
+    public Lifecycle lifecycle(T object) {
+        return (Lifecycle)this.lifecycles.get(object);
+    }
+
+    public Lifecycle elementsLifecycle() {
+        return this.elementsLifecycle;
     }
 
     public Iterator<T> iterator() {
@@ -161,6 +183,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return Util.getRandom(this.randomCache, random);
     }
 
+    @Environment(EnvType.CLIENT)
     public boolean containsKey(ResourceLocation resourceLocation) {
         return this.storage.containsKey(resourceLocation);
     }
@@ -172,7 +195,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
 
             while(var4.hasNext()) {
                 RegistryEntry<T> registryEntry = (RegistryEntry)var4.next();
-                mappedRegistry.registerMapping(registryEntry.id, registryEntry.key, registryEntry.value);
+                mappedRegistry.registerMapping(registryEntry.id, registryEntry.key, registryEntry.value, lifecycle);
             }
 
             return mappedRegistry;
@@ -196,7 +219,9 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     public static <T> Codec<MappedRegistry<T>> directCodec(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, Codec<T> codec) {
         return Codec.unboundedMap(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location), codec).xmap((map) -> {
             MappedRegistry<T> mappedRegistry = new MappedRegistry(resourceKey, lifecycle);
-            map.forEach(mappedRegistry::register);
+            map.forEach((resourceKeyx, object) -> {
+                mappedRegistry.register(resourceKeyx, object, lifecycle);
+            });
             return mappedRegistry;
         }, (mappedRegistry) -> {
             return ImmutableMap.copyOf((Map)mappedRegistry.keyStorage);

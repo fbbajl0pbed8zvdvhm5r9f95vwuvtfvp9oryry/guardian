@@ -17,12 +17,12 @@ public class DefaultedRegistry<T> extends MappedRegistry<T> {
         this.defaultKey = new ResourceLocation(string);
     }
 
-    public <V extends T> V registerMapping(int i, ResourceKey<T> resourceKey, V object) {
+    public <V extends T> V registerMapping(int i, ResourceKey<T> resourceKey, V object, Lifecycle lifecycle) {
         if (this.defaultKey.equals(resourceKey.location())) {
             this.defaultValue = object;
         }
 
-        return super.registerMapping(i, resourceKey, object);
+        return super.registerMapping(i, resourceKey, object, lifecycle);
     }
 
     public int getId(@Nullable T object) {

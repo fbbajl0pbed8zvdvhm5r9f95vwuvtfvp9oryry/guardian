@@ -73,12 +73,15 @@ public class Painting extends HangingEntity {
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         compoundTag.putString("Motive", Registry.MOTIVE.getKey(this.motive).toString());
+        compoundTag.putByte("Facing", (byte)this.direction.get2DDataValue());
         super.addAdditionalSaveData(compoundTag);
     }
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         this.motive = (Motive)Registry.MOTIVE.get(ResourceLocation.tryParse(compoundTag.getString("Motive")));
+        this.direction = Direction.from2DDataValue(compoundTag.getByte("Facing"));
         super.readAdditionalSaveData(compoundTag);
+        this.setDirection(this.direction);
     }
 
     public int getWidth() {

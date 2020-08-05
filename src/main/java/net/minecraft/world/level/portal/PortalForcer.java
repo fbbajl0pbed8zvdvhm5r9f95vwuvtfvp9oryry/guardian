@@ -33,11 +33,13 @@ public class PortalForcer {
         poiManager.ensureLoadedAndValid(this.level, blockPos, i);
         Optional<PoiRecord> optional = poiManager.getInSquare((poiType) -> {
             return poiType == PoiType.NETHER_PORTAL;
-        }, blockPos, i, PoiManager.Occupancy.ANY).min(Comparator.comparingDouble((poiRecord) -> {
+        }, blockPos, i, PoiManager.Occupancy.ANY).sorted(Comparator.comparingDouble((poiRecord) -> {
             return poiRecord.getPos().distSqr(blockPos);
         }).thenComparingInt((poiRecord) -> {
             return poiRecord.getPos().getY();
-        }));
+        })).filter((poiRecord) -> {
+            return this.level.getBlockState(poiRecord.getPos()).hasProperty(BlockStateProperties.HORIZONTAL_AXIS);
+        }).findFirst();
         return optional.map((poiRecord) -> {
             BlockPos blockPos = poiRecord.getPos();
             this.level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(blockPos), 3, blockPos);

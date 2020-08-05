@@ -38,6 +38,7 @@ import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.server.packs.repository.ServerPacksSource;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixers;
@@ -85,8 +86,9 @@ public class Main {
             Bootstrap.bootStrap();
             Bootstrap.validate();
             Util.startTimerHackThread();
+            RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
             Path path = Paths.get("server.properties");
-            DedicatedServerSettings dedicatedServerSettings = new DedicatedServerSettings(path);
+            DedicatedServerSettings dedicatedServerSettings = new DedicatedServerSettings(registryHolder, path);
             dedicatedServerSettings.forceSave();
             Path path2 = Paths.get("eula.txt");
             Eula eula = new Eula(path2);
@@ -129,15 +131,14 @@ public class Main {
             }
 
             serverResources2.updateGlobals();
-            RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
-            RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(NbtOps.INSTANCE, serverResources2.getResourceManager(), registryHolder);
+            RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(NbtOps.INSTANCE, (ResourceManager)serverResources2.getResourceManager(), registryHolder);
             WorldData worldData = levelStorageAccess.getDataTag(registryReadOps, dataPackConfig2);
             if (worldData == null) {
                 LevelSettings levelSettings2;
                 WorldGenSettings worldGenSettings2;
                 if (optionSet.has((OptionSpec)optionSpec3)) {
                     levelSettings2 = MinecraftServer.DEMO_SETTINGS;
-                    worldGenSettings2 = WorldGenSettings.DEMO_SETTINGS;
+                    worldGenSettings2 = WorldGenSettings.demoSettings(registryHolder);
                 } else {
                     DedicatedServerProperties dedicatedServerProperties = dedicatedServerSettings.getProperties();
                     levelSettings2 = new LevelSettings(dedicatedServerProperties.levelName, dedicatedServerProperties.gamemode, dedicatedServerProperties.hardcore, dedicatedServerProperties.difficulty, false, new GameRules(), dataPackConfig2);

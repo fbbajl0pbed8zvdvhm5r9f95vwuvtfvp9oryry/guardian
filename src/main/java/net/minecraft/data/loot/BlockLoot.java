@@ -619,6 +619,8 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.CRACKED_NETHER_BRICKS);
         this.dropSelf(Blocks.QUARTZ_BRICKS);
         this.dropSelf(Blocks.CHAIN);
+        this.dropSelf(Blocks.WARPED_ROOTS);
+        this.dropSelf(Blocks.CRIMSON_ROOTS);
         this.dropOther(Blocks.FARMLAND, Blocks.DIRT);
         this.dropOther(Blocks.TRIPWIRE, Items.STRING);
         this.dropOther(Blocks.GRASS_PATH, Blocks.DIRT);
@@ -946,8 +948,6 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.TALL_GRASS, (blockx) -> {
             return createDoublePlantWithSeedDrops(blockx, Blocks.GRASS);
         });
-        this.add(Blocks.WARPED_ROOTS, BlockLoot::createShearsOnlyDrop);
-        this.add(Blocks.CRIMSON_ROOTS, BlockLoot::createShearsOnlyDrop);
         this.add(Blocks.MELON_STEM, (blockx) -> {
             return createStemDrops(blockx, Items.MELON_SEEDS);
         });

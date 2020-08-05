@@ -32,23 +32,21 @@ public class ClientboundLevelChunkPacket implements Packet<ClientGamePacketListe
     private byte[] buffer;
     private List<CompoundTag> blockEntitiesTags;
     private boolean fullChunk;
-    private boolean forgetOldData;
 
     public ClientboundLevelChunkPacket() {
     }
 
-    public ClientboundLevelChunkPacket(LevelChunk levelChunk, int i, boolean bl) {
+    public ClientboundLevelChunkPacket(LevelChunk levelChunk, int i) {
         ChunkPos chunkPos = levelChunk.getPos();
         this.x = chunkPos.x;
         this.z = chunkPos.z;
         this.fullChunk = i == 65535;
-        this.forgetOldData = bl;
         this.heightmaps = new CompoundTag();
-        Iterator var5 = levelChunk.getHeightmaps().iterator();
+        Iterator var4 = levelChunk.getHeightmaps().iterator();
 
         Map.Entry entry2;
-        while(var5.hasNext()) {
-            entry2 = (Map.Entry)var5.next();
+        while(var4.hasNext()) {
+            entry2 = (Map.Entry)var4.next();
             if (((Heightmap.Types)entry2.getKey()).sendToClient()) {
                 this.heightmaps.put(((Heightmap.Types)entry2.getKey()).getSerializationKey(), new LongArrayTag(((Heightmap)entry2.getValue()).getRawData()));
             }
@@ -61,17 +59,17 @@ public class ClientboundLevelChunkPacket implements Packet<ClientGamePacketListe
         this.buffer = new byte[this.calculateChunkSize(levelChunk, i)];
         this.availableSections = this.extractChunkData(new FriendlyByteBuf(this.getWriteBuffer()), levelChunk, i);
         this.blockEntitiesTags = Lists.newArrayList();
-        var5 = levelChunk.getBlockEntities().entrySet().iterator();
+        var4 = levelChunk.getBlockEntities().entrySet().iterator();
 
         while(true) {
             BlockEntity blockEntity;
             int j;
             do {
-                if (!var5.hasNext()) {
+                if (!var4.hasNext()) {
                     return;
                 }
 
-                entry2 = (Map.Entry)var5.next();
+                entry2 = (Map.Entry)var4.next();
                 BlockPos blockPos = (BlockPos)entry2.getKey();
                 blockEntity = (BlockEntity)entry2.getValue();
                 j = blockPos.getY() >> 4;
@@ -86,7 +84,6 @@ public class ClientboundLevelChunkPacket implements Packet<ClientGamePacketListe
         this.x = friendlyByteBuf.readInt();
         this.z = friendlyByteBuf.readInt();
         this.fullChunk = friendlyByteBuf.readBoolean();
-        this.forgetOldData = friendlyByteBuf.readBoolean();
         this.availableSections = friendlyByteBuf.readVarInt();
         this.heightmaps = friendlyByteBuf.readNbt();
         if (this.fullChunk) {
@@ -113,7 +110,6 @@ public class ClientboundLevelChunkPacket implements Packet<ClientGamePacketListe
         friendlyByteBuf.writeInt(this.x);
         friendlyByteBuf.writeInt(this.z);
         friendlyByteBuf.writeBoolean(this.fullChunk);
-        friendlyByteBuf.writeBoolean(this.forgetOldData);
         friendlyByteBuf.writeVarInt(this.availableSections);
         friendlyByteBuf.writeNbt(this.heightmaps);
         if (this.biomes != null) {
@@ -195,11 +191,6 @@ public class ClientboundLevelChunkPacket implements Packet<ClientGamePacketListe
     @Environment(EnvType.CLIENT)
     public int getAvailableSections() {
         return this.availableSections;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean forgetOldData() {
-        return this.forgetOldData;
     }
 
     @Environment(EnvType.CLIENT)

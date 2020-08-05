@@ -24,6 +24,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -260,8 +261,8 @@ public class Fox extends Animal {
 
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
-        Biome biome = serverLevelAccessor.getBiome(this.blockPosition());
-        Type type = Fox.Type.byBiome(biome);
+        Optional<ResourceKey<Biome>> optional = serverLevelAccessor.getBiomeName(this.blockPosition());
+        Type type = Fox.Type.byBiome(optional);
         boolean bl = false;
         if (spawnGroupData instanceof FoxGroupData) {
             type = ((FoxGroupData)spawnGroupData).type;
@@ -1354,8 +1355,8 @@ public class Fox extends Animal {
     }
 
     public static enum Type {
-        RED(0, "red", new Biome[]{Biomes.TAIGA, Biomes.TAIGA_HILLS, Biomes.TAIGA_MOUNTAINS, Biomes.GIANT_TREE_TAIGA, Biomes.GIANT_SPRUCE_TAIGA, Biomes.GIANT_TREE_TAIGA_HILLS, Biomes.GIANT_SPRUCE_TAIGA_HILLS}),
-        SNOW(1, "snow", new Biome[]{Biomes.SNOWY_TAIGA, Biomes.SNOWY_TAIGA_HILLS, Biomes.SNOWY_TAIGA_MOUNTAINS});
+        RED(0, "red", new ResourceKey[]{Biomes.TAIGA, Biomes.TAIGA_HILLS, Biomes.TAIGA_MOUNTAINS, Biomes.GIANT_TREE_TAIGA, Biomes.GIANT_SPRUCE_TAIGA, Biomes.GIANT_TREE_TAIGA_HILLS, Biomes.GIANT_SPRUCE_TAIGA_HILLS}),
+        SNOW(1, "snow", new ResourceKey[]{Biomes.SNOWY_TAIGA, Biomes.SNOWY_TAIGA_HILLS, Biomes.SNOWY_TAIGA_MOUNTAINS});
 
         private static final Type[] BY_ID = (Type[])Arrays.stream(values()).sorted(Comparator.comparingInt(Type::getId)).toArray((i) -> {
             return new Type[i];
@@ -1365,20 +1366,16 @@ public class Fox extends Animal {
         }));
         private final int id;
         private final String name;
-        private final List<Biome> biomes;
+        private final List<ResourceKey<Biome>> biomes;
 
-        private Type(int i, String string, Biome... biomes) {
+        private Type(int i, String string, ResourceKey... resourceKeys) {
             this.id = i;
             this.name = string;
-            this.biomes = Arrays.asList(biomes);
+            this.biomes = Arrays.asList(resourceKeys);
         }
 
         public String getName() {
             return this.name;
-        }
-
-        public List<Biome> getBiomes() {
-            return this.biomes;
         }
 
         public int getId() {
@@ -1397,8 +1394,8 @@ public class Fox extends Animal {
             return BY_ID[i];
         }
 
-        public static Type byBiome(Biome biome) {
-            return SNOW.getBiomes().contains(biome) ? SNOW : RED;
+        public static Type byBiome(Optional<ResourceKey<Biome>> optional) {
+            return optional.isPresent() && SNOW.biomes.contains(optional.get()) ? SNOW : RED;
         }
     }
 }

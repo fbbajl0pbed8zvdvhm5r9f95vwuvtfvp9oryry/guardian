@@ -596,7 +596,7 @@ public class ClientLevel extends Level {
     }
 
     public Biome getUncachedNoiseBiome(int i, int j, int k) {
-        return Biomes.PLAINS;
+        return (Biome)this.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getOrThrow(Biomes.PLAINS);
     }
 
     public float getSkyDarken(float f) {

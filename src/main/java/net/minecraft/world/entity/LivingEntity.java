@@ -1280,7 +1280,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected LootContext.Builder createLootContext(boolean bl, DamageSource damageSource) {
-        LootContext.Builder builder = (new LootContext.Builder((ServerLevel)this.level)).withRandom(this.random).withParameter(LootContextParams.THIS_ENTITY, this).withParameter(LootContextParams.BLOCK_POS, this.blockPosition()).withParameter(LootContextParams.DAMAGE_SOURCE, damageSource).withOptionalParameter(LootContextParams.KILLER_ENTITY, damageSource.getEntity()).withOptionalParameter(LootContextParams.DIRECT_KILLER_ENTITY, damageSource.getDirectEntity());
+        LootContext.Builder builder = (new LootContext.Builder((ServerLevel)this.level)).withRandom(this.random).withParameter(LootContextParams.THIS_ENTITY, this).withParameter(LootContextParams.ORIGIN, this.position()).withParameter(LootContextParams.DAMAGE_SOURCE, damageSource).withOptionalParameter(LootContextParams.KILLER_ENTITY, damageSource.getEntity()).withOptionalParameter(LootContextParams.DIRECT_KILLER_ENTITY, damageSource.getDirectEntity());
         if (bl && this.lastHurtByPlayer != null) {
             builder = builder.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, this.lastHurtByPlayer).withLuck(this.lastHurtByPlayer.getLuck());
         }
@@ -2654,7 +2654,10 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected Vec3 getRelativePortalPosition(Direction.Axis axis, BlockUtil.FoundRectangle foundRectangle) {
-        Vec3 vec3 = super.getRelativePortalPosition(axis, foundRectangle);
+        return resetForwardDirectionOfRelativePortalPosition(super.getRelativePortalPosition(axis, foundRectangle));
+    }
+
+    public static Vec3 resetForwardDirectionOfRelativePortalPosition(Vec3 vec3) {
         return new Vec3(vec3.x, vec3.y, 0.0);
     }
 
@@ -2882,11 +2885,6 @@ public abstract class LivingEntity extends Entity {
         return super.isVisuallySwimming() || !this.isFallFlying() && this.getPose() == Pose.FALL_FLYING;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getFallFlyingTicks() {
-        return this.fallFlyTicks;
-    }
-
     public boolean randomTeleport(double d, double e, double f, boolean bl) {
         double g = this.getX();
         double h = this.getY();
@@ -2933,6 +2931,11 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getFallFlyingTicks() {
+        return this.fallFlyTicks;
+    }
+
     public boolean isAffectedByPotions() {
         return true;
     }
@@ -2941,12 +2944,12 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
-    public boolean canTakeItem(ItemStack itemStack) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
+    }
+
+    public boolean canTakeItem(ItemStack itemStack) {
+        return false;
     }
 
     public Packet<?> getAddEntityPacket() {
@@ -3035,15 +3038,15 @@ public abstract class LivingEntity extends Entity {
         this.clearSleepingPos();
     }
 
+    public boolean isInWall() {
+        return !this.isSleeping() && super.isInWall();
+    }
+
     @Nullable
     @Environment(EnvType.CLIENT)
     public Direction getBedOrientation() {
         BlockPos blockPos = (BlockPos)this.getSleepingPos().orElse((Object)null);
         return blockPos != null ? BedBlock.getBedOrientation(this.level, blockPos) : null;
-    }
-
-    public boolean isInWall() {
-        return !this.isSleeping() && super.isInWall();
     }
 
     protected final float getEyeHeight(Pose pose, EntityDimensions entityDimensions) {

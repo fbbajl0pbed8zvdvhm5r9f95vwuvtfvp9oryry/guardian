@@ -40,7 +40,7 @@ public class AdvancementRewards {
 
     public void grant(ServerPlayer serverPlayer) {
         serverPlayer.giveExperiencePoints(this.experience);
-        LootContext lootContext = (new LootContext.Builder(serverPlayer.getLevel())).withParameter(LootContextParams.THIS_ENTITY, serverPlayer).withParameter(LootContextParams.BLOCK_POS, serverPlayer.blockPosition()).withRandom(serverPlayer.getRandom()).create(LootContextParamSets.ADVANCEMENT_REWARD);
+        LootContext lootContext = (new LootContext.Builder(serverPlayer.getLevel())).withParameter(LootContextParams.THIS_ENTITY, serverPlayer).withParameter(LootContextParams.ORIGIN, serverPlayer.position()).withRandom(serverPlayer.getRandom()).create(LootContextParamSets.ADVANCEMENT_REWARD);
         boolean bl = false;
         ResourceLocation[] var4 = this.loot;
         int var5 = var4.length;

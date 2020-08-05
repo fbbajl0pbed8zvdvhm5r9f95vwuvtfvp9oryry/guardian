@@ -391,7 +391,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     public void setPlayerIdleTimeout(int i) {
         super.setPlayerIdleTimeout(i);
         this.settings.update((dedicatedServerProperties) -> {
-            return (DedicatedServerProperties)dedicatedServerProperties.playerIdleTimeout.update(i);
+            return (DedicatedServerProperties)dedicatedServerProperties.playerIdleTimeout.update(this.registryAccess(), i);
         });
     }
 
@@ -496,7 +496,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     public void storeUsingWhiteList(boolean bl) {
         this.settings.update((dedicatedServerProperties) -> {
-            return (DedicatedServerProperties)dedicatedServerProperties.whiteList.update(bl);
+            return (DedicatedServerProperties)dedicatedServerProperties.whiteList.update(this.registryAccess(), bl);
         });
     }
 

@@ -27,7 +27,7 @@ public class LootItemEntityPropertyCondition implements LootItemCondition {
     }
 
     public Set<LootContextParam<?>> getReferencedContextParams() {
-        return ImmutableSet.of(LootContextParams.BLOCK_POS, this.entityTarget.getParam());
+        return ImmutableSet.of(LootContextParams.ORIGIN, this.entityTarget.getParam());
     }
 
     public boolean test(LootContext lootContext) {

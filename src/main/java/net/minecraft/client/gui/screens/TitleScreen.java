@@ -153,8 +153,15 @@ public class TitleScreen extends Screen {
     }
 
     private void createDemoMenuOptions(int i, int j) {
+        boolean bl = this.checkDemoWorldPresence();
         this.addButton(new Button(this.width / 2 - 100, i, 200, 20, new TranslatableComponent("menu.playdemo"), (button) -> {
-            this.minecraft.createLevel("Demo_World", MinecraftServer.DEMO_SETTINGS, RegistryAccess.builtin(), WorldGenSettings.DEMO_SETTINGS);
+            if (bl) {
+                this.minecraft.loadLevel("Demo_World");
+            } else {
+                RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
+                this.minecraft.createLevel("Demo_World", MinecraftServer.DEMO_SETTINGS, registryHolder, WorldGenSettings.demoSettings(registryHolder));
+            }
+
         }));
         this.resetDemoButton = (Button)this.addButton(new Button(this.width / 2 - 100, i + j * 1, 200, 20, new TranslatableComponent("menu.resetdemo"), (button) -> {
             LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
@@ -191,26 +198,27 @@ public class TitleScreen extends Screen {
             }
 
         }));
+        this.resetDemoButton.active = bl;
+    }
 
+    private boolean checkDemoWorldPresence() {
         try {
             LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess("Demo_World");
-            Throwable var4 = null;
+            Throwable var2 = null;
 
+            boolean var3;
             try {
-                LevelSummary levelSummary = levelStorageAccess.getSummary();
-                if (levelSummary == null) {
-                    this.resetDemoButton.active = false;
-                }
-            } catch (Throwable var14) {
-                var4 = var14;
-                throw var14;
+                var3 = levelStorageAccess.getSummary() != null;
+            } catch (Throwable var13) {
+                var2 = var13;
+                throw var13;
             } finally {
                 if (levelStorageAccess != null) {
-                    if (var4 != null) {
+                    if (var2 != null) {
                         try {
                             levelStorageAccess.close();
-                        } catch (Throwable var13) {
-                            var4.addSuppressed(var13);
+                        } catch (Throwable var12) {
+                            var2.addSuppressed(var12);
                         }
                     } else {
                         levelStorageAccess.close();
@@ -218,11 +226,13 @@ public class TitleScreen extends Screen {
                 }
 
             }
-        } catch (IOException var16) {
-            SystemToast.onWorldAccessFailure(this.minecraft, "Demo_World");
-            LOGGER.warn((String)"Failed to read demo world data", (Throwable)var16);
-        }
 
+            return var3;
+        } catch (IOException var15) {
+            SystemToast.onWorldAccessFailure(this.minecraft, "Demo_World");
+            LOGGER.warn((String)"Failed to read demo world data", (Throwable)var15);
+            return false;
+        }
     }
 
     private void realmsButtonClicked() {

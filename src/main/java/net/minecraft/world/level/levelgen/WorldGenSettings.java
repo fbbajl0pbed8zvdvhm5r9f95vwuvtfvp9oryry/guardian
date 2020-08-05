@@ -25,9 +25,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.OverworldBiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -43,8 +45,6 @@ public class WorldGenSettings {
         })).apply(instance, (App)instance.stable(WorldGenSettings::new));
     }).comapFlatMap(WorldGenSettings::guardExperimental, Function.identity());
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final int DEMO_SEED = "North Carolina".hashCode();
-    public static final WorldGenSettings DEMO_SETTINGS;
     private final long seed;
     private final boolean generateFeatures;
     private final boolean generateBonusChest;
@@ -52,7 +52,12 @@ public class WorldGenSettings {
     private final Optional<String> legacyCustomOptions;
 
     private DataResult<WorldGenSettings> guardExperimental() {
-        return this.stable() ? DataResult.success(this, Lifecycle.stable()) : DataResult.success(this);
+        LevelStem levelStem = (LevelStem)this.dimensions.get(LevelStem.OVERWORLD);
+        if (levelStem == null) {
+            return DataResult.error("Overworld settings missing");
+        } else {
+            return this.stable() ? DataResult.success(this, Lifecycle.stable()) : DataResult.success(this);
+        }
     }
 
     private boolean stable() {
@@ -61,6 +66,10 @@ public class WorldGenSettings {
 
     public WorldGenSettings(long l, boolean bl, boolean bl2, MappedRegistry<LevelStem> mappedRegistry) {
         this(l, bl, bl2, mappedRegistry, Optional.empty());
+        LevelStem levelStem = (LevelStem)mappedRegistry.get(LevelStem.OVERWORLD);
+        if (levelStem == null) {
+            throw new IllegalStateException("Overworld settings missing");
+        }
     }
 
     private WorldGenSettings(long l, boolean bl, boolean bl2, MappedRegistry<LevelStem> mappedRegistry, Optional<String> optional) {
@@ -71,14 +80,22 @@ public class WorldGenSettings {
         this.legacyCustomOptions = optional;
     }
 
-    public static WorldGenSettings makeDefault() {
-        long l = (new Random()).nextLong();
-        return new WorldGenSettings(l, true, false, withOverworld(DimensionType.defaultDimensions(l), makeDefaultOverworld(l)));
+    public static WorldGenSettings demoSettings(RegistryAccess registryAccess) {
+        Registry<Biome> registry = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
+        int i = "North Carolina".hashCode();
+        Registry<DimensionType> registry2 = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
+        Registry<NoiseGeneratorSettings> registry3 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
+        return new WorldGenSettings((long)i, true, true, withOverworld((Registry)registry2, (MappedRegistry)DimensionType.defaultDimensions(registry2, registry, registry3, (long)i), makeDefaultOverworld(registry, registry3, (long)i)));
     }
 
-    public static NoiseBasedChunkGenerator makeDefaultOverworld(long l) {
-        return new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, false), l, () -> {
-            return NoiseGeneratorSettings.OVERWORLD;
+    public static WorldGenSettings makeDefault(Registry<DimensionType> registry, Registry<Biome> registry2, Registry<NoiseGeneratorSettings> registry3) {
+        long l = (new Random()).nextLong();
+        return new WorldGenSettings(l, true, false, withOverworld((Registry)registry, (MappedRegistry)DimensionType.defaultDimensions(registry, registry2, registry3, l), makeDefaultOverworld(registry2, registry3, l)));
+    }
+
+    public static NoiseBasedChunkGenerator makeDefaultOverworld(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l) {
+        return new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, false, registry), l, () -> {
+            return (NoiseGeneratorSettings)registry2.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
         });
     }
 
@@ -94,24 +111,24 @@ public class WorldGenSettings {
         return this.generateBonusChest;
     }
 
-    public static MappedRegistry<LevelStem> withOverworld(MappedRegistry<LevelStem> mappedRegistry, ChunkGenerator chunkGenerator) {
+    public static MappedRegistry<LevelStem> withOverworld(Registry<DimensionType> registry, MappedRegistry<LevelStem> mappedRegistry, ChunkGenerator chunkGenerator) {
         LevelStem levelStem = (LevelStem)mappedRegistry.get(LevelStem.OVERWORLD);
         Supplier<DimensionType> supplier = () -> {
-            return levelStem == null ? DimensionType.defaultOverworld() : levelStem.type();
+            return levelStem == null ? (DimensionType)registry.getOrThrow(DimensionType.OVERWORLD_LOCATION) : levelStem.type();
         };
         return withOverworld(mappedRegistry, supplier, chunkGenerator);
     }
 
     public static MappedRegistry<LevelStem> withOverworld(MappedRegistry<LevelStem> mappedRegistry, Supplier<DimensionType> supplier, ChunkGenerator chunkGenerator) {
         MappedRegistry<LevelStem> mappedRegistry2 = new MappedRegistry(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental());
-        mappedRegistry2.register(LevelStem.OVERWORLD, new LevelStem(supplier, chunkGenerator));
+        mappedRegistry2.register(LevelStem.OVERWORLD, new LevelStem(supplier, chunkGenerator), Lifecycle.stable());
         Iterator var4 = mappedRegistry.entrySet().iterator();
 
         while(var4.hasNext()) {
             Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var4.next();
             ResourceKey<LevelStem> resourceKey = (ResourceKey)entry.getKey();
             if (resourceKey != LevelStem.OVERWORLD) {
-                mappedRegistry2.register(resourceKey, entry.getValue());
+                mappedRegistry2.register(resourceKey, entry.getValue(), mappedRegistry.lifecycle(entry.getValue()));
             }
         }
 
@@ -124,7 +141,11 @@ public class WorldGenSettings {
 
     public ChunkGenerator overworld() {
         LevelStem levelStem = (LevelStem)this.dimensions.get(LevelStem.OVERWORLD);
-        return (ChunkGenerator)(levelStem == null ? makeDefaultOverworld((new Random()).nextLong()) : levelStem.generator());
+        if (levelStem == null) {
+            throw new IllegalStateException("Overworld settings missing");
+        } else {
+            return levelStem.generator();
+        }
     }
 
     public ImmutableSet<ResourceKey<Level>> levels() {
@@ -150,7 +171,7 @@ public class WorldGenSettings {
         return new WorldGenSettings(this.seed, this.generateFeatures, true, this.dimensions, this.legacyCustomOptions);
     }
 
-    public static WorldGenSettings create(Properties properties) {
+    public static WorldGenSettings create(RegistryAccess registryAccess, Properties properties) {
         String string = (String)MoreObjects.firstNonNull((String)properties.get("generator-settings"), "");
         properties.put("generator-settings", string);
         String string2 = (String)MoreObjects.firstNonNull((String)properties.get("level-seed"), "");
@@ -170,32 +191,35 @@ public class WorldGenSettings {
                 if (m != 0L) {
                     l = m;
                 }
-            } catch (NumberFormatException var14) {
+            } catch (NumberFormatException var18) {
                 l = (long)string2.hashCode();
             }
         }
 
-        MappedRegistry<LevelStem> mappedRegistry = DimensionType.defaultDimensions(l);
+        Registry<DimensionType> registry = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
+        Registry<Biome> registry2 = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
+        Registry<NoiseGeneratorSettings> registry3 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
+        MappedRegistry<LevelStem> mappedRegistry = DimensionType.defaultDimensions(registry, registry2, registry3, l);
         switch (string5) {
             case "flat":
                 JsonObject jsonObject = !string.isEmpty() ? GsonHelper.parse(string) : new JsonObject();
                 Dynamic<JsonElement> dynamic = new Dynamic(JsonOps.INSTANCE, jsonObject);
-                DataResult var10008 = FlatLevelGeneratorSettings.CODEC.parse(dynamic);
-                Logger var10009 = LOGGER;
-                var10009.getClass();
-                return new WorldGenSettings(l, bl, false, withOverworld(mappedRegistry, new FlatLevelSource((FlatLevelGeneratorSettings)var10008.resultOrPartial(var10009::error).orElseGet(FlatLevelGeneratorSettings::getDefault))));
+                DataResult var10009 = FlatLevelGeneratorSettings.CODEC.parse(dynamic);
+                Logger var10010 = LOGGER;
+                var10010.getClass();
+                return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, new FlatLevelSource((FlatLevelGeneratorSettings)var10009.resultOrPartial(var10010::error).orElseGet(FlatLevelGeneratorSettings::getDefault))));
             case "debug_all_block_states":
-                return new WorldGenSettings(l, bl, false, withOverworld(mappedRegistry, DebugLevelSource.INSTANCE));
+                return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, DebugLevelSource.INSTANCE));
             case "amplified":
-                return new WorldGenSettings(l, bl, false, withOverworld(mappedRegistry, new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, false), l, () -> {
-                    return NoiseGeneratorSettings.AMPLIFIED;
+                return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, false, registry2), l, () -> {
+                    return (NoiseGeneratorSettings)registry3.getOrThrow(NoiseGeneratorSettings.AMPLIFIED);
                 })));
             case "largebiomes":
-                return new WorldGenSettings(l, bl, false, withOverworld(mappedRegistry, new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, true), l, () -> {
-                    return NoiseGeneratorSettings.OVERWORLD;
+                return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, true, registry2), l, () -> {
+                    return (NoiseGeneratorSettings)registry3.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
                 })));
             default:
-                return new WorldGenSettings(l, bl, false, withOverworld(mappedRegistry, makeDefaultOverworld(l)));
+                return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, makeDefaultOverworld(registry2, registry3, l)));
         }
     }
 
@@ -210,11 +234,6 @@ public class WorldGenSettings {
     }
 
     @Environment(EnvType.CLIENT)
-    public WorldGenSettings withDimensions(MappedRegistry<LevelStem> mappedRegistry) {
-        return new WorldGenSettings(this.seed, this.generateFeatures, this.generateBonusChest, mappedRegistry);
-    }
-
-    @Environment(EnvType.CLIENT)
     public WorldGenSettings withSeed(boolean bl, OptionalLong optionalLong) {
         long l = optionalLong.orElse(this.seed);
         MappedRegistry mappedRegistry2;
@@ -226,7 +245,7 @@ public class WorldGenSettings {
             while(var9.hasNext()) {
                 Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var9.next();
                 ResourceKey<LevelStem> resourceKey = (ResourceKey)entry.getKey();
-                mappedRegistry2.register(resourceKey, new LevelStem(((LevelStem)entry.getValue()).typeSupplier(), ((LevelStem)entry.getValue()).generator().withSeed(m)));
+                mappedRegistry2.register(resourceKey, new LevelStem(((LevelStem)entry.getValue()).typeSupplier(), ((LevelStem)entry.getValue()).generator().withSeed(m)), this.dimensions.lifecycle(entry.getValue()));
             }
         } else {
             mappedRegistry2 = this.dimensions;
@@ -240,10 +259,6 @@ public class WorldGenSettings {
         }
 
         return worldGenSettings2;
-    }
-
-    static {
-        DEMO_SETTINGS = new WorldGenSettings((long)DEMO_SEED, true, true, withOverworld(DimensionType.defaultDimensions((long)DEMO_SEED), makeDefaultOverworld((long)DEMO_SEED)));
     }
 }
 

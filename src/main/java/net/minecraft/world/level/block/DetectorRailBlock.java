@@ -66,37 +66,39 @@ public class DetectorRailBlock extends BaseRailBlock {
     }
 
     private void checkPressed(Level level, BlockPos blockPos, BlockState blockState) {
-        boolean bl = (Boolean)blockState.getValue(POWERED);
-        boolean bl2 = false;
-        List<AbstractMinecart> list = this.getInteractingMinecartOfType(level, blockPos, AbstractMinecart.class, (Predicate)null);
-        if (!list.isEmpty()) {
-            bl2 = true;
-        }
+        if (this.canSurvive(blockState, level, blockPos)) {
+            boolean bl = (Boolean)blockState.getValue(POWERED);
+            boolean bl2 = false;
+            List<AbstractMinecart> list = this.getInteractingMinecartOfType(level, blockPos, AbstractMinecart.class, (Predicate)null);
+            if (!list.isEmpty()) {
+                bl2 = true;
+            }
 
-        BlockState blockState3;
-        if (bl2 && !bl) {
-            blockState3 = (BlockState)blockState.setValue(POWERED, true);
-            level.setBlock(blockPos, blockState3, 3);
-            this.updatePowerToConnected(level, blockPos, blockState3, true);
-            level.updateNeighborsAt(blockPos, this);
-            level.updateNeighborsAt(blockPos.below(), this);
-            level.setBlocksDirty(blockPos, blockState, blockState3);
-        }
+            BlockState blockState3;
+            if (bl2 && !bl) {
+                blockState3 = (BlockState)blockState.setValue(POWERED, true);
+                level.setBlock(blockPos, blockState3, 3);
+                this.updatePowerToConnected(level, blockPos, blockState3, true);
+                level.updateNeighborsAt(blockPos, this);
+                level.updateNeighborsAt(blockPos.below(), this);
+                level.setBlocksDirty(blockPos, blockState, blockState3);
+            }
 
-        if (!bl2 && bl) {
-            blockState3 = (BlockState)blockState.setValue(POWERED, false);
-            level.setBlock(blockPos, blockState3, 3);
-            this.updatePowerToConnected(level, blockPos, blockState3, false);
-            level.updateNeighborsAt(blockPos, this);
-            level.updateNeighborsAt(blockPos.below(), this);
-            level.setBlocksDirty(blockPos, blockState, blockState3);
-        }
+            if (!bl2 && bl) {
+                blockState3 = (BlockState)blockState.setValue(POWERED, false);
+                level.setBlock(blockPos, blockState3, 3);
+                this.updatePowerToConnected(level, blockPos, blockState3, false);
+                level.updateNeighborsAt(blockPos, this);
+                level.updateNeighborsAt(blockPos.below(), this);
+                level.setBlocksDirty(blockPos, blockState, blockState3);
+            }
 
-        if (bl2) {
-            level.getBlockTicks().scheduleTick(blockPos, this, 20);
-        }
+            if (bl2) {
+                level.getBlockTicks().scheduleTick(blockPos, this, 20);
+            }
 
-        level.updateNeighbourForOutputSignal(blockPos, this);
+            level.updateNeighbourForOutputSignal(blockPos, this);
+        }
     }
 
     protected void updatePowerToConnected(Level level, BlockPos blockPos, BlockState blockState, boolean bl) {

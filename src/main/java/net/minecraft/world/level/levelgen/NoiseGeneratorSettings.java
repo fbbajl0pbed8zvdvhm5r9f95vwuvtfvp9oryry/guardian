@@ -11,6 +11,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.resources.RegistryFileCodec;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,19 +31,15 @@ public final class NoiseGeneratorSettings {
     private final int bedrockFloorPosition;
     private final int seaLevel;
     private final boolean disableMobGeneration;
-    private final Optional<ResourceLocation> preset;
-    public static final NoiseGeneratorSettings OVERWORLD;
-    public static final NoiseGeneratorSettings AMPLIFIED;
-    public static final NoiseGeneratorSettings NETHER;
-    public static final NoiseGeneratorSettings END;
-    public static final NoiseGeneratorSettings CAVES;
-    public static final NoiseGeneratorSettings FLOATING_ISLANDS;
+    public static final ResourceKey<NoiseGeneratorSettings> OVERWORLD;
+    public static final ResourceKey<NoiseGeneratorSettings> AMPLIFIED;
+    public static final ResourceKey<NoiseGeneratorSettings> NETHER;
+    public static final ResourceKey<NoiseGeneratorSettings> END;
+    public static final ResourceKey<NoiseGeneratorSettings> CAVES;
+    public static final ResourceKey<NoiseGeneratorSettings> FLOATING_ISLANDS;
+    private static final NoiseGeneratorSettings BUILTIN_OVERWORLD;
 
     private NoiseGeneratorSettings(StructureSettings structureSettings, NoiseSettings noiseSettings, BlockState blockState, BlockState blockState2, int i, int j, int k, boolean bl) {
-        this(structureSettings, noiseSettings, blockState, blockState2, i, j, k, bl, Optional.empty());
-    }
-
-    private NoiseGeneratorSettings(StructureSettings structureSettings, NoiseSettings noiseSettings, BlockState blockState, BlockState blockState2, int i, int j, int k, boolean bl, Optional<ResourceLocation> optional) {
         this.structureSettings = structureSettings;
         this.noiseSettings = noiseSettings;
         this.defaultBlock = blockState;
@@ -51,7 +48,6 @@ public final class NoiseGeneratorSettings {
         this.bedrockFloorPosition = j;
         this.seaLevel = k;
         this.disableMobGeneration = bl;
-        this.preset = optional;
     }
 
     public StructureSettings structureSettings() {
@@ -87,38 +83,48 @@ public final class NoiseGeneratorSettings {
         return this.disableMobGeneration;
     }
 
-    public boolean stable(NoiseGeneratorSettings noiseGeneratorSettings) {
-        return Objects.equals(this.preset, noiseGeneratorSettings.preset);
+    public boolean stable(ResourceKey<NoiseGeneratorSettings> resourceKey) {
+        return Objects.equals(this, BuiltinRegistries.NOISE_GENERATOR_SETTINGS.get(resourceKey));
     }
 
-    private static NoiseGeneratorSettings register(NoiseGeneratorSettings noiseGeneratorSettings) {
-        BuiltinRegistries.register(BuiltinRegistries.NOISE_GENERATOR_SETTINGS, (ResourceLocation)((ResourceLocation)noiseGeneratorSettings.preset.orElseThrow(IllegalStateException::new)), noiseGeneratorSettings);
+    private static NoiseGeneratorSettings register(ResourceKey<NoiseGeneratorSettings> resourceKey, NoiseGeneratorSettings noiseGeneratorSettings) {
+        BuiltinRegistries.register(BuiltinRegistries.NOISE_GENERATOR_SETTINGS, (ResourceLocation)resourceKey.location(), noiseGeneratorSettings);
         return noiseGeneratorSettings;
     }
 
+    public static NoiseGeneratorSettings bootstrap() {
+        return BUILTIN_OVERWORLD;
+    }
+
     private static NoiseGeneratorSettings end(StructureSettings structureSettings, BlockState blockState, BlockState blockState2, ResourceLocation resourceLocation, boolean bl, boolean bl2) {
-        return new NoiseGeneratorSettings(structureSettings, new NoiseSettings(128, new NoiseSamplingSettings(2.0, 1.0, 80.0, 160.0), new NoiseSlideSettings(-3000, 64, -46), new NoiseSlideSettings(-30, 7, 1), 2, 1, 0.0, 0.0, true, false, bl2, false), blockState, blockState2, -10, -10, 0, bl, Optional.of(resourceLocation));
+        return new NoiseGeneratorSettings(structureSettings, new NoiseSettings(128, new NoiseSamplingSettings(2.0, 1.0, 80.0, 160.0), new NoiseSlideSettings(-3000, 64, -46), new NoiseSlideSettings(-30, 7, 1), 2, 1, 0.0, 0.0, true, false, bl2, false), blockState, blockState2, -10, -10, 0, bl);
     }
 
     private static NoiseGeneratorSettings nether(StructureSettings structureSettings, BlockState blockState, BlockState blockState2, ResourceLocation resourceLocation) {
         Map<StructureFeature<?>, StructureFeatureConfiguration> map = Maps.newHashMap(StructureSettings.DEFAULTS);
         map.put(StructureFeature.RUINED_PORTAL, new StructureFeatureConfiguration(25, 10, 34222645));
-        return new NoiseGeneratorSettings(new StructureSettings(Optional.ofNullable(structureSettings.stronghold()), map), new NoiseSettings(128, new NoiseSamplingSettings(1.0, 3.0, 80.0, 60.0), new NoiseSlideSettings(120, 3, 0), new NoiseSlideSettings(320, 4, -1), 1, 2, 0.0, 0.019921875, false, false, false, false), blockState, blockState2, 0, 0, 32, false, Optional.of(resourceLocation));
+        return new NoiseGeneratorSettings(new StructureSettings(Optional.ofNullable(structureSettings.stronghold()), map), new NoiseSettings(128, new NoiseSamplingSettings(1.0, 3.0, 80.0, 60.0), new NoiseSlideSettings(120, 3, 0), new NoiseSlideSettings(320, 4, -1), 1, 2, 0.0, 0.019921875, false, false, false, false), blockState, blockState2, 0, 0, 32, false);
     }
 
     private static NoiseGeneratorSettings overworld(StructureSettings structureSettings, boolean bl, ResourceLocation resourceLocation) {
         double d = 0.9999999814507745;
-        return new NoiseGeneratorSettings(structureSettings, new NoiseSettings(256, new NoiseSamplingSettings(0.9999999814507745, 0.9999999814507745, 80.0, 160.0), new NoiseSlideSettings(-10, 3, 0), new NoiseSlideSettings(-30, 0, 0), 1, 2, 1.0, -0.46875, true, true, false, bl), Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState(), -10, 0, 63, false, Optional.of(resourceLocation));
+        return new NoiseGeneratorSettings(structureSettings, new NoiseSettings(256, new NoiseSamplingSettings(0.9999999814507745, 0.9999999814507745, 80.0, 160.0), new NoiseSlideSettings(-10, 3, 0), new NoiseSlideSettings(-30, 0, 0), 1, 2, 1.0, -0.46875, true, true, false, bl), Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState(), -10, 0, 63, false);
     }
 
     static {
         CODEC = RegistryFileCodec.create(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, DIRECT_CODEC);
-        OVERWORLD = register(overworld(new StructureSettings(true), false, new ResourceLocation("overworld")));
-        AMPLIFIED = register(overworld(new StructureSettings(true), true, new ResourceLocation("amplified")));
-        NETHER = register(nether(new StructureSettings(false), Blocks.NETHERRACK.defaultBlockState(), Blocks.LAVA.defaultBlockState(), new ResourceLocation("nether")));
-        END = register(end(new StructureSettings(false), Blocks.END_STONE.defaultBlockState(), Blocks.AIR.defaultBlockState(), new ResourceLocation("end"), true, true));
-        CAVES = register(nether(new StructureSettings(false), Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState(), new ResourceLocation("caves")));
-        FLOATING_ISLANDS = register(end(new StructureSettings(false), Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState(), new ResourceLocation("floating_islands"), false, false));
+        OVERWORLD = ResourceKey.create(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, new ResourceLocation("overworld"));
+        AMPLIFIED = ResourceKey.create(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, new ResourceLocation("amplified"));
+        NETHER = ResourceKey.create(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, new ResourceLocation("nether"));
+        END = ResourceKey.create(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, new ResourceLocation("end"));
+        CAVES = ResourceKey.create(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, new ResourceLocation("caves"));
+        FLOATING_ISLANDS = ResourceKey.create(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, new ResourceLocation("floating_islands"));
+        BUILTIN_OVERWORLD = register(OVERWORLD, overworld(new StructureSettings(true), false, OVERWORLD.location()));
+        register(AMPLIFIED, overworld(new StructureSettings(true), true, AMPLIFIED.location()));
+        register(NETHER, nether(new StructureSettings(false), Blocks.NETHERRACK.defaultBlockState(), Blocks.LAVA.defaultBlockState(), NETHER.location()));
+        register(END, end(new StructureSettings(false), Blocks.END_STONE.defaultBlockState(), Blocks.AIR.defaultBlockState(), END.location(), true, true));
+        register(CAVES, nether(new StructureSettings(true), Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState(), CAVES.location()));
+        register(FLOATING_ISLANDS, end(new StructureSettings(true), Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState(), FLOATING_ISLANDS.location(), false, false));
     }
 }
 

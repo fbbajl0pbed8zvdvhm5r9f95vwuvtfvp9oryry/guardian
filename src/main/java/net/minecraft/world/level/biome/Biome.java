@@ -1,11 +1,9 @@
 package net.minecraft.world.level.biome;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.datafixers.util.Function5;
-import com.mojang.datafixers.util.Function6;
-import com.mojang.datafixers.util.Function8;
+import com.mojang.datafixers.util.Function7;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -17,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
-import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -77,9 +74,7 @@ public final class Biome {
             return biome.generationSettings;
         }), MobSpawnSettings.CODEC.forGetter((biome) -> {
             return biome.mobSettings;
-        }), Codec.STRING.optionalFieldOf("parent").forGetter((biome) -> {
-            return Optional.ofNullable(biome.parent);
-        })).apply(instance, (Function8)(Biome::new));
+        })).apply(instance, (Function7)(Biome::new));
     });
     public static final Codec<Biome> NETWORK_CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(Biome.ClimateSettings.CODEC.forGetter((biome) -> {
@@ -92,14 +87,11 @@ public final class Biome {
             return biome.scale;
         }), BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter((biome) -> {
             return biome.specialEffects;
-        }), Codec.STRING.optionalFieldOf("parent").forGetter((biome) -> {
-            return Optional.ofNullable(biome.parent);
-        })).apply(instance, (Function6)((climateSettings, biomeCategory, float_, float_2, biomeSpecialEffects, optional) -> {
-            return new Biome(climateSettings, biomeCategory, float_, float_2, biomeSpecialEffects, BiomeGenerationSettings.EMPTY, MobSpawnSettings.EMPTY, optional);
+        })).apply(instance, (Function5)((climateSettings, biomeCategory, float_, float_2, biomeSpecialEffects) -> {
+            return new Biome(climateSettings, biomeCategory, float_, float_2, biomeSpecialEffects, BiomeGenerationSettings.EMPTY, MobSpawnSettings.EMPTY);
         }));
     });
     public static final Codec<Supplier<Biome>> CODEC;
-    public static final Set<Biome> EXPLORABLE_BIOMES;
     private final Map<Integer, List<StructureFeature<?>>> structuresByStep;
     private static final PerlinSimplexNoise TEMPERATURE_NOISE;
     private static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE;
@@ -109,13 +101,11 @@ public final class Biome {
     private final MobSpawnSettings mobSettings;
     private final float depth;
     private final float scale;
-    @Nullable
-    protected final String parent;
     private final BiomeCategory biomeCategory;
     private final BiomeSpecialEffects specialEffects;
     private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache;
 
-    private Biome(ClimateSettings climateSettings, BiomeCategory biomeCategory, float f, float g, BiomeSpecialEffects biomeSpecialEffects, BiomeGenerationSettings biomeGenerationSettings, MobSpawnSettings mobSpawnSettings, Optional<String> optional) {
+    private Biome(ClimateSettings climateSettings, BiomeCategory biomeCategory, float f, float g, BiomeSpecialEffects biomeSpecialEffects, BiomeGenerationSettings biomeGenerationSettings, MobSpawnSettings mobSpawnSettings) {
         this.structuresByStep = (Map)Registry.STRUCTURE_FEATURE.stream().collect(Collectors.groupingBy((structureFeature) -> {
             return structureFeature.step().ordinal();
         }));
@@ -136,11 +126,6 @@ public final class Biome {
         this.depth = f;
         this.scale = g;
         this.specialEffects = biomeSpecialEffects;
-        this.parent = (String)optional.orElse((Object)null);
-    }
-
-    public boolean isMutated() {
-        return this.parent != null;
     }
 
     @Environment(EnvType.CLIENT)
@@ -321,16 +306,6 @@ public final class Biome {
         configuredSurfaceBuilder.apply(random, chunkAccess, this, i, j, k, d, blockState, blockState2, l, m);
     }
 
-    public BiomeTempCategory getTemperatureCategory() {
-        if (this.biomeCategory == Biome.BiomeCategory.OCEAN) {
-            return Biome.BiomeTempCategory.OCEAN;
-        } else if ((double)this.getBaseTemperature() < 0.2) {
-            return Biome.BiomeTempCategory.COLD;
-        } else {
-            return (double)this.getBaseTemperature() < 1.0 ? Biome.BiomeTempCategory.MEDIUM : Biome.BiomeTempCategory.WARM;
-        }
-    }
-
     public final float getDepth() {
         return this.depth;
     }
@@ -349,10 +324,6 @@ public final class Biome {
 
     public BiomeSpecialEffects getSpecialEffects() {
         return this.specialEffects;
-    }
-
-    public final BiomeCategory getBiomeCategory() {
-        return this.biomeCategory;
     }
 
     @Environment(EnvType.CLIENT)
@@ -390,9 +361,8 @@ public final class Biome {
         return this.specialEffects.getBackgroundMusic();
     }
 
-    @Nullable
-    public String getParent() {
-        return this.parent;
+    public final BiomeCategory getBiomeCategory() {
+        return this.biomeCategory;
     }
 
     public String toString() {
@@ -402,7 +372,6 @@ public final class Biome {
 
     static {
         CODEC = RegistryFileCodec.create(Registry.BIOME_REGISTRY, DIRECT_CODEC);
-        EXPLORABLE_BIOMES = Sets.newHashSet();
         TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(1234L), ImmutableList.of(0));
         FROZEN_TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(3456L), ImmutableList.of(-2, -1, 0));
         BIOME_INFO_NOISE = new PerlinSimplexNoise(new WorldgenRandom(2345L), ImmutableList.of(0));
@@ -508,8 +477,6 @@ public final class Biome {
         @Nullable
         private Float downfall;
         @Nullable
-        private String parent;
-        @Nullable
         private BiomeSpecialEffects specialEffects;
         @Nullable
         private MobSpawnSettings mobSpawnSettings;
@@ -550,11 +517,6 @@ public final class Biome {
             return this;
         }
 
-        public BiomeBuilder parent(@Nullable String string) {
-            this.parent = string;
-            return this;
-        }
-
         public BiomeBuilder specialEffects(BiomeSpecialEffects biomeSpecialEffects) {
             this.specialEffects = biomeSpecialEffects;
             return this;
@@ -577,14 +539,14 @@ public final class Biome {
 
         public Biome build() {
             if (this.precipitation != null && this.biomeCategory != null && this.depth != null && this.scale != null && this.temperature != null && this.downfall != null && this.specialEffects != null && this.mobSpawnSettings != null && this.generationSettings != null) {
-                return new Biome(new ClimateSettings(this.precipitation, this.temperature, this.temperatureModifier, this.downfall), this.biomeCategory, this.depth, this.scale, this.specialEffects, this.generationSettings, this.mobSpawnSettings, Optional.ofNullable(this.parent));
+                return new Biome(new ClimateSettings(this.precipitation, this.temperature, this.temperatureModifier, this.downfall), this.biomeCategory, this.depth, this.scale, this.specialEffects, this.generationSettings, this.mobSpawnSettings);
             } else {
                 throw new IllegalStateException("You are missing parameters to build a proper biome\n" + this);
             }
         }
 
         public String toString() {
-            return "BiomeBuilder{\nprecipitation=" + this.precipitation + ",\nbiomeCategory=" + this.biomeCategory + ",\ndepth=" + this.depth + ",\nscale=" + this.scale + ",\ntemperature=" + this.temperature + ",\ntemperatureModifier=" + this.temperatureModifier + ",\ndownfall=" + this.downfall + ",\nspecialEffects=" + this.specialEffects + ",\nmobSpawnSettings=" + this.mobSpawnSettings + ",\ngenerationSettings=" + this.generationSettings + ",\nparent='" + this.parent + '\'' + "\n" + '}';
+            return "BiomeBuilder{\nprecipitation=" + this.precipitation + ",\nbiomeCategory=" + this.biomeCategory + ",\ndepth=" + this.depth + ",\nscale=" + this.scale + ",\ntemperature=" + this.temperature + ",\ntemperatureModifier=" + this.temperatureModifier + ",\ndownfall=" + this.downfall + ",\nspecialEffects=" + this.specialEffects + ",\nmobSpawnSettings=" + this.mobSpawnSettings + ",\ngenerationSettings=" + this.generationSettings + ",\n" + '}';
         }
     }
 
@@ -701,26 +663,6 @@ public final class Biome {
         }
 
         public String getSerializedName() {
-            return this.name;
-        }
-    }
-
-    public static enum BiomeTempCategory {
-        OCEAN("ocean"),
-        COLD("cold"),
-        MEDIUM("medium"),
-        WARM("warm");
-
-        private static final Map<String, BiomeTempCategory> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(BiomeTempCategory::getName, (biomeTempCategory) -> {
-            return biomeTempCategory;
-        }));
-        private final String name;
-
-        private BiomeTempCategory(String string) {
-            this.name = string;
-        }
-
-        public String getName() {
             return this.name;
         }
     }

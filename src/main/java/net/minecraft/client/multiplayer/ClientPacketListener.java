@@ -731,9 +731,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
             this.level.reAddEntitiesToChunk(levelChunk);
         }
 
-        int l;
-        for(l = 0; l < 16; ++l) {
-            this.level.setSectionDirtyWithNeighbors(i, l, j);
+        for(int k = 0; k < 16; ++k) {
+            this.level.setSectionDirtyWithNeighbors(i, k, j);
         }
 
         Iterator var10 = clientboundLevelChunkPacket.getBlockEntitiesTags().iterator();
@@ -745,24 +744,6 @@ public class ClientPacketListener implements ClientGamePacketListener {
             if (blockEntity != null) {
                 blockEntity.load(this.level.getBlockState(blockPos), compoundTag);
             }
-        }
-
-        if (!clientboundLevelChunkPacket.forgetOldData()) {
-            this.level.getLightEngine().enableLightSources(levelChunk.getPos(), false);
-            l = clientboundLevelChunkPacket.getAvailableSections();
-
-            for(int m = 0; m < 16; ++m) {
-                if ((l & 1 << m) != 0) {
-                    this.level.getLightEngine().queueSectionData(LightLayer.BLOCK, SectionPos.of(levelChunk.getPos(), m), new DataLayer(), false);
-                    this.level.getLightEngine().queueSectionData(LightLayer.SKY, SectionPos.of(levelChunk.getPos(), m), new DataLayer(), false);
-                }
-            }
-
-            this.level.getLightEngine().runUpdates(Integer.MAX_VALUE, true, true);
-            this.level.getLightEngine().enableLightSources(levelChunk.getPos(), true);
-            levelChunk.getLights().forEach((blockPosx) -> {
-                this.level.getLightEngine().onBlockEmissionIncrease(blockPosx, levelChunk.getLightEmission(blockPosx));
-            });
         }
 
     }

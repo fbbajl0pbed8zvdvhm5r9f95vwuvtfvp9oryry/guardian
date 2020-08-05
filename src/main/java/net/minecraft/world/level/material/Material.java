@@ -8,6 +8,7 @@ public final class Material {
     public static final Material PLANT;
     public static final Material WATER_PLANT;
     public static final Material REPLACEABLE_PLANT;
+    public static final Material REPLACEABLE_FIREPROOF_PLANT;
     public static final Material REPLACEABLE_WATER_PLANT;
     public static final Material WATER;
     public static final Material BUBBLE_COLUMN;
@@ -104,6 +105,7 @@ public final class Material {
         PLANT = (new Builder(MaterialColor.PLANT)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().build();
         WATER_PLANT = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().build();
         REPLACEABLE_PLANT = (new Builder(MaterialColor.PLANT)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().flammable().build();
+        REPLACEABLE_FIREPROOF_PLANT = (new Builder(MaterialColor.PLANT)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().build();
         REPLACEABLE_WATER_PLANT = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().build();
         WATER = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().liquid().build();
         BUBBLE_COLUMN = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().liquid().build();
