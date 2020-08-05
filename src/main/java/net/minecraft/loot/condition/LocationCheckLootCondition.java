@@ -9,6 +9,7 @@ import net.minecraft.predicate.entity.LocationPredicate;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.JsonSerializer;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 
 public class LocationCheckLootCondition implements LootCondition {
     private final LocationPredicate predicate;
@@ -25,10 +26,10 @@ public class LocationCheckLootCondition implements LootCondition {
     }
 
     public boolean test(LootContext lootContext) {
-        BlockPos blockPos = lootContext.get(LootContextParameters.POSITION);
-        return blockPos != null
+        Vec3d vec3d = lootContext.get(LootContextParameters.ORIGIN);
+        return vec3d != null
             && this.predicate
-                .test(lootContext.getWorld(), blockPos.getX() + this.offset.getX(), blockPos.getY() + this.offset.getY(), blockPos.getZ() + this.offset.getZ());
+                .test(lootContext.getWorld(), vec3d.getX() + this.offset.getX(), vec3d.getY() + this.offset.getY(), vec3d.getZ() + this.offset.getZ());
     }
 
     public static LootCondition.Builder builder(LocationPredicate.Builder predicateBuilder) {

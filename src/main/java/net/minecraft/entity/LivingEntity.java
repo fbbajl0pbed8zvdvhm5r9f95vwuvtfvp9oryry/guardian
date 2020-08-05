@@ -1337,7 +1337,7 @@ public abstract class LivingEntity extends Entity {
         LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world)
             .random(this.random)
             .parameter(LootContextParameters.THIS_ENTITY, this)
-            .parameter(LootContextParameters.POSITION, this.getBlockPos())
+            .parameter(LootContextParameters.ORIGIN, this.getPos())
             .parameter(LootContextParameters.DAMAGE_SOURCE, source)
             .optionalParameter(LootContextParameters.KILLER_ENTITY, source.getAttacker())
             .optionalParameter(LootContextParameters.DIRECT_KILLER_ENTITY, source.getSource());
@@ -2725,7 +2725,10 @@ public abstract class LivingEntity extends Entity {
 
     @Override
     protected Vec3d method_30633(Direction.Axis axis, class_5459.class_5460 lvt2) {
-        Vec3d vec3d = super.method_30633(axis, lvt2);
+        return method_31079(super.method_30633(axis, lvt2));
+    }
+
+    public static Vec3d method_31079(Vec3d vec3d) {
         return new Vec3d(vec3d.x, vec3d.y, 0.0);
     }
 
@@ -2949,11 +2952,6 @@ public abstract class LivingEntity extends Entity {
         return super.isInSwimmingPose() || !this.isFallFlying() && this.getPose() == EntityPose.FALL_FLYING;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getRoll() {
-        return this.roll;
-    }
-
     public boolean teleport(double x, double y, double z, boolean particleEffects) {
         double d = this.getX();
         double e = this.getY();
@@ -3000,6 +2998,11 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getRoll() {
+        return this.roll;
+    }
+
     public boolean isAffectedBySplashPotions() {
         return true;
     }
@@ -3008,12 +3011,12 @@ public abstract class LivingEntity extends Entity {
         return true;
     }
 
-    public boolean canEquip(ItemStack stack) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setNearbySongPlaying(BlockPos songPosition, boolean playing) {
+    }
+
+    public boolean canEquip(ItemStack stack) {
+        return false;
     }
 
     @Override
@@ -3105,16 +3108,16 @@ public abstract class LivingEntity extends Entity {
         this.clearSleepingPosition();
     }
 
+    @Override
+    public boolean isInsideWall() {
+        return !this.isSleeping() && super.isInsideWall();
+    }
+
     @Nullable
     @Environment(EnvType.CLIENT)
     public Direction getSleepingDirection() {
         BlockPos blockPos = this.getSleepingPosition().orElse(null);
         return blockPos != null ? BedBlock.getDirection(this.world, blockPos) : null;
-    }
-
-    @Override
-    public boolean isInsideWall() {
-        return !this.isSleeping() && super.isInsideWall();
     }
 
     @Override

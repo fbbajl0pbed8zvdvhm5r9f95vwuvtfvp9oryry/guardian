@@ -58,14 +58,14 @@ public final class DimensionOptions {
         for (RegistryKey<DimensionOptions> registryKey : BASE_DIMENSIONS) {
             DimensionOptions dimensionOptions = simpleRegistry.get(registryKey);
             if (dimensionOptions != null) {
-                simpleRegistry2.add(registryKey, dimensionOptions);
+                simpleRegistry2.add(registryKey, dimensionOptions, simpleRegistry.method_31139(dimensionOptions));
             }
         }
 
         for (Entry<RegistryKey<DimensionOptions>, DimensionOptions> entry : simpleRegistry.getEntries()) {
             RegistryKey<DimensionOptions> registryKey2 = entry.getKey();
             if (!BASE_DIMENSIONS.contains(registryKey2)) {
-                simpleRegistry2.add(registryKey2, entry.getValue());
+                simpleRegistry2.add(registryKey2, entry.getValue(), simpleRegistry.method_31139(entry.getValue()));
             }
         }
 
@@ -85,15 +85,15 @@ public final class DimensionOptions {
             return false;
         }
 
-        if (entry.getValue().getDimensionType() != DimensionType.OVERWORLD && entry.getValue().getDimensionType() != DimensionType.OVERWORLD_CAVES) {
+        if (!entry.getValue().getDimensionType().method_31108(DimensionType.OVERWORLD) && entry.getValue().getDimensionType() != DimensionType.OVERWORLD_CAVES) {
             return false;
         }
 
-        if (entry2.getValue().getDimensionType() != DimensionType.THE_NETHER) {
+        if (!entry2.getValue().getDimensionType().method_31108(DimensionType.THE_NETHER)) {
             return false;
         }
 
-        if (entry3.getValue().getDimensionType() != DimensionType.THE_END) {
+        if (!entry3.getValue().getDimensionType().method_31108(DimensionType.THE_END)) {
             return false;
         }
 

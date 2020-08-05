@@ -3,24 +3,19 @@ package net.minecraft.util.dynamic;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonIOException;
-import com.google.gson.JsonParser;
-import com.google.gson.JsonSyntaxException;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.Supplier;
-import net.minecraft.resource.Resource;
+import net.minecraft.class_5382$class_5506;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.DynamicRegistryManager;
@@ -33,20 +28,32 @@ import org.apache.logging.log4j.Logger;
 
 public class RegistryOps<T> extends ForwardingDynamicOps<T> {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final ResourceManager resourceManager;
+    private final class_5382$class_5506 field_26738;
     private final DynamicRegistryManager.Impl registryManager;
-    private final Map<RegistryKey<? extends Registry<?>>, RegistryOps.ValueHolder<?>> valueHolders = Maps.newIdentityHashMap();
+    private final Map<RegistryKey<? extends Registry<?>>, RegistryOps.ValueHolder<?>> valueHolders;
+    private final RegistryOps<JsonElement> field_26739;
 
     public static <T> RegistryOps<T> of(DynamicOps<T> delegate, ResourceManager resourceManager, DynamicRegistryManager.Impl impl) {
-        RegistryOps<T> registryOps = new RegistryOps<>(delegate, resourceManager, impl);
+        return method_31150(delegate, class_5382$class_5506.method_31154(resourceManager), impl);
+    }
+
+    public static <T> RegistryOps<T> method_31150(DynamicOps<T> dynamicOps, class_5382$class_5506 lvt1, DynamicRegistryManager.Impl impl) {
+        RegistryOps<T> registryOps = new RegistryOps<>(dynamicOps, lvt1, impl, Maps.newIdentityHashMap());
         DynamicRegistryManager.load(impl, registryOps);
         return registryOps;
     }
 
-    private RegistryOps(DynamicOps<T> delegate, ResourceManager resourceManager, DynamicRegistryManager.Impl impl) {
+    private RegistryOps(
+        DynamicOps<T> delegate,
+        class_5382$class_5506 lvt2,
+        DynamicRegistryManager.Impl impl,
+        IdentityHashMap<RegistryKey<? extends Registry<?>>, RegistryOps.ValueHolder<?>> identityHashMap
+    ) {
         super(delegate);
-        this.resourceManager = resourceManager;
+        this.field_26738 = lvt2;
         this.registryManager = impl;
+        this.valueHolders = identityHashMap;
+        this.field_26739 = delegate == JsonOps.INSTANCE ? this : new RegistryOps<>(JsonOps.INSTANCE, lvt2, impl, identityHashMap);
     }
 
     /**
@@ -66,7 +73,7 @@ public class RegistryOps<T> extends ForwardingDynamicOps<T> {
         MutableRegistry<E> mutableRegistry = optional.get();
         DataResult<Pair<Identifier, T>> dataResult = Identifier.CODEC.decode(this.delegate, object);
         if (!dataResult.result().isPresent()) {
-            return codec.decode(this.delegate, object).map(pairx -> pairx.mapFirst(objectx -> () -> (E)objectx));
+            return codec.decode(this, object).map(pairx -> pairx.mapFirst(objectx -> () -> (E)objectx));
         }
 
         Pair<Identifier, T> pair = dataResult.result().get();
@@ -77,23 +84,22 @@ public class RegistryOps<T> extends ForwardingDynamicOps<T> {
     /**
      * Loads elements into a registry just loaded from a decoder.
      */
-    public <E> DataResult<SimpleRegistry<E>> loadToRegistry(SimpleRegistry<E> registry, RegistryKey<? extends Registry<E>> registryRef, Codec<E> codec) {
-        Identifier identifier = registryRef.getValue();
-        Collection<Identifier> collection = this.resourceManager.findResources(identifier.getPath(), stringx -> stringx.endsWith(".json"));
+    public <E> DataResult<SimpleRegistry<E>> loadToRegistry(SimpleRegistry<E> registry, RegistryKey<? extends Registry<E>> registryKey, Codec<E> codec) {
+        Collection<Identifier> collection = this.field_26738.method_31156(registryKey);
         DataResult<SimpleRegistry<E>> dataResult = DataResult.success(registry, Lifecycle.stable());
-        String string = identifier.getPath() + "/";
+        String string = registryKey.getValue().getPath() + "/";
 
-        for (Identifier identifier2 : collection) {
-            String string2 = identifier2.getPath();
+        for (Identifier identifier : collection) {
+            String string2 = identifier.getPath();
             if (!string2.endsWith(".json")) {
-                LOGGER.warn("Skipping resource {} since it is not a json file", identifier2);
+                LOGGER.warn("Skipping resource {} since it is not a json file", identifier);
             } else if (!string2.startsWith(string)) {
-                LOGGER.warn("Skipping resource {} since it does not have a registry name prefix", identifier2);
+                LOGGER.warn("Skipping resource {} since it does not have a registry name prefix", identifier);
             } else {
                 String string3 = string2.substring(string.length(), string2.length() - ".json".length());
-                Identifier identifier3 = new Identifier(identifier2.getNamespace(), string3);
+                Identifier identifier2 = new Identifier(identifier.getNamespace(), string3);
                 dataResult = dataResult.flatMap(
-                    simpleRegistry -> this.readSupplier(registryRef, simpleRegistry, codec, identifier3).map(supplier -> simpleRegistry)
+                    simpleRegistry -> this.readSupplier(registryKey, simpleRegistry, codec, identifier2).map(supplier -> simpleRegistry)
                 );
             }
         }
@@ -107,64 +113,53 @@ public class RegistryOps<T> extends ForwardingDynamicOps<T> {
      * <p>This logic is used by both {@code decodeOrId} and {@code loadToRegistry}.</p>
      */
     private <E> DataResult<Supplier<E>> readSupplier(
-        RegistryKey<? extends Registry<E>> registryRef, MutableRegistry<E> mutableRegistry, Codec<E> codec, Identifier elementId
+        RegistryKey<? extends Registry<E>> registryKey, MutableRegistry<E> mutableRegistry, Codec<E> codec, Identifier elementId
     ) {
-        RegistryKey<E> registryKey = RegistryKey.of(registryRef, elementId);
-        RegistryOps.ValueHolder<E> valueHolder = this.getValueHolder(registryRef);
-        DataResult<Supplier<E>> dataResult = valueHolder.values.get(registryKey);
+        RegistryKey<E> registryKey2 = RegistryKey.of(registryKey, elementId);
+        RegistryOps.ValueHolder<E> valueHolder = this.getValueHolder(registryKey);
+        DataResult<Supplier<E>> dataResult = valueHolder.values.get(registryKey2);
         if (dataResult != null) {
             return dataResult;
         }
 
         Supplier<E> supplier = Suppliers.memoize(() -> {
-            E object = mutableRegistry.get(registryKey);
+            E object = mutableRegistry.get(registryKey2);
             if (object == null) {
-                throw new RuntimeException("Error during recursive registry parsing, element resolved too early: " + registryKey);
+                throw new RuntimeException("Error during recursive registry parsing, element resolved too early: " + registryKey2);
             } else {
                 return (T)object;
             }
         });
-        valueHolder.values.put(registryKey, DataResult.success(supplier));
-        DataResult<E> dataResult2 = this.readElement(registryRef, registryKey, codec);
+        valueHolder.values.put(registryKey2, DataResult.success(supplier));
+        DataResult<Pair<E, OptionalInt>> dataResult2 = this.field_26738.method_31155(this.field_26739, registryKey, registryKey2, codec);
         DataResult<E> dataResult3;
         if (dataResult2.result().isPresent()) {
-            mutableRegistry.method_31062(registryKey, dataResult2.result().get());
-            dataResult3 = dataResult2;
+            Pair<E, OptionalInt> pair = dataResult2.result().get();
+            mutableRegistry.method_31062(pair.getSecond(), registryKey2, pair.getFirst(), dataResult2.lifecycle());
+            dataResult3 = dataResult2.map(Pair::getFirst);
         } else {
-            E object = mutableRegistry.get(registryKey);
+            E object = mutableRegistry.get(registryKey2);
             if (object != null) {
                 dataResult3 = DataResult.success(object, Lifecycle.stable());
             } else {
-                dataResult3 = dataResult2;
+                dataResult3 = dataResult2.map(Pair::getFirst);
             }
         }
 
         DataResult<Supplier<E>> dataResult6 = dataResult3.map(object -> () -> (E)object);
-        valueHolder.values.put(registryKey, dataResult6);
+        valueHolder.values.put(registryKey2, dataResult6);
         return dataResult6;
-    }
-
-    /**
-     * Reads the actual element.
-     */
-    private <E> DataResult<E> readElement(RegistryKey<? extends Registry<E>> registryRef, RegistryKey<E> elementRef, Codec<E> codec) {
-        Identifier identifier = elementRef.getValue();
-        Identifier identifier2 = new Identifier(identifier.getNamespace(), registryRef.getValue().getPath() + "/" + identifier.getPath() + ".json");
-
-        try (
-            Resource resource = this.resourceManager.getResource(identifier2);
-            Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-        ) {
-            JsonParser jsonParser = new JsonParser();
-            JsonElement jsonElement = jsonParser.parse(reader);
-            return codec.parse(new RegistryOps<>(JsonOps.INSTANCE, this.resourceManager, this.registryManager), jsonElement);
-        } catch (IOException | JsonIOException | JsonSyntaxException exception) {
-            return DataResult.error("Failed to parse " + identifier2 + " file: " + exception.getMessage());
-        }
     }
 
     private <E> RegistryOps.ValueHolder<E> getValueHolder(RegistryKey<? extends Registry<E>> registryRef) {
         return (RegistryOps.ValueHolder<E>)this.valueHolders.computeIfAbsent(registryRef, registryKey -> new RegistryOps.ValueHolder());
+    }
+
+    protected <E> DataResult<Registry<E>> method_31152(RegistryKey<? extends Registry<E>> registryKey) {
+        return this.registryManager
+            .getOptional(registryKey)
+            .map(mutableRegistry -> DataResult.success(mutableRegistry, mutableRegistry.method_31138()))
+            .orElseGet(() -> DataResult.error("Unknown registry: " + registryKey));
     }
 
     static final class ValueHolder<E> {

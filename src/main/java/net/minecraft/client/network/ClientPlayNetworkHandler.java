@@ -759,27 +759,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 blockEntity.fromTag(this.world.getBlockState(blockPos), compoundTag);
             }
         }
-
-        if (!packet.shouldRetainLighting()) {
-            this.world.getLightingProvider().setColumnEnabled(worldChunk.getPos(), false);
-            int l = packet.getVerticalStripBitmask();
-
-            for (int m = 0; m < 16; m++) {
-                if ((l & 1 << m) != 0) {
-                    this.world
-                        .getLightingProvider()
-                        .enqueueSectionData(LightType.BLOCK, ChunkSectionPos.from(worldChunk.getPos(), m), new ChunkNibbleArray(), false);
-                    this.world
-                        .getLightingProvider()
-                        .enqueueSectionData(LightType.SKY, ChunkSectionPos.from(worldChunk.getPos(), m), new ChunkNibbleArray(), false);
-                }
-            }
-
-            this.world.getLightingProvider().doLightUpdates(Integer.MAX_VALUE, true, true);
-            this.world.getLightingProvider().setColumnEnabled(worldChunk.getPos(), true);
-            worldChunk.getLightSourcesStream()
-                .forEach(blockPosx -> this.world.getLightingProvider().addLightSource(blockPosx, worldChunk.getLuminance(blockPosx)));
-        }
     }
 
     @Override
