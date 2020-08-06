@@ -118,12 +118,12 @@ public class PresetFlatWorldScreen extends Screen {
     public static FlatLevelGeneratorSettings fromString(Registry<Biome> registry, String string, FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
         Iterator<String> iterator = Splitter.on(';').split(string).iterator();
         if (!iterator.hasNext()) {
-            return FlatLevelGeneratorSettings.getDefault();
+            return FlatLevelGeneratorSettings.getDefault(registry);
         }
 
         List<FlatLayerInfo> list = getLayersInfoFromString(iterator.next());
         if (list.isEmpty()) {
-            return FlatLevelGeneratorSettings.getDefault();
+            return FlatLevelGeneratorSettings.getDefault(registry);
         }
 
         FlatLevelGeneratorSettings flatLevelGeneratorSettings2 = flatLevelGeneratorSettings.withLayers(list, flatLevelGeneratorSettings.structureSettings());
@@ -245,7 +245,7 @@ public class PresetFlatWorldScreen extends Screen {
             }
 
             StructureSettings structureSettings = new StructureSettings(bl ? Optional.of(StructureSettings.DEFAULT_STRONGHOLD) : Optional.empty(), map);
-            FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(structureSettings);
+            FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(structureSettings, registry);
             if (bl2) {
                 flatLevelGeneratorSettings.setDecoration();
             }

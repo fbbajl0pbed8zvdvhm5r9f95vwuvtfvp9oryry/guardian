@@ -96,7 +96,6 @@ public class ClientLevel extends Level {
         ClientPacketListener clientPacketListener,
         ClientLevel.ClientLevelData clientLevelData,
         ResourceKey<Level> resourceKey,
-        ResourceKey<DimensionType> resourceKey2,
         DimensionType dimensionType,
         int i,
         Supplier<ProfilerFiller> supplier,
@@ -104,7 +103,7 @@ public class ClientLevel extends Level {
         boolean bl,
         long l
     ) {
-        super(clientLevelData, resourceKey, resourceKey2, dimensionType, supplier, true, bl, l);
+        super(clientLevelData, resourceKey, dimensionType, supplier, true, bl, l);
         this.connection = clientPacketListener;
         this.chunkSource = new ClientChunkCache(this, i);
         this.clientLevelData = clientLevelData;

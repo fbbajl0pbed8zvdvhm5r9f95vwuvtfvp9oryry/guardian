@@ -1286,6 +1286,11 @@ public abstract class Entity implements Nameable, CommandSource {
     }
 
     @Environment(EnvType.CLIENT)
+    public Vec3 getLightProbePosition(float f) {
+        return this.getEyePosition(f);
+    }
+
+    @Environment(EnvType.CLIENT)
     public final Vec3 getPosition(float f) {
         double d = Mth.lerp(f, this.xo, this.getX());
         double e = Mth.lerp(f, this.yo, this.getY());
