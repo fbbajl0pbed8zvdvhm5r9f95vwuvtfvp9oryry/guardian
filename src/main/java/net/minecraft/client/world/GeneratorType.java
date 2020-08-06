@@ -43,7 +43,7 @@ public abstract class GeneratorType {
     private static final GeneratorType FLAT = new GeneratorType("flat") {
         @Override
         protected ChunkGenerator getChunkGenerator(Registry<Biome> registry, Registry<ChunkGeneratorSettings> registry2, long l) {
-            return new FlatChunkGenerator(FlatChunkGeneratorConfig.getDefaultConfig());
+            return new FlatChunkGenerator(FlatChunkGeneratorConfig.getDefaultConfig(registry));
         }
     };
     private static final GeneratorType LARGE_BIOMES = new GeneratorType("large_biomes") {
@@ -106,7 +106,7 @@ public abstract class GeneratorType {
     private static final GeneratorType DEBUG_ALL_BLOCK_STATES = new GeneratorType("debug_all_block_states") {
         @Override
         protected ChunkGenerator getChunkGenerator(Registry<Biome> registry, Registry<ChunkGeneratorSettings> registry2, long l) {
-            return DebugChunkGenerator.INSTANCE;
+            return new DebugChunkGenerator(registry);
         }
     };
     protected static final List<GeneratorType> VALUES = Lists.newArrayList(
@@ -133,7 +133,7 @@ public abstract class GeneratorType {
                     ),
                 chunkGenerator instanceof FlatChunkGenerator
                     ? ((FlatChunkGenerator)chunkGenerator).method_28545()
-                    : FlatChunkGeneratorConfig.getDefaultConfig()
+                    : FlatChunkGeneratorConfig.getDefaultConfig(createWorldScreen.moreOptionsDialog.method_29700().get(Registry.BIOME_KEY))
             );
         },
         Optional.of(SINGLE_BIOME_SURFACE),

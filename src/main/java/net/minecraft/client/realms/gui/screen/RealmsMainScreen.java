@@ -651,18 +651,7 @@ public class RealmsMainScreen extends RealmsScreen {
                             if (realmsServer != null) {
                                 RealmsClient realmsClient = RealmsClient.createRealmsClient();
                                 realmsClient.uninviteMyselfFrom(realmsServer.id);
-                                RealmsMainScreen.realmsDataFetcher.removeItem(realmsServer);
-                                RealmsMainScreen.this.realmsServers.remove(realmsServer);
-                                RealmsMainScreen.this.realmSelectionList
-                                    .children()
-                                    .removeIf(
-                                        entry -> entry instanceof RealmsMainScreen.RealmSelectionListEntry
-                                            && ((RealmsMainScreen.RealmSelectionListEntry)entry).mServerData.id == RealmsMainScreen.this.selectedServerId
-                                    );
-                                RealmsMainScreen.this.realmSelectionList.setSelected((RealmsMainScreen.Entry)null);
-                                RealmsMainScreen.this.updateButtonStates(null);
-                                RealmsMainScreen.this.selectedServerId = -1L;
-                                RealmsMainScreen.this.playButton.active = false;
+                                RealmsMainScreen.this.client.execute(() -> RealmsMainScreen.this.method_31174(realmsServer));
                             }
                         } catch (RealmsServiceException realmsServiceException) {
                             RealmsMainScreen.LOGGER.error("Couldn't configure world");
@@ -677,6 +666,21 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         this.client.openScreen(this);
+    }
+
+    private void method_31174(RealmsServer realmsServer) {
+        realmsDataFetcher.removeItem(realmsServer);
+        this.realmsServers.remove(realmsServer);
+        this.realmSelectionList
+            .children()
+            .removeIf(
+                entry -> entry instanceof RealmsMainScreen.RealmSelectionListEntry
+                    && ((RealmsMainScreen.RealmSelectionListEntry)entry).mServerData.id == this.selectedServerId
+            );
+        this.realmSelectionList.setSelected((RealmsMainScreen.Entry)null);
+        this.updateButtonStates(null);
+        this.selectedServerId = -1L;
+        this.playButton.active = false;
     }
 
     public void removeSelection() {

@@ -338,17 +338,12 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             chunkGenerator = dimensionOptions.getChunkGenerator();
         }
 
-        RegistryKey<DimensionType> registryKey = this.registryManager
-            .getDimensionTypes()
-            .getKey(dimensionType)
-            .orElseThrow(() -> new IllegalStateException("Unregistered dimension type: " + dimensionType));
         ServerWorld serverWorld = new ServerWorld(
             this,
             this.workerExecutor,
             this.session,
             serverWorldProperties,
             World.OVERWORLD,
-            registryKey,
             dimensionType,
             worldGenerationProgressListener,
             chunkGenerator,
@@ -375,7 +370,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
                 try {
                     serverWorld.addDetailsToCrashReport(crashReport);
-                } catch (Throwable var27) {
+                } catch (Throwable var25) {
                 }
 
                 throw new CrashException(crashReport);
@@ -390,14 +385,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         }
 
         for (Entry<RegistryKey<DimensionOptions>, DimensionOptions> entry : simpleRegistry.getEntries()) {
-            RegistryKey<DimensionOptions> registryKey2 = entry.getKey();
-            if (registryKey2 != DimensionOptions.OVERWORLD) {
-                RegistryKey<World> registryKey3 = RegistryKey.of(Registry.DIMENSION, registryKey2.getValue());
+            RegistryKey<DimensionOptions> registryKey = entry.getKey();
+            if (registryKey != DimensionOptions.OVERWORLD) {
+                RegistryKey<World> registryKey2 = RegistryKey.of(Registry.DIMENSION, registryKey.getValue());
                 DimensionType dimensionType3 = entry.getValue().getDimensionType();
-                RegistryKey<DimensionType> registryKey4 = this.registryManager
-                    .getDimensionTypes()
-                    .getKey(dimensionType3)
-                    .orElseThrow(() -> new IllegalStateException("Unregistered dimension type: " + dimensionType3));
                 ChunkGenerator chunkGenerator3 = entry.getValue().getChunkGenerator();
                 UnmodifiableLevelProperties unmodifiableLevelProperties = new UnmodifiableLevelProperties(this.saveProperties, serverWorldProperties);
                 ServerWorld serverWorld2 = new ServerWorld(
@@ -405,8 +396,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                     this.workerExecutor,
                     this.session,
                     unmodifiableLevelProperties,
-                    registryKey3,
-                    registryKey4,
+                    registryKey2,
                     dimensionType3,
                     worldGenerationProgressListener,
                     chunkGenerator3,
@@ -416,7 +406,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                     false
                 );
                 worldBorder.addListener(new WorldBorderListener.WorldBorderSyncer(serverWorld2.getWorldBorder()));
-                this.worlds.put(registryKey3, serverWorld2);
+                this.worlds.put(registryKey2, serverWorld2);
             }
         }
     }
