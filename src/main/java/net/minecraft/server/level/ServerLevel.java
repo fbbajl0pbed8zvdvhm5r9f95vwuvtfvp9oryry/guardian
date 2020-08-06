@@ -166,8 +166,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private final StructureFeatureManager structureFeatureManager;
     private final boolean tickTime;
 
-    public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey<Level> resourceKey, ResourceKey<DimensionType> resourceKey2, DimensionType dimensionType, ChunkProgressListener chunkProgressListener, ChunkGenerator chunkGenerator, boolean bl, long l, List<CustomSpawner> list, boolean bl2) {
-        super(serverLevelData, resourceKey, resourceKey2, dimensionType, minecraftServer::getProfiler, false, bl, l);
+    public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey<Level> resourceKey, DimensionType dimensionType, ChunkProgressListener chunkProgressListener, ChunkGenerator chunkGenerator, boolean bl, long l, List<CustomSpawner> list, boolean bl2) {
+        super(serverLevelData, resourceKey, dimensionType, minecraftServer::getProfiler, false, bl, l);
         this.blockTicks = new ServerTickList(this, (block) -> {
             return block == null || block.defaultBlockState().isAir();
         }, Registry.BLOCK::getKey, this::tickBlock);
@@ -1339,8 +1339,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var111) {
-                        var4.addSuppressed(var111);
+                    } catch (Throwable var110) {
+                        var4.addSuppressed(var110);
                     }
                 } else {
                     writer.close();
@@ -1388,8 +1388,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var128 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var110) {
-                        var128.addSuppressed(var110);
+                    } catch (Throwable var108) {
+                        var128.addSuppressed(var108);
                     }
                 } else {
                     writer3.close();
@@ -1436,8 +1436,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var108) {
-                        var8.addSuppressed(var108);
+                    } catch (Throwable var111) {
+                        var8.addSuppressed(var111);
                     }
                 } else {
                     writer5.close();

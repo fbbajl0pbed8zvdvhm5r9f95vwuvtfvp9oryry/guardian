@@ -1,9 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.Decoder;
-import com.mojang.serialization.Encoder;
-import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -11,14 +8,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.data.worldgen.biome.Biomes;
+import net.minecraft.resources.RegistryLookupCodec;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,18 +25,21 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 
 public class DebugLevelSource extends ChunkGenerator {
-    public static final DebugLevelSource INSTANCE = new DebugLevelSource();
-    public static final Codec<DebugLevelSource> CODEC = MapCodec.of(Encoder.empty(), Decoder.unit(() -> {
-        return INSTANCE;
-    })).stable().codec();
+    public static final Codec<DebugLevelSource> CODEC;
     private static final List<BlockState> ALL_BLOCKS;
     private static final int GRID_WIDTH;
     private static final int GRID_HEIGHT;
     protected static final BlockState AIR;
     protected static final BlockState BARRIER;
+    private final Registry<Biome> biomes;
 
-    private DebugLevelSource() {
-        super(new FixedBiomeSource(Biomes.PLAINS), new StructureSettings(false));
+    public DebugLevelSource(Registry<Biome> registry) {
+        super(new FixedBiomeSource((Biome)registry.getOrThrow(Biomes.PLAINS)), new StructureSettings(false));
+        this.biomes = registry;
+    }
+
+    public Registry<Biome> biomes() {
+        return this.biomes;
     }
 
     protected Codec<? extends ChunkGenerator> codec() {
@@ -102,6 +104,7 @@ public class DebugLevelSource extends ChunkGenerator {
     }
 
     static {
+        CODEC = RegistryLookupCodec.create(Registry.BIOME_REGISTRY).xmap(DebugLevelSource::new, DebugLevelSource::biomes).stable().codec();
         ALL_BLOCKS = (List)StreamSupport.stream(Registry.BLOCK.spliterator(), false).flatMap((block) -> {
             return block.getStateDefinition().getPossibleStates().stream();
         }).collect(Collectors.toList());

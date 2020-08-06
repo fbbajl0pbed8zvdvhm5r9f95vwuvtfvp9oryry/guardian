@@ -207,9 +207,11 @@ public class WorldGenSettings {
                 DataResult var10009 = FlatLevelGeneratorSettings.CODEC.parse(dynamic);
                 Logger var10010 = LOGGER;
                 var10010.getClass();
-                return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, new FlatLevelSource((FlatLevelGeneratorSettings)var10009.resultOrPartial(var10010::error).orElseGet(FlatLevelGeneratorSettings::getDefault))));
+                return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, new FlatLevelSource((FlatLevelGeneratorSettings)var10009.resultOrPartial(var10010::error).orElseGet(() -> {
+                    return FlatLevelGeneratorSettings.getDefault(registry2);
+                }))));
             case "debug_all_block_states":
-                return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, DebugLevelSource.INSTANCE));
+                return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, new DebugLevelSource(registry2)));
             case "amplified":
                 return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, new NoiseBasedChunkGenerator(new OverworldBiomeSource(l, false, false, registry2), l, () -> {
                     return (NoiseGeneratorSettings)registry3.getOrThrow(NoiseGeneratorSettings.AMPLIFIED);

@@ -5,6 +5,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -78,22 +79,21 @@ public class LocationPredicate {
         } else {
             BlockPos blockPos = new BlockPos((double)f, (double)g, (double)h);
             boolean bl = serverLevel.isLoaded(blockPos);
-            if (this.biome != null && (!bl || this.biome != serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getResourceKey(serverLevel.getBiome(blockPos)).orElseThrow(() -> {
-                return new IllegalStateException("Unregistered biome");
-            }))) {
+            Optional<ResourceKey<Biome>> optional = serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getResourceKey(serverLevel.getBiome(blockPos));
+            if (!optional.isPresent()) {
+                return false;
+            } else if (this.biome != null && (!bl || this.biome != optional.get())) {
                 return false;
             } else if (this.feature != null && (!bl || !serverLevel.structureFeatureManager().getStructureAt(blockPos, true, this.feature).isValid())) {
                 return false;
-            } else if (this.smokey == null || bl && this.smokey == CampfireBlock.isSmokeyPos(serverLevel, blockPos)) {
-                if (!this.light.matches(serverLevel, blockPos)) {
-                    return false;
-                } else if (!this.block.matches(serverLevel, blockPos)) {
-                    return false;
-                } else {
-                    return this.fluid.matches(serverLevel, blockPos);
-                }
-            } else {
+            } else if (this.smokey != null && (!bl || this.smokey != CampfireBlock.isSmokeyPos(serverLevel, blockPos))) {
                 return false;
+            } else if (!this.light.matches(serverLevel, blockPos)) {
+                return false;
+            } else if (!this.block.matches(serverLevel, blockPos)) {
+                return false;
+            } else {
+                return this.fluid.matches(serverLevel, blockPos);
             }
         }
     }

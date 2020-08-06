@@ -194,7 +194,7 @@ public class ChunkHolder {
                         this.broadcastBlockEntityIfNeeded(level, blockPos, blockState);
                     } else {
                         LevelChunkSection levelChunkSection = levelChunk.getSections()[sectionPos.getY()];
-                        ClientboundSectionBlocksUpdatePacket clientboundSectionBlocksUpdatePacket = new ClientboundSectionBlocksUpdatePacket(sectionPos, shortSet, levelChunkSection);
+                        ClientboundSectionBlocksUpdatePacket clientboundSectionBlocksUpdatePacket = new ClientboundSectionBlocksUpdatePacket(sectionPos, shortSet, levelChunkSection, this.resendLight);
                         this.broadcast(clientboundSectionBlocksUpdatePacket, false);
                         clientboundSectionBlocksUpdatePacket.runUpdates((blockPosx, blockStatex) -> {
                             this.broadcastBlockEntityIfNeeded(level, blockPosx, blockStatex);

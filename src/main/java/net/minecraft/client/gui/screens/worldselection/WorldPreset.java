@@ -41,7 +41,7 @@ public abstract class WorldPreset {
     };
     private static final WorldPreset FLAT = new WorldPreset("flat") {
         protected ChunkGenerator generator(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l) {
-            return new FlatLevelSource(FlatLevelGeneratorSettings.getDefault());
+            return new FlatLevelSource(FlatLevelGeneratorSettings.getDefault(registry));
         }
     };
     private static final WorldPreset LARGE_BIOMES = new WorldPreset("large_biomes") {
@@ -90,7 +90,7 @@ public abstract class WorldPreset {
     };
     private static final WorldPreset DEBUG = new WorldPreset("debug_all_block_states") {
         protected ChunkGenerator generator(Registry<Biome> registry, Registry<NoiseGeneratorSettings> registry2, long l) {
-            return DebugLevelSource.INSTANCE;
+            return new DebugLevelSource(registry);
         }
     };
     protected static final List<WorldPreset> PRESETS;
@@ -155,7 +155,7 @@ public abstract class WorldPreset {
             ChunkGenerator chunkGenerator = worldGenSettings.overworld();
             return new CreateFlatWorldScreen(createWorldScreen, (flatLevelGeneratorSettings) -> {
                 createWorldScreen.worldGenSettingsComponent.updateSettings(new WorldGenSettings(worldGenSettings.seed(), worldGenSettings.generateFeatures(), worldGenSettings.generateBonusChest(), WorldGenSettings.withOverworld((Registry)createWorldScreen.worldGenSettingsComponent.registryHolder().registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY), (MappedRegistry)worldGenSettings.dimensions(), new FlatLevelSource(flatLevelGeneratorSettings))));
-            }, chunkGenerator instanceof FlatLevelSource ? ((FlatLevelSource)chunkGenerator).settings() : FlatLevelGeneratorSettings.getDefault());
+            }, chunkGenerator instanceof FlatLevelSource ? ((FlatLevelSource)chunkGenerator).settings() : FlatLevelGeneratorSettings.getDefault(createWorldScreen.worldGenSettingsComponent.registryHolder().registryOrThrow(Registry.BIOME_REGISTRY)));
         }, Optional.of(SINGLE_BIOME_SURFACE), (createWorldScreen, worldGenSettings) -> {
             return new CreateBuffetWorldScreen(createWorldScreen, createWorldScreen.worldGenSettingsComponent.registryHolder(), (biome) -> {
                 createWorldScreen.worldGenSettingsComponent.updateSettings(fromBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), worldGenSettings, SINGLE_BIOME_SURFACE, biome));

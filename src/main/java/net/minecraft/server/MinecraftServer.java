@@ -340,10 +340,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             chunkGenerator2 = levelStem.generator();
         }
 
-        ResourceKey<DimensionType> resourceKey = (ResourceKey)this.registryHolder.dimensionTypes().getResourceKey(dimensionType2).orElseThrow(() -> {
-            return new IllegalStateException("Unregistered dimension type: " + dimensionType2);
-        });
-        ServerLevel serverLevel = new ServerLevel(this, this.executor, this.storageSource, serverLevelData, Level.OVERWORLD, resourceKey, dimensionType2, chunkProgressListener, (ChunkGenerator)chunkGenerator2, bl, m, list, true);
+        ServerLevel serverLevel = new ServerLevel(this, this.executor, this.storageSource, serverLevelData, Level.OVERWORLD, dimensionType2, chunkProgressListener, (ChunkGenerator)chunkGenerator2, bl, m, list, true);
         this.levels.put(Level.OVERWORLD, serverLevel);
         DimensionDataStorage dimensionDataStorage = serverLevel.getDataStorage();
         this.readScoreboard(dimensionDataStorage);
@@ -357,12 +354,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 if (bl) {
                     this.setupDebugLevel(this.worldData);
                 }
-            } catch (Throwable var28) {
-                CrashReport crashReport = CrashReport.forThrowable(var28, "Exception initializing level");
+            } catch (Throwable var26) {
+                CrashReport crashReport = CrashReport.forThrowable(var26, "Exception initializing level");
 
                 try {
                     serverLevel.fillReportDetails(crashReport);
-                } catch (Throwable var27) {
+                } catch (Throwable var25) {
                 }
 
                 throw new ReportedException(crashReport);
@@ -376,22 +373,19 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             this.getCustomBossEvents().load(this.worldData.getCustomBossEvents());
         }
 
-        Iterator var18 = mappedRegistry.entrySet().iterator();
+        Iterator var17 = mappedRegistry.entrySet().iterator();
 
-        while(var18.hasNext()) {
-            Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var18.next();
-            ResourceKey<LevelStem> resourceKey2 = (ResourceKey)entry.getKey();
-            if (resourceKey2 != LevelStem.OVERWORLD) {
-                ResourceKey<Level> resourceKey3 = ResourceKey.create(Registry.DIMENSION_REGISTRY, resourceKey2.location());
+        while(var17.hasNext()) {
+            Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var17.next();
+            ResourceKey<LevelStem> resourceKey = (ResourceKey)entry.getKey();
+            if (resourceKey != LevelStem.OVERWORLD) {
+                ResourceKey<Level> resourceKey2 = ResourceKey.create(Registry.DIMENSION_REGISTRY, resourceKey.location());
                 DimensionType dimensionType3 = ((LevelStem)entry.getValue()).type();
-                ResourceKey<DimensionType> resourceKey4 = (ResourceKey)this.registryHolder.dimensionTypes().getResourceKey(dimensionType3).orElseThrow(() -> {
-                    return new IllegalStateException("Unregistered dimension type: " + dimensionType3);
-                });
                 ChunkGenerator chunkGenerator3 = ((LevelStem)entry.getValue()).generator();
                 DerivedLevelData derivedLevelData = new DerivedLevelData(this.worldData, serverLevelData);
-                ServerLevel serverLevel2 = new ServerLevel(this, this.executor, this.storageSource, derivedLevelData, resourceKey3, resourceKey4, dimensionType3, chunkProgressListener, chunkGenerator3, bl, m, ImmutableList.of(), false);
+                ServerLevel serverLevel2 = new ServerLevel(this, this.executor, this.storageSource, derivedLevelData, resourceKey2, dimensionType3, chunkProgressListener, chunkGenerator3, bl, m, ImmutableList.of(), false);
                 worldBorder.addListener(new BorderChangeListener.DelegateBorderChangeListener(serverLevel2.getWorldBorder()));
-                this.levels.put(resourceKey3, serverLevel2);
+                this.levels.put(resourceKey2, serverLevel2);
             }
         }
 

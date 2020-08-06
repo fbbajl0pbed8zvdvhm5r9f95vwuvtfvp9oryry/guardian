@@ -16,7 +16,7 @@ public class ProcessorRule {
             return processorRule.inputPredicate;
         }), RuleTest.CODEC.fieldOf("location_predicate").forGetter((processorRule) -> {
             return processorRule.locPredicate;
-        }), PosRuleTest.CODEC.fieldOf("position_predicate").forGetter((processorRule) -> {
+        }), PosRuleTest.CODEC.optionalFieldOf("position_predicate", PosAlwaysTrueTest.INSTANCE).forGetter((processorRule) -> {
             return processorRule.posPredicate;
         }), BlockState.CODEC.fieldOf("output_state").forGetter((processorRule) -> {
             return processorRule.outputState;
