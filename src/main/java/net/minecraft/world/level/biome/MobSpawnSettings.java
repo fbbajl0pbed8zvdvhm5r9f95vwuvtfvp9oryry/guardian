@@ -62,7 +62,7 @@ public class MobSpawnSettings {
     }
 
     public List<MobSpawnSettings.SpawnerData> getMobs(MobCategory mobCategory) {
-        return this.spawners.get(mobCategory);
+        return this.spawners.getOrDefault(mobCategory, ImmutableList.of());
     }
 
     @Nullable

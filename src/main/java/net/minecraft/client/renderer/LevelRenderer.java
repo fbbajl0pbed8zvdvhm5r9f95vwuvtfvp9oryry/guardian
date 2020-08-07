@@ -72,6 +72,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.BlockDestructionProgress;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -504,12 +506,24 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             String string = exception instanceof JsonSyntaxException ? "parse" : "load";
             String string2 = "Failed to " + string + " shader: " + resourceLocation;
             LevelRenderer.TransparencyShaderException transparencyShaderException = new LevelRenderer.TransparencyShaderException(string2, exception);
-            CrashReport crashReport = this.minecraft.fillReport(new CrashReport(string2, transparencyShaderException));
-            this.minecraft.options.graphicsMode = GraphicsStatus.FANCY;
-            this.minecraft.options.save();
-            LOGGER.fatal(string2, transparencyShaderException);
-            this.minecraft.emergencySave();
-            Minecraft.crash(crashReport);
+            if (this.minecraft.getResourcePackRepository().getSelectedIds().size() > 1) {
+                Component component;
+                try {
+                    component = new TextComponent(this.minecraft.getResourceManager().getResource(resourceLocation).getSourceName());
+                } catch (IOException iOException) {
+                    component = null;
+                }
+
+                this.minecraft.options.graphicsMode = GraphicsStatus.FANCY;
+                this.minecraft.clearResourcePacksOnError(transparencyShaderException, component);
+            } else {
+                CrashReport crashReport = this.minecraft.fillReport(new CrashReport(string2, transparencyShaderException));
+                this.minecraft.options.graphicsMode = GraphicsStatus.FANCY;
+                this.minecraft.options.save();
+                LOGGER.fatal(string2, transparencyShaderException);
+                this.minecraft.emergencySave();
+                Minecraft.crash(crashReport);
+            }
         }
     }
 
