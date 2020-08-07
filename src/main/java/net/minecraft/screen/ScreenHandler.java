@@ -234,7 +234,7 @@ public abstract class ScreenHandler {
                             ItemStack itemStack5 = itemStack3.copy();
                             int m = slot2.hasStack() ? slot2.getStack().getCount() : 0;
                             calculateStackSize(this.quickCraftSlots, this.quickCraftStage, itemStack5, m);
-                            int n = Math.min(itemStack5.getMaxCount(), slot2.getMaxStackAmount(itemStack5));
+                            int n = Math.min(itemStack5.getMaxCount(), slot2.getMaxItemCount(itemStack5));
                             if (itemStack5.getCount() > n) {
                                 itemStack5.setCount(n);
                             }
@@ -298,8 +298,8 @@ public abstract class ScreenHandler {
                     if (itemStack7.isEmpty()) {
                         if (!itemStack8.isEmpty() && slot4.canInsert(itemStack8)) {
                             int o = j == 0 ? itemStack8.getCount() : 1;
-                            if (o > slot4.getMaxStackAmount(itemStack8)) {
-                                o = slot4.getMaxStackAmount(itemStack8);
+                            if (o > slot4.getMaxItemCount(itemStack8)) {
+                                o = slot4.getMaxItemCount(itemStack8);
                             }
 
                             slot4.setStack(itemStack8.split(o));
@@ -321,8 +321,8 @@ public abstract class ScreenHandler {
                         } else if (slot4.canInsert(itemStack8)) {
                             if (canStacksCombine(itemStack7, itemStack8)) {
                                 int q = j == 0 ? itemStack8.getCount() : 1;
-                                if (q > slot4.getMaxStackAmount(itemStack8) - itemStack7.getCount()) {
-                                    q = slot4.getMaxStackAmount(itemStack8) - itemStack7.getCount();
+                                if (q > slot4.getMaxItemCount(itemStack8) - itemStack7.getCount()) {
+                                    q = slot4.getMaxItemCount(itemStack8) - itemStack7.getCount();
                                 }
 
                                 if (q > itemStack8.getMaxCount() - itemStack7.getCount()) {
@@ -331,7 +331,7 @@ public abstract class ScreenHandler {
 
                                 itemStack8.decrement(q);
                                 itemStack7.increment(q);
-                            } else if (itemStack8.getCount() <= slot4.getMaxStackAmount(itemStack8)) {
+                            } else if (itemStack8.getCount() <= slot4.getMaxItemCount(itemStack8)) {
                                 slot4.setStack(itemStack8);
                                 playerInventory.setCursorStack(itemStack7);
                             }
@@ -366,7 +366,7 @@ public abstract class ScreenHandler {
                     }
                 } else if (itemStack10.isEmpty()) {
                     if (slot5.canInsert(itemStack9)) {
-                        int s = slot5.getMaxStackAmount(itemStack9);
+                        int s = slot5.getMaxItemCount(itemStack9);
                         if (itemStack9.getCount() > s) {
                             slot5.setStack(itemStack9.split(s));
                         } else {
@@ -375,7 +375,7 @@ public abstract class ScreenHandler {
                         }
                     }
                 } else if (slot5.canTakeItems(playerEntity) && slot5.canInsert(itemStack9)) {
-                    int t = slot5.getMaxStackAmount(itemStack9);
+                    int t = slot5.getMaxItemCount(itemStack9);
                     if (itemStack9.getCount() > t) {
                         slot5.setStack(itemStack9.split(t));
                         slot5.onTakeItem(playerEntity, itemStack10);
@@ -551,8 +551,8 @@ public abstract class ScreenHandler {
                 Slot slot2 = this.slots.get(i);
                 ItemStack itemStack2 = slot2.getStack();
                 if (itemStack2.isEmpty() && slot2.canInsert(stack)) {
-                    if (stack.getCount() > slot2.getMaxStackAmount()) {
-                        slot2.setStack(stack.split(slot2.getMaxStackAmount()));
+                    if (stack.getCount() > slot2.getMaxItemCount()) {
+                        slot2.setStack(stack.split(slot2.getMaxItemCount()));
                     } else {
                         slot2.setStack(stack.split(stack.getCount()));
                     }

@@ -77,6 +77,8 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.FluidTags;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
@@ -493,12 +495,24 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             String string = exception instanceof JsonSyntaxException ? "parse" : "load";
             String string2 = "Failed to " + string + " shader: " + identifier;
             WorldRenderer.ShaderException shaderException = new WorldRenderer.ShaderException(string2, exception);
-            CrashReport crashReport = this.client.addDetailsToCrashReport(new CrashReport(string2, shaderException));
-            this.client.options.graphicsMode = GraphicsMode.FANCY;
-            this.client.options.write();
-            LOGGER.fatal(string2, shaderException);
-            this.client.cleanUpAfterCrash();
-            MinecraftClient.printCrashReport(crashReport);
+            if (this.client.getResourcePackManager().getEnabledNames().size() > 1) {
+                Text text;
+                try {
+                    text = new LiteralText(this.client.getResourceManager().getResource(identifier).getResourcePackName());
+                } catch (IOException iOException) {
+                    text = null;
+                }
+
+                this.client.options.graphicsMode = GraphicsMode.FANCY;
+                this.client.method_31186(shaderException, text);
+            } else {
+                CrashReport crashReport = this.client.addDetailsToCrashReport(new CrashReport(string2, shaderException));
+                this.client.options.graphicsMode = GraphicsMode.FANCY;
+                this.client.options.write();
+                LOGGER.fatal(string2, shaderException);
+                this.client.cleanUpAfterCrash();
+                MinecraftClient.printCrashReport(crashReport);
+            }
         }
     }
 
@@ -2371,7 +2385,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
     public void addParticle(
         ParticleEffect parameters,
         boolean shouldAlwaysSpawn,
-        boolean isImportant,
+        boolean important,
         double x,
         double y,
         double z,
@@ -2380,7 +2394,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
         double velocityZ
     ) {
         try {
-            this.spawnParticle(parameters, shouldAlwaysSpawn, isImportant, x, y, z, velocityX, velocityY, velocityZ);
+            this.spawnParticle(parameters, shouldAlwaysSpawn, important, x, y, z, velocityX, velocityY, velocityZ);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Exception while adding particle");
             CrashReportSection crashReportSection = crashReport.addElement("Particle being added");

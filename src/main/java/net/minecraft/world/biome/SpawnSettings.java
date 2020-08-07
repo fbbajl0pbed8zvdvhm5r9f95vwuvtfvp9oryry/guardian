@@ -43,29 +43,29 @@ public class SpawnSettings {
                 Codec.simpleMap(Registry.ENTITY_TYPE, SpawnSettings.SpawnDensity.CODEC, Registry.ENTITY_TYPE)
                     .fieldOf("spawn_costs")
                     .forGetter(spawnSettings -> spawnSettings.spawnCosts),
-                Codec.BOOL.fieldOf("player_spawn_friendly").orElse(false).forGetter(SpawnSettings::method_31082)
+                Codec.BOOL.fieldOf("player_spawn_friendly").orElse(false).forGetter(SpawnSettings::isPlayerSpawnFriendly)
             )
             .apply(instance, SpawnSettings::new)
     );
     private final float creatureSpawnProbability;
     private final Map<SpawnGroup, List<SpawnSettings.SpawnEntry>> spawners;
     private final Map<EntityType<?>, SpawnSettings.SpawnDensity> spawnCosts;
-    private final boolean field_26692;
+    private final boolean playerSpawnFriendly;
 
     private SpawnSettings(
         float creatureSpawnProbability,
         Map<SpawnGroup, List<SpawnSettings.SpawnEntry>> spawners,
         Map<EntityType<?>, SpawnSettings.SpawnDensity> spawnCosts,
-        boolean bl
+        boolean playerSpawnFriendly
     ) {
         this.creatureSpawnProbability = creatureSpawnProbability;
         this.spawners = spawners;
         this.spawnCosts = spawnCosts;
-        this.field_26692 = bl;
+        this.playerSpawnFriendly = playerSpawnFriendly;
     }
 
     public List<SpawnSettings.SpawnEntry> getSpawnEntry(SpawnGroup spawnGroup) {
-        return this.spawners.get(spawnGroup);
+        return this.spawners.getOrDefault(spawnGroup, ImmutableList.of());
     }
 
     @Nullable
@@ -77,8 +77,8 @@ public class SpawnSettings {
         return this.creatureSpawnProbability;
     }
 
-    public boolean method_31082() {
-        return this.field_26692;
+    public boolean isPlayerSpawnFriendly() {
+        return this.playerSpawnFriendly;
     }
 
     public static class Builder {
@@ -86,7 +86,7 @@ public class SpawnSettings {
             .collect(ImmutableMap.toImmutableMap(spawnGroup -> (SpawnGroup)spawnGroup, spawnGroup -> Lists.newArrayList()));
         private final Map<EntityType<?>, SpawnSettings.SpawnDensity> spawnCosts = Maps.newLinkedHashMap();
         private float creatureSpawnProbability = 0.1F;
-        private boolean field_26693;
+        private boolean playerSpawnFriendly;
 
         public SpawnSettings.Builder spawn(SpawnGroup spawnGroup, SpawnSettings.SpawnEntry spawnEntry) {
             this.spawners.get(spawnGroup).add(spawnEntry);
@@ -103,8 +103,8 @@ public class SpawnSettings {
             return this;
         }
 
-        public SpawnSettings.Builder method_31083() {
-            this.field_26693 = true;
+        public SpawnSettings.Builder playerSpawnFriendly() {
+            this.playerSpawnFriendly = true;
             return this;
         }
 
@@ -116,7 +116,7 @@ public class SpawnSettings {
                     .stream()
                     .collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> ImmutableList.copyOf((Collection)entry.getValue()))),
                 ImmutableMap.copyOf(this.spawnCosts),
-                this.field_26693
+                this.playerSpawnFriendly
             );
         }
     }

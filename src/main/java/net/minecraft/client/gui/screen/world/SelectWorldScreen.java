@@ -39,7 +39,7 @@ public class SelectWorldScreen extends Screen {
 
     @Override
     protected void init() {
-        this.client.keyboard.enableRepeatEvents(true);
+        this.client.keyboard.setRepeatEvents(true);
         this.searchBox = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 22, 200, 20, this.searchBox, new TranslatableText("selectWorld.search"));
         this.searchBox.setChangedListener(string -> this.levelList.filter(() -> string, false));
         this.levelList = new WorldListWidget(
@@ -125,7 +125,7 @@ public class SelectWorldScreen extends Screen {
         drawCenteredText(matrices, this.textRenderer, this.title, this.width / 2, 8, 16777215);
         super.render(matrices, mouseX, mouseY, delta);
         if (this.tooltipText != null) {
-            this.renderTooltip(matrices, this.tooltipText, mouseX, mouseY);
+            this.renderOrderedTooltip(matrices, this.tooltipText, mouseX, mouseY);
         }
     }
 

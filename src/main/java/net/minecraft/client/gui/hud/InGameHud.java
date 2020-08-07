@@ -137,7 +137,7 @@ public class InGameHud extends DrawableHelper {
         this.titleFadeOutTicks = 20;
     }
 
-    public void render(MatrixStack matrixStack, float f) {
+    public void render(MatrixStack matrices, float tickDelta) {
         this.scaledWidth = this.client.getWindow().getScaledWidth();
         this.scaledHeight = this.client.getWindow().getScaledHeight();
         TextRenderer textRenderer = this.getFontRenderer();
@@ -154,15 +154,15 @@ public class InGameHud extends DrawableHelper {
             this.renderPumpkinOverlay();
         }
 
-        float g = MathHelper.lerp(f, this.client.player.lastNauseaStrength, this.client.player.nextNauseaStrength);
-        if (g > 0.0F && !this.client.player.hasStatusEffect(StatusEffects.NAUSEA)) {
-            this.renderPortalOverlay(g);
+        float f = MathHelper.lerp(tickDelta, this.client.player.lastNauseaStrength, this.client.player.nextNauseaStrength);
+        if (f > 0.0F && !this.client.player.hasStatusEffect(StatusEffects.NAUSEA)) {
+            this.renderPortalOverlay(f);
         }
 
         if (this.client.interactionManager.getCurrentGameMode() == GameMode.SPECTATOR) {
-            this.spectatorHud.render(matrixStack, f);
+            this.spectatorHud.render(matrices, tickDelta);
         } else if (!this.client.options.hudHidden) {
-            this.renderHotbar(f, matrixStack);
+            this.renderHotbar(tickDelta, matrices);
         }
 
         if (!this.client.options.hudHidden) {
@@ -170,30 +170,30 @@ public class InGameHud extends DrawableHelper {
             this.client.getTextureManager().bindTexture(GUI_ICONS_TEXTURE);
             RenderSystem.enableBlend();
             RenderSystem.enableAlphaTest();
-            this.renderCrosshair(matrixStack);
+            this.renderCrosshair(matrices);
             RenderSystem.defaultBlendFunc();
             this.client.getProfiler().push("bossHealth");
-            this.bossBarHud.render(matrixStack);
+            this.bossBarHud.render(matrices);
             this.client.getProfiler().pop();
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.client.getTextureManager().bindTexture(GUI_ICONS_TEXTURE);
             if (this.client.interactionManager.hasStatusBars()) {
-                this.renderStatusBars(matrixStack);
+                this.renderStatusBars(matrices);
             }
 
-            this.renderMountHealth(matrixStack);
+            this.renderMountHealth(matrices);
             RenderSystem.disableBlend();
             int i = this.scaledWidth / 2 - 91;
             if (this.client.player.hasJumpingMount()) {
-                this.renderMountJumpBar(matrixStack, i);
+                this.renderMountJumpBar(matrices, i);
             } else if (this.client.interactionManager.hasExperienceBar()) {
-                this.renderExperienceBar(matrixStack, i);
+                this.renderExperienceBar(matrices, i);
             }
 
             if (this.client.options.heldItemTooltips && this.client.interactionManager.getCurrentGameMode() != GameMode.SPECTATOR) {
-                this.renderHeldItemTooltip(matrixStack);
+                this.renderHeldItemTooltip(matrices);
             } else if (this.client.player.isSpectator()) {
-                this.spectatorHud.render(matrixStack);
+                this.spectatorHud.render(matrices);
             }
         }
 
@@ -201,14 +201,14 @@ public class InGameHud extends DrawableHelper {
             this.client.getProfiler().push("sleep");
             RenderSystem.disableDepthTest();
             RenderSystem.disableAlphaTest();
-            float h = this.client.player.getSleepTimer();
-            float j = h / 100.0F;
-            if (j > 1.0F) {
-                j = 1.0F - (h - 100.0F) / 10.0F;
+            float g = this.client.player.getSleepTimer();
+            float h = g / 100.0F;
+            if (h > 1.0F) {
+                h = 1.0F - (g - 100.0F) / 10.0F;
             }
 
-            int k = (int)(220.0F * j) << 24 | 1052704;
-            fill(matrixStack, 0, 0, this.scaledWidth, this.scaledHeight, k);
+            int j = (int)(220.0F * h) << 24 | 1052704;
+            fill(matrices, 0, 0, this.scaledWidth, this.scaledHeight, j);
             RenderSystem.enableAlphaTest();
             RenderSystem.enableDepthTest();
             this.client.getProfiler().pop();
@@ -216,37 +216,37 @@ public class InGameHud extends DrawableHelper {
         }
 
         if (this.client.isDemo()) {
-            this.renderDemoTimer(matrixStack);
+            this.renderDemoTimer(matrices);
         }
 
-        this.renderStatusEffectOverlay(matrixStack);
+        this.renderStatusEffectOverlay(matrices);
         if (this.client.options.debugEnabled) {
-            this.debugHud.render(matrixStack);
+            this.debugHud.render(matrices);
         }
 
         if (!this.client.options.hudHidden) {
             if (this.overlayMessage != null && this.overlayRemaining > 0) {
                 this.client.getProfiler().push("overlayMessage");
-                float l = this.overlayRemaining - f;
-                int m = (int)(l * 255.0F / 20.0F);
-                if (m > 255) {
-                    m = 255;
+                float k = this.overlayRemaining - tickDelta;
+                int l = (int)(k * 255.0F / 20.0F);
+                if (l > 255) {
+                    l = 255;
                 }
 
-                if (m > 8) {
+                if (l > 8) {
                     RenderSystem.pushMatrix();
                     RenderSystem.translatef(this.scaledWidth / 2, this.scaledHeight - 68, 0.0F);
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
-                    int n = 16777215;
+                    int m = 16777215;
                     if (this.overlayTinted) {
-                        n = MathHelper.hsvToRgb(l / 50.0F, 0.7F, 0.6F) & 16777215;
+                        m = MathHelper.hsvToRgb(k / 50.0F, 0.7F, 0.6F) & 16777215;
                     }
 
-                    int o = m << 24 & 0xFF000000;
-                    int p = textRenderer.getWidth(this.overlayMessage);
-                    this.drawTextBackground(matrixStack, textRenderer, -4, p, 16777215 | o);
-                    textRenderer.draw(matrixStack, this.overlayMessage, -p / 2, -4.0F, n | o);
+                    int n = l << 24 & 0xFF000000;
+                    int o = textRenderer.getWidth(this.overlayMessage);
+                    this.drawTextBackground(matrices, textRenderer, -4, o, 16777215 | n);
+                    textRenderer.draw(matrices, this.overlayMessage, -o / 2, -4.0F, m | n);
                     RenderSystem.disableBlend();
                     RenderSystem.popMatrix();
                 }
@@ -256,36 +256,36 @@ public class InGameHud extends DrawableHelper {
 
             if (this.title != null && this.titleTotalTicks > 0) {
                 this.client.getProfiler().push("titleAndSubtitle");
-                float q = this.titleTotalTicks - f;
-                int r = 255;
+                float p = this.titleTotalTicks - tickDelta;
+                int q = 255;
                 if (this.titleTotalTicks > this.titleFadeOutTicks + this.titleRemainTicks) {
-                    float s = this.titleFadeInTicks + this.titleRemainTicks + this.titleFadeOutTicks - q;
-                    r = (int)(s * 255.0F / this.titleFadeInTicks);
+                    float r = this.titleFadeInTicks + this.titleRemainTicks + this.titleFadeOutTicks - p;
+                    q = (int)(r * 255.0F / this.titleFadeInTicks);
                 }
 
                 if (this.titleTotalTicks <= this.titleFadeOutTicks) {
-                    r = (int)(q * 255.0F / this.titleFadeOutTicks);
+                    q = (int)(p * 255.0F / this.titleFadeOutTicks);
                 }
 
-                r = MathHelper.clamp(r, 0, 255);
-                if (r > 8) {
+                q = MathHelper.clamp(q, 0, 255);
+                if (q > 8) {
                     RenderSystem.pushMatrix();
                     RenderSystem.translatef(this.scaledWidth / 2, this.scaledHeight / 2, 0.0F);
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
                     RenderSystem.pushMatrix();
                     RenderSystem.scalef(4.0F, 4.0F, 4.0F);
-                    int t = r << 24 & 0xFF000000;
-                    int u = textRenderer.getWidth(this.title);
-                    this.drawTextBackground(matrixStack, textRenderer, -10, u, 16777215 | t);
-                    textRenderer.drawWithShadow(matrixStack, this.title, -u / 2, -10.0F, 16777215 | t);
+                    int s = q << 24 & 0xFF000000;
+                    int t = textRenderer.getWidth(this.title);
+                    this.drawTextBackground(matrices, textRenderer, -10, t, 16777215 | s);
+                    textRenderer.drawWithShadow(matrices, this.title, -t / 2, -10.0F, 16777215 | s);
                     RenderSystem.popMatrix();
                     if (this.subtitle != null) {
                         RenderSystem.pushMatrix();
                         RenderSystem.scalef(2.0F, 2.0F, 2.0F);
-                        int v = textRenderer.getWidth(this.subtitle);
-                        this.drawTextBackground(matrixStack, textRenderer, 5, v, 16777215 | t);
-                        textRenderer.drawWithShadow(matrixStack, this.subtitle, -v / 2, 5.0F, 16777215 | t);
+                        int u = textRenderer.getWidth(this.subtitle);
+                        this.drawTextBackground(matrices, textRenderer, 5, u, 16777215 | s);
+                        textRenderer.drawWithShadow(matrices, this.subtitle, -u / 2, 5.0F, 16777215 | s);
                         RenderSystem.popMatrix();
                     }
 
@@ -296,20 +296,20 @@ public class InGameHud extends DrawableHelper {
                 this.client.getProfiler().pop();
             }
 
-            this.subtitlesHud.render(matrixStack);
+            this.subtitlesHud.render(matrices);
             Scoreboard scoreboard = this.client.world.getScoreboard();
             ScoreboardObjective scoreboardObjective = null;
             Team team = scoreboard.getPlayerTeam(this.client.player.getEntityName());
             if (team != null) {
-                int w = team.getColor().getColorIndex();
-                if (w >= 0) {
-                    scoreboardObjective = scoreboard.getObjectiveForSlot(3 + w);
+                int v = team.getColor().getColorIndex();
+                if (v >= 0) {
+                    scoreboardObjective = scoreboard.getObjectiveForSlot(3 + v);
                 }
             }
 
             ScoreboardObjective scoreboardObjective2 = scoreboardObjective != null ? scoreboardObjective : scoreboard.getObjectiveForSlot(1);
             if (scoreboardObjective2 != null) {
-                this.renderScoreboardSidebar(matrixStack, scoreboardObjective2);
+                this.renderScoreboardSidebar(matrices, scoreboardObjective2);
             }
 
             RenderSystem.enableBlend();
@@ -318,7 +318,7 @@ public class InGameHud extends DrawableHelper {
             RenderSystem.pushMatrix();
             RenderSystem.translatef(0.0F, this.scaledHeight - 48, 0.0F);
             this.client.getProfiler().push("chat");
-            this.chatHud.render(matrixStack, this.ticks);
+            this.chatHud.render(matrices, this.ticks);
             this.client.getProfiler().pop();
             RenderSystem.popMatrix();
             scoreboardObjective2 = scoreboard.getObjectiveForSlot(0);
@@ -327,7 +327,7 @@ public class InGameHud extends DrawableHelper {
                 this.playerListHud.tick(false);
             } else {
                 this.playerListHud.tick(true);
-                this.playerListHud.render(matrixStack, this.scaledWidth, scoreboard, scoreboardObjective2);
+                this.playerListHud.render(matrices, this.scaledWidth, scoreboard, scoreboardObjective2);
             }
         }
 

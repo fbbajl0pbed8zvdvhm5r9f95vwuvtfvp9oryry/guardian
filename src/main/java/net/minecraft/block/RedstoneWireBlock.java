@@ -208,7 +208,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public void prepare(BlockState state, WorldAccess world, BlockPos pos, int flags, int i) {
+    public void prepare(BlockState state, WorldAccess world, BlockPos pos, int flags, int maxUpdateDepth) {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (Direction direction : Direction.Type.HORIZONTAL) {
@@ -221,7 +221,7 @@ public class RedstoneWireBlock extends Block {
                     BlockState blockState2 = blockState.getStateForNeighborUpdate(
                         direction.getOpposite(), world.getBlockState(blockPos), world, mutable, blockPos
                     );
-                    replace(blockState, blockState2, world, mutable, flags, i);
+                    replace(blockState, blockState2, world, mutable, flags, maxUpdateDepth);
                 }
 
                 mutable.set(pos, direction).move(Direction.UP);
@@ -231,7 +231,7 @@ public class RedstoneWireBlock extends Block {
                     BlockState blockState4 = blockState3.getStateForNeighborUpdate(
                         direction.getOpposite(), world.getBlockState(blockPos2), world, mutable, blockPos2
                     );
-                    replace(blockState3, blockState4, world, mutable, flags, i);
+                    replace(blockState3, blockState4, world, mutable, flags, maxUpdateDepth);
                 }
             }
         }

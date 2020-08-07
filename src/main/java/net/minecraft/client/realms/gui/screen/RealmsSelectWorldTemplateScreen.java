@@ -103,7 +103,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
     @Override
     public void init() {
-        this.client.keyboard.enableRepeatEvents(true);
+        this.client.keyboard.setRepeatEvents(true);
         this.templateList = new RealmsSelectWorldTemplateScreen.WorldTemplateObjectSelectionList(this.templateList.getValues());
         this.trailerButton = this.addButton(
             new ButtonWidget(

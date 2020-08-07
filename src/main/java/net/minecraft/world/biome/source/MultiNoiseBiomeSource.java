@@ -19,12 +19,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_4766$class_5487;
 import net.minecraft.class_4766$class_5502;
-import net.minecraft.class_5504;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biomes;
+import net.minecraft.world.biome.BuiltInBiomes;
 import net.minecraft.world.gen.ChunkRandom;
 
 public class MultiNoiseBiomeSource extends BiomeSource {
@@ -86,7 +86,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     }
 
     private MultiNoiseBiomeSource(
-        long l,
+        long seed,
         List<Pair<Biome.MixedNoisePoint, Supplier<Biome>>> list,
         class_4766$class_5487 lvt4,
         class_4766$class_5487 lvt5,
@@ -95,22 +95,22 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         Optional<Pair<Registry<Biome>, MultiNoiseBiomeSource.Preset>> optional
     ) {
         super(list.stream().map(Pair::getSecond));
-        this.seed = l;
+        this.seed = seed;
         this.field_24721 = optional;
         this.field_26434 = lvt4;
         this.field_26435 = lvt5;
         this.field_26436 = lvt6;
         this.field_26437 = lvt7;
-        this.temperatureNoise = DoublePerlinNoiseSampler.method_30846(new ChunkRandom(l), lvt4.method_30832(), lvt4.method_30834());
-        this.humidityNoise = DoublePerlinNoiseSampler.method_30846(new ChunkRandom(l + 1L), lvt5.method_30832(), lvt5.method_30834());
-        this.altitudeNoise = DoublePerlinNoiseSampler.method_30846(new ChunkRandom(l + 2L), lvt6.method_30832(), lvt6.method_30834());
-        this.weirdnessNoise = DoublePerlinNoiseSampler.method_30846(new ChunkRandom(l + 3L), lvt7.method_30832(), lvt7.method_30834());
+        this.temperatureNoise = DoublePerlinNoiseSampler.method_30846(new ChunkRandom(seed), lvt4.method_30832(), lvt4.method_30834());
+        this.humidityNoise = DoublePerlinNoiseSampler.method_30846(new ChunkRandom(seed + 1L), lvt5.method_30832(), lvt5.method_30834());
+        this.altitudeNoise = DoublePerlinNoiseSampler.method_30846(new ChunkRandom(seed + 2L), lvt6.method_30832(), lvt6.method_30834());
+        this.weirdnessNoise = DoublePerlinNoiseSampler.method_30846(new ChunkRandom(seed + 3L), lvt7.method_30832(), lvt7.method_30834());
         this.biomePoints = list;
         this.threeDimensionalSampling = false;
     }
 
     @Override
-    protected Codec<? extends BiomeSource> method_28442() {
+    protected Codec<? extends BiomeSource> getCodec() {
         return CODEC;
     }
 
@@ -139,7 +139,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             .min(Comparator.comparing(pair -> pair.getFirst().calculateDistanceTo(mixedNoisePoint)))
             .map(Pair::getSecond)
             .map(Supplier::get)
-            .orElse(class_5504.field_26735);
+            .orElse(Biomes.THE_VOID);
     }
 
     public boolean method_28462(long l) {
@@ -153,11 +153,11 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             (preset, registry, long_) -> new MultiNoiseBiomeSource(
                 long_,
                 ImmutableList.of(
-                    Pair.of(new Biome.MixedNoisePoint(0.0F, 0.0F, 0.0F, 0.0F, 0.0F), () -> registry.method_31140(Biomes.NETHER_WASTES)),
-                    Pair.of(new Biome.MixedNoisePoint(0.0F, -0.5F, 0.0F, 0.0F, 0.0F), () -> registry.method_31140(Biomes.SOUL_SAND_VALLEY)),
-                    Pair.of(new Biome.MixedNoisePoint(0.4F, 0.0F, 0.0F, 0.0F, 0.0F), () -> registry.method_31140(Biomes.CRIMSON_FOREST)),
-                    Pair.of(new Biome.MixedNoisePoint(0.0F, 0.5F, 0.0F, 0.0F, 0.375F), () -> registry.method_31140(Biomes.WARPED_FOREST)),
-                    Pair.of(new Biome.MixedNoisePoint(-0.5F, 0.0F, 0.0F, 0.0F, 0.175F), () -> registry.method_31140(Biomes.BASALT_DELTAS))
+                    Pair.of(new Biome.MixedNoisePoint(0.0F, 0.0F, 0.0F, 0.0F, 0.0F), () -> registry.method_31140(BuiltInBiomes.NETHER_WASTES)),
+                    Pair.of(new Biome.MixedNoisePoint(0.0F, -0.5F, 0.0F, 0.0F, 0.0F), () -> registry.method_31140(BuiltInBiomes.SOUL_SAND_VALLEY)),
+                    Pair.of(new Biome.MixedNoisePoint(0.4F, 0.0F, 0.0F, 0.0F, 0.0F), () -> registry.method_31140(BuiltInBiomes.CRIMSON_FOREST)),
+                    Pair.of(new Biome.MixedNoisePoint(0.0F, 0.5F, 0.0F, 0.0F, 0.375F), () -> registry.method_31140(BuiltInBiomes.WARPED_FOREST)),
+                    Pair.of(new Biome.MixedNoisePoint(-0.5F, 0.0F, 0.0F, 0.0F, 0.175F), () -> registry.method_31140(BuiltInBiomes.BASALT_DELTAS))
                 ),
                 Optional.of(Pair.of(registry, preset))
             )

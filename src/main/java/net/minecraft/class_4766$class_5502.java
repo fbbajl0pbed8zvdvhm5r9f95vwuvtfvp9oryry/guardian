@@ -7,6 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.util.registry.RegistryLookupCodec;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.MultiNoiseBiomeSource;
 
@@ -23,7 +24,7 @@ final class class_4766$class_5502 {
                     .fieldOf("preset")
                     .stable()
                     .forGetter(class_4766$class_5502::method_31094),
-                class_5505.method_31148(Registry.BIOME_KEY).forGetter(class_4766$class_5502::method_31098),
+                RegistryLookupCodec.of(Registry.BIOME_KEY).forGetter(class_4766$class_5502::method_31098),
                 Codec.LONG.fieldOf("seed").stable().forGetter(class_4766$class_5502::method_31100)
             )
             .apply(instance, instance.stable(class_4766$class_5502::new))

@@ -24,7 +24,7 @@ public final class DimensionOptions {
     public static final Codec<DimensionOptions> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 DimensionType.REGISTRY_CODEC.fieldOf("type").forGetter(DimensionOptions::getDimensionTypeSupplier),
-                ChunkGenerator.field_24746.fieldOf("generator").forGetter(DimensionOptions::getChunkGenerator)
+                ChunkGenerator.CODEC.fieldOf("generator").forGetter(DimensionOptions::getChunkGenerator)
             )
             .apply(instance, instance.stable(DimensionOptions::new))
     );
@@ -85,15 +85,15 @@ public final class DimensionOptions {
             return false;
         }
 
-        if (!entry.getValue().getDimensionType().method_31108(DimensionType.OVERWORLD) && entry.getValue().getDimensionType() != DimensionType.OVERWORLD_CAVES) {
+        if (!entry.getValue().getDimensionType().equals(DimensionType.OVERWORLD) && entry.getValue().getDimensionType() != DimensionType.OVERWORLD_CAVES) {
             return false;
         }
 
-        if (!entry2.getValue().getDimensionType().method_31108(DimensionType.THE_NETHER)) {
+        if (!entry2.getValue().getDimensionType().equals(DimensionType.THE_NETHER)) {
             return false;
         }
 
-        if (!entry3.getValue().getDimensionType().method_31108(DimensionType.THE_END)) {
+        if (!entry3.getValue().getDimensionType().equals(DimensionType.THE_END)) {
             return false;
         }
 

@@ -54,7 +54,7 @@ public class PlayerScreenHandler extends AbstractRecipeScreenHandler<CraftingInv
             this.addSlot(
                 new Slot(inventory, 39 - k, 8, 8 + k * 18) {
                     @Override
-                    public int getMaxStackAmount() {
+                    public int getMaxItemCount() {
                         return 1;
                     }
 
