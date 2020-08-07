@@ -128,11 +128,12 @@ public class PresetFlatWorldScreen extends Screen {
                 return FlatLevelGeneratorSettings.getDefault(registry);
             } else {
                 FlatLevelGeneratorSettings flatLevelGeneratorSettings2 = flatLevelGeneratorSettings.withLayers(list, flatLevelGeneratorSettings.structureSettings());
-                Biome biome = (Biome)registry.getOrThrow(Biomes.PLAINS);
+                ResourceKey<Biome> resourceKey = Biomes.PLAINS;
                 if (iterator.hasNext()) {
                     try {
                         ResourceLocation resourceLocation = new ResourceLocation((String)iterator.next());
-                        biome = (Biome)registry.getOptional(resourceLocation).orElseThrow(() -> {
+                        resourceKey = ResourceKey.create(Registry.BIOME_REGISTRY, resourceLocation);
+                        registry.getOptional(resourceKey).orElseThrow(() -> {
                             return new IllegalArgumentException("Invalid Biome: " + resourceLocation);
                         });
                     } catch (Exception var8) {
@@ -140,7 +141,9 @@ public class PresetFlatWorldScreen extends Screen {
                     }
                 }
 
-                flatLevelGeneratorSettings2.setBiome(biome);
+                flatLevelGeneratorSettings2.setBiome(() -> {
+                    return (Biome)registry.getOrThrow(resourceKey);
+                });
                 return flatLevelGeneratorSettings2;
             }
         }
@@ -249,7 +252,9 @@ public class PresetFlatWorldScreen extends Screen {
                 flatLevelGeneratorSettings.getLayersInfo().add(flatLayerInfos[i]);
             }
 
-            flatLevelGeneratorSettings.setBiome((Biome)registry.getOrThrow(resourceKey));
+            flatLevelGeneratorSettings.setBiome(() -> {
+                return (Biome)registry.getOrThrow(resourceKey);
+            });
             flatLevelGeneratorSettings.updateLayers();
             return flatLevelGeneratorSettings.withStructureSettings(structureSettings);
         }));

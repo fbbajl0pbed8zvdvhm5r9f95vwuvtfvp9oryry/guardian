@@ -21,7 +21,7 @@ public class SimpleRandomFeatureConfiguration implements FeatureConfiguration {
     }
 
     static {
-        CODEC = ConfiguredFeature.CODEC.listOf().fieldOf("features").xmap(SimpleRandomFeatureConfiguration::new, (simpleRandomFeatureConfiguration) -> {
+        CODEC = ConfiguredFeature.LIST_CODEC.fieldOf("features").xmap(SimpleRandomFeatureConfiguration::new, (simpleRandomFeatureConfiguration) -> {
             return simpleRandomFeatureConfiguration.features;
         }).codec();
     }

@@ -116,6 +116,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
             }
 
             this.toId.removeInt(object2);
+            this.lifecycles.remove(object2);
         }
 
         return this.registerMapping(j, resourceKey, object, lifecycle, false);

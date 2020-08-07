@@ -39,19 +39,19 @@ public class BiomeGenerationSettings {
             return biomeGenerationSettings.surfaceBuilder;
         });
         Codec var10002 = GenerationStep.Carving.CODEC;
-        Codec var10003 = ConfiguredWorldCarver.CODEC.listOf();
+        Codec var10003 = ConfiguredWorldCarver.LIST_CODEC;
         Logger var10005 = LOGGER;
         var10005.getClass();
         RecordCodecBuilder var1 = Codec.simpleMap(var10002, var10003.promotePartial(Util.prefix("Carver: ", var10005::error)), StringRepresentable.keys(GenerationStep.Carving.values())).fieldOf("carvers").forGetter((biomeGenerationSettings) -> {
             return biomeGenerationSettings.carvers;
         });
-        var10003 = ConfiguredFeature.CODEC.listOf();
+        var10003 = ConfiguredFeature.LIST_CODEC;
         var10005 = LOGGER;
         var10005.getClass();
         RecordCodecBuilder var2 = var10003.promotePartial(Util.prefix("Feature: ", var10005::error)).listOf().fieldOf("features").forGetter((biomeGenerationSettings) -> {
             return biomeGenerationSettings.features;
         });
-        Codec var10004 = ConfiguredStructureFeature.CODEC.listOf();
+        Codec var10004 = ConfiguredStructureFeature.LIST_CODEC;
         Logger var10006 = LOGGER;
         var10006.getClass();
         return instance.group(var10001, var1, var2, var10004.promotePartial(Util.prefix("Structure start: ", var10006::error)).fieldOf("starts").forGetter((biomeGenerationSettings) -> {

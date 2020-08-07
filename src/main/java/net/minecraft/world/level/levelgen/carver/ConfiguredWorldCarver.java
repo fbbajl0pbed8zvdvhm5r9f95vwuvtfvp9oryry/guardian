@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.carver;
 
 import com.mojang.serialization.Codec;
 import java.util.BitSet;
+import java.util.List;
 import java.util.Random;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 public class ConfiguredWorldCarver<WC extends CarverConfiguration> {
     public static final Codec<ConfiguredWorldCarver<?>> DIRECT_CODEC;
     public static final Codec<Supplier<ConfiguredWorldCarver<?>>> CODEC;
+    public static final Codec<List<Supplier<ConfiguredWorldCarver<?>>>> LIST_CODEC;
     private final WorldCarver<WC> worldCarver;
     private final WC config;
 
@@ -39,6 +41,7 @@ public class ConfiguredWorldCarver<WC extends CarverConfiguration> {
             return configuredWorldCarver.worldCarver;
         }, WorldCarver::configuredCodec);
         CODEC = RegistryFileCodec.create(Registry.CONFIGURED_CARVER_REGISTRY, DIRECT_CODEC);
+        LIST_CODEC = RegistryFileCodec.homogeneousList(Registry.CONFIGURED_CARVER_REGISTRY, DIRECT_CODEC);
     }
 }
 

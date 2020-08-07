@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureMana
 public class ConfiguredStructureFeature<FC extends FeatureConfiguration, F extends StructureFeature<FC>> {
     public static final Codec<ConfiguredStructureFeature<?, ?>> DIRECT_CODEC;
     public static final Codec<Supplier<ConfiguredStructureFeature<?, ?>>> CODEC;
+    public static final Codec<List<Supplier<ConfiguredStructureFeature<?, ?>>>> LIST_CODEC;
     public final F feature;
     public final FC config;
 
@@ -35,6 +37,7 @@ public class ConfiguredStructureFeature<FC extends FeatureConfiguration, F exten
             return configuredStructureFeature.feature;
         }, StructureFeature::configuredStructureCodec);
         CODEC = RegistryFileCodec.create(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, DIRECT_CODEC);
+        LIST_CODEC = RegistryFileCodec.homogeneousList(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, DIRECT_CODEC);
     }
 }
 

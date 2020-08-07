@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 
 public class CheckerboardColumnBiomeSource extends BiomeSource {
     public static final Codec<CheckerboardColumnBiomeSource> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Biome.CODEC.listOf().fieldOf("biomes").forGetter((checkerboardColumnBiomeSource) -> {
+        return instance.group(Biome.LIST_CODEC.fieldOf("biomes").forGetter((checkerboardColumnBiomeSource) -> {
             return checkerboardColumnBiomeSource.allowedBiomes;
         }), Codec.intRange(0, 62).fieldOf("scale").orElse(2).forGetter((checkerboardColumnBiomeSource) -> {
             return checkerboardColumnBiomeSource.size;

@@ -63,7 +63,7 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
         this.jsonOps = dynamicOps == JsonOps.INSTANCE ? this : new RegistryReadOps(JsonOps.INSTANCE, resourceAccess, registryHolder, identityHashMap);
     }
 
-    protected <E> DataResult<Pair<Supplier<E>, T>> decodeElement(T object, ResourceKey<? extends Registry<E>> resourceKey, Codec<E> codec) {
+    protected <E> DataResult<Pair<Supplier<E>, T>> decodeElement(T object, ResourceKey<? extends Registry<E>> resourceKey, Codec<E> codec, boolean bl) {
         Optional<WritableRegistry<E>> optional = this.registryHolder.registry(resourceKey);
         if (!optional.isPresent()) {
             return DataResult.error("Unknown registry: " + resourceKey);
@@ -71,7 +71,7 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
             WritableRegistry<E> writableRegistry = (WritableRegistry)optional.get();
             DataResult<Pair<ResourceLocation, T>> dataResult = ResourceLocation.CODEC.decode(this.delegate, object);
             if (!dataResult.result().isPresent()) {
-                return codec.decode(this, object).map((pairx) -> {
+                return !bl ? DataResult.error("Inline definitions not allowed here") : codec.decode(this, object).map((pairx) -> {
                     return pairx.mapFirst((object) -> {
                         return () -> {
                             return object;
@@ -132,27 +132,27 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
             });
             readCache.values.put(resourceKey2, DataResult.success(supplier));
             DataResult<Pair<E, OptionalInt>> dataResult2 = this.resources.parseElement(this.jsonOps, resourceKey, resourceKey2, codec);
-            DataResult dataResult5;
-            if (dataResult2.result().isPresent()) {
-                Pair<E, OptionalInt> pair = (Pair)dataResult2.result().get();
+            Optional<Pair<E, OptionalInt>> optional = dataResult2.result();
+            if (optional.isPresent()) {
+                Pair<E, OptionalInt> pair = (Pair)optional.get();
                 writableRegistry.registerOrOverride((OptionalInt)pair.getSecond(), resourceKey2, pair.getFirst(), dataResult2.lifecycle());
-                dataResult5 = dataResult2.map(Pair::getFirst);
-            } else {
-                E object = writableRegistry.get(resourceKey2);
-                if (object != null) {
-                    dataResult5 = DataResult.success(object, Lifecycle.stable());
-                } else {
-                    dataResult5 = dataResult2.map(Pair::getFirst);
-                }
             }
 
-            DataResult<Supplier<E>> dataResult6 = dataResult5.map((objectx) -> {
-                return () -> {
-                    return objectx;
-                };
-            });
-            readCache.values.put(resourceKey2, dataResult6);
-            return dataResult6;
+            DataResult dataResult4;
+            if (!optional.isPresent() && writableRegistry.get(resourceKey2) != null) {
+                dataResult4 = DataResult.success(() -> {
+                    return writableRegistry.get(resourceKey2);
+                }, Lifecycle.stable());
+            } else {
+                dataResult4 = dataResult2.map((pairx) -> {
+                    return () -> {
+                        return writableRegistry.get(resourceKey2);
+                    };
+                });
+            }
+
+            readCache.values.put(resourceKey2, dataResult4);
+            return dataResult4;
         }
     }
 

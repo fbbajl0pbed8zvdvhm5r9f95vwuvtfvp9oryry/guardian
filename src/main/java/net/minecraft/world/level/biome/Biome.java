@@ -92,6 +92,7 @@ public final class Biome {
         }));
     });
     public static final Codec<Supplier<Biome>> CODEC;
+    public static final Codec<List<Supplier<Biome>>> LIST_CODEC;
     private final Map<Integer, List<StructureFeature<?>>> structuresByStep;
     private static final PerlinSimplexNoise TEMPERATURE_NOISE;
     private static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE;
@@ -372,6 +373,7 @@ public final class Biome {
 
     static {
         CODEC = RegistryFileCodec.create(Registry.BIOME_REGISTRY, DIRECT_CODEC);
+        LIST_CODEC = RegistryFileCodec.homogeneousList(Registry.BIOME_REGISTRY, DIRECT_CODEC);
         TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(1234L), ImmutableList.of(0));
         FROZEN_TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(3456L), ImmutableList.of(-2, -1, 0));
         BIOME_INFO_NOISE = new PerlinSimplexNoise(new WorldgenRandom(2345L), ImmutableList.of(0));
