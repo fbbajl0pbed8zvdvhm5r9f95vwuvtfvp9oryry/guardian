@@ -184,7 +184,7 @@ public class ChunkHolder {
             if (this.skyChangedLightSectionFilter != 0 || this.blockChangedLightSectionFilter != 0) {
                 this.broadcast(
                     new ClientboundLightUpdatePacket(
-                        levelChunk.getPos(), this.lightEngine, this.skyChangedLightSectionFilter, this.blockChangedLightSectionFilter, false
+                        levelChunk.getPos(), this.lightEngine, this.skyChangedLightSectionFilter, this.blockChangedLightSectionFilter, true
                     ),
                     !this.resendLight
                 );
