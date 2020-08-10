@@ -204,8 +204,8 @@ public class Commands {
 
         commandSourceStack.getServer().getProfiler().push(string);
 
+        byte var18;
         try {
-            byte var18;
             try {
                 int var4 = this.dispatcher.execute((StringReader)stringReader, commandSourceStack);
                 return var4;
@@ -259,10 +259,11 @@ public class Commands {
             }
 
             var18 = 0;
-            return var18;
         } finally {
             commandSourceStack.getServer().getProfiler().pop();
         }
+
+        return var18;
     }
 
     public void sendCommands(ServerPlayer serverPlayer) {
