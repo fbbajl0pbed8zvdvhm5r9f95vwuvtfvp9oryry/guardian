@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4406$class_5488;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.ScreenTexts;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
@@ -55,10 +54,10 @@ public class RealmsPlayerScreen extends RealmsScreen {
     private int player = -1;
     private boolean stateChanged;
     private RealmsLabel titleLabel;
-    private class_4406$class_5488 field_26496 = class_4406$class_5488.field_26504;
+    private RealmsPlayerScreen.PlayerOperation operation = RealmsPlayerScreen.PlayerOperation.NONE;
 
-    public RealmsPlayerScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, RealmsServer serverData) {
-        this.parent = realmsConfigureWorldScreen;
+    public RealmsPlayerScreen(RealmsConfigureWorldScreen parent, RealmsServer serverData) {
+        this.parent = parent;
         this.serverData = serverData;
     }
 
@@ -223,7 +222,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         this.tooltipText = null;
-        this.field_26496 = class_4406$class_5488.field_26504;
+        this.operation = RealmsPlayerScreen.PlayerOperation.NONE;
         this.renderBackground(matrices);
         if (this.invitedObjectSelectionList != null) {
             this.invitedObjectSelectionList.render(matrices, mouseX, mouseY, delta);
@@ -279,7 +278,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
         DrawableHelper.drawTexture(matrixStack, i, j, 0.0F, f, 8, 7, 8, 14);
         if (bl) {
             this.tooltipText = field_26500;
-            this.field_26496 = class_4406$class_5488.field_26503;
+            this.operation = RealmsPlayerScreen.PlayerOperation.REMOVE;
         }
     }
 
@@ -291,7 +290,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
         DrawableHelper.drawTexture(matrixStack, i, j, 0.0F, f, 8, 8, 8, 16);
         if (bl) {
             this.tooltipText = field_26499;
-            this.field_26496 = class_4406$class_5488.field_26502;
+            this.operation = RealmsPlayerScreen.PlayerOperation.TOGGLE_OP;
         }
     }
 
@@ -303,7 +302,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
         DrawableHelper.drawTexture(matrixStack, i, j, 0.0F, f, 8, 8, 8, 16);
         if (bl) {
             this.tooltipText = field_26498;
-            this.field_26496 = class_4406$class_5488.field_26502;
+            this.operation = RealmsPlayerScreen.PlayerOperation.TOGGLE_OP;
         }
     }
 
@@ -349,14 +348,14 @@ public class RealmsPlayerScreen extends RealmsScreen {
         public void itemClicked(int cursorY, int selectionIndex, double mouseX, double mouseY, int listWidth) {
             if (selectionIndex >= 0
                 && selectionIndex <= RealmsPlayerScreen.this.serverData.players.size()
-                && RealmsPlayerScreen.this.field_26496 != class_4406$class_5488.field_26504) {
-                if (RealmsPlayerScreen.this.field_26496 == class_4406$class_5488.field_26502) {
+                && RealmsPlayerScreen.this.operation != RealmsPlayerScreen.PlayerOperation.NONE) {
+                if (RealmsPlayerScreen.this.operation == RealmsPlayerScreen.PlayerOperation.TOGGLE_OP) {
                     if (RealmsPlayerScreen.this.serverData.players.get(selectionIndex).isOperator()) {
                         RealmsPlayerScreen.this.deop(selectionIndex);
                     } else {
                         RealmsPlayerScreen.this.op(selectionIndex);
                     }
-                } else if (RealmsPlayerScreen.this.field_26496 == class_4406$class_5488.field_26503) {
+                } else if (RealmsPlayerScreen.this.operation == RealmsPlayerScreen.PlayerOperation.REMOVE) {
                     RealmsPlayerScreen.this.uninvite(selectionIndex);
                 }
             }
@@ -444,6 +443,13 @@ public class RealmsPlayerScreen extends RealmsScreen {
                 DrawableHelper.drawTexture(matrices, RealmsPlayerScreen.this.column1_x + 2 + 2, y + 1, 8, 8, 40.0F, 8.0F, 8, 8, 64, 64);
             });
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum PlayerOperation {
+        TOGGLE_OP,
+        REMOVE,
+        NONE;
     }
 }
 

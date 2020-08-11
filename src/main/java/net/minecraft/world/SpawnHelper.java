@@ -226,7 +226,7 @@ public final class SpawnHelper {
             } else {
                 return !SpawnRestriction.canSpawn(entityType, world, SpawnReason.NATURAL, pos, world.random)
                     ? false
-                    : world.doesNotCollide(entityType.createSimpleBoundingBox(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5));
+                    : world.isSpaceEmpty(entityType.createSimpleBoundingBox(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5));
             }
         } else {
             return false;
@@ -371,7 +371,7 @@ public final class SpawnHelper {
                             float f = spawnEntry.type.getWidth();
                             double d = MathHelper.clamp(l, (double)i + f, i + 16.0 - f);
                             double e = MathHelper.clamp(m, (double)j + f, j + 16.0 - f);
-                            if (!serverWorldAccess.doesNotCollide(spawnEntry.type.createSimpleBoundingBox(d, blockPos.getY(), e))
+                            if (!serverWorldAccess.isSpaceEmpty(spawnEntry.type.createSimpleBoundingBox(d, blockPos.getY(), e))
                                 || !SpawnRestriction.canSpawn(
                                     spawnEntry.type,
                                     serverWorldAccess,

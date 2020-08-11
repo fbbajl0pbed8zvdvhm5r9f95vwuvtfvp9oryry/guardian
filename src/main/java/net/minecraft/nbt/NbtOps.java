@@ -399,9 +399,9 @@ public class NbtOps implements DynamicOps<Tag> {
                 return DataResult.error("mergeToMap called with not a map: " + tag, tag);
             }
 
-            CompoundTag compoundTag2 = new CompoundTag(Maps.newHashMap(((CompoundTag)tag).method_29143()));
+            CompoundTag compoundTag2 = new CompoundTag(Maps.newHashMap(((CompoundTag)tag).toMap()));
 
-            for (Entry<String, Tag> entry : compoundTag.method_29143().entrySet()) {
+            for (Entry<String, Tag> entry : compoundTag.toMap().entrySet()) {
                 compoundTag2.put(entry.getKey(), entry.getValue());
             }
 

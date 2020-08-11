@@ -116,7 +116,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
             return true;
         }
 
-        if (!this.world.doesNotCollide(this)) {
+        if (!this.world.isSpaceEmpty(this)) {
             return false;
         }
 

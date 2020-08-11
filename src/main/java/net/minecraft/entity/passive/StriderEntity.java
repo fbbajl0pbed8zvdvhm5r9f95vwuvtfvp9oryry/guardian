@@ -6,7 +6,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4985$class_5494;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FluidBlock;
@@ -27,11 +26,13 @@ import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MoveToTargetPosGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
 import net.minecraft.entity.ai.pathing.MobNavigation;
+import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.ai.pathing.PathNodeNavigator;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -86,14 +87,14 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
         this.setPathfindingPenalty(PathNodeType.DAMAGE_FIRE, 0.0F);
     }
 
-    public static boolean canSpawn(EntityType<StriderEntity> type, WorldAccess worldAccess, SpawnReason spawnReason, BlockPos blockPos, Random random) {
-        BlockPos.Mutable mutable = blockPos.mutableCopy();
+    public static boolean canSpawn(EntityType<StriderEntity> type, WorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random) {
+        BlockPos.Mutable mutable = pos.mutableCopy();
 
         do {
             mutable.move(Direction.UP);
-        } while (worldAccess.getFluidState(mutable).isIn(FluidTags.LAVA));
+        } while (world.getFluidState(mutable).isIn(FluidTags.LAVA));
 
-        return worldAccess.getBlockState(mutable).isAir();
+        return world.getBlockState(mutable).isAir();
     }
 
     @Override
@@ -150,7 +151,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
         this.goalSelector.add(2, new AnimalMateGoal(this, 1.0));
         this.temptGoal = new TemptGoal(this, 1.4, false, ATTRACTING_INGREDIENT);
         this.goalSelector.add(3, this.temptGoal);
-        this.goalSelector.add(4, new class_4985$class_5494(this, 1.5));
+        this.goalSelector.add(4, new StriderEntity.GoBackToLavaGoal(this, 1.5));
         this.goalSelector.add(5, new FollowParentGoal(this, 1.1));
         this.goalSelector.add(7, new WanderAroundGoal(this, 1.0, 60));
         this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
@@ -441,30 +442,26 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
     @Nullable
     @Override
     public EntityData initialize(
-        ServerWorldAccess serverWorldAccess,
-        LocalDifficulty difficulty,
-        SpawnReason spawnReason,
-        @Nullable EntityData entityData,
-        @Nullable CompoundTag entityTag
+        ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData, @Nullable CompoundTag entityTag
     ) {
         if (this.isBaby()) {
-            return super.initialize(serverWorldAccess, difficulty, spawnReason, entityData, entityTag);
+            return super.initialize(world, difficulty, spawnReason, entityData, entityTag);
         }
 
         if (this.random.nextInt(30) == 0) {
-            MobEntity mobEntity = EntityType.ZOMBIFIED_PIGLIN.create(serverWorldAccess.toServerWorld());
-            entityData = this.method_30336(serverWorldAccess, difficulty, mobEntity, new ZombieEntity.ZombieData(ZombieEntity.method_29936(this.random), false));
+            MobEntity mobEntity = EntityType.ZOMBIFIED_PIGLIN.create(world.toServerWorld());
+            entityData = this.method_30336(world, difficulty, mobEntity, new ZombieEntity.ZombieData(ZombieEntity.method_29936(this.random), false));
             mobEntity.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.WARPED_FUNGUS_ON_A_STICK));
             this.saddle(null);
         } else if (this.random.nextInt(10) == 0) {
-            PassiveEntity passiveEntity = EntityType.STRIDER.create(serverWorldAccess.toServerWorld());
+            PassiveEntity passiveEntity = EntityType.STRIDER.create(world.toServerWorld());
             passiveEntity.setBreedingAge(-24000);
-            entityData = this.method_30336(serverWorldAccess, difficulty, passiveEntity, null);
+            entityData = this.method_30336(world, difficulty, passiveEntity, null);
         } else {
             entityData = new PassiveEntity.PassiveData(0.5F);
         }
 
-        return super.initialize(serverWorldAccess, difficulty, spawnReason, entityData, entityTag);
+        return super.initialize(world, difficulty, spawnReason, entityData, entityTag);
     }
 
     private EntityData method_30336(ServerWorldAccess serverWorldAccess, LocalDifficulty localDifficulty, MobEntity mobEntity, @Nullable EntityData entityData) {
@@ -472,6 +469,40 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
         mobEntity.initialize(serverWorldAccess, localDifficulty, SpawnReason.JOCKEY, entityData, null);
         mobEntity.startRiding(this, true);
         return new PassiveEntity.PassiveData(0.0F);
+    }
+
+    static class GoBackToLavaGoal extends MoveToTargetPosGoal {
+        private final StriderEntity strider;
+
+        private GoBackToLavaGoal(StriderEntity strider, double speed) {
+            super(strider, speed, 8, 2);
+            this.strider = strider;
+        }
+
+        @Override
+        public BlockPos getTargetPos() {
+            return this.targetPos;
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            return !this.strider.isInLava() && this.isTargetPos(this.strider.world, this.targetPos);
+        }
+
+        @Override
+        public boolean canStart() {
+            return !this.strider.isInLava() && super.canStart();
+        }
+
+        @Override
+        public boolean shouldResetPath() {
+            return this.tryingTime % 20 == 0;
+        }
+
+        @Override
+        protected boolean isTargetPos(WorldView world, BlockPos pos) {
+            return world.getBlockState(pos).isOf(Blocks.LAVA) && world.getBlockState(pos.up()).canPathfindThrough(world, pos, NavigationType.LAND);
+        }
     }
 
     static class Navigation extends MobNavigation {

@@ -488,11 +488,11 @@ public class PiglinBrain {
         return optional4.isPresent() && shouldAttack(optional4.get()) ? optional4 : Optional.empty();
     }
 
-    public static void onGuardedBlockBroken(PlayerEntity player, boolean bl) {
+    public static void onGuardedBlockInteracted(PlayerEntity player, boolean blockOpen) {
         List<PiglinEntity> list = player.world.getNonSpectatingEntities(PiglinEntity.class, player.getBoundingBox().expand(16.0));
         list.stream()
             .filter(PiglinBrain::hasIdleActivity)
-            .filter(piglinEntity -> !bl || LookTargetUtil.isVisibleInMemory(piglinEntity, player))
+            .filter(piglinEntity -> !blockOpen || LookTargetUtil.isVisibleInMemory(piglinEntity, player))
             .forEach(piglin -> {
                 if (piglin.world.getGameRules().getBoolean(GameRules.UNIVERSAL_ANGER)) {
                     becomeAngryWithPlayer(piglin, player);

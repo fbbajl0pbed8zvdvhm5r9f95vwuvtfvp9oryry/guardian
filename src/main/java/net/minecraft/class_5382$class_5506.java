@@ -96,7 +96,7 @@ public interface class_5382$class_5506 {
             return this.field_26741
                 .keySet()
                 .stream()
-                .filter(registryKey2 -> registryKey2.method_31163(registryKey))
+                .filter(registryKey2 -> registryKey2.isOf(registryKey))
                 .map(
                     registryKey2 -> new Identifier(
                         registryKey2.getValue().getNamespace(), registryKey.getValue().getPath() + "/" + registryKey2.getValue().getPath() + ".json"

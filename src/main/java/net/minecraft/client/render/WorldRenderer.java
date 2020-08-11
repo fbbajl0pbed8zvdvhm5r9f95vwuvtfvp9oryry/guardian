@@ -1591,7 +1591,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             RenderSystem.disableAlphaTest();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            float[] fs = this.world.getSkyProperties().getSkyColor(this.world.method_30274(tickDelta), tickDelta);
+            float[] fs = this.world.getSkyProperties().getSkyColor(this.world.getSkyAngle(tickDelta), tickDelta);
             if (fs != null) {
                 RenderSystem.disableTexture();
                 RenderSystem.shadeModel(7425);
@@ -1629,7 +1629,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             float r = 1.0F - this.world.getRainGradient(tickDelta);
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, r);
             matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(-90.0F));
-            matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(this.world.method_30274(tickDelta) * 360.0F));
+            matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(this.world.getSkyAngle(tickDelta) * 360.0F));
             Matrix4f matrix4f2 = matrices.peek().getModel();
             float s = 30.0F;
             this.textureManager.bindTexture(SUN);

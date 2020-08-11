@@ -282,7 +282,7 @@ public class StructurePoolBasedGenerator {
                                         }
 
                                         int u = s - p;
-                                        BlockBox blockBox4 = blockBox3.translated(0, u, 0);
+                                        BlockBox blockBox4 = blockBox3.offset(0, u, 0);
                                         BlockPos blockPos6 = blockPos5.add(0, u, 0);
                                         if (o > 0) {
                                             int v = Math.max(o + 1, blockBox4.maxY - blockBox4.minY);

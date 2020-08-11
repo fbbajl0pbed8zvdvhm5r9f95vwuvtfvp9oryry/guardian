@@ -17,7 +17,7 @@ public enum SoundCategory {
     AMBIENT("ambient"),
     VOICE("voice");
 
-    private static final Map<String, SoundCategory> NAME_MAP = Arrays.stream(values()).collect(Collectors.toMap(SoundCategory::getName, Function.identity()));
+    private static final Map<String, SoundCategory> BY_NAME = Arrays.stream(values()).collect(Collectors.toMap(SoundCategory::getName, Function.identity()));
     private final String name;
 
     SoundCategory(String name) {

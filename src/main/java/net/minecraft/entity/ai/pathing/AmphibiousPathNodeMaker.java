@@ -161,7 +161,7 @@ public class AmphibiousPathNodeMaker extends LandPathNodeMaker {
 
             if (pathNodeType == PathNodeType.OPEN) {
                 Box box = new Box(x - e + 0.5, y + 0.001, z - e + 0.5, x + e + 0.5, y + this.entity.getHeight(), z + e + 0.5);
-                if (!this.entity.world.doesNotCollide(this.entity, box)) {
+                if (!this.entity.world.isSpaceEmpty(this.entity, box)) {
                     return null;
                 }
 

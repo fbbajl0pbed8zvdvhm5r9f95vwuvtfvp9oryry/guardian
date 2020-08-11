@@ -46,7 +46,7 @@ public class GeneratorOptions {
                     Codec.LONG.fieldOf("seed").stable().forGetter(GeneratorOptions::getSeed),
                     Codec.BOOL.fieldOf("generate_features").orElse(true).stable().forGetter(GeneratorOptions::shouldGenerateStructures),
                     Codec.BOOL.fieldOf("bonus_chest").orElse(false).stable().forGetter(GeneratorOptions::hasBonusChest),
-                    SimpleRegistry.createCodec(Registry.DIMENSION_OPTIONS, Lifecycle.stable(), DimensionOptions.CODEC)
+                    SimpleRegistry.createRegistryCodec(Registry.DIMENSION_OPTIONS, Lifecycle.stable(), DimensionOptions.CODEC)
                         .xmap(DimensionOptions::method_29569, Function.identity())
                         .fieldOf("dimensions")
                         .forGetter(GeneratorOptions::getDimensions),
@@ -102,7 +102,9 @@ public class GeneratorOptions {
             i,
             true,
             true,
-            method_28608(registry2, DimensionType.method_28517(registry2, registry, registry3, i), createOverworldGenerator(registry, registry3, i))
+            method_28608(
+                registry2, DimensionType.createDefaultDimensionOptions(registry2, registry, registry3, i), createOverworldGenerator(registry, registry3, i)
+            )
         );
     }
 
@@ -112,7 +114,9 @@ public class GeneratorOptions {
             l,
             true,
             false,
-            method_28608(registry, DimensionType.method_28517(registry, registry2, registry3, l), createOverworldGenerator(registry2, registry3, l))
+            method_28608(
+                registry, DimensionType.createDefaultDimensionOptions(registry, registry2, registry3, l), createOverworldGenerator(registry2, registry3, l)
+            )
         );
     }
 
@@ -122,7 +126,7 @@ public class GeneratorOptions {
         return new NoiseChunkGenerator(
             new VanillaLayeredBiomeSource(seed, false, false, biomeRegistry),
             seed,
-            () -> chunkGeneratorSettingsRegistry.method_31140(ChunkGeneratorSettings.OVERWORLD)
+            () -> chunkGeneratorSettingsRegistry.getOrThrow(ChunkGeneratorSettings.OVERWORLD)
         );
     }
 
@@ -143,7 +147,7 @@ public class GeneratorOptions {
     ) {
         DimensionOptions dimensionOptions = simpleRegistry.get(DimensionOptions.OVERWORLD);
         Supplier<DimensionType> supplier = () -> dimensionOptions == null
-            ? registry.method_31140(DimensionType.OVERWORLD_REGISTRY_KEY)
+            ? registry.getOrThrow(DimensionType.OVERWORLD_REGISTRY_KEY)
             : dimensionOptions.getDimensionType();
         return method_29962(simpleRegistry, supplier, chunkGenerator);
     }
@@ -157,7 +161,7 @@ public class GeneratorOptions {
         for (Entry<RegistryKey<DimensionOptions>, DimensionOptions> entry : simpleRegistry.getEntries()) {
             RegistryKey<DimensionOptions> registryKey = entry.getKey();
             if (registryKey != DimensionOptions.OVERWORLD) {
-                simpleRegistry2.add(registryKey, entry.getValue(), simpleRegistry.method_31139(entry.getValue()));
+                simpleRegistry2.add(registryKey, entry.getValue(), simpleRegistry.getEntryLifecycle(entry.getValue()));
             }
         }
 
@@ -228,7 +232,7 @@ public class GeneratorOptions {
         Registry<DimensionType> registry = dynamicRegistryManager.get(Registry.DIMENSION_TYPE_KEY);
         Registry<Biome> registry2 = dynamicRegistryManager.get(Registry.BIOME_KEY);
         Registry<ChunkGeneratorSettings> registry3 = dynamicRegistryManager.get(Registry.NOISE_SETTINGS_WORLDGEN);
-        SimpleRegistry<DimensionOptions> simpleRegistry = DimensionType.method_28517(registry, registry2, registry3, l);
+        SimpleRegistry<DimensionOptions> simpleRegistry = DimensionType.createDefaultDimensionOptions(registry, registry2, registry3, l);
         switch (string5) {
             case "flat":
                 JsonObject jsonObject = !string.isEmpty() ? JsonHelper.deserialize(string) : new JsonObject();
@@ -259,7 +263,7 @@ public class GeneratorOptions {
                         registry,
                         simpleRegistry,
                         new NoiseChunkGenerator(
-                            new VanillaLayeredBiomeSource(l, false, false, registry2), l, () -> registry3.method_31140(ChunkGeneratorSettings.AMPLIFIED)
+                            new VanillaLayeredBiomeSource(l, false, false, registry2), l, () -> registry3.getOrThrow(ChunkGeneratorSettings.AMPLIFIED)
                         )
                     )
                 );
@@ -272,7 +276,7 @@ public class GeneratorOptions {
                         registry,
                         simpleRegistry,
                         new NoiseChunkGenerator(
-                            new VanillaLayeredBiomeSource(l, false, true, registry2), l, () -> registry3.method_31140(ChunkGeneratorSettings.OVERWORLD)
+                            new VanillaLayeredBiomeSource(l, false, true, registry2), l, () -> registry3.getOrThrow(ChunkGeneratorSettings.OVERWORLD)
                         )
                     )
                 );
@@ -304,7 +308,7 @@ public class GeneratorOptions {
                 simpleRegistry.add(
                     registryKey,
                     new DimensionOptions(entry.getValue().getDimensionTypeSupplier(), entry.getValue().getChunkGenerator().withSeed(m)),
-                    this.options.method_31139(entry.getValue())
+                    this.options.getEntryLifecycle(entry.getValue())
                 );
             }
         } else {

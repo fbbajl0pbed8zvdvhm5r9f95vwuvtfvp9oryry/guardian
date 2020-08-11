@@ -118,7 +118,7 @@ public abstract class MobSpawnerLogic {
                     double k = j >= 3
                         ? listTag.getDouble(2)
                         : blockPos.getZ() + (world.random.nextDouble() - world.random.nextDouble()) * this.spawnRange + 0.5;
-                    if (world.doesNotCollide(optional.get().createSimpleBoundingBox(g, h, k))) {
+                    if (world.isSpaceEmpty(optional.get().createSimpleBoundingBox(g, h, k))) {
                         ServerWorld serverWorld = (ServerWorld)world;
                         if (SpawnRestriction.canSpawn(optional.get(), serverWorld, SpawnReason.SPAWNER, new BlockPos(g, h, k), world.getRandom())) {
                             Entity entity = EntityType.loadEntityWithPassengers(compoundTag, world, entityx -> {

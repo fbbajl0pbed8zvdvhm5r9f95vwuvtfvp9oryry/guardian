@@ -11,10 +11,12 @@ import net.minecraft.item.Item;
  */
 public class ServerTagManagerHolder {
     private static volatile TagManager tagManager = TagManager.create(
-        TagGroup.create(BlockTags.method_31072().stream().collect(Collectors.toMap(Tag.Identified::getId, identified -> (Tag<Block>)identified))),
-        TagGroup.create(ItemTags.method_31074().stream().collect(Collectors.toMap(Tag.Identified::getId, identified -> (Tag<Item>)identified))),
-        TagGroup.create(FluidTags.all().stream().collect(Collectors.toMap(Tag.Identified::getId, identified -> (Tag<Fluid>)identified))),
-        TagGroup.create(EntityTypeTags.method_31073().stream().collect(Collectors.toMap(Tag.Identified::getId, identified -> (Tag<EntityType<?>>)identified)))
+        TagGroup.create(BlockTags.getRequiredTags().stream().collect(Collectors.toMap(Tag.Identified::getId, identified -> (Tag<Block>)identified))),
+        TagGroup.create(ItemTags.getRequiredTags().stream().collect(Collectors.toMap(Tag.Identified::getId, identified -> (Tag<Item>)identified))),
+        TagGroup.create(FluidTags.getRequiredTags().stream().collect(Collectors.toMap(Tag.Identified::getId, identified -> (Tag<Fluid>)identified))),
+        TagGroup.create(
+            EntityTypeTags.getRequiredTags().stream().collect(Collectors.toMap(Tag.Identified::getId, identified -> (Tag<EntityType<?>>)identified))
+        )
     );
 
     public static TagManager getTagManager() {

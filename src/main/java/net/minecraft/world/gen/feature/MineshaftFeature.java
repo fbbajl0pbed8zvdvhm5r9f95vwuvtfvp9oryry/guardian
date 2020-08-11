@@ -66,7 +66,7 @@ public class MineshaftFeature extends StructureFeature<MineshaftFeatureConfig> {
             if (mineshaftFeatureConfig.type == MineshaftFeature.Type.MESA) {
                 int k = -5;
                 int l = chunkGenerator.getSeaLevel() - this.boundingBox.maxY + this.boundingBox.getBlockCountY() / 2 - -5;
-                this.boundingBox.offset(0, l, 0);
+                this.boundingBox.move(0, l, 0);
 
                 for (StructurePiece structurePiece : this.children) {
                     structurePiece.translate(0, l, 0);
@@ -81,10 +81,8 @@ public class MineshaftFeature extends StructureFeature<MineshaftFeatureConfig> {
         NORMAL("normal"),
         MESA("mesa");
 
-        public static final Codec<MineshaftFeature.Type> field_24839 = StringIdentifiable.createCodec(
-            MineshaftFeature.Type::values, MineshaftFeature.Type::byName
-        );
-        private static final Map<String, MineshaftFeature.Type> nameMap = Arrays.stream(values())
+        public static final Codec<MineshaftFeature.Type> CODEC = StringIdentifiable.createCodec(MineshaftFeature.Type::values, MineshaftFeature.Type::byName);
+        private static final Map<String, MineshaftFeature.Type> BY_NAME = Arrays.stream(values())
             .collect(Collectors.toMap(MineshaftFeature.Type::getName, type -> (MineshaftFeature.Type)type));
         private final String name;
 
@@ -96,8 +94,8 @@ public class MineshaftFeature extends StructureFeature<MineshaftFeatureConfig> {
             return this.name;
         }
 
-        private static MineshaftFeature.Type byName(String nam) {
-            return nameMap.get(nam);
+        private static MineshaftFeature.Type byName(String name) {
+            return BY_NAME.get(name);
         }
 
         public static MineshaftFeature.Type byIndex(int index) {

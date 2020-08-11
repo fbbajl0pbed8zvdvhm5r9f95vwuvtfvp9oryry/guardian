@@ -137,7 +137,7 @@ public class RegistryOps<T> extends ForwardingDynamicOps<T> {
         Optional<Pair<E, OptionalInt>> optional = dataResult2.result();
         if (optional.isPresent()) {
             Pair<E, OptionalInt> pair = optional.get();
-            mutableRegistry.method_31062(pair.getSecond(), registryKey2, pair.getFirst(), dataResult2.lifecycle());
+            mutableRegistry.replace(pair.getSecond(), registryKey2, pair.getFirst(), dataResult2.lifecycle());
         }
 
         DataResult<Supplier<E>> dataResult3;
@@ -158,7 +158,7 @@ public class RegistryOps<T> extends ForwardingDynamicOps<T> {
     protected <E> DataResult<Registry<E>> method_31152(RegistryKey<? extends Registry<E>> registryKey) {
         return this.registryManager
             .getOptional(registryKey)
-            .map(mutableRegistry -> DataResult.success(mutableRegistry, mutableRegistry.method_31138()))
+            .map(mutableRegistry -> DataResult.success(mutableRegistry, mutableRegistry.getLifecycle()))
             .orElseGet(() -> DataResult.error("Unknown registry: " + registryKey));
     }
 

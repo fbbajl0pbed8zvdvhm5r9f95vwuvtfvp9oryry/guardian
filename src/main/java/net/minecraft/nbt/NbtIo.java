@@ -22,7 +22,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 
 public class NbtIo {
-    public static CompoundTag method_30613(File file) throws IOException {
+    public static CompoundTag readCompressed(File file) throws IOException {
         try (InputStream inputStream = new FileInputStream(file)) {
             return readCompressed(inputStream);
         }
@@ -34,9 +34,9 @@ public class NbtIo {
         }
     }
 
-    public static void method_30614(CompoundTag compoundTag, File file) throws IOException {
+    public static void writeCompressed(CompoundTag tag, File file) throws IOException {
         try (OutputStream outputStream = new FileOutputStream(file)) {
-            writeCompressed(compoundTag, outputStream);
+            writeCompressed(tag, outputStream);
         }
     }
 
@@ -71,8 +71,8 @@ public class NbtIo {
         }
     }
 
-    public static CompoundTag read(DataInput dataInput) throws IOException {
-        return read(dataInput, PositionTracker.DEFAULT);
+    public static CompoundTag read(DataInput input) throws IOException {
+        return read(input, PositionTracker.DEFAULT);
     }
 
     public static CompoundTag read(DataInput input, PositionTracker tracker) throws IOException {

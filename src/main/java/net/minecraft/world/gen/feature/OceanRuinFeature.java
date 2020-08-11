@@ -30,10 +30,10 @@ public class OceanRuinFeature extends StructureFeature<OceanRuinFeatureConfig> {
         WARM("warm"),
         COLD("cold");
 
-        public static final Codec<OceanRuinFeature.BiomeType> field_24990 = StringIdentifiable.createCodec(
+        public static final Codec<OceanRuinFeature.BiomeType> CODEC = StringIdentifiable.createCodec(
             OceanRuinFeature.BiomeType::values, OceanRuinFeature.BiomeType::byName
         );
-        private static final Map<String, OceanRuinFeature.BiomeType> nameMap = Arrays.stream(values())
+        private static final Map<String, OceanRuinFeature.BiomeType> BY_NAME = Arrays.stream(values())
             .collect(Collectors.toMap(OceanRuinFeature.BiomeType::getName, biomeType -> (OceanRuinFeature.BiomeType)biomeType));
         private final String name;
 
@@ -47,7 +47,7 @@ public class OceanRuinFeature extends StructureFeature<OceanRuinFeatureConfig> {
 
         @Nullable
         public static OceanRuinFeature.BiomeType byName(String name) {
-            return nameMap.get(name);
+            return BY_NAME.get(name);
         }
 
         @Override
