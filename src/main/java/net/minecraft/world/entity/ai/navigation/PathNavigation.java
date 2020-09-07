@@ -45,6 +45,7 @@ public abstract class PathNavigation {
     private int reachRange;
     private float maxVisitedNodesMultiplier;
     private final PathFinder pathFinder;
+    private boolean isStuck;
 
     public PathNavigation(Mob mob, Level level) {
         this.lastStuckCheckPos = Vec3.ZERO;
@@ -247,7 +248,10 @@ public abstract class PathNavigation {
     protected void doStuckDetection(Vec3 vec3) {
         if (this.tick - this.lastStuckCheck > 100) {
             if (vec3.distanceToSqr(this.lastStuckCheckPos) < 2.25) {
+                this.isStuck = true;
                 this.stop();
+            } else {
+                this.isStuck = false;
             }
 
             this.lastStuckCheck = this.tick;
@@ -265,8 +269,7 @@ public abstract class PathNavigation {
             }
 
             if (this.timeoutLimit > 0.0 && (double)this.timeoutTimer > this.timeoutLimit * 3.0) {
-                this.resetStuckTimeout();
-                this.stop();
+                this.timeoutPath();
             }
 
             this.lastTimeoutCheck = Util.getMillis();
@@ -274,10 +277,16 @@ public abstract class PathNavigation {
 
     }
 
+    private void timeoutPath() {
+        this.resetStuckTimeout();
+        this.stop();
+    }
+
     private void resetStuckTimeout() {
         this.timeoutCachedNode = Vec3i.ZERO;
         this.timeoutTimer = 0L;
         this.timeoutLimit = 0.0;
+        this.isStuck = false;
     }
 
     public boolean isDone() {
@@ -345,6 +354,10 @@ public abstract class PathNavigation {
             }
 
         }
+    }
+
+    public boolean isStuck() {
+        return this.isStuck;
     }
 }
 
