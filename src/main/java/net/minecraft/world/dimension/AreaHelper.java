@@ -170,7 +170,7 @@ public class AreaHelper {
         BlockPos blockPos = lvt0.field_25936;
         double g;
         if (d > 0.0) {
-            float f = blockPos.method_30558(axis) + entityDimensions.width / 2.0F;
+            float f = blockPos.getComponentAlongAxis(axis) + entityDimensions.width / 2.0F;
             g = MathHelper.clamp(MathHelper.getLerpProgress(vec3d.getComponentAlongAxis(axis) - f, 0.0, d), 0.0, 1.0);
         } else {
             g = 0.5;
@@ -179,13 +179,13 @@ public class AreaHelper {
         double i;
         if (e > 0.0) {
             Direction.Axis axis2 = Direction.Axis.Y;
-            i = MathHelper.clamp(MathHelper.getLerpProgress(vec3d.getComponentAlongAxis(axis2) - blockPos.method_30558(axis2), 0.0, e), 0.0, 1.0);
+            i = MathHelper.clamp(MathHelper.getLerpProgress(vec3d.getComponentAlongAxis(axis2) - blockPos.getComponentAlongAxis(axis2), 0.0, e), 0.0, 1.0);
         } else {
             i = 0.0;
         }
 
         Direction.Axis axis3 = axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
-        double k = vec3d.getComponentAlongAxis(axis3) - (blockPos.method_30558(axis3) + 0.5);
+        double k = vec3d.getComponentAlongAxis(axis3) - (blockPos.getComponentAlongAxis(axis3) + 0.5);
         return new Vec3d(g, i, k);
     }
 

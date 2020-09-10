@@ -298,12 +298,12 @@ public abstract class StructureFeature<C extends FeatureConfig> {
         ChunkGenerator chunkGenerator,
         BiomeSource biomeSource,
         long worldSeed,
-        ChunkRandom chunkRandom,
+        ChunkRandom random,
         int chunkX,
         int chunkZ,
         Biome biome,
         ChunkPos chunkPos,
-        C featureConfig
+        C config
     ) {
         return true;
     }

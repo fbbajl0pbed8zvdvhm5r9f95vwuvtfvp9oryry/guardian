@@ -105,7 +105,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
 
                         if (db == 1) {
                             structureWorldAccess.setBlockState(
-                                blockPos4, StructurePiece.method_14916(structureWorldAccess, blockPos4, Blocks.CHEST.getDefaultState()), 2
+                                blockPos4, StructurePiece.orientateChest(structureWorldAccess, blockPos4, Blocks.CHEST.getDefaultState()), 2
                             );
                             LootableContainerBlockEntity.setLootTable(structureWorldAccess, random, blockPos4, LootTables.SIMPLE_DUNGEON_CHEST);
                             break;

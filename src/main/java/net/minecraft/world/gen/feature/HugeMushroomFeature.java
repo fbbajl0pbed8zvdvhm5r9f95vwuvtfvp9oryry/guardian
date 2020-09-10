@@ -43,7 +43,7 @@ public abstract class HugeMushroomFeature extends Feature<HugeMushroomFeatureCon
             }
 
             for (int j = 0; j <= height; j++) {
-                int k = this.getCapSize(-1, -1, config.capSize, j);
+                int k = this.getCapSize(-1, -1, config.foliageRadius, j);
 
                 for (int l = -k; l <= k; l++) {
                     for (int m = -k; m <= k; m++) {

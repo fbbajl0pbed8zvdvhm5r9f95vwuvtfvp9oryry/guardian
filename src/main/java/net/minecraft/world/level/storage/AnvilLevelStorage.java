@@ -80,7 +80,7 @@ public class AnvilLevelStorage {
             progressListener
         );
         makeMcrLevelDatBackup(session);
-        session.method_27425(impl, saveProperties);
+        session.backupLevelDataFile(impl, saveProperties);
         return true;
     }
 

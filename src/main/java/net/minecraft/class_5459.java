@@ -66,7 +66,7 @@ public class class_5459 {
             }
         }
 
-        return new class_5459.class_5460(blockPos.method_30513(axis, q - m).method_30513(axis2, r - n), s, t);
+        return new class_5459.class_5460(blockPos.offset(axis, q - m).offset(axis2, r - n), s, t);
     }
 
     private static int method_30575(Predicate<BlockPos> predicate, BlockPos.Mutable mutable, Direction direction, int i) {

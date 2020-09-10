@@ -53,7 +53,7 @@ public class FallingBlockEntityRenderer extends EntityRenderer<FallingBlockEntit
     }
 
     public Identifier getTexture(FallingBlockEntity fallingBlockEntity) {
-        return SpriteAtlasTexture.BLOCK_ATLAS_TEX;
+        return SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE;
     }
 }
 

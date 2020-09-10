@@ -152,17 +152,17 @@ public class ChatHud extends DrawableHelper {
         LOGGER.info("[CHAT] {}", message.getString().replaceAll("\r", "\\\\r").replaceAll("\n", "\\\\n"));
     }
 
-    private void addMessage(Text message, int messageId, int timestamp, boolean bl) {
+    private void addMessage(Text message, int messageId, int timestamp, boolean refresh) {
         if (messageId != 0) {
             this.removeMessage(messageId);
         }
 
         int i = MathHelper.floor(this.getWidth() / this.getChatScale());
         List<OrderedText> list = ChatMessages.breakRenderedChatMessageLines(message, i, this.client.textRenderer);
-        boolean bl2 = this.isChatFocused();
+        boolean bl = this.isChatFocused();
 
         for (OrderedText orderedText : list) {
-            if (bl2 && this.scrolledLines > 0) {
+            if (bl && this.scrolledLines > 0) {
                 this.hasUnreadNewMessages = true;
                 this.scroll(1.0);
             }
@@ -174,7 +174,7 @@ public class ChatHud extends DrawableHelper {
             this.visibleMessages.remove(this.visibleMessages.size() - 1);
         }
 
-        if (!bl) {
+        if (!refresh) {
             this.messages.add(0, new ChatHudLine<>(timestamp, message, messageId));
 
             while (this.messages.size() > 100) {
@@ -221,11 +221,11 @@ public class ChatHud extends DrawableHelper {
         }
     }
 
-    public boolean method_27146(double d, double e) {
+    public boolean mouseClicked(double mouseX, double mouseY) {
         if (this.isChatFocused() && !this.client.options.hudHidden && !this.isChatHidden() && !this.messageQueue.isEmpty()) {
-            double f = d - 2.0;
-            double g = this.client.getWindow().getScaledHeight() - e - 40.0;
-            if (f <= MathHelper.floor(this.getWidth() / this.getChatScale()) && g < 0.0 && g > MathHelper.floor(-9.0 * this.getChatScale())) {
+            double d = mouseX - 2.0;
+            double e = this.client.getWindow().getScaledHeight() - mouseY - 40.0;
+            if (d <= MathHelper.floor(this.getWidth() / this.getChatScale()) && e < 0.0 && e > MathHelper.floor(-9.0 * this.getChatScale())) {
                 this.addMessage(this.messageQueue.remove());
                 this.lastMessageAddedTime = System.currentTimeMillis();
                 return true;
@@ -268,8 +268,8 @@ public class ChatHud extends DrawableHelper {
     }
 
     private void removeMessage(int messageId) {
-        this.visibleMessages.removeIf(chatHudLine -> chatHudLine.getId() == messageId);
-        this.messages.removeIf(chatHudLine -> chatHudLine.getId() == messageId);
+        this.visibleMessages.removeIf(message -> message.getId() == messageId);
+        this.messages.removeIf(message -> message.getId() == messageId);
     }
 
     public int getWidth() {

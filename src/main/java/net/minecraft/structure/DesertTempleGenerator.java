@@ -94,7 +94,7 @@ public class DesertTempleGenerator extends StructurePieceWithDimensions {
         for (int j = 0; j < this.width; j++) {
             for (int k = 0; k < this.depth; k++) {
                 int l = -5;
-                this.method_14936(structureWorldAccess, Blocks.SANDSTONE.getDefaultState(), j, -5, k, boundingBox);
+                this.fillDownwards(structureWorldAccess, Blocks.SANDSTONE.getDefaultState(), j, -5, k, boundingBox);
             }
         }
 

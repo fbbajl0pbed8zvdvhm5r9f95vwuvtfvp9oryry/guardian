@@ -24,7 +24,7 @@ import org.apache.logging.log4j.Logger;
 
 public class DataTracker {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Map<Class<? extends Entity>, Integer> trackedEntities = Maps.newHashMap();
+    private static final Map<Class<? extends Entity>, Integer> TRACKED_ENTITIES = Maps.newHashMap();
     private final Entity trackedEntity;
     private final Map<Integer, DataTracker.Entry<?>> entries = Maps.newHashMap();
     private final ReadWriteLock lock = new ReentrantReadWriteLock();
@@ -47,16 +47,16 @@ public class DataTracker {
         }
 
         int i;
-        if (trackedEntities.containsKey(entityClass)) {
-            i = trackedEntities.get(entityClass) + 1;
+        if (TRACKED_ENTITIES.containsKey(entityClass)) {
+            i = TRACKED_ENTITIES.get(entityClass) + 1;
         } else {
             int j = 0;
             Class<?> class_2 = entityClass;
 
             while (class_2 != Entity.class) {
                 class_2 = class_2.getSuperclass();
-                if (trackedEntities.containsKey(class_2)) {
-                    j = trackedEntities.get(class_2) + 1;
+                if (TRACKED_ENTITIES.containsKey(class_2)) {
+                    j = TRACKED_ENTITIES.get(class_2) + 1;
                     break;
                 }
             }
@@ -68,7 +68,7 @@ public class DataTracker {
             throw new IllegalArgumentException("Data value id is too big with " + i + "! (Max is " + 254 + ")");
         }
 
-        trackedEntities.put(entityClass, i);
+        TRACKED_ENTITIES.put(entityClass, i);
         return dataHandler.create(i);
     }
 

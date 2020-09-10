@@ -210,7 +210,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
             WorldBorder.Properties.fromDynamic(dynamic, WorldBorder.DEFAULT_BORDER),
             dynamic.get("WanderingTraderSpawnDelay").asInt(0),
             dynamic.get("WanderingTraderSpawnChance").asInt(0),
-            dynamic.get("WanderingTraderId").read(DynamicSerializableUuid.field_25122).result().orElse(null),
+            dynamic.get("WanderingTraderId").read(DynamicSerializableUuid.CODEC).result().orElse(null),
             dynamic.get("ServerBrands")
                 .asStream()
                 .flatMap(dynamicx -> Util.stream(dynamicx.asString().result()))

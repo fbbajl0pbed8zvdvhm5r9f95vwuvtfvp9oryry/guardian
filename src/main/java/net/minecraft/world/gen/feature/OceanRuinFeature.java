@@ -37,8 +37,8 @@ public class OceanRuinFeature extends StructureFeature<OceanRuinFeatureConfig> {
             .collect(Collectors.toMap(OceanRuinFeature.BiomeType::getName, biomeType -> (OceanRuinFeature.BiomeType)biomeType));
         private final String name;
 
-        BiomeType(String string) {
-            this.name = string;
+        BiomeType(String name) {
+            this.name = name;
         }
 
         public String getName() {
