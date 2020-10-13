@@ -39,6 +39,8 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     protected int headerHeight;
     private boolean scrolling;
     private E selected;
+    private boolean renderBackground = true;
+    private boolean renderTopAndBottom = true;
 
     public AbstractSelectionList(Minecraft minecraft, int i, int j, int k, int l, int m) {
         this.minecraft = minecraft;
@@ -74,6 +76,14 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
 
     public void setSelected(@Nullable E entry) {
         this.selected = entry;
+    }
+
+    public void setRenderBackground(boolean bl) {
+        this.renderBackground = bl;
+    }
+
+    public void setRenderTopAndBottom(boolean bl) {
+        this.renderTopAndBottom = bl;
     }
 
     @Nullable
@@ -160,15 +170,18 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         int l = k + 6;
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        this.minecraft.getTextureManager().bind(GuiComponent.BACKGROUND_LOCATION);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float g = 32.0F;
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(this.x0, this.y1, 0.0).uv(this.x0 / 32.0F, (this.y1 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
-        bufferBuilder.vertex(this.x1, this.y1, 0.0).uv(this.x1 / 32.0F, (this.y1 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
-        bufferBuilder.vertex(this.x1, this.y0, 0.0).uv(this.x1 / 32.0F, (this.y0 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
-        bufferBuilder.vertex(this.x0, this.y0, 0.0).uv(this.x0 / 32.0F, (this.y0 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
-        tesselator.end();
+        if (this.renderBackground) {
+            this.minecraft.getTextureManager().bind(GuiComponent.BACKGROUND_LOCATION);
+            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            float g = 32.0F;
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferBuilder.vertex(this.x0, this.y1, 0.0).uv(this.x0 / 32.0F, (this.y1 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
+            bufferBuilder.vertex(this.x1, this.y1, 0.0).uv(this.x1 / 32.0F, (this.y1 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
+            bufferBuilder.vertex(this.x1, this.y0, 0.0).uv(this.x1 / 32.0F, (this.y0 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
+            bufferBuilder.vertex(this.x0, this.y0, 0.0).uv(this.x0 / 32.0F, (this.y0 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
+            tesselator.end();
+        }
+
         int m = this.getRowLeft();
         int n = this.y0 + 4 - (int)this.getScrollAmount();
         if (this.renderHeader) {
@@ -176,44 +189,47 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         }
 
         this.renderList(poseStack, m, n, i, j, f);
-        this.minecraft.getTextureManager().bind(GuiComponent.BACKGROUND_LOCATION);
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthFunc(519);
-        float h = 32.0F;
-        int o = -100;
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(this.x0, this.y0, -100.0).uv(0.0F, this.y0 / 32.0F).color(64, 64, 64, 255).endVertex();
-        bufferBuilder.vertex(this.x0 + this.width, this.y0, -100.0).uv(this.width / 32.0F, this.y0 / 32.0F).color(64, 64, 64, 255).endVertex();
-        bufferBuilder.vertex(this.x0 + this.width, 0.0, -100.0).uv(this.width / 32.0F, 0.0F).color(64, 64, 64, 255).endVertex();
-        bufferBuilder.vertex(this.x0, 0.0, -100.0).uv(0.0F, 0.0F).color(64, 64, 64, 255).endVertex();
-        bufferBuilder.vertex(this.x0, this.height, -100.0).uv(0.0F, this.height / 32.0F).color(64, 64, 64, 255).endVertex();
-        bufferBuilder.vertex(this.x0 + this.width, this.height, -100.0).uv(this.width / 32.0F, this.height / 32.0F).color(64, 64, 64, 255).endVertex();
-        bufferBuilder.vertex(this.x0 + this.width, this.y1, -100.0).uv(this.width / 32.0F, this.y1 / 32.0F).color(64, 64, 64, 255).endVertex();
-        bufferBuilder.vertex(this.x0, this.y1, -100.0).uv(0.0F, this.y1 / 32.0F).color(64, 64, 64, 255).endVertex();
-        tesselator.end();
-        RenderSystem.depthFunc(515);
-        RenderSystem.disableDepthTest();
-        RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ZERO,
-            GlStateManager.DestFactor.ONE
-        );
-        RenderSystem.disableAlphaTest();
-        RenderSystem.shadeModel(7425);
-        RenderSystem.disableTexture();
-        int p = 4;
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(this.x0, this.y0 + 4, 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 0).endVertex();
-        bufferBuilder.vertex(this.x1, this.y0 + 4, 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 0).endVertex();
-        bufferBuilder.vertex(this.x1, this.y0, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(this.x0, this.y0, 0.0).uv(0.0F, 0.0F).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(this.x0, this.y1, 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(this.x1, this.y1, 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(this.x1, this.y1 - 4, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 0).endVertex();
-        bufferBuilder.vertex(this.x0, this.y1 - 4, 0.0).uv(0.0F, 0.0F).color(0, 0, 0, 0).endVertex();
-        tesselator.end();
+        if (this.renderTopAndBottom) {
+            this.minecraft.getTextureManager().bind(GuiComponent.BACKGROUND_LOCATION);
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthFunc(519);
+            float h = 32.0F;
+            int o = -100;
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferBuilder.vertex(this.x0, this.y0, -100.0).uv(0.0F, this.y0 / 32.0F).color(64, 64, 64, 255).endVertex();
+            bufferBuilder.vertex(this.x0 + this.width, this.y0, -100.0).uv(this.width / 32.0F, this.y0 / 32.0F).color(64, 64, 64, 255).endVertex();
+            bufferBuilder.vertex(this.x0 + this.width, 0.0, -100.0).uv(this.width / 32.0F, 0.0F).color(64, 64, 64, 255).endVertex();
+            bufferBuilder.vertex(this.x0, 0.0, -100.0).uv(0.0F, 0.0F).color(64, 64, 64, 255).endVertex();
+            bufferBuilder.vertex(this.x0, this.height, -100.0).uv(0.0F, this.height / 32.0F).color(64, 64, 64, 255).endVertex();
+            bufferBuilder.vertex(this.x0 + this.width, this.height, -100.0).uv(this.width / 32.0F, this.height / 32.0F).color(64, 64, 64, 255).endVertex();
+            bufferBuilder.vertex(this.x0 + this.width, this.y1, -100.0).uv(this.width / 32.0F, this.y1 / 32.0F).color(64, 64, 64, 255).endVertex();
+            bufferBuilder.vertex(this.x0, this.y1, -100.0).uv(0.0F, this.y1 / 32.0F).color(64, 64, 64, 255).endVertex();
+            tesselator.end();
+            RenderSystem.depthFunc(515);
+            RenderSystem.disableDepthTest();
+            RenderSystem.enableBlend();
+            RenderSystem.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ZERO,
+                GlStateManager.DestFactor.ONE
+            );
+            RenderSystem.disableAlphaTest();
+            RenderSystem.shadeModel(7425);
+            RenderSystem.disableTexture();
+            int p = 4;
+            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferBuilder.vertex(this.x0, this.y0 + 4, 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 0).endVertex();
+            bufferBuilder.vertex(this.x1, this.y0 + 4, 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 0).endVertex();
+            bufferBuilder.vertex(this.x1, this.y0, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(this.x0, this.y0, 0.0).uv(0.0F, 0.0F).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(this.x0, this.y1, 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(this.x1, this.y1, 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex(this.x1, this.y1 - 4, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 0).endVertex();
+            bufferBuilder.vertex(this.x0, this.y1 - 4, 0.0).uv(0.0F, 0.0F).color(0, 0, 0, 0).endVertex();
+            tesselator.end();
+        }
+
         int q = this.getMaxScroll();
         if (q > 0) {
             int r = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / this.getMaxPosition());
@@ -275,7 +291,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.scrollAmount = Mth.clamp(d, 0.0, this.getMaxScroll());
     }
 
-    private int getMaxScroll() {
+    public int getMaxScroll() {
         return Math.max(0, this.getMaxPosition() - (this.y1 - this.y0 - 4));
     }
 
@@ -445,7 +461,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         }
     }
 
-    protected int getRowLeft() {
+    public int getRowLeft() {
         return this.x0 + this.width / 2 - this.getRowWidth() / 2 + 2;
     }
 
