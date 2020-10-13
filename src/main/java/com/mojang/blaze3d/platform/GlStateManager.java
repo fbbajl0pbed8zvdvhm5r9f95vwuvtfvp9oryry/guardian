@@ -44,6 +44,7 @@ public class GlStateManager {
     private static final ColorLogicState COLOR_LOGIC = new ColorLogicState();
     private static final TexGenState TEX_GEN = new TexGenState();
     private static final StencilState STENCIL = new StencilState();
+    private static final ScissorState SCISSOR = new ScissorState();
     private static final FloatBuffer FLOAT_ARG_BUFFER = MemoryTracker.createFloatBuffer(4);
     private static int activeTexture;
     private static final TextureState[] TEXTURES = (TextureState[])IntStream.range(0, 12).mapToObj((i) -> {
@@ -156,6 +157,21 @@ public class GlStateManager {
     public static void _normal3f(float f, float g, float h) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
         GL11.glNormal3f(f, g, h);
+    }
+
+    public static void _disableScissorTest() {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        SCISSOR.mode.disable();
+    }
+
+    public static void _enableScissorTest() {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        SCISSOR.mode.enable();
+    }
+
+    public static void _scissorBox(int i, int j, int k, int l) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        GL20.glScissor(i, j, k, l);
     }
 
     public static void _disableDepthTest() {
@@ -1446,6 +1462,15 @@ public class GlStateManager {
             this.t = new TexGenCoord(8193, 3169);
             this.r = new TexGenCoord(8194, 3170);
             this.q = new TexGenCoord(8195, 3171);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class ScissorState {
+        public final BooleanState mode;
+
+        private ScissorState() {
+            this.mode = new BooleanState(3089);
         }
     }
 

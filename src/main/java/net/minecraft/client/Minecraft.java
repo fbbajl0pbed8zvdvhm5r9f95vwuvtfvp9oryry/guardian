@@ -63,6 +63,7 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
+import net.minecraft.client.gui.components.toasts.TutorialToast;
 import net.minecraft.client.gui.font.FontManager;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -87,6 +88,8 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
+import net.minecraft.client.gui.screens.social.PlayerSocialManager;
+import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.gui.screens.worldselection.EditWorldScreen;
 import net.minecraft.client.main.GameConfig;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
@@ -242,6 +245,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public static final ResourceLocation UNIFORM_FONT;
     public static final ResourceLocation ALT_FONT;
     private static final CompletableFuture<Unit> RESOURCE_RELOAD_INITIAL_TASK;
+    private static final Component SOCIAL_INTERACTIONS_NOT_AVAILABLE;
     private final File resourcePackDirectory;
     private final PropertyMap profileProperties;
     private final TextureManager textureManager;
@@ -298,6 +302,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final ToastComponent toast;
     private final Game game = new Game(this);
     private final Tutorial tutorial;
+    private final PlayerSocialManager playerSocialManager;
     public static byte[] reserve;
     @Nullable
     public MultiPlayerGameMode gameMode;
@@ -344,6 +349,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final Queue<Runnable> progressTasks = Queues.newConcurrentLinkedQueue();
     @Nullable
     private CompletableFuture<Void> pendingReload;
+    @Nullable
+    private TutorialToast socialInteractionsToast;
     private ProfilerFiller profiler;
     private int fpsPieRenderTicks;
     private final ContinuousProfiler fpsPieProfiler;
@@ -457,6 +464,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.renderBuffers = new RenderBuffers();
         this.gameRenderer = new GameRenderer(this, this.resourceManager, this.renderBuffers);
         this.resourceManager.registerReloadListener(this.gameRenderer);
+        this.playerSocialManager = new PlayerSocialManager(this);
         this.blockRenderer = new BlockRenderDispatcher(this.modelManager.getBlockModelShaper(), this.blockColors);
         this.resourceManager.registerReloadListener(this.blockRenderer);
         this.levelRenderer = new LevelRenderer(this, this.renderBuffers);
@@ -1464,6 +1472,15 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.soundManager.tick(this.pause);
         if (this.level != null) {
             if (!this.pause) {
+                if (!this.options.joinedFirstServer && this.isMultiplayerServer()) {
+                    Component component = new TranslatableComponent("tutorial.socialInteractions.title");
+                    Component component2 = new TranslatableComponent("tutorial.socialInteractions.description", new Object[]{Tutorial.key("socialInteractions")});
+                    this.socialInteractionsToast = new TutorialToast(TutorialToast.Icons.SOCIAL_INTERACTIONS, component, component2, true);
+                    this.tutorial.addTimedToast(this.socialInteractionsToast, 160);
+                    this.options.joinedFirstServer = true;
+                    this.options.save();
+                }
+
                 this.tutorial.tick();
 
                 try {
@@ -1502,6 +1519,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.profiler.pop();
     }
 
+    private boolean isMultiplayerServer() {
+        return !this.isLocalServer || this.singleplayerServer != null && this.singleplayerServer.isPublished();
+    }
+
     private void handleKeybinds() {
         for(; this.options.keyTogglePerspective.consumeClick(); this.levelRenderer.needsUpdate()) {
             CameraType cameraType = this.options.getCameraType();
@@ -1526,6 +1547,20 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 } else {
                     CreativeModeInventoryScreen.handleHotbarLoadOrSave(this, i, bl2, bl);
                 }
+            }
+        }
+
+        while(this.options.keySocialInteractions.consumeClick()) {
+            if (!this.isMultiplayerServer()) {
+                this.player.displayClientMessage(SOCIAL_INTERACTIONS_NOT_AVAILABLE, true);
+                NarratorChatListener.INSTANCE.sayNow(SOCIAL_INTERACTIONS_NOT_AVAILABLE.getString());
+            } else {
+                if (this.socialInteractionsToast != null) {
+                    this.tutorial.removeTimedToast(this.socialInteractionsToast);
+                    this.socialInteractionsToast = null;
+                }
+
+                this.setScreen(new SocialInteractionsScreen());
             }
         }
 
@@ -1570,7 +1605,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 this.gameMode.releaseUsingItem(this.player);
             }
 
-            label111:
+            label120:
             while(true) {
                 if (!this.options.keyAttack.consumeClick()) {
                     while(this.options.keyUse.consumeClick()) {
@@ -1580,7 +1615,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                         if (this.options.keyPickItem.consumeClick()) {
                             continue;
                         }
-                        break label111;
+                        break label120;
                     }
                 }
             }
@@ -1921,7 +1956,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public boolean isBlocked(UUID uUID) {
         if (this.allowsChat()) {
-            return false;
+            return this.playerSocialManager.isHidden(uUID);
         } else {
             return (this.player == null || !uUID.equals(this.player.getUUID())) && !uUID.equals(Util.NIL_UUID);
         }
@@ -2443,6 +2478,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.overlay;
     }
 
+    public PlayerSocialManager getPlayerSocialManager() {
+        return this.playerSocialManager;
+    }
+
     public boolean renderOnThread() {
         return false;
     }
@@ -2491,6 +2530,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         UNIFORM_FONT = new ResourceLocation("uniform");
         ALT_FONT = new ResourceLocation("alt");
         RESOURCE_RELOAD_INITIAL_TASK = CompletableFuture.completedFuture(Unit.INSTANCE);
+        SOCIAL_INTERACTIONS_NOT_AVAILABLE = new TranslatableComponent("multiplayer.socialInteractions.not_available");
         reserve = new byte[10485760];
     }
 

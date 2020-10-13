@@ -23,6 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.TickList;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -68,6 +69,7 @@ public class WorldGenRegion implements WorldGenLevel {
     private final BiomeManager biomeManager;
     private final ChunkPos firstPos;
     private final ChunkPos lastPos;
+    private final StructureFeatureManager structureFeatureManager;
 
     public WorldGenRegion(ServerLevel serverLevel, List<ChunkAccess> list) {
         int i = Mth.floor(Math.sqrt((double)list.size()));
@@ -87,6 +89,7 @@ public class WorldGenRegion implements WorldGenLevel {
             this.biomeManager = new BiomeManager(this, BiomeManager.obfuscateSeed(this.seed), serverLevel.dimensionType().getBiomeZoomer());
             this.firstPos = ((ChunkAccess)list.get(0)).getPos();
             this.lastPos = ((ChunkAccess)list.get(list.size() - 1)).getPos();
+            this.structureFeatureManager = serverLevel.structureFeatureManager().forWorldGenRegion(this);
         }
     }
 
@@ -348,7 +351,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     public Stream<? extends StructureStart<?>> startsForFeature(SectionPos sectionPos, StructureFeature<?> structureFeature) {
-        return this.level.startsForFeature(sectionPos, structureFeature);
+        return this.structureFeatureManager.startsForFeature(sectionPos, structureFeature);
     }
 }
 

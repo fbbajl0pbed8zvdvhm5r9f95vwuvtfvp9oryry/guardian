@@ -42,6 +42,10 @@ public class SharedConstants {
         return CURRENT_VERSION;
     }
 
+    public static int getProtocolVersion() {
+        return 1073741825;
+    }
+
     static {
         NETTY_LEAK_DETECTION = Level.DISABLED;
         MAXIMUM_TICK_TIME_NANOS = Duration.ofMillis(300L).toNanos();

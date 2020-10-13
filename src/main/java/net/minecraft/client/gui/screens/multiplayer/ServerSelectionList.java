@@ -51,8 +51,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
     private static final Component SCANNING_LABEL;
     private static final Component CANT_RESOLVE_TEXT;
     private static final Component CANT_CONNECT_TEXT;
-    private static final Component CLIENT_OUT_OF_DATE_TOOLTIP;
-    private static final Component SERVER_OUT_OF_DATE_TOOLTIP;
+    private static final Component INCOMPATIBLE_TOOLTIP;
     private static final Component NO_CONNECTION_TOOLTIP;
     private static final Component PINGING_TOOLTIP;
     private final JoinMultiplayerScreen screen;
@@ -133,8 +132,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         SCANNING_LABEL = new TranslatableComponent("lanServer.scanning");
         CANT_RESOLVE_TEXT = (new TranslatableComponent("multiplayer.status.cannot_resolve")).withStyle(ChatFormatting.DARK_RED);
         CANT_CONNECT_TEXT = (new TranslatableComponent("multiplayer.status.cannot_connect")).withStyle(ChatFormatting.DARK_RED);
-        CLIENT_OUT_OF_DATE_TOOLTIP = new TranslatableComponent("multiplayer.status.client_out_of_date");
-        SERVER_OUT_OF_DATE_TOOLTIP = new TranslatableComponent("multiplayer.status.server_out_of_date");
+        INCOMPATIBLE_TOOLTIP = new TranslatableComponent("multiplayer.status.incompatible");
         NO_CONNECTION_TOOLTIP = new TranslatableComponent("multiplayer.status.no_connection");
         PINGING_TOOLTIP = new TranslatableComponent("multiplayer.status.pinging");
     }
@@ -179,9 +177,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 });
             }
 
-            boolean bl2 = this.serverData.protocol > SharedConstants.getCurrentVersion().getProtocolVersion();
-            boolean bl3 = this.serverData.protocol < SharedConstants.getCurrentVersion().getProtocolVersion();
-            boolean bl4 = bl2 || bl3;
+            boolean bl2 = this.serverData.protocol != SharedConstants.getCurrentVersion().getProtocolVersion();
             this.minecraft.font.draw(poseStack, this.serverData.name, (float)(k + 32 + 3), (float)(j + 1), 16777215);
             List<FormattedCharSequence> list = this.minecraft.font.split(this.serverData.motd, l - 32 - 2);
 
@@ -194,16 +190,16 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 var10000.draw(poseStack, var10002, var10003, (float)(var10004 + 9 * p), 8421504);
             }
 
-            Component component = bl4 ? this.serverData.version.copy().withStyle(ChatFormatting.DARK_RED) : this.serverData.status;
+            Component component = bl2 ? this.serverData.version.copy().withStyle(ChatFormatting.DARK_RED) : this.serverData.status;
             int q = this.minecraft.font.width((FormattedText)component);
             this.minecraft.font.draw(poseStack, (Component)component, (float)(k + l - q - 15 - 2), (float)(j + 1), 8421504);
             int r = 0;
             int y;
             List list5;
             Object component5;
-            if (bl4) {
+            if (bl2) {
                 y = 5;
-                component5 = bl2 ? ServerSelectionList.CLIENT_OUT_OF_DATE_TOOLTIP : ServerSelectionList.SERVER_OUT_OF_DATE_TOOLTIP;
+                component5 = ServerSelectionList.INCOMPATIBLE_TOOLTIP;
                 list5 = this.serverData.playerList;
             } else if (this.serverData.pinged && this.serverData.ping != -2L) {
                 if (this.serverData.ping < 0L) {

@@ -85,6 +85,7 @@ public class Options {
     public boolean useNativeTransport;
     public AttackIndicatorStatus attackIndicator;
     public TutorialSteps tutorialStep;
+    public boolean joinedFirstServer;
     public int biomeBlendRadius;
     public double mouseWheelSensitivity;
     public boolean rawMouseInput;
@@ -126,6 +127,7 @@ public class Options {
     public final KeyMapping keyChat;
     public final KeyMapping keyPlayerList;
     public final KeyMapping keyCommand;
+    public final KeyMapping keySocialInteractions;
     public final KeyMapping keyScreenshot;
     public final KeyMapping keyTogglePerspective;
     public final KeyMapping keySmoothCamera;
@@ -180,6 +182,7 @@ public class Options {
         this.useNativeTransport = true;
         this.attackIndicator = AttackIndicatorStatus.CROSSHAIR;
         this.tutorialStep = TutorialSteps.MOVEMENT;
+        this.joinedFirstServer = false;
         this.biomeBlendRadius = 2;
         this.mouseWheelSensitivity = 1.0;
         this.rawMouseInput = true;
@@ -215,6 +218,7 @@ public class Options {
         this.keyChat = new KeyMapping("key.chat", 84, "key.categories.multiplayer");
         this.keyPlayerList = new KeyMapping("key.playerlist", 258, "key.categories.multiplayer");
         this.keyCommand = new KeyMapping("key.command", 47, "key.categories.multiplayer");
+        this.keySocialInteractions = new KeyMapping("key.socialInteractions", 80, "key.categories.multiplayer");
         this.keyScreenshot = new KeyMapping("key.screenshot", 291, "key.categories.misc");
         this.keyTogglePerspective = new KeyMapping("key.togglePerspective", 294, "key.categories.misc");
         this.keySmoothCamera = new KeyMapping("key.smoothCamera", InputConstants.UNKNOWN.getValue(), "key.categories.misc");
@@ -224,7 +228,7 @@ public class Options {
         this.keyHotbarSlots = new KeyMapping[]{new KeyMapping("key.hotbar.1", 49, "key.categories.inventory"), new KeyMapping("key.hotbar.2", 50, "key.categories.inventory"), new KeyMapping("key.hotbar.3", 51, "key.categories.inventory"), new KeyMapping("key.hotbar.4", 52, "key.categories.inventory"), new KeyMapping("key.hotbar.5", 53, "key.categories.inventory"), new KeyMapping("key.hotbar.6", 54, "key.categories.inventory"), new KeyMapping("key.hotbar.7", 55, "key.categories.inventory"), new KeyMapping("key.hotbar.8", 56, "key.categories.inventory"), new KeyMapping("key.hotbar.9", 57, "key.categories.inventory")};
         this.keySaveHotbarActivator = new KeyMapping("key.saveToolbarActivator", 67, "key.categories.creative");
         this.keyLoadHotbarActivator = new KeyMapping("key.loadToolbarActivator", 88, "key.categories.creative");
-        this.keyMappings = (KeyMapping[])ArrayUtils.addAll((Object[])(new KeyMapping[]{this.keyAttack, this.keyUse, this.keyUp, this.keyLeft, this.keyDown, this.keyRight, this.keyJump, this.keyShift, this.keySprint, this.keyDrop, this.keyInventory, this.keyChat, this.keyPlayerList, this.keyPickItem, this.keyCommand, this.keyScreenshot, this.keyTogglePerspective, this.keySmoothCamera, this.keyFullscreen, this.keySpectatorOutlines, this.keySwapOffhand, this.keySaveHotbarActivator, this.keyLoadHotbarActivator, this.keyAdvancements}), (Object[])this.keyHotbarSlots);
+        this.keyMappings = (KeyMapping[])ArrayUtils.addAll((Object[])(new KeyMapping[]{this.keyAttack, this.keyUse, this.keyUp, this.keyLeft, this.keyDown, this.keyRight, this.keyJump, this.keyShift, this.keySprint, this.keyDrop, this.keyInventory, this.keyChat, this.keyPlayerList, this.keyPickItem, this.keyCommand, this.keySocialInteractions, this.keyScreenshot, this.keyTogglePerspective, this.keySmoothCamera, this.keyFullscreen, this.keySpectatorOutlines, this.keySwapOffhand, this.keySaveHotbarActivator, this.keyLoadHotbarActivator, this.keyAdvancements}), (Object[])this.keyHotbarSlots);
         this.difficulty = Difficulty.NORMAL;
         this.cameraType = CameraType.FIRST_PERSON;
         this.lastMpIp = "";
@@ -600,6 +604,10 @@ public class Options {
                         this.skipMultiplayerWarning = "true".equals(string2);
                     }
 
+                    if ("joinedFirstServer".equals(string)) {
+                        this.joinedFirstServer = "true".equals(string2);
+                    }
+
                     if ("syncChunkWrites".equals(string)) {
                         this.syncWrites = "true".equals(string2);
                     }
@@ -750,6 +758,7 @@ public class Options {
                 printWriter.println("rawMouseInput:" + Option.RAW_MOUSE_INPUT.get(this));
                 printWriter.println("glDebugVerbosity:" + this.glDebugVerbosity);
                 printWriter.println("skipMultiplayerWarning:" + this.skipMultiplayerWarning);
+                printWriter.println("joinedFirstServer:" + this.joinedFirstServer);
                 printWriter.println("syncChunkWrites:" + this.syncWrites);
                 KeyMapping[] var3 = this.keyMappings;
                 int var4 = var3.length;

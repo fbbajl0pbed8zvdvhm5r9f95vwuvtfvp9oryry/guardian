@@ -11,12 +11,15 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import java.io.IOException;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +30,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -57,6 +61,7 @@ import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerScoreboard;
 import net.minecraft.server.level.progress.ChunkProgressListener;
@@ -1339,8 +1344,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var110) {
-                        var4.addSuppressed(var110);
+                    } catch (Throwable var112) {
+                        var4.addSuppressed(var112);
                     }
                 } else {
                     writer.close();
@@ -1364,8 +1369,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var125 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var112) {
-                        var125.addSuppressed(var112);
+                    } catch (Throwable var111) {
+                        var125.addSuppressed(var111);
                     }
                 } else {
                     writer2.close();
@@ -1388,8 +1393,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var128 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var111) {
-                        var128.addSuppressed(var111);
+                    } catch (Throwable var110) {
+                        var128.addSuppressed(var110);
                     }
                 } else {
                     writer3.close();
@@ -1412,8 +1417,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var131 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var108) {
-                        var131.addSuppressed(var108);
+                    } catch (Throwable var109) {
+                        var131.addSuppressed(var109);
                     }
                 } else {
                     writer4.close();
@@ -1436,8 +1441,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var109) {
-                        var8.addSuppressed(var109);
+                    } catch (Throwable var108) {
+                        var8.addSuppressed(var108);
                     }
                 } else {
                     writer5.close();
@@ -1519,6 +1524,34 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     public ServerLevel getLevel() {
         return this;
+    }
+
+    @VisibleForTesting
+    public String getWatchdogStats() {
+        return String.format("players: %s, entities: %d [%s], block_entities: %d [%s], block_ticks: %d, fluid_ticks: %d, chunk_source: %s", this.players.size(), this.entitiesById.size(), getTypeCount(this.entitiesById.values(), (entity) -> {
+            return Registry.ENTITY_TYPE.getKey(entity.getType());
+        }), this.tickableBlockEntities.size(), getTypeCount(this.tickableBlockEntities, (blockEntity) -> {
+            return Registry.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType());
+        }), this.getBlockTicks().size(), this.getLiquidTicks().size(), this.gatherChunkSourceStats());
+    }
+
+    private static <T> String getTypeCount(Collection<T> collection, Function<T, ResourceLocation> function) {
+        try {
+            Object2IntOpenHashMap<ResourceLocation> object2IntOpenHashMap = new Object2IntOpenHashMap();
+            Iterator var3 = collection.iterator();
+
+            while(var3.hasNext()) {
+                T object = var3.next();
+                ResourceLocation resourceLocation = (ResourceLocation)function.apply(object);
+                object2IntOpenHashMap.addTo(resourceLocation, 1);
+            }
+
+            return (String)object2IntOpenHashMap.object2IntEntrySet().stream().sorted(Comparator.comparing(Object2IntMap.Entry::getIntValue).reversed()).limit(5L).map((entry) -> {
+                return entry.getKey() + ":" + entry.getIntValue();
+            }).collect(Collectors.joining(","));
+        } catch (Exception var6) {
+            return "";
+        }
     }
 
     public static void makeObsidianPlatform(ServerLevel serverLevel) {

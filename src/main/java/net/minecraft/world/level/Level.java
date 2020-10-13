@@ -524,7 +524,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return explosion;
     }
 
-    @Environment(EnvType.CLIENT)
     public String gatherChunkSourceStats() {
         return this.getChunkSource().gatherStats();
     }
@@ -828,12 +827,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return i;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
-    }
-
     public long getGameTime() {
         return this.levelData.getGameTime();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
     }
 
     public long getDayTime() {
@@ -863,14 +862,20 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return Mth.lerp(f, this.oThunderLevel, this.thunderLevel) * this.getRainLevel(f);
     }
 
+    public float getRainLevel(float f) {
+        return Mth.lerp(f, this.oRainLevel, this.rainLevel);
+    }
+
     @Environment(EnvType.CLIENT)
     public void setThunderLevel(float f) {
         this.oThunderLevel = f;
         this.thunderLevel = f;
     }
 
-    public float getRainLevel(float f) {
-        return Mth.lerp(f, this.oRainLevel, this.rainLevel);
+    @Environment(EnvType.CLIENT)
+    public void setRainLevel(float f) {
+        this.oRainLevel = f;
+        this.rainLevel = f;
     }
 
     public boolean isThundering() {
@@ -879,12 +884,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         } else {
             return false;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setRainLevel(float f) {
-        this.oRainLevel = f;
-        this.rainLevel = f;
     }
 
     public boolean isRaining() {
@@ -941,11 +940,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public abstract void destroyBlockProgress(int var1, BlockPos var2, int var3);
 
-    public abstract Scoreboard getScoreboard();
-
     @Environment(EnvType.CLIENT)
     public void createFireworks(double d, double e, double f, double g, double h, double i, @Nullable CompoundTag compoundTag) {
     }
+
+    public abstract Scoreboard getScoreboard();
 
     public void updateNeighbourForOutputSignal(BlockPos blockPos, Block block) {
         Iterator var3 = Direction.Plane.HORIZONTAL.iterator();
