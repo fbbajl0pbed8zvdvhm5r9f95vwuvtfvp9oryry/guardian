@@ -570,7 +570,6 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return explosion;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getDebugString() {
         return this.getChunkManager().getDebugString();
     }
@@ -887,12 +886,12 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return i;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
-    }
-
     public long getTime() {
         return this.properties.getTime();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
     }
 
     public long getTimeOfDay() {
@@ -923,24 +922,24 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return MathHelper.lerp(delta, this.thunderGradientPrev, this.thunderGradient) * this.getRainGradient(delta);
     }
 
+    public float getRainGradient(float delta) {
+        return MathHelper.lerp(delta, this.rainGradientPrev, this.rainGradient);
+    }
+
     @Environment(EnvType.CLIENT)
     public void setThunderGradient(float thunderGradient) {
         this.thunderGradientPrev = thunderGradient;
         this.thunderGradient = thunderGradient;
     }
 
-    public float getRainGradient(float delta) {
-        return MathHelper.lerp(delta, this.rainGradientPrev, this.rainGradient);
-    }
-
-    public boolean isThundering() {
-        return this.getDimension().hasSkyLight() && !this.getDimension().hasCeiling() ? this.getThunderGradient(1.0F) > 0.9 : false;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setRainGradient(float rainGradient) {
         this.rainGradientPrev = rainGradient;
         this.rainGradient = rainGradient;
+    }
+
+    public boolean isThundering() {
+        return this.getDimension().hasSkyLight() && !this.getDimension().hasCeiling() ? this.getThunderGradient(1.0F) > 0.9 : false;
     }
 
     public boolean isRaining() {
@@ -996,11 +995,11 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     public abstract void setBlockBreakingInfo(int entityId, BlockPos pos, int progress);
 
-    public abstract Scoreboard getScoreboard();
-
     @Environment(EnvType.CLIENT)
     public void addFireworkParticle(double x, double y, double z, double velocityX, double velocityY, double velocityZ, @Nullable CompoundTag tag) {
     }
+
+    public abstract Scoreboard getScoreboard();
 
     public void updateComparators(BlockPos pos, Block block) {
         for (Direction direction : Direction.Type.HORIZONTAL) {

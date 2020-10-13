@@ -1,11 +1,15 @@
 package net.minecraft.client.tutorial;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_1156$class_5524;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.input.Input;
+import net.minecraft.client.toast.TutorialToast;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.KeybindText;
@@ -20,6 +24,7 @@ public class TutorialManager {
     private final MinecraftClient client;
     @Nullable
     private TutorialStepHandler currentHandler;
+    private List<class_1156$class_5524> field_26893 = Lists.newArrayList();
 
     public TutorialManager(MinecraftClient client) {
         this.client = client;
@@ -76,7 +81,18 @@ public class TutorialManager {
         this.currentHandler = this.client.options.tutorialStep.createHandler(this);
     }
 
+    public void method_31365(TutorialToast tutorialToast, int i) {
+        this.field_26893.add(new class_1156$class_5524(tutorialToast, i));
+        this.client.getToastManager().add(tutorialToast);
+    }
+
+    public void method_31364(TutorialToast tutorialToast) {
+        this.field_26893.removeIf(lvt1 -> class_1156$class_5524.method_31370(lvt1) == tutorialToast);
+        tutorialToast.hide();
+    }
+
     public void tick() {
+        this.field_26893.removeIf(object -> class_1156$class_5524.method_31369(object));
         if (this.currentHandler != null) {
             if (this.client.world != null) {
                 this.currentHandler.tick();

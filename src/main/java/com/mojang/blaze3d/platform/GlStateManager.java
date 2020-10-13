@@ -9,6 +9,7 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4493$class_5518;
 import net.minecraft.client.util.GlAllocationUtils;
 import net.minecraft.client.util.Untracker;
 import net.minecraft.client.util.math.Vector3f;
@@ -45,6 +46,7 @@ public class GlStateManager {
     private static final GlStateManager.LogicOpState COLOR_LOGIC = new GlStateManager.LogicOpState();
     private static final GlStateManager.TexGenState TEX_GEN = new GlStateManager.TexGenState();
     private static final GlStateManager.StencilState STENCIL = new GlStateManager.StencilState();
+    private static final class_4493$class_5518 field_26839 = new class_4493$class_5518();
     private static final FloatBuffer colorBuffer = GlAllocationUtils.allocateFloatBuffer(4);
     private static int activeTexture;
     private static final GlStateManager.Texture2DState[] TEXTURES = IntStream.range(0, 12)
@@ -153,6 +155,21 @@ public class GlStateManager {
     public static void normal3f(float nx, float ny, float nz) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
         GL11.glNormal3f(nx, ny, nz);
+    }
+
+    public static void method_31318() {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        field_26839.field_26840.disable();
+    }
+
+    public static void method_31319() {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        field_26839.field_26840.enable();
+    }
+
+    public static void method_31317(int i, int j, int k, int l) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        GL20.glScissor(i, j, k, l);
     }
 
     public static void disableDepthTest() {

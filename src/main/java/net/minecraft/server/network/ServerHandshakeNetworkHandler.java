@@ -26,14 +26,10 @@ public class ServerHandshakeNetworkHandler implements ServerHandshakePacketListe
         switch (packet.getIntendedState()) {
             case LOGIN:
                 this.connection.setState(NetworkState.LOGIN);
-                if (packet.getProtocolVersion() > SharedConstants.getGameVersion().getProtocolVersion()) {
-                    Text text = new TranslatableText("multiplayer.disconnect.outdated_server", SharedConstants.getGameVersion().getName());
+                if (packet.getProtocolVersion() != SharedConstants.getGameVersion().getProtocolVersion()) {
+                    Text text = new TranslatableText("multiplayer.disconnect.incompatible", SharedConstants.getGameVersion().getName());
                     this.connection.send(new LoginDisconnectS2CPacket(text));
                     this.connection.disconnect(text);
-                } else if (packet.getProtocolVersion() < SharedConstants.getGameVersion().getProtocolVersion()) {
-                    Text text2 = new TranslatableText("multiplayer.disconnect.outdated_client", SharedConstants.getGameVersion().getName());
-                    this.connection.send(new LoginDisconnectS2CPacket(text2));
-                    this.connection.disconnect(text2);
                 } else {
                     this.connection.setPacketListener(new ServerLoginNetworkHandler(this.server, this.connection));
                 }

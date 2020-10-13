@@ -40,6 +40,8 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     protected int headerHeight;
     private boolean scrolling;
     private E selected;
+    private boolean field_26846 = true;
+    private boolean field_26847 = true;
 
     public EntryListWidget(MinecraftClient client, int width, int height, int top, int bottom, int itemHeight) {
         this.client = client;
@@ -75,6 +77,14 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
     public void setSelected(@Nullable E entry) {
         this.selected = entry;
+    }
+
+    public void method_31322(boolean bl) {
+        this.field_26846 = bl;
+    }
+
+    public void method_31323(boolean bl) {
+        this.field_26847 = bl;
     }
 
     @Nullable
@@ -161,27 +171,30 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         int j = i + 6;
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
-        this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        float f = 32.0F;
-        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
-        bufferBuilder.vertex(this.left, this.bottom, 0.0)
-            .texture(this.left / 32.0F, (this.bottom + (int)this.getScrollAmount()) / 32.0F)
-            .color(32, 32, 32, 255)
-            .next();
-        bufferBuilder.vertex(this.right, this.bottom, 0.0)
-            .texture(this.right / 32.0F, (this.bottom + (int)this.getScrollAmount()) / 32.0F)
-            .color(32, 32, 32, 255)
-            .next();
-        bufferBuilder.vertex(this.right, this.top, 0.0)
-            .texture(this.right / 32.0F, (this.top + (int)this.getScrollAmount()) / 32.0F)
-            .color(32, 32, 32, 255)
-            .next();
-        bufferBuilder.vertex(this.left, this.top, 0.0)
-            .texture(this.left / 32.0F, (this.top + (int)this.getScrollAmount()) / 32.0F)
-            .color(32, 32, 32, 255)
-            .next();
-        tessellator.draw();
+        if (this.field_26846) {
+            this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
+            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            float f = 32.0F;
+            bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+            bufferBuilder.vertex(this.left, this.bottom, 0.0)
+                .texture(this.left / 32.0F, (this.bottom + (int)this.getScrollAmount()) / 32.0F)
+                .color(32, 32, 32, 255)
+                .next();
+            bufferBuilder.vertex(this.right, this.bottom, 0.0)
+                .texture(this.right / 32.0F, (this.bottom + (int)this.getScrollAmount()) / 32.0F)
+                .color(32, 32, 32, 255)
+                .next();
+            bufferBuilder.vertex(this.right, this.top, 0.0)
+                .texture(this.right / 32.0F, (this.top + (int)this.getScrollAmount()) / 32.0F)
+                .color(32, 32, 32, 255)
+                .next();
+            bufferBuilder.vertex(this.left, this.top, 0.0)
+                .texture(this.left / 32.0F, (this.top + (int)this.getScrollAmount()) / 32.0F)
+                .color(32, 32, 32, 255)
+                .next();
+            tessellator.draw();
+        }
+
         int k = this.getRowLeft();
         int l = this.top + 4 - (int)this.getScrollAmount();
         if (this.renderHeader) {
@@ -189,41 +202,44 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         }
 
         this.renderList(matrices, k, l, mouseX, mouseY, delta);
-        this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthFunc(519);
-        float g = 32.0F;
-        int m = -100;
-        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
-        bufferBuilder.vertex(this.left, this.top, -100.0).texture(0.0F, this.top / 32.0F).color(64, 64, 64, 255).next();
-        bufferBuilder.vertex(this.left + this.width, this.top, -100.0).texture(this.width / 32.0F, this.top / 32.0F).color(64, 64, 64, 255).next();
-        bufferBuilder.vertex(this.left + this.width, 0.0, -100.0).texture(this.width / 32.0F, 0.0F).color(64, 64, 64, 255).next();
-        bufferBuilder.vertex(this.left, 0.0, -100.0).texture(0.0F, 0.0F).color(64, 64, 64, 255).next();
-        bufferBuilder.vertex(this.left, this.height, -100.0).texture(0.0F, this.height / 32.0F).color(64, 64, 64, 255).next();
-        bufferBuilder.vertex(this.left + this.width, this.height, -100.0).texture(this.width / 32.0F, this.height / 32.0F).color(64, 64, 64, 255).next();
-        bufferBuilder.vertex(this.left + this.width, this.bottom, -100.0).texture(this.width / 32.0F, this.bottom / 32.0F).color(64, 64, 64, 255).next();
-        bufferBuilder.vertex(this.left, this.bottom, -100.0).texture(0.0F, this.bottom / 32.0F).color(64, 64, 64, 255).next();
-        tessellator.draw();
-        RenderSystem.depthFunc(515);
-        RenderSystem.disableDepthTest();
-        RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(
-            GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SrcFactor.ZERO, GlStateManager.DstFactor.ONE
-        );
-        RenderSystem.disableAlphaTest();
-        RenderSystem.shadeModel(7425);
-        RenderSystem.disableTexture();
-        int n = 4;
-        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
-        bufferBuilder.vertex(this.left, this.top + 4, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 0).next();
-        bufferBuilder.vertex(this.right, this.top + 4, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 0).next();
-        bufferBuilder.vertex(this.right, this.top, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 255).next();
-        bufferBuilder.vertex(this.left, this.top, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 255).next();
-        bufferBuilder.vertex(this.left, this.bottom, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 255).next();
-        bufferBuilder.vertex(this.right, this.bottom, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 255).next();
-        bufferBuilder.vertex(this.right, this.bottom - 4, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 0).next();
-        bufferBuilder.vertex(this.left, this.bottom - 4, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 0).next();
-        tessellator.draw();
+        if (this.field_26847) {
+            this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthFunc(519);
+            float g = 32.0F;
+            int m = -100;
+            bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+            bufferBuilder.vertex(this.left, this.top, -100.0).texture(0.0F, this.top / 32.0F).color(64, 64, 64, 255).next();
+            bufferBuilder.vertex(this.left + this.width, this.top, -100.0).texture(this.width / 32.0F, this.top / 32.0F).color(64, 64, 64, 255).next();
+            bufferBuilder.vertex(this.left + this.width, 0.0, -100.0).texture(this.width / 32.0F, 0.0F).color(64, 64, 64, 255).next();
+            bufferBuilder.vertex(this.left, 0.0, -100.0).texture(0.0F, 0.0F).color(64, 64, 64, 255).next();
+            bufferBuilder.vertex(this.left, this.height, -100.0).texture(0.0F, this.height / 32.0F).color(64, 64, 64, 255).next();
+            bufferBuilder.vertex(this.left + this.width, this.height, -100.0).texture(this.width / 32.0F, this.height / 32.0F).color(64, 64, 64, 255).next();
+            bufferBuilder.vertex(this.left + this.width, this.bottom, -100.0).texture(this.width / 32.0F, this.bottom / 32.0F).color(64, 64, 64, 255).next();
+            bufferBuilder.vertex(this.left, this.bottom, -100.0).texture(0.0F, this.bottom / 32.0F).color(64, 64, 64, 255).next();
+            tessellator.draw();
+            RenderSystem.depthFunc(515);
+            RenderSystem.disableDepthTest();
+            RenderSystem.enableBlend();
+            RenderSystem.blendFuncSeparate(
+                GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SrcFactor.ZERO, GlStateManager.DstFactor.ONE
+            );
+            RenderSystem.disableAlphaTest();
+            RenderSystem.shadeModel(7425);
+            RenderSystem.disableTexture();
+            int n = 4;
+            bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+            bufferBuilder.vertex(this.left, this.top + 4, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.right, this.top + 4, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.right, this.top, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(this.left, this.top, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(this.left, this.bottom, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(this.right, this.bottom, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(this.right, this.bottom - 4, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 0).next();
+            bufferBuilder.vertex(this.left, this.bottom - 4, 0.0).texture(0.0F, 0.0F).color(0, 0, 0, 0).next();
+            tessellator.draw();
+        }
+
         int o = this.getMaxScroll();
         if (o > 0) {
             int p = (int)((float)((this.bottom - this.top) * (this.bottom - this.top)) / this.getMaxPosition());
@@ -285,7 +301,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.scrollAmount = MathHelper.clamp(amount, 0.0, this.getMaxScroll());
     }
 
-    private int getMaxScroll() {
+    public int getMaxScroll() {
         return Math.max(0, this.getMaxPosition() - (this.bottom - this.top - 4));
     }
 
@@ -473,7 +489,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         }
     }
 
-    protected int getRowLeft() {
+    public int getRowLeft() {
         return this.left + this.width / 2 - this.getRowWidth() / 2 + 2;
     }
 
