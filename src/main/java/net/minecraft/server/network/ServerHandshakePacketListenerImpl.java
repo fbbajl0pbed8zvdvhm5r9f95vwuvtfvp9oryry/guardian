@@ -26,9 +26,15 @@ public class ServerHandshakePacketListenerImpl implements ServerHandshakePacketL
             case LOGIN:
                 this.connection.setProtocol(ConnectionProtocol.LOGIN);
                 if (clientIntentionPacket.getProtocolVersion() != SharedConstants.getCurrentVersion().getProtocolVersion()) {
-                    Component component = new TranslatableComponent("multiplayer.disconnect.incompatible", new Object[]{SharedConstants.getCurrentVersion().getName()});
-                    this.connection.send(new ClientboundLoginDisconnectPacket(component));
-                    this.connection.disconnect(component);
+                    TranslatableComponent component2;
+                    if (clientIntentionPacket.getProtocolVersion() < 754) {
+                        component2 = new TranslatableComponent("multiplayer.disconnect.outdated_client", new Object[]{SharedConstants.getCurrentVersion().getName()});
+                    } else {
+                        component2 = new TranslatableComponent("multiplayer.disconnect.incompatible", new Object[]{SharedConstants.getCurrentVersion().getName()});
+                    }
+
+                    this.connection.send(new ClientboundLoginDisconnectPacket(component2));
+                    this.connection.disconnect(component2);
                 } else {
                     this.connection.setListener(new ServerLoginPacketListenerImpl(this.server, this.connection));
                 }

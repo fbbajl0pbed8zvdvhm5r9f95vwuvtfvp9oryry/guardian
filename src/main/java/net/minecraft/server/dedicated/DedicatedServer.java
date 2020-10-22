@@ -44,7 +44,6 @@ import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.server.rcon.RconConsoleSource;
 import net.minecraft.server.rcon.thread.QueryThreadGs4;
 import net.minecraft.server.rcon.thread.RconThread;
-import net.minecraft.util.Crypt;
 import net.minecraft.util.Mth;
 import net.minecraft.util.monitoring.jmx.MinecraftServerStatistics;
 import net.minecraft.world.Snooper;
@@ -132,8 +131,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             this.setPort(dedicatedServerProperties.serverPort);
         }
 
-        LOGGER.info("Generating keypair");
-        this.setKeyPair(Crypt.generateKeyPair());
+        this.initializeKeyPair();
         LOGGER.info((String)"Starting Minecraft server on {}:{}", (Object)(this.getLocalIp().isEmpty() ? "*" : this.getLocalIp()), (Object)this.getPort());
 
         try {

@@ -190,7 +190,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 var10000.draw(poseStack, var10002, var10003, (float)(var10004 + 9 * p), 8421504);
             }
 
-            Component component = bl2 ? this.serverData.version.copy().withStyle(ChatFormatting.DARK_RED) : this.serverData.status;
+            Component component = bl2 ? this.serverData.version.copy().withStyle(ChatFormatting.RED) : this.serverData.status;
             int q = this.minecraft.font.width((FormattedText)component);
             this.minecraft.font.draw(poseStack, (Component)component, (float)(k + l - q - 15 - 2), (float)(j + 1), 8421504);
             int r = 0;

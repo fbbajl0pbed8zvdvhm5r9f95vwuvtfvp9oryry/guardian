@@ -34,20 +34,26 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         double d = this.minecraft.getWindow().getGuiScale();
-        RenderSystem.enableScissor((int)((double)this.getRowLeft() * d), (int)((double)(this.height - this.y1) * d), (int)((double)(this.getScrollbarPosition() + 6) * d), (int)((double)(this.height - (this.height - this.y1) - this.y0) * d));
+        RenderSystem.enableScissor((int)((double)this.getRowLeft() * d), (int)((double)(this.height - this.y1) * d), (int)((double)(this.getScrollbarPosition() + 6) * d), (int)((double)(this.height - (this.height - this.y1) - this.y0 - 4) * d));
         super.render(poseStack, i, j, f);
         RenderSystem.disableScissor();
     }
 
-    public void showPage(SocialInteractionsScreen.Page page, Collection<UUID> collection, double d) {
+    public void updatePlayerList(Collection<UUID> collection, double d) {
         this.players.clear();
-        Iterator var5 = collection.iterator();
+        Iterator var4 = collection.iterator();
 
-        while(var5.hasNext()) {
-            UUID uUID = (UUID)var5.next();
+        while(var4.hasNext()) {
+            UUID uUID = (UUID)var4.next();
             PlayerInfo playerInfo = this.minecraft.player.connection.getPlayerInfo(uUID);
             if (playerInfo != null) {
-                this.players.add(new PlayerEntry(this.minecraft, this.socialInteractionsScreen, playerInfo.getProfile().getId(), playerInfo.getProfile().getName(), playerInfo.getSkinLocation(), page));
+                List var10000 = this.players;
+                Minecraft var10003 = this.minecraft;
+                SocialInteractionsScreen var10004 = this.socialInteractionsScreen;
+                UUID var10005 = playerInfo.getProfile().getId();
+                String var10006 = playerInfo.getProfile().getName();
+                playerInfo.getClass();
+                var10000.add(new PlayerEntry(var10003, var10004, var10005, var10006, playerInfo::getSkinLocation));
             }
         }
 
@@ -89,8 +95,13 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
             }
         }
 
-        if ((page == SocialInteractionsScreen.Page.ALL || this.minecraft.getPlayerSocialManager().isHidden(uUID)) && (Strings.isNullOrEmpty(this.filter) || playerInfo.getProfile().getName().toLowerCase(Locale.ROOT).startsWith(this.filter))) {
-            PlayerEntry playerEntry2 = new PlayerEntry(this.minecraft, this.socialInteractionsScreen, playerInfo.getProfile().getId(), playerInfo.getProfile().getName(), playerInfo.getSkinLocation(), page);
+        if ((page == SocialInteractionsScreen.Page.ALL || this.minecraft.getPlayerSocialManager().shouldHideMessageFrom(uUID)) && (Strings.isNullOrEmpty(this.filter) || playerInfo.getProfile().getName().toLowerCase(Locale.ROOT).startsWith(this.filter))) {
+            Minecraft var10002 = this.minecraft;
+            SocialInteractionsScreen var10003 = this.socialInteractionsScreen;
+            UUID var10004 = playerInfo.getProfile().getId();
+            String var10005 = playerInfo.getProfile().getName();
+            playerInfo.getClass();
+            PlayerEntry playerEntry2 = new PlayerEntry(var10002, var10003, var10004, var10005, playerInfo::getSkinLocation);
             this.addEntry(playerEntry2);
             this.players.add(playerEntry2);
         }

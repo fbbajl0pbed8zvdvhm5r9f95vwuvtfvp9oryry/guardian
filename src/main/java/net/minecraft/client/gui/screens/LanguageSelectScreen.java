@@ -5,6 +5,7 @@ import java.util.Iterator;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Option;
 import net.minecraft.client.Options;
@@ -21,7 +22,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class LanguageSelectScreen extends OptionsSubScreen {
-    private static final Component WARNING_LABEL = (new TextComponent("(")).append(new TranslatableComponent("options.languageWarning")).append(")");
+    private static final Component WARNING_LABEL;
     private LanguageSelectionList packSelectionList;
     private final LanguageManager languageManager;
     private OptionButton forceUnicodeButton;
@@ -62,6 +63,10 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         drawCenteredString(poseStack, this.font, this.title, this.width / 2, 16, 16777215);
         drawCenteredString(poseStack, this.font, WARNING_LABEL, this.width / 2, this.height - 56, 8421504);
         super.render(poseStack, i, j, f);
+    }
+
+    static {
+        WARNING_LABEL = (new TextComponent("(")).append(new TranslatableComponent("options.languageWarning")).append(")").withStyle(ChatFormatting.GRAY);
     }
 
     @Environment(EnvType.CLIENT)

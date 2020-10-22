@@ -9,6 +9,7 @@ import java.math.BigInteger;
 import java.security.PublicKey;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -32,6 +33,7 @@ import net.minecraft.network.protocol.login.ServerboundKeyPacket;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.Crypt;
+import net.minecraft.util.CryptException;
 import net.minecraft.util.HttpUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -54,13 +56,24 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     }
 
     public void handleHello(ClientboundHelloPacket clientboundHelloPacket) {
-        SecretKey secretKey = Crypt.generateSecretKey();
-        PublicKey publicKey = clientboundHelloPacket.getPublicKey();
-        String string = (new BigInteger(Crypt.digestData(clientboundHelloPacket.getServerId(), publicKey, secretKey))).toString(16);
-        ServerboundKeyPacket serverboundKeyPacket = new ServerboundKeyPacket(secretKey, publicKey, clientboundHelloPacket.getNonce());
+        Cipher cipher3;
+        Cipher cipher4;
+        String string2;
+        ServerboundKeyPacket serverboundKeyPacket2;
+        try {
+            SecretKey secretKey = Crypt.generateSecretKey();
+            PublicKey publicKey = clientboundHelloPacket.getPublicKey();
+            string2 = (new BigInteger(Crypt.digestData(clientboundHelloPacket.getServerId(), publicKey, secretKey))).toString(16);
+            cipher3 = Crypt.getCipher(2, secretKey);
+            cipher4 = Crypt.getCipher(1, secretKey);
+            serverboundKeyPacket2 = new ServerboundKeyPacket(secretKey, publicKey, clientboundHelloPacket.getNonce());
+        } catch (CryptException var8) {
+            throw new IllegalStateException("Protocol error", var8);
+        }
+
         this.updateStatus.accept(new TranslatableComponent("connect.authorizing"));
         HttpUtil.DOWNLOAD_EXECUTOR.submit(() -> {
-            Component component = this.authenticateServer(string);
+            Component component = this.authenticateServer(string2);
             if (component != null) {
                 if (this.minecraft.getCurrentServer() == null || !this.minecraft.getCurrentServer().isLan()) {
                     this.connection.disconnect(component);
@@ -71,8 +84,8 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
             }
 
             this.updateStatus.accept(new TranslatableComponent("connect.encrypting"));
-            this.connection.send(serverboundKeyPacket, (future) -> {
-                this.connection.setEncryptionKey(secretKey);
+            this.connection.send(serverboundKeyPacket2, (future) -> {
+                this.connection.setEncryptionKey(cipher3, cipher4);
             });
         });
     }

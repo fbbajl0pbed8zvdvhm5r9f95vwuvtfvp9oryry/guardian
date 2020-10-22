@@ -279,7 +279,7 @@ public class PackSelectionScreen extends Screen {
     }
 
     static {
-        DRAG_AND_DROP = (new TranslatableComponent("pack.dropInfo")).withStyle(ChatFormatting.DARK_GRAY);
+        DRAG_AND_DROP = (new TranslatableComponent("pack.dropInfo")).withStyle(ChatFormatting.GRAY);
         DIRECTORY_BUTTON_TOOLTIP = new TranslatableComponent("pack.folderInfo");
         DEFAULT_ICON = new ResourceLocation("textures/misc/unknown_pack.png");
     }

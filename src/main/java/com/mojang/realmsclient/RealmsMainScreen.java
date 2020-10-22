@@ -244,6 +244,9 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     public void addButtons() {
+        this.leaveButton = (Button)this.addButton(new Button(this.width / 2 - 202, this.height - 32, 90, 20, new TranslatableComponent("mco.selectServer.leave"), (button) -> {
+            this.leaveClicked(this.findServer(this.selectedServerId));
+        }));
         this.configureButton = (Button)this.addButton(new Button(this.width / 2 - 190, this.height - 32, 90, 20, new TranslatableComponent("mco.selectServer.configure"), (button) -> {
             this.configureClicked(this.findServer(this.selectedServerId));
         }));
@@ -261,9 +264,6 @@ public class RealmsMainScreen extends RealmsScreen {
         }));
         this.renewButton = (Button)this.addButton(new Button(this.width / 2 + 100, this.height - 32, 90, 20, new TranslatableComponent("mco.selectServer.expiredRenew"), (button) -> {
             this.onRenew();
-        }));
-        this.leaveButton = (Button)this.addButton(new Button(this.width / 2 - 202, this.height - 32, 90, 20, new TranslatableComponent("mco.selectServer.leave"), (button) -> {
-            this.leaveClicked(this.findServer(this.selectedServerId));
         }));
         this.pendingInvitesButton = (Button)this.addButton(new PendingInvitesButton());
         this.newsButton = (Button)this.addButton(new NewsButton());
@@ -1438,7 +1438,6 @@ public class RealmsMainScreen extends RealmsScreen {
                 RealmsServer realmsServer3;
                 if (this.showingMessage) {
                     if (i == 0) {
-                        NarrationHelper.now(I18n.get("mco.trial.message.line1"), I18n.get("mco.trial.message.line2"));
                         realmsServer3 = null;
                     } else {
                         if (i - 1 >= RealmsMainScreen.this.realmsServers.size()) {
@@ -1461,7 +1460,6 @@ public class RealmsMainScreen extends RealmsScreen {
                 if (realmsServer3 == null) {
                     RealmsMainScreen.this.selectedServerId = -1L;
                 } else if (realmsServer3.state == RealmsServer.State.UNINITIALIZED) {
-                    NarrationHelper.now(I18n.get("mco.selectServer.uninitialized") + I18n.get("mco.gui.button"));
                     RealmsMainScreen.this.selectedServerId = -1L;
                 } else {
                     RealmsMainScreen.this.selectedServerId = realmsServer3.id;
@@ -1469,7 +1467,6 @@ public class RealmsMainScreen extends RealmsScreen {
                         RealmsMainScreen.this.play(RealmsMainScreen.this.findServer(RealmsMainScreen.this.selectedServerId), RealmsMainScreen.this);
                     }
 
-                    NarrationHelper.now(I18n.get("narrator.select", realmsServer3.name));
                 }
             }
         }
@@ -1477,10 +1474,17 @@ public class RealmsMainScreen extends RealmsScreen {
         public void setSelected(@Nullable Entry entry) {
             super.setSelected(entry);
             int i = this.children().indexOf(entry);
-            if (!this.showingMessage || i > 0) {
+            if (this.showingMessage && i == 0) {
+                NarrationHelper.now(I18n.get("mco.trial.message.line1"), I18n.get("mco.trial.message.line2"));
+            } else if (!this.showingMessage || i > 0) {
                 RealmsServer realmsServer = (RealmsServer)RealmsMainScreen.this.realmsServers.get(i - (this.showingMessage ? 1 : 0));
                 RealmsMainScreen.this.selectedServerId = realmsServer.id;
                 RealmsMainScreen.this.updateButtonStates(realmsServer);
+                if (realmsServer.state == RealmsServer.State.UNINITIALIZED) {
+                    NarrationHelper.now(I18n.get("mco.selectServer.uninitialized") + I18n.get("mco.gui.button"));
+                } else {
+                    NarrationHelper.now(I18n.get("narrator.select", realmsServer.name));
+                }
             }
 
         }

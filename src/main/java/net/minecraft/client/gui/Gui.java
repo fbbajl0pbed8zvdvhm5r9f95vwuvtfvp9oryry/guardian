@@ -907,13 +907,13 @@ public class Gui extends GuiComponent {
             }
 
             this.minecraft.getProfiler().popPush("air");
-            hb = player.getAirSupply();
-            ib = player.getMaxAirSupply();
-            if (player.isEyeInFluid(FluidTags.WATER) || hb < ib) {
+            hb = player.getMaxAirSupply();
+            ib = Math.min(player.getAirSupply(), hb);
+            if (player.isEyeInFluid(FluidTags.WATER) || ib < hb) {
                 db = this.getVisibleVehicleHeartRows(ab) - 1;
                 t -= db * 10;
-                eb = Mth.ceil((double)(hb - 2) * 10.0 / (double)ib);
-                fb = Mth.ceil((double)hb * 10.0 / (double)ib) - eb;
+                eb = Mth.ceil((double)(ib - 2) * 10.0 / (double)hb);
+                fb = Mth.ceil((double)ib * 10.0 / (double)hb) - eb;
 
                 for(int rb = 0; rb < eb + fb; ++rb) {
                     if (rb < eb) {

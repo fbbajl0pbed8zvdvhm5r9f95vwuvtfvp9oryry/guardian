@@ -29,6 +29,11 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         this.titleLabelX = 60;
     }
 
+    public void tick() {
+        super.tick();
+        this.name.tick();
+    }
+
     protected void subInit() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         int i = (this.width - this.imageWidth) / 2;
