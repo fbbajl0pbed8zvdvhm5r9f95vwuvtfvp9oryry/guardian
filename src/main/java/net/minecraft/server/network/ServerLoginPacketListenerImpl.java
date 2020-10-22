@@ -12,6 +12,7 @@ import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
+import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.network.Connection;
@@ -28,6 +29,7 @@ import net.minecraft.network.protocol.login.ServerboundKeyPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Crypt;
+import net.minecraft.util.CryptException;
 import net.minecraft.world.entity.player.Player;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
@@ -131,7 +133,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
         this.gameProfile = serverboundHelloPacket.getGameProfile();
         if (this.server.usesAuthentication() && !this.connection.isMemoryConnection()) {
             this.state = ServerLoginPacketListenerImpl.State.KEY;
-            this.connection.send(new ClientboundHelloPacket("", this.server.getKeyPair().getPublic(), this.nonce));
+            this.connection.send(new ClientboundHelloPacket("", this.server.getKeyPair().getPublic().getEncoded(), this.nonce));
         } else {
             this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
         }
@@ -141,25 +143,29 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
     public void handleKey(ServerboundKeyPacket serverboundKeyPacket) {
         Validate.validState(this.state == ServerLoginPacketListenerImpl.State.KEY, "Unexpected key packet");
         PrivateKey privateKey = this.server.getKeyPair().getPrivate();
-        if (!Arrays.equals(this.nonce, serverboundKeyPacket.getNonce(privateKey))) {
-            throw new IllegalStateException("Invalid nonce!");
+
+        final String string;
+        try {
+            if (!Arrays.equals(this.nonce, serverboundKeyPacket.getNonce(privateKey))) {
+                throw new IllegalStateException("Protocol error");
+            }
+
+            this.secretKey = serverboundKeyPacket.getSecretKey(privateKey);
+            Cipher cipher = Crypt.getCipher(2, this.secretKey);
+            Cipher cipher2 = Crypt.getCipher(1, this.secretKey);
+            string = new BigInteger(Crypt.digestData("", this.server.getKeyPair().getPublic(), this.secretKey)).toString(16);
+            this.state = ServerLoginPacketListenerImpl.State.AUTHENTICATING;
+            this.connection.setEncryptionKey(cipher, cipher2);
+        } catch (CryptException cryptException) {
+            throw new IllegalStateException("Protocol error", cryptException);
         }
 
-        this.secretKey = serverboundKeyPacket.getSecretKey(privateKey);
-        this.state = ServerLoginPacketListenerImpl.State.AUTHENTICATING;
-        this.connection.setEncryptionKey(this.secretKey);
         Thread thread = new Thread("User Authenticator #" + UNIQUE_THREAD_ID.incrementAndGet()) {
             @Override
             public void run() {
                 GameProfile gameProfile = ServerLoginPacketListenerImpl.this.gameProfile;
 
                 try {
-                    String string = new BigInteger(
-                            Crypt.digestData(
-                                "", ServerLoginPacketListenerImpl.this.server.getKeyPair().getPublic(), ServerLoginPacketListenerImpl.this.secretKey
-                            )
-                        )
-                        .toString(16);
                     ServerLoginPacketListenerImpl.this.gameProfile = ServerLoginPacketListenerImpl.this.server
                         .getSessionService()
                         .hasJoinedServer(new GameProfile(null, gameProfile.getName()), string, this.getAddress());

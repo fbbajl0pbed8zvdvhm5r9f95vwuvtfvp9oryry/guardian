@@ -232,6 +232,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
 
         int q = this.getMaxScroll();
         if (q > 0) {
+            RenderSystem.disableTexture();
             int r = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / this.getMaxPosition());
             r = Mth.clamp(r, 32, this.y1 - this.y0 - 8);
             int s = (int)this.getScrollAmount() * (this.y1 - this.y0 - r) / q + this.y0;
@@ -463,6 +464,10 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
 
     public int getRowLeft() {
         return this.x0 + this.width / 2 - this.getRowWidth() / 2 + 2;
+    }
+
+    public int getRowRight() {
+        return this.getRowLeft() + this.getRowWidth();
     }
 
     protected int getRowTop(int i) {
