@@ -260,7 +260,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 this.client.textRenderer.draw(matrices, list.get(i), x + 32 + 3, y + 12 + 9 * i, 8421504);
             }
 
-            Text text = bl ? this.server.version.shallowCopy().formatted(Formatting.DARK_RED) : this.server.playerCountLabel;
+            Text text = bl ? this.server.version.shallowCopy().formatted(Formatting.RED) : this.server.playerCountLabel;
             int j = this.client.textRenderer.getWidth(text);
             this.client.textRenderer.draw(matrices, text, x + entryWidth - j - 15 - 2, y + 1, 8421504);
             int k = 0;

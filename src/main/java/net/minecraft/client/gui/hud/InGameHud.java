@@ -860,13 +860,13 @@ public class InGameHud extends DrawableHelper {
             }
 
             this.client.getProfiler().swap("air");
-            int mb = playerEntity.getAir();
-            int nb = playerEntity.getMaxAir();
-            if (playerEntity.isSubmergedIn(FluidTags.WATER) || mb < nb) {
+            int mb = playerEntity.getMaxAir();
+            int nb = Math.min(playerEntity.getAir(), mb);
+            if (playerEntity.isSubmergedIn(FluidTags.WATER) || nb < mb) {
                 int ob = this.getHeartRows(gb) - 1;
                 t -= ob * 10;
-                int pb = MathHelper.ceil((mb - 2) * 10.0 / nb);
-                int qb = MathHelper.ceil(mb * 10.0 / nb) - pb;
+                int pb = MathHelper.ceil((nb - 2) * 10.0 / mb);
+                int qb = MathHelper.ceil(nb * 10.0 / mb) - pb;
 
                 for (int rb = 0; rb < pb + qb; rb++) {
                     if (rb < pb) {

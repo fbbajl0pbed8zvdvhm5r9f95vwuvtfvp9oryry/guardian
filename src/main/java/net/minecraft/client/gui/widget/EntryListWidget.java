@@ -242,6 +242,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
         int o = this.getMaxScroll();
         if (o > 0) {
+            RenderSystem.disableTexture();
             int p = (int)((float)((this.bottom - this.top) * (this.bottom - this.top)) / this.getMaxPosition());
             p = MathHelper.clamp(p, 32, this.bottom - this.top - 8);
             int q = (int)this.getScrollAmount() * (this.bottom - this.top - p) / o + this.top;
@@ -491,6 +492,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
     public int getRowLeft() {
         return this.left + this.width / 2 - this.getRowWidth() / 2 + 2;
+    }
+
+    public int method_31383() {
+        return this.getRowLeft() + this.getRowWidth();
     }
 
     protected int getRowTop(int index) {
