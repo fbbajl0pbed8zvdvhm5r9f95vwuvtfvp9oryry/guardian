@@ -865,13 +865,13 @@ public class Gui extends GuiComponent {
             }
 
             this.minecraft.getProfiler().popPush("air");
-            int mb = player.getAirSupply();
-            int nb = player.getMaxAirSupply();
-            if (player.isEyeInFluid(FluidTags.WATER) || mb < nb) {
+            int mb = player.getMaxAirSupply();
+            int nb = Math.min(player.getAirSupply(), mb);
+            if (player.isEyeInFluid(FluidTags.WATER) || nb < mb) {
                 int ob = this.getVisibleVehicleHeartRows(gb) - 1;
                 t -= ob * 10;
-                int pb = Mth.ceil((mb - 2) * 10.0 / nb);
-                int qb = Mth.ceil(mb * 10.0 / nb) - pb;
+                int pb = Mth.ceil((nb - 2) * 10.0 / mb);
+                int qb = Mth.ceil(nb * 10.0 / mb) - pb;
 
                 for (int rb = 0; rb < pb + qb; rb++) {
                     if (rb < pb) {
