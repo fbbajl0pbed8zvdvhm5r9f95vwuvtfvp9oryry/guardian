@@ -16,9 +16,7 @@ public class OverlayChatListener implements ChatListener {
     }
 
     public void handle(ChatType chatType, Component component, UUID uUID) {
-        if (!this.minecraft.isBlocked(uUID)) {
-            this.minecraft.gui.setOverlayMessage(component, false);
-        }
+        this.minecraft.gui.setOverlayMessage(component, false);
     }
 }
 

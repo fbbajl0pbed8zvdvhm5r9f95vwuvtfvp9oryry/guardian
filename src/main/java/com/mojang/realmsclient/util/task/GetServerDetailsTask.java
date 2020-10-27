@@ -101,7 +101,7 @@ public class GetServerDetailsTask extends LongRunningTask {
 
                                 try {
                                     Minecraft.getInstance().getClientPackSource().downloadAndSelectResourcePack(realmsServerAddress.resourcePackUrl, realmsServerAddress.resourcePackHash).thenRun(() -> {
-                                        this.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, realmsServerAddress)));
+                                        this.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, this.server, realmsServerAddress)));
                                     }).exceptionally(function);
                                 } catch (Exception var8) {
                                     function.apply(var8);
@@ -118,7 +118,7 @@ public class GetServerDetailsTask extends LongRunningTask {
 
                     }, RealmsLongConfirmationScreen.Type.Info, component, component2, true));
                 } else {
-                    this.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, realmsServerAddress)));
+                    this.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, this.server, realmsServerAddress)));
                 }
             } else {
                 this.error(new TranslatableComponent("mco.errorMessage.connectionFailure"));

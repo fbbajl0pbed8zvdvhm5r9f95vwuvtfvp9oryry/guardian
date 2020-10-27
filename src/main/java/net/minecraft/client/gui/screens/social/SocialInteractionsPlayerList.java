@@ -68,7 +68,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
     private void updateFilteredPlayers() {
         if (this.filter != null) {
             this.players.removeIf((playerEntry) -> {
-                return !playerEntry.getPlayerName().toLowerCase(Locale.ROOT).startsWith(this.filter);
+                return !playerEntry.getPlayerName().toLowerCase(Locale.ROOT).contains(this.filter);
             });
             this.replaceEntries(this.players);
         }
@@ -95,7 +95,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
             }
         }
 
-        if ((page == SocialInteractionsScreen.Page.ALL || this.minecraft.getPlayerSocialManager().shouldHideMessageFrom(uUID)) && (Strings.isNullOrEmpty(this.filter) || playerInfo.getProfile().getName().toLowerCase(Locale.ROOT).startsWith(this.filter))) {
+        if ((page == SocialInteractionsScreen.Page.ALL || this.minecraft.getPlayerSocialManager().shouldHideMessageFrom(uUID)) && (Strings.isNullOrEmpty(this.filter) || playerInfo.getProfile().getName().toLowerCase(Locale.ROOT).contains(this.filter))) {
             Minecraft var10002 = this.minecraft;
             SocialInteractionsScreen var10003 = this.socialInteractionsScreen;
             UUID var10004 = playerInfo.getProfile().getId();

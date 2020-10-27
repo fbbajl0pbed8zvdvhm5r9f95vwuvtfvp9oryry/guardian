@@ -235,8 +235,10 @@ public abstract class Option {
     public static final CycleOption PARTICLES;
     public static final CycleOption RENDER_CLOUDS;
     public static final CycleOption TEXT_BACKGROUND;
+    private static final Component CHAT_TOOLTIP_HIDE_MATCHED_NAMES;
     public static final BooleanOption AUTO_JUMP;
     public static final BooleanOption AUTO_SUGGESTIONS;
+    public static final BooleanOption HIDE_MATCHED_NAMES;
     public static final BooleanOption CHAT_COLOR;
     public static final BooleanOption CHAT_LINKS;
     public static final BooleanOption CHAT_LINKS_PROMPT;
@@ -369,6 +371,7 @@ public abstract class Option {
         }, (options, cycleOption) -> {
             return cycleOption.genericValueLabel(new TranslatableComponent(options.backgroundForChatOnly ? "options.accessibility.text_background.chat" : "options.accessibility.text_background.everywhere"));
         });
+        CHAT_TOOLTIP_HIDE_MATCHED_NAMES = new TranslatableComponent("options.hideMatchedNames.tooltip");
         AUTO_JUMP = new BooleanOption("options.autoJump", (options) -> {
             return options.autoJump;
         }, (options, boolean_) -> {
@@ -378,6 +381,11 @@ public abstract class Option {
             return options.autoSuggestions;
         }, (options, boolean_) -> {
             options.autoSuggestions = boolean_;
+        });
+        HIDE_MATCHED_NAMES = new BooleanOption("options.hideMatchedNames", CHAT_TOOLTIP_HIDE_MATCHED_NAMES, (options) -> {
+            return options.hideMatchedNames;
+        }, (options, boolean_) -> {
+            options.hideMatchedNames = boolean_;
         });
         CHAT_COLOR = new BooleanOption("options.chat.color", (options) -> {
             return options.chatColors;

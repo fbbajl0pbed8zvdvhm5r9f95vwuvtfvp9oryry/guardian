@@ -147,17 +147,17 @@ public class OggAudioStream implements AudioStream {
                             int l = intBuffer.get(0);
                             PointerBuffer pointerBuffer2 = pointerBuffer.getPointerBuffer(l);
                             boolean var12;
-                            if (l == 1) {
-                                this.convertMono(pointerBuffer2.getFloatBuffer(0, k), outputConcat);
-                                var12 = true;
-                                return var12;
-                            }
+                            if (l != 1) {
+                                if (l == 2) {
+                                    this.convertStereo(pointerBuffer2.getFloatBuffer(0, k), pointerBuffer2.getFloatBuffer(1, k), outputConcat);
+                                    var12 = true;
+                                    return var12;
+                                }
 
-                            if (l != 2) {
                                 throw new IllegalStateException("Invalid number of channels: " + l);
                             }
 
-                            this.convertStereo(pointerBuffer2.getFloatBuffer(0, k), pointerBuffer2.getFloatBuffer(1, k), outputConcat);
+                            this.convertMono(pointerBuffer2.getFloatBuffer(0, k), outputConcat);
                             var12 = true;
                             return var12;
                         }

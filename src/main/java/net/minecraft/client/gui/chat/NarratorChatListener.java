@@ -24,21 +24,19 @@ public class NarratorChatListener implements ChatListener {
     private final Narrator narrator = Narrator.getNarrator();
 
     public void handle(ChatType chatType, Component component, UUID uUID) {
-        if (!Minecraft.getInstance().isBlocked(uUID)) {
-            NarratorStatus narratorStatus = getStatus();
-            if (narratorStatus != NarratorStatus.OFF && this.narrator.active()) {
-                if (narratorStatus == NarratorStatus.ALL || narratorStatus == NarratorStatus.CHAT && chatType == ChatType.CHAT || narratorStatus == NarratorStatus.SYSTEM && chatType == ChatType.SYSTEM) {
-                    Object component3;
-                    if (component instanceof TranslatableComponent && "chat.type.text".equals(((TranslatableComponent)component).getKey())) {
-                        component3 = new TranslatableComponent("chat.type.text.narrate", ((TranslatableComponent)component).getArgs());
-                    } else {
-                        component3 = component;
-                    }
-
-                    this.doSay(chatType.shouldInterrupt(), ((Component)component3).getString());
+        NarratorStatus narratorStatus = getStatus();
+        if (narratorStatus != NarratorStatus.OFF && this.narrator.active()) {
+            if (narratorStatus == NarratorStatus.ALL || narratorStatus == NarratorStatus.CHAT && chatType == ChatType.CHAT || narratorStatus == NarratorStatus.SYSTEM && chatType == ChatType.SYSTEM) {
+                Object component3;
+                if (component instanceof TranslatableComponent && "chat.type.text".equals(((TranslatableComponent)component).getKey())) {
+                    component3 = new TranslatableComponent("chat.type.text.narrate", ((TranslatableComponent)component).getArgs());
+                } else {
+                    component3 = component;
                 }
 
+                this.doSay(chatType.shouldInterrupt(), ((Component)component3).getString());
             }
+
         }
     }
 
