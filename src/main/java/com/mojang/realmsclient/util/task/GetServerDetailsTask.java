@@ -118,7 +118,7 @@ public class GetServerDetailsTask extends LongRunningTask {
                                                 .thenRun(
                                                     () -> this.setScreen(
                                                         new RealmsLongRunningMcoTaskScreen(
-                                                            this.lastScreen, new ConnectTask(this.lastScreen, realmsServerAddress2)
+                                                            this.lastScreen, new ConnectTask(this.lastScreen, this.server, realmsServerAddress2)
                                                         )
                                                     )
                                                 )
@@ -142,7 +142,7 @@ public class GetServerDetailsTask extends LongRunningTask {
                         )
                     );
                 } else {
-                    this.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, realmsServerAddress2)));
+                    this.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, this.server, realmsServerAddress2)));
                 }
             } else {
                 this.error(new TranslatableComponent("mco.errorMessage.connectionFailure"));
