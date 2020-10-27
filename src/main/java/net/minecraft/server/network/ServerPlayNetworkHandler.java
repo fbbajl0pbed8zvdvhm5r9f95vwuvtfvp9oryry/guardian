@@ -711,7 +711,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
                     list.add(listTag.getString(i));
                 }
 
-                int j = packet.method_12235();
+                int j = packet.getSlot();
                 if (PlayerInventory.isValidHotbarIndex(j) || j == 40) {
                     this.method_31279(
                         list, bl ? listx -> this.method_31276((String)listx.get(0), listx.subList(1, listx.size()), j) : listx -> this.method_31278(listx, j)

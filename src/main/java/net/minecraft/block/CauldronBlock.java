@@ -118,7 +118,7 @@ public class CauldronBlock extends Block {
                     } else if (!player.inventory.insertStack(itemStack2)) {
                         player.dropItem(itemStack2, false);
                     } else if (player instanceof ServerPlayerEntity) {
-                        ((ServerPlayerEntity)player).openHandledScreen(player.playerScreenHandler);
+                        ((ServerPlayerEntity)player).refreshScreenHandler(player.playerScreenHandler);
                     }
                 }
 
@@ -134,7 +134,7 @@ public class CauldronBlock extends Block {
                     player.incrementStat(Stats.USE_CAULDRON);
                     player.setStackInHand(hand, itemStack3);
                     if (player instanceof ServerPlayerEntity) {
-                        ((ServerPlayerEntity)player).openHandledScreen(player.playerScreenHandler);
+                        ((ServerPlayerEntity)player).refreshScreenHandler(player.playerScreenHandler);
                     }
                 }
 
@@ -170,7 +170,7 @@ public class CauldronBlock extends Block {
                     } else if (!player.inventory.insertStack(itemStack4)) {
                         player.dropItem(itemStack4, false);
                     } else if (player instanceof ServerPlayerEntity) {
-                        ((ServerPlayerEntity)player).openHandledScreen(player.playerScreenHandler);
+                        ((ServerPlayerEntity)player).refreshScreenHandler(player.playerScreenHandler);
                     }
                 }
 

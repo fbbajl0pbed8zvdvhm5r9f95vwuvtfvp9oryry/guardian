@@ -288,10 +288,10 @@ public class CommandManager {
         }
     }
 
-    public static void method_30852() {
+    public static void checkMissing() {
         RootCommandNode<ServerCommandSource> rootCommandNode = new CommandManager(CommandManager.RegistrationEnvironment.ALL).getDispatcher().getRoot();
-        Set<ArgumentType<?>> set = ArgumentTypes.method_30924(rootCommandNode);
-        Set<ArgumentType<?>> set2 = set.stream().filter(argumentType -> !ArgumentTypes.method_30923((ArgumentType<?>)argumentType)).collect(Collectors.toSet());
+        Set<ArgumentType<?>> set = ArgumentTypes.getAllArgumentTypes(rootCommandNode);
+        Set<ArgumentType<?>> set2 = set.stream().filter(argumentType -> !ArgumentTypes.hasClass((ArgumentType<?>)argumentType)).collect(Collectors.toSet());
         if (!set2.isEmpty()) {
             LOGGER.warn(
                 "Missing type registration for following arguments:\n {}",

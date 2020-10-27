@@ -148,8 +148,8 @@ public class ModelPredicateProviderRegistry {
             Items.COMPASS,
             new Identifier("angle"),
             new ModelPredicateProvider() {
-                private final ModelPredicateProviderRegistry.AngleRandomizer value = new ModelPredicateProviderRegistry.AngleRandomizer();
-                private final ModelPredicateProviderRegistry.AngleRandomizer speed = new ModelPredicateProviderRegistry.AngleRandomizer();
+                private final ModelPredicateProviderRegistry.AngleInterpolator value = new ModelPredicateProviderRegistry.AngleInterpolator();
+                private final ModelPredicateProviderRegistry.AngleInterpolator speed = new ModelPredicateProviderRegistry.AngleInterpolator();
 
                 @Override
                 public float call(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity) {
@@ -300,12 +300,12 @@ public class ModelPredicateProviderRegistry {
     }
 
     @Environment(EnvType.CLIENT)
-    static class AngleRandomizer {
+    static class AngleInterpolator {
         private double value;
         private double speed;
         private long lastUpdateTime;
 
-        private AngleRandomizer() {
+        private AngleInterpolator() {
         }
 
         private boolean shouldUpdate(long time) {

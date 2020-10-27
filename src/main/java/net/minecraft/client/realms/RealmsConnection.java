@@ -8,6 +8,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ScreenTexts;
 import net.minecraft.client.network.ClientLoginNetworkHandler;
+import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.gui.screen.DisconnectedRealmsScreen;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.ClientConnection;
@@ -29,7 +30,7 @@ public class RealmsConnection {
         this.onlineScreen = onlineScreen;
     }
 
-    public void connect(final String address, final int port) {
+    public void connect(final RealmsServer realmsServer, final String string, final int i) {
         final MinecraftClient minecraftClient = MinecraftClient.getInstance();
         minecraftClient.setConnectedToRealms(true);
         Realms.narrateNow(I18n.translate("mco.connect.success"));
@@ -39,12 +40,12 @@ public class RealmsConnection {
                     InetAddress inetAddress = null;
 
                     try {
-                        inetAddress = InetAddress.getByName(address);
+                        inetAddress = InetAddress.getByName(string);
                         if (RealmsConnection.this.aborted) {
                             return;
                         }
 
-                        RealmsConnection.this.connection = ClientConnection.connect(inetAddress, port, minecraftClient.options.shouldUseNativeTransport());
+                        RealmsConnection.this.connection = ClientConnection.connect(inetAddress, i, minecraftClient.options.shouldUseNativeTransport());
                         if (RealmsConnection.this.aborted) {
                             return;
                         }
@@ -57,12 +58,13 @@ public class RealmsConnection {
                             return;
                         }
 
-                        RealmsConnection.this.connection.send(new HandshakeC2SPacket(address, port, NetworkState.LOGIN));
+                        RealmsConnection.this.connection.send(new HandshakeC2SPacket(string, i, NetworkState.LOGIN));
                         if (RealmsConnection.this.aborted) {
                             return;
                         }
 
                         RealmsConnection.this.connection.send(new LoginHelloC2SPacket(minecraftClient.getSession().getProfile()));
+                        minecraftClient.setCurrentServerEntry(realmsServer.method_31403(string));
                     } catch (UnknownHostException unknownHostException) {
                         minecraftClient.getResourcePackDownloader().clear();
                         if (RealmsConnection.this.aborted) {
@@ -73,7 +75,7 @@ public class RealmsConnection {
                         DisconnectedRealmsScreen disconnectedRealmsScreen = new DisconnectedRealmsScreen(
                             RealmsConnection.this.onlineScreen,
                             ScreenTexts.CONNECT_FAILED,
-                            new TranslatableText("disconnect.genericReason", "Unknown host '" + address + "'")
+                            new TranslatableText("disconnect.genericReason", "Unknown host '" + string + "'")
                         );
                         minecraftClient.execute(() -> minecraftClient.openScreen(disconnectedRealmsScreen));
                     } catch (Exception exception) {
@@ -83,14 +85,14 @@ public class RealmsConnection {
                         }
 
                         RealmsConnection.LOGGER.error("Couldn't connect to world", exception);
-                        String string = exception.toString();
+                        String stringx = exception.toString();
                         if (inetAddress != null) {
-                            String string2 = inetAddress + ":" + port;
-                            string = string.replaceAll(string2, "");
+                            String string2 = inetAddress + ":" + i;
+                            stringx = stringx.replaceAll(string2, "");
                         }
 
                         DisconnectedRealmsScreen disconnectedRealmsScreen2 = new DisconnectedRealmsScreen(
-                            RealmsConnection.this.onlineScreen, ScreenTexts.CONNECT_FAILED, new TranslatableText("disconnect.genericReason", string)
+                            RealmsConnection.this.onlineScreen, ScreenTexts.CONNECT_FAILED, new TranslatableText("disconnect.genericReason", stringx)
                         );
                         minecraftClient.execute(() -> minecraftClient.openScreen(disconnectedRealmsScreen2));
                     }

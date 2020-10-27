@@ -31,9 +31,9 @@ public class SkinOptionsScreen extends GameOptionsScreen {
                     150,
                     20,
                     this.getPlayerModelPartDisplayString(playerModelPart),
-                    buttonWidget -> {
+                    button -> {
                         this.gameOptions.togglePlayerModelPart(playerModelPart);
-                        buttonWidget.setMessage(this.getPlayerModelPartDisplayString(playerModelPart));
+                        button.setMessage(this.getPlayerModelPartDisplayString(playerModelPart));
                     }
                 )
             );
@@ -48,10 +48,10 @@ public class SkinOptionsScreen extends GameOptionsScreen {
                 20,
                 Option.MAIN_HAND,
                 Option.MAIN_HAND.getMessage(this.gameOptions),
-                buttonWidget -> {
+                button -> {
                     Option.MAIN_HAND.cycle(this.gameOptions, 1);
                     this.gameOptions.write();
-                    buttonWidget.setMessage(Option.MAIN_HAND.getMessage(this.gameOptions));
+                    button.setMessage(Option.MAIN_HAND.getMessage(this.gameOptions));
                     this.gameOptions.onPlayerModelPartChange();
                 }
             )
@@ -61,9 +61,7 @@ public class SkinOptionsScreen extends GameOptionsScreen {
         }
 
         this.addButton(
-            new ButtonWidget(
-                this.width / 2 - 100, this.height / 6 + 24 * (i >> 1), 200, 20, ScreenTexts.DONE, buttonWidget -> this.client.openScreen(this.parent)
-            )
+            new ButtonWidget(this.width / 2 - 100, this.height / 6 + 24 * (i >> 1), 200, 20, ScreenTexts.DONE, button -> this.client.openScreen(this.parent))
         );
     }
 
