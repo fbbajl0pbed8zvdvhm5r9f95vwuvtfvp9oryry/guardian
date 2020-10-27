@@ -71,7 +71,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
 
     private void updateFilteredPlayers() {
         if (this.filter != null) {
-            this.players.removeIf(playerEntry -> !playerEntry.getPlayerName().toLowerCase(Locale.ROOT).startsWith(this.filter));
+            this.players.removeIf(playerEntry -> !playerEntry.getPlayerName().toLowerCase(Locale.ROOT).contains(this.filter));
             this.replaceEntries(this.players);
         }
     }
@@ -95,7 +95,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
         }
 
         if ((page == SocialInteractionsScreen.Page.ALL || this.minecraft.getPlayerSocialManager().shouldHideMessageFrom(uUID))
-            && (Strings.isNullOrEmpty(this.filter) || playerInfo.getProfile().getName().toLowerCase(Locale.ROOT).startsWith(this.filter))) {
+            && (Strings.isNullOrEmpty(this.filter) || playerInfo.getProfile().getName().toLowerCase(Locale.ROOT).contains(this.filter))) {
             PlayerEntry playerEntry2 = new PlayerEntry(
                 this.minecraft, this.socialInteractionsScreen, playerInfo.getProfile().getId(), playerInfo.getProfile().getName(), playerInfo::getSkinLocation
             );
