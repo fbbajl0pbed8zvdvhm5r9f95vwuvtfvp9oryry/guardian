@@ -86,7 +86,7 @@ public class ChunkCache implements BlockView, CollisionView {
 
     @Override
     public BlockState getBlockState(BlockPos pos) {
-        if (World.isHeightInvalid(pos)) {
+        if (World.isOutOfBuildLimitVertically(pos)) {
             return Blocks.AIR.getDefaultState();
         }
 
@@ -106,7 +106,7 @@ public class ChunkCache implements BlockView, CollisionView {
 
     @Override
     public FluidState getFluidState(BlockPos pos) {
-        if (World.isHeightInvalid(pos)) {
+        if (World.isOutOfBuildLimitVertically(pos)) {
             return Fluids.EMPTY.getDefaultState();
         }
 

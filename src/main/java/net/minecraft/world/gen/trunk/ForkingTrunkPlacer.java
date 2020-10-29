@@ -27,9 +27,9 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.TreeNode> generate(
-        ModifiableTestableWorld world, Random random, int trunkHeight, BlockPos pos, Set<BlockPos> set, BlockBox blockBox, TreeFeatureConfig treeFeatureConfig
+        ModifiableTestableWorld world, Random random, int trunkHeight, BlockPos pos, Set<BlockPos> placedStates, BlockBox box, TreeFeatureConfig config
     ) {
-        method_27400(world, pos.down());
+        setToDirt(world, pos.down());
         List<FoliagePlacer.TreeNode> list = Lists.newArrayList();
         Direction direction = Direction.Type.HORIZONTAL.random(random);
         int i = trunkHeight - random.nextInt(4) - 1;
@@ -47,7 +47,7 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
                 j--;
             }
 
-            if (method_27402(world, random, mutable.set(k, o, l), set, blockBox, treeFeatureConfig)) {
+            if (getAndSetState(world, random, mutable.set(k, o, l), placedStates, box, config)) {
                 m = o + 1;
             }
         }
@@ -66,7 +66,7 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
                     int s = pos.getY() + r;
                     k += direction2.getOffsetX();
                     l += direction2.getOffsetZ();
-                    if (method_27402(world, random, mutable.set(k, s, l), set, blockBox, treeFeatureConfig)) {
+                    if (getAndSetState(world, random, mutable.set(k, s, l), placedStates, box, config)) {
                         m = s + 1;
                     }
                 }

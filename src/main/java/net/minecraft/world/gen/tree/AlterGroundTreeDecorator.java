@@ -29,7 +29,7 @@ public class AlterGroundTreeDecorator extends TreeDecorator {
 
     @Override
     public void generate(
-        StructureWorldAccess world, Random random, List<BlockPos> logPositions, List<BlockPos> leavesPositions, Set<BlockPos> set, BlockBox box
+        StructureWorldAccess world, Random random, List<BlockPos> logPositions, List<BlockPos> leavesPositions, Set<BlockPos> placedStates, BlockBox box
     ) {
         int i = logPositions.get(0).getY();
         logPositions.stream().filter(blockPos -> blockPos.getY() == i).forEach(blockPos -> {

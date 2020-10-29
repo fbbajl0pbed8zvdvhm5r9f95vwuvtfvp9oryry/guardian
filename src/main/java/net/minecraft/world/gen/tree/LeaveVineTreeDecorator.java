@@ -23,47 +23,48 @@ public class LeaveVineTreeDecorator extends TreeDecorator {
 
     @Override
     public void generate(
-        StructureWorldAccess world, Random random, List<BlockPos> logPositions, List<BlockPos> leavesPositions, Set<BlockPos> set, BlockBox box
+        StructureWorldAccess world, Random random, List<BlockPos> logPositions, List<BlockPos> leavesPositions, Set<BlockPos> placedStates, BlockBox box
     ) {
-        leavesPositions.forEach(blockPos -> {
+        leavesPositions.forEach(pos -> {
             if (random.nextInt(4) == 0) {
-                BlockPos blockPos2 = blockPos.west();
+                BlockPos blockPos = pos.west();
+                if (Feature.isAir(world, blockPos)) {
+                    this.placeVines(world, blockPos, VineBlock.EAST, placedStates, box);
+                }
+            }
+
+            if (random.nextInt(4) == 0) {
+                BlockPos blockPos2 = pos.east();
                 if (Feature.isAir(world, blockPos2)) {
-                    this.method_23467(world, blockPos2, VineBlock.EAST, set, box);
+                    this.placeVines(world, blockPos2, VineBlock.WEST, placedStates, box);
                 }
             }
 
             if (random.nextInt(4) == 0) {
-                BlockPos blockPos3 = blockPos.east();
+                BlockPos blockPos3 = pos.north();
                 if (Feature.isAir(world, blockPos3)) {
-                    this.method_23467(world, blockPos3, VineBlock.WEST, set, box);
+                    this.placeVines(world, blockPos3, VineBlock.SOUTH, placedStates, box);
                 }
             }
 
             if (random.nextInt(4) == 0) {
-                BlockPos blockPos4 = blockPos.north();
+                BlockPos blockPos4 = pos.south();
                 if (Feature.isAir(world, blockPos4)) {
-                    this.method_23467(world, blockPos4, VineBlock.SOUTH, set, box);
-                }
-            }
-
-            if (random.nextInt(4) == 0) {
-                BlockPos blockPos5 = blockPos.south();
-                if (Feature.isAir(world, blockPos5)) {
-                    this.method_23467(world, blockPos5, VineBlock.NORTH, set, box);
+                    this.placeVines(world, blockPos4, VineBlock.NORTH, placedStates, box);
                 }
             }
         });
     }
 
-    private void method_23467(
-        ModifiableTestableWorld modifiableTestableWorld, BlockPos blockPos, BooleanProperty booleanProperty, Set<BlockPos> set, BlockBox blockBox
-    ) {
-        this.placeVine(modifiableTestableWorld, blockPos, booleanProperty, set, blockBox);
+    /**
+     * Places a vine at a given position and then up to 4 more vines going downwards.
+     */
+    private void placeVines(ModifiableTestableWorld world, BlockPos pos, BooleanProperty side, Set<BlockPos> placedStates, BlockBox box) {
+        this.placeVine(world, pos, side, placedStates, box);
         int i = 4;
 
-        for (BlockPos var7 = blockPos.down(); Feature.isAir(modifiableTestableWorld, var7) && i > 0; i--) {
-            this.placeVine(modifiableTestableWorld, var7, booleanProperty, set, blockBox);
+        for (BlockPos var7 = pos.down(); Feature.isAir(world, var7) && i > 0; i--) {
+            this.placeVine(world, var7, side, placedStates, box);
             var7 = var7.down();
         }
     }
