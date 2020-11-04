@@ -2,9 +2,10 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.feature.TropicalFishColorFeatureRenderer;
-import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LargeTropicalFishEntityModel;
 import net.minecraft.client.render.entity.model.SmallTropicalFishEntityModel;
 import net.minecraft.client.render.entity.model.TintableCompositeModel;
@@ -15,13 +16,14 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class TropicalFishEntityRenderer extends MobEntityRenderer<TropicalFishEntity, EntityModel<TropicalFishEntity>> {
-    private final SmallTropicalFishEntityModel<TropicalFishEntity> smallModel = new SmallTropicalFishEntityModel<>(0.0F);
-    private final LargeTropicalFishEntityModel<TropicalFishEntity> largeModel = new LargeTropicalFishEntityModel<>(0.0F);
+public class TropicalFishEntityRenderer extends MobEntityRenderer<TropicalFishEntity, TintableCompositeModel<TropicalFishEntity>> {
+    private final TintableCompositeModel<TropicalFishEntity> smallModel = this.getModel();
+    private final TintableCompositeModel<TropicalFishEntity> largeModel;
 
-    public TropicalFishEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new SmallTropicalFishEntityModel<>(0.0F), 0.15F);
-        this.addFeature(new TropicalFishColorFeatureRenderer(this));
+    public TropicalFishEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1, new SmallTropicalFishEntityModel<>(lvt1.method_32167(EntityModelLayers.TROPICAL_FISH_SMALL)), 0.15F);
+        this.largeModel = new LargeTropicalFishEntityModel<>(lvt1.method_32167(EntityModelLayers.TROPICAL_FISH_LARGE));
+        this.addFeature(new TropicalFishColorFeatureRenderer(this, lvt1.method_32170()));
     }
 
     public Identifier getTexture(TropicalFishEntity tropicalFishEntity) {

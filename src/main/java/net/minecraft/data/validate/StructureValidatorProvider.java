@@ -14,7 +14,11 @@ public class StructureValidatorProvider implements SnbtProvider.Tweaker {
 
     @Override
     public CompoundTag write(String name, CompoundTag nbt) {
-        return name.startsWith("data/minecraft/structures/") ? update(name, addDataVersion(nbt)) : nbt;
+        return name.startsWith("data/minecraft/structures/") ? method_32235(name, nbt) : nbt;
+    }
+
+    public static CompoundTag method_32235(String string, CompoundTag compoundTag) {
+        return update(string, addDataVersion(compoundTag));
     }
 
     private static CompoundTag addDataVersion(CompoundTag nbt) {
@@ -28,9 +32,9 @@ public class StructureValidatorProvider implements SnbtProvider.Tweaker {
     private static CompoundTag update(String string, CompoundTag compoundTag) {
         Structure structure = new Structure();
         int i = compoundTag.getInt("DataVersion");
-        int j = 2532;
-        if (i < 2532) {
-            field_24617.warn("SNBT Too old, do not forget to update: " + i + " < " + 2532 + ": " + string);
+        int j = 2678;
+        if (i < 2678) {
+            field_24617.warn("SNBT Too old, do not forget to update: {} < {}: {}", i, 2678, string);
         }
 
         CompoundTag compoundTag2 = NbtHelper.update(Schemas.getFixer(), DataFixTypes.STRUCTURE, compoundTag, i);

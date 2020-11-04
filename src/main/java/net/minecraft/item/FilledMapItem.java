@@ -10,7 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.MaterialColor;
+import net.minecraft.block.MapColor;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -110,7 +110,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                             boolean bl2 = q * q + r * r > (n - 2) * (n - 2);
                             int s = (j / i + o - 64) * i;
                             int t = (k / i + p - 64) * i;
-                            Multiset<MaterialColor> multiset = LinkedHashMultiset.create();
+                            Multiset<MapColor> multiset = LinkedHashMultiset.create();
                             WorldChunk worldChunk = world.getWorldChunk(new BlockPos(s, 0, t));
                             if (!worldChunk.isEmpty()) {
                                 ChunkPos chunkPos = worldChunk.getPos();
@@ -122,9 +122,9 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     int x = s + t * 231871;
                                     x = x * x * 31287121 + x * 11;
                                     if ((x >> 20 & 1) == 0) {
-                                        multiset.add(Blocks.DIRT.getDefaultState().getTopMaterialColor(world, BlockPos.ORIGIN), 10);
+                                        multiset.add(Blocks.DIRT.getDefaultState().getMapColor(world, BlockPos.ORIGIN), 10);
                                     } else {
-                                        multiset.add(Blocks.STONE.getDefaultState().getTopMaterialColor(world, BlockPos.ORIGIN), 100);
+                                        multiset.add(Blocks.STONE.getDefaultState().getMapColor(world, BlockPos.ORIGIN), 100);
                                     }
 
                                     e = 100.0;
@@ -136,15 +136,15 @@ public class FilledMapItem extends NetworkSyncedItem {
                                         for (int z = 0; z < i; z++) {
                                             int ab = worldChunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, y + u, z + v) + 1;
                                             BlockState blockState3;
-                                            if (ab <= 1) {
+                                            if (ab <= world.getBottomHeightLimit() + 1) {
                                                 blockState3 = Blocks.BEDROCK.getDefaultState();
                                             } else {
                                                 do {
                                                     mutable.set(chunkPos.getStartX() + y + u, --ab, chunkPos.getStartZ() + z + v);
                                                     blockState3 = worldChunk.getBlockState(mutable);
-                                                } while (blockState3.getTopMaterialColor(world, mutable) == MaterialColor.CLEAR && ab > 0);
+                                                } while (blockState3.getMapColor(world, mutable) == MapColor.CLEAR && ab > world.getBottomHeightLimit());
 
-                                                if (ab > 0 && !blockState3.getFluidState().isEmpty()) {
+                                                if (ab > world.getBottomHeightLimit() && !blockState3.getFluidState().isEmpty()) {
                                                     int bb = ab - 1;
                                                     mutable2.set(mutable);
 
@@ -153,7 +153,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                                         mutable2.setY(bb--);
                                                         blockState2 = worldChunk.getBlockState(mutable2);
                                                         w++;
-                                                    } while (bb > 0 && !blockState2.getFluidState().isEmpty());
+                                                    } while (bb > world.getBottomHeightLimit() && !blockState2.getFluidState().isEmpty());
 
                                                     blockState3 = this.getFluidStateIfVisible(world, blockState3, mutable);
                                                 }
@@ -161,7 +161,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
                                             state.removeBanner(world, chunkPos.getStartX() + y + u, chunkPos.getStartZ() + z + v);
                                             e += (double)ab / (i * i);
-                                            multiset.add(blockState3.getTopMaterialColor(world, mutable));
+                                            multiset.add(blockState3.getMapColor(world, mutable));
                                         }
                                     }
                                 }
@@ -177,8 +177,8 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     cb = 0;
                                 }
 
-                                MaterialColor materialColor = Iterables.getFirst(Multisets.copyHighestCountFirst(multiset), MaterialColor.CLEAR);
-                                if (materialColor == MaterialColor.WATER) {
+                                MapColor mapColor = Iterables.getFirst(Multisets.copyHighestCountFirst(multiset), MapColor.CLEAR);
+                                if (mapColor == MapColor.WATER) {
                                     f = w * 0.1 + (o + p & 1) * 0.2;
                                     cb = 1;
                                     if (f < 0.5) {
@@ -193,7 +193,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                 d = e;
                                 if (p >= 0 && q * q + r * r < n * n && (!bl2 || (o + p & 1) != 0)) {
                                     byte b = state.colors[o + p * 128];
-                                    byte c = (byte)(materialColor.id * 4 + cb);
+                                    byte c = (byte)(mapColor.id * 4 + cb);
                                     if (b != c) {
                                         state.colors[o + p * 128] = c;
                                         state.markDirty(o, p);
@@ -270,9 +270,9 @@ public class FilledMapItem extends NetworkSyncedItem {
                             }
 
                             int q = 3;
-                            MaterialColor materialColor = MaterialColor.CLEAR;
+                            MapColor mapColor = MapColor.CLEAR;
                             if (biome.getDepth() < 0.0F) {
-                                materialColor = MaterialColor.ORANGE;
+                                mapColor = MapColor.ORANGE;
                                 if (p > 7 && o % 2 == 0) {
                                     q = (n + (int)(MathHelper.sin(o + 0.0F) * 7.0F)) / 8 % 5;
                                     if (q == 3) {
@@ -281,7 +281,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                         q = 0;
                                     }
                                 } else if (p > 7) {
-                                    materialColor = MaterialColor.CLEAR;
+                                    mapColor = MapColor.CLEAR;
                                 } else if (p > 5) {
                                     q = 1;
                                 } else if (p > 3) {
@@ -290,7 +290,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     q = 0;
                                 }
                             } else if (p > 0) {
-                                materialColor = MaterialColor.BROWN;
+                                mapColor = MapColor.BROWN;
                                 if (p > 3) {
                                     q = 1;
                                 } else {
@@ -298,8 +298,8 @@ public class FilledMapItem extends NetworkSyncedItem {
                                 }
                             }
 
-                            if (materialColor != MaterialColor.CLEAR) {
-                                mapState.colors[n + o * 128] = (byte)(materialColor.id * 4 + q);
+                            if (mapColor != MapColor.CLEAR) {
+                                mapState.colors[n + o * 128] = (byte)(mapColor.id * 4 + q);
                                 mapState.markDirty(n, o);
                             }
                         }

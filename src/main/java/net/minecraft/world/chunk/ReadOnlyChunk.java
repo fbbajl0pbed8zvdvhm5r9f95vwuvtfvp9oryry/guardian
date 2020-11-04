@@ -31,7 +31,7 @@ public class ReadOnlyChunk extends ProtoChunk {
     private final WorldChunk wrapped;
 
     public ReadOnlyChunk(WorldChunk wrapped) {
-        super(wrapped.getPos(), UpgradeData.NO_UPGRADE_DATA);
+        super(wrapped.getPos(), UpgradeData.NO_UPGRADE_DATA, wrapped);
         this.wrapped = wrapped;
     }
 
@@ -64,7 +64,7 @@ public class ReadOnlyChunk extends ProtoChunk {
     }
 
     @Override
-    public void setBlockEntity(BlockPos pos, BlockEntity blockEntity) {
+    public void setBlockEntity(BlockEntity blockEntity) {
     }
 
     @Override
@@ -106,10 +106,6 @@ public class ReadOnlyChunk extends ProtoChunk {
     @Override
     public ChunkPos getPos() {
         return this.wrapped.getPos();
-    }
-
-    @Override
-    public void setLastSaveTime(long lastSaveTime) {
     }
 
     @Nullable
@@ -203,12 +199,12 @@ public class ReadOnlyChunk extends ProtoChunk {
 
     @Override
     public ChunkTickScheduler<Block> getBlockTickScheduler() {
-        return new ChunkTickScheduler<>(block -> block.getDefaultState().isAir(), this.getPos());
+        return new ChunkTickScheduler<>(block -> block.getDefaultState().isAir(), this.getPos(), this);
     }
 
     @Override
     public ChunkTickScheduler<Fluid> getFluidTickScheduler() {
-        return new ChunkTickScheduler<>(fluid -> fluid == Fluids.EMPTY, this.getPos());
+        return new ChunkTickScheduler<>(fluid -> fluid == Fluids.EMPTY, this.getPos(), this);
     }
 
     @Override

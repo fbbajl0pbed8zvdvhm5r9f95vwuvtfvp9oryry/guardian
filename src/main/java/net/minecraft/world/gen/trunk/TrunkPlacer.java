@@ -7,7 +7,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockBox;
@@ -60,10 +59,7 @@ public abstract class TrunkPlacer {
     }
 
     private static boolean canGenerate(TestableWorld world, BlockPos pos) {
-        return world.testBlockState(pos, state -> {
-            Block block = state.getBlock();
-            return Feature.isSoil(block) && !state.isOf(Blocks.GRASS_BLOCK) && !state.isOf(Blocks.MYCELIUM);
-        });
+        return world.testBlockState(pos, state -> Feature.isSoil(state) && !state.isOf(Blocks.GRASS_BLOCK) && !state.isOf(Blocks.MYCELIUM));
     }
 
     protected static void setToDirt(ModifiableTestableWorld world, BlockPos pos) {

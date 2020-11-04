@@ -40,7 +40,7 @@ public class Backup extends ValueObject {
                 }
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse Backup: " + exception.getMessage());
+            LOGGER.error("Could not parse Backup: {}", exception.getMessage());
         }
 
         return backup;

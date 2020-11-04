@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -20,8 +21,8 @@ public class ExperienceOrbEntityRenderer extends EntityRenderer<ExperienceOrbEnt
     private static final Identifier TEXTURE = new Identifier("textures/entity/experience_orb.png");
     private static final RenderLayer LAYER = RenderLayer.getItemEntityTranslucentCull(TEXTURE);
 
-    public ExperienceOrbEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public ExperienceOrbEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1);
         this.shadowRadius = 0.15F;
         this.shadowOpacity = 0.75F;
     }
@@ -41,7 +42,7 @@ public class ExperienceOrbEntityRenderer extends EntityRenderer<ExperienceOrbEnt
         float o = 0.5F;
         float p = 0.25F;
         float q = 255.0F;
-        float r = (experienceOrbEntity.renderTicks + g) / 2.0F;
+        float r = (experienceOrbEntity.age + g) / 2.0F;
         int s = (int)((MathHelper.sin(r + 0.0F) + 1.0F) * 0.5F * 255.0F);
         int t = 255;
         int u = (int)((MathHelper.sin(r + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);

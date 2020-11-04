@@ -299,7 +299,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if (itemStack.getItem() == Items.VILLAGER_SPAWN_EGG || !this.isAlive() || this.hasCustomer() || this.isSleeping()) {
+        if (itemStack.isOf(Items.VILLAGER_SPAWN_EGG) || !this.isAlive() || this.hasCustomer() || this.isSleeping()) {
             return super.interactMob(player, hand);
         }
 
@@ -767,7 +767,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
             witchEntity.setPersistent();
             world.spawnEntityAndPassengers(witchEntity);
             this.method_30958();
-            this.remove();
+            this.discard();
         } else {
             super.onStruckByLightning(world, lightning);
         }
@@ -783,11 +783,11 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
                 return;
             }
 
-            this.method_29499(item);
+            this.triggerItemPickedUpByEntityCriteria(item);
             this.sendPickup(item, itemStack.getCount());
             ItemStack itemStack2 = simpleInventory.addStack(itemStack);
             if (itemStack2.isEmpty()) {
-                item.remove();
+                item.discard();
             } else {
                 itemStack.setCount(itemStack2.getCount());
             }
@@ -885,7 +885,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
                         return ironGolemEntity;
                     }
 
-                    ironGolemEntity.remove();
+                    ironGolemEntity.discard();
                 }
             }
         }

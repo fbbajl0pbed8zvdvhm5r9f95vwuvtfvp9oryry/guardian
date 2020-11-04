@@ -36,7 +36,6 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.Fluids;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundTag;
@@ -173,7 +172,7 @@ public class IronGolemEntity extends GolemEntity implements Angerable {
     public void readCustomDataFromTag(CompoundTag tag) {
         super.readCustomDataFromTag(tag);
         this.setPlayerCreated(tag.getBoolean("PlayerCreated"));
-        this.angerFromTag((ServerWorld)this.world, tag);
+        this.angerFromTag(this.world, tag);
     }
 
     @Override
@@ -279,8 +278,7 @@ public class IronGolemEntity extends GolemEntity implements Angerable {
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        Item item = itemStack.getItem();
-        if (item != Items.IRON_INGOT) {
+        if (!itemStack.isOf(Items.IRON_INGOT)) {
             return ActionResult.PASS;
         }
 
@@ -292,7 +290,7 @@ public class IronGolemEntity extends GolemEntity implements Angerable {
 
         float g = 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
         this.playSound(SoundEvents.ENTITY_IRON_GOLEM_REPAIR, 1.0F, g);
-        if (!player.abilities.creativeMode) {
+        if (!player.getAbilities().creativeMode) {
             itemStack.decrement(1);
         }
 

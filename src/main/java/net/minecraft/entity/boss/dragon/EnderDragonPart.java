@@ -56,5 +56,10 @@ public class EnderDragonPart extends Entity {
     public EntityDimensions getDimensions(EntityPose pose) {
         return this.partDimensions;
     }
+
+    @Override
+    public boolean method_31746() {
+        return false;
+    }
 }
 

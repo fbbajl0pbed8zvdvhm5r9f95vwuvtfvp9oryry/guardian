@@ -25,8 +25,13 @@ public class ResourcePackManager implements AutoCloseable {
         this.providers = ImmutableSet.copyOf(providers);
     }
 
-    public ResourcePackManager(ResourcePackProvider... resourcePackProviders) {
-        this(ResourcePackProfile::new, resourcePackProviders);
+    public ResourcePackManager(ResourceType type, ResourcePackProvider... providers) {
+        this(
+            (string, text, bl, supplier, packResourceMetadata, insertionPosition, resourcePackSource) -> new ResourcePackProfile(
+                string, text, bl, supplier, packResourceMetadata, type, insertionPosition, resourcePackSource
+            ),
+            providers
+        );
     }
 
     public void scanPacks() {

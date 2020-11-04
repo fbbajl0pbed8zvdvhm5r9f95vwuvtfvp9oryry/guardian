@@ -59,7 +59,7 @@ public class EnchantmentScreenHandler extends ScreenHandler {
         this.addSlot(new Slot(this.inventory, 1, 35, 47) {
             @Override
             public boolean canInsert(ItemStack stack) {
-                return stack.getItem() == Items.LAPIS_LAZULI;
+                return stack.isOf(Items.LAPIS_LAZULI);
             }
         });
 
@@ -164,13 +164,13 @@ public class EnchantmentScreenHandler extends ScreenHandler {
         ItemStack itemStack = this.inventory.getStack(0);
         ItemStack itemStack2 = this.inventory.getStack(1);
         int i = id + 1;
-        if ((itemStack2.isEmpty() || itemStack2.getCount() < i) && !player.abilities.creativeMode) {
+        if ((itemStack2.isEmpty() || itemStack2.getCount() < i) && !player.getAbilities().creativeMode) {
             return false;
         }
 
         if (this.enchantmentPower[id] <= 0
             || itemStack.isEmpty()
-            || (player.experienceLevel < i || player.experienceLevel < this.enchantmentPower[id]) && !player.abilities.creativeMode) {
+            || (player.experienceLevel < i || player.experienceLevel < this.enchantmentPower[id]) && !player.getAbilities().creativeMode) {
             return false;
         }
 
@@ -179,7 +179,7 @@ public class EnchantmentScreenHandler extends ScreenHandler {
             List<EnchantmentLevelEntry> list = this.generateEnchantments(itemStack3, id, this.enchantmentPower[id]);
             if (!list.isEmpty()) {
                 player.applyEnchantmentCosts(itemStack3, i);
-                boolean bl = itemStack3.getItem() == Items.BOOK;
+                boolean bl = itemStack3.isOf(Items.BOOK);
                 if (bl) {
                     itemStack3 = new ItemStack(Items.ENCHANTED_BOOK);
                     CompoundTag compoundTag = itemStack.getTag();
@@ -199,7 +199,7 @@ public class EnchantmentScreenHandler extends ScreenHandler {
                     }
                 }
 
-                if (!player.abilities.creativeMode) {
+                if (!player.getAbilities().creativeMode) {
                     itemStack2.decrement(i);
                     if (itemStack2.isEmpty()) {
                         this.inventory.setStack(1, ItemStack.EMPTY);
@@ -223,7 +223,7 @@ public class EnchantmentScreenHandler extends ScreenHandler {
     private List<EnchantmentLevelEntry> generateEnchantments(ItemStack stack, int slot, int level) {
         this.random.setSeed(this.seed.get() + slot);
         List<EnchantmentLevelEntry> list = EnchantmentHelper.generateEnchantments(this.random, stack, level, false);
-        if (stack.getItem() == Items.BOOK && list.size() > 1) {
+        if (stack.isOf(Items.BOOK) && list.size() > 1) {
             list.remove(this.random.nextInt(list.size()));
         }
 
@@ -244,7 +244,7 @@ public class EnchantmentScreenHandler extends ScreenHandler {
     @Override
     public void close(PlayerEntity player) {
         super.close(player);
-        this.context.run((world, blockPos) -> this.dropInventory(player, player.world, this.inventory));
+        this.context.run((world, blockPos) -> this.dropInventory(player, this.inventory));
     }
 
     @Override
@@ -267,7 +267,7 @@ public class EnchantmentScreenHandler extends ScreenHandler {
                 if (!this.insertItem(itemStack2, 2, 38, true)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (itemStack2.getItem() == Items.LAPIS_LAZULI) {
+            } else if (itemStack2.isOf(Items.LAPIS_LAZULI)) {
                 if (!this.insertItem(itemStack2, 1, 2, true)) {
                     return ItemStack.EMPTY;
                 }

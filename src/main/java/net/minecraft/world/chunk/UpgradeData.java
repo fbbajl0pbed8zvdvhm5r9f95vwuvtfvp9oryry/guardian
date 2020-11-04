@@ -24,7 +24,10 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.util.EightWayDirection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.EmptyBlockView;
+import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import org.apache.logging.log4j.LogManager;
@@ -32,18 +35,19 @@ import org.apache.logging.log4j.Logger;
 
 public class UpgradeData {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final UpgradeData NO_UPGRADE_DATA = new UpgradeData();
+    public static final UpgradeData NO_UPGRADE_DATA = new UpgradeData(EmptyBlockView.INSTANCE);
     private static final EightWayDirection[] EIGHT_WAYS = EightWayDirection.values();
     private final EnumSet<EightWayDirection> sidesToUpgrade = EnumSet.noneOf(EightWayDirection.class);
-    private final int[][] centerIndicesToUpgrade = new int[16][];
+    private final int[][] centerIndicesToUpgrade;
     private static final Map<Block, UpgradeData.Logic> BLOCK_TO_LOGIC = new IdentityHashMap<>();
     private static final Set<UpgradeData.Logic> CALLBACK_LOGICS = Sets.newHashSet();
 
-    private UpgradeData() {
+    private UpgradeData(HeightLimitView heightLimitView) {
+        this.centerIndicesToUpgrade = new int[heightLimitView.getSectionCount()][];
     }
 
-    public UpgradeData(CompoundTag tag) {
-        this();
+    public UpgradeData(CompoundTag tag, HeightLimitView heightLimitView) {
+        this(heightLimitView);
         if (tag.contains("Indices", 10)) {
             CompoundTag compoundTag = tag.getCompound("Indices");
 
@@ -94,7 +98,7 @@ public class UpgradeData {
             Direction[] directions = Direction.values();
             BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-            for (BlockPos blockPos : BlockPos.iterate(k, 0, m, l, world.getHeight() - 1, n)) {
+            for (BlockPos blockPos : BlockPos.iterate(k, world.getBottomHeightLimit(), m, l, world.getTopHeightLimit() - 1, n)) {
                 BlockState blockState = world.getBlockState(blockPos);
                 BlockState blockState2 = blockState;
 
@@ -119,7 +123,7 @@ public class UpgradeData {
         ChunkPos chunkPos = chunk.getPos();
         WorldAccess worldAccess = chunk.getWorld();
 
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < this.centerIndicesToUpgrade.length; i++) {
             ChunkSection chunkSection = chunk.getSectionArray()[i];
             int[] is = this.centerIndicesToUpgrade[i];
             this.centerIndicesToUpgrade[i] = null;
@@ -131,13 +135,13 @@ public class UpgradeData {
                     int k = j & 15;
                     int l = j >> 8 & 15;
                     int m = j >> 4 & 15;
-                    mutable.set(chunkPos.getStartX() + k, (i << 4) + l, chunkPos.getStartZ() + m);
+                    mutable.set(chunkPos.getStartX() + k, chunkSection.getYOffset() + l, chunkPos.getStartZ() + m);
                     BlockState blockState = palettedContainer.get(j);
                     BlockState blockState2 = blockState;
 
                     for (Direction direction : directions) {
                         mutable2.set(mutable, direction);
-                        if (mutable.getX() >> 4 == chunkPos.x && mutable.getZ() >> 4 == chunkPos.z) {
+                        if (ChunkSectionPos.getSectionCoord(mutable.getX()) == chunkPos.x && ChunkSectionPos.getSectionCoord(mutable.getZ()) == chunkPos.z) {
                             blockState2 = applyAdjacentBlock(blockState2, direction, worldAccess, mutable, mutable2);
                         }
                     }
@@ -149,7 +153,7 @@ public class UpgradeData {
 
         for (int n = 0; n < this.centerIndicesToUpgrade.length; n++) {
             if (this.centerIndicesToUpgrade[n] != null) {
-                LOGGER.warn("Discarding update data for section {} for chunk ({} {})", n, chunkPos.x, chunkPos.z);
+                LOGGER.warn("Discarding update data for section {} for chunk ({} {})", worldAccess.getSection(n), chunkPos.x, chunkPos.z);
             }
 
             this.centerIndicesToUpgrade[n] = null;

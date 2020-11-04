@@ -220,9 +220,9 @@ public class TextVisitFactory {
         return stringBuilder.toString();
     }
 
-    public static String method_31402(StringVisitable stringVisitable) {
+    public static String removeFormattingCodes(StringVisitable text) {
         StringBuilder stringBuilder = new StringBuilder();
-        visitFormatted(stringVisitable, Style.EMPTY, (i, style, j) -> {
+        visitFormatted(text, Style.EMPTY, (i, style, j) -> {
             stringBuilder.appendCodePoint(j);
             return true;
         });

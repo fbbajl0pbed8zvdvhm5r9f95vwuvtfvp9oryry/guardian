@@ -25,7 +25,7 @@ public class WorldDownload extends ValueObject {
             worldDownload.resourcePackUrl = JsonUtils.getStringOr("resourcePackUrl", jsonObject, "");
             worldDownload.resourcePackHash = JsonUtils.getStringOr("resourcePackHash", jsonObject, "");
         } catch (Exception exception) {
-            LOGGER.error("Could not parse WorldDownload: " + exception.getMessage());
+            LOGGER.error("Could not parse WorldDownload: {}", exception.getMessage());
         }
 
         return worldDownload;

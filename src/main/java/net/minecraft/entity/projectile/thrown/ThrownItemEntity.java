@@ -32,7 +32,7 @@ public abstract class ThrownItemEntity extends ThrownEntity implements FlyingIte
     }
 
     public void setItem(ItemStack item) {
-        if (item.getItem() != this.getDefaultItem() || item.hasTag()) {
+        if (!item.isOf(this.getDefaultItem()) || item.hasTag()) {
             this.getDataTracker().set(ITEM, Util.make(item.copy(), itemStack -> itemStack.setCount(1)));
         }
     }

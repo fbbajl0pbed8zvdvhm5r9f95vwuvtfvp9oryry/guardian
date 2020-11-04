@@ -13,6 +13,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.network.Packet;
@@ -97,8 +99,8 @@ public class EndCrystalEntity extends Entity {
             return false;
         }
 
-        if (!this.removed && !this.world.isClient) {
-            this.remove();
+        if (!this.isRemoved() && !this.world.isClient) {
+            this.remove(Entity.RemovalReason.KILLED);
             if (!source.isExplosive()) {
                 this.world.createExplosion(null, this.getX(), this.getY(), this.getZ(), 6.0F, Explosion.DestructionType.DESTROY);
             }
@@ -145,6 +147,12 @@ public class EndCrystalEntity extends Entity {
     @Override
     public boolean shouldRender(double distance) {
         return super.shouldRender(distance) || this.getBeamTarget() != null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public ItemStack getPickBlockStack() {
+        return new ItemStack(Items.END_CRYSTAL);
     }
 
     @Override

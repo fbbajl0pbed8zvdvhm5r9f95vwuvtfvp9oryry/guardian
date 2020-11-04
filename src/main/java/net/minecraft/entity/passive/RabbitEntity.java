@@ -35,7 +35,6 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundTag;
@@ -299,8 +298,8 @@ public class RabbitEntity extends AnimalEntity {
         return this.isInvulnerableTo(source) ? false : super.damage(source, amount);
     }
 
-    private boolean isBreedingItem(Item item) {
-        return item == Items.CARROT || item == Items.GOLDEN_CARROT || item == Blocks.DANDELION.asItem();
+    private static boolean method_6614(ItemStack itemStack) {
+        return itemStack.isOf(Items.CARROT) || itemStack.isOf(Items.GOLDEN_CARROT) || itemStack.isOf(Blocks.DANDELION.asItem());
     }
 
     public RabbitEntity createChild(ServerWorld serverWorld, PassiveEntity passiveEntity) {
@@ -320,7 +319,7 @@ public class RabbitEntity extends AnimalEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack stack) {
-        return this.isBreedingItem(stack.getItem());
+        return method_6614(stack);
     }
 
     public int getRabbitType() {
@@ -439,12 +438,12 @@ public class RabbitEntity extends AnimalEntity {
                 BlockState blockState = world.getBlockState(blockPos);
                 Block block = blockState.getBlock();
                 if (this.hasTarget && block instanceof CarrotsBlock) {
-                    Integer integer = blockState.get(CarrotsBlock.AGE);
-                    if (integer == 0) {
+                    int i = blockState.get(CarrotsBlock.AGE);
+                    if (i == 0) {
                         world.setBlockState(blockPos, Blocks.AIR.getDefaultState(), 2);
                         world.breakBlock(blockPos, true, this.rabbit);
                     } else {
-                        world.setBlockState(blockPos, blockState.with(CarrotsBlock.AGE, integer - 1), 2);
+                        world.setBlockState(blockPos, blockState.with(CarrotsBlock.AGE, i - 1), 2);
                         world.syncWorldEvent(2001, blockPos, Block.getRawIdFromState(blockState));
                     }
 
@@ -458,12 +457,10 @@ public class RabbitEntity extends AnimalEntity {
 
         @Override
         protected boolean isTargetPos(WorldView world, BlockPos pos) {
-            Block block = world.getBlockState(pos).getBlock();
-            if (block == Blocks.FARMLAND && this.wantsCarrots && !this.hasTarget) {
-                pos = pos.up();
-                BlockState blockState = world.getBlockState(pos);
-                block = blockState.getBlock();
-                if (block instanceof CarrotsBlock && ((CarrotsBlock)block).isMature(blockState)) {
+            BlockState blockState = world.getBlockState(pos);
+            if (blockState.isOf(Blocks.FARMLAND) && this.wantsCarrots && !this.hasTarget) {
+                blockState = world.getBlockState(pos.up());
+                if (blockState.getBlock() instanceof CarrotsBlock && ((CarrotsBlock)blockState.getBlock()).isMature(blockState)) {
                     this.hasTarget = true;
                     return true;
                 }

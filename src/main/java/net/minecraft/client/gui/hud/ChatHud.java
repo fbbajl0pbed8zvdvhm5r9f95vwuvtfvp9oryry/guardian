@@ -32,7 +32,7 @@ public class ChatHud extends DrawableHelper {
     private final Deque<Text> messageQueue = Queues.newArrayDeque();
     private int scrolledLines;
     private boolean hasUnreadNewMessages;
-    private long lastMessageAddedTime = 0L;
+    private long lastMessageAddedTime;
 
     public ChatHud(MinecraftClient client) {
         this.client = client;

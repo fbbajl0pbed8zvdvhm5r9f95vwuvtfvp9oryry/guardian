@@ -13,7 +13,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.io.IOException;
 import java.util.Collection;
@@ -88,6 +87,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Matrix4f;
@@ -121,10 +121,11 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
     private final MinecraftClient client;
     private final TextureManager textureManager;
     private final EntityRenderDispatcher entityRenderDispatcher;
+    private final BlockEntityRenderDispatcher field_27741;
     private final BufferBuilderStorage bufferBuilders;
     private ClientWorld world;
     private Set<ChunkBuilder.BuiltChunk> chunksToRebuild = Sets.newLinkedHashSet();
-    private final ObjectList<WorldRenderer.ChunkInfo> visibleChunks = new ObjectArrayList<>(69696);
+    private final ObjectArrayList<WorldRenderer.ChunkInfo> visibleChunks = new ObjectArrayList<>();
     private final Set<BlockEntity> noCullingBlockEntities = Sets.newHashSet();
     private BuiltChunkStorage chunks;
     private final VertexFormat skyVertexFormat = VertexFormats.POSITION;
@@ -179,6 +180,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
     private int renderDistance = -1;
     private int regularEntityCount;
     private int blockEntityCount;
+    private Frustum field_27740;
     private boolean shouldCaptureFrustum;
     @Nullable
     private Frustum capturedFrustum;
@@ -193,10 +195,11 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
     private final float[] field_20794 = new float[1024];
     private final float[] field_20795 = new float[1024];
 
-    public WorldRenderer(MinecraftClient client, BufferBuilderStorage bufferBuilders) {
+    public WorldRenderer(MinecraftClient client, BufferBuilderStorage bufferBuilderStorage) {
         this.client = client;
         this.entityRenderDispatcher = client.getEntityRenderDispatcher();
-        this.bufferBuilders = bufferBuilders;
+        this.field_27741 = client.method_31975();
+        this.bufferBuilders = bufferBuilderStorage;
         this.textureManager = client.getTextureManager();
 
         for (int i = 0; i < 32; i++) {
@@ -278,7 +281,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
 
                                     m = 0;
                                     this.client.getTextureManager().bindTexture(RAIN);
-                                    bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR_LIGHT);
+                                    bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR_LIGHT);
                                 }
 
                                 int y = this.ticks + p * p * 3121 + p * 45238971 + o * o * 418711 + o * 13761 & 31;
@@ -317,7 +320,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
 
                                     m = 1;
                                     this.client.getTextureManager().bindTexture(SNOW);
-                                    bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR_LIGHT);
+                                    bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR_LIGHT);
                                 }
 
                                 float fb = -((this.ticks & 511) + f) / 512.0F;
@@ -385,7 +388,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 int l = random.nextInt(21) - 10;
                 BlockPos blockPos3 = worldView.getTopPosition(Heightmap.Type.MOTION_BLOCKING, blockPos.add(k, 0, l)).down();
                 Biome biome = worldView.getBiome(blockPos3);
-                if (blockPos3.getY() > 0
+                if (blockPos3.getY() > worldView.getBottomHeightLimit()
                     && blockPos3.getY() <= blockPos.getY() + 10
                     && blockPos3.getY() >= blockPos.getY() - 10
                     && biome.getPrecipitation() == Biome.Precipitation.RAIN
@@ -555,7 +558,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             this.darkSkyBuffer.close();
         }
 
-        this.darkSkyBuffer = new VertexBuffer(this.skyVertexFormat);
+        this.darkSkyBuffer = new VertexBuffer();
         this.renderSkyHalf(bufferBuilder, -16.0F, true);
         bufferBuilder.end();
         this.darkSkyBuffer.upload(bufferBuilder);
@@ -568,7 +571,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             this.lightSkyBuffer.close();
         }
 
-        this.lightSkyBuffer = new VertexBuffer(this.skyVertexFormat);
+        this.lightSkyBuffer = new VertexBuffer();
         this.renderSkyHalf(bufferBuilder, 16.0F, false);
         bufferBuilder.end();
         this.lightSkyBuffer.upload(bufferBuilder);
@@ -577,7 +580,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
     private void renderSkyHalf(BufferBuilder buffer, float y, boolean bottom) {
         int i = 64;
         int j = 6;
-        buffer.begin(7, VertexFormats.POSITION);
+        buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
 
         for (int k = -384; k <= 384; k += 64) {
             for (int l = -384; l <= 384; l += 64) {
@@ -603,7 +606,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             this.starsBuffer.close();
         }
 
-        this.starsBuffer = new VertexBuffer(this.skyVertexFormat);
+        this.starsBuffer = new VertexBuffer();
         this.renderStars(bufferBuilder);
         bufferBuilder.end();
         this.starsBuffer.upload(bufferBuilder);
@@ -611,7 +614,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
 
     private void renderStars(BufferBuilder buffer) {
         Random random = new Random(10842L);
-        buffer.begin(7, VertexFormats.POSITION);
+        buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
 
         for (int i = 0; i < 1500; i++) {
             double d = random.nextFloat() * 2.0F - 1.0F;
@@ -666,6 +669,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
         this.entityRenderDispatcher.setWorld(clientWorld);
         this.world = clientWorld;
         if (clientWorld != null) {
+            this.visibleChunks.ensureCapacity(4356 * clientWorld.getSectionCount());
             this.reload();
         } else {
             this.chunksToRebuild.clear();
@@ -776,20 +780,23 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
         }
 
         this.world.getProfiler().push("camera");
-        double d = this.client.player.getX() - this.lastCameraChunkUpdateX;
-        double e = this.client.player.getY() - this.lastCameraChunkUpdateY;
-        double f = this.client.player.getZ() - this.lastCameraChunkUpdateZ;
-        if (this.cameraChunkX != this.client.player.chunkX
-            || this.cameraChunkY != this.client.player.chunkY
-            || this.cameraChunkZ != this.client.player.chunkZ
-            || d * d + e * e + f * f > 16.0) {
-            this.lastCameraChunkUpdateX = this.client.player.getX();
-            this.lastCameraChunkUpdateY = this.client.player.getY();
-            this.lastCameraChunkUpdateZ = this.client.player.getZ();
-            this.cameraChunkX = this.client.player.chunkX;
-            this.cameraChunkY = this.client.player.chunkY;
-            this.cameraChunkZ = this.client.player.chunkZ;
-            this.chunks.updateCameraPosition(this.client.player.getX(), this.client.player.getZ());
+        double d = this.client.player.getX();
+        double e = this.client.player.getY();
+        double f = this.client.player.getZ();
+        double g = d - this.lastCameraChunkUpdateX;
+        double h = e - this.lastCameraChunkUpdateY;
+        double i = f - this.lastCameraChunkUpdateZ;
+        int j = ChunkSectionPos.method_32204(d);
+        int k = ChunkSectionPos.method_32204(e);
+        int l = ChunkSectionPos.method_32204(f);
+        if (this.cameraChunkX != j || this.cameraChunkY != k || this.cameraChunkZ != l || g * g + h * h + i * i > 16.0) {
+            this.lastCameraChunkUpdateX = d;
+            this.lastCameraChunkUpdateY = e;
+            this.lastCameraChunkUpdateZ = f;
+            this.cameraChunkX = j;
+            this.cameraChunkY = k;
+            this.cameraChunkZ = l;
+            this.chunks.updateCameraPosition(d, f);
         }
 
         this.chunkBuilder.setCameraPosition(vec3d);
@@ -797,22 +804,22 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
         this.client.getProfiler().swap("culling");
         BlockPos blockPos = camera.getBlockPos();
         ChunkBuilder.BuiltChunk builtChunk = this.chunks.getRenderedChunk(blockPos);
-        int i = 16;
+        int m = 16;
         BlockPos blockPos2 = new BlockPos(MathHelper.floor(vec3d.x / 16.0) * 16, MathHelper.floor(vec3d.y / 16.0) * 16, MathHelper.floor(vec3d.z / 16.0) * 16);
-        float g = camera.getPitch();
-        float h = camera.getYaw();
+        float n = camera.getPitch();
+        float o = camera.getYaw();
         this.needsTerrainUpdate = this.needsTerrainUpdate
             || !this.chunksToRebuild.isEmpty()
             || vec3d.x != this.lastCameraX
             || vec3d.y != this.lastCameraY
             || vec3d.z != this.lastCameraZ
-            || g != this.lastCameraPitch
-            || h != this.lastCameraYaw;
+            || n != this.lastCameraPitch
+            || o != this.lastCameraYaw;
         this.lastCameraX = vec3d.x;
         this.lastCameraY = vec3d.y;
         this.lastCameraZ = vec3d.z;
-        this.lastCameraPitch = g;
-        this.lastCameraYaw = h;
+        this.lastCameraPitch = n;
+        this.lastCameraYaw = o;
         this.client.getProfiler().swap("update");
         if (!hasForcedFrustum && this.needsTerrainUpdate) {
             this.needsTerrainUpdate = false;
@@ -828,14 +835,15 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 builtChunk.setRebuildFrame(frame);
                 queue.add(new WorldRenderer.ChunkInfo(builtChunk, null, 0));
             } else {
-                int j = blockPos.getY() > 0 ? 248 : 8;
-                int k = MathHelper.floor(vec3d.x / 16.0) * 16;
-                int l = MathHelper.floor(vec3d.z / 16.0) * 16;
+                int p = blockPos.getY() > this.world.getBottomHeightLimit() ? this.world.getTopHeightLimit() - 8 : this.world.getBottomHeightLimit() + 8;
+                int q = MathHelper.floor(vec3d.x / 16.0) * 16;
+                int r = MathHelper.floor(vec3d.z / 16.0) * 16;
                 List<WorldRenderer.ChunkInfo> list = Lists.newArrayList();
 
-                for (int m = -this.renderDistance; m <= this.renderDistance; m++) {
-                    for (int n = -this.renderDistance; n <= this.renderDistance; n++) {
-                        ChunkBuilder.BuiltChunk builtChunk2 = this.chunks.getRenderedChunk(new BlockPos(k + (m << 4) + 8, j, l + (n << 4) + 8));
+                for (int s = -this.renderDistance; s <= this.renderDistance; s++) {
+                    for (int t = -this.renderDistance; t <= this.renderDistance; t++) {
+                        ChunkBuilder.BuiltChunk builtChunk2 = this.chunks
+                            .getRenderedChunk(new BlockPos(q + ChunkSectionPos.method_32205(s, 8), p, r + ChunkSectionPos.method_32205(t, 8)));
                         if (builtChunk2 != null && frustum.isVisible(builtChunk2.boundingBox)) {
                             builtChunk2.setRebuildFrame(frame);
                             list.add(new WorldRenderer.ChunkInfo(builtChunk2, null, 0));
@@ -903,7 +911,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
         BlockPos blockPos = chunk.getNeighborPosition(direction);
         if (MathHelper.abs(pos.getX() - blockPos.getX()) > this.renderDistance * 16) {
             return null;
-        } else if (blockPos.getY() < 0 || blockPos.getY() >= 256) {
+        } else if (blockPos.getY() < this.world.getBottomHeightLimit() || blockPos.getY() >= this.world.getTopHeightLimit()) {
             return null;
         } else {
             return MathHelper.abs(pos.getZ() - blockPos.getZ()) > this.renderDistance * 16 ? null : this.chunks.getRenderedChunk(blockPos);
@@ -933,6 +941,15 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
         }
     }
 
+    public void method_32133(MatrixStack matrixStack, Vec3d vec3d, Matrix4f matrix4f) {
+        Matrix4f matrix4f2 = matrixStack.peek().getModel();
+        double d = vec3d.getX();
+        double e = vec3d.getY();
+        double f = vec3d.getZ();
+        this.field_27740 = new Frustum(matrix4f2, matrix4f);
+        this.field_27740.setPosition(d, e, f);
+    }
+
     public void render(
         MatrixStack matrices,
         float tickDelta,
@@ -943,8 +960,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
         LightmapTextureManager lightmapTextureManager,
         Matrix4f matrix4f
     ) {
-        BlockEntityRenderDispatcher.INSTANCE
-            .configure(this.world, this.client.getTextureManager(), this.client.textRenderer, camera, this.client.crosshairTarget);
+        this.field_27741.configure(this.world, camera, this.client.crosshairTarget);
         this.entityRenderDispatcher.configure(this.world, camera, this.client.targetedEntity);
         Profiler profiler = this.world.getProfiler();
         profiler.swap("light_updates");
@@ -961,8 +977,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             frustum = this.capturedFrustum;
             frustum.setPosition(this.capturedFrustumPosition.x, this.capturedFrustumPosition.y, this.capturedFrustumPosition.z);
         } else {
-            frustum = new Frustum(matrix4f2, matrix4f);
-            frustum.setPosition(d, e, f);
+            frustum = this.field_27740;
         }
 
         this.client.getProfiler().swap("captureFrustum");
@@ -1100,7 +1115,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                         }
                     }
 
-                    BlockEntityRenderDispatcher.INSTANCE.render(blockEntity, tickDelta, matrices, vertexConsumerProvider3);
+                    this.field_27741.render(blockEntity, tickDelta, matrices, vertexConsumerProvider3);
                     matrices.pop();
                 }
             }
@@ -1111,7 +1126,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 BlockPos blockPos2 = blockEntity2.getPos();
                 matrices.push();
                 matrices.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - f);
-                BlockEntityRenderDispatcher.INSTANCE.render(blockEntity2, tickDelta, matrices, immediate);
+                this.field_27741.render(blockEntity2, tickDelta, matrices, immediate);
                 matrices.pop();
             }
         }
@@ -1305,7 +1320,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 matrixStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - f);
                 vertexBuffer.bind();
                 this.vertexFormat.startDrawing(0L);
-                vertexBuffer.draw(matrixStack.peek().getModel(), 7);
+                vertexBuffer.draw(matrixStack.peek().getModel());
                 matrixStack.pop();
             }
         }
@@ -1336,7 +1351,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 BlockPos blockPos = builtChunk.getOrigin();
                 RenderSystem.translated(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - f);
                 if (this.client.debugChunkInfo) {
-                    bufferBuilder.begin(1, VertexFormats.POSITION_COLOR);
+                    bufferBuilder.begin(VertexFormat.DrawMode.LINES, VertexFormats.POSITION_COLOR);
                     RenderSystem.lineWidth(10.0F);
                     int i = chunkInfo.propagationLevel == 0 ? 0 : MathHelper.hsvToRgb(chunkInfo.propagationLevel / 50.0F, 0.9F, 0.9F);
                     int j = i >> 16 & 0xFF;
@@ -1355,7 +1370,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 }
 
                 if (this.client.debugChunkOcclusion && !builtChunk.getData().isEmpty()) {
-                    bufferBuilder.begin(1, VertexFormats.POSITION_COLOR);
+                    bufferBuilder.begin(VertexFormat.DrawMode.LINES, VertexFormats.POSITION_COLOR);
                     RenderSystem.lineWidth(10.0F);
                     int m = 0;
 
@@ -1377,7 +1392,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                     tessellator.draw();
                     RenderSystem.lineWidth(1.0F);
                     if (m > 0) {
-                        bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
+                        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
                         float g = 0.5F;
                         float h = 0.2F;
                         bufferBuilder.vertex(0.5, 15.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).next();
@@ -1430,7 +1445,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 (float)(this.capturedFrustumPosition.z - camera.getPos().z)
             );
             RenderSystem.depthMask(true);
-            bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
+            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
             this.method_22985(bufferBuilder, 0, 1, 2, 3, 0, 1, 1);
             this.method_22985(bufferBuilder, 4, 5, 6, 7, 1, 0, 0);
             this.method_22985(bufferBuilder, 0, 1, 5, 4, 1, 1, 0);
@@ -1439,7 +1454,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             this.method_22985(bufferBuilder, 1, 5, 6, 2, 1, 0, 1);
             tessellator.draw();
             RenderSystem.depthMask(false);
-            bufferBuilder.begin(1, VertexFormats.POSITION);
+            bufferBuilder.begin(VertexFormat.DrawMode.LINES, VertexFormats.POSITION);
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.method_22984(bufferBuilder, 0);
             this.method_22984(bufferBuilder, 1);
@@ -1553,7 +1568,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             }
 
             Matrix4f matrix4f = matrices.peek().getModel();
-            bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
             bufferBuilder.vertex(matrix4f, -100.0F, -100.0F, -100.0F).texture(0.0F, 0.0F).color(40, 40, 40, 255).next();
             bufferBuilder.vertex(matrix4f, -100.0F, -100.0F, 100.0F).texture(0.0F, 16.0F).color(40, 40, 40, 255).next();
             bufferBuilder.vertex(matrix4f, 100.0F, -100.0F, 100.0F).texture(16.0F, 16.0F).color(40, 40, 40, 255).next();
@@ -1584,7 +1599,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             RenderSystem.color3f(f, g, h);
             this.lightSkyBuffer.bind();
             this.skyVertexFormat.startDrawing(0L);
-            this.lightSkyBuffer.draw(matrices.peek().getModel(), 7);
+            this.lightSkyBuffer.draw(matrices.peek().getModel());
             VertexBuffer.unbind();
             this.skyVertexFormat.endDrawing();
             RenderSystem.disableFog();
@@ -1604,7 +1619,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 float k = fs[1];
                 float l = fs[2];
                 Matrix4f matrix4f = matrices.peek().getModel();
-                bufferBuilder.begin(6, VertexFormats.POSITION_COLOR);
+                bufferBuilder.begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION_COLOR);
                 bufferBuilder.vertex(matrix4f, 0.0F, 100.0F, 0.0F).color(j, k, l, fs[3]).next();
                 int m = 16;
 
@@ -1633,7 +1648,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             Matrix4f matrix4f2 = matrices.peek().getModel();
             float s = 30.0F;
             this.textureManager.bindTexture(SUN);
-            bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
+            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
             bufferBuilder.vertex(matrix4f2, -s, 100.0F, -s).texture(0.0F, 0.0F).next();
             bufferBuilder.vertex(matrix4f2, s, 100.0F, -s).texture(1.0F, 0.0F).next();
             bufferBuilder.vertex(matrix4f2, s, 100.0F, s).texture(1.0F, 1.0F).next();
@@ -1649,7 +1664,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             float x = (v + 0) / 2.0F;
             float y = (u + 1) / 4.0F;
             float z = (v + 1) / 2.0F;
-            bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
+            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
             bufferBuilder.vertex(matrix4f2, -s, -100.0F, s).texture(y, z).next();
             bufferBuilder.vertex(matrix4f2, s, -100.0F, s).texture(w, z).next();
             bufferBuilder.vertex(matrix4f2, s, -100.0F, -s).texture(w, x).next();
@@ -1662,7 +1677,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 RenderSystem.color4f(ab, ab, ab, ab);
                 this.starsBuffer.bind();
                 this.skyVertexFormat.startDrawing(0L);
-                this.starsBuffer.draw(matrices.peek().getModel(), 7);
+                this.starsBuffer.draw(matrices.peek().getModel());
                 VertexBuffer.unbind();
                 this.skyVertexFormat.endDrawing();
             }
@@ -1680,7 +1695,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 matrices.translate(0.0, 12.0, 0.0);
                 this.darkSkyBuffer.bind();
                 this.skyVertexFormat.startDrawing(0L);
-                this.darkSkyBuffer.draw(matrices.peek().getModel(), 7);
+                this.darkSkyBuffer.draw(matrices.peek().getModel());
                 VertexBuffer.unbind();
                 this.skyVertexFormat.endDrawing();
                 matrices.pop();
@@ -1750,7 +1765,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                     this.cloudsBuffer.close();
                 }
 
-                this.cloudsBuffer = new VertexBuffer(VertexFormats.POSITION_TEXTURE_COLOR_NORMAL);
+                this.cloudsBuffer = new VertexBuffer();
                 this.renderClouds(bufferBuilder, i, j, k, vec3d);
                 bufferBuilder.end();
                 this.cloudsBuffer.upload(bufferBuilder);
@@ -1772,7 +1787,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                         RenderSystem.colorMask(true, true, true, true);
                     }
 
-                    this.cloudsBuffer.draw(matrices.peek().getModel(), 7);
+                    this.cloudsBuffer.draw(matrices.peek().getModel());
                 }
 
                 VertexBuffer.unbind();
@@ -1808,7 +1823,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
         float v = m * 0.8F;
         float w = n * 0.8F;
         float ab = o * 0.8F;
-        builder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR_NORMAL);
+        builder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR_NORMAL);
         float bb = (float)Math.floor(y / 4.0) * 4.0F;
         if (this.lastCloudsRenderMode == CloudRenderMode.FANCY) {
             for (int cb = -3; cb <= 4; cb++) {
@@ -2056,8 +2071,8 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             float m = (float)(Util.getMeasuringTimeMs() % 3000L) / 3000.0F;
             float n = 0.0F;
             float o = 0.0F;
-            float p = 128.0F;
-            bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
+            float p = this.world.getTopHeightLimit() * 0.5F;
+            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
             double q = Math.max(MathHelper.floor(h - d), worldBorder.getBoundNorth());
             double r = Math.min(MathHelper.ceil(h + d), worldBorder.getBoundSouth());
             if (f > worldBorder.getBoundEast() - d) {
@@ -2066,10 +2081,10 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 for (double t = q; t < r; s += 0.5F) {
                     double u = Math.min(1.0, r - t);
                     float v = (float)u * 0.5F;
-                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundEast(), 256, t, m + s, m + 0.0F);
-                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundEast(), 256, t + u, m + v + s, m + 0.0F);
-                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundEast(), 0, t + u, m + v + s, m + 128.0F);
-                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundEast(), 0, t, m + s, m + 128.0F);
+                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundEast(), this.world.getTopHeightLimit(), t, m + s, m + 0.0F);
+                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundEast(), this.world.getTopHeightLimit(), t + u, m + v + s, m + 0.0F);
+                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundEast(), 0, t + u, m + v + s, m + p);
+                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundEast(), 0, t, m + s, m + p);
                     t++;
                 }
             }
@@ -2080,10 +2095,10 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 for (double x = q; x < r; w += 0.5F) {
                     double y = Math.min(1.0, r - x);
                     float z = (float)y * 0.5F;
-                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundWest(), 256, x, m + w, m + 0.0F);
-                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundWest(), 256, x + y, m + z + w, m + 0.0F);
-                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundWest(), 0, x + y, m + z + w, m + 128.0F);
-                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundWest(), 0, x, m + w, m + 128.0F);
+                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundWest(), this.world.getTopHeightLimit(), x, m + w, m + 0.0F);
+                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundWest(), this.world.getTopHeightLimit(), x + y, m + z + w, m + 0.0F);
+                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundWest(), 0, x + y, m + z + w, m + p);
+                    this.method_22978(bufferBuilder, f, g, h, worldBorder.getBoundWest(), 0, x, m + w, m + p);
                     x++;
                 }
             }
@@ -2096,10 +2111,10 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 for (double bb = q; bb < r; ab += 0.5F) {
                     double cb = Math.min(1.0, r - bb);
                     float db = (float)cb * 0.5F;
-                    this.method_22978(bufferBuilder, f, g, h, bb, 256, worldBorder.getBoundSouth(), m + ab, m + 0.0F);
-                    this.method_22978(bufferBuilder, f, g, h, bb + cb, 256, worldBorder.getBoundSouth(), m + db + ab, m + 0.0F);
-                    this.method_22978(bufferBuilder, f, g, h, bb + cb, 0, worldBorder.getBoundSouth(), m + db + ab, m + 128.0F);
-                    this.method_22978(bufferBuilder, f, g, h, bb, 0, worldBorder.getBoundSouth(), m + ab, m + 128.0F);
+                    this.method_22978(bufferBuilder, f, g, h, bb, this.world.getTopHeightLimit(), worldBorder.getBoundSouth(), m + ab, m + 0.0F);
+                    this.method_22978(bufferBuilder, f, g, h, bb + cb, this.world.getTopHeightLimit(), worldBorder.getBoundSouth(), m + db + ab, m + 0.0F);
+                    this.method_22978(bufferBuilder, f, g, h, bb + cb, 0, worldBorder.getBoundSouth(), m + db + ab, m + p);
+                    this.method_22978(bufferBuilder, f, g, h, bb, 0, worldBorder.getBoundSouth(), m + ab, m + p);
                     bb++;
                 }
             }
@@ -2110,10 +2125,10 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                 for (double fb = q; fb < r; eb += 0.5F) {
                     double gb = Math.min(1.0, r - fb);
                     float hb = (float)gb * 0.5F;
-                    this.method_22978(bufferBuilder, f, g, h, fb, 256, worldBorder.getBoundNorth(), m + eb, m + 0.0F);
-                    this.method_22978(bufferBuilder, f, g, h, fb + gb, 256, worldBorder.getBoundNorth(), m + hb + eb, m + 0.0F);
-                    this.method_22978(bufferBuilder, f, g, h, fb + gb, 0, worldBorder.getBoundNorth(), m + hb + eb, m + 128.0F);
-                    this.method_22978(bufferBuilder, f, g, h, fb, 0, worldBorder.getBoundNorth(), m + eb, m + 128.0F);
+                    this.method_22978(bufferBuilder, f, g, h, fb, this.world.getTopHeightLimit(), worldBorder.getBoundNorth(), m + eb, m + 0.0F);
+                    this.method_22978(bufferBuilder, f, g, h, fb + gb, this.world.getTopHeightLimit(), worldBorder.getBoundNorth(), m + hb + eb, m + 0.0F);
+                    this.method_22978(bufferBuilder, f, g, h, fb + gb, 0, worldBorder.getBoundNorth(), m + hb + eb, m + p);
+                    this.method_22978(bufferBuilder, f, g, h, fb, 0, worldBorder.getBoundNorth(), m + eb, m + p);
                     fb++;
                 }
             }
@@ -2309,7 +2324,9 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
         for (int i = pos.getZ() - 1; i <= pos.getZ() + 1; i++) {
             for (int j = pos.getX() - 1; j <= pos.getX() + 1; j++) {
                 for (int k = pos.getY() - 1; k <= pos.getY() + 1; k++) {
-                    this.scheduleChunkRender(j >> 4, k >> 4, i >> 4, important);
+                    this.scheduleChunkRender(
+                        ChunkSectionPos.getSectionCoord(j), ChunkSectionPos.getSectionCoord(k), ChunkSectionPos.getSectionCoord(i), important
+                    );
                 }
             }
         }
@@ -2319,7 +2336,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
         for (int i = minZ - 1; i <= maxZ + 1; i++) {
             for (int j = minX - 1; j <= maxX + 1; j++) {
                 for (int k = minY - 1; k <= maxY + 1; k++) {
-                    this.scheduleBlockRender(j >> 4, k >> 4, i >> 4);
+                    this.scheduleBlockRender(ChunkSectionPos.getSectionCoord(j), ChunkSectionPos.getSectionCoord(k), ChunkSectionPos.getSectionCoord(i));
                 }
             }
         }
@@ -2400,7 +2417,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
             CrashReportSection crashReportSection = crashReport.addElement("Particle being added");
             crashReportSection.add("ID", Registry.PARTICLE_TYPE.getId(parameters.getType()));
             crashReportSection.add("Parameters", parameters.asString());
-            crashReportSection.add("Position", () -> CrashReportSection.createPositionString(x, y, z));
+            crashReportSection.add("Position", () -> CrashReportSection.createPositionString(this.world, x, y, z));
             throw new CrashException(crashReport);
         }
     }
@@ -2780,7 +2797,7 @@ public class WorldRenderer implements SynchronousResourceReloadListener, AutoClo
                         );
                 }
 
-                this.client.particleManager.addBlockBreakParticles(pos, blockState);
+                this.world.addBlockBreakParticles(pos, blockState);
                 break;
             case 2002:
             case 2007:

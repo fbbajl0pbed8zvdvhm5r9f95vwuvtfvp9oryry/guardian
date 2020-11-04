@@ -121,7 +121,7 @@ public abstract class AnimalEntity extends PassiveEntity {
     }
 
     public boolean isBreedingItem(ItemStack stack) {
-        return stack.getItem() == Items.WHEAT;
+        return stack.isOf(Items.WHEAT);
     }
 
     @Override
@@ -150,7 +150,7 @@ public abstract class AnimalEntity extends PassiveEntity {
     }
 
     protected void eat(PlayerEntity player, ItemStack stack) {
-        if (!player.abilities.creativeMode) {
+        if (!player.getAbilities().creativeMode) {
             stack.decrement(1);
         }
     }

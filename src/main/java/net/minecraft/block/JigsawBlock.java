@@ -1,6 +1,6 @@
 package net.minecraft.block;
 
-import javax.annotation.Nullable;
+import net.minecraft.class_5552;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.JigsawBlockEntity;
 import net.minecraft.block.enums.JigsawOrientation;
@@ -17,10 +17,9 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
-public class JigsawBlock extends Block implements BlockEntityProvider {
+public class JigsawBlock extends Block implements BlockEntityProvider, class_5552 {
     public static final EnumProperty<JigsawOrientation> ORIENTATION = Properties.ORIENTATION;
 
     protected JigsawBlock(AbstractBlock.Settings settings) {
@@ -56,10 +55,9 @@ public class JigsawBlock extends Block implements BlockEntityProvider {
         return this.getDefaultState().with(ORIENTATION, JigsawOrientation.byDirections(direction, direction2));
     }
 
-    @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockView world) {
-        return new JigsawBlockEntity();
+    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return new JigsawBlockEntity(pos, state);
     }
 
     @Override

@@ -104,7 +104,7 @@ public class PiglinBruteEntity extends AbstractPiglinEntity {
 
     @Override
     public boolean canGather(ItemStack stack) {
-        return stack.getItem() == Items.GOLDEN_AXE ? super.canGather(stack) : false;
+        return stack.isOf(Items.GOLDEN_AXE) ? super.canGather(stack) : false;
     }
 
     @Override

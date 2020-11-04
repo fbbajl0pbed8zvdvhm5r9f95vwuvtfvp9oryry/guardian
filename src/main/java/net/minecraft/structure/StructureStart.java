@@ -9,6 +9,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.util.registry.Registry;
@@ -177,7 +178,7 @@ public abstract class StructureStart<C extends FeatureConfig> {
     }
 
     public BlockPos getPos() {
-        return new BlockPos(this.chunkX << 4, 0, this.chunkZ << 4);
+        return new BlockPos(ChunkSectionPos.getBlockCoord(this.chunkX), 0, ChunkSectionPos.getBlockCoord(this.chunkZ));
     }
 
     public boolean isInExistingChunk() {

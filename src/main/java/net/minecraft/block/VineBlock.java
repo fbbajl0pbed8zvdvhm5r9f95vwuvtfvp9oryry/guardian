@@ -192,7 +192,7 @@ public class VineBlock extends Block {
                     }
                 }
             } else {
-                if (direction == Direction.UP && pos.getY() < 255) {
+                if (direction == Direction.UP && pos.getY() < world.getTopHeightLimit() - 1) {
                     if (this.shouldHaveSide(world, pos, direction)) {
                         world.setBlockState(pos, state.with(UP, true), 2);
                         return;
@@ -219,7 +219,7 @@ public class VineBlock extends Block {
                     }
                 }
 
-                if (pos.getY() > 0) {
+                if (pos.getY() > world.getBottomHeightLimit()) {
                     BlockPos blockPos5 = pos.down();
                     BlockState blockState3 = world.getBlockState(blockPos5);
                     if (blockState3.isAir() || blockState3.isOf(this)) {

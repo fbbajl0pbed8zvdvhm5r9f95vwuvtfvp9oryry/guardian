@@ -56,10 +56,10 @@ public abstract class LargeTreeSaplingGenerator extends SaplingGenerator {
 
     public static boolean canGenerateLargeTree(BlockState state, BlockView world, BlockPos pos, int x, int z) {
         Block block = state.getBlock();
-        return block == world.getBlockState(pos.add(x, 0, z)).getBlock()
-            && block == world.getBlockState(pos.add(x + 1, 0, z)).getBlock()
-            && block == world.getBlockState(pos.add(x, 0, z + 1)).getBlock()
-            && block == world.getBlockState(pos.add(x + 1, 0, z + 1)).getBlock();
+        return world.getBlockState(pos.add(x, 0, z)).isOf(block)
+            && world.getBlockState(pos.add(x + 1, 0, z)).isOf(block)
+            && world.getBlockState(pos.add(x, 0, z + 1)).isOf(block)
+            && world.getBlockState(pos.add(x + 1, 0, z + 1)).isOf(block);
     }
 }
 

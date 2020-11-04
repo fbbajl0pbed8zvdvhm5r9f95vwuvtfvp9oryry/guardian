@@ -1,13 +1,18 @@
 package net.minecraft.entity;
 
 import com.google.common.collect.ImmutableSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.Spliterator;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5575;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -118,10 +123,10 @@ import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.tag.BlockTags;
-import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Identifier;
@@ -138,7 +143,7 @@ import net.minecraft.world.WorldView;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class EntityType<T extends Entity> {
+public class EntityType<T extends Entity> implements class_5575<Entity, T> {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final EntityType<AreaEffectCloudEntity> AREA_EFFECT_CLOUD = register(
         "area_effect_cloud",
@@ -308,7 +313,7 @@ public class EntityType<T extends Entity> {
         "leash_knot",
         EntityType.Builder.<LeashKnotEntity>create(LeashKnotEntity::new, SpawnGroup.MISC)
             .disableSaving()
-            .setDimensions(0.5F, 0.5F)
+            .setDimensions(0.375F, 0.5F)
             .maxTrackingRange(10)
             .trackingTickInterval(Integer.MAX_VALUE)
     );
@@ -584,7 +589,7 @@ public class EntityType<T extends Entity> {
     );
     public static final EntityType<FishingBobberEntity> FISHING_BOBBER = register(
         "fishing_bobber",
-        EntityType.Builder.<FishingBobberEntity>create(SpawnGroup.MISC)
+        EntityType.Builder.<FishingBobberEntity>create(FishingBobberEntity::new, SpawnGroup.MISC)
             .disableSaving()
             .disableSummon()
             .setDimensions(0.25F, 0.25F)
@@ -891,6 +896,34 @@ public class EntityType<T extends Entity> {
         }).orElse(null);
     }
 
+    public static Stream<Entity> method_31489(final List<? extends Tag> list, final World world) {
+        final Spliterator<? extends Tag> spliterator = list.spliterator();
+        return StreamSupport.stream(new Spliterator<Entity>() {
+            @Override
+            public boolean tryAdvance(Consumer<? super Entity> consumer) {
+                return spliterator.tryAdvance(tag -> EntityType.loadEntityWithPassengers((CompoundTag)tag, world, entity -> {
+                    consumer.accept(entity);
+                    return entity;
+                }));
+            }
+
+            @Override
+            public Spliterator<Entity> trySplit() {
+                return null;
+            }
+
+            @Override
+            public long estimateSize() {
+                return list.size();
+            }
+
+            @Override
+            public int characteristics() {
+                return 1297;
+            }
+        }, false);
+    }
+
     private static Optional<Entity> loadEntityFromTag(CompoundTag compoundTag, World world) {
         try {
             return getEntityFromTag(compoundTag, world);
@@ -925,8 +958,18 @@ public class EntityType<T extends Entity> {
             && this != EVOKER_FANGS;
     }
 
-    public boolean isIn(Tag<EntityType<?>> tag) {
+    public boolean isIn(net.minecraft.tag.Tag<EntityType<?>> tag) {
         return tag.contains(this);
+    }
+
+    @Nullable
+    public T method_31796(Entity entity) {
+        return (T)(entity.getType() == this ? entity : null);
+    }
+
+    @Override
+    public Class<? extends Entity> method_31794() {
+        return Entity.class;
     }
 
     public static class Builder<T extends Entity> {

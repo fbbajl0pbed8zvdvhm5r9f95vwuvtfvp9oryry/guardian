@@ -30,10 +30,10 @@ public class InputSlotFiller<C extends Inventory> implements RecipeGridAligner<I
 
     public void fillInputSlots(ServerPlayerEntity entity, @Nullable Recipe<C> recipe, boolean craftAll) {
         if (recipe != null && entity.getRecipeBook().contains(recipe)) {
-            this.inventory = entity.inventory;
+            this.inventory = entity.getInventory();
             if (this.canReturnInputs() || entity.isCreative()) {
                 this.recipeFinder.clear();
-                entity.inventory.populateRecipeFinder(this.recipeFinder);
+                entity.getInventory().populateRecipeFinder(this.recipeFinder);
                 this.craftingScreenHandler.populateRecipeFinder(this.recipeFinder);
                 if (this.recipeFinder.findRecipe(recipe, null)) {
                     this.fillInputSlots(recipe, craftAll);
@@ -42,7 +42,7 @@ public class InputSlotFiller<C extends Inventory> implements RecipeGridAligner<I
                     entity.networkHandler.sendPacket(new CraftFailedResponseS2CPacket(entity.currentScreenHandler.syncId, recipe));
                 }
 
-                entity.inventory.markDirty();
+                entity.getInventory().markDirty();
             }
         }
     }

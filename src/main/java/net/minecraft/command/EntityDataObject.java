@@ -12,6 +12,7 @@ import net.minecraft.command.argument.NbtPathArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.Tag;
 import net.minecraft.predicate.NbtPredicate;
 import net.minecraft.server.command.CommandManager;
@@ -70,7 +71,7 @@ public class EntityDataObject implements DataCommandObject {
 
     @Override
     public Text feedbackQuery(Tag tag) {
-        return new TranslatableText("commands.data.entity.query", this.entity.getDisplayName(), tag.toText());
+        return new TranslatableText("commands.data.entity.query", this.entity.getDisplayName(), NbtHelper.method_32270(tag));
     }
 
     @Override

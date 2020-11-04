@@ -3,8 +3,7 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
+import net.minecraft.class_5627;
 
 public class ByteTag extends AbstractNumberTag {
     public static final TagReader<ByteTag> READER = new TagReader<ByteTag>() {
@@ -59,11 +58,6 @@ public class ByteTag extends AbstractNumberTag {
         return READER;
     }
 
-    @Override
-    public String toString() {
-        return this.value + "b";
-    }
-
     public ByteTag copy() {
         return this;
     }
@@ -79,9 +73,8 @@ public class ByteTag extends AbstractNumberTag {
     }
 
     @Override
-    public Text toText(String indent, int depth) {
-        Text text = new LiteralText("b").formatted(RED);
-        return new LiteralText(String.valueOf(this.value)).append(text).formatted(GOLD);
+    public void method_32289(class_5627 lvt1) {
+        lvt1.method_32291(this);
     }
 
     @Override

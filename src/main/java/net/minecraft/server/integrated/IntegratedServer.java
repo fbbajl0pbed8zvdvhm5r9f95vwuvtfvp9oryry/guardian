@@ -76,7 +76,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public boolean setupServer() {
-        LOGGER.info("Starting integrated minecraft server version " + SharedConstants.getGameVersion().getName());
+        LOGGER.info("Starting integrated minecraft server version {}", SharedConstants.getGameVersion().getName());
         this.setOnlineMode(true);
         this.setPvpEnabled(true);
         this.setFlightEnabled(true);

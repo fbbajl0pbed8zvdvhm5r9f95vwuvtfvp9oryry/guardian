@@ -63,7 +63,7 @@ public class EnchantmentHelper {
      * @see net.minecraft.item.EnchantedBookItem#getEnchantmentTag(net.minecraft.item.ItemStack)
      */
     public static Map<Enchantment, Integer> get(ItemStack stack) {
-        ListTag listTag = stack.getItem() == Items.ENCHANTED_BOOK ? EnchantedBookItem.getEnchantmentTag(stack) : stack.getEnchantments();
+        ListTag listTag = stack.isOf(Items.ENCHANTED_BOOK) ? EnchantedBookItem.getEnchantmentTag(stack) : stack.getEnchantments();
         return fromTag(listTag);
     }
 
@@ -103,7 +103,7 @@ public class EnchantmentHelper {
                 compoundTag.putString("id", String.valueOf(Registry.ENCHANTMENT.getId(enchantment)));
                 compoundTag.putShort("lvl", (short)i);
                 listTag.add(compoundTag);
-                if (stack.getItem() == Items.ENCHANTED_BOOK) {
+                if (stack.isOf(Items.ENCHANTED_BOOK)) {
                     EnchantedBookItem.addEnchantment(stack, new EnchantmentLevelEntry(enchantment, i));
                 }
             }
@@ -111,7 +111,7 @@ public class EnchantmentHelper {
 
         if (listTag.isEmpty()) {
             stack.removeSubTag("Enchantments");
-        } else if (stack.getItem() != Items.ENCHANTED_BOOK) {
+        } else if (!stack.isOf(Items.ENCHANTED_BOOK)) {
             stack.putSubTag("Enchantments", listTag);
         }
     }
@@ -346,7 +346,7 @@ public class EnchantmentHelper {
      */
     public static ItemStack enchant(Random random, ItemStack target, int level, boolean treasureAllowed) {
         List<EnchantmentLevelEntry> list = generateEnchantments(random, target, level, treasureAllowed);
-        boolean bl = target.getItem() == Items.BOOK;
+        boolean bl = target.isOf(Items.BOOK);
         if (bl) {
             target = new ItemStack(Items.ENCHANTED_BOOK);
         }
@@ -432,7 +432,7 @@ public class EnchantmentHelper {
     public static List<EnchantmentLevelEntry> getPossibleEntries(int power, ItemStack stack, boolean treasureAllowed) {
         List<EnchantmentLevelEntry> list = Lists.newArrayList();
         Item item = stack.getItem();
-        boolean bl = stack.getItem() == Items.BOOK;
+        boolean bl = stack.isOf(Items.BOOK);
 
         for (Enchantment enchantment : Registry.ENCHANTMENT) {
             if ((!enchantment.isTreasure() || treasureAllowed)

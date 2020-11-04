@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.TexturedRenderLayers;
@@ -31,9 +32,9 @@ public class ItemFrameEntityRenderer extends EntityRenderer<ItemFrameEntity> {
     private final MinecraftClient client = MinecraftClient.getInstance();
     private final ItemRenderer itemRenderer;
 
-    public ItemFrameEntityRenderer(EntityRenderDispatcher dispatcher, ItemRenderer itemRenderer) {
-        super(dispatcher);
-        this.itemRenderer = itemRenderer;
+    public ItemFrameEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1);
+        this.itemRenderer = lvt1.method_32168();
     }
 
     public void render(ItemFrameEntity itemFrameEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
@@ -47,10 +48,11 @@ public class ItemFrameEntityRenderer extends EntityRenderer<ItemFrameEntity> {
         matrixStack.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(itemFrameEntity.pitch));
         matrixStack.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(180.0F - itemFrameEntity.yaw));
         boolean bl = itemFrameEntity.isInvisible();
+        ItemStack itemStack = itemFrameEntity.getHeldItemStack();
         if (!bl) {
             BlockRenderManager blockRenderManager = this.client.getBlockRenderManager();
             BakedModelManager bakedModelManager = blockRenderManager.getModels().getModelManager();
-            ModelIdentifier modelIdentifier = itemFrameEntity.getHeldItemStack().getItem() == Items.FILLED_MAP ? MAP_FRAME : NORMAL_FRAME;
+            ModelIdentifier modelIdentifier = itemStack.isOf(Items.FILLED_MAP) ? MAP_FRAME : NORMAL_FRAME;
             matrixStack.push();
             matrixStack.translate(-0.5, -0.5, -0.5);
             blockRenderManager.getModelRenderer()
@@ -68,9 +70,8 @@ public class ItemFrameEntityRenderer extends EntityRenderer<ItemFrameEntity> {
             matrixStack.pop();
         }
 
-        ItemStack itemStack = itemFrameEntity.getHeldItemStack();
         if (!itemStack.isEmpty()) {
-            boolean bl2 = itemStack.getItem() == Items.FILLED_MAP;
+            boolean bl2 = itemStack.isOf(Items.FILLED_MAP);
             if (bl) {
                 matrixStack.translate(0.0, 0.0, 0.5);
             } else {

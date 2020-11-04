@@ -17,7 +17,7 @@ public interface ItemSteerable {
             return false;
         }
 
-        Entity entity2 = entity.getPassengerList().isEmpty() ? null : entity.getPassengerList().get(0);
+        Entity entity2 = entity.getFirstPassenger();
         if (entity.hasPassengers() && entity.canBeControlledByRider() && entity2 instanceof PlayerEntity) {
             entity.yaw = entity2.yaw;
             entity.prevYaw = entity.yaw;

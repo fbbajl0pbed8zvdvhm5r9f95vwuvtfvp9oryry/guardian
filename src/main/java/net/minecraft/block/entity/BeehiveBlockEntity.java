@@ -20,17 +20,17 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.EntityTypeTags;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
 
-public class BeehiveBlockEntity extends BlockEntity implements Tickable {
+public class BeehiveBlockEntity extends BlockEntity {
     private final List<BeehiveBlockEntity.Bee> bees = Lists.newArrayList();
     @Nullable
-    private BlockPos flowerPos = null;
+    private BlockPos flowerPos;
 
-    public BeehiveBlockEntity() {
-        super(BlockEntityType.BEEHIVE);
+    public BeehiveBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.BEEHIVE, blockPos, blockState);
     }
 
     @Override
@@ -84,7 +84,7 @@ public class BeehiveBlockEntity extends BlockEntity implements Tickable {
 
     private List<Entity> tryReleaseBee(BlockState state, BeehiveBlockEntity.BeeState beeState) {
         List<Entity> list = Lists.newArrayList();
-        this.bees.removeIf(bee -> this.releaseBee(state, bee, list, beeState));
+        this.bees.removeIf(bee -> releaseBee(this.world, this.pos, state, bee, list, beeState, this.flowerPos));
         return list;
     }
 
@@ -102,10 +102,6 @@ public class BeehiveBlockEntity extends BlockEntity implements Tickable {
 
     public boolean isSmoked() {
         return CampfireBlock.isLitCampfireInRange(this.world, this.getPos());
-    }
-
-    protected void sendDebugData() {
-        DebugInfoSender.sendBeehiveDebugData(this);
     }
 
     public void tryEnterHive(Entity entity, boolean hasNectar, int ticksInHive) {
@@ -128,28 +124,35 @@ public class BeehiveBlockEntity extends BlockEntity implements Tickable {
                     .playSound(null, blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.BLOCK_BEEHIVE_ENTER, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
 
-            entity.remove();
+            entity.discard();
         }
     }
 
-    private boolean releaseBee(BlockState state, BeehiveBlockEntity.Bee bee, @Nullable List<Entity> list, BeehiveBlockEntity.BeeState beeState) {
-        if ((this.world.isNight() || this.world.isRaining()) && beeState != BeehiveBlockEntity.BeeState.EMERGENCY) {
+    private static boolean releaseBee(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        BeehiveBlockEntity.Bee bee,
+        @Nullable List<Entity> list,
+        BeehiveBlockEntity.BeeState beeState,
+        @Nullable BlockPos blockPos2
+    ) {
+        if ((world.isNight() || world.isRaining()) && beeState != BeehiveBlockEntity.BeeState.EMERGENCY) {
             return false;
         }
 
-        BlockPos blockPos = this.getPos();
         CompoundTag compoundTag = bee.entityData;
         compoundTag.remove("Passengers");
         compoundTag.remove("Leash");
         compoundTag.remove("UUID");
-        Direction direction = state.get(BeehiveBlock.FACING);
-        BlockPos blockPos2 = blockPos.offset(direction);
-        boolean bl = !this.world.getBlockState(blockPos2).getCollisionShape(this.world, blockPos2).isEmpty();
+        Direction direction = blockState.get(BeehiveBlock.FACING);
+        BlockPos blockPos3 = blockPos.offset(direction);
+        boolean bl = !world.getBlockState(blockPos3).getCollisionShape(world, blockPos3).isEmpty();
         if (bl && beeState != BeehiveBlockEntity.BeeState.EMERGENCY) {
             return false;
         }
 
-        Entity entity = EntityType.loadEntityWithPassengers(compoundTag, this.world, entityx -> entityx);
+        Entity entity = EntityType.loadEntityWithPassengers(compoundTag, world, entityx -> entityx);
         if (entity != null) {
             if (!entity.getType().isIn(EntityTypeTags.BEEHIVE_INHABITORS)) {
                 return false;
@@ -157,26 +160,26 @@ public class BeehiveBlockEntity extends BlockEntity implements Tickable {
 
             if (entity instanceof BeeEntity) {
                 BeeEntity beeEntity = (BeeEntity)entity;
-                if (this.hasFlowerPos() && !beeEntity.hasFlower() && this.world.random.nextFloat() < 0.9F) {
-                    beeEntity.setFlowerPos(this.flowerPos);
+                if (blockPos2 != null && !beeEntity.hasFlower() && world.random.nextFloat() < 0.9F) {
+                    beeEntity.setFlowerPos(blockPos2);
                 }
 
                 if (beeState == BeehiveBlockEntity.BeeState.HONEY_DELIVERED) {
                     beeEntity.onHoneyDelivered();
-                    if (state.getBlock().isIn(BlockTags.BEEHIVES)) {
-                        int i = getHoneyLevel(state);
+                    if (blockState.isIn(BlockTags.BEEHIVES)) {
+                        int i = getHoneyLevel(blockState);
                         if (i < 5) {
-                            int j = this.world.random.nextInt(100) == 0 ? 2 : 1;
+                            int j = world.random.nextInt(100) == 0 ? 2 : 1;
                             if (i + j > 5) {
                                 j--;
                             }
 
-                            this.world.setBlockState(this.getPos(), state.with(BeehiveBlock.HONEY_LEVEL, i + j));
+                            world.setBlockState(blockPos, blockState.with(BeehiveBlock.HONEY_LEVEL, i + j));
                         }
                     }
                 }
 
-                this.ageBee(bee.ticksInHive, beeEntity);
+                ageBee(bee.ticksInHive, beeEntity);
                 if (list != null) {
                     list.add(beeEntity);
                 }
@@ -189,32 +192,31 @@ public class BeehiveBlockEntity extends BlockEntity implements Tickable {
                 entity.refreshPositionAndAngles(e, g, h, entity.yaw, entity.pitch);
             }
 
-            this.world.playSound(null, blockPos, SoundEvents.BLOCK_BEEHIVE_EXIT, SoundCategory.BLOCKS, 1.0F, 1.0F);
-            return this.world.spawnEntity(entity);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_BEEHIVE_EXIT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            return world.spawnEntity(entity);
         } else {
             return false;
         }
     }
 
-    private void ageBee(int ticks, BeeEntity bee) {
-        int i = bee.getBreedingAge();
-        if (i < 0) {
-            bee.setBreedingAge(Math.min(0, i + ticks));
-        } else if (i > 0) {
-            bee.setBreedingAge(Math.max(0, i - ticks));
+    private static void ageBee(int i, BeeEntity beeEntity) {
+        int j = beeEntity.getBreedingAge();
+        if (j < 0) {
+            beeEntity.setBreedingAge(Math.min(0, j + i));
+        } else if (j > 0) {
+            beeEntity.setBreedingAge(Math.max(0, j - i));
         }
 
-        bee.setLoveTicks(Math.max(0, bee.getLoveTicks() - ticks));
-        bee.resetPollinationTicks();
+        beeEntity.setLoveTicks(Math.max(0, beeEntity.getLoveTicks() - i));
+        beeEntity.resetPollinationTicks();
     }
 
     private boolean hasFlowerPos() {
         return this.flowerPos != null;
     }
 
-    private void tickBees() {
-        Iterator<BeehiveBlockEntity.Bee> iterator = this.bees.iterator();
-        BlockState blockState = this.getCachedState();
+    private static void tickBees(World world, BlockPos blockPos, BlockState blockState, List<BeehiveBlockEntity.Bee> list, @Nullable BlockPos blockPos2) {
+        Iterator<BeehiveBlockEntity.Bee> iterator = list.iterator();
 
         while (iterator.hasNext()) {
             BeehiveBlockEntity.Bee bee = iterator.next();
@@ -222,7 +224,7 @@ public class BeehiveBlockEntity extends BlockEntity implements Tickable {
                 BeehiveBlockEntity.BeeState beeState = bee.entityData.getBoolean("HasNectar")
                     ? BeehiveBlockEntity.BeeState.HONEY_DELIVERED
                     : BeehiveBlockEntity.BeeState.BEE_RELEASED;
-                if (this.releaseBee(blockState, bee, null, beeState)) {
+                if (releaseBee(world, blockPos, blockState, bee, null, beeState, blockPos2)) {
                     iterator.remove();
                 }
             }
@@ -231,39 +233,35 @@ public class BeehiveBlockEntity extends BlockEntity implements Tickable {
         }
     }
 
-    @Override
-    public void tick() {
-        if (!this.world.isClient) {
-            this.tickBees();
-            BlockPos blockPos = this.getPos();
-            if (this.bees.size() > 0 && this.world.getRandom().nextDouble() < 0.005) {
-                double d = blockPos.getX() + 0.5;
-                double e = blockPos.getY();
-                double f = blockPos.getZ() + 0.5;
-                this.world.playSound(null, d, e, f, SoundEvents.BLOCK_BEEHIVE_WORK, SoundCategory.BLOCKS, 1.0F, 1.0F);
-            }
-
-            this.sendDebugData();
+    public static void serverTick(World world, BlockPos blockPos, BlockState blockState, BeehiveBlockEntity beehiveBlockEntity) {
+        tickBees(world, blockPos, blockState, beehiveBlockEntity.bees, beehiveBlockEntity.flowerPos);
+        if (!beehiveBlockEntity.bees.isEmpty() && world.getRandom().nextDouble() < 0.005) {
+            double d = blockPos.getX() + 0.5;
+            double e = blockPos.getY();
+            double f = blockPos.getZ() + 0.5;
+            world.playSound(null, d, e, f, SoundEvents.BLOCK_BEEHIVE_WORK, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
+
+        DebugInfoSender.sendBeehiveDebugData(world, blockPos, blockState, beehiveBlockEntity);
     }
 
     @Override
-    public void fromTag(BlockState state, CompoundTag tag) {
-        super.fromTag(state, tag);
+    public void fromTag(CompoundTag compoundTag) {
+        super.fromTag(compoundTag);
         this.bees.clear();
-        ListTag listTag = tag.getList("Bees", 10);
+        ListTag listTag = compoundTag.getList("Bees", 10);
 
         for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag compoundTag = listTag.getCompound(i);
+            CompoundTag compoundTag2 = listTag.getCompound(i);
             BeehiveBlockEntity.Bee bee = new BeehiveBlockEntity.Bee(
-                compoundTag.getCompound("EntityData"), compoundTag.getInt("TicksInHive"), compoundTag.getInt("MinOccupationTicks")
+                compoundTag2.getCompound("EntityData"), compoundTag2.getInt("TicksInHive"), compoundTag2.getInt("MinOccupationTicks")
             );
             this.bees.add(bee);
         }
 
         this.flowerPos = null;
-        if (tag.contains("FlowerPos")) {
-            this.flowerPos = NbtHelper.toBlockPos(tag.getCompound("FlowerPos"));
+        if (compoundTag.contains("FlowerPos")) {
+            this.flowerPos = NbtHelper.toBlockPos(compoundTag.getCompound("FlowerPos"));
         }
     }
 

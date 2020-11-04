@@ -32,6 +32,7 @@ import net.minecraft.resource.DataPackSettings;
 import net.minecraft.resource.FileResourcePackProvider;
 import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.resource.ResourcePackSource;
+import net.minecraft.resource.ResourceType;
 import net.minecraft.resource.ServerResourceManager;
 import net.minecraft.resource.VanillaDataPackProvider;
 import net.minecraft.server.command.CommandManager;
@@ -104,7 +105,7 @@ public class CreateWorldScreen extends Screen {
         this(
             screen,
             dataPackSettings,
-            new MoreOptionsDialog(impl, generatorOptions, GeneratorType.method_29078(generatorOptions), OptionalLong.of(generatorOptions.getSeed()))
+            new MoreOptionsDialog(impl, generatorOptions, GeneratorType.fromGeneratorOptions(generatorOptions), OptionalLong.of(generatorOptions.getSeed()))
         );
         this.levelName = levelInfo.getLevelName();
         this.cheatsEnabled = levelInfo.areCommandsAllowed();
@@ -248,7 +249,7 @@ public class CreateWorldScreen extends Screen {
                 }))
             )
         );
-        this.moreOptionsDialog.method_28092(this, this.client, this.textRenderer);
+        this.moreOptionsDialog.init(this, this.client, this.textRenderer);
         this.moreOptionsButton = this.addButton(
             new ButtonWidget(j, 185, 150, 20, new TranslatableText("selectWorld.moreWorldOptions"), buttonWidget -> this.toggleMoreOptions())
         );
@@ -316,7 +317,7 @@ public class CreateWorldScreen extends Screen {
                 );
             }
 
-            this.client.method_29607(this.saveDirectoryName, levelInfo, this.moreOptionsDialog.method_29700(), generatorOptions);
+            this.client.method_29607(this.saveDirectoryName, levelInfo, this.moreOptionsDialog.getRegistryManager(), generatorOptions);
         }
     }
 
@@ -520,7 +521,7 @@ public class CreateWorldScreen extends Screen {
                         } else {
                             this.client.send(() -> {
                                 this.field_25479 = dataPackSettings;
-                                this.moreOptionsDialog.method_31132(serverResourceManager);
+                                this.moreOptionsDialog.loadDatapacks(serverResourceManager);
                                 serverResourceManager.close();
                                 this.client.openScreen(this);
                             });
@@ -614,7 +615,9 @@ public class CreateWorldScreen extends Screen {
         if (path != null) {
             File file = path.toFile();
             if (this.field_25792 == null) {
-                this.field_25792 = new ResourcePackManager(new VanillaDataPackProvider(), new FileResourcePackProvider(file, ResourcePackSource.field_25347));
+                this.field_25792 = new ResourcePackManager(
+                    ResourceType.SERVER_DATA, new VanillaDataPackProvider(), new FileResourcePackProvider(file, ResourcePackSource.PACK_SOURCE_NONE)
+                );
                 this.field_25792.scanPacks();
             }
 

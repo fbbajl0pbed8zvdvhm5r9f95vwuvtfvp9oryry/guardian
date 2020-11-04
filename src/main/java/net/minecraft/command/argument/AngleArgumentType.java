@@ -16,6 +16,7 @@ public class AngleArgumentType implements ArgumentType<AngleArgumentType.Angle> 
     public static final SimpleCommandExceptionType INCOMPLETE_ANGLE_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("argument.angle.incomplete")
     );
+    public static final SimpleCommandExceptionType field_27345 = new SimpleCommandExceptionType(new TranslatableText("argument.angle.invalid"));
 
     public static AngleArgumentType angle() {
         return new AngleArgumentType();
@@ -28,11 +29,15 @@ public class AngleArgumentType implements ArgumentType<AngleArgumentType.Angle> 
     public AngleArgumentType.Angle parse(StringReader stringReader) throws CommandSyntaxException {
         if (!stringReader.canRead()) {
             throw INCOMPLETE_ANGLE_EXCEPTION.createWithContext(stringReader);
+        } else {
+            boolean bl = CoordinateArgument.isRelative(stringReader);
+            float f = stringReader.canRead() && stringReader.peek() != ' ' ? stringReader.readFloat() : 0.0F;
+            if (!Float.isNaN(f) && !Float.isInfinite(f)) {
+                return new AngleArgumentType.Angle(f, bl);
+            } else {
+                throw field_27345.createWithContext(stringReader);
+            }
         }
-
-        boolean bl = CoordinateArgument.isRelative(stringReader);
-        float f = stringReader.canRead() && stringReader.peek() != ' ' ? stringReader.readFloat() : 0.0F;
-        return new AngleArgumentType.Angle(f, bl);
     }
 
     @Override

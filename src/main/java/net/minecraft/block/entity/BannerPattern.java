@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import com.google.common.collect.Lists;
+import com.mojang.datafixers.util.Pair;
 import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -10,7 +11,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
-import org.apache.commons.lang3.tuple.Pair;
 
 public enum BannerPattern {
     BASE("base", "b", false),
@@ -79,7 +79,6 @@ public enum BannerPattern {
         return new Identifier("entity/" + string + "/" + this.getName());
     }
 
-    @Environment(EnvType.CLIENT)
     public String getName() {
         return this.name;
     }
@@ -100,11 +99,26 @@ public enum BannerPattern {
         return null;
     }
 
+    @Nullable
+    public static BannerPattern method_31652(String string) {
+        for (BannerPattern bannerPattern : values()) {
+            if (bannerPattern.name.equals(string)) {
+                return bannerPattern;
+            }
+        }
+
+        return null;
+    }
+
     public static class Patterns {
         private final List<Pair<BannerPattern, DyeColor>> entries = Lists.newArrayList();
 
         public BannerPattern.Patterns add(BannerPattern pattern, DyeColor color) {
-            this.entries.add(Pair.of(pattern, color));
+            return this.add(Pair.of(pattern, color));
+        }
+
+        public BannerPattern.Patterns add(Pair<BannerPattern, DyeColor> pattern) {
+            this.entries.add(pattern);
             return this;
         }
 
@@ -113,8 +127,8 @@ public enum BannerPattern {
 
             for (Pair<BannerPattern, DyeColor> pair : this.entries) {
                 CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putString("Pattern", pair.getLeft().id);
-                compoundTag.putInt("Color", pair.getRight().getId());
+                compoundTag.putString("Pattern", pair.getFirst().id);
+                compoundTag.putInt("Color", pair.getSecond().getId());
                 listTag.add(compoundTag);
             }
 

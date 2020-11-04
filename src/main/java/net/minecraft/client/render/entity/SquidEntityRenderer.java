@@ -2,6 +2,8 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.SquidEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -13,8 +15,8 @@ import net.minecraft.util.math.MathHelper;
 public class SquidEntityRenderer extends MobEntityRenderer<SquidEntity, SquidEntityModel<SquidEntity>> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/squid.png");
 
-    public SquidEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new SquidEntityModel<>(), 0.7F);
+    public SquidEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1, new SquidEntityModel<>(lvt1.method_32167(EntityModelLayers.SQUID)), 0.7F);
     }
 
     public Identifier getTexture(SquidEntity squidEntity) {

@@ -11,6 +11,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.command.argument.NbtPathArgumentType;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.DataCommand;
@@ -62,7 +63,7 @@ public class BlockDataObject implements DataCommandObject {
         tag.putInt("y", this.pos.getY());
         tag.putInt("z", this.pos.getZ());
         BlockState blockState = this.blockEntity.getWorld().getBlockState(this.pos);
-        this.blockEntity.fromTag(blockState, tag);
+        this.blockEntity.fromTag(tag);
         this.blockEntity.markDirty();
         this.blockEntity.getWorld().updateListeners(this.pos, blockState, blockState, 3);
     }
@@ -79,7 +80,7 @@ public class BlockDataObject implements DataCommandObject {
 
     @Override
     public Text feedbackQuery(Tag tag) {
-        return new TranslatableText("commands.data.block.query", this.pos.getX(), this.pos.getY(), this.pos.getZ(), tag.toText());
+        return new TranslatableText("commands.data.block.query", this.pos.getX(), this.pos.getY(), this.pos.getZ(), NbtHelper.method_32270(tag));
     }
 
     @Override

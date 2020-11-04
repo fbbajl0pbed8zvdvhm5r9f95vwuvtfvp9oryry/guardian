@@ -9,7 +9,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -23,6 +22,7 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.ScheduledTick;
 import net.minecraft.world.TickPriority;
 import net.minecraft.world.TickScheduler;
@@ -31,7 +31,7 @@ public class ServerTickScheduler<T> implements TickScheduler<T> {
     protected final Predicate<T> invalidObjPredicate;
     private final Function<T, Identifier> idToName;
     private final Set<ScheduledTick<T>> scheduledTickActions = Sets.newHashSet();
-    private final TreeSet<ScheduledTick<T>> scheduledTickActionsInOrder = Sets.newTreeSet(ScheduledTick.getComparator());
+    private final Set<ScheduledTick<T>> scheduledTickActionsInOrder = Sets.newTreeSet(ScheduledTick.getComparator());
     private final ServerWorld world;
     private final Queue<ScheduledTick<T>> currentTickActions = Queues.newArrayDeque();
     private final List<ScheduledTick<T>> consumedTickActions = Lists.newArrayList();
@@ -83,7 +83,7 @@ public class ServerTickScheduler<T> implements TickScheduler<T> {
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.create(throwable, "Exception while ticking");
                     CrashReportSection crashReportSection = crashReport.addElement("Block being ticked");
-                    CrashReportSection.addBlockInfo(crashReportSection, scheduledTick2.pos, null);
+                    CrashReportSection.addBlockInfo(crashReportSection, this.world, scheduledTick2.pos, null);
                     throw new CrashException(crashReport);
                 }
             } else {
@@ -102,11 +102,11 @@ public class ServerTickScheduler<T> implements TickScheduler<T> {
     }
 
     public List<ScheduledTick<T>> getScheduledTicksInChunk(ChunkPos chunkPos, boolean updateState, boolean getStaleTicks) {
-        int i = (chunkPos.x << 4) - 2;
+        int i = ChunkSectionPos.getBlockCoord(chunkPos.x) - 2;
         int j = i + 16 + 2;
-        int k = (chunkPos.z << 4) - 2;
+        int k = ChunkSectionPos.getBlockCoord(chunkPos.z) - 2;
         int l = k + 16 + 2;
-        return this.getScheduledTicks(new BlockBox(i, 0, k, j, 256, l), updateState, getStaleTicks);
+        return this.getScheduledTicks(new BlockBox(i, this.world.getBottomHeightLimit(), k, j, this.world.getTopHeightLimit(), l), updateState, getStaleTicks);
     }
 
     public List<ScheduledTick<T>> getScheduledTicks(BlockBox bounds, boolean updateState, boolean getStaleTicks) {

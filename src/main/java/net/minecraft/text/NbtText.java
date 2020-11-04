@@ -75,7 +75,7 @@ public abstract class NbtText extends BaseText implements ParsableText {
                     MutableText mutableText = Text.Serializer.fromJson(text);
                     return Stream.of(Texts.parse(source, mutableText, sender, depth));
                 } catch (Exception exception) {
-                    LOGGER.warn("Failed to parse component: " + text, exception);
+                    LOGGER.warn("Failed to parse component: {}", text, exception);
                     return Stream.of();
                 }
             }).reduce((a, b) -> a.append(", ").append(b)).orElse(new LiteralText("")) : new LiteralText(Joiner.on(", ").join(stream.iterator()));

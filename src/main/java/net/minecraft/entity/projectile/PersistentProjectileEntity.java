@@ -25,8 +25,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtHelper;
-import net.minecraft.network.Packet;
-import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -175,7 +173,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
                 vec3d4 = hitResult.getPos();
             }
 
-            while (!this.removed) {
+            while (!this.isRemoved()) {
                 EntityHitResult entityHitResult = this.getEntityCollision(vec3d3, vec3d4);
                 if (entityHitResult != null) {
                     hitResult = entityHitResult;
@@ -270,7 +268,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     protected void age() {
         this.life++;
         if (this.life >= 1200) {
-            this.remove();
+            this.discard();
         }
     }
 
@@ -300,7 +298,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
             }
 
             if (this.piercedEntities.size() >= this.getPierceLevel() + 1) {
-                this.remove();
+                this.discard();
                 return;
             }
 
@@ -377,7 +375,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
 
             this.playSound(this.sound, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
             if (this.getPierceLevel() <= 0) {
-                this.remove();
+                this.discard();
             }
         } else {
             entity.setFireTicks(j);
@@ -389,7 +387,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
                     this.dropStack(this.asItemStack(), 0.1F);
                 }
 
-                this.remove();
+                this.discard();
             }
         }
     }
@@ -488,7 +486,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     public void setOwner(@Nullable Entity entity) {
         super.setOwner(entity);
         if (entity instanceof PlayerEntity) {
-            this.pickupType = ((PlayerEntity)entity).abilities.creativeMode
+            this.pickupType = ((PlayerEntity)entity).getAbilities().creativeMode
                 ? PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY
                 : PersistentProjectileEntity.PickupPermission.ALLOWED;
         }
@@ -498,15 +496,15 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     public void onPlayerCollision(PlayerEntity player) {
         if (!this.world.isClient && (this.inGround || this.isNoClip()) && this.shake <= 0) {
             boolean bl = this.pickupType == PersistentProjectileEntity.PickupPermission.ALLOWED
-                || this.pickupType == PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY && player.abilities.creativeMode
+                || this.pickupType == PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY && player.getAbilities().creativeMode
                 || this.isNoClip() && this.getOwner().getUuid() == player.getUuid();
-            if (this.pickupType == PersistentProjectileEntity.PickupPermission.ALLOWED && !player.inventory.insertStack(this.asItemStack())) {
+            if (this.pickupType == PersistentProjectileEntity.PickupPermission.ALLOWED && !player.getInventory().insertStack(this.asItemStack())) {
                 bl = false;
             }
 
             if (bl) {
                 player.sendPickup(this, 1);
-                this.remove();
+                this.discard();
             }
         }
     }
@@ -603,12 +601,6 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
 
     public void setShotFromCrossbow(boolean shotFromCrossbow) {
         this.setProjectileFlag(4, shotFromCrossbow);
-    }
-
-    @Override
-    public Packet<?> createSpawnPacket() {
-        Entity entity = this.getOwner();
-        return new EntitySpawnS2CPacket(this, entity == null ? 0 : entity.getEntityId());
     }
 
     public enum PickupPermission {

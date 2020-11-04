@@ -71,6 +71,7 @@ public class PointOfInterestType {
     public static final PointOfInterestType BEE_NEST = register("bee_nest", getAllStatesOf(Blocks.BEE_NEST), 0, 1);
     public static final PointOfInterestType NETHER_PORTAL = register("nether_portal", getAllStatesOf(Blocks.NETHER_PORTAL), 0, 1);
     public static final PointOfInterestType LODESTONE = register("lodestone", getAllStatesOf(Blocks.LODESTONE), 0, 1);
+    public static final PointOfInterestType LIGHTNING_ROD = register("lightning_rod", getAllStatesOf(Blocks.LIGHTNING_ROD), 0, 1);
     protected static final Set<BlockState> REGISTERED_STATES = new ObjectOpenHashSet<>(BLOCK_STATE_TO_POINT_OF_INTEREST_TYPE.keySet());
     private final String id;
     private final Set<BlockState> blockStates;

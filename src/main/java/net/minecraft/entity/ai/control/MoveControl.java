@@ -1,6 +1,5 @@
 package net.minecraft.entity.ai.control;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.PathNodeMaker;
@@ -95,13 +94,12 @@ public class MoveControl {
             this.entity.setMovementSpeed((float)(this.speed * this.entity.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED)));
             BlockPos blockPos = this.entity.getBlockPos();
             BlockState blockState = this.entity.world.getBlockState(blockPos);
-            Block block = blockState.getBlock();
             VoxelShape voxelShape = blockState.getCollisionShape(this.entity.world, blockPos);
             if (o > this.entity.stepHeight && d * d + e * e < Math.max(1.0F, this.entity.getWidth())
                 || !voxelShape.isEmpty()
                     && this.entity.getY() < voxelShape.getMax(Direction.Axis.Y) + blockPos.getY()
-                    && !block.isIn(BlockTags.DOORS)
-                    && !block.isIn(BlockTags.FENCES)) {
+                    && !blockState.isIn(BlockTags.DOORS)
+                    && !blockState.isIn(BlockTags.FENCES)) {
                 this.entity.getJumpControl().setActive();
                 this.state = MoveControl.State.JUMPING;
             }
@@ -121,10 +119,7 @@ public class MoveControl {
             PathNodeMaker pathNodeMaker = entityNavigation.getNodeMaker();
             if (pathNodeMaker != null
                 && pathNodeMaker.getDefaultNodeType(
-                        this.entity.world,
-                        MathHelper.floor(this.entity.getX() + f),
-                        MathHelper.floor(this.entity.getY()),
-                        MathHelper.floor(this.entity.getZ() + g)
+                        this.entity.world, MathHelper.floor(this.entity.getX() + f), this.entity.getBlockY(), MathHelper.floor(this.entity.getZ() + g)
                     )
                     != PathNodeType.WALKABLE) {
                 return false;

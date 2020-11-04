@@ -1,23 +1,22 @@
 package net.minecraft.data;
 
 import com.google.common.collect.Lists;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
+import net.minecraft.class_2463$class_5621;
+import net.minecraft.data.dev.NbtProvider;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.util.Util;
-import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -63,7 +62,20 @@ public class SnbtProvider implements DataProvider {
                 );
         }
 
-        Util.combine(list).join().stream().filter(Objects::nonNull).forEach(compressedData -> this.write(cache, compressedData, path));
+        boolean bl = false;
+
+        for (CompletableFuture<SnbtProvider.CompressedData> completableFuture : list) {
+            try {
+                this.write(cache, completableFuture.get(), path);
+            } catch (Exception exception) {
+                LOGGER.error("Failed to process structure", exception);
+                bl = true;
+            }
+        }
+
+        if (bl) {
+            throw new IllegalStateException("Failed to convert all structures, aborting");
+        }
     }
 
     @Override
@@ -76,30 +88,25 @@ public class SnbtProvider implements DataProvider {
         return string.substring(0, string.length() - ".snbt".length());
     }
 
-    @Nullable
     private SnbtProvider.CompressedData toCompressedNbt(Path path, String name) {
         try (BufferedReader bufferedReader = Files.newBufferedReader(path)) {
             String string = IOUtils.toString(bufferedReader);
-            CompoundTag compoundTag = this.write(name, StringNbtReader.parse(string));
+            CompoundTag compoundTag = this.write(name, NbtHelper.method_32260(string));
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
             NbtIo.writeCompressed(compoundTag, byteArrayOutputStream);
             byte[] bs = byteArrayOutputStream.toByteArray();
             String string2 = SHA1.hashBytes(bs).toString();
             String string3;
             if (field_24615 != null) {
-                string3 = compoundTag.toText("    ", 0).getString() + "\n";
+                string3 = NbtHelper.method_32271(compoundTag);
             } else {
                 string3 = null;
             }
 
             return new SnbtProvider.CompressedData(name, bs, string3, string2);
-        } catch (CommandSyntaxException commandSyntaxException) {
-            LOGGER.error("Couldn't convert {} from SNBT to NBT at {} as it's invalid SNBT", name, path, commandSyntaxException);
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't convert {} from SNBT to NBT at {}", name, path, iOException);
+        } catch (Throwable throwable) {
+            throw new class_2463$class_5621(path, throwable);
         }
-
-        return null;
     }
 
     private void write(DataCache dataCache, SnbtProvider.CompressedData compressedData, Path path) {
@@ -107,7 +114,7 @@ public class SnbtProvider implements DataProvider {
             Path path2 = field_24615.resolve(compressedData.name + ".snbt");
 
             try {
-                FileUtils.write(path2.toFile(), compressedData.field_24616, StandardCharsets.UTF_8);
+                NbtProvider.method_32234(path2, compressedData.field_24616);
             } catch (IOException iOException) {
                 LOGGER.error("Couldn't write structure SNBT {} at {}", compressedData.name, path2, iOException);
             }

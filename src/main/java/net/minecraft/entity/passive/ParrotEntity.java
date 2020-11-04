@@ -243,7 +243,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         if (!this.isTamed() && TAMING_INGREDIENTS.contains(itemStack.getItem())) {
-            if (!player.abilities.creativeMode) {
+            if (!player.getAbilities().creativeMode) {
                 itemStack.decrement(1);
             }
 
@@ -271,8 +271,8 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
             }
 
             return ActionResult.success(this.world.isClient);
-        } else if (itemStack.getItem() == COOKIE) {
-            if (!player.abilities.creativeMode) {
+        } else if (itemStack.isOf(COOKIE)) {
+            if (!player.getAbilities().creativeMode) {
                 itemStack.decrement(1);
             }
 

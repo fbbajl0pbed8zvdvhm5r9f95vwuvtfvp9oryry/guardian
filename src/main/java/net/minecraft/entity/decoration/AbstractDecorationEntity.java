@@ -90,14 +90,11 @@ public abstract class AbstractDecorationEntity extends Entity {
     @Override
     public void tick() {
         if (!this.world.isClient) {
-            if (this.getY() < -64.0) {
-                this.destroy();
-            }
-
+            this.method_31473();
             if (this.obstructionCheckCounter++ == 100) {
                 this.obstructionCheckCounter = 0;
-                if (!this.removed && !this.canStayAttached()) {
-                    this.remove();
+                if (!this.isRemoved() && !this.canStayAttached()) {
+                    this.discard();
                     this.onBreak(null);
                 }
             }
@@ -156,8 +153,8 @@ public abstract class AbstractDecorationEntity extends Entity {
             return false;
         }
 
-        if (!this.removed && !this.world.isClient) {
-            this.remove();
+        if (!this.isRemoved() && !this.world.isClient) {
+            this.kill();
             this.scheduleVelocityUpdate();
             this.onBreak(source.getAttacker());
         }
@@ -167,16 +164,16 @@ public abstract class AbstractDecorationEntity extends Entity {
 
     @Override
     public void move(MovementType type, Vec3d movement) {
-        if (!this.world.isClient && !this.removed && movement.lengthSquared() > 0.0) {
-            this.remove();
+        if (!this.world.isClient && !this.isRemoved() && movement.lengthSquared() > 0.0) {
+            this.kill();
             this.onBreak(null);
         }
     }
 
     @Override
     public void addVelocity(double deltaX, double deltaY, double deltaZ) {
-        if (!this.world.isClient && !this.removed && deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ > 0.0) {
-            this.remove();
+        if (!this.world.isClient && !this.isRemoved() && deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ > 0.0) {
+            this.kill();
             this.onBreak(null);
         }
     }

@@ -51,8 +51,16 @@ public class BiomeAccess {
         return this.storage.getBiomeForNoiseGen(biomeX, biomeY, biomeZ);
     }
 
+    public Biome method_31608(int i, int j) {
+        return this.storage.method_31609(i, j);
+    }
+
     public interface Storage {
         Biome getBiomeForNoiseGen(int biomeX, int biomeY, int biomeZ);
+
+        default Biome method_31609(int i, int j) {
+            return this.getBiomeForNoiseGen((i << 2) + 2, 0, (j << 2) + 2);
+        }
     }
 }
 

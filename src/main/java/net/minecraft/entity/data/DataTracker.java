@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -133,7 +132,7 @@ public class DataTracker {
         return this.dirty;
     }
 
-    public static void entriesToPacket(List<DataTracker.Entry<?>> list, PacketByteBuf packetByteBuf) throws IOException {
+    public static void entriesToPacket(List<DataTracker.Entry<?>> list, PacketByteBuf packetByteBuf) {
         if (list != null) {
             int i = 0;
 
@@ -186,7 +185,7 @@ public class DataTracker {
         return list;
     }
 
-    private static <T> void writeEntryToPacket(PacketByteBuf packetByteBuf, DataTracker.Entry<T> entry) throws IOException {
+    private static <T> void writeEntryToPacket(PacketByteBuf packetByteBuf, DataTracker.Entry<T> entry) {
         TrackedData<T> trackedData = entry.getData();
         int i = TrackedDataHandlerRegistry.getId(trackedData.getType());
         if (i < 0) {
@@ -199,7 +198,7 @@ public class DataTracker {
     }
 
     @Nullable
-    public static List<DataTracker.Entry<?>> deserializePacket(PacketByteBuf packetByteBuf) throws IOException {
+    public static List<DataTracker.Entry<?>> deserializePacket(PacketByteBuf packetByteBuf) {
         List<DataTracker.Entry<?>> list = null;
 
         int i;

@@ -60,5 +60,23 @@ public class FlameParticle extends AbstractSlowingParticle {
             return flameParticle;
         }
     }
+
+    @Environment(EnvType.CLIENT)
+    public static class class_5613 implements ParticleFactory<DefaultParticleType> {
+        private final SpriteProvider field_27736;
+
+        public class_5613(SpriteProvider spriteProvider) {
+            this.field_27736 = spriteProvider;
+        }
+
+        public Particle createParticle(
+            DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+        ) {
+            FlameParticle flameParticle = new FlameParticle(clientWorld, d, e, f, g, h, i);
+            flameParticle.setSprite(this.field_27736);
+            flameParticle.scale(0.5F);
+            return flameParticle;
+        }
+    }
 }
 

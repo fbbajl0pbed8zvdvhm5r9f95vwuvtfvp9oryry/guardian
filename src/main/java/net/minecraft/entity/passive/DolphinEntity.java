@@ -9,6 +9,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5532;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityDimensions;
@@ -18,7 +19,6 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.control.DolphinLookControl;
 import net.minecraft.entity.ai.control.MoveControl;
@@ -242,11 +242,11 @@ public class DolphinEntity extends WaterCreatureEntity {
         if (this.getEquippedStack(EquipmentSlot.MAINHAND).isEmpty()) {
             ItemStack itemStack = item.getStack();
             if (this.canPickupItem(itemStack)) {
-                this.method_29499(item);
+                this.triggerItemPickedUpByEntityCriteria(item);
                 this.equipStack(EquipmentSlot.MAINHAND, itemStack);
                 this.handDropChances[EquipmentSlot.MAINHAND.getEntitySlotId()] = 2.0F;
                 this.sendPickup(item, itemStack.getCount());
-                item.remove();
+                item.discard();
             }
         }
     }
@@ -314,13 +314,13 @@ public class DolphinEntity extends WaterCreatureEntity {
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if (!itemStack.isEmpty() && itemStack.getItem().isIn(ItemTags.FISHES)) {
+        if (!itemStack.isEmpty() && itemStack.isIn(ItemTags.FISHES)) {
             if (!this.world.isClient) {
                 this.playSound(SoundEvents.ENTITY_DOLPHIN_EAT, 1.0F, 1.0F);
             }
 
             this.setHasFish(true);
-            if (!player.abilities.creativeMode) {
+            if (!player.getAbilities().creativeMode) {
                 itemStack.decrement(1);
             }
 
@@ -508,16 +508,16 @@ public class DolphinEntity extends WaterCreatureEntity {
             World world = this.dolphin.world;
             if (this.dolphin.isNearTarget() || this.dolphin.getNavigation().isIdle()) {
                 Vec3d vec3d = Vec3d.ofCenter(this.dolphin.getTreasurePos());
-                Vec3d vec3d2 = TargetFinder.findTargetTowards(this.dolphin, 16, 1, vec3d, (float) (Math.PI / 8));
+                Vec3d vec3d2 = class_5532.method_31512(this.dolphin, 16, 1, vec3d, (float) (Math.PI / 8));
                 if (vec3d2 == null) {
-                    vec3d2 = TargetFinder.findTargetTowards(this.dolphin, 8, 4, vec3d);
+                    vec3d2 = class_5532.method_31512(this.dolphin, 8, 4, vec3d, (float) (Math.PI / 2));
                 }
 
                 if (vec3d2 != null) {
                     BlockPos blockPos = new BlockPos(vec3d2);
                     if (!world.getFluidState(blockPos).isIn(FluidTags.WATER)
                         || !world.getBlockState(blockPos).canPathfindThrough(world, blockPos, NavigationType.WATER)) {
-                        vec3d2 = TargetFinder.findTargetTowards(this.dolphin, 8, 5, vec3d);
+                        vec3d2 = class_5532.method_31512(this.dolphin, 8, 5, vec3d, (float) (Math.PI / 2));
                     }
                 }
 

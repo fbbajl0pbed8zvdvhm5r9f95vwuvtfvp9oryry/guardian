@@ -78,7 +78,7 @@ public class PigEntity extends AnimalEntity implements ItemSteerable, Saddleable
     @Nullable
     @Override
     public Entity getPrimaryPassenger() {
-        return this.getPassengerList().isEmpty() ? null : this.getPassengerList().get(0);
+        return this.getFirstPassenger();
     }
 
     @Override
@@ -89,7 +89,7 @@ public class PigEntity extends AnimalEntity implements ItemSteerable, Saddleable
         }
 
         PlayerEntity playerEntity = (PlayerEntity)entity;
-        return playerEntity.getMainHandStack().getItem() == Items.CARROT_ON_A_STICK || playerEntity.getOffHandStack().getItem() == Items.CARROT_ON_A_STICK;
+        return playerEntity.getMainHandStack().isOf(Items.CARROT_ON_A_STICK) || playerEntity.getOffHandStack().isOf(Items.CARROT_ON_A_STICK);
     }
 
     @Override
@@ -153,7 +153,7 @@ public class PigEntity extends AnimalEntity implements ItemSteerable, Saddleable
             ActionResult actionResult = super.interactMob(player, hand);
             if (!actionResult.isAccepted()) {
                 ItemStack itemStack = player.getStackInHand(hand);
-                return itemStack.getItem() == Items.SADDLE ? itemStack.useOnEntity(player, this, hand) : ActionResult.PASS;
+                return itemStack.isOf(Items.SADDLE) ? itemStack.useOnEntity(player, this, hand) : ActionResult.PASS;
             } else {
                 return actionResult;
             }
@@ -231,7 +231,7 @@ public class PigEntity extends AnimalEntity implements ItemSteerable, Saddleable
 
             zombifiedPiglinEntity.setPersistent();
             world.spawnEntity(zombifiedPiglinEntity);
-            this.remove();
+            this.discard();
         } else {
             super.onStruckByLightning(world, lightning);
         }

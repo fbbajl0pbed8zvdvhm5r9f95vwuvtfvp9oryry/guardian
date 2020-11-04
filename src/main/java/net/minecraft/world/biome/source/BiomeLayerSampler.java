@@ -32,7 +32,7 @@ public class BiomeLayerSampler {
                 throw (IllegalStateException)Util.throwOrPause(new IllegalStateException("Unknown biome id: " + k));
             }
 
-            LOGGER.warn("Unknown biome id: ", k);
+            LOGGER.warn("Unknown biome id: {}", k);
             return registry.get(BuiltinBiomes.fromRawId(0));
         } else {
             return biome;

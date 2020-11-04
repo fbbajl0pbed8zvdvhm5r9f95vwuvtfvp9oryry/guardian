@@ -43,6 +43,7 @@ import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -59,6 +60,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.ClickType;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -151,7 +153,7 @@ public final class ItemStack {
         if (this == EMPTY) {
             return true;
         } else {
-            return this.getItem() == null || this.getItem() == Items.AIR ? true : this.count <= 0;
+            return this.getItem() == null || this.isOf(Items.AIR) ? true : this.count <= 0;
         }
     }
 
@@ -167,11 +169,19 @@ public final class ItemStack {
         return this.empty ? Items.AIR : this.item;
     }
 
+    public boolean isIn(Tag<Item> tag) {
+        return tag.contains(this.getItem());
+    }
+
+    public boolean isOf(Item item) {
+        return this.getItem() == item;
+    }
+
     public ActionResult useOnBlock(ItemUsageContext context) {
         PlayerEntity playerEntity = context.getPlayer();
         BlockPos blockPos = context.getBlockPos();
         CachedBlockPosition cachedBlockPosition = new CachedBlockPosition(context.getWorld(), blockPos, false);
-        if (playerEntity != null && !playerEntity.abilities.allowModifyWorld && !this.canPlaceOn(context.getWorld().getTagManager(), cachedBlockPosition)) {
+        if (playerEntity != null && !playerEntity.getAbilities().allowModifyWorld && !this.canPlaceOn(context.getWorld().getTagManager(), cachedBlockPosition)) {
             return ActionResult.PASS;
         }
 
@@ -271,7 +281,7 @@ public final class ItemStack {
     }
 
     public <T extends LivingEntity> void damage(int amount, T entity, Consumer<T> breakCallback) {
-        if (!entity.world.isClient && (!(entity instanceof PlayerEntity) || !((PlayerEntity)entity).abilities.creativeMode)) {
+        if (!entity.world.isClient && (!(entity instanceof PlayerEntity) || !((PlayerEntity)entity).getAbilities().creativeMode)) {
             if (this.isDamageable()) {
                 if (this.damage(amount, entity.getRandom(), entity instanceof ServerPlayerEntity ? (ServerPlayerEntity)entity : null)) {
                     breakCallback.accept(entity);
@@ -285,6 +295,29 @@ public final class ItemStack {
                 }
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isItemBarVisible() {
+        return this.item.isItemBarVisible(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getItemBarStep() {
+        return this.item.getItemBarStep(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getItemBarColor() {
+        return this.item.getItemBarColor(this);
+    }
+
+    public boolean onStackClicked(ItemStack itemStack, ClickType clickType, PlayerInventory playerInventory) {
+        return this.getItem().onStackClicked(this, itemStack, clickType, playerInventory);
+    }
+
+    public boolean onClicked(ItemStack itemStack, ClickType clickType, PlayerInventory playerInventory) {
+        return this.getItem().onClicked(this, itemStack, clickType, playerInventory);
     }
 
     public void postHit(LivingEntity target, PlayerEntity attacker) {
@@ -344,7 +377,7 @@ public final class ItemStack {
     private boolean isEqual(ItemStack stack) {
         if (this.count != stack.count) {
             return false;
-        } else if (this.getItem() != stack.getItem()) {
+        } else if (!this.isOf(stack.getItem())) {
             return false;
         } else {
             return this.tag == null && stack.tag != null ? false : this.tag == null || this.tag.equals(stack.tag);
@@ -368,11 +401,15 @@ public final class ItemStack {
     }
 
     public boolean isItemEqualIgnoreDamage(ItemStack stack) {
-        return !stack.isEmpty() && this.getItem() == stack.getItem();
+        return !stack.isEmpty() && this.isOf(stack.getItem());
     }
 
     public boolean isItemEqual(ItemStack stack) {
-        return !this.isDamageable() ? this.isItemEqualIgnoreDamage(stack) : !stack.isEmpty() && this.getItem() == stack.getItem();
+        return !this.isDamageable() ? this.isItemEqualIgnoreDamage(stack) : !stack.isEmpty() && this.isOf(stack.getItem());
+    }
+
+    public static boolean method_31577(ItemStack itemStack, ItemStack itemStack2) {
+        return itemStack.isOf(itemStack2.getItem()) && areTagsEqual(itemStack, itemStack2);
     }
 
     public String getTranslationKey() {
@@ -515,6 +552,11 @@ public final class ItemStack {
         return compoundTag != null && compoundTag.contains("Name", 8);
     }
 
+    public void addHideFlag(ItemStack.TooltipSection tooltipSection) {
+        CompoundTag compoundTag = this.getOrCreateTag();
+        compoundTag.putInt("HideFlags", compoundTag.getInt("HideFlags") | tooltipSection.getFlag());
+    }
+
     @Environment(EnvType.CLIENT)
     public List<Text> getTooltip(@Nullable PlayerEntity player, TooltipContext context) {
         List<Text> list = Lists.newArrayList();
@@ -524,7 +566,7 @@ public final class ItemStack {
         }
 
         list.add(mutableText);
-        if (!context.isAdvanced() && !this.hasCustomName() && this.getItem() == Items.FILLED_MAP) {
+        if (!context.isAdvanced() && !this.hasCustomName() && this.isOf(Items.FILLED_MAP)) {
             list.add(new LiteralText("#" + FilledMapItem.getMapId(this)).formatted(Formatting.GRAY));
         }
 
@@ -690,15 +732,6 @@ public final class ItemStack {
         return this.hasTag() && this.tag.contains("HideFlags", 99) ? this.tag.getInt("HideFlags") : 0;
     }
 
-    public void addHideFlag(ItemStack.TooltipSection tooltipSection) {
-        CompoundTag compoundTag = this.getOrCreateTag();
-        compoundTag.putInt("HideFlags", compoundTag.getInt("HideFlags") | tooltipSection.getFlag());
-    }
-
-    public boolean hasGlint() {
-        return this.getItem().hasGlint(this);
-    }
-
     @Environment(EnvType.CLIENT)
     public static void appendEnchantments(List<Text> tooltip, ListTag enchantments) {
         for (int i = 0; i < enchantments.size(); i++) {
@@ -732,6 +765,10 @@ public final class ItemStack {
         }
 
         return Lists.newArrayList(new LiteralText("missingno").formatted(Formatting.DARK_GRAY));
+    }
+
+    public boolean hasGlint() {
+        return this.getItem().hasGlint(this);
     }
 
     public Rarity getRarity() {
@@ -954,6 +991,11 @@ public final class ItemStack {
         return this.getItem().getEatSound();
     }
 
+    @Nullable
+    public SoundEvent method_31572() {
+        return this.getItem().method_31570();
+    }
+
     public enum TooltipSection {
         ENCHANTMENTS,
         MODIFIERS,
@@ -963,7 +1005,7 @@ public final class ItemStack {
         ADDITIONAL,
         DYE;
 
-        private int flag = 1 << this.ordinal();
+        private final int flag = 1 << this.ordinal();
 
         public int getFlag() {
             return this.flag;

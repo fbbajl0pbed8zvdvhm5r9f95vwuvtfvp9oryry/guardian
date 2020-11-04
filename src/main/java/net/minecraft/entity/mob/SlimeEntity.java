@@ -186,7 +186,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public void remove() {
+    public void remove(Entity.RemovalReason reason) {
         int i = this.getSize();
         if (!this.world.isClient && i > 1 && this.isDead()) {
             Text text = this.getCustomName();
@@ -212,7 +212,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             }
         }
 
-        super.remove();
+        super.remove(reason);
     }
 
     @Override
@@ -364,7 +364,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             } else if (!livingEntity.isAlive()) {
                 return false;
             } else {
-                return livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).abilities.invulnerable
+                return livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).getAbilities().invulnerable
                     ? false
                     : this.slime.getMoveControl() instanceof SlimeEntity.SlimeMoveControl;
             }
@@ -384,7 +384,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             } else if (!livingEntity.isAlive()) {
                 return false;
             } else {
-                return livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).abilities.invulnerable ? false : --this.ticksLeft > 0;
+                return livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).getAbilities().invulnerable ? false : --this.ticksLeft > 0;
             }
         }
 

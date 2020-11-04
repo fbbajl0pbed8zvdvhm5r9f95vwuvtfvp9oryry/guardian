@@ -3,52 +3,73 @@ package net.minecraft.client.render.entity.model;
 import com.google.common.collect.ImmutableList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5603;
+import net.minecraft.class_5605;
+import net.minecraft.class_5606;
+import net.minecraft.class_5609;
+import net.minecraft.class_5610;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class OcelotEntityModel<T extends Entity> extends AnimalModel<T> {
-    protected final ModelPart leftBackLeg;
-    protected final ModelPart rightBackLeg;
-    protected final ModelPart leftFrontLeg;
-    protected final ModelPart rightFrontLeg;
+    protected final ModelPart field_27454;
+    protected final ModelPart field_27455;
+    protected final ModelPart field_27456;
+    protected final ModelPart field_27457;
     protected final ModelPart upperTail;
     protected final ModelPart lowerTail;
     protected final ModelPart head;
     protected final ModelPart torso;
     protected int animationState = 1;
 
-    public OcelotEntityModel(float scale) {
+    public OcelotEntityModel(ModelPart modelPart) {
         super(true, 10.0F, 4.0F);
-        this.head = new ModelPart(this);
-        this.head.addCuboid("main", -2.5F, -2.0F, -3.0F, 5, 4, 5, scale, 0, 0);
-        this.head.addCuboid("nose", -1.5F, 0.0F, -4.0F, 3, 2, 2, scale, 0, 24);
-        this.head.addCuboid("ear1", -2.0F, -3.0F, 0.0F, 1, 1, 2, scale, 0, 10);
-        this.head.addCuboid("ear2", 1.0F, -3.0F, 0.0F, 1, 1, 2, scale, 6, 10);
-        this.head.setPivot(0.0F, 15.0F, -9.0F);
-        this.torso = new ModelPart(this, 20, 0);
-        this.torso.addCuboid(-2.0F, 3.0F, -8.0F, 4.0F, 16.0F, 6.0F, scale);
-        this.torso.setPivot(0.0F, 12.0F, -10.0F);
-        this.upperTail = new ModelPart(this, 0, 15);
-        this.upperTail.addCuboid(-0.5F, 0.0F, 0.0F, 1.0F, 8.0F, 1.0F, scale);
-        this.upperTail.pitch = 0.9F;
-        this.upperTail.setPivot(0.0F, 15.0F, 8.0F);
-        this.lowerTail = new ModelPart(this, 4, 15);
-        this.lowerTail.addCuboid(-0.5F, 0.0F, 0.0F, 1.0F, 8.0F, 1.0F, scale);
-        this.lowerTail.setPivot(0.0F, 20.0F, 14.0F);
-        this.leftBackLeg = new ModelPart(this, 8, 13);
-        this.leftBackLeg.addCuboid(-1.0F, 0.0F, 1.0F, 2.0F, 6.0F, 2.0F, scale);
-        this.leftBackLeg.setPivot(1.1F, 18.0F, 5.0F);
-        this.rightBackLeg = new ModelPart(this, 8, 13);
-        this.rightBackLeg.addCuboid(-1.0F, 0.0F, 1.0F, 2.0F, 6.0F, 2.0F, scale);
-        this.rightBackLeg.setPivot(-1.1F, 18.0F, 5.0F);
-        this.leftFrontLeg = new ModelPart(this, 40, 0);
-        this.leftFrontLeg.addCuboid(-1.0F, 0.0F, 0.0F, 2.0F, 10.0F, 2.0F, scale);
-        this.leftFrontLeg.setPivot(1.2F, 14.1F, -5.0F);
-        this.rightFrontLeg = new ModelPart(this, 40, 0);
-        this.rightFrontLeg.addCuboid(-1.0F, 0.0F, 0.0F, 2.0F, 10.0F, 2.0F, scale);
-        this.rightFrontLeg.setPivot(-1.2F, 14.1F, -5.0F);
+        this.head = modelPart.method_32086("head");
+        this.torso = modelPart.method_32086("body");
+        this.upperTail = modelPart.method_32086("tail1");
+        this.lowerTail = modelPart.method_32086("tail2");
+        this.field_27454 = modelPart.method_32086("left_hind_leg");
+        this.field_27455 = modelPart.method_32086("right_hind_leg");
+        this.field_27456 = modelPart.method_32086("left_front_leg");
+        this.field_27457 = modelPart.method_32086("left_front_leg");
+    }
+
+    public static class_5609 method_32021(class_5605 lvt0) {
+        class_5609 lvt1 = new class_5609();
+        class_5610 lvt2 = lvt1.method_32111();
+        lvt2.method_32117(
+            "head",
+            class_5606.method_32108()
+                .method_32103("main", -2.5F, -2.0F, -3.0F, 5.0F, 4.0F, 5.0F, lvt0)
+                .method_32105("nose", -1.5F, 0.0F, -4.0F, 3, 2, 2, lvt0, 0, 24)
+                .method_32105("ear1", -2.0F, -3.0F, 0.0F, 1, 1, 2, lvt0, 0, 10)
+                .method_32105("ear2", 1.0F, -3.0F, 0.0F, 1, 1, 2, lvt0, 6, 10),
+            class_5603.method_32090(0.0F, 15.0F, -9.0F)
+        );
+        lvt2.method_32117(
+            "body",
+            class_5606.method_32108().method_32101(20, 0).method_32098(-2.0F, 3.0F, -8.0F, 4.0F, 16.0F, 6.0F, lvt0),
+            class_5603.method_32091(0.0F, 12.0F, -10.0F, (float) (Math.PI / 2), 0.0F, 0.0F)
+        );
+        lvt2.method_32117(
+            "tail1",
+            class_5606.method_32108().method_32101(0, 15).method_32098(-0.5F, 0.0F, 0.0F, 1.0F, 8.0F, 1.0F, lvt0),
+            class_5603.method_32091(0.0F, 15.0F, 8.0F, 0.9F, 0.0F, 0.0F)
+        );
+        lvt2.method_32117(
+            "tail2",
+            class_5606.method_32108().method_32101(4, 15).method_32098(-0.5F, 0.0F, 0.0F, 1.0F, 8.0F, 1.0F, lvt0),
+            class_5603.method_32090(0.0F, 20.0F, 14.0F)
+        );
+        class_5606 lvt3 = class_5606.method_32108().method_32101(8, 13).method_32098(-1.0F, 0.0F, 1.0F, 2.0F, 6.0F, 2.0F, lvt0);
+        lvt2.method_32117("left_hind_leg", lvt3, class_5603.method_32090(1.1F, 18.0F, 5.0F));
+        lvt2.method_32117("right_hind_leg", lvt3, class_5603.method_32090(-1.1F, 18.0F, 5.0F));
+        class_5606 lvt4 = class_5606.method_32108().method_32101(40, 0).method_32098(-1.0F, 0.0F, 0.0F, 2.0F, 10.0F, 2.0F, lvt0);
+        lvt2.method_32117("left_front_leg", lvt4, class_5603.method_32090(1.2F, 14.1F, -5.0F));
+        lvt2.method_32117("right_front_leg", lvt4, class_5603.method_32090(-1.2F, 14.1F, -5.0F));
+        return lvt1;
     }
 
     @Override
@@ -58,7 +79,7 @@ public class OcelotEntityModel<T extends Entity> extends AnimalModel<T> {
 
     @Override
     protected Iterable<ModelPart> getBodyParts() {
-        return ImmutableList.of(this.torso, this.leftBackLeg, this.rightBackLeg, this.leftFrontLeg, this.rightFrontLeg, this.upperTail, this.lowerTail);
+        return ImmutableList.of(this.torso, this.field_27454, this.field_27455, this.field_27456, this.field_27457, this.upperTail, this.lowerTail);
     }
 
     @Override
@@ -68,16 +89,16 @@ public class OcelotEntityModel<T extends Entity> extends AnimalModel<T> {
         if (this.animationState != 3) {
             this.torso.pitch = (float) (Math.PI / 2);
             if (this.animationState == 2) {
-                this.leftBackLeg.pitch = MathHelper.cos(limbAngle * 0.6662F) * limbDistance;
-                this.rightBackLeg.pitch = MathHelper.cos(limbAngle * 0.6662F + 0.3F) * limbDistance;
-                this.leftFrontLeg.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI + 0.3F) * limbDistance;
-                this.rightFrontLeg.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI) * limbDistance;
+                this.field_27454.pitch = MathHelper.cos(limbAngle * 0.6662F) * limbDistance;
+                this.field_27455.pitch = MathHelper.cos(limbAngle * 0.6662F + 0.3F) * limbDistance;
+                this.field_27456.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI + 0.3F) * limbDistance;
+                this.field_27457.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI) * limbDistance;
                 this.lowerTail.pitch = 1.7278761F + (float) (Math.PI / 10) * MathHelper.cos(limbAngle) * limbDistance;
             } else {
-                this.leftBackLeg.pitch = MathHelper.cos(limbAngle * 0.6662F) * limbDistance;
-                this.rightBackLeg.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI) * limbDistance;
-                this.leftFrontLeg.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI) * limbDistance;
-                this.rightFrontLeg.pitch = MathHelper.cos(limbAngle * 0.6662F) * limbDistance;
+                this.field_27454.pitch = MathHelper.cos(limbAngle * 0.6662F) * limbDistance;
+                this.field_27455.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI) * limbDistance;
+                this.field_27456.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI) * limbDistance;
+                this.field_27457.pitch = MathHelper.cos(limbAngle * 0.6662F) * limbDistance;
                 if (this.animationState == 1) {
                     this.lowerTail.pitch = 1.7278761F + (float) (Math.PI / 4) * MathHelper.cos(limbAngle) * limbDistance;
                 } else {
@@ -97,14 +118,14 @@ public class OcelotEntityModel<T extends Entity> extends AnimalModel<T> {
         this.upperTail.pivotZ = 8.0F;
         this.lowerTail.pivotY = 20.0F;
         this.lowerTail.pivotZ = 14.0F;
-        this.leftFrontLeg.pivotY = 14.1F;
-        this.leftFrontLeg.pivotZ = -5.0F;
-        this.rightFrontLeg.pivotY = 14.1F;
-        this.rightFrontLeg.pivotZ = -5.0F;
-        this.leftBackLeg.pivotY = 18.0F;
-        this.leftBackLeg.pivotZ = 5.0F;
-        this.rightBackLeg.pivotY = 18.0F;
-        this.rightBackLeg.pivotZ = 5.0F;
+        this.field_27456.pivotY = 14.1F;
+        this.field_27456.pivotZ = -5.0F;
+        this.field_27457.pivotY = 14.1F;
+        this.field_27457.pivotZ = -5.0F;
+        this.field_27454.pivotY = 18.0F;
+        this.field_27454.pivotZ = 5.0F;
+        this.field_27455.pivotY = 18.0F;
+        this.field_27455.pivotZ = 5.0F;
         this.upperTail.pitch = 0.9F;
         if (entity.isInSneakingPose()) {
             this.torso.pivotY++;

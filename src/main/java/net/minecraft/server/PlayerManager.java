@@ -184,8 +184,8 @@ public abstract class PlayerManager {
             new CustomPayloadS2CPacket(CustomPayloadS2CPacket.BRAND, new PacketByteBuf(Unpooled.buffer()).writeString(this.getServer().getServerModName()))
         );
         serverPlayNetworkHandler.sendPacket(new DifficultyS2CPacket(worldProperties.getDifficulty(), worldProperties.isDifficultyLocked()));
-        serverPlayNetworkHandler.sendPacket(new PlayerAbilitiesS2CPacket(player.abilities));
-        serverPlayNetworkHandler.sendPacket(new HeldItemChangeS2CPacket(player.inventory.selectedSlot));
+        serverPlayNetworkHandler.sendPacket(new PlayerAbilitiesS2CPacket(player.getAbilities()));
+        serverPlayNetworkHandler.sendPacket(new HeldItemChangeS2CPacket(player.getInventory().selectedSlot));
         serverPlayNetworkHandler.sendPacket(new SynchronizeRecipesS2CPacket(this.server.getRecipeManager().values()));
         serverPlayNetworkHandler.sendPacket(new SynchronizeTagsS2CPacket(this.server.getTagManager()));
         this.sendCommandTree(player);
@@ -214,7 +214,7 @@ public abstract class PlayerManager {
         this.server.getBossBarManager().onPlayerConnect(player);
         this.sendWorldInfo(player, serverWorld2);
         if (!this.server.getResourcePackUrl().isEmpty()) {
-            player.sendResourcePackUrl(this.server.getResourcePackUrl(), this.server.getResourcePackHash());
+            player.sendResourcePackUrl(this.server.getResourcePackUrl(), this.server.getResourcePackHash(), this.server.requireResourcePack());
         }
 
         for (StatusEffectInstance statusEffectInstance : player.getStatusEffects()) {
@@ -247,10 +247,10 @@ public abstract class PlayerManager {
 
                 if (!player.hasVehicle()) {
                     LOGGER.warn("Couldn't reattach entity to player");
-                    serverWorld2.removeEntity(entity);
+                    entity.discard();
 
                     for (Entity entity3 : entity.getPassengersDeep()) {
-                        serverWorld2.removeEntity(entity3);
+                        entity3.discard();
                     }
                 }
             }
@@ -352,20 +352,12 @@ public abstract class PlayerManager {
             if (entity.hasPlayerRider()) {
                 LOGGER.debug("Removing player mount");
                 player.stopRiding();
-                serverWorld.removeEntity(entity);
-                entity.removed = true;
-
-                for (Entity entity2 : entity.getPassengersDeep()) {
-                    serverWorld.removeEntity(entity2);
-                    entity2.removed = true;
-                }
-
-                serverWorld.getChunk(player.chunkX, player.chunkZ).markDirty();
+                entity.method_31748().forEach(entityx -> entityx.setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER));
             }
         }
 
         player.detach();
-        serverWorld.removePlayer(player);
+        serverWorld.removePlayer(player, Entity.RemovalReason.UNLOADED_WITH_PLAYER);
         player.getAdvancementTracker().clearCriteria();
         this.players.remove(player);
         this.server.getBossBarManager().onPlayerDisconnect(player);
@@ -446,7 +438,7 @@ public abstract class PlayerManager {
 
     public ServerPlayerEntity respawnPlayer(ServerPlayerEntity player, boolean alive) {
         this.players.remove(player);
-        player.getServerWorld().removePlayer(player);
+        player.getServerWorld().removePlayer(player, Entity.RemovalReason.DISCARDED);
         BlockPos blockPos = player.getSpawnPointPosition();
         float f = player.getSpawnAngle();
         boolean bl = player.isSpawnPointSet();
@@ -497,7 +489,7 @@ public abstract class PlayerManager {
             serverPlayerEntity.networkHandler.sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.NO_RESPAWN_BLOCK, 0.0F));
         }
 
-        while (!serverWorld2.isSpaceEmpty(serverPlayerEntity) && serverPlayerEntity.getY() < 256.0) {
+        while (!serverWorld2.isSpaceEmpty(serverPlayerEntity) && serverPlayerEntity.getY() < serverWorld2.getTopHeightLimit()) {
             serverPlayerEntity.updatePosition(serverPlayerEntity.getX(), serverPlayerEntity.getY() + 1.0, serverPlayerEntity.getZ());
         }
 
@@ -721,7 +713,7 @@ public abstract class PlayerManager {
     public void sendPlayerStatus(ServerPlayerEntity player) {
         player.refreshScreenHandler(player.playerScreenHandler);
         player.markHealthDirty();
-        player.networkHandler.sendPacket(new HeldItemChangeS2CPacket(player.inventory.selectedSlot));
+        player.networkHandler.sendPacket(new HeldItemChangeS2CPacket(player.getInventory().selectedSlot));
     }
 
     public int getCurrentPlayerCount() {

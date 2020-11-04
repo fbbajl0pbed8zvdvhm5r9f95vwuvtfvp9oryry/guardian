@@ -38,7 +38,6 @@ import net.minecraft.entity.player.ItemCooldownManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.NetworkSyncedItem;
@@ -78,6 +77,7 @@ import net.minecraft.network.packet.s2c.play.SetTradeOffersS2CPacket;
 import net.minecraft.network.packet.s2c.play.SignEditorOpenS2CPacket;
 import net.minecraft.network.packet.s2c.play.UnloadChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
+import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.scoreboard.ScoreboardCriterion;
@@ -413,8 +413,8 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
                 super.tick();
             }
 
-            for (int i = 0; i < this.inventory.size(); i++) {
-                ItemStack itemStack = this.inventory.getStack(i);
+            for (int i = 0; i < this.getInventory().size(); i++) {
+                ItemStack itemStack = this.getInventory().getStack(i);
                 if (itemStack.getItem().isNetworkSynced()) {
                     Packet<?> packet = ((NetworkSyncedItem)itemStack.getItem()).createSyncPacket(itemStack, this.world, this);
                     if (packet != null) {
@@ -543,7 +543,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     private void forgiveMobAnger() {
         Box box = new Box(this.getBlockPos()).expand(32.0, 10.0, 32.0);
         this.world
-            .getEntitiesIncludingUngeneratedChunks(MobEntity.class, box)
+            .getEntitiesByClass(MobEntity.class, box, EntityPredicates.EXCEPT_SPECTATOR)
             .stream()
             .filter(mobEntity -> mobEntity instanceof Angerable)
             .forEach(mobEntity -> ((Angerable)mobEntity).forgive(this));
@@ -638,7 +638,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         RegistryKey<World> registryKey = serverWorld.getRegistryKey();
         if (registryKey == World.END && destination.getRegistryKey() == World.OVERWORLD) {
             this.detach();
-            this.getServerWorld().removePlayer(this);
+            this.getServerWorld().removePlayer(this, Entity.RemovalReason.CHANGED_DIMENSION);
             if (!this.notInAnyWorld) {
                 this.notInAnyWorld = true;
                 this.networkHandler.sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.GAME_WON, this.seenCredits ? 0.0F : 1.0F));
@@ -664,8 +664,8 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
             this.networkHandler.sendPacket(new DifficultyS2CPacket(worldProperties.getDifficulty(), worldProperties.isDifficultyLocked()));
             PlayerManager playerManager = this.server.getPlayerManager();
             playerManager.sendCommandTree(this);
-            serverWorld.removePlayer(this);
-            this.removed = false;
+            serverWorld.removePlayer(this, Entity.RemovalReason.CHANGED_DIMENSION);
+            this.unsetRemoved();
             TeleportTarget teleportTarget = this.getTeleportTarget(destination);
             if (teleportTarget != null) {
                 serverWorld.getProfiler().push("moving");
@@ -684,7 +684,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
                 serverWorld.getProfiler().pop();
                 this.worldChanged(serverWorld);
                 this.interactionManager.setWorld(destination);
-                this.networkHandler.sendPacket(new PlayerAbilitiesS2CPacket(this.abilities));
+                this.networkHandler.sendPacket(new PlayerAbilitiesS2CPacket(this.getAbilities()));
                 playerManager.sendWorldInfo(this, destination);
                 playerManager.sendPlayerStatus(this);
 
@@ -874,7 +874,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
 
     @Override
     public boolean isInvulnerableTo(DamageSource damageSource) {
-        return super.isInvulnerableTo(damageSource) || this.isInTeleportationState() || this.abilities.invulnerable && damageSource == DamageSource.WITHER;
+        return super.isInvulnerableTo(damageSource) || this.isInTeleportationState() || this.getAbilities().invulnerable && damageSource == DamageSource.WITHER;
     }
 
     @Override
@@ -916,7 +916,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         }
 
         this.incrementScreenHandlerSyncId();
-        ScreenHandler screenHandler = factory.createMenu(this.screenHandlerSyncId, this.inventory, this);
+        ScreenHandler screenHandler = factory.createMenu(this.screenHandlerSyncId, this.getInventory(), this);
         if (screenHandler == null) {
             if (this.isSpectator()) {
                 this.sendMessage(new TranslatableText("container.spectatorCantOpen").formatted(Formatting.RED), true);
@@ -944,14 +944,13 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
 
         this.incrementScreenHandlerSyncId();
         this.networkHandler.sendPacket(new OpenHorseScreenS2CPacket(this.screenHandlerSyncId, inventory.size(), horse.getEntityId()));
-        this.currentScreenHandler = new HorseScreenHandler(this.screenHandlerSyncId, this.inventory, inventory, horse);
+        this.currentScreenHandler = new HorseScreenHandler(this.screenHandlerSyncId, this.getInventory(), inventory, horse);
         this.currentScreenHandler.addListener(this);
     }
 
     @Override
     public void openEditBookScreen(ItemStack book, Hand hand) {
-        Item item = book.getItem();
-        if (item == Items.WRITTEN_BOOK) {
+        if (book.isOf(Items.WRITTEN_BOOK)) {
             if (WrittenBookItem.resolve(book, this.getCommandSource(), this)) {
                 this.currentScreenHandler.sendContentUpdates();
             }
@@ -970,7 +969,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     public void onSlotUpdate(ScreenHandler handler, int slotId, ItemStack stack) {
         if (!(handler.getSlot(slotId) instanceof CraftingResultSlot)) {
             if (handler == this.playerScreenHandler) {
-                Criteria.INVENTORY_CHANGED.trigger(this, this.inventory, stack);
+                Criteria.INVENTORY_CHANGED.trigger(this, this.getInventory(), stack);
             }
 
             if (!this.skipPacketSlotUpdates) {
@@ -989,7 +988,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     @Override
     public void onHandlerRegistered(ScreenHandler handler, DefaultedList<ItemStack> stacks) {
         this.networkHandler.sendPacket(new InventoryS2CPacket(handler.syncId, stacks));
-        this.networkHandler.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(-1, -1, this.inventory.getCursorStack()));
+        this.networkHandler.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(-1, -1, this.getInventory().getCursorStack()));
     }
 
     @Override
@@ -997,9 +996,6 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         this.networkHandler.sendPacket(new ScreenHandlerPropertyUpdateS2CPacket(handler.syncId, property, value));
     }
 
-    /**
-     * Closes the current handled screen and sends a screen closing packet to the client.
-     */
     @Override
     public void closeHandledScreen() {
         this.networkHandler.sendPacket(new CloseScreenS2CPacket(this.currentScreenHandler.syncId));
@@ -1008,7 +1004,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
 
     public void updateCursorStack() {
         if (!this.skipPacketSlotUpdates) {
-            this.networkHandler.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(-1, -1, this.inventory.getCursorStack()));
+            this.networkHandler.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(-1, -1, this.getInventory().getCursorStack()));
         }
     }
 
@@ -1118,7 +1114,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
 
     public void copyFrom(ServerPlayerEntity oldPlayer, boolean alive) {
         if (alive) {
-            this.inventory.clone(oldPlayer.inventory);
+            this.getInventory().clone(oldPlayer.getInventory());
             this.setHealth(oldPlayer.getHealth());
             this.hungerManager = oldPlayer.hungerManager;
             this.experienceLevel = oldPlayer.experienceLevel;
@@ -1127,7 +1123,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
             this.setScore(oldPlayer.getScore());
             this.lastNetherPortalPosition = oldPlayer.lastNetherPortalPosition;
         } else if (this.world.getGameRules().getBoolean(GameRules.KEEP_INVENTORY) || oldPlayer.isSpectator()) {
-            this.inventory.clone(oldPlayer.inventory);
+            this.getInventory().clone(oldPlayer.getInventory());
             this.experienceLevel = oldPlayer.experienceLevel;
             this.totalExperience = oldPlayer.totalExperience;
             this.experienceProgress = oldPlayer.experienceProgress;
@@ -1202,7 +1198,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     @Override
     public void sendAbilitiesUpdate() {
         if (this.networkHandler != null) {
-            this.networkHandler.sendPacket(new PlayerAbilitiesS2CPacket(this.abilities));
+            this.networkHandler.sendPacket(new PlayerAbilitiesS2CPacket(this.getAbilities()));
             this.updatePotionVisibility();
         }
     }
@@ -1278,8 +1274,8 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         return this.clientChatVisibility;
     }
 
-    public void sendResourcePackUrl(String url, String hash) {
-        this.networkHandler.sendPacket(new ResourcePackSendS2CPacket(url, hash));
+    public void sendResourcePackUrl(String url, String hash, boolean required) {
+        this.networkHandler.sendPacket(new ResourcePackSendS2CPacket(url, hash, required));
     }
 
     @Override
@@ -1400,8 +1396,8 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
                 );
             this.networkHandler.sendPacket(new DifficultyS2CPacket(worldProperties.getDifficulty(), worldProperties.isDifficultyLocked()));
             this.server.getPlayerManager().sendCommandTree(this);
-            serverWorld.removePlayer(this);
-            this.removed = false;
+            serverWorld.removePlayer(this, Entity.RemovalReason.CHANGED_DIMENSION);
+            this.unsetRemoved();
             this.refreshPositionAndAngles(x, y, z, yaw, pitch);
             this.setWorld(targetWorld);
             targetWorld.onPlayerTeleport(this);

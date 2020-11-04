@@ -110,8 +110,8 @@ public class HoverEvent {
         public static final HoverEvent.Action<HoverEvent.EntityContent> SHOW_ENTITY = new HoverEvent.Action<>(
             "show_entity", true, HoverEvent.EntityContent::parse, HoverEvent.EntityContent::toJson, HoverEvent.EntityContent::parse
         );
-        private static final Map<String, HoverEvent.Action> BY_NAME = Stream.of(SHOW_TEXT, SHOW_ITEM, SHOW_ENTITY)
-            .collect(ImmutableMap.toImmutableMap(HoverEvent.Action::getName, action -> (HoverEvent.Action)action));
+        private static final Map<String, HoverEvent.Action<?>> BY_NAME = Stream.of(SHOW_TEXT, SHOW_ITEM, SHOW_ENTITY)
+            .collect(ImmutableMap.toImmutableMap(HoverEvent.Action::getName, action -> (HoverEvent.Action<?>)action));
         private final String name;
         private final boolean parsable;
         private final Function<JsonElement, T> deserializer;
@@ -137,7 +137,7 @@ public class HoverEvent {
         }
 
         @Nullable
-        public static HoverEvent.Action byName(String name) {
+        public static HoverEvent.Action<?> byName(String name) {
             return BY_NAME.get(name);
         }
 

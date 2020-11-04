@@ -302,7 +302,7 @@ public class OceanRuinGenerator {
                 BlockState blockState = blockView.getBlockState(mutable);
 
                 for (FluidState fluidState = blockView.getFluidState(mutable);
-                    (blockState.isAir() || fluidState.isIn(FluidTags.WATER) || blockState.getBlock().isIn(BlockTags.ICE)) && o > 1;
+                    (blockState.isAir() || fluidState.isIn(FluidTags.WATER) || blockState.isIn(BlockTags.ICE)) && o > blockView.getBottomHeightLimit() + 1;
                     fluidState = blockView.getFluidState(mutable)
                 ) {
                     mutable.set(m, --o, n);

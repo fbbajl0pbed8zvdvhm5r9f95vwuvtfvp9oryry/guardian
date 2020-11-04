@@ -166,7 +166,7 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
             if (bedPart == BedPart.FOOT) {
                 BlockPos blockPos = pos.offset(getDirectionTowardsOtherPart(bedPart, state.get(FACING)));
                 BlockState blockState = world.getBlockState(blockPos);
-                if (blockState.getBlock() == this && blockState.get(PART) == BedPart.HEAD) {
+                if (blockState.isOf(this) && blockState.get(PART) == BedPart.HEAD) {
                     world.setBlockState(blockPos, Blocks.AIR.getDefaultState(), 35);
                     world.syncWorldEvent(player, 2001, blockPos, Block.getRawIdFromState(blockState));
                 }
@@ -288,8 +288,8 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockView world) {
-        return new BedBlockEntity(this.color);
+    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return new BedBlockEntity(pos, state, this.color);
     }
 
     @Override
@@ -303,12 +303,6 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
         }
     }
 
-    @Override
-    public boolean canPathfindThrough(BlockState state, BlockView world, BlockPos pos, NavigationType type) {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
         return this.color;
     }
@@ -318,6 +312,11 @@ public class BedBlock extends HorizontalFacingBlock implements BlockEntityProvid
     public long getRenderingSeed(BlockState state, BlockPos pos) {
         BlockPos blockPos = pos.offset(state.get(FACING), state.get(PART) == BedPart.HEAD ? 0 : 1);
         return MathHelper.hashCode(blockPos.getX(), pos.getY(), blockPos.getZ());
+    }
+
+    @Override
+    public boolean canPathfindThrough(BlockState state, BlockView world, BlockPos pos, NavigationType type) {
+        return false;
     }
 
     private static int[][] method_30838(Direction direction, Direction direction2) {

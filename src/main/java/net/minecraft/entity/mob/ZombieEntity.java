@@ -435,7 +435,7 @@ public class ZombieEntity extends HostileEntity {
 
     @Override
     public boolean canPickupItem(ItemStack stack) {
-        return stack.getItem() == Items.EGG && this.isBaby() && this.hasVehicle() ? false : super.canPickupItem(stack);
+        return stack.isOf(Items.EGG) && this.isBaby() && this.hasVehicle() ? false : super.canPickupItem(stack);
     }
 
     @Nullable

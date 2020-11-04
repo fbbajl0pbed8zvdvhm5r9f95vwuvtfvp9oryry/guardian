@@ -97,6 +97,7 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -129,7 +130,7 @@ public abstract class PlayerEntity extends LivingEntity {
         PlayerEntity.class, TrackedDataHandlerRegistry.TAG_COMPOUND
     );
     private long shoulderEntityAddedTime;
-    public final PlayerInventory inventory = new PlayerInventory(this);
+    private final PlayerInventory inventory = new PlayerInventory(this);
     protected EnderChestInventory enderChestInventory = new EnderChestInventory();
     public final PlayerScreenHandler playerScreenHandler;
     public ScreenHandler currentScreenHandler;
@@ -146,7 +147,7 @@ public abstract class PlayerEntity extends LivingEntity {
     public double capeZ;
     private int sleepTimer;
     protected boolean isSubmergedInWater;
-    public final PlayerAbilities abilities = new PlayerAbilities();
+    private final PlayerAbilities abilities = new PlayerAbilities();
     public int experienceLevel;
     public int totalExperience;
     public float experienceProgress;
@@ -299,7 +300,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     private void updateTurtleHelmet() {
         ItemStack itemStack = this.getEquippedStack(EquipmentSlot.HEAD);
-        if (itemStack.getItem() == Items.TURTLE_HELMET && !this.isSubmergedIn(FluidTags.WATER)) {
+        if (itemStack.isOf(Items.TURTLE_HELMET) && !this.isSubmergedIn(FluidTags.WATER)) {
             this.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, 200, 0, false, false, true));
         }
     }
@@ -521,19 +522,26 @@ public abstract class PlayerEntity extends LivingEntity {
         this.strideDistance = this.strideDistance + (g - this.strideDistance) * 0.4F;
         if (this.getHealth() > 0.0F && !this.isSpectator()) {
             Box box;
-            if (this.hasVehicle() && !this.getVehicle().removed) {
+            if (this.hasVehicle() && !this.getVehicle().isRemoved()) {
                 box = this.getBoundingBox().union(this.getVehicle().getBoundingBox()).expand(1.0, 0.0, 1.0);
             } else {
                 box = this.getBoundingBox().expand(1.0, 0.5, 1.0);
             }
 
             List<Entity> list = this.world.getOtherEntities(this, box);
+            List<Entity> list2 = Lists.newArrayList();
 
             for (int i = 0; i < list.size(); i++) {
                 Entity entity = list.get(i);
-                if (!entity.removed) {
+                if (entity.getType() == EntityType.EXPERIENCE_ORB) {
+                    list2.add(entity);
+                } else if (!entity.isRemoved()) {
                     this.collideWithEntity(entity);
                 }
+            }
+
+            if (!list2.isEmpty()) {
+                this.collideWithEntity(Util.method_32309(list2, this.random));
             }
         }
 
@@ -880,7 +888,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     protected void damageShield(float amount) {
-        if (this.activeItemStack.getItem() == Items.SHIELD) {
+        if (this.activeItemStack.isOf(Items.SHIELD)) {
             if (!this.world.isClient) {
                 this.incrementStat(Stats.USED.getOrCreateStat(this.activeItemStack.getItem()));
             }
@@ -1005,8 +1013,8 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public void method_29239() {
-        super.method_29239();
+    public void dismountVehicle() {
+        super.dismountVehicle();
         this.ridingCooldown = 0;
     }
 
@@ -1016,7 +1024,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public boolean method_29920() {
+    public boolean shouldSwimInFluids() {
         return !this.abilities.flying;
     }
 
@@ -1305,8 +1313,8 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public void remove() {
-        super.remove();
+    public void remove(Entity.RemovalReason reason) {
+        super.remove(reason);
         this.playerScreenHandler.close(this);
         if (this.currentScreenHandler != null) {
             this.currentScreenHandler.close(this);
@@ -1323,6 +1331,14 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public GameProfile getGameProfile() {
         return this.gameProfile;
+    }
+
+    public PlayerInventory getInventory() {
+        return this.inventory;
+    }
+
+    public PlayerAbilities getAbilities() {
+        return this.abilities;
     }
 
     public Either<PlayerEntity.SleepFailureReason, Unit> trySleep(BlockPos pos) {
@@ -1370,6 +1386,10 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    /**
+     * Returns whether this player has been sleeping long enough to count towards
+     * resetting the time of day and weather of the server.
+     */
     public boolean isSleepingLongEnough() {
         return this.isSleeping() && this.sleepTimer >= 100;
     }
@@ -1558,7 +1578,7 @@ public abstract class PlayerEntity extends LivingEntity {
     public boolean checkFallFlying() {
         if (!this.onGround && !this.isFallFlying() && !this.isTouchingWater() && !this.hasStatusEffect(StatusEffects.LEVITATION)) {
             ItemStack itemStack = this.getEquippedStack(EquipmentSlot.CHEST);
-            if (itemStack.getItem() == Items.ELYTRA && ElytraItem.isUsable(itemStack)) {
+            if (itemStack.isOf(Items.ELYTRA) && ElytraItem.isUsable(itemStack)) {
                 this.startFallFlying();
                 return true;
             }
@@ -1822,6 +1842,9 @@ public abstract class PlayerEntity extends LivingEntity {
         return !this.abilities.flying && !this.isSpectator() && super.isSwimming();
     }
 
+    /**
+     * Returns whether this player is in creative mode.
+     */
     public abstract boolean isCreative();
 
     @Override
@@ -2111,6 +2134,16 @@ public abstract class PlayerEntity extends LivingEntity {
             double o = this.isInSneakingPose() ? -0.2 : 0.07;
             return this.method_30950(f).add(new Vec3d(d, n, o).rotateY(-h));
         }
+    }
+
+    @Override
+    public boolean isPlayer() {
+        return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isUsingSpyglass() {
+        return this.isUsingItem() && this.getActiveItem().isOf(Items.SPYGLASS);
     }
 
     public enum SleepFailureReason {

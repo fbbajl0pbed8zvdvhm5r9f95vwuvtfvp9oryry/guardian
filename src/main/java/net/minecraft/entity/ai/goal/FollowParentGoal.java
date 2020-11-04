@@ -20,7 +20,7 @@ public class FollowParentGoal extends Goal {
             return false;
         }
 
-        List<AnimalEntity> list = this.animal
+        List<? extends AnimalEntity> list = this.animal
             .world
             .getNonSpectatingEntities((Class<? extends AnimalEntity>)this.animal.getClass(), this.animal.getBoundingBox().expand(8.0, 4.0, 8.0));
         AnimalEntity animalEntity = null;

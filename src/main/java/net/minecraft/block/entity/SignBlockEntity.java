@@ -20,6 +20,7 @@ import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
 import net.minecraft.util.DyeColor;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 
@@ -30,8 +31,8 @@ public class SignBlockEntity extends BlockEntity {
     private final OrderedText[] textBeingEdited = new OrderedText[4];
     private DyeColor textColor = DyeColor.BLACK;
 
-    public SignBlockEntity() {
-        super(BlockEntityType.SIGN);
+    public SignBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.SIGN, blockPos, blockState);
     }
 
     @Override
@@ -48,13 +49,13 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void fromTag(BlockState state, CompoundTag tag) {
+    public void fromTag(CompoundTag compoundTag) {
         this.editable = false;
-        super.fromTag(state, tag);
-        this.textColor = DyeColor.byName(tag.getString("Color"), DyeColor.BLACK);
+        super.fromTag(compoundTag);
+        this.textColor = DyeColor.byName(compoundTag.getString("Color"), DyeColor.BLACK);
 
         for (int i = 0; i < 4; i++) {
-            String string = tag.getString("Text" + (i + 1));
+            String string = compoundTag.getString("Text" + (i + 1));
             Text text = Text.Serializer.fromJson(string.isEmpty() ? "\"\"" : string);
             if (this.world instanceof ServerWorld) {
                 try {

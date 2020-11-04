@@ -54,15 +54,15 @@ public class LecternBlock extends BlockWithEntity {
         BASE_SHAPE
     );
     public static final VoxelShape EAST_SHAPE = VoxelShapes.union(
-        Block.createCuboidShape(15.0, 10.0, 0.0, 10.666667, 14.0, 16.0),
-        Block.createCuboidShape(10.666667, 12.0, 0.0, 6.333333, 16.0, 16.0),
-        Block.createCuboidShape(6.333333, 14.0, 0.0, 2.0, 18.0, 16.0),
+        Block.createCuboidShape(10.666667, 10.0, 0.0, 15.0, 14.0, 16.0),
+        Block.createCuboidShape(6.333333, 12.0, 0.0, 10.666667, 16.0, 16.0),
+        Block.createCuboidShape(2.0, 14.0, 0.0, 6.333333, 18.0, 16.0),
         BASE_SHAPE
     );
     public static final VoxelShape SOUTH_SHAPE = VoxelShapes.union(
-        Block.createCuboidShape(0.0, 10.0, 15.0, 16.0, 14.0, 10.666667),
-        Block.createCuboidShape(0.0, 12.0, 10.666667, 16.0, 16.0, 6.333333),
-        Block.createCuboidShape(0.0, 14.0, 6.333333, 16.0, 18.0, 2.0),
+        Block.createCuboidShape(0.0, 10.0, 10.666667, 16.0, 14.0, 15.0),
+        Block.createCuboidShape(0.0, 12.0, 6.333333, 16.0, 16.0, 10.666667),
+        Block.createCuboidShape(0.0, 14.0, 2.0, 16.0, 18.0, 6.333333),
         BASE_SHAPE
     );
 
@@ -139,10 +139,9 @@ public class LecternBlock extends BlockWithEntity {
         builder.add(FACING, POWERED, HAS_BOOK);
     }
 
-    @Nullable
     @Override
-    public BlockEntity createBlockEntity(BlockView world) {
-        return new LecternBlockEntity();
+    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return new LecternBlockEntity(pos, state);
     }
 
     public static boolean putBookIfAbsent(World world, BlockPos pos, BlockState state, ItemStack book) {
@@ -264,7 +263,7 @@ public class LecternBlock extends BlockWithEntity {
             return ActionResult.success(world.isClient);
         } else {
             ItemStack itemStack = player.getStackInHand(hand);
-            return !itemStack.isEmpty() && !itemStack.getItem().isIn(ItemTags.LECTERN_BOOKS) ? ActionResult.CONSUME : ActionResult.PASS;
+            return !itemStack.isEmpty() && !itemStack.isIn(ItemTags.LECTERN_BOOKS) ? ActionResult.CONSUME : ActionResult.PASS;
         }
     }
 

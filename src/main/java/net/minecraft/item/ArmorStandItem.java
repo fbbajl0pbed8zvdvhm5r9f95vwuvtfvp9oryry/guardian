@@ -43,11 +43,10 @@ public class ArmorStandItem extends Item {
                     return ActionResult.FAIL;
                 }
 
-                serverWorld.spawnEntityAndPassengers(armorStandEntity);
                 float f = MathHelper.floor((MathHelper.wrapDegrees(context.getPlayerYaw() - 180.0F) + 22.5F) / 45.0F) * 45.0F;
                 armorStandEntity.refreshPositionAndAngles(armorStandEntity.getX(), armorStandEntity.getY(), armorStandEntity.getZ(), f, 0.0F);
                 this.setRotations(armorStandEntity, world.random);
-                world.spawnEntity(armorStandEntity);
+                serverWorld.spawnEntityAndPassengers(armorStandEntity);
                 world.playSound(
                     null,
                     armorStandEntity.getX(),

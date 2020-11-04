@@ -45,7 +45,7 @@ public class UploadInfo extends ValueObject {
                 }
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse UploadInfo: " + exception.getMessage());
+            LOGGER.error("Could not parse UploadInfo: {}", exception.getMessage());
         }
 
         return null;

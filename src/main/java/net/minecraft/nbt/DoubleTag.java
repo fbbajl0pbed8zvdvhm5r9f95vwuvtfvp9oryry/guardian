@@ -3,8 +3,7 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
+import net.minecraft.class_5627;
 import net.minecraft.util.math.MathHelper;
 
 public class DoubleTag extends AbstractNumberTag {
@@ -55,11 +54,6 @@ public class DoubleTag extends AbstractNumberTag {
         return READER;
     }
 
-    @Override
-    public String toString() {
-        return this.value + "d";
-    }
-
     public DoubleTag copy() {
         return this;
     }
@@ -76,9 +70,8 @@ public class DoubleTag extends AbstractNumberTag {
     }
 
     @Override
-    public Text toText(String indent, int depth) {
-        Text text = new LiteralText("d").formatted(RED);
-        return new LiteralText(String.valueOf(this.value)).append(text).formatted(GOLD);
+    public void method_32289(class_5627 lvt1) {
+        lvt1.method_32293(this);
     }
 
     @Override

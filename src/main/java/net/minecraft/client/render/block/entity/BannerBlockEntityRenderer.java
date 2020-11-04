@@ -4,6 +4,11 @@ import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5603;
+import net.minecraft.class_5606;
+import net.minecraft.class_5607;
+import net.minecraft.class_5609;
+import net.minecraft.class_5610;
 import net.minecraft.block.BannerBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.WallBannerBlock;
@@ -14,6 +19,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.model.ModelLoader;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
@@ -23,22 +29,25 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class BannerBlockEntityRenderer extends BlockEntityRenderer<BannerBlockEntity> {
-    private final ModelPart banner = createBanner();
-    private final ModelPart pillar = new ModelPart(64, 64, 44, 0);
+public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBlockEntity> {
+    private final ModelPart banner;
+    private final ModelPart pillar;
     private final ModelPart crossbar;
 
-    public BannerBlockEntityRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        super(blockEntityRenderDispatcher);
-        this.pillar.addCuboid(-1.0F, -30.0F, -1.0F, 2.0F, 42.0F, 2.0F, 0.0F);
-        this.crossbar = new ModelPart(64, 64, 0, 42);
-        this.crossbar.addCuboid(-10.0F, -32.0F, -1.0F, 20.0F, 2.0F, 2.0F, 0.0F);
+    public BannerBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
+        ModelPart modelPart = context.getLayerModelPart(EntityModelLayers.BANNER);
+        this.banner = modelPart.method_32086("flag");
+        this.pillar = modelPart.method_32086("pole");
+        this.crossbar = modelPart.method_32086("bar");
     }
 
-    public static ModelPart createBanner() {
-        ModelPart modelPart = new ModelPart(64, 64, 0, 0);
-        modelPart.addCuboid(-10.0F, 0.0F, -2.0F, 20.0F, 40.0F, 1.0F, 0.0F);
-        return modelPart;
+    public static class_5607 method_32135() {
+        class_5609 lvt0 = new class_5609();
+        class_5610 lvt1 = lvt0.method_32111();
+        lvt1.method_32117("flag", class_5606.method_32108().method_32101(0, 0).method_32097(-10.0F, 0.0F, -2.0F, 20.0F, 40.0F, 1.0F), class_5603.field_27701);
+        lvt1.method_32117("pole", class_5606.method_32108().method_32101(44, 0).method_32097(-1.0F, -30.0F, -1.0F, 2.0F, 42.0F, 2.0F), class_5603.field_27701);
+        lvt1.method_32117("bar", class_5606.method_32108().method_32101(0, 42).method_32097(-10.0F, -32.0F, -1.0F, 20.0F, 2.0F, 2.0F), class_5603.field_27701);
+        return class_5607.method_32110(lvt0, 64, 64);
     }
 
     public void render(BannerBlockEntity bannerBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {

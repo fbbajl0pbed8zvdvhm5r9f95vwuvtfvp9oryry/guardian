@@ -56,5 +56,11 @@ public interface Recipe<C extends Inventory> {
     RecipeSerializer<?> getSerializer();
 
     RecipeType<?> getType();
+
+    @Environment(EnvType.CLIENT)
+    default boolean method_31584() {
+        DefaultedList<Ingredient> defaultedList = this.getPreviewInputs();
+        return defaultedList.isEmpty() || defaultedList.stream().anyMatch(ingredient -> ingredient.getMatchingStacksClient().length == 0);
+    }
 }
 

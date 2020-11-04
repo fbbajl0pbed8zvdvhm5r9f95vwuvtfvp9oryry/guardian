@@ -3,8 +3,7 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
+import net.minecraft.class_5627;
 import net.minecraft.util.math.MathHelper;
 
 public class FloatTag extends AbstractNumberTag {
@@ -55,11 +54,6 @@ public class FloatTag extends AbstractNumberTag {
         return READER;
     }
 
-    @Override
-    public String toString() {
-        return this.value + "f";
-    }
-
     public FloatTag copy() {
         return this;
     }
@@ -75,9 +69,8 @@ public class FloatTag extends AbstractNumberTag {
     }
 
     @Override
-    public Text toText(String indent, int depth) {
-        Text text = new LiteralText("f").formatted(RED);
-        return new LiteralText(String.valueOf(this.value)).append(text).formatted(GOLD);
+    public void method_32289(class_5627 lvt1) {
+        lvt1.method_32295(this);
     }
 
     @Override

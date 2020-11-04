@@ -14,9 +14,8 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
-public class CampfireBlockEntityRenderer extends BlockEntityRenderer<CampfireBlockEntity> {
-    public CampfireBlockEntityRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        super(blockEntityRenderDispatcher);
+public class CampfireBlockEntityRenderer implements BlockEntityRenderer<CampfireBlockEntity> {
+    public CampfireBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
     }
 
     public void render(CampfireBlockEntity campfireBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {

@@ -24,7 +24,7 @@ public abstract class AbstractPiglinEntity extends HostileEntity {
     protected static final TrackedData<Boolean> IMMUNE_TO_ZOMBIFICATION = DataTracker.registerData(
         AbstractPiglinEntity.class, TrackedDataHandlerRegistry.BOOLEAN
     );
-    protected int timeInOverworld = 0;
+    protected int timeInOverworld;
 
     public AbstractPiglinEntity(EntityType<? extends AbstractPiglinEntity> entityType, World world) {
         super(entityType, world);

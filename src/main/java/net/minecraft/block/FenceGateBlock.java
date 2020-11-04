@@ -111,7 +111,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     private boolean isWall(BlockState state) {
-        return state.getBlock().isIn(BlockTags.WALLS);
+        return state.isIn(BlockTags.WALLS);
     }
 
     @Override

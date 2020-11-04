@@ -26,7 +26,6 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.world.World;
 
 public class PlayerInventory implements Inventory, Nameable {
     public final DefaultedList<ItemStack> main = DefaultedList.ofSize(36, ItemStack.EMPTY);
@@ -52,14 +51,10 @@ public class PlayerInventory implements Inventory, Nameable {
 
     private boolean canStackAddMore(ItemStack existingStack, ItemStack stack) {
         return !existingStack.isEmpty()
-            && this.areItemsEqual(existingStack, stack)
+            && ItemStack.method_31577(existingStack, stack)
             && existingStack.isStackable()
             && existingStack.getCount() < existingStack.getMaxCount()
             && existingStack.getCount() < this.getMaxCountPerStack();
-    }
-
-    private boolean areItemsEqual(ItemStack stack1, ItemStack stack2) {
-        return stack1.getItem() == stack2.getItem() && ItemStack.areTagsEqual(stack1, stack2);
     }
 
     public int getEmptySlot() {
@@ -106,9 +101,9 @@ public class PlayerInventory implements Inventory, Nameable {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getSlotWithStack(ItemStack stack) {
+    public int getSlotWithStack(ItemStack itemStack) {
         for (int i = 0; i < this.main.size(); i++) {
-            if (!this.main.get(i).isEmpty() && this.areItemsEqual(stack, this.main.get(i))) {
+            if (!this.main.get(i).isEmpty() && ItemStack.method_31577(itemStack, this.main.get(i))) {
                 return i;
             }
         }
@@ -120,7 +115,7 @@ public class PlayerInventory implements Inventory, Nameable {
         for (int i = 0; i < this.main.size(); i++) {
             ItemStack itemStack2 = this.main.get(i);
             if (!this.main.get(i).isEmpty()
-                && this.areItemsEqual(itemStack, this.main.get(i))
+                && ItemStack.method_31577(itemStack, this.main.get(i))
                 && !this.main.get(i).isDamaged()
                 && !itemStack2.hasEnchantments()
                 && !itemStack2.hasCustomName()) {
@@ -272,7 +267,7 @@ public class PlayerInventory implements Inventory, Nameable {
                     this.main.get(slot).setCooldown(5);
                     stack.setCount(0);
                     return true;
-                } else if (this.player.abilities.creativeMode) {
+                } else if (this.player.getAbilities().creativeMode) {
                     stack.setCount(0);
                     return true;
                 } else {
@@ -289,7 +284,7 @@ public class PlayerInventory implements Inventory, Nameable {
                     }
                 } while (!stack.isEmpty() && stack.getCount() < i);
 
-                if (stack.getCount() == i && this.player.abilities.creativeMode) {
+                if (stack.getCount() == i && this.player.getAbilities().creativeMode) {
                     stack.setCount(0);
                     return true;
                 } else {
@@ -306,23 +301,21 @@ public class PlayerInventory implements Inventory, Nameable {
         }
     }
 
-    public void offerOrDrop(World world, ItemStack stack) {
-        if (!world.isClient) {
-            while (!stack.isEmpty()) {
-                int i = this.getOccupiedSlotWithRoomForStack(stack);
-                if (i == -1) {
-                    i = this.getEmptySlot();
-                }
+    public void offerOrDrop(ItemStack itemStack) {
+        while (!itemStack.isEmpty()) {
+            int i = this.getOccupiedSlotWithRoomForStack(itemStack);
+            if (i == -1) {
+                i = this.getEmptySlot();
+            }
 
-                if (i == -1) {
-                    this.player.dropItem(stack, false);
-                    break;
-                }
+            if (i == -1) {
+                this.player.dropItem(itemStack, false);
+                break;
+            }
 
-                int j = stack.getMaxCount() - this.getStack(i).getCount();
-                if (this.insertStack(i, stack.split(j))) {
-                    ((ServerPlayerEntity)this.player).networkHandler.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(-2, i, this.getStack(i)));
-                }
+            int j = itemStack.getMaxCount() - this.getStack(i).getCount();
+            if (this.insertStack(i, itemStack.split(j)) && this.player instanceof ServerPlayerEntity) {
+                ((ServerPlayerEntity)this.player).networkHandler.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(-2, i, this.getStack(i)));
             }
         }
     }
@@ -555,7 +548,7 @@ public class PlayerInventory implements Inventory, Nameable {
 
     @Override
     public boolean canPlayerUse(PlayerEntity player) {
-        return this.player.removed ? false : !(player.squaredDistanceTo(this.player) > 64.0);
+        return this.player.isRemoved() ? false : !(player.squaredDistanceTo(this.player) > 64.0);
     }
 
     public boolean contains(ItemStack stack) {
@@ -574,7 +567,7 @@ public class PlayerInventory implements Inventory, Nameable {
     public boolean contains(Tag<Item> tag) {
         for (List<ItemStack> list : this.combinedInventory) {
             for (ItemStack itemStack : list) {
-                if (!itemStack.isEmpty() && tag.contains(itemStack.getItem())) {
+                if (!itemStack.isEmpty() && itemStack.isIn(tag)) {
                     return true;
                 }
             }

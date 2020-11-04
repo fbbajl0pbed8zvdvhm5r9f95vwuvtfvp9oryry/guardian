@@ -41,14 +41,14 @@ public class TimerCallbackSerializer<C> {
         Identifier identifier = Identifier.tryParse(tag.getString("Type"));
         TimerCallback.Serializer<C, ?> serializer = this.serializersByType.get(identifier);
         if (serializer == null) {
-            LOGGER.error("Failed to deserialize timer callback: " + tag);
+            LOGGER.error("Failed to deserialize timer callback: {}", tag);
             return null;
         }
 
         try {
             return serializer.deserialize(tag);
         } catch (Exception exception) {
-            LOGGER.error("Failed to deserialize timer callback: " + tag, exception);
+            LOGGER.error("Failed to deserialize timer callback: {}", tag, exception);
             return null;
         }
     }

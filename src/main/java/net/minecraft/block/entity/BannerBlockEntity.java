@@ -3,7 +3,6 @@ package net.minecraft.block.entity;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,25 +17,26 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Nameable;
+import net.minecraft.util.math.BlockPos;
 
 public class BannerBlockEntity extends BlockEntity implements Nameable {
     @Nullable
     private Text customName;
-    @Nullable
-    private DyeColor baseColor = DyeColor.WHITE;
+    private DyeColor baseColor;
     @Nullable
     private ListTag patternListTag;
     private boolean patternListTagRead;
     @Nullable
     private List<Pair<BannerPattern, DyeColor>> patterns;
 
-    public BannerBlockEntity() {
-        super(BlockEntityType.BANNER);
+    public BannerBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.BANNER, blockPos, blockState);
+        this.baseColor = ((AbstractBannerBlock)blockState.getBlock()).getColor();
     }
 
-    public BannerBlockEntity(DyeColor baseColor) {
-        this();
-        this.baseColor = baseColor;
+    public BannerBlockEntity(BlockPos blockPos, BlockState blockState, DyeColor dyeColor) {
+        this(blockPos, blockState);
+        this.baseColor = dyeColor;
     }
 
     @Nullable
@@ -90,19 +90,13 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    public void fromTag(BlockState state, CompoundTag tag) {
-        super.fromTag(state, tag);
-        if (tag.contains("CustomName", 8)) {
-            this.customName = Text.Serializer.fromJson(tag.getString("CustomName"));
+    public void fromTag(CompoundTag compoundTag) {
+        super.fromTag(compoundTag);
+        if (compoundTag.contains("CustomName", 8)) {
+            this.customName = Text.Serializer.fromJson(compoundTag.getString("CustomName"));
         }
 
-        if (this.hasWorld()) {
-            this.baseColor = ((AbstractBannerBlock)this.getCachedState().getBlock()).getColor();
-        } else {
-            this.baseColor = null;
-        }
-
-        this.patternListTag = tag.getList("Patterns", 10);
+        this.patternListTag = compoundTag.getList("Patterns", 10);
         this.patterns = null;
         this.patternListTagRead = true;
     }
@@ -126,7 +120,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     @Environment(EnvType.CLIENT)
     public List<Pair<BannerPattern, DyeColor>> getPatterns() {
         if (this.patterns == null && this.patternListTagRead) {
-            this.patterns = method_24280(this.getColorForState(this::getCachedState), this.patternListTag);
+            this.patterns = method_24280(this.baseColor, this.patternListTag);
         }
 
         return this.patterns;
@@ -163,17 +157,13 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         }
     }
 
-    public DyeColor getColorForState(Supplier<BlockState> supplier) {
-        if (this.baseColor == null) {
-            this.baseColor = ((AbstractBannerBlock)supplier.get().getBlock()).getColor();
-        }
-
+    public DyeColor getColorForState() {
         return this.baseColor;
     }
 
     @Environment(EnvType.CLIENT)
-    public ItemStack getPickStack(BlockState state) {
-        ItemStack itemStack = new ItemStack(BannerBlock.getForColor(this.getColorForState(() -> state)));
+    public ItemStack getPickStack() {
+        ItemStack itemStack = new ItemStack(BannerBlock.getForColor(this.baseColor));
         if (this.patternListTag != null && !this.patternListTag.isEmpty()) {
             itemStack.getOrCreateSubTag("BlockEntityTag").put("Patterns", this.patternListTag.copy());
         }

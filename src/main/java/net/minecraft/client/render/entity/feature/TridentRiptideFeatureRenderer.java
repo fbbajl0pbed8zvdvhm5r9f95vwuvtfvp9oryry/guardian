@@ -2,11 +2,18 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5599;
+import net.minecraft.class_5603;
+import net.minecraft.class_5606;
+import net.minecraft.class_5607;
+import net.minecraft.class_5609;
+import net.minecraft.class_5610;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -16,11 +23,19 @@ import net.minecraft.util.Identifier;
 @Environment(EnvType.CLIENT)
 public class TridentRiptideFeatureRenderer<T extends LivingEntity> extends FeatureRenderer<T, PlayerEntityModel<T>> {
     public static final Identifier TEXTURE = new Identifier("textures/entity/trident_riptide.png");
-    private final ModelPart aura = new ModelPart(64, 64, 0, 0);
+    private final ModelPart aura;
 
-    public TridentRiptideFeatureRenderer(FeatureRendererContext<T, PlayerEntityModel<T>> featureRendererContext) {
+    public TridentRiptideFeatureRenderer(FeatureRendererContext<T, PlayerEntityModel<T>> featureRendererContext, class_5599 synchronousResourceReloadListener) {
         super(featureRendererContext);
-        this.aura.addCuboid(-8.0F, -16.0F, -8.0F, 16.0F, 32.0F, 16.0F);
+        ModelPart modelPart = synchronousResourceReloadListener.method_32072(EntityModelLayers.SPIN_ATTACK);
+        this.aura = modelPart.method_32086("box");
+    }
+
+    public static class_5607 method_32200() {
+        class_5609 lvt0 = new class_5609();
+        class_5610 lvt1 = lvt0.method_32111();
+        lvt1.method_32117("box", class_5606.method_32108().method_32101(0, 0).method_32097(-8.0F, -16.0F, -8.0F, 16.0F, 32.0F, 16.0F), class_5603.field_27701);
+        return class_5607.method_32110(lvt0, 64, 64);
     }
 
     public void render(

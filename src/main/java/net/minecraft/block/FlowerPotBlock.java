@@ -45,14 +45,15 @@ public class FlowerPotBlock extends Block {
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack itemStack = player.getStackInHand(hand);
         Item item = itemStack.getItem();
-        Block block = item instanceof BlockItem ? CONTENT_TO_POTTED.getOrDefault(((BlockItem)item).getBlock(), Blocks.AIR) : Blocks.AIR;
-        boolean bl = block == Blocks.AIR;
-        boolean bl2 = this.content == Blocks.AIR;
+        BlockState blockState = (item instanceof BlockItem ? CONTENT_TO_POTTED.getOrDefault(((BlockItem)item).getBlock(), Blocks.AIR) : Blocks.AIR)
+            .getDefaultState();
+        boolean bl = blockState.isOf(Blocks.AIR);
+        boolean bl2 = this.method_31646();
         if (bl != bl2) {
             if (bl2) {
-                world.setBlockState(pos, block.getDefaultState(), 3);
+                world.setBlockState(pos, blockState, 3);
                 player.incrementStat(Stats.POT_FLOWER);
-                if (!player.abilities.creativeMode) {
+                if (!player.getAbilities().creativeMode) {
                     itemStack.decrement(1);
                 }
             } else {
@@ -75,7 +76,11 @@ public class FlowerPotBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public ItemStack getPickStack(BlockView world, BlockPos pos, BlockState state) {
-        return this.content == Blocks.AIR ? super.getPickStack(world, pos, state) : new ItemStack(this.content);
+        return this.method_31646() ? super.getPickStack(world, pos, state) : new ItemStack(this.content);
+    }
+
+    private boolean method_31646() {
+        return this.content == Blocks.AIR;
     }
 
     @Override

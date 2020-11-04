@@ -6,6 +6,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.MobSpawnerLogic;
 import net.minecraft.world.World;
@@ -13,27 +14,26 @@ import net.minecraft.world.World;
 public class SpawnerMinecartEntity extends AbstractMinecartEntity {
     private final MobSpawnerLogic logic = new MobSpawnerLogic() {
         @Override
-        public void sendStatus(int status) {
-            SpawnerMinecartEntity.this.world.sendEntityStatus(SpawnerMinecartEntity.this, (byte)status);
-        }
-
-        @Override
-        public World getWorld() {
-            return SpawnerMinecartEntity.this.world;
-        }
-
-        @Override
-        public BlockPos getPos() {
-            return SpawnerMinecartEntity.this.getBlockPos();
+        public void sendStatus(World world, BlockPos blockPos, int i) {
+            world.sendEntityStatus(SpawnerMinecartEntity.this, (byte)i);
         }
     };
+    private final Runnable field_27012;
 
     public SpawnerMinecartEntity(EntityType<? extends SpawnerMinecartEntity> entityType, World world) {
         super(entityType, world);
+        this.field_27012 = this.method_31553(world);
     }
 
     public SpawnerMinecartEntity(World world, double x, double y, double z) {
         super(EntityType.SPAWNER_MINECART, world, x, y, z);
+        this.field_27012 = this.method_31553(world);
+    }
+
+    private Runnable method_31553(World world) {
+        return world instanceof ServerWorld
+            ? () -> this.logic.method_31588((ServerWorld)world, this.getBlockPos())
+            : () -> this.logic.method_31589(world, this.getBlockPos());
     }
 
     @Override
@@ -49,25 +49,25 @@ public class SpawnerMinecartEntity extends AbstractMinecartEntity {
     @Override
     protected void readCustomDataFromTag(CompoundTag tag) {
         super.readCustomDataFromTag(tag);
-        this.logic.fromTag(tag);
+        this.logic.fromTag(this.world, this.getBlockPos(), tag);
     }
 
     @Override
     protected void writeCustomDataToTag(CompoundTag tag) {
         super.writeCustomDataToTag(tag);
-        this.logic.toTag(tag);
+        this.logic.toTag(this.world, this.getBlockPos(), tag);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void handleStatus(byte status) {
-        this.logic.method_8275(status);
+        this.logic.method_8275(this.world, status);
     }
 
     @Override
     public void tick() {
         super.tick();
-        this.logic.update();
+        this.field_27012.run();
     }
 
     @Override

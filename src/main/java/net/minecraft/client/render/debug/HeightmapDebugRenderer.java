@@ -8,12 +8,14 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.Chunk;
@@ -36,11 +38,11 @@ public class HeightmapDebugRenderer implements DebugRenderer.Renderer {
         BlockPos blockPos = new BlockPos(cameraX, 0.0, cameraZ);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(5, VertexFormats.POSITION_COLOR);
+        bufferBuilder.begin(VertexFormat.DrawMode.TRIANGLE_STRIP, VertexFormats.POSITION_COLOR);
 
-        for (int i = -32; i <= 32; i += 16) {
-            for (int j = -32; j <= 32; j += 16) {
-                Chunk chunk = worldAccess.getChunk(blockPos.add(i, 0, j));
+        for (int i = -2; i <= 2; i++) {
+            for (int j = -2; j <= 2; j++) {
+                Chunk chunk = worldAccess.getChunk(blockPos.add(i * 16, 0, j * 16));
 
                 for (Entry<Heightmap.Type, Heightmap> entry : chunk.getHeightmaps()) {
                     Heightmap.Type type = entry.getKey();
@@ -49,8 +51,8 @@ public class HeightmapDebugRenderer implements DebugRenderer.Renderer {
 
                     for (int k = 0; k < 16; k++) {
                         for (int l = 0; l < 16; l++) {
-                            int m = chunkPos.x * 16 + k;
-                            int n = chunkPos.z * 16 + l;
+                            int m = ChunkSectionPos.method_32205(chunkPos.x, k);
+                            int n = ChunkSectionPos.method_32205(chunkPos.z, l);
                             float f = (float)(worldAccess.getTopY(type, m, n) + type.ordinal() * 0.09375F - cameraY);
                             WorldRenderer.drawBox(
                                 bufferBuilder,

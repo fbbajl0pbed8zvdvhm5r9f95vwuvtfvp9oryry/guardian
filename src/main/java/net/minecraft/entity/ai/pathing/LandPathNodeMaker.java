@@ -51,12 +51,12 @@ public class LandPathNodeMaker extends PathNodeMaker {
     @Override
     public PathNode getStart() {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        int i = MathHelper.floor(this.entity.getY());
+        int i = this.entity.getBlockY();
         BlockState blockState = this.cachedWorld.getBlockState(mutable.set(this.entity.getX(), i, this.entity.getZ()));
         if (!this.entity.canWalkOnFluid(blockState.getFluidState().getFluid())) {
             if (this.canSwim() && this.entity.isTouchingWater()) {
                 while (true) {
-                    if (blockState.getBlock() != Blocks.WATER && blockState.getFluidState() != Fluids.WATER.getStill(false)) {
+                    if (!blockState.isOf(Blocks.WATER) && blockState.getFluidState() != Fluids.WATER.getStill(false)) {
                         i--;
                         break;
                     }
@@ -73,7 +73,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
                             this.cachedWorld.getBlockState(blockPos).isAir()
                                 || this.cachedWorld.getBlockState(blockPos).canPathfindThrough(this.cachedWorld, blockPos, NavigationType.LAND)
                         )
-                        && blockPos.getY() > 0
+                        && blockPos.getY() > this.entity.world.getBottomHeightLimit()
                 ) {
                     blockPos = blockPos.down();
                 }
@@ -272,7 +272,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
                 return pathNode;
             }
 
-            while (y > 0) {
+            while (y > this.entity.world.getBottomHeightLimit()) {
                 pathNodeType2 = this.method_29303(this.entity, x, --y, z);
                 if (pathNodeType2 != PathNodeType.WATER) {
                     return pathNode;
@@ -289,7 +289,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
             int j = y;
 
             while (pathNodeType2 == PathNodeType.OPEN) {
-                if (--y < 0) {
+                if (--y < this.entity.world.getBottomHeightLimit()) {
                     PathNode pathNode2 = this.getNode(x, j, z);
                     pathNode2.type = PathNodeType.BLOCKED;
                     pathNode2.penalty = -1.0F;
@@ -459,7 +459,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
         int j = mutable.getY();
         int k = mutable.getZ();
         PathNodeType pathNodeType = getCommonNodeType(blockView, mutable);
-        if (pathNodeType == PathNodeType.OPEN && j >= 1) {
+        if (pathNodeType == PathNodeType.OPEN && j >= blockView.getBottomHeightLimit() + 1) {
             PathNodeType pathNodeType2 = getCommonNodeType(blockView, mutable.set(i, j - 1, k));
             pathNodeType = pathNodeType2 != PathNodeType.WALKABLE
                     && pathNodeType2 != PathNodeType.OPEN
@@ -559,8 +559,8 @@ public class LandPathNodeMaker extends PathNodeMaker {
                 return PathNodeType.RAIL;
             } else if (block instanceof LeavesBlock) {
                 return PathNodeType.LEAVES;
-            } else if (!block.isIn(BlockTags.FENCES)
-                && !block.isIn(BlockTags.WALLS)
+            } else if (!blockState.isIn(BlockTags.FENCES)
+                && !blockState.isIn(BlockTags.WALLS)
                 && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
                 return !blockState.canPathfindThrough(blockView, blockPos, NavigationType.LAND) ? PathNodeType.BLOCKED : PathNodeType.OPEN;
             } else {

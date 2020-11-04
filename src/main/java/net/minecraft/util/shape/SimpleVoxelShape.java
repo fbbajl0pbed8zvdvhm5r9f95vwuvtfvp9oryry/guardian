@@ -17,7 +17,7 @@ public final class SimpleVoxelShape extends VoxelShape {
     @Override
     protected int getCoordIndex(Direction.Axis axis, double coord) {
         int i = this.voxels.getSize(axis);
-        return MathHelper.clamp(MathHelper.floor(coord * i), -1, i);
+        return MathHelper.floor(MathHelper.clamp(coord * i, -1.0, i));
     }
 }
 

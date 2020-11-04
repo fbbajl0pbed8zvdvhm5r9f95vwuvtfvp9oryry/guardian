@@ -27,8 +27,8 @@ public class HugeFungusFeature extends Feature<HugeFungusFeatureConfig> {
     ) {
         Block block = hugeFungusFeatureConfig.validBaseBlock.getBlock();
         BlockPos blockPos2 = null;
-        Block block2 = structureWorldAccess.getBlockState(blockPos.down()).getBlock();
-        if (block2 == block) {
+        BlockState blockState = structureWorldAccess.getBlockState(blockPos.down());
+        if (blockState.isOf(block)) {
             blockPos2 = blockPos;
         }
 

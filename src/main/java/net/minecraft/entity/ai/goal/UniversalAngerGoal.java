@@ -5,6 +5,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.Angerable;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.GameRules;
 
@@ -38,10 +39,10 @@ public class UniversalAngerGoal<T extends MobEntity & Angerable> extends Goal {
         super.start();
     }
 
-    private List<MobEntity> getOthersInRange() {
+    private List<? extends MobEntity> getOthersInRange() {
         double d = this.mob.getAttributeValue(EntityAttributes.GENERIC_FOLLOW_RANGE);
         Box box = Box.method_29968(this.mob.getPos()).expand(d, 10.0, d);
-        return this.mob.world.getEntitiesIncludingUngeneratedChunks((Class<? extends MobEntity>)this.mob.getClass(), box);
+        return this.mob.world.getEntitiesByClass((Class<? extends MobEntity>)this.mob.getClass(), box, EntityPredicates.EXCEPT_SPECTATOR);
     }
 }
 

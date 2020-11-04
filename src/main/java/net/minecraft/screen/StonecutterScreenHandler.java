@@ -129,7 +129,7 @@ public class StonecutterScreenHandler extends ScreenHandler {
     @Override
     public void onContentChanged(Inventory inventory) {
         ItemStack itemStack = this.inputSlot.getStack();
-        if (itemStack.getItem() != this.inputStack.getItem()) {
+        if (!itemStack.isOf(this.inputStack.getItem())) {
             this.inputStack = itemStack.copy();
             this.updateInput(inventory, itemStack);
         }
@@ -222,7 +222,7 @@ public class StonecutterScreenHandler extends ScreenHandler {
     public void close(PlayerEntity player) {
         super.close(player);
         this.output.removeStack(1);
-        this.context.run((world, blockPos) -> this.dropInventory(player, player.world, this.input));
+        this.context.run((world, blockPos) -> this.dropInventory(player, this.input));
     }
 }
 

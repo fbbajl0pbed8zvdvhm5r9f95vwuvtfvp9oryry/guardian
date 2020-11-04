@@ -4,7 +4,9 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.entity.feature.PandaHeldItemFeatureRenderer;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.PandaEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -25,8 +27,8 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
         enumMap.put(PandaEntity.Gene.AGGRESSIVE, new Identifier("textures/entity/panda/aggressive_panda.png"));
     });
 
-    public PandaEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new PandaEntityModel<>(9, 0.0F), 0.9F);
+    public PandaEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1, new PandaEntityModel<>(lvt1.method_32167(EntityModelLayers.PANDA)), 0.9F);
         this.addFeature(new PandaHeldItemFeatureRenderer(this));
     }
 

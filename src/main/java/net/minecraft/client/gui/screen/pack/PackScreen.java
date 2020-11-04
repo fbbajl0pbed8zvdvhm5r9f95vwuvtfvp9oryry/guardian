@@ -196,6 +196,10 @@ public class PackScreen extends Screen {
             ResourcePack resourcePack = resourcePackProfile.createResourcePack();
             InputStream inputStream = resourcePack.openRoot("pack.png");
         ) {
+            if (inputStream == null) {
+                return UNKNOWN_PACK;
+            }
+
             String string = resourcePackProfile.getName();
             Identifier identifier = new Identifier(
                 "minecraft",
@@ -204,7 +208,7 @@ public class PackScreen extends Screen {
             NativeImage nativeImage = NativeImage.read(inputStream);
             textureManager.registerTexture(identifier, new NativeImageBackedTexture(nativeImage));
             return identifier;
-        } catch (FileNotFoundException var41) {
+        } catch (FileNotFoundException var44) {
         } catch (Exception exception) {
             LOGGER.warn("Failed to load icon from pack {}", resourcePackProfile.getName(), exception);
         }

@@ -6,6 +6,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityTicker;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.CampfireBlockEntity;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -75,7 +77,8 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
             ItemStack itemStack = player.getStackInHand(hand);
             Optional<CampfireCookingRecipe> optional = campfireBlockEntity.getRecipeFor(itemStack);
             if (optional.isPresent()) {
-                if (!world.isClient && campfireBlockEntity.addItem(player.abilities.creativeMode ? itemStack.copy() : itemStack, optional.get().getCookTime())) {
+                if (!world.isClient
+                    && campfireBlockEntity.addItem(player.getAbilities().creativeMode ? itemStack.copy() : itemStack, optional.get().getCookTime())) {
                     player.incrementStat(Stats.INTERACT_WITH_CAMPFIRE);
                     return ActionResult.SUCCESS;
                 }
@@ -287,8 +290,20 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockView world) {
-        return new CampfireBlockEntity();
+    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return new CampfireBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+        if (world.isClient) {
+            return state.get(LIT) ? checkType(type, BlockEntityType.CAMPFIRE, CampfireBlockEntity::clientTick) : null;
+        } else {
+            return state.get(LIT)
+                ? checkType(type, BlockEntityType.CAMPFIRE, CampfireBlockEntity::litServerTick)
+                : checkType(type, BlockEntityType.CAMPFIRE, CampfireBlockEntity::unlitServerTick);
+        }
     }
 
     @Override
@@ -297,11 +312,9 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
     }
 
     public static boolean method_30035(BlockState blockState) {
-        return blockState.method_27851(
-                BlockTags.CAMPFIRES, abstractBlockState -> abstractBlockState.contains(Properties.WATERLOGGED) && abstractBlockState.contains(Properties.LIT)
-            )
-            && !blockState.get(Properties.WATERLOGGED)
-            && !blockState.get(Properties.LIT);
+        return blockState.isIn(BlockTags.CAMPFIRES, abstractBlockState -> abstractBlockState.contains(WATERLOGGED) && abstractBlockState.contains(LIT))
+            && !blockState.get(WATERLOGGED)
+            && !blockState.get(LIT);
     }
 }
 

@@ -10,8 +10,12 @@ public class GameTestBatch {
     private final Collection<TestFunction> testFunctions;
     @Nullable
     private final Consumer<ServerWorld> worldSetter;
+    @Nullable
+    private final Consumer<ServerWorld> field_27801;
 
-    public GameTestBatch(String id, Collection<TestFunction> testFunctions, @Nullable Consumer<ServerWorld> worldSetter) {
+    public GameTestBatch(
+        String id, Collection<TestFunction> testFunctions, @Nullable Consumer<ServerWorld> worldSetter, @Nullable Consumer<ServerWorld> consumer
+    ) {
         if (testFunctions.isEmpty()) {
             throw new IllegalArgumentException("A GameTestBatch must include at least one TestFunction!");
         }
@@ -19,6 +23,7 @@ public class GameTestBatch {
         this.id = id;
         this.testFunctions = testFunctions;
         this.worldSetter = worldSetter;
+        this.field_27801 = consumer;
     }
 
     public String getId() {
@@ -32,6 +37,12 @@ public class GameTestBatch {
     public void setWorld(ServerWorld world) {
         if (this.worldSetter != null) {
             this.worldSetter.accept(world);
+        }
+    }
+
+    public void method_32237(ServerWorld serverWorld) {
+        if (this.field_27801 != null) {
+            this.field_27801.accept(serverWorld);
         }
     }
 }

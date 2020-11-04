@@ -32,21 +32,23 @@ public interface Angerable {
         }
     }
 
-    default void angerFromTag(ServerWorld world, CompoundTag tag) {
-        this.setAngerTime(tag.getInt("AngerTime"));
-        if (!tag.containsUuid("AngryAt")) {
-            this.setAngryAt(null);
-        } else {
-            UUID uUID = tag.getUuid("AngryAt");
-            this.setAngryAt(uUID);
-            Entity entity = world.getEntity(uUID);
-            if (entity != null) {
-                if (entity instanceof MobEntity) {
-                    this.setAttacker((MobEntity)entity);
-                }
+    default void angerFromTag(World world, CompoundTag compoundTag) {
+        this.setAngerTime(compoundTag.getInt("AngerTime"));
+        if (world instanceof ServerWorld) {
+            if (!compoundTag.containsUuid("AngryAt")) {
+                this.setAngryAt(null);
+            } else {
+                UUID uUID = compoundTag.getUuid("AngryAt");
+                this.setAngryAt(uUID);
+                Entity entity = ((ServerWorld)world).getEntity(uUID);
+                if (entity != null) {
+                    if (entity instanceof MobEntity) {
+                        this.setAttacker((MobEntity)entity);
+                    }
 
-                if (entity.getType() == EntityType.PLAYER) {
-                    this.setAttacking((PlayerEntity)entity);
+                    if (entity.getType() == EntityType.PLAYER) {
+                        this.setAttacking((PlayerEntity)entity);
+                    }
                 }
             }
         }

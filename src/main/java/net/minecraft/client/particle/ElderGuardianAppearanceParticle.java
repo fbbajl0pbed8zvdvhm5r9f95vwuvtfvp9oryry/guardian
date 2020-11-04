@@ -10,6 +10,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.ElderGuardianEntityRenderer;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.GuardianEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -19,11 +20,12 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class ElderGuardianAppearanceParticle extends Particle {
-    private final Model model = new GuardianEntityModel();
+    private final Model model;
     private final RenderLayer LAYER = RenderLayer.getEntityTranslucent(ElderGuardianEntityRenderer.TEXTURE);
 
     private ElderGuardianAppearanceParticle(ClientWorld world, double x, double y, double z) {
         super(world, x, y, z);
+        this.model = new GuardianEntityModel(MinecraftClient.getInstance().method_31974().method_32072(EntityModelLayers.ELDER_GUARDIAN));
         this.gravityStrength = 0.0F;
         this.maxAge = 30;
     }

@@ -9,6 +9,7 @@ import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
@@ -65,11 +66,10 @@ public class BlockItem extends Item {
         PlayerEntity playerEntity = itemPlacementContext.getPlayer();
         ItemStack itemStack = itemPlacementContext.getStack();
         BlockState blockState2 = world.getBlockState(blockPos);
-        Block block = blockState2.getBlock();
-        if (block == blockState.getBlock()) {
+        if (blockState2.isOf(blockState.getBlock())) {
             blockState2 = this.placeFromTag(blockPos, world, itemStack, blockState2);
             this.postPlacement(blockPos, world, playerEntity, itemStack, blockState2);
-            block.onPlaced(world, blockPos, blockState2, playerEntity, itemStack);
+            blockState2.getBlock().onPlaced(world, blockPos, blockState2, playerEntity, itemStack);
             if (playerEntity instanceof ServerPlayerEntity) {
                 Criteria.PLACED_BLOCK.trigger((ServerPlayerEntity)playerEntity, blockPos, itemStack);
             }
@@ -84,7 +84,7 @@ public class BlockItem extends Item {
             (blockSoundGroup.getVolume() + 1.0F) / 2.0F,
             blockSoundGroup.getPitch() * 0.8F
         );
-        if (playerEntity == null || !playerEntity.abilities.creativeMode) {
+        if (playerEntity == null || !playerEntity.getAbilities().creativeMode) {
             itemStack.decrement(1);
         }
 
@@ -173,7 +173,7 @@ public class BlockItem extends Item {
                 compoundTag2.putInt("y", pos.getY());
                 compoundTag2.putInt("z", pos.getZ());
                 if (!compoundTag2.equals(compoundTag3)) {
-                    blockEntity.fromTag(world.getBlockState(pos), compoundTag2);
+                    blockEntity.fromTag(compoundTag2);
                     blockEntity.markDirty();
                     return true;
                 }
@@ -208,6 +208,11 @@ public class BlockItem extends Item {
 
     public void appendBlocks(Map<Block, Item> map, Item item) {
         map.put(this.getBlock(), item);
+    }
+
+    @Override
+    public boolean hasStoredInventory() {
+        return !(this.block instanceof ShulkerBoxBlock);
     }
 }
 

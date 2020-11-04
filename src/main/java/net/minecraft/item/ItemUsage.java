@@ -6,16 +6,16 @@ import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
 public class ItemUsage {
-    public static TypedActionResult<ItemStack> consumeHeldItem(World world, PlayerEntity playerEntity, Hand hand) {
-        playerEntity.setCurrentHand(hand);
-        return TypedActionResult.consume(playerEntity.getStackInHand(hand));
+    public static TypedActionResult<ItemStack> consumeHeldItem(World world, PlayerEntity player, Hand hand) {
+        player.setCurrentHand(hand);
+        return TypedActionResult.consume(player.getStackInHand(hand));
     }
 
     public static ItemStack method_30270(ItemStack itemStack, PlayerEntity playerEntity, ItemStack itemStack2, boolean bl) {
-        boolean bl2 = playerEntity.abilities.creativeMode;
+        boolean bl2 = playerEntity.getAbilities().creativeMode;
         if (bl && bl2) {
-            if (!playerEntity.inventory.contains(itemStack2)) {
-                playerEntity.inventory.insertStack(itemStack2);
+            if (!playerEntity.getInventory().contains(itemStack2)) {
+                playerEntity.getInventory().insertStack(itemStack2);
             }
 
             return itemStack;
@@ -28,7 +28,7 @@ public class ItemUsage {
                 return itemStack2;
             }
 
-            if (!playerEntity.inventory.insertStack(itemStack2)) {
+            if (!playerEntity.getInventory().insertStack(itemStack2)) {
                 playerEntity.dropItem(itemStack2, false);
             }
 

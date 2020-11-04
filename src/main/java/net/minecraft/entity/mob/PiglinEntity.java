@@ -59,7 +59,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser {
         BABY_SPEED_BOOST_ID, "Baby speed boost", 0.2F, EntityAttributeModifier.Operation.MULTIPLY_BASE
     );
     private final SimpleInventory inventory = new SimpleInventory(8);
-    private boolean cannotHunt = false;
+    private boolean cannotHunt;
     protected static final ImmutableList<SensorType<? extends Sensor<? super PiglinEntity>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.HURT_BY, SensorType.PIGLIN_SPECIFIC_SENSOR
     );
@@ -326,7 +326,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser {
     public PiglinActivity getActivity() {
         if (this.isDancing()) {
             return PiglinActivity.DANCING;
-        } else if (PiglinBrain.isGoldenItem(this.getOffHandStack().getItem())) {
+        } else if (PiglinBrain.isGoldenItem(this.getOffHandStack())) {
             return PiglinActivity.ADMIRING_ITEM;
         } else if (this.isAttacking() && this.isHoldingTool()) {
             return PiglinActivity.ATTACKING_WITH_MELEE_WEAPON;
@@ -379,7 +379,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser {
     }
 
     protected void equipToOffHand(ItemStack stack) {
-        if (stack.getItem() == PiglinBrain.BARTERING_ITEM) {
+        if (stack.isOf(PiglinBrain.BARTERING_ITEM)) {
             this.equipStack(EquipmentSlot.OFFHAND, stack);
             this.updateDropChances(EquipmentSlot.OFFHAND);
         } else {
@@ -392,7 +392,10 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser {
         return this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && this.canPickUpLoot() && PiglinBrain.canGather(this, stack);
     }
 
-    protected boolean method_24846(ItemStack stack) {
+    /**
+     * Returns whether this piglin can equip into or replace current equipment slot.
+     */
+    protected boolean canEquipStack(ItemStack stack) {
         EquipmentSlot equipmentSlot = MobEntity.getPreferredEquipmentSlot(stack);
         ItemStack itemStack = this.getEquippedStack(equipmentSlot);
         return this.prefersNewEquipment(stack, itemStack);
@@ -403,14 +406,14 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser {
         if (EnchantmentHelper.hasBindingCurse(oldStack)) {
             return false;
         } else {
-            boolean bl = PiglinBrain.isGoldenItem(newStack.getItem()) || newStack.getItem() == Items.CROSSBOW;
-            boolean bl2 = PiglinBrain.isGoldenItem(oldStack.getItem()) || oldStack.getItem() == Items.CROSSBOW;
+            boolean bl = PiglinBrain.isGoldenItem(newStack) || newStack.isOf(Items.CROSSBOW);
+            boolean bl2 = PiglinBrain.isGoldenItem(oldStack) || oldStack.isOf(Items.CROSSBOW);
             if (bl && !bl2) {
                 return true;
             } else if (!bl && bl2) {
                 return false;
             } else {
-                return this.isAdult() && newStack.getItem() != Items.CROSSBOW && oldStack.getItem() == Items.CROSSBOW
+                return this.isAdult() && !newStack.isOf(Items.CROSSBOW) && oldStack.isOf(Items.CROSSBOW)
                     ? false
                     : super.prefersNewEquipment(newStack, oldStack);
             }
@@ -419,27 +422,34 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser {
 
     @Override
     protected void loot(ItemEntity item) {
-        this.method_29499(item);
+        this.triggerItemPickedUpByEntityCriteria(item);
         PiglinBrain.loot(this, item);
     }
 
     @Override
     public boolean startRiding(Entity entity, boolean force) {
         if (this.isBaby() && entity.getType() == EntityType.HOGLIN) {
-            entity = this.method_26089(entity, 3);
+            entity = this.getTopMostPassenger(entity, 3);
         }
 
         return super.startRiding(entity, force);
     }
 
-    private Entity method_26089(Entity entity, int i) {
+    /**
+     * Returns the passenger entity at {@code maxLevel} in a stacked riding (riding on
+     * an entity that is riding on another entity, etc).
+     * 
+     * <p>If the number of stacked entities is less than {@code maxLevel}, returns the
+     * top most passenger entity.
+     */
+    private Entity getTopMostPassenger(Entity entity, int maxLevel) {
         List<Entity> list = entity.getPassengerList();
-        return i != 1 && !list.isEmpty() ? this.method_26089(list.get(0), i - 1) : entity;
+        return maxLevel != 1 && !list.isEmpty() ? this.getTopMostPassenger(list.get(0), maxLevel - 1) : entity;
     }
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.world.isClient ? null : PiglinBrain.method_30091(this).orElse(null);
+        return this.world.isClient ? null : PiglinBrain.getCurrentActivitySound(this).orElse(null);
     }
 
     @Override

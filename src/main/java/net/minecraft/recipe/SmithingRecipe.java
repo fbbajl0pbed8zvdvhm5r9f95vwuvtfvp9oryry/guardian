@@ -1,6 +1,7 @@
 package net.minecraft.recipe;
 
 import com.google.gson.JsonObject;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -75,6 +76,12 @@ public class SmithingRecipe implements Recipe<Inventory> {
     @Override
     public RecipeType<?> getType() {
         return RecipeType.SMITHING;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean method_31584() {
+        return Stream.of(this.base, this.addition).anyMatch(ingredient -> ingredient.getMatchingStacksClient().length == 0);
     }
 
     public static class Serializer implements RecipeSerializer<SmithingRecipe> {

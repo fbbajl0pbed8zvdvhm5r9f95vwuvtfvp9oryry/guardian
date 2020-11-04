@@ -6,12 +6,14 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BundleItem;
 import net.minecraft.item.CompassItem;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ElytraItem;
@@ -100,6 +102,7 @@ public class ModelPredicateProviderRegistry {
                 ? 1.0F
                 : 0.0F
         );
+        register(Items.BUNDLE, new Identifier("filled"), (itemStack, clientWorld, livingEntity) -> BundleItem.getAmountFilled(itemStack));
         register(Items.CLOCK, new Identifier("time"), new ModelPredicateProvider() {
             private double time;
             private double step;
@@ -294,6 +297,16 @@ public class ModelPredicateProviderRegistry {
             Items.TRIDENT,
             new Identifier("throwing"),
             (itemStack, clientWorld, livingEntity) -> livingEntity != null && livingEntity.isUsingItem() && livingEntity.getActiveItem() == itemStack
+                ? 1.0F
+                : 0.0F
+        );
+        register(
+            Items.SPYGLASS,
+            new Identifier("scoping"),
+            (itemStack, clientWorld, livingEntity) -> livingEntity != null
+                    && livingEntity.isUsingItem()
+                    && livingEntity.getActiveItem() == itemStack
+                    && livingEntity.getUuid().equals(MinecraftClient.getInstance().player.getUuid())
                 ? 1.0F
                 : 0.0F
         );

@@ -20,6 +20,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5567;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.Packet;
 import net.minecraft.server.WorldGenerationProgressListener;
@@ -29,7 +30,6 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.thread.ThreadExecutor;
 import net.minecraft.world.BlockView;
@@ -76,6 +76,7 @@ public class ServerChunkManager extends ChunkManager {
         int viewDistance,
         boolean bl,
         WorldGenerationProgressListener worldGenerationProgressListener,
+        class_5567 lvt10,
         Supplier<PersistentStateManager> supplier
     ) {
         this.world = serverWorld;
@@ -96,6 +97,7 @@ public class ServerChunkManager extends ChunkManager {
             this,
             this.getChunkGenerator(),
             worldGenerationProgressListener,
+            lvt10,
             supplier,
             viewDistance,
             bl
@@ -305,19 +307,13 @@ public class ServerChunkManager extends ChunkManager {
     }
 
     @Override
-    public boolean shouldTickEntity(Entity entity) {
-        long l = ChunkPos.toLong(MathHelper.floor(entity.getX()) >> 4, MathHelper.floor(entity.getZ()) >> 4);
-        return this.isFutureReady(l, ChunkHolder::getEntityTickingFuture);
-    }
-
-    @Override
     public boolean shouldTickChunk(ChunkPos pos) {
         return this.isFutureReady(pos.toLong(), ChunkHolder::getEntityTickingFuture);
     }
 
     @Override
     public boolean shouldTickBlock(BlockPos pos) {
-        long l = ChunkPos.toLong(pos.getX() >> 4, pos.getZ() >> 4);
+        long l = ChunkPos.toLong(ChunkSectionPos.getSectionCoord(pos.getX()), ChunkSectionPos.getSectionCoord(pos.getZ()));
         return this.isFutureReady(l, ChunkHolder::getTickingFuture);
     }
 
@@ -415,7 +411,7 @@ public class ServerChunkManager extends ChunkManager {
 
     @Override
     public String getDebugString() {
-        return "ServerChunkCache: " + this.getLoadedChunkCount();
+        return Integer.toString(this.getLoadedChunkCount());
     }
 
     @VisibleForTesting
@@ -432,8 +428,8 @@ public class ServerChunkManager extends ChunkManager {
     }
 
     public void markForUpdate(BlockPos pos) {
-        int i = pos.getX() >> 4;
-        int j = pos.getZ() >> 4;
+        int i = ChunkSectionPos.getSectionCoord(pos.getX());
+        int j = ChunkSectionPos.getSectionCoord(pos.getZ());
         ChunkHolder chunkHolder = this.getChunkHolder(ChunkPos.toLong(i, j));
         if (chunkHolder != null) {
             chunkHolder.markForBlockUpdate(pos);
@@ -503,13 +499,13 @@ public class ServerChunkManager extends ChunkManager {
         this.spawnAnimals = spawnAnimals;
     }
 
+    public PersistentStateManager getPersistentStateManager() {
+        return this.persistentStateManager;
+    }
+
     @Environment(EnvType.CLIENT)
     public String getChunkLoadingDebugInfo(ChunkPos chunkPos) {
         return this.threadedAnvilChunkStorage.getChunkLoadingDebugInfo(chunkPos);
-    }
-
-    public PersistentStateManager getPersistentStateManager() {
-        return this.persistentStateManager;
     }
 
     public PointOfInterestStorage getPointOfInterestStorage() {

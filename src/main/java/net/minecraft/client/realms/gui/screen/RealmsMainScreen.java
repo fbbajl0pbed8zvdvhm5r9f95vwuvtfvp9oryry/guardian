@@ -572,7 +572,7 @@ public class RealmsMainScreen extends RealmsScreen {
                             RealmsMainScreen.realmsDataFetcher.forceUpdate();
                         }
                     } catch (RealmsServiceException realmsServiceException) {
-                        RealmsMainScreen.LOGGER.error("Couldn't connect to Realms: " + realmsServiceException);
+                        RealmsMainScreen.LOGGER.error("Couldn't connect to Realms: {}", realmsServiceException.toString());
                     }
                 }
             }).start();
@@ -594,7 +594,7 @@ public class RealmsMainScreen extends RealmsScreen {
                             RealmsMainScreen.realmsDataFetcher.forceUpdate();
                         }
                     } catch (RealmsServiceException realmsServiceException) {
-                        RealmsMainScreen.LOGGER.error("Couldn't connect to Realms: " + realmsServiceException);
+                        RealmsMainScreen.LOGGER.error("Couldn't connect to Realms: {}", realmsServiceException.toString());
                     }
                 }
             }).start();
@@ -809,7 +809,7 @@ public class RealmsMainScreen extends RealmsScreen {
             if (this.children.contains(this.realmSelectionList)) {
                 Element element = this.realmSelectionList;
                 if (!this.children.remove(element)) {
-                    LOGGER.error("Unable to remove widget: " + element);
+                    LOGGER.error("Unable to remove widget: {}", element);
                 }
             }
 
@@ -1237,7 +1237,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 return super.keyPressed(keyCode, scanCode, modifiers);
             }
 
-            AlwaysSelectedEntryListWidget.Entry entry = this.getSelected();
+            RealmsMainScreen.Entry entry = this.getSelected();
             return entry == null ? super.keyPressed(keyCode, scanCode, modifiers) : entry.mouseClicked(0.0, 0.0, 0);
         }
 

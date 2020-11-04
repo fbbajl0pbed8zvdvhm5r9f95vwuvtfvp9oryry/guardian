@@ -7,7 +7,6 @@ import net.minecraft.inventory.CraftingResultInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.FilledMapItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.map.MapState;
@@ -43,14 +42,13 @@ public class CartographyTableScreenHandler extends ScreenHandler {
         this.addSlot(new Slot(this.inventory, 0, 15, 15) {
             @Override
             public boolean canInsert(ItemStack stack) {
-                return stack.getItem() == Items.FILLED_MAP;
+                return stack.isOf(Items.FILLED_MAP);
             }
         });
         this.addSlot(new Slot(this.inventory, 1, 15, 52) {
             @Override
             public boolean canInsert(ItemStack stack) {
-                Item item = stack.getItem();
-                return item == Items.PAPER || item == Items.MAP || item == Items.GLASS_PANE;
+                return stack.isOf(Items.PAPER) || stack.isOf(Items.MAP) || stack.isOf(Items.GLASS_PANE);
             }
         });
         this.addSlot(new Slot(this.resultSlot, 2, 145, 39) {
@@ -105,30 +103,29 @@ public class CartographyTableScreenHandler extends ScreenHandler {
         }
     }
 
-    private void updateResult(ItemStack map, ItemStack item, ItemStack oldResult) {
+    private void updateResult(ItemStack itemStack, ItemStack itemStack2, ItemStack oldResult) {
         this.context.run((world, blockPos) -> {
-            Item itemx = item.getItem();
-            MapState mapState = FilledMapItem.getMapState(map, world);
+            MapState mapState = FilledMapItem.getMapState(itemStack, world);
             if (mapState != null) {
                 ItemStack itemStack4;
-                if (itemx == Items.PAPER && !mapState.locked && mapState.scale < 4) {
-                    itemStack4 = map.copy();
+                if (itemStack2.isOf(Items.PAPER) && !mapState.locked && mapState.scale < 4) {
+                    itemStack4 = itemStack.copy();
                     itemStack4.setCount(1);
                     itemStack4.getOrCreateTag().putInt("map_scale_direction", 1);
                     this.sendContentUpdates();
-                } else if (itemx == Items.GLASS_PANE && !mapState.locked) {
-                    itemStack4 = map.copy();
+                } else if (itemStack2.isOf(Items.GLASS_PANE) && !mapState.locked) {
+                    itemStack4 = itemStack.copy();
                     itemStack4.setCount(1);
                     itemStack4.getOrCreateTag().putBoolean("map_to_lock", true);
                     this.sendContentUpdates();
                 } else {
-                    if (itemx != Items.MAP) {
+                    if (!itemStack2.isOf(Items.MAP)) {
                         this.resultSlot.removeStack(2);
                         this.sendContentUpdates();
                         return;
                     }
 
-                    itemStack4 = map.copy();
+                    itemStack4 = itemStack.copy();
                     itemStack4.setCount(2);
                     this.sendContentUpdates();
                 }
@@ -152,46 +149,44 @@ public class CartographyTableScreenHandler extends ScreenHandler {
         Slot slot = this.slots.get(index);
         if (slot != null && slot.hasStack()) {
             ItemStack itemStack2 = slot.getStack();
-            ItemStack itemStack3 = itemStack2;
-            Item item = itemStack3.getItem();
-            itemStack = itemStack3.copy();
+            itemStack = itemStack2.copy();
             if (index == 2) {
-                item.onCraft(itemStack3, player.world, player);
-                if (!this.insertItem(itemStack3, 3, 39, true)) {
+                itemStack2.getItem().onCraft(itemStack2, player.world, player);
+                if (!this.insertItem(itemStack2, 3, 39, true)) {
                     return ItemStack.EMPTY;
                 }
 
-                slot.onStackChanged(itemStack3, itemStack);
+                slot.onStackChanged(itemStack2, itemStack);
             } else if (index != 1 && index != 0) {
-                if (item == Items.FILLED_MAP) {
-                    if (!this.insertItem(itemStack3, 0, 1, false)) {
+                if (itemStack2.isOf(Items.FILLED_MAP)) {
+                    if (!this.insertItem(itemStack2, 0, 1, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (item != Items.PAPER && item != Items.MAP && item != Items.GLASS_PANE) {
+                } else if (!itemStack2.isOf(Items.PAPER) && !itemStack2.isOf(Items.MAP) && !itemStack2.isOf(Items.GLASS_PANE)) {
                     if (index >= 3 && index < 30) {
-                        if (!this.insertItem(itemStack3, 30, 39, false)) {
+                        if (!this.insertItem(itemStack2, 30, 39, false)) {
                             return ItemStack.EMPTY;
                         }
-                    } else if (index >= 30 && index < 39 && !this.insertItem(itemStack3, 3, 30, false)) {
+                    } else if (index >= 30 && index < 39 && !this.insertItem(itemStack2, 3, 30, false)) {
                         return ItemStack.EMPTY;
                     }
-                } else if (!this.insertItem(itemStack3, 1, 2, false)) {
+                } else if (!this.insertItem(itemStack2, 1, 2, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.insertItem(itemStack3, 3, 39, false)) {
+            } else if (!this.insertItem(itemStack2, 3, 39, false)) {
                 return ItemStack.EMPTY;
             }
 
-            if (itemStack3.isEmpty()) {
+            if (itemStack2.isEmpty()) {
                 slot.setStack(ItemStack.EMPTY);
             }
 
             slot.markDirty();
-            if (itemStack3.getCount() == itemStack.getCount()) {
+            if (itemStack2.getCount() == itemStack.getCount()) {
                 return ItemStack.EMPTY;
             }
 
-            slot.onTakeItem(player, itemStack3);
+            slot.onTakeItem(player, itemStack2);
             this.sendContentUpdates();
         }
 
@@ -202,7 +197,7 @@ public class CartographyTableScreenHandler extends ScreenHandler {
     public void close(PlayerEntity player) {
         super.close(player);
         this.resultSlot.removeStack(2);
-        this.context.run((world, blockPos) -> this.dropInventory(player, player.world, this.inventory));
+        this.context.run((world, blockPos) -> this.dropInventory(player, this.inventory));
     }
 }
 

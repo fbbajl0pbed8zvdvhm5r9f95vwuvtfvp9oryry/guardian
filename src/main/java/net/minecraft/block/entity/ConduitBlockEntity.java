@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -22,13 +23,13 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 
-public class ConduitBlockEntity extends BlockEntity implements Tickable {
+public class ConduitBlockEntity extends BlockEntity {
     private static final Block[] ACTIVATING_BLOCKS = new Block[]{Blocks.PRISMARINE, Blocks.PRISMARINE_BRICKS, Blocks.SEA_LANTERN, Blocks.DARK_PRISMARINE};
     public int ticks;
     private float ticksActive;
@@ -41,19 +42,15 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
     private UUID targetUuid;
     private long nextAmbientSoundTime;
 
-    public ConduitBlockEntity() {
-        this(BlockEntityType.CONDUIT);
-    }
-
-    public ConduitBlockEntity(BlockEntityType<?> blockEntityType) {
-        super(blockEntityType);
+    public ConduitBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.CONDUIT, blockPos, blockState);
     }
 
     @Override
-    public void fromTag(BlockState state, CompoundTag tag) {
-        super.fromTag(state, tag);
-        if (tag.containsUuid("Target")) {
-            this.targetUuid = tag.getUuid("Target");
+    public void fromTag(CompoundTag compoundTag) {
+        super.fromTag(compoundTag);
+        if (compoundTag.containsUuid("Target")) {
+            this.targetUuid = compoundTag.getUuid("Target");
         } else {
             this.targetUuid = null;
         }
@@ -80,44 +77,65 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
         return this.toTag(new CompoundTag());
     }
 
-    @Override
-    public void tick() {
-        this.ticks++;
-        long l = this.world.getTime();
+    public static void clientTick(World world, BlockPos blockPos, BlockState blockState, ConduitBlockEntity conduitBlockEntity) {
+        conduitBlockEntity.ticks++;
+        long l = world.getTime();
+        List<BlockPos> list = conduitBlockEntity.activatingBlocks;
         if (l % 40L == 0L) {
-            this.setActive(this.updateActivatingBlocks());
-            if (!this.world.isClient && this.isActive()) {
-                this.givePlayersEffects();
-                this.attackHostileEntity();
+            conduitBlockEntity.active = updateActivatingBlocks(world, blockPos, list);
+            method_31676(conduitBlockEntity, list);
+        }
+
+        updateTargetEntity(world, blockPos, conduitBlockEntity);
+        spawnNautilusParticles(world, blockPos, list, conduitBlockEntity.targetEntity, conduitBlockEntity.ticks);
+        if (conduitBlockEntity.isActive()) {
+            conduitBlockEntity.ticksActive++;
+        }
+    }
+
+    public static void serverTick(World world, BlockPos blockPos, BlockState blockState, ConduitBlockEntity conduitBlockEntity) {
+        conduitBlockEntity.ticks++;
+        long l = world.getTime();
+        List<BlockPos> list = conduitBlockEntity.activatingBlocks;
+        if (l % 40L == 0L) {
+            boolean bl = updateActivatingBlocks(world, blockPos, list);
+            if (bl != conduitBlockEntity.active) {
+                SoundEvent soundEvent = bl ? SoundEvents.BLOCK_CONDUIT_ACTIVATE : SoundEvents.BLOCK_CONDUIT_DEACTIVATE;
+                world.playSound(null, blockPos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            }
+
+            conduitBlockEntity.active = bl;
+            method_31676(conduitBlockEntity, list);
+            if (bl) {
+                givePlayersEffects(world, blockPos, list);
+                attackHostileEntity(world, blockPos, blockState, list, conduitBlockEntity);
             }
         }
 
-        if (l % 80L == 0L && this.isActive()) {
-            this.playSound(SoundEvents.BLOCK_CONDUIT_AMBIENT);
-        }
+        if (conduitBlockEntity.isActive()) {
+            if (l % 80L == 0L) {
+                world.playSound(null, blockPos, SoundEvents.BLOCK_CONDUIT_AMBIENT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            }
 
-        if (l > this.nextAmbientSoundTime && this.isActive()) {
-            this.nextAmbientSoundTime = l + 60L + this.world.getRandom().nextInt(40);
-            this.playSound(SoundEvents.BLOCK_CONDUIT_AMBIENT_SHORT);
-        }
-
-        if (this.world.isClient) {
-            this.updateTargetEntity();
-            this.spawnNautilusParticles();
-            if (this.isActive()) {
-                this.ticksActive++;
+            if (l > conduitBlockEntity.nextAmbientSoundTime) {
+                conduitBlockEntity.nextAmbientSoundTime = l + 60L + world.getRandom().nextInt(40);
+                world.playSound(null, blockPos, SoundEvents.BLOCK_CONDUIT_AMBIENT_SHORT, SoundCategory.BLOCKS, 1.0F, 1.0F);
             }
         }
     }
 
-    private boolean updateActivatingBlocks() {
-        this.activatingBlocks.clear();
+    private static void method_31676(ConduitBlockEntity conduitBlockEntity, List<BlockPos> list) {
+        conduitBlockEntity.setEyeOpen(list.size() >= 42);
+    }
+
+    private static boolean updateActivatingBlocks(World world, BlockPos blockPos, List<BlockPos> list) {
+        list.clear();
 
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
                 for (int k = -1; k <= 1; k++) {
-                    BlockPos blockPos = this.pos.add(i, j, k);
-                    if (!this.world.isWater(blockPos)) {
+                    BlockPos blockPos2 = blockPos.add(i, j, k);
+                    if (!world.isWater(blockPos2)) {
                         return false;
                     }
                 }
@@ -131,12 +149,12 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
                     int p = Math.abs(m);
                     int q = Math.abs(n);
                     if ((o > 1 || p > 1 || q > 1) && (l == 0 && (p == 2 || q == 2) || m == 0 && (o == 2 || q == 2) || n == 0 && (o == 2 || p == 2))) {
-                        BlockPos blockPos2 = this.pos.add(l, m, n);
-                        BlockState blockState = this.world.getBlockState(blockPos2);
+                        BlockPos blockPos3 = blockPos.add(l, m, n);
+                        BlockState blockState = world.getBlockState(blockPos3);
 
                         for (Block block : ACTIVATING_BLOCKS) {
                             if (blockState.isOf(block)) {
-                                this.activatingBlocks.add(blockPos2);
+                                list.add(blockPos3);
                             }
                         }
                     }
@@ -144,117 +162,111 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
             }
         }
 
-        this.setEyeOpen(this.activatingBlocks.size() >= 42);
-        return this.activatingBlocks.size() >= 16;
+        return list.size() >= 16;
     }
 
-    private void givePlayersEffects() {
-        int i = this.activatingBlocks.size();
+    private static void givePlayersEffects(World world, BlockPos blockPos, List<BlockPos> list) {
+        int i = list.size();
         int j = i / 7 * 16;
-        int k = this.pos.getX();
-        int l = this.pos.getY();
-        int m = this.pos.getZ();
-        Box box = new Box(k, l, m, k + 1, l + 1, m + 1).expand(j).stretch(0.0, this.world.getHeight(), 0.0);
-        List<PlayerEntity> list = this.world.getNonSpectatingEntities(PlayerEntity.class, box);
-        if (!list.isEmpty()) {
-            for (PlayerEntity playerEntity : list) {
-                if (this.pos.isWithinDistance(playerEntity.getBlockPos(), j) && playerEntity.isTouchingWaterOrRain()) {
+        int k = blockPos.getX();
+        int l = blockPos.getY();
+        int m = blockPos.getZ();
+        Box box = new Box(k, l, m, k + 1, l + 1, m + 1).expand(j).stretch(0.0, world.getTopHeightLimit(), 0.0);
+        List<PlayerEntity> list2 = world.getNonSpectatingEntities(PlayerEntity.class, box);
+        if (!list2.isEmpty()) {
+            for (PlayerEntity playerEntity : list2) {
+                if (blockPos.isWithinDistance(playerEntity.getBlockPos(), j) && playerEntity.isTouchingWaterOrRain()) {
                     playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.CONDUIT_POWER, 260, 0, true, true));
                 }
             }
         }
     }
 
-    private void attackHostileEntity() {
-        LivingEntity livingEntity = this.targetEntity;
-        int i = this.activatingBlocks.size();
+    private static void attackHostileEntity(World world, BlockPos blockPos, BlockState blockState, List<BlockPos> list, ConduitBlockEntity conduitBlockEntity) {
+        LivingEntity livingEntity = conduitBlockEntity.targetEntity;
+        int i = list.size();
         if (i < 42) {
-            this.targetEntity = null;
-        } else if (this.targetEntity == null && this.targetUuid != null) {
-            this.targetEntity = this.findTargetEntity();
-            this.targetUuid = null;
-        } else if (this.targetEntity == null) {
-            List<LivingEntity> list = this.world
-                .getEntitiesByClass(
-                    LivingEntity.class, this.getAttackZone(), livingEntityx -> livingEntityx instanceof Monster && livingEntityx.isTouchingWaterOrRain()
-                );
-            if (!list.isEmpty()) {
-                this.targetEntity = list.get(this.world.random.nextInt(list.size()));
+            conduitBlockEntity.targetEntity = null;
+        } else if (conduitBlockEntity.targetEntity == null && conduitBlockEntity.targetUuid != null) {
+            conduitBlockEntity.targetEntity = findTargetEntity(world, blockPos, conduitBlockEntity.targetUuid);
+            conduitBlockEntity.targetUuid = null;
+        } else if (conduitBlockEntity.targetEntity == null) {
+            List<LivingEntity> list2 = world.getEntitiesByClass(
+                LivingEntity.class, getAttackZone(blockPos), livingEntityx -> livingEntityx instanceof Monster && livingEntityx.isTouchingWaterOrRain()
+            );
+            if (!list2.isEmpty()) {
+                conduitBlockEntity.targetEntity = list2.get(world.random.nextInt(list2.size()));
             }
-        } else if (!this.targetEntity.isAlive() || !this.pos.isWithinDistance(this.targetEntity.getBlockPos(), 8.0)) {
-            this.targetEntity = null;
+        } else if (!conduitBlockEntity.targetEntity.isAlive() || !blockPos.isWithinDistance(conduitBlockEntity.targetEntity.getBlockPos(), 8.0)) {
+            conduitBlockEntity.targetEntity = null;
         }
 
-        if (this.targetEntity != null) {
-            this.world
-                .playSound(
-                    null,
-                    this.targetEntity.getX(),
-                    this.targetEntity.getY(),
-                    this.targetEntity.getZ(),
-                    SoundEvents.BLOCK_CONDUIT_ATTACK_TARGET,
-                    SoundCategory.BLOCKS,
-                    1.0F,
-                    1.0F
-                );
-            this.targetEntity.damage(DamageSource.MAGIC, 4.0F);
+        if (conduitBlockEntity.targetEntity != null) {
+            world.playSound(
+                null,
+                conduitBlockEntity.targetEntity.getX(),
+                conduitBlockEntity.targetEntity.getY(),
+                conduitBlockEntity.targetEntity.getZ(),
+                SoundEvents.BLOCK_CONDUIT_ATTACK_TARGET,
+                SoundCategory.BLOCKS,
+                1.0F,
+                1.0F
+            );
+            conduitBlockEntity.targetEntity.damage(DamageSource.MAGIC, 4.0F);
         }
 
-        if (livingEntity != this.targetEntity) {
-            BlockState blockState = this.getCachedState();
-            this.world.updateListeners(this.pos, blockState, blockState, 2);
+        if (livingEntity != conduitBlockEntity.targetEntity) {
+            world.updateListeners(blockPos, blockState, blockState, 2);
         }
     }
 
-    private void updateTargetEntity() {
-        if (this.targetUuid == null) {
-            this.targetEntity = null;
-        } else if (this.targetEntity == null || !this.targetEntity.getUuid().equals(this.targetUuid)) {
-            this.targetEntity = this.findTargetEntity();
-            if (this.targetEntity == null) {
-                this.targetUuid = null;
+    private static void updateTargetEntity(World world, BlockPos blockPos, ConduitBlockEntity conduitBlockEntity) {
+        if (conduitBlockEntity.targetUuid == null) {
+            conduitBlockEntity.targetEntity = null;
+        } else if (conduitBlockEntity.targetEntity == null || !conduitBlockEntity.targetEntity.getUuid().equals(conduitBlockEntity.targetUuid)) {
+            conduitBlockEntity.targetEntity = findTargetEntity(world, blockPos, conduitBlockEntity.targetUuid);
+            if (conduitBlockEntity.targetEntity == null) {
+                conduitBlockEntity.targetUuid = null;
             }
         }
     }
 
-    private Box getAttackZone() {
-        int i = this.pos.getX();
-        int j = this.pos.getY();
-        int k = this.pos.getZ();
+    private static Box getAttackZone(BlockPos blockPos) {
+        int i = blockPos.getX();
+        int j = blockPos.getY();
+        int k = blockPos.getZ();
         return new Box(i, j, k, i + 1, j + 1, k + 1).expand(8.0);
     }
 
     @Nullable
-    private LivingEntity findTargetEntity() {
-        List<LivingEntity> list = this.world
-            .getEntitiesByClass(LivingEntity.class, this.getAttackZone(), livingEntity -> livingEntity.getUuid().equals(this.targetUuid));
+    private static LivingEntity findTargetEntity(World world, BlockPos blockPos, UUID uUID) {
+        List<LivingEntity> list = world.getEntitiesByClass(LivingEntity.class, getAttackZone(blockPos), livingEntity -> livingEntity.getUuid().equals(uUID));
         return list.size() == 1 ? list.get(0) : null;
     }
 
-    private void spawnNautilusParticles() {
-        Random random = this.world.random;
-        double d = MathHelper.sin((this.ticks + 35) * 0.1F) / 2.0F + 0.5F;
+    private static void spawnNautilusParticles(World world, BlockPos blockPos, List<BlockPos> list, @Nullable Entity entity, int i) {
+        Random random = world.random;
+        double d = MathHelper.sin((i + 35) * 0.1F) / 2.0F + 0.5F;
         d = (d * d + d) * 0.3F;
-        Vec3d vec3d = new Vec3d(this.pos.getX() + 0.5, this.pos.getY() + 1.5 + d, this.pos.getZ() + 0.5);
+        Vec3d vec3d = new Vec3d(blockPos.getX() + 0.5, blockPos.getY() + 1.5 + d, blockPos.getZ() + 0.5);
 
-        for (BlockPos blockPos : this.activatingBlocks) {
+        for (BlockPos blockPos2 : list) {
             if (random.nextInt(50) == 0) {
-                float f = -0.5F + random.nextFloat();
-                float g = -2.0F + random.nextFloat();
-                float h = -0.5F + random.nextFloat();
-                BlockPos blockPos2 = blockPos.subtract(this.pos);
-                Vec3d vec3d2 = new Vec3d(f, g, h).add(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
-                this.world.addParticle(ParticleTypes.NAUTILUS, vec3d.x, vec3d.y, vec3d.z, vec3d2.x, vec3d2.y, vec3d2.z);
+                BlockPos blockPos3 = blockPos2.subtract(blockPos);
+                float f = -0.5F + random.nextFloat() + blockPos3.getX();
+                float g = -2.0F + random.nextFloat() + blockPos3.getY();
+                float h = -0.5F + random.nextFloat() + blockPos3.getZ();
+                world.addParticle(ParticleTypes.NAUTILUS, vec3d.x, vec3d.y, vec3d.z, f, g, h);
             }
         }
 
-        if (this.targetEntity != null) {
-            Vec3d vec3d3 = new Vec3d(this.targetEntity.getX(), this.targetEntity.getEyeY(), this.targetEntity.getZ());
-            float i = (-0.5F + random.nextFloat()) * (3.0F + this.targetEntity.getWidth());
-            float j = -1.0F + random.nextFloat() * this.targetEntity.getHeight();
-            float k = (-0.5F + random.nextFloat()) * (3.0F + this.targetEntity.getWidth());
-            Vec3d vec3d4 = new Vec3d(i, j, k);
-            this.world.addParticle(ParticleTypes.NAUTILUS, vec3d3.x, vec3d3.y, vec3d3.z, vec3d4.x, vec3d4.y, vec3d4.z);
+        if (entity != null) {
+            Vec3d vec3d2 = new Vec3d(entity.getX(), entity.getEyeY(), entity.getZ());
+            float j = (-0.5F + random.nextFloat()) * (3.0F + entity.getWidth());
+            float k = -1.0F + random.nextFloat() * entity.getHeight();
+            float l = (-0.5F + random.nextFloat()) * (3.0F + entity.getWidth());
+            Vec3d vec3d3 = new Vec3d(j, k, l);
+            world.addParticle(ParticleTypes.NAUTILUS, vec3d2.x, vec3d2.y, vec3d2.z, vec3d3.x, vec3d3.y, vec3d3.z);
         }
     }
 
@@ -267,14 +279,6 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
         return this.eyeOpen;
     }
 
-    private void setActive(boolean active) {
-        if (active != this.active) {
-            this.playSound(active ? SoundEvents.BLOCK_CONDUIT_ACTIVATE : SoundEvents.BLOCK_CONDUIT_DEACTIVATE);
-        }
-
-        this.active = active;
-    }
-
     private void setEyeOpen(boolean eyeOpen) {
         this.eyeOpen = eyeOpen;
     }
@@ -282,10 +286,6 @@ public class ConduitBlockEntity extends BlockEntity implements Tickable {
     @Environment(EnvType.CLIENT)
     public float getRotation(float tickDelta) {
         return (this.ticksActive + tickDelta) * -0.0375F;
-    }
-
-    public void playSound(SoundEvent soundEvent) {
-        this.world.playSound(null, this.pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 }
 

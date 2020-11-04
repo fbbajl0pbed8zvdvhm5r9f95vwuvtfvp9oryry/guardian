@@ -164,7 +164,7 @@ public abstract class AbstractSkeletonEntity extends HostileEntity implements Ra
             this.goalSelector.remove(this.meleeAttackGoal);
             this.goalSelector.remove(this.bowAttackGoal);
             ItemStack itemStack = this.getStackInHand(ProjectileUtil.getHandPossiblyHolding(this, Items.BOW));
-            if (itemStack.getItem() == Items.BOW) {
+            if (itemStack.isOf(Items.BOW)) {
                 int i = 20;
                 if (this.world.getDifficulty() != Difficulty.HARD) {
                     i = 40;

@@ -386,10 +386,10 @@ public abstract class FlowableFluid extends Fluid {
         if (block instanceof FluidFillable) {
             return ((FluidFillable)block).canFillWithFluid(world, pos, state, fluid);
         } else if (!(block instanceof DoorBlock)
-            && !block.isIn(BlockTags.SIGNS)
-            && block != Blocks.LADDER
-            && block != Blocks.SUGAR_CANE
-            && block != Blocks.BUBBLE_COLUMN) {
+            && !state.isIn(BlockTags.SIGNS)
+            && !state.isOf(Blocks.LADDER)
+            && !state.isOf(Blocks.SUGAR_CANE)
+            && !state.isOf(Blocks.BUBBLE_COLUMN)) {
             Material material = state.getMaterial();
             return material != Material.PORTAL
                     && material != Material.STRUCTURE_VOID

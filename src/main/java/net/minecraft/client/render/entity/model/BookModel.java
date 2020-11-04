@@ -1,9 +1,12 @@
 package net.minecraft.client.render.entity.model;
 
-import com.google.common.collect.ImmutableList;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5603;
+import net.minecraft.class_5606;
+import net.minecraft.class_5607;
+import net.minecraft.class_5609;
+import net.minecraft.class_5610;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayer;
@@ -13,25 +16,53 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BookModel extends Model {
-    private final ModelPart leftCover = new ModelPart(64, 32, 0, 0).addCuboid(-6.0F, -5.0F, -0.005F, 6.0F, 10.0F, 0.005F);
-    private final ModelPart rightCover = new ModelPart(64, 32, 16, 0).addCuboid(0.0F, -5.0F, -0.005F, 6.0F, 10.0F, 0.005F);
+    private final ModelPart field_27398;
+    private final ModelPart leftCover;
+    private final ModelPart rightCover;
     private final ModelPart leftBlock;
     private final ModelPart rightBlock;
     private final ModelPart leftPage;
     private final ModelPart rightPage;
-    private final ModelPart spine = new ModelPart(64, 32, 12, 0).addCuboid(-1.0F, -5.0F, 0.0F, 2.0F, 10.0F, 0.005F);
-    private final List<ModelPart> parts;
 
-    public BookModel() {
+    public BookModel(ModelPart modelPart) {
         super(RenderLayer::getEntitySolid);
-        this.leftBlock = new ModelPart(64, 32, 0, 10).addCuboid(0.0F, -4.0F, -0.99F, 5.0F, 8.0F, 1.0F);
-        this.rightBlock = new ModelPart(64, 32, 12, 10).addCuboid(0.0F, -4.0F, -0.01F, 5.0F, 8.0F, 1.0F);
-        this.leftPage = new ModelPart(64, 32, 24, 10).addCuboid(0.0F, -4.0F, 0.0F, 5.0F, 8.0F, 0.005F);
-        this.rightPage = new ModelPart(64, 32, 24, 10).addCuboid(0.0F, -4.0F, 0.0F, 5.0F, 8.0F, 0.005F);
-        this.parts = ImmutableList.of(this.leftCover, this.rightCover, this.spine, this.leftBlock, this.rightBlock, this.leftPage, this.rightPage);
-        this.leftCover.setPivot(0.0F, 0.0F, -1.0F);
-        this.rightCover.setPivot(0.0F, 0.0F, 1.0F);
-        this.spine.yaw = (float) (Math.PI / 2);
+        this.field_27398 = modelPart;
+        this.leftCover = modelPart.method_32086("left_lid");
+        this.rightCover = modelPart.method_32086("right_lid");
+        this.leftBlock = modelPart.method_32086("left_pages");
+        this.rightBlock = modelPart.method_32086("right_pages");
+        this.leftPage = modelPart.method_32086("flip_page1");
+        this.rightPage = modelPart.method_32086("flip_page2");
+    }
+
+    public static class_5607 method_31986() {
+        class_5609 lvt0 = new class_5609();
+        class_5610 lvt1 = lvt0.method_32111();
+        lvt1.method_32117(
+            "left_lid",
+            class_5606.method_32108().method_32101(0, 0).method_32097(-6.0F, -5.0F, -0.005F, 6.0F, 10.0F, 0.005F),
+            class_5603.method_32090(0.0F, 0.0F, -1.0F)
+        );
+        lvt1.method_32117(
+            "right_lid",
+            class_5606.method_32108().method_32101(16, 0).method_32097(0.0F, -5.0F, -0.005F, 6.0F, 10.0F, 0.005F),
+            class_5603.method_32090(0.0F, 0.0F, 1.0F)
+        );
+        lvt1.method_32117(
+            "seam",
+            class_5606.method_32108().method_32101(12, 0).method_32097(-1.0F, -5.0F, 0.0F, 2.0F, 10.0F, 0.005F),
+            class_5603.method_32092(0.0F, (float) (Math.PI / 2), 0.0F)
+        );
+        lvt1.method_32117(
+            "left_pages", class_5606.method_32108().method_32101(0, 10).method_32097(0.0F, -4.0F, -0.99F, 5.0F, 8.0F, 1.0F), class_5603.field_27701
+        );
+        lvt1.method_32117(
+            "right_pages", class_5606.method_32108().method_32101(12, 10).method_32097(0.0F, -4.0F, -0.01F, 5.0F, 8.0F, 1.0F), class_5603.field_27701
+        );
+        class_5606 lvt2 = class_5606.method_32108().method_32101(24, 10).method_32097(0.0F, -4.0F, 0.0F, 5.0F, 8.0F, 0.005F);
+        lvt1.method_32117("flip_page1", lvt2, class_5603.field_27701);
+        lvt1.method_32117("flip_page2", lvt2, class_5603.field_27701);
+        return class_5607.method_32110(lvt0, 64, 32);
     }
 
     @Override
@@ -40,7 +71,7 @@ public class BookModel extends Model {
     }
 
     public void method_24184(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
-        this.parts.forEach(modelPart -> modelPart.render(matrices, vertices, light, overlay, red, green, blue, alpha));
+        this.field_27398.render(matrices, vertices, light, overlay, red, green, blue, alpha);
     }
 
     public void setPageAngles(float f, float g, float h, float i) {

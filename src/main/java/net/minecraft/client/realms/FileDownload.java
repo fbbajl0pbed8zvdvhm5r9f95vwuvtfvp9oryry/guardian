@@ -134,7 +134,7 @@ public class FileDownload {
                         this.error = true;
                         this.httpRequest.abort();
                     } catch (Exception exception3) {
-                        LOGGER.error("Caught exception while downloading: " + exception3.getMessage());
+                        LOGGER.error("Caught exception while downloading: {}", exception3.getMessage());
                         this.error = true;
                         return;
                     } finally {
@@ -166,7 +166,7 @@ public class FileDownload {
                                     downloadCountingOutputStream5.setListener(resourcePackProgressListener4);
                                     IOUtils.copy(httpResponse5.getEntity().getContent(), downloadCountingOutputStream5);
                                 } catch (Exception exception5) {
-                                    LOGGER.error("Caught exception while downloading: " + exception5.getMessage());
+                                    LOGGER.error("Caught exception while downloading: {}", exception5.getMessage());
                                     this.error = true;
                                 } finally {
                                     this.httpRequest.releaseConnection();
@@ -412,12 +412,12 @@ public class FileDownload {
                         FileDownload.this.finished = true;
                     } else {
                         FileDownload.LOGGER
-                            .error("Resourcepack had wrong hash (expected " + this.worldDownload.resourcePackHash + ", found " + string + "). Deleting it.");
+                            .error("Resourcepack had wrong hash (expected {}, found {}). Deleting it.", this.worldDownload.resourcePackHash, string);
                         FileUtils.deleteQuietly(this.tempFile);
                         FileDownload.this.error = true;
                     }
                 } catch (IOException iOException) {
-                    FileDownload.LOGGER.error("Error copying resourcepack file", iOException.getMessage());
+                    FileDownload.LOGGER.error("Error copying resourcepack file: {}", iOException.getMessage());
                     FileDownload.this.error = true;
                 }
             }

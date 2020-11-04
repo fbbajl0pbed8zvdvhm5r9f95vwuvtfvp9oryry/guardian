@@ -5,11 +5,11 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.item.TooltipContext;
@@ -20,13 +20,14 @@ import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.ClickType;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.TypedActionResult;
@@ -40,12 +41,14 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class Item implements ItemConvertible {
+    private static final Logger field_27017 = LogManager.getLogger();
     public static final Map<Block, Item> BLOCK_ITEMS = Maps.newHashMap();
     protected static final UUID ATTACK_DAMAGE_MODIFIER_ID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID ATTACK_SPEED_MODIFIER_ID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
-    protected static final Random RANDOM = new Random();
     protected final ItemGroup group;
     private final Rarity rarity;
     private final int maxCount;
@@ -78,6 +81,12 @@ public class Item implements ItemConvertible {
         this.maxCount = settings.maxCount;
         this.foodComponent = settings.foodComponent;
         this.fireproof = settings.fireproof;
+        if (SharedConstants.isDevelopment) {
+            String string = this.getClass().getSimpleName();
+            if (!string.endsWith("Item")) {
+                field_27017.error("Item classes should end with Item and {} doesn't.", string);
+            }
+        }
     }
 
     public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
@@ -159,6 +168,30 @@ public class Item implements ItemConvertible {
 
     public boolean isDamageable() {
         return this.maxDamage > 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isItemBarVisible(ItemStack itemStack) {
+        return itemStack.isDamaged();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getItemBarStep(ItemStack itemStack) {
+        return Math.round(13.0F - itemStack.getDamage() * 13.0F / this.maxDamage);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getItemBarColor(ItemStack itemStack) {
+        float f = Math.max(0.0F, ((float)this.maxDamage - itemStack.getDamage()) / this.maxDamage);
+        return MathHelper.hsvToRgb(f / 3.0F, 1.0F, 1.0F);
+    }
+
+    public boolean onStackClicked(ItemStack itemStack, ItemStack itemStack2, ClickType clickType, PlayerInventory playerInventory) {
+        return false;
+    }
+
+    public boolean onClicked(ItemStack itemStack, ItemStack itemStack2, ClickType clickType, PlayerInventory playerInventory) {
+        return false;
     }
 
     public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
@@ -356,15 +389,11 @@ public class Item implements ItemConvertible {
     }
 
     public boolean isUsedOnRelease(ItemStack stack) {
-        return stack.getItem() == Items.CROSSBOW;
+        return false;
     }
 
     public ItemStack getDefaultStack() {
         return new ItemStack(this);
-    }
-
-    public boolean isIn(Tag<Item> tag) {
-        return tag.contains(this);
     }
 
     /**
@@ -393,6 +422,15 @@ public class Item implements ItemConvertible {
 
     public boolean damage(DamageSource source) {
         return !this.fireproof || !source.isFire();
+    }
+
+    @Nullable
+    public SoundEvent method_31570() {
+        return null;
+    }
+
+    public boolean hasStoredInventory() {
+        return true;
     }
 
     public static class Settings {

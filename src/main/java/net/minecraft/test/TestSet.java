@@ -8,7 +8,7 @@ import javax.annotation.Nullable;
 public class TestSet {
     private final Collection<GameTest> tests = Lists.newArrayList();
     @Nullable
-    private Collection<TestListener> field_25303 = Lists.newArrayList();
+    private final Collection<TestListener> field_25303 = Lists.newArrayList();
 
     public TestSet() {
     }

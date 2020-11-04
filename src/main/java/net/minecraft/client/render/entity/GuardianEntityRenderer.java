@@ -2,11 +2,14 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.model.EntityModelLayer;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.GuardianEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -25,12 +28,12 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
     private static final Identifier EXPLOSION_BEAM_TEXTURE = new Identifier("textures/entity/guardian_beam.png");
     private static final RenderLayer LAYER = RenderLayer.getEntityCutoutNoCull(EXPLOSION_BEAM_TEXTURE);
 
-    public GuardianEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        this(entityRenderDispatcher, 0.5F);
+    public GuardianEntityRenderer(class_5617.class_5618 lvt1) {
+        this(lvt1, 0.5F, EntityModelLayers.GUARDIAN);
     }
 
-    protected GuardianEntityRenderer(EntityRenderDispatcher dispatcher, float f) {
-        super(dispatcher, new GuardianEntityModel(), f);
+    protected GuardianEntityRenderer(class_5617.class_5618 lvt1, float f, EntityModelLayer entityModelLayer) {
+        super(lvt1, new GuardianEntityModel(lvt1.method_32167(entityModelLayer)), f);
     }
 
     public boolean shouldRender(GuardianEntity guardianEntity, Frustum frustum, double d, double e, double f) {

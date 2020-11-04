@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
@@ -23,8 +24,8 @@ import net.minecraft.util.math.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
-    public PaintingEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public PaintingEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1);
     }
 
     public void render(PaintingEntity paintingEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
@@ -82,9 +83,9 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
                 float bb = f + y * 16;
                 float cb = g + (z + 1) * 16;
                 float db = g + z * 16;
-                int eb = MathHelper.floor(paintingEntity.getX());
+                int eb = paintingEntity.getBlockX();
                 int fb = MathHelper.floor(paintingEntity.getY() + (cb + db) / 2.0F / 16.0F);
-                int gb = MathHelper.floor(paintingEntity.getZ());
+                int gb = paintingEntity.getBlockZ();
                 Direction direction = paintingEntity.getHorizontalFacing();
                 if (direction == Direction.NORTH) {
                     eb = MathHelper.floor(paintingEntity.getX() + (ab + bb) / 2.0F / 16.0F);

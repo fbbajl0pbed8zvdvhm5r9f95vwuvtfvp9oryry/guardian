@@ -39,7 +39,7 @@ public class CapeFeatureRenderer extends FeatureRenderer<AbstractClientPlayerEnt
             && abstractClientPlayerEntity.isPartVisible(PlayerModelPart.CAPE)
             && abstractClientPlayerEntity.getCapeTexture() != null) {
             ItemStack itemStack = abstractClientPlayerEntity.getEquippedStack(EquipmentSlot.CHEST);
-            if (itemStack.getItem() != Items.ELYTRA) {
+            if (!itemStack.isOf(Items.ELYTRA)) {
                 matrixStack.push();
                 matrixStack.translate(0.0, 0.0, 0.125);
                 double d = MathHelper.lerp(h, abstractClientPlayerEntity.prevCapeX, abstractClientPlayerEntity.capeX)

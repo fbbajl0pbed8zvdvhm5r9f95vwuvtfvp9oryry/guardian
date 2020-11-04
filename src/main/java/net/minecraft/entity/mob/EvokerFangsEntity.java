@@ -104,7 +104,7 @@ public class EvokerFangsEntity extends Entity {
             }
 
             if (--this.ticksLeft < 0) {
-                this.remove();
+                this.discard();
             }
         }
     }

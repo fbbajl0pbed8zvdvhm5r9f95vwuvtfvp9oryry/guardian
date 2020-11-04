@@ -57,7 +57,7 @@ public class ExplorationMapLootFunction extends ConditionalLootFunction {
 
     @Override
     public ItemStack process(ItemStack stack, LootContext context) {
-        if (stack.getItem() != Items.MAP) {
+        if (!stack.isOf(Items.MAP)) {
             return stack;
         }
 
@@ -153,7 +153,7 @@ public class ExplorationMapLootFunction extends ConditionalLootFunction {
                 type = MapIcon.Type.valueOf(string.toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException illegalArgumentException) {
                 ExplorationMapLootFunction.LOGGER
-                    .error("Error while parsing loot table decoration entry. Found {}. Defaulting to " + ExplorationMapLootFunction.DEFAULT_DECORATION, string);
+                    .error("Error while parsing loot table decoration entry. Found {}. Defaulting to {}", string, ExplorationMapLootFunction.DEFAULT_DECORATION);
             }
 
             byte b = JsonHelper.getByte(jsonObject, "zoom", (byte)2);

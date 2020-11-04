@@ -99,10 +99,11 @@ public abstract class ChunkGenerator {
                     double e = 4 * i + i * m * 6 + (random.nextDouble() - 0.5) * (i * 2.5);
                     int o = (int)Math.round(Math.cos(d) * e);
                     int p = (int)Math.round(Math.sin(d) * e);
-                    BlockPos blockPos = this.populationSource.locateBiome((o << 4) + 8, 0, (p << 4) + 8, 112, list::contains, random);
+                    BlockPos blockPos = this.populationSource
+                        .locateBiome(ChunkSectionPos.method_32205(o, 8), 0, ChunkSectionPos.method_32205(p, 8), 112, list::contains, random);
                     if (blockPos != null) {
-                        o = blockPos.getX() >> 4;
-                        p = blockPos.getZ() >> 4;
+                        o = ChunkSectionPos.getSectionCoord(blockPos.getX());
+                        p = ChunkSectionPos.getSectionCoord(blockPos.getZ());
                     }
 
                     this.strongholds.add(new ChunkPos(o, p));
@@ -180,7 +181,7 @@ public abstract class ChunkGenerator {
             BlockPos.Mutable mutable = new BlockPos.Mutable();
 
             for (ChunkPos chunkPos : this.strongholds) {
-                mutable.set((chunkPos.x << 4) + 8, 32, (chunkPos.z << 4) + 8);
+                mutable.set(ChunkSectionPos.method_32205(chunkPos.x, 8), 32, ChunkSectionPos.method_32205(chunkPos.z, 8));
                 double e = mutable.getSquaredDistance(center);
                 if (blockPos == null) {
                     blockPos = new BlockPos(mutable);
@@ -203,10 +204,10 @@ public abstract class ChunkGenerator {
     public void generateFeatures(ChunkRegion region, StructureAccessor accessor) {
         int i = region.getCenterChunkX();
         int j = region.getCenterChunkZ();
-        int k = i * 16;
-        int l = j * 16;
+        int k = ChunkSectionPos.getBlockCoord(i);
+        int l = ChunkSectionPos.getBlockCoord(j);
         BlockPos blockPos = new BlockPos(k, 0, l);
-        Biome biome = this.populationSource.getBiomeForNoiseGen((i << 2) + 2, 2, (j << 2) + 2);
+        Biome biome = this.populationSource.method_31609(i, j);
         ChunkRandom chunkRandom = new ChunkRandom();
         long m = chunkRandom.setPopulationSeed(region.getSeed(), k, l);
 
@@ -241,7 +242,7 @@ public abstract class ChunkGenerator {
     }
 
     public List<SpawnSettings.SpawnEntry> getEntitySpawnList(Biome biome, StructureAccessor accessor, SpawnGroup group, BlockPos pos) {
-        return biome.getSpawnSettings().getSpawnEntry(group);
+        return biome.getSpawnSettings().getSpawnEntries(group);
     }
 
     /**
@@ -251,7 +252,7 @@ public abstract class ChunkGenerator {
         DynamicRegistryManager dynamicRegistryManager, StructureAccessor structureAccessor, Chunk chunk, StructureManager structureManager, long worldSeed
     ) {
         ChunkPos chunkPos = chunk.getPos();
-        Biome biome = this.populationSource.getBiomeForNoiseGen((chunkPos.x << 2) + 2, 0, (chunkPos.z << 2) + 2);
+        Biome biome = this.populationSource.method_31609(chunkPos.x, chunkPos.z);
         this.setStructureStart(
             ConfiguredStructureFeatures.STRONGHOLD, dynamicRegistryManager, structureAccessor, chunk, structureManager, worldSeed, chunkPos, biome
         );
@@ -292,8 +293,8 @@ public abstract class ChunkGenerator {
         int i = 8;
         int j = chunk.getPos().x;
         int k = chunk.getPos().z;
-        int l = j << 4;
-        int m = k << 4;
+        int l = ChunkSectionPos.getBlockCoord(j);
+        int m = ChunkSectionPos.getBlockCoord(k);
         ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(chunk.getPos(), 0);
 
         for (int n = j - 8; n <= j + 8; n++) {

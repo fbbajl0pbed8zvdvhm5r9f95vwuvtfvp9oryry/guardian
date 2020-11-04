@@ -59,7 +59,7 @@ public class GameOptions {
     public List<String> incompatibleResourcePacks = Lists.newArrayList();
     public ChatVisibility chatVisibility = ChatVisibility.FULL;
     public double chatOpacity = 1.0;
-    public double chatLineSpacing = 0.0;
+    public double chatLineSpacing;
     public double textBackgroundOpacity = 0.5;
     @Nullable
     public String fullscreenResolution;
@@ -75,7 +75,7 @@ public class GameOptions {
     public double chatWidth = 1.0;
     public double chatHeightUnfocused = 0.44366196F;
     public double chatHeightFocused = 1.0;
-    public double chatDelay = 0.0;
+    public double chatDelay;
     public int mipmapLevels = 4;
     private final Map<SoundCategory, Float> soundVolumeLevels = Maps.newEnumMap(SoundCategory.class);
     public boolean useNativeTransport = true;
@@ -107,7 +107,7 @@ public class GameOptions {
     public boolean sneakToggled;
     public boolean sprintToggled;
     public boolean skipMultiplayerWarning;
-    public boolean field_26926 = true;
+    public boolean hideMatchedNames = true;
     public final KeyBinding keyForward = new KeyBinding("key.forward", 87, "key.categories.movement");
     public final KeyBinding keyLeft = new KeyBinding("key.left", 65, "key.categories.movement");
     public final KeyBinding keyBack = new KeyBinding("key.back", 83, "key.categories.movement");
@@ -540,7 +540,7 @@ public class GameOptions {
                     }
 
                     if ("hideMatchedNames".equals(string)) {
-                        this.field_26926 = "true".equals(string2);
+                        this.hideMatchedNames = "true".equals(string2);
                     }
 
                     if ("joinedFirstServer".equals(string)) {
@@ -679,7 +679,7 @@ public class GameOptions {
             printWriter.println("rawMouseInput:" + Option.RAW_MOUSE_INPUT.get(this));
             printWriter.println("glDebugVerbosity:" + this.glDebugVerbosity);
             printWriter.println("skipMultiplayerWarning:" + this.skipMultiplayerWarning);
-            printWriter.println("hideMatchedNames:" + this.field_26926);
+            printWriter.println("hideMatchedNames:" + this.hideMatchedNames);
             printWriter.println("joinedFirstServer:" + this.joinedFirstServer);
             printWriter.println("syncChunkWrites:" + this.syncChunkWrites);
 

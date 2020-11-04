@@ -492,11 +492,11 @@ public class FoxEntity extends AnimalEntity {
             }
 
             this.spit(this.getEquippedStack(EquipmentSlot.MAINHAND));
-            this.method_29499(item);
+            this.triggerItemPickedUpByEntityCriteria(item);
             this.equipStack(EquipmentSlot.MAINHAND, itemStack.split(1));
             this.handDropChances[EquipmentSlot.MAINHAND.getEntitySlotId()] = 2.0F;
             this.sendPickup(item, itemStack.getCount());
-            item.remove();
+            item.discard();
             this.eatingTime = 0;
         }
     }
@@ -541,7 +541,7 @@ public class FoxEntity extends AnimalEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack stack) {
-        return stack.getItem() == Items.SWEET_BERRIES;
+        return stack.isOf(Items.SWEET_BERRIES);
     }
 
     @Override

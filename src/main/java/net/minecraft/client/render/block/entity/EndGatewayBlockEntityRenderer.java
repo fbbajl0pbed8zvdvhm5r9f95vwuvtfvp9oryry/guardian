@@ -13,8 +13,8 @@ import net.minecraft.util.math.MathHelper;
 public class EndGatewayBlockEntityRenderer extends EndPortalBlockEntityRenderer<EndGatewayBlockEntity> {
     private static final Identifier BEAM_TEXTURE = new Identifier("textures/entity/end_gateway_beam.png");
 
-    public EndGatewayBlockEntityRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        super(blockEntityRenderDispatcher);
+    public EndGatewayBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
+        super(context);
     }
 
     public void render(
@@ -24,13 +24,12 @@ public class EndGatewayBlockEntityRenderer extends EndPortalBlockEntityRenderer<
             float g = endGatewayBlockEntity.isRecentlyGenerated()
                 ? endGatewayBlockEntity.getRecentlyGeneratedBeamHeight(f)
                 : endGatewayBlockEntity.getCooldownBeamHeight(f);
-            double d = endGatewayBlockEntity.isRecentlyGenerated() ? 256.0 : 50.0;
+            double d = endGatewayBlockEntity.isRecentlyGenerated() ? endGatewayBlockEntity.getWorld().getTopHeightLimit() : 50.0;
             g = MathHelper.sin(g * (float) Math.PI);
             int k = MathHelper.floor(g * d);
             float[] fs = endGatewayBlockEntity.isRecentlyGenerated() ? DyeColor.MAGENTA.getColorComponents() : DyeColor.PURPLE.getColorComponents();
             long l = endGatewayBlockEntity.getWorld().getTime();
-            BeaconBlockEntityRenderer.renderLightBeam(matrixStack, vertexConsumerProvider, BEAM_TEXTURE, f, g, l, 0, k, fs, 0.15F, 0.175F);
-            BeaconBlockEntityRenderer.renderLightBeam(matrixStack, vertexConsumerProvider, BEAM_TEXTURE, f, g, l, 0, -k, fs, 0.15F, 0.175F);
+            BeaconBlockEntityRenderer.renderLightBeam(matrixStack, vertexConsumerProvider, BEAM_TEXTURE, f, g, l, -k, k * 2, fs, 0.15F, 0.175F);
         }
 
         super.render(endGatewayBlockEntity, f, matrixStack, vertexConsumerProvider, i, j);

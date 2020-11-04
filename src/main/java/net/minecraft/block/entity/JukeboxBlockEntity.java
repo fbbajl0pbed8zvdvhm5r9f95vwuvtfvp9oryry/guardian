@@ -4,19 +4,20 @@ import net.minecraft.block.BlockState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Clearable;
+import net.minecraft.util.math.BlockPos;
 
 public class JukeboxBlockEntity extends BlockEntity implements Clearable {
     private ItemStack record = ItemStack.EMPTY;
 
-    public JukeboxBlockEntity() {
-        super(BlockEntityType.JUKEBOX);
+    public JukeboxBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.JUKEBOX, blockPos, blockState);
     }
 
     @Override
-    public void fromTag(BlockState state, CompoundTag tag) {
-        super.fromTag(state, tag);
-        if (tag.contains("RecordItem", 10)) {
-            this.setRecord(ItemStack.fromTag(tag.getCompound("RecordItem")));
+    public void fromTag(CompoundTag compoundTag) {
+        super.fromTag(compoundTag);
+        if (compoundTag.contains("RecordItem", 10)) {
+            this.setRecord(ItemStack.fromTag(compoundTag.getCompound("RecordItem")));
         }
     }
 

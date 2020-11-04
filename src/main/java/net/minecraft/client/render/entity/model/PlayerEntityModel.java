@@ -2,11 +2,15 @@ package net.minecraft.client.render.entity.model;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5603;
+import net.minecraft.class_5605;
+import net.minecraft.class_5606;
+import net.minecraft.class_5609;
+import net.minecraft.class_5610;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -17,7 +21,7 @@ import net.minecraft.util.Arm;
 
 @Environment(EnvType.CLIENT)
 public class PlayerEntityModel<T extends LivingEntity> extends BipedEntityModel<T> {
-    private List<ModelPart> parts = Lists.newArrayList();
+    private final List<ModelPart> field_27466;
     public final ModelPart leftSleeve;
     public final ModelPart rightSleeve;
     public final ModelPart leftPantLeg;
@@ -27,51 +31,91 @@ public class PlayerEntityModel<T extends LivingEntity> extends BipedEntityModel<
     private final ModelPart ears;
     private final boolean thinArms;
 
-    public PlayerEntityModel(float scale, boolean thinArms) {
-        super(RenderLayer::getEntityTranslucent, scale, 0.0F, 64, 64);
+    public PlayerEntityModel(ModelPart modelPart, boolean thinArms) {
+        super(modelPart, RenderLayer::getEntityTranslucent);
         this.thinArms = thinArms;
-        this.ears = new ModelPart(this, 24, 0);
-        this.ears.addCuboid(-3.0F, -6.0F, -1.0F, 6.0F, 6.0F, 1.0F, scale);
-        this.cape = new ModelPart(this, 0, 0);
-        this.cape.setTextureSize(64, 32);
-        this.cape.addCuboid(-5.0F, 0.0F, -1.0F, 10.0F, 16.0F, 1.0F, scale);
-        if (thinArms) {
-            this.leftArm = new ModelPart(this, 32, 48);
-            this.leftArm.addCuboid(-1.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, scale);
-            this.leftArm.setPivot(5.0F, 2.5F, 0.0F);
-            this.rightArm = new ModelPart(this, 40, 16);
-            this.rightArm.addCuboid(-2.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, scale);
-            this.rightArm.setPivot(-5.0F, 2.5F, 0.0F);
-            this.leftSleeve = new ModelPart(this, 48, 48);
-            this.leftSleeve.addCuboid(-1.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, scale + 0.25F);
-            this.leftSleeve.setPivot(5.0F, 2.5F, 0.0F);
-            this.rightSleeve = new ModelPart(this, 40, 32);
-            this.rightSleeve.addCuboid(-2.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, scale + 0.25F);
-            this.rightSleeve.setPivot(-5.0F, 2.5F, 10.0F);
+        this.ears = modelPart.method_32086("ear");
+        this.cape = modelPart.method_32086("cloak");
+        this.leftSleeve = modelPart.method_32086("left_sleeve");
+        this.rightSleeve = modelPart.method_32086("right_sleeve");
+        this.leftPantLeg = modelPart.method_32086("left_pants");
+        this.rightPantLeg = modelPart.method_32086("right_pants");
+        this.jacket = modelPart.method_32086("jacket");
+        this.field_27466 = modelPart.method_32088().filter(modelPartx -> !modelPartx.method_32087()).collect(ImmutableList.toImmutableList());
+    }
+
+    public static class_5609 method_32028(class_5605 lvt0, boolean bl) {
+        class_5609 lvt2 = BipedEntityModel.method_32011(lvt0, 0.0F);
+        class_5610 lvt3 = lvt2.method_32111();
+        lvt3.method_32117(
+            "ear", class_5606.method_32108().method_32101(24, 0).method_32098(-3.0F, -6.0F, -1.0F, 6.0F, 6.0F, 1.0F, lvt0), class_5603.field_27701
+        );
+        lvt3.method_32117(
+            "cloak",
+            class_5606.method_32108().method_32101(0, 0).method_32099(-5.0F, 0.0F, -1.0F, 10.0F, 16.0F, 1.0F, lvt0, 1.0F, 0.5F),
+            class_5603.method_32090(0.0F, 0.0F, 0.0F)
+        );
+        float f = 0.25F;
+        if (bl) {
+            lvt3.method_32117(
+                "left_arm",
+                class_5606.method_32108().method_32101(32, 48).method_32098(-1.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, lvt0),
+                class_5603.method_32090(5.0F, 2.5F, 0.0F)
+            );
+            lvt3.method_32117(
+                "right_arm",
+                class_5606.method_32108().method_32101(40, 16).method_32098(-2.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, lvt0),
+                class_5603.method_32090(-5.0F, 2.5F, 0.0F)
+            );
+            lvt3.method_32117(
+                "left_sleeve",
+                class_5606.method_32108().method_32101(48, 48).method_32098(-1.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, lvt0.method_32094(0.25F)),
+                class_5603.method_32090(5.0F, 2.5F, 0.0F)
+            );
+            lvt3.method_32117(
+                "right_sleeve",
+                class_5606.method_32108().method_32101(40, 32).method_32098(-2.0F, -2.0F, -2.0F, 3.0F, 12.0F, 4.0F, lvt0.method_32094(0.25F)),
+                class_5603.method_32090(-5.0F, 2.5F, 0.0F)
+            );
         } else {
-            this.leftArm = new ModelPart(this, 32, 48);
-            this.leftArm.addCuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, scale);
-            this.leftArm.setPivot(5.0F, 2.0F, 0.0F);
-            this.leftSleeve = new ModelPart(this, 48, 48);
-            this.leftSleeve.addCuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, scale + 0.25F);
-            this.leftSleeve.setPivot(5.0F, 2.0F, 0.0F);
-            this.rightSleeve = new ModelPart(this, 40, 32);
-            this.rightSleeve.addCuboid(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, scale + 0.25F);
-            this.rightSleeve.setPivot(-5.0F, 2.0F, 10.0F);
+            lvt3.method_32117(
+                "left_arm",
+                class_5606.method_32108().method_32101(32, 48).method_32098(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, lvt0),
+                class_5603.method_32090(5.0F, 2.0F, 0.0F)
+            );
+            lvt3.method_32117(
+                "left_sleeve",
+                class_5606.method_32108().method_32101(48, 48).method_32098(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, lvt0.method_32094(0.25F)),
+                class_5603.method_32090(5.0F, 2.0F, 0.0F)
+            );
+            lvt3.method_32117(
+                "right_sleeve",
+                class_5606.method_32108().method_32101(40, 32).method_32098(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, lvt0.method_32094(0.25F)),
+                class_5603.method_32090(-5.0F, 2.0F, 0.0F)
+            );
         }
 
-        this.leftLeg = new ModelPart(this, 16, 48);
-        this.leftLeg.addCuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, scale);
-        this.leftLeg.setPivot(1.9F, 12.0F, 0.0F);
-        this.leftPantLeg = new ModelPart(this, 0, 48);
-        this.leftPantLeg.addCuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, scale + 0.25F);
-        this.leftPantLeg.setPivot(1.9F, 12.0F, 0.0F);
-        this.rightPantLeg = new ModelPart(this, 0, 32);
-        this.rightPantLeg.addCuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, scale + 0.25F);
-        this.rightPantLeg.setPivot(-1.9F, 12.0F, 0.0F);
-        this.jacket = new ModelPart(this, 16, 32);
-        this.jacket.addCuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, scale + 0.25F);
-        this.jacket.setPivot(0.0F, 0.0F, 0.0F);
+        lvt3.method_32117(
+            "left_leg",
+            class_5606.method_32108().method_32101(16, 48).method_32098(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, lvt0),
+            class_5603.method_32090(1.9F, 12.0F, 0.0F)
+        );
+        lvt3.method_32117(
+            "left_pants",
+            class_5606.method_32108().method_32101(0, 48).method_32098(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, lvt0.method_32094(0.25F)),
+            class_5603.method_32090(1.9F, 12.0F, 0.0F)
+        );
+        lvt3.method_32117(
+            "right_pants",
+            class_5606.method_32108().method_32101(0, 32).method_32098(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, lvt0.method_32094(0.25F)),
+            class_5603.method_32090(-1.9F, 12.0F, 0.0F)
+        );
+        lvt3.method_32117(
+            "jacket",
+            class_5606.method_32108().method_32101(16, 32).method_32098(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, lvt0.method_32094(0.25F)),
+            class_5603.field_27701
+        );
+        return lvt2;
     }
 
     @Override
@@ -95,7 +139,7 @@ public class PlayerEntityModel<T extends LivingEntity> extends BipedEntityModel<
         super.setAngles(livingEntity, f, g, h, i, j);
         this.leftPantLeg.copyPositionAndRotation(this.leftLeg);
         this.rightPantLeg.copyPositionAndRotation(this.rightLeg);
-        this.leftSleeve.copyPositionAndRotation(this.leftArm);
+        this.leftSleeve.copyPositionAndRotation(this.field_27433);
         this.rightSleeve.copyPositionAndRotation(this.rightArm);
         this.jacket.copyPositionAndRotation(this.torso);
         if (livingEntity.getEquippedStack(EquipmentSlot.CHEST).isEmpty()) {
@@ -141,16 +185,7 @@ public class PlayerEntityModel<T extends LivingEntity> extends BipedEntityModel<
     }
 
     public ModelPart getRandomPart(Random random) {
-        return this.parts.get(random.nextInt(this.parts.size()));
-    }
-
-    @Override
-    public void accept(ModelPart modelPart) {
-        if (this.parts == null) {
-            this.parts = Lists.newArrayList();
-        }
-
-        this.parts.add(modelPart);
+        return this.field_27466.get(random.nextInt(this.field_27466.size()));
     }
 }
 

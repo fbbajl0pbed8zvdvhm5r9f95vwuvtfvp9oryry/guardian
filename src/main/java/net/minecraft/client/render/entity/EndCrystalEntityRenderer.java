@@ -2,12 +2,19 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5603;
+import net.minecraft.class_5606;
+import net.minecraft.class_5607;
+import net.minecraft.class_5609;
+import net.minecraft.class_5610;
+import net.minecraft.class_5617;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.decoration.EndCrystalEntity;
@@ -25,15 +32,22 @@ public class EndCrystalEntityRenderer extends EntityRenderer<EndCrystalEntity> {
     private final ModelPart frame;
     private final ModelPart bottom;
 
-    public EndCrystalEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public EndCrystalEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1);
         this.shadowRadius = 0.5F;
-        this.frame = new ModelPart(64, 32, 0, 0);
-        this.frame.addCuboid(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F);
-        this.core = new ModelPart(64, 32, 32, 0);
-        this.core.addCuboid(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F);
-        this.bottom = new ModelPart(64, 32, 0, 16);
-        this.bottom.addCuboid(-6.0F, 0.0F, -6.0F, 12.0F, 4.0F, 12.0F);
+        ModelPart modelPart = lvt1.method_32167(EntityModelLayers.END_CRYSTAL);
+        this.frame = modelPart.method_32086("glass");
+        this.core = modelPart.method_32086("cube");
+        this.bottom = modelPart.method_32086("base");
+    }
+
+    public static class_5607 method_32164() {
+        class_5609 lvt0 = new class_5609();
+        class_5610 lvt1 = lvt0.method_32111();
+        lvt1.method_32117("glass", class_5606.method_32108().method_32101(0, 0).method_32097(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F), class_5603.field_27701);
+        lvt1.method_32117("cube", class_5606.method_32108().method_32101(32, 0).method_32097(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F), class_5603.field_27701);
+        lvt1.method_32117("base", class_5606.method_32108().method_32101(0, 16).method_32097(-6.0F, 0.0F, -6.0F, 12.0F, 4.0F, 12.0F), class_5603.field_27701);
+        return class_5607.method_32110(lvt0, 64, 32);
     }
 
     public void render(EndCrystalEntity endCrystalEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {

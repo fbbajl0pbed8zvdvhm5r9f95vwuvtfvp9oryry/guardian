@@ -27,7 +27,7 @@ public class PendingInvite extends ValueObject {
             pendingInvite.worldOwnerUuid = JsonUtils.getStringOr("worldOwnerUuid", json, "");
             pendingInvite.date = JsonUtils.getDateOr("date", json);
         } catch (Exception exception) {
-            LOGGER.error("Could not parse PendingInvite: " + exception.getMessage());
+            LOGGER.error("Could not parse PendingInvite: {}", exception.getMessage());
         }
 
         return pendingInvite;

@@ -3,8 +3,7 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
+import net.minecraft.class_5627;
 
 public class LongTag extends AbstractNumberTag {
     public static final TagReader<LongTag> READER = new TagReader<LongTag>() {
@@ -35,7 +34,7 @@ public class LongTag extends AbstractNumberTag {
     }
 
     public static LongTag of(long value) {
-        return value >= -128L && value <= 1024L ? LongTag.Cache.VALUES[(int)value + 128] : new LongTag(value);
+        return value >= -128L && value <= 1024L ? LongTag.Cache.VALUES[(int)value - -128] : new LongTag(value);
     }
 
     @Override
@@ -53,11 +52,6 @@ public class LongTag extends AbstractNumberTag {
         return READER;
     }
 
-    @Override
-    public String toString() {
-        return this.value + "L";
-    }
-
     public LongTag copy() {
         return this;
     }
@@ -73,9 +67,8 @@ public class LongTag extends AbstractNumberTag {
     }
 
     @Override
-    public Text toText(String indent, int depth) {
-        Text text = new LiteralText("L").formatted(RED);
-        return new LiteralText(String.valueOf(this.value)).append(text).formatted(GOLD);
+    public void method_32289(class_5627 lvt1) {
+        lvt1.method_32300(this);
     }
 
     @Override

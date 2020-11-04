@@ -74,7 +74,7 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
     @Override
     public void tick() {
         Entity entity = this.getOwner();
-        if (this.world.isClient || (entity == null || !entity.removed) && this.world.isChunkLoaded(this.getBlockPos())) {
+        if (this.world.isClient || (entity == null || !entity.isRemoved()) && this.world.isChunkLoaded(this.getBlockPos())) {
             super.tick();
             if (this.isBurning()) {
                 this.setOnFireFor(1);
@@ -105,7 +105,7 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
             this.world.addParticle(this.getParticleType(), d, e + 0.5, f, 0.0, 0.0, 0.0);
             this.updatePosition(d, e, f);
         } else {
-            this.remove();
+            this.discard();
         }
     }
 
@@ -197,6 +197,21 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
             i,
             new Vec3d(this.posX, this.posY, this.posZ)
         );
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void onSpawnPacket(EntitySpawnS2CPacket packet) {
+        super.onSpawnPacket(packet);
+        double d = packet.getVelocityX();
+        double e = packet.getVelocityY();
+        double f = packet.getVelocityZ();
+        double g = MathHelper.sqrt(d * d + e * e + f * f);
+        if (g != 0.0) {
+            this.posX = d / g * 0.1;
+            this.posY = e / g * 0.1;
+            this.posZ = f / g * 0.1;
+        }
     }
 }
 

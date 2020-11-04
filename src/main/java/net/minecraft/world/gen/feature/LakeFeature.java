@@ -26,11 +26,11 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
         BlockPos blockPos,
         SingleStateFeatureConfig singleStateFeatureConfig
     ) {
-        while (blockPos.getY() > 5 && structureWorldAccess.isAir(blockPos)) {
+        while (blockPos.getY() > structureWorldAccess.getBottomHeightLimit() + 5 && structureWorldAccess.isAir(blockPos)) {
             blockPos = blockPos.down();
         }
 
-        if (blockPos.getY() <= 4) {
+        if (blockPos.getY() <= structureWorldAccess.getBottomHeightLimit() + 4) {
             return false;
         }
 
@@ -106,7 +106,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                 for (int ab = 4; ab < 8; ab++) {
                     if (bls[(y * 16 + z) * 8 + ab]) {
                         BlockPos blockPos2 = blockPos.add(y, ab - 1, z);
-                        if (isSoil(structureWorldAccess.getBlockState(blockPos2).getBlock())
+                        if (isSoil(structureWorldAccess.getBlockState(blockPos2))
                             && structureWorldAccess.getLightLevel(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
                             Biome biome = structureWorldAccess.getBiome(blockPos2);
                             if (biome.getGenerationSettings().getSurfaceConfig().getTopMaterial().isOf(Blocks.MYCELIUM)) {

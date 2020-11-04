@@ -4,12 +4,19 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5603;
+import net.minecraft.class_5606;
+import net.minecraft.class_5607;
+import net.minecraft.class_5609;
+import net.minecraft.class_5610;
+import net.minecraft.class_5617;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
@@ -29,11 +36,12 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
     private static final RenderLayer DRAGON_EYES = RenderLayer.getEyes(EYE_TEXTURE);
     private static final RenderLayer CRYSTAL_BEAM_LAYER = RenderLayer.getEntitySmoothCutout(CRYSTAL_BEAM_TEXTURE);
     private static final float HALF_SQRT_3 = (float)(Math.sqrt(3.0) / 2.0);
-    private final EnderDragonEntityRenderer.DragonEntityModel model = new EnderDragonEntityRenderer.DragonEntityModel();
+    private final EnderDragonEntityRenderer.DragonEntityModel model;
 
-    public EnderDragonEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public EnderDragonEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1);
         this.shadowRadius = 0.5F;
+        this.model = new EnderDragonEntityRenderer.DragonEntityModel(lvt1.method_32167(EntityModelLayers.ENDER_DRAGON));
     }
 
     public void render(EnderDragonEntity enderDragonEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
@@ -117,7 +125,6 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
 
     private static void method_23157(VertexConsumer vertices, Matrix4f matrix, int alpha) {
         vertices.vertex(matrix, 0.0F, 0.0F, 0.0F).color(255, 255, 255, alpha).next();
-        vertices.vertex(matrix, 0.0F, 0.0F, 0.0F).color(255, 255, 255, alpha).next();
     }
 
     private static void method_23156(VertexConsumer vertices, Matrix4f matrix, float y, float x) {
@@ -196,122 +203,180 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
         return TEXTURE;
     }
 
+    public static class_5607 method_32165() {
+        class_5609 lvt0 = new class_5609();
+        class_5610 lvt1 = lvt0.method_32111();
+        float f = -16.0F;
+        class_5610 lvt3 = lvt1.method_32117(
+            "head",
+            class_5606.method_32108()
+                .method_32104("upperlip", -6.0F, -1.0F, -24.0F, 12, 5, 16, 176, 44)
+                .method_32104("upperhead", -8.0F, -8.0F, -10.0F, 16, 16, 16, 112, 30)
+                .method_32096()
+                .method_32104("scale", -5.0F, -12.0F, -4.0F, 2, 4, 6, 0, 0)
+                .method_32104("nostril", -5.0F, -3.0F, -22.0F, 2, 2, 4, 112, 0)
+                .method_32096()
+                .method_32104("scale", 3.0F, -12.0F, -4.0F, 2, 4, 6, 0, 0)
+                .method_32104("nostril", 3.0F, -3.0F, -22.0F, 2, 2, 4, 112, 0),
+            class_5603.field_27701
+        );
+        lvt3.method_32117(
+            "jaw", class_5606.method_32108().method_32104("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16, 176, 65), class_5603.method_32090(0.0F, 4.0F, -8.0F)
+        );
+        lvt1.method_32117(
+            "neck",
+            class_5606.method_32108().method_32104("box", -5.0F, -5.0F, -5.0F, 10, 10, 10, 192, 104).method_32104("scale", -1.0F, -9.0F, -3.0F, 2, 4, 6, 48, 0),
+            class_5603.field_27701
+        );
+        lvt1.method_32117(
+            "body",
+            class_5606.method_32108()
+                .method_32104("body", -12.0F, 0.0F, -16.0F, 24, 24, 64, 0, 0)
+                .method_32104("scale", -1.0F, -6.0F, -10.0F, 2, 6, 12, 220, 53)
+                .method_32104("scale", -1.0F, -6.0F, 10.0F, 2, 6, 12, 220, 53)
+                .method_32104("scale", -1.0F, -6.0F, 30.0F, 2, 6, 12, 220, 53),
+            class_5603.method_32090(0.0F, 4.0F, 8.0F)
+        );
+        class_5610 lvt4 = lvt1.method_32117(
+            "left_wing",
+            class_5606.method_32108()
+                .method_32096()
+                .method_32104("bone", 0.0F, -4.0F, -4.0F, 56, 8, 8, 112, 88)
+                .method_32104("skin", 0.0F, 0.0F, 2.0F, 56, 0, 56, -56, 88),
+            class_5603.method_32090(12.0F, 5.0F, 2.0F)
+        );
+        lvt4.method_32117(
+            "left_wing_tip",
+            class_5606.method_32108()
+                .method_32096()
+                .method_32104("bone", 0.0F, -2.0F, -2.0F, 56, 4, 4, 112, 136)
+                .method_32104("skin", 0.0F, 0.0F, 2.0F, 56, 0, 56, -56, 144),
+            class_5603.method_32090(56.0F, 0.0F, 0.0F)
+        );
+        class_5610 lvt5 = lvt1.method_32117(
+            "left_front_leg",
+            class_5606.method_32108().method_32104("main", -4.0F, -4.0F, -4.0F, 8, 24, 8, 112, 104),
+            class_5603.method_32090(12.0F, 20.0F, 2.0F)
+        );
+        class_5610 lvt6 = lvt5.method_32117(
+            "left_front_leg_tip",
+            class_5606.method_32108().method_32104("main", -3.0F, -1.0F, -3.0F, 6, 24, 6, 226, 138),
+            class_5603.method_32090(0.0F, 20.0F, -1.0F)
+        );
+        lvt6.method_32117(
+            "left_front_foot",
+            class_5606.method_32108().method_32104("main", -4.0F, 0.0F, -12.0F, 8, 4, 16, 144, 104),
+            class_5603.method_32090(0.0F, 23.0F, 0.0F)
+        );
+        class_5610 lvt7 = lvt1.method_32117(
+            "left_hind_leg",
+            class_5606.method_32108().method_32104("main", -8.0F, -4.0F, -8.0F, 16, 32, 16, 0, 0),
+            class_5603.method_32090(16.0F, 16.0F, 42.0F)
+        );
+        class_5610 lvt8 = lvt7.method_32117(
+            "left_hind_leg_tip",
+            class_5606.method_32108().method_32104("main", -6.0F, -2.0F, 0.0F, 12, 32, 12, 196, 0),
+            class_5603.method_32090(0.0F, 32.0F, -4.0F)
+        );
+        lvt8.method_32117(
+            "left_hind_foot",
+            class_5606.method_32108().method_32104("main", -9.0F, 0.0F, -20.0F, 18, 6, 24, 112, 0),
+            class_5603.method_32090(0.0F, 31.0F, 4.0F)
+        );
+        class_5610 lvt9 = lvt1.method_32117(
+            "right_wing",
+            class_5606.method_32108()
+                .method_32104("bone", -56.0F, -4.0F, -4.0F, 56, 8, 8, 112, 88)
+                .method_32104("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56, -56, 88),
+            class_5603.method_32090(-12.0F, 5.0F, 2.0F)
+        );
+        lvt9.method_32117(
+            "right_wing_tip",
+            class_5606.method_32108()
+                .method_32104("bone", -56.0F, -2.0F, -2.0F, 56, 4, 4, 112, 136)
+                .method_32104("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56, -56, 144),
+            class_5603.method_32090(-56.0F, 0.0F, 0.0F)
+        );
+        class_5610 lvt10 = lvt1.method_32117(
+            "right_front_leg",
+            class_5606.method_32108().method_32104("main", -4.0F, -4.0F, -4.0F, 8, 24, 8, 112, 104),
+            class_5603.method_32090(-12.0F, 20.0F, 2.0F)
+        );
+        class_5610 lvt11 = lvt10.method_32117(
+            "right_front_leg_tip",
+            class_5606.method_32108().method_32104("main", -3.0F, -1.0F, -3.0F, 6, 24, 6, 226, 138),
+            class_5603.method_32090(0.0F, 20.0F, -1.0F)
+        );
+        lvt11.method_32117(
+            "right_front_foot",
+            class_5606.method_32108().method_32104("main", -4.0F, 0.0F, -12.0F, 8, 4, 16, 144, 104),
+            class_5603.method_32090(0.0F, 23.0F, 0.0F)
+        );
+        class_5610 lvt12 = lvt1.method_32117(
+            "right_hind_leg",
+            class_5606.method_32108().method_32104("main", -8.0F, -4.0F, -8.0F, 16, 32, 16, 0, 0),
+            class_5603.method_32090(-16.0F, 16.0F, 42.0F)
+        );
+        class_5610 lvt13 = lvt12.method_32117(
+            "right_hind_leg_tip",
+            class_5606.method_32108().method_32104("main", -6.0F, -2.0F, 0.0F, 12, 32, 12, 196, 0),
+            class_5603.method_32090(0.0F, 32.0F, -4.0F)
+        );
+        lvt13.method_32117(
+            "right_hind_foot",
+            class_5606.method_32108().method_32104("main", -9.0F, 0.0F, -20.0F, 18, 6, 24, 112, 0),
+            class_5603.method_32090(0.0F, 31.0F, 4.0F)
+        );
+        return class_5607.method_32110(lvt0, 256, 256);
+    }
+
     @Environment(EnvType.CLIENT)
     public static class DragonEntityModel extends EntityModel<EnderDragonEntity> {
         private final ModelPart head;
         private final ModelPart neck;
         private final ModelPart jaw;
         private final ModelPart body;
-        private ModelPart wing;
-        private ModelPart field_21548;
-        private ModelPart field_21549;
-        private ModelPart field_21550;
-        private ModelPart field_21551;
-        private ModelPart field_21552;
-        private ModelPart field_21553;
-        private ModelPart field_21554;
-        private ModelPart field_21555;
-        private ModelPart wingTip;
-        private ModelPart frontLeg;
-        private ModelPart frontLegTip;
-        private ModelPart frontFoot;
-        private ModelPart rearLeg;
-        private ModelPart rearLegTip;
-        private ModelPart rearFoot;
+        private final ModelPart wing;
+        private final ModelPart field_21548;
+        private final ModelPart field_21549;
+        private final ModelPart field_21550;
+        private final ModelPart field_21551;
+        private final ModelPart field_21552;
+        private final ModelPart field_21553;
+        private final ModelPart field_21554;
+        private final ModelPart field_21555;
+        private final ModelPart wingTip;
+        private final ModelPart frontLeg;
+        private final ModelPart frontLegTip;
+        private final ModelPart frontFoot;
+        private final ModelPart rearLeg;
+        private final ModelPart rearLegTip;
+        private final ModelPart rearFoot;
         @Nullable
         private EnderDragonEntity dragon;
         private float tickDelta;
 
-        public DragonEntityModel() {
-            this.textureWidth = 256;
-            this.textureHeight = 256;
-            float f = -16.0F;
-            this.head = new ModelPart(this);
-            this.head.addCuboid("upperlip", -6.0F, -1.0F, -24.0F, 12, 5, 16, 0.0F, 176, 44);
-            this.head.addCuboid("upperhead", -8.0F, -8.0F, -10.0F, 16, 16, 16, 0.0F, 112, 30);
-            this.head.mirror = true;
-            this.head.addCuboid("scale", -5.0F, -12.0F, -4.0F, 2, 4, 6, 0.0F, 0, 0);
-            this.head.addCuboid("nostril", -5.0F, -3.0F, -22.0F, 2, 2, 4, 0.0F, 112, 0);
-            this.head.mirror = false;
-            this.head.addCuboid("scale", 3.0F, -12.0F, -4.0F, 2, 4, 6, 0.0F, 0, 0);
-            this.head.addCuboid("nostril", 3.0F, -3.0F, -22.0F, 2, 2, 4, 0.0F, 112, 0);
-            this.jaw = new ModelPart(this);
-            this.jaw.setPivot(0.0F, 4.0F, -8.0F);
-            this.jaw.addCuboid("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16, 0.0F, 176, 65);
-            this.head.addChild(this.jaw);
-            this.neck = new ModelPart(this);
-            this.neck.addCuboid("box", -5.0F, -5.0F, -5.0F, 10, 10, 10, 0.0F, 192, 104);
-            this.neck.addCuboid("scale", -1.0F, -9.0F, -3.0F, 2, 4, 6, 0.0F, 48, 0);
-            this.body = new ModelPart(this);
-            this.body.setPivot(0.0F, 4.0F, 8.0F);
-            this.body.addCuboid("body", -12.0F, 0.0F, -16.0F, 24, 24, 64, 0.0F, 0, 0);
-            this.body.addCuboid("scale", -1.0F, -6.0F, -10.0F, 2, 6, 12, 0.0F, 220, 53);
-            this.body.addCuboid("scale", -1.0F, -6.0F, 10.0F, 2, 6, 12, 0.0F, 220, 53);
-            this.body.addCuboid("scale", -1.0F, -6.0F, 30.0F, 2, 6, 12, 0.0F, 220, 53);
-            this.wing = new ModelPart(this);
-            this.wing.mirror = true;
-            this.wing.setPivot(12.0F, 5.0F, 2.0F);
-            this.wing.addCuboid("bone", 0.0F, -4.0F, -4.0F, 56, 8, 8, 0.0F, 112, 88);
-            this.wing.addCuboid("skin", 0.0F, 0.0F, 2.0F, 56, 0, 56, 0.0F, -56, 88);
-            this.field_21548 = new ModelPart(this);
-            this.field_21548.mirror = true;
-            this.field_21548.setPivot(56.0F, 0.0F, 0.0F);
-            this.field_21548.addCuboid("bone", 0.0F, -2.0F, -2.0F, 56, 4, 4, 0.0F, 112, 136);
-            this.field_21548.addCuboid("skin", 0.0F, 0.0F, 2.0F, 56, 0, 56, 0.0F, -56, 144);
-            this.wing.addChild(this.field_21548);
-            this.field_21549 = new ModelPart(this);
-            this.field_21549.setPivot(12.0F, 20.0F, 2.0F);
-            this.field_21549.addCuboid("main", -4.0F, -4.0F, -4.0F, 8, 24, 8, 0.0F, 112, 104);
-            this.field_21550 = new ModelPart(this);
-            this.field_21550.setPivot(0.0F, 20.0F, -1.0F);
-            this.field_21550.addCuboid("main", -3.0F, -1.0F, -3.0F, 6, 24, 6, 0.0F, 226, 138);
-            this.field_21549.addChild(this.field_21550);
-            this.field_21551 = new ModelPart(this);
-            this.field_21551.setPivot(0.0F, 23.0F, 0.0F);
-            this.field_21551.addCuboid("main", -4.0F, 0.0F, -12.0F, 8, 4, 16, 0.0F, 144, 104);
-            this.field_21550.addChild(this.field_21551);
-            this.field_21552 = new ModelPart(this);
-            this.field_21552.setPivot(16.0F, 16.0F, 42.0F);
-            this.field_21552.addCuboid("main", -8.0F, -4.0F, -8.0F, 16, 32, 16, 0.0F, 0, 0);
-            this.field_21553 = new ModelPart(this);
-            this.field_21553.setPivot(0.0F, 32.0F, -4.0F);
-            this.field_21553.addCuboid("main", -6.0F, -2.0F, 0.0F, 12, 32, 12, 0.0F, 196, 0);
-            this.field_21552.addChild(this.field_21553);
-            this.field_21554 = new ModelPart(this);
-            this.field_21554.setPivot(0.0F, 31.0F, 4.0F);
-            this.field_21554.addCuboid("main", -9.0F, 0.0F, -20.0F, 18, 6, 24, 0.0F, 112, 0);
-            this.field_21553.addChild(this.field_21554);
-            this.field_21555 = new ModelPart(this);
-            this.field_21555.setPivot(-12.0F, 5.0F, 2.0F);
-            this.field_21555.addCuboid("bone", -56.0F, -4.0F, -4.0F, 56, 8, 8, 0.0F, 112, 88);
-            this.field_21555.addCuboid("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56, 0.0F, -56, 88);
-            this.wingTip = new ModelPart(this);
-            this.wingTip.setPivot(-56.0F, 0.0F, 0.0F);
-            this.wingTip.addCuboid("bone", -56.0F, -2.0F, -2.0F, 56, 4, 4, 0.0F, 112, 136);
-            this.wingTip.addCuboid("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56, 0.0F, -56, 144);
-            this.field_21555.addChild(this.wingTip);
-            this.frontLeg = new ModelPart(this);
-            this.frontLeg.setPivot(-12.0F, 20.0F, 2.0F);
-            this.frontLeg.addCuboid("main", -4.0F, -4.0F, -4.0F, 8, 24, 8, 0.0F, 112, 104);
-            this.frontLegTip = new ModelPart(this);
-            this.frontLegTip.setPivot(0.0F, 20.0F, -1.0F);
-            this.frontLegTip.addCuboid("main", -3.0F, -1.0F, -3.0F, 6, 24, 6, 0.0F, 226, 138);
-            this.frontLeg.addChild(this.frontLegTip);
-            this.frontFoot = new ModelPart(this);
-            this.frontFoot.setPivot(0.0F, 23.0F, 0.0F);
-            this.frontFoot.addCuboid("main", -4.0F, 0.0F, -12.0F, 8, 4, 16, 0.0F, 144, 104);
-            this.frontLegTip.addChild(this.frontFoot);
-            this.rearLeg = new ModelPart(this);
-            this.rearLeg.setPivot(-16.0F, 16.0F, 42.0F);
-            this.rearLeg.addCuboid("main", -8.0F, -4.0F, -8.0F, 16, 32, 16, 0.0F, 0, 0);
-            this.rearLegTip = new ModelPart(this);
-            this.rearLegTip.setPivot(0.0F, 32.0F, -4.0F);
-            this.rearLegTip.addCuboid("main", -6.0F, -2.0F, 0.0F, 12, 32, 12, 0.0F, 196, 0);
-            this.rearLeg.addChild(this.rearLegTip);
-            this.rearFoot = new ModelPart(this);
-            this.rearFoot.setPivot(0.0F, 31.0F, 4.0F);
-            this.rearFoot.addCuboid("main", -9.0F, 0.0F, -20.0F, 18, 6, 24, 0.0F, 112, 0);
-            this.rearLegTip.addChild(this.rearFoot);
+        public DragonEntityModel(ModelPart modelPart) {
+            this.head = modelPart.method_32086("head");
+            this.jaw = this.head.method_32086("jaw");
+            this.neck = modelPart.method_32086("neck");
+            this.body = modelPart.method_32086("body");
+            this.wing = modelPart.method_32086("left_wing");
+            this.field_21548 = this.wing.method_32086("left_wing_tip");
+            this.field_21549 = modelPart.method_32086("left_front_leg");
+            this.field_21550 = this.field_21549.method_32086("left_front_leg_tip");
+            this.field_21551 = this.field_21550.method_32086("left_front_foot");
+            this.field_21552 = modelPart.method_32086("left_hind_leg");
+            this.field_21553 = this.field_21552.method_32086("left_hind_leg_tip");
+            this.field_21554 = this.field_21553.method_32086("left_hind_foot");
+            this.field_21555 = modelPart.method_32086("right_wing");
+            this.wingTip = this.field_21555.method_32086("right_wing_tip");
+            this.frontLeg = modelPart.method_32086("right_front_leg");
+            this.frontLegTip = this.frontLeg.method_32086("right_front_leg_tip");
+            this.frontFoot = this.frontLegTip.method_32086("right_front_foot");
+            this.rearLeg = modelPart.method_32086("right_hind_leg");
+            this.rearLegTip = this.rearLeg.method_32086("right_hind_leg_tip");
+            this.rearFoot = this.rearLegTip.method_32086("right_hind_foot");
         }
 
         public void animateModel(EnderDragonEntity enderDragonEntity, float f, float g, float h) {

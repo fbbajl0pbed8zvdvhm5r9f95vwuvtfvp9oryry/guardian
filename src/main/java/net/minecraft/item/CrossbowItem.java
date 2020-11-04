@@ -76,6 +76,10 @@ public class CrossbowItem extends RangedWeaponItem implements Vanishable {
         }
     }
 
+    private static float getSpeed(ItemStack stack) {
+        return hasProjectile(stack, Items.FIREWORK_ROCKET) ? 1.6F : 3.15F;
+    }
+
     @Override
     public void onStoppedUsing(ItemStack stack, World world, LivingEntity user, int remainingUseTicks) {
         int i = this.getMaxUseTime(stack) - remainingUseTicks;
@@ -91,7 +95,7 @@ public class CrossbowItem extends RangedWeaponItem implements Vanishable {
                 SoundEvents.ITEM_CROSSBOW_LOADING_END,
                 soundCategory,
                 1.0F,
-                1.0F / (RANDOM.nextFloat() * 0.5F + 1.0F) + 0.2F
+                1.0F / (world.getRandom().nextFloat() * 0.5F + 1.0F) + 0.2F
             );
         }
     }
@@ -99,7 +103,7 @@ public class CrossbowItem extends RangedWeaponItem implements Vanishable {
     private static boolean loadProjectiles(LivingEntity shooter, ItemStack projectile) {
         int i = EnchantmentHelper.getLevel(Enchantments.MULTISHOT, projectile);
         int j = i == 0 ? 1 : 3;
-        boolean bl = shooter instanceof PlayerEntity && ((PlayerEntity)shooter).abilities.creativeMode;
+        boolean bl = shooter instanceof PlayerEntity && ((PlayerEntity)shooter).getAbilities().creativeMode;
         ItemStack itemStack = shooter.getArrowType(projectile);
         ItemStack itemStack2 = itemStack.copy();
 
@@ -131,7 +135,7 @@ public class CrossbowItem extends RangedWeaponItem implements Vanishable {
         if (!bl && !creative && !simulated) {
             itemStack = projectile.split(1);
             if (projectile.isEmpty() && shooter instanceof PlayerEntity) {
-                ((PlayerEntity)shooter).inventory.removeOne(projectile);
+                ((PlayerEntity)shooter).getInventory().removeOne(projectile);
             }
         } else {
             itemStack = projectile.copy();
@@ -192,7 +196,7 @@ public class CrossbowItem extends RangedWeaponItem implements Vanishable {
     }
 
     public static boolean hasProjectile(ItemStack crossbow, Item projectile) {
-        return getProjectiles(crossbow).stream().anyMatch(s -> s.getItem() == projectile);
+        return getProjectiles(crossbow).stream().anyMatch(s -> s.isOf(projectile));
     }
 
     private static void shoot(
@@ -208,7 +212,7 @@ public class CrossbowItem extends RangedWeaponItem implements Vanishable {
         float simulated
     ) {
         if (!world.isClient) {
-            boolean bl = projectile.getItem() == Items.FIREWORK_ROCKET;
+            boolean bl = projectile.isOf(Items.FIREWORK_ROCKET);
             ProjectileEntity projectileEntity;
             if (bl) {
                 projectileEntity = new FireworkRocketEntity(world, projectile, shooter, shooter.getX(), shooter.getEyeY() - 0.15F, shooter.getZ(), true);
@@ -260,7 +264,7 @@ public class CrossbowItem extends RangedWeaponItem implements Vanishable {
 
         for (int i = 0; i < list.size(); i++) {
             ItemStack itemStack = list.get(i);
-            boolean bl = entity instanceof PlayerEntity && ((PlayerEntity)entity).abilities.creativeMode;
+            boolean bl = entity instanceof PlayerEntity && ((PlayerEntity)entity).getAbilities().creativeMode;
             if (!itemStack.isEmpty()) {
                 if (i == 0) {
                     shoot(world, entity, hand, stack, itemStack, fs[i], bl, speed, divergence, 0.0F);
@@ -277,12 +281,12 @@ public class CrossbowItem extends RangedWeaponItem implements Vanishable {
 
     private static float[] getSoundPitches(Random random) {
         boolean bl = random.nextBoolean();
-        return new float[]{1.0F, getSoundPitch(bl), getSoundPitch(!bl)};
+        return new float[]{1.0F, getSoundPitch(bl, random), getSoundPitch(!bl, random)};
     }
 
-    private static float getSoundPitch(boolean flag) {
+    private static float getSoundPitch(boolean flag, Random random) {
         float f = flag ? 0.63F : 0.43F;
-        return 1.0F / (RANDOM.nextFloat() * 0.5F + 1.8F) + f;
+        return 1.0F / (random.nextFloat() * 0.5F + 1.8F) + f;
     }
 
     private static void postShoot(World world, LivingEntity entity, ItemStack stack) {
@@ -366,7 +370,7 @@ public class CrossbowItem extends RangedWeaponItem implements Vanishable {
         if (isCharged(stack) && !list.isEmpty()) {
             ItemStack itemStack = list.get(0);
             tooltip.add(new TranslatableText("item.minecraft.crossbow.projectile").append(" ").append(itemStack.toHoverableText()));
-            if (context.isAdvanced() && itemStack.getItem() == Items.FIREWORK_ROCKET) {
+            if (context.isAdvanced() && itemStack.isOf(Items.FIREWORK_ROCKET)) {
                 List<Text> list2 = Lists.newArrayList();
                 Items.FIREWORK_ROCKET.appendTooltip(itemStack, world, list2, context);
                 if (!list2.isEmpty()) {
@@ -380,8 +384,9 @@ public class CrossbowItem extends RangedWeaponItem implements Vanishable {
         }
     }
 
-    private static float getSpeed(ItemStack stack) {
-        return stack.getItem() == Items.CROSSBOW && hasProjectile(stack, Items.FIREWORK_ROCKET) ? 1.6F : 3.15F;
+    @Override
+    public boolean isUsedOnRelease(ItemStack stack) {
+        return stack.isOf(this);
     }
 
     @Override

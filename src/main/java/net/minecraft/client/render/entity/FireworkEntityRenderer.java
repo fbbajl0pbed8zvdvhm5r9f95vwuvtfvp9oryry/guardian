@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.ItemRenderer;
@@ -16,9 +17,9 @@ import net.minecraft.util.Identifier;
 public class FireworkEntityRenderer extends EntityRenderer<FireworkRocketEntity> {
     private final ItemRenderer itemRenderer;
 
-    public FireworkEntityRenderer(EntityRenderDispatcher dispatcher, ItemRenderer itemRenderer) {
-        super(dispatcher);
-        this.itemRenderer = itemRenderer;
+    public FireworkEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1);
+        this.itemRenderer = lvt1.method_32168();
     }
 
     public void render(

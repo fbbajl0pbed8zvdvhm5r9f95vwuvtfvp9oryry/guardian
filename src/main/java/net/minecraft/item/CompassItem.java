@@ -72,19 +72,19 @@ public class CompassItem extends Item implements Vanishable {
         world.playSound(null, blockPos, SoundEvents.ITEM_LODESTONE_COMPASS_LOCK, SoundCategory.PLAYERS, 1.0F, 1.0F);
         PlayerEntity playerEntity = context.getPlayer();
         ItemStack itemStack = context.getStack();
-        boolean bl = !playerEntity.abilities.creativeMode && itemStack.getCount() == 1;
+        boolean bl = !playerEntity.getAbilities().creativeMode && itemStack.getCount() == 1;
         if (bl) {
             this.method_27315(world.getRegistryKey(), blockPos, itemStack.getOrCreateTag());
         } else {
             ItemStack itemStack2 = new ItemStack(Items.COMPASS, 1);
             CompoundTag compoundTag = itemStack.hasTag() ? itemStack.getTag().copy() : new CompoundTag();
             itemStack2.setTag(compoundTag);
-            if (!playerEntity.abilities.creativeMode) {
+            if (!playerEntity.getAbilities().creativeMode) {
                 itemStack.decrement(1);
             }
 
             this.method_27315(world.getRegistryKey(), blockPos, compoundTag);
-            if (!playerEntity.inventory.insertStack(itemStack2)) {
+            if (!playerEntity.getInventory().insertStack(itemStack2)) {
                 playerEntity.dropItem(itemStack2, false);
             }
         }

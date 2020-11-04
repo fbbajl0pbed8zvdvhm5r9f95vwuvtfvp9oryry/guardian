@@ -189,10 +189,10 @@ public class WorldUpdater {
         }
     }
 
-    private List<ChunkPos> getChunkPositions(RegistryKey<World> registryKey) {
-        File file = this.session.getWorldDirectory(registryKey);
+    private List<ChunkPos> getChunkPositions(RegistryKey<World> world) {
+        File file = this.session.getWorldDirectory(world);
         File file2 = new File(file, "region");
-        File[] files = file2.listFiles((filex, string) -> string.endsWith(".mca"));
+        File[] files = file2.listFiles((directory, name) -> name.endsWith(".mca"));
         if (files == null) {
             return ImmutableList.of();
         }
@@ -227,13 +227,13 @@ public class WorldUpdater {
     }
 
     @Environment(EnvType.CLIENT)
-    public ImmutableSet<RegistryKey<World>> method_28304() {
+    public ImmutableSet<RegistryKey<World>> getWorlds() {
         return this.worlds;
     }
 
     @Environment(EnvType.CLIENT)
-    public float getProgress(RegistryKey<World> registryKey) {
-        return this.dimensionProgress.getFloat(registryKey);
+    public float getProgress(RegistryKey<World> world) {
+        return this.dimensionProgress.getFloat(world);
     }
 
     @Environment(EnvType.CLIENT)

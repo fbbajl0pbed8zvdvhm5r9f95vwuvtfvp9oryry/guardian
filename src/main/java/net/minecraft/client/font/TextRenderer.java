@@ -376,7 +376,7 @@ public class TextRenderer {
         private final boolean seeThrough;
         private final int light;
         private float x;
-        private float y;
+        private final float y;
         @Nullable
         private List<GlyphRenderer.Rectangle> rectangles;
 

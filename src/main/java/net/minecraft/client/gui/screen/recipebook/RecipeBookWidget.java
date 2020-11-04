@@ -67,7 +67,7 @@ public class RecipeBookWidget extends DrawableHelper implements Drawable, Elemen
         this.craftingScreenHandler = craftingScreenHandler;
         client.player.currentScreenHandler = craftingScreenHandler;
         this.recipeBook = client.player.getRecipeBook();
-        this.cachedInvChangeCount = client.player.inventory.getChangeCount();
+        this.cachedInvChangeCount = client.player.getInventory().getChangeCount();
         if (this.isOpen()) {
             this.reset(narrow);
         }
@@ -80,7 +80,7 @@ public class RecipeBookWidget extends DrawableHelper implements Drawable, Elemen
         int i = (this.parentWidth - 147) / 2 - this.leftOffset;
         int j = (this.parentHeight - 166) / 2;
         this.recipeFinder.clear();
-        this.client.player.inventory.populateRecipeFinder(this.recipeFinder);
+        this.client.player.getInventory().populateRecipeFinder(this.recipeFinder);
         this.craftingScreenHandler.populateRecipeFinder(this.recipeFinder);
         String string = this.searchField != null ? this.searchField.getText() : "";
         this.searchField = new TextFieldWidget(this.client.textRenderer, i + 25, j + 14, 80, 9 + 5, new TranslatableText("itemGroup.search"));
@@ -213,9 +213,9 @@ public class RecipeBookWidget extends DrawableHelper implements Drawable, Elemen
 
     public void update() {
         if (this.isOpen()) {
-            if (this.cachedInvChangeCount != this.client.player.inventory.getChangeCount()) {
+            if (this.cachedInvChangeCount != this.client.player.getInventory().getChangeCount()) {
                 this.refreshInputs();
-                this.cachedInvChangeCount = this.client.player.inventory.getChangeCount();
+                this.cachedInvChangeCount = this.client.player.getInventory().getChangeCount();
             }
 
             this.searchField.tick();
@@ -224,7 +224,7 @@ public class RecipeBookWidget extends DrawableHelper implements Drawable, Elemen
 
     private void refreshInputs() {
         this.recipeFinder.clear();
-        this.client.player.inventory.populateRecipeFinder(this.recipeFinder);
+        this.client.player.getInventory().populateRecipeFinder(this.recipeFinder);
         this.craftingScreenHandler.populateRecipeFinder(this.recipeFinder);
         this.refreshResults(false);
     }

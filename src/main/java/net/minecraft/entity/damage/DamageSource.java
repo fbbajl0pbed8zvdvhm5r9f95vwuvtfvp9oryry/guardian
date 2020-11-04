@@ -222,7 +222,7 @@ public class DamageSource {
 
     public boolean isSourceCreativePlayer() {
         Entity entity = this.getAttacker();
-        return entity instanceof PlayerEntity && ((PlayerEntity)entity).abilities.creativeMode;
+        return entity instanceof PlayerEntity && ((PlayerEntity)entity).getAbilities().creativeMode;
     }
 
     @Nullable

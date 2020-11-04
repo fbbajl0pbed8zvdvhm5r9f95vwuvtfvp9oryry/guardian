@@ -1,15 +1,26 @@
 package net.minecraft.nbt;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.authlib.GameProfile;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.Dynamic;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.Map.Entry;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_5625;
+import net.minecraft.class_5628;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -17,6 +28,7 @@ import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.state.State;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.Property;
+import net.minecraft.text.Text;
 import net.minecraft.util.ChatUtil;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.DynamicSerializableUuid;
@@ -26,6 +38,14 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public final class NbtHelper {
+    private static final Comparator<ListTag> field_27816 = Comparator.<ListTag>comparingInt(listTag -> listTag.getInt(1))
+        .thenComparingInt(listTag -> listTag.getInt(0))
+        .thenComparingInt(listTag -> listTag.getInt(2));
+    private static final Comparator<ListTag> field_27817 = Comparator.<ListTag>comparingDouble(listTag -> listTag.getDouble(1))
+        .thenComparingDouble(listTag -> listTag.getDouble(0))
+        .thenComparingDouble(listTag -> listTag.getDouble(2));
+    private static final Splitter field_27818 = Splitter.on(",");
+    private static final Splitter field_27819 = Splitter.on(':').limit(2);
     private static final Logger LOGGER = LogManager.getLogger();
 
     @Nullable
@@ -282,6 +302,168 @@ public final class NbtHelper {
      */
     public static CompoundTag update(DataFixer fixer, DataFixTypes fixTypes, CompoundTag tag, int oldVersion, int targetVersion) {
         return (CompoundTag)fixer.update(fixTypes.getTypeReference(), new Dynamic<>(NbtOps.INSTANCE, tag), oldVersion, targetVersion).getValue();
+    }
+
+    public static Text method_32270(Tag tag) {
+        return new class_5628("", 0).method_32305(tag);
+    }
+
+    public static String method_32271(CompoundTag compoundTag) {
+        return new class_5625().method_32283(method_32273(compoundTag));
+    }
+
+    public static CompoundTag method_32260(String string) throws CommandSyntaxException {
+        return method_32275(StringNbtReader.parse(string));
+    }
+
+    @VisibleForTesting
+    static CompoundTag method_32273(CompoundTag compoundTag) {
+        boolean bl = compoundTag.contains("palettes", 9);
+        ListTag listTag;
+        if (bl) {
+            listTag = compoundTag.getList("palettes", 9).getList(0);
+        } else {
+            listTag = compoundTag.getList("palette", 10);
+        }
+
+        ListTag listTag3 = listTag.stream()
+            .map(CompoundTag.class::cast)
+            .map(NbtHelper::method_32277)
+            .map(StringTag::of)
+            .collect(Collectors.toCollection(ListTag::new));
+        compoundTag.put("palette", listTag3);
+        if (bl) {
+            ListTag listTag4 = new ListTag();
+            ListTag listTag5 = compoundTag.getList("palettes", 9);
+            listTag5.stream().map(ListTag.class::cast).forEach(listTag3x -> {
+                CompoundTag compoundTagx = new CompoundTag();
+
+                for (int i = 0; i < listTag3x.size(); i++) {
+                    compoundTagx.putString(listTag3.getString(i), method_32277(listTag3x.getCompound(i)));
+                }
+
+                listTag4.add(compoundTagx);
+            });
+            compoundTag.put("palettes", listTag4);
+        }
+
+        if (compoundTag.contains("entities", 10)) {
+            ListTag listTag6 = compoundTag.getList("entities", 10);
+            ListTag listTag7 = listTag6.stream()
+                .map(CompoundTag.class::cast)
+                .sorted(Comparator.comparing(compoundTagx -> compoundTagx.getList("pos", 6), field_27817))
+                .collect(Collectors.toCollection(ListTag::new));
+            compoundTag.put("entities", listTag7);
+        }
+
+        ListTag listTag8 = compoundTag.getList("blocks", 10)
+            .stream()
+            .map(CompoundTag.class::cast)
+            .sorted(Comparator.comparing(compoundTagx -> compoundTagx.getList("pos", 3), field_27816))
+            .peek(compoundTagx -> compoundTagx.putString("state", listTag3.getString(compoundTagx.getInt("state"))))
+            .collect(Collectors.toCollection(ListTag::new));
+        compoundTag.put("data", listTag8);
+        compoundTag.remove("blocks");
+        return compoundTag;
+    }
+
+    @VisibleForTesting
+    static CompoundTag method_32275(CompoundTag compoundTag) {
+        ListTag listTag = compoundTag.getList("palette", 8);
+        Map<String, Tag> map = listTag.stream()
+            .map(StringTag.class::cast)
+            .map(StringTag::asString)
+            .collect(ImmutableMap.toImmutableMap(Function.identity(), NbtHelper::method_32267));
+        if (compoundTag.contains("palettes", 9)) {
+            compoundTag.put(
+                "palettes",
+                compoundTag.getList("palettes", 10)
+                    .stream()
+                    .map(CompoundTag.class::cast)
+                    .map(
+                        compoundTagx -> map.keySet()
+                            .stream()
+                            .map(compoundTagx::getString)
+                            .map(NbtHelper::method_32267)
+                            .collect(Collectors.toCollection(ListTag::new))
+                    )
+                    .collect(Collectors.toCollection(ListTag::new))
+            );
+            compoundTag.remove("palette");
+        } else {
+            compoundTag.put("palette", map.values().stream().collect(Collectors.toCollection(ListTag::new)));
+        }
+
+        if (compoundTag.contains("data", 9)) {
+            Object2IntMap<String> object2IntMap = new Object2IntOpenHashMap<>();
+            object2IntMap.defaultReturnValue(-1);
+
+            for (int i = 0; i < listTag.size(); i++) {
+                object2IntMap.put(listTag.getString(i), i);
+            }
+
+            ListTag listTag2 = compoundTag.getList("data", 10);
+
+            for (int j = 0; j < listTag2.size(); j++) {
+                CompoundTag compoundTag2 = listTag2.getCompound(j);
+                String string = compoundTag2.getString("state");
+                int k = object2IntMap.getInt(string);
+                if (k == -1) {
+                    throw new IllegalStateException("Entry " + string + " missing from palette");
+                }
+
+                compoundTag2.putInt("state", k);
+            }
+
+            compoundTag.put("blocks", listTag2);
+            compoundTag.remove("data");
+        }
+
+        return compoundTag;
+    }
+
+    @VisibleForTesting
+    static String method_32277(CompoundTag compoundTag) {
+        StringBuilder stringBuilder = new StringBuilder(compoundTag.getString("Name"));
+        if (compoundTag.contains("Properties", 10)) {
+            CompoundTag compoundTag2 = compoundTag.getCompound("Properties");
+            String string = compoundTag2.getKeys()
+                .stream()
+                .sorted()
+                .map(stringx -> stringx + ':' + compoundTag2.get(stringx).asString())
+                .collect(Collectors.joining(","));
+            stringBuilder.append('{').append(string).append('}');
+        }
+
+        return stringBuilder.toString();
+    }
+
+    @VisibleForTesting
+    static CompoundTag method_32267(String string) {
+        CompoundTag compoundTag = new CompoundTag();
+        int i = string.indexOf(123);
+        String string2;
+        if (i >= 0) {
+            string2 = string.substring(0, i);
+            CompoundTag compoundTag2 = new CompoundTag();
+            if (i + 2 <= string.length()) {
+                String string3 = string.substring(i + 1, string.indexOf(125, i));
+                field_27818.split(string3).forEach(string2x -> {
+                    List<String> list = field_27819.splitToList(string2x);
+                    if (list.size() == 2) {
+                        compoundTag2.putString(list.get(0), list.get(1));
+                    } else {
+                        LOGGER.error("Something went wrong parsing: '{}' -- incorrect gamedata!", string);
+                    }
+                });
+                compoundTag.put("Properties", compoundTag2);
+            }
+        } else {
+            string2 = string;
+        }
+
+        compoundTag.putString("Name", string2);
+        return compoundTag;
     }
 }
 

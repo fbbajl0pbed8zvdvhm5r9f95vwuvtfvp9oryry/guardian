@@ -25,6 +25,7 @@ import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Packet;
@@ -89,7 +90,6 @@ public class BoatEntity extends Entity {
     public BoatEntity(World world, double x, double y, double z) {
         this(EntityType.BOAT, world);
         this.updatePosition(x, y, z);
-        this.setVelocity(Vec3d.ZERO);
         this.prevX = x;
         this.prevY = y;
         this.prevZ = z;
@@ -151,18 +151,18 @@ public class BoatEntity extends Entity {
             return false;
         }
 
-        if (!this.world.isClient && !this.removed) {
+        if (!this.world.isClient && !this.isRemoved()) {
             this.setDamageWobbleSide(-this.getDamageWobbleSide());
             this.setDamageWobbleTicks(10);
             this.setDamageWobbleStrength(this.getDamageWobbleStrength() + amount * 10.0F);
             this.scheduleVelocityUpdate();
-            boolean bl = source.getAttacker() instanceof PlayerEntity && ((PlayerEntity)source.getAttacker()).abilities.creativeMode;
+            boolean bl = source.getAttacker() instanceof PlayerEntity && ((PlayerEntity)source.getAttacker()).getAbilities().creativeMode;
             if (bl || this.getDamageWobbleStrength() > 40.0F) {
                 if (!bl && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
                     this.dropItem(this.asItem());
                 }
 
-                this.remove();
+                this.discard();
             }
 
             return true;
@@ -230,7 +230,7 @@ public class BoatEntity extends Entity {
 
     @Override
     public boolean collides() {
-        return !this.removed;
+        return !this.isRemoved();
     }
 
     @Override
@@ -274,7 +274,7 @@ public class BoatEntity extends Entity {
         super.tick();
         this.method_7555();
         if (this.isLogicalSideForUpdatingMovement()) {
-            if (this.getPassengerList().isEmpty() || !(this.getPassengerList().get(0) instanceof PlayerEntity)) {
+            if (!(this.getFirstPassenger() instanceof PlayerEntity)) {
                 this.setPaddleMovings(false, false);
             }
 
@@ -373,7 +373,7 @@ public class BoatEntity extends Entity {
                         this.setVelocity(vec3d.add(0.0, -0.7, 0.0));
                         this.removeAllPassengers();
                     } else {
-                        this.setVelocity(vec3d.x, this.hasPassengerType(PlayerEntity.class) ? 2.7 : 0.6, vec3d.z);
+                        this.setVelocity(vec3d.x, this.hasPassengerType(entity -> entity instanceof PlayerEntity) ? 2.7 : 0.6, vec3d.z);
                     }
                 }
 
@@ -659,7 +659,7 @@ public class BoatEntity extends Entity {
     public void updatePassengerPosition(Entity passenger) {
         if (this.hasPassenger(passenger)) {
             float f = 0.0F;
-            float g = (float)((this.removed ? 0.01F : this.getMountedHeightOffset()) + passenger.getHeightOffset());
+            float g = (float)((this.isRemoved() ? 0.01F : this.getMountedHeightOffset()) + passenger.getHeightOffset());
             if (this.getPassengerList().size() > 1) {
                 int i = this.getPassengerList().indexOf(passenger);
                 if (i == 0) {
@@ -771,8 +771,8 @@ public class BoatEntity extends Entity {
                     }
 
                     this.handleFallDamage(this.fallDistance, 1.0F);
-                    if (!this.world.isClient && !this.removed) {
-                        this.remove();
+                    if (!this.world.isClient && !this.isRemoved()) {
+                        this.kill();
                         if (this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
                             for (int i = 0; i < 3; i++) {
                                 this.dropItem(this.getBoatType().getBaseBlock());
@@ -849,8 +849,7 @@ public class BoatEntity extends Entity {
     @Nullable
     @Override
     public Entity getPrimaryPassenger() {
-        List<Entity> list = this.getPassengerList();
-        return list.isEmpty() ? null : list.get(0);
+        return this.getFirstPassenger();
     }
 
     @Environment(EnvType.CLIENT)
@@ -869,6 +868,12 @@ public class BoatEntity extends Entity {
     @Override
     public boolean isSubmergedInWater() {
         return this.location == BoatEntity.Location.UNDER_WATER || this.location == BoatEntity.Location.UNDER_FLOWING_WATER;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public ItemStack getPickBlockStack() {
+        return new ItemStack(this.asItem());
     }
 
     public enum Location {

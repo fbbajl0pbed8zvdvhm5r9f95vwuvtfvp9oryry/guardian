@@ -8,15 +8,15 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.util.ChatUtil;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.UserCache;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
-public class SkullBlockEntity extends BlockEntity implements Tickable {
+public class SkullBlockEntity extends BlockEntity {
     @Nullable
     private static UserCache userCache;
     @Nullable
@@ -26,8 +26,8 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
     private int ticksPowered;
     private boolean powered;
 
-    public SkullBlockEntity() {
-        super(BlockEntityType.SKULL);
+    public SkullBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.SKULL, blockPos, blockState);
     }
 
     public static void setUserCache(UserCache value) {
@@ -51,28 +51,24 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Override
-    public void fromTag(BlockState state, CompoundTag tag) {
-        super.fromTag(state, tag);
-        if (tag.contains("SkullOwner", 10)) {
-            this.setOwnerAndType(NbtHelper.toGameProfile(tag.getCompound("SkullOwner")));
-        } else if (tag.contains("ExtraType", 8)) {
-            String string = tag.getString("ExtraType");
+    public void fromTag(CompoundTag compoundTag) {
+        super.fromTag(compoundTag);
+        if (compoundTag.contains("SkullOwner", 10)) {
+            this.setOwnerAndType(NbtHelper.toGameProfile(compoundTag.getCompound("SkullOwner")));
+        } else if (compoundTag.contains("ExtraType", 8)) {
+            String string = compoundTag.getString("ExtraType");
             if (!ChatUtil.isEmpty(string)) {
                 this.setOwnerAndType(new GameProfile(null, string));
             }
         }
     }
 
-    @Override
-    public void tick() {
-        BlockState blockState = this.getCachedState();
-        if (blockState.isOf(Blocks.DRAGON_HEAD) || blockState.isOf(Blocks.DRAGON_WALL_HEAD)) {
-            if (this.world.isReceivingRedstonePower(this.pos)) {
-                this.powered = true;
-                this.ticksPowered++;
-            } else {
-                this.powered = false;
-            }
+    public static void method_31695(World world, BlockPos blockPos, BlockState blockState, SkullBlockEntity skullBlockEntity) {
+        if (world.isReceivingRedstonePower(blockPos)) {
+            skullBlockEntity.powered = true;
+            skullBlockEntity.ticksPowered++;
+        } else {
+            skullBlockEntity.powered = false;
         }
     }
 

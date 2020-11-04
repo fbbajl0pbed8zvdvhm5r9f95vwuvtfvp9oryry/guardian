@@ -12,6 +12,9 @@ import java.util.function.ToIntFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityTicker;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -131,7 +134,7 @@ public abstract class AbstractBlock {
      */
     @Deprecated
     public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (this.hasBlockEntity() && !state.isOf(newState.getBlock())) {
+        if (state.hasBlockEntity() && !state.isOf(newState.getBlock())) {
             world.removeBlockEntity(pos);
         }
     }
@@ -210,7 +213,7 @@ public abstract class AbstractBlock {
 
     @Deprecated
     public boolean canReplace(BlockState state, ItemPlacementContext context) {
-        return this.material.isReplaceable() && (context.getStack().isEmpty() || context.getStack().getItem() != this.asItem());
+        return this.material.isReplaceable() && (context.getStack().isEmpty() || !context.getStack().isOf(this.asItem()));
     }
 
     @Deprecated
@@ -340,10 +343,6 @@ public abstract class AbstractBlock {
         return 0;
     }
 
-    public final boolean hasBlockEntity() {
-        return this instanceof BlockEntityProvider;
-    }
-
     public final Identifier getLootTableId() {
         if (this.lootTableId == null) {
             Identifier identifier = Registry.BLOCK.getId(this.asBlock());
@@ -361,8 +360,8 @@ public abstract class AbstractBlock {
 
     protected abstract Block asBlock();
 
-    public MaterialColor getDefaultMaterialColor() {
-        return this.settings.materialColorFactory.apply(this.asBlock().getDefaultState());
+    public MapColor getDefaultMapColor() {
+        return this.settings.mapColorProvider.apply(this.asBlock().getDefaultState());
     }
 
     public abstract static class AbstractBlockState extends State<Block, BlockState> {
@@ -370,7 +369,7 @@ public abstract class AbstractBlock {
         private final boolean hasSidedTransparency;
         private final boolean isAir;
         private final Material material;
-        private final MaterialColor materialColor;
+        private final MapColor mapColor;
         private final float hardness;
         private final boolean toolRequired;
         private final boolean opaque;
@@ -389,7 +388,7 @@ public abstract class AbstractBlock {
             this.hasSidedTransparency = block.hasSidedTransparency(this.asBlockState());
             this.isAir = settings.isAir;
             this.material = settings.material;
-            this.materialColor = settings.materialColorFactory.apply(this.asBlockState());
+            this.mapColor = settings.mapColorProvider.apply(this.asBlockState());
             this.hardness = settings.hardness;
             this.toolRequired = settings.toolRequired;
             this.opaque = settings.opaque;
@@ -455,8 +454,8 @@ public abstract class AbstractBlock {
             return this.isAir;
         }
 
-        public MaterialColor getTopMaterialColor(BlockView world, BlockPos pos) {
-            return this.materialColor;
+        public MapColor getMapColor(BlockView world, BlockPos pos) {
+            return this.mapColor;
         }
 
         public BlockState rotate(BlockRotation rotation) {
@@ -692,15 +691,26 @@ public abstract class AbstractBlock {
         }
 
         public boolean isIn(Tag<Block> tag) {
-            return this.getBlock().isIn(tag);
+            return tag.contains(this.getBlock());
         }
 
-        public boolean method_27851(Tag<Block> tag, Predicate<AbstractBlock.AbstractBlockState> predicate) {
-            return this.getBlock().isIn(tag) && predicate.test(this);
+        public boolean isIn(Tag<Block> tag, Predicate<AbstractBlock.AbstractBlockState> predicate) {
+            return this.isIn(tag) && predicate.test(this);
+        }
+
+        public boolean hasBlockEntity() {
+            return this.getBlock() instanceof BlockEntityProvider;
+        }
+
+        @Nullable
+        public <T extends BlockEntity> BlockEntityTicker<T> getBlockEntityTicker(World world, BlockEntityType<T> blockEntityType) {
+            return this.getBlock() instanceof BlockEntityProvider
+                ? ((BlockEntityProvider)this.getBlock()).getTicker(world, this.asBlockState(), blockEntityType)
+                : null;
         }
 
         public boolean isOf(Block block) {
-            return this.getBlock().is(block);
+            return this.getBlock() == block;
         }
 
         public FluidState getFluidState() {
@@ -809,7 +819,7 @@ public abstract class AbstractBlock {
 
     public static class Settings {
         private Material material;
-        private Function<BlockState, MaterialColor> materialColorFactory;
+        private Function<BlockState, MapColor> mapColorProvider;
         private boolean collidable = true;
         private BlockSoundGroup soundGroup = BlockSoundGroup.STONE;
         private ToIntFunction<BlockState> luminance = state -> 0;
@@ -834,13 +844,13 @@ public abstract class AbstractBlock {
         private AbstractBlock.ContextPredicate emissiveLightingPredicate = (state, world, pos) -> false;
         private boolean dynamicBounds;
 
-        private Settings(Material material, MaterialColor materialColorFactory) {
-            this(material, state -> materialColorFactory);
+        private Settings(Material material, MapColor mapColorProvider) {
+            this(material, state -> mapColorProvider);
         }
 
-        private Settings(Material material, Function<BlockState, MaterialColor> materialColorFactory) {
+        private Settings(Material material, Function<BlockState, MapColor> mapColorProvider) {
             this.material = material;
-            this.materialColorFactory = materialColorFactory;
+            this.mapColorProvider = mapColorProvider;
         }
 
         public static AbstractBlock.Settings of(Material material) {
@@ -848,26 +858,26 @@ public abstract class AbstractBlock {
         }
 
         public static AbstractBlock.Settings of(Material material, DyeColor color) {
-            return of(material, color.getMaterialColor());
+            return of(material, color.getMapColor());
         }
 
-        public static AbstractBlock.Settings of(Material material, MaterialColor color) {
+        public static AbstractBlock.Settings of(Material material, MapColor color) {
             return new AbstractBlock.Settings(material, color);
         }
 
-        public static AbstractBlock.Settings of(Material material, Function<BlockState, MaterialColor> materialColor) {
-            return new AbstractBlock.Settings(material, materialColor);
+        public static AbstractBlock.Settings of(Material material, Function<BlockState, MapColor> mapColor) {
+            return new AbstractBlock.Settings(material, mapColor);
         }
 
         public static AbstractBlock.Settings copy(AbstractBlock block) {
-            AbstractBlock.Settings settings = new AbstractBlock.Settings(block.material, block.settings.materialColorFactory);
+            AbstractBlock.Settings settings = new AbstractBlock.Settings(block.material, block.settings.mapColorProvider);
             settings.material = block.settings.material;
             settings.hardness = block.settings.hardness;
             settings.resistance = block.settings.resistance;
             settings.collidable = block.settings.collidable;
             settings.randomTicks = block.settings.randomTicks;
             settings.luminance = block.settings.luminance;
-            settings.materialColorFactory = block.settings.materialColorFactory;
+            settings.mapColorProvider = block.settings.mapColorProvider;
             settings.soundGroup = block.settings.soundGroup;
             settings.slipperiness = block.settings.slipperiness;
             settings.velocityMultiplier = block.settings.velocityMultiplier;
@@ -1023,6 +1033,11 @@ public abstract class AbstractBlock {
 
         public AbstractBlock.Settings requiresTool() {
             this.toolRequired = true;
+            return this;
+        }
+
+        public AbstractBlock.Settings mapColor(MapColor mapColor) {
+            this.mapColorProvider = blockState -> mapColor;
             return this;
         }
     }

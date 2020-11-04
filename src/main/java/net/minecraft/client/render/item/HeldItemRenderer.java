@@ -223,7 +223,7 @@ public class HeldItemRenderer {
         boolean bl2 = true;
         if (player.isUsingItem()) {
             ItemStack itemStack = player.getActiveItem();
-            if (itemStack.getItem() == Items.BOW || itemStack.getItem() == Items.CROSSBOW) {
+            if (itemStack.isOf(Items.BOW) || itemStack.isOf(Items.CROSSBOW)) {
                 bl = player.getActiveHand() == Hand.MAIN_HAND;
                 bl2 = !bl;
             }
@@ -231,18 +231,18 @@ public class HeldItemRenderer {
             Hand hand2 = player.getActiveHand();
             if (hand2 == Hand.MAIN_HAND) {
                 ItemStack itemStack2 = player.getOffHandStack();
-                if (itemStack2.getItem() == Items.CROSSBOW && CrossbowItem.isCharged(itemStack2)) {
+                if (itemStack2.isOf(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack2)) {
                     bl2 = false;
                 }
             }
         } else {
             ItemStack itemStack3 = player.getMainHandStack();
             ItemStack itemStack4 = player.getOffHandStack();
-            if (itemStack3.getItem() == Items.CROSSBOW && CrossbowItem.isCharged(itemStack3)) {
+            if (itemStack3.isOf(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack3)) {
                 bl2 = !bl;
             }
 
-            if (itemStack4.getItem() == Items.CROSSBOW && CrossbowItem.isCharged(itemStack4)) {
+            if (itemStack4.isOf(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack4)) {
                 bl = !itemStack3.isEmpty();
                 bl2 = !bl;
             }
@@ -286,13 +286,13 @@ public class HeldItemRenderer {
             if (bl && !player.isInvisible()) {
                 this.renderArmHoldingItem(matrices, vertexConsumers, light, equipProgress, swingProgress, arm);
             }
-        } else if (item.getItem() == Items.FILLED_MAP) {
+        } else if (item.isOf(Items.FILLED_MAP)) {
             if (bl && this.offHand.isEmpty()) {
                 this.renderMapInBothHands(matrices, vertexConsumers, light, pitch, equipProgress, swingProgress);
             } else {
                 this.renderMapInOneHand(matrices, vertexConsumers, light, equipProgress, arm, swingProgress, item);
             }
-        } else if (item.getItem() == Items.CROSSBOW) {
+        } else if (item.isOf(Items.CROSSBOW)) {
             boolean bl2 = CrossbowItem.isCharged(item);
             boolean bl3 = arm == Arm.RIGHT;
             int i = bl3 ? 1 : -1;

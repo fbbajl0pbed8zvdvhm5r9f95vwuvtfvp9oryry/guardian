@@ -54,14 +54,13 @@ public class LookAtEntityGoal extends Goal {
         } else {
             this.target = this.mob
                 .world
-                .getClosestEntityIncludingUngeneratedChunks(
-                    this.targetType,
+                .getClosestEntity(
+                    this.mob.world.getEntitiesByClass(this.targetType, this.mob.getBoundingBox().expand(this.range, 3.0, this.range), livingEntity -> true),
                     this.targetPredicate,
                     this.mob,
                     this.mob.getX(),
                     this.mob.getEyeY(),
-                    this.mob.getZ(),
-                    this.mob.getBoundingBox().expand(this.range, 3.0, this.range)
+                    this.mob.getZ()
                 );
         }
 

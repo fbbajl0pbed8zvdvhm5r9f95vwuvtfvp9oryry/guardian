@@ -34,12 +34,8 @@ public class JigsawBlockEntity extends BlockEntity {
     private JigsawBlockEntity.Joint joint = JigsawBlockEntity.Joint.ROLLABLE;
     private String finalState = "minecraft:air";
 
-    public JigsawBlockEntity(BlockEntityType<?> blockEntityType) {
-        super(blockEntityType);
-    }
-
-    public JigsawBlockEntity() {
-        this(BlockEntityType.JIGSAW);
+    public JigsawBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.JIGSAW, blockPos, blockState);
     }
 
     @Environment(EnvType.CLIENT)
@@ -99,14 +95,18 @@ public class JigsawBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void fromTag(BlockState state, CompoundTag tag) {
-        super.fromTag(state, tag);
-        this.name = new Identifier(tag.getString("name"));
-        this.target = new Identifier(tag.getString("target"));
-        this.pool = new Identifier(tag.getString("pool"));
-        this.finalState = tag.getString("final_state");
-        this.joint = JigsawBlockEntity.Joint.byName(tag.getString("joint"))
-            .orElseGet(() -> JigsawBlock.getFacing(state).getAxis().isHorizontal() ? JigsawBlockEntity.Joint.ALIGNED : JigsawBlockEntity.Joint.ROLLABLE);
+    public void fromTag(CompoundTag compoundTag) {
+        super.fromTag(compoundTag);
+        this.name = new Identifier(compoundTag.getString("name"));
+        this.target = new Identifier(compoundTag.getString("target"));
+        this.pool = new Identifier(compoundTag.getString("pool"));
+        this.finalState = compoundTag.getString("final_state");
+        this.joint = JigsawBlockEntity.Joint.byName(compoundTag.getString("joint"))
+            .orElseGet(
+                () -> JigsawBlock.getFacing(this.getCachedState()).getAxis().isHorizontal()
+                    ? JigsawBlockEntity.Joint.ALIGNED
+                    : JigsawBlockEntity.Joint.ROLLABLE
+            );
     }
 
     @Nullable

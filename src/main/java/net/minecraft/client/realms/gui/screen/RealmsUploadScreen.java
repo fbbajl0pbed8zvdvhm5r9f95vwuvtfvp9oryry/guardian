@@ -29,6 +29,7 @@ import net.minecraft.client.realms.exception.RetryCallException;
 import net.minecraft.client.realms.util.UploadTokenCache;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
@@ -171,7 +172,7 @@ public class RealmsUploadScreen extends RealmsScreen {
         double f = 0.5;
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
+        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
         bufferBuilder.vertex(e - 0.5, 95.5, 0.0).color(217, 210, 210, 255).next();
         bufferBuilder.vertex(e + 200.0 * d + 0.5, 95.5, 0.0).color(217, 210, 210, 255).next();
         bufferBuilder.vertex(e + 200.0 * d + 0.5, 79.5, 0.0).color(217, 210, 210, 255).next();
@@ -354,7 +355,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                             this.backButton.visible = true;
                             this.cancelButton.visible = false;
                             if (file != null) {
-                                LOGGER.debug("Deleting file " + file.getAbsolutePath());
+                                LOGGER.debug("Deleting file {}", file.getAbsolutePath());
                                 file.delete();
                             }
                         } else {

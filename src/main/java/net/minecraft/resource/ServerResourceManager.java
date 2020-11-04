@@ -68,10 +68,10 @@ public class ServerResourceManager implements AutoCloseable {
     }
 
     public static CompletableFuture<ServerResourceManager> reload(
-        List<ResourcePack> list, CommandManager.RegistrationEnvironment registrationEnvironment, int i, Executor executor, Executor executor2
+        List<ResourcePack> packs, CommandManager.RegistrationEnvironment registrationEnvironment, int i, Executor executor, Executor executor2
     ) {
         ServerResourceManager serverResourceManager = new ServerResourceManager(registrationEnvironment, i);
-        CompletableFuture<Unit> completableFuture = serverResourceManager.resourceManager.beginReload(executor, executor2, list, field_25334);
+        CompletableFuture<Unit> completableFuture = serverResourceManager.resourceManager.beginReload(executor, executor2, packs, field_25334);
         return completableFuture.whenComplete((unit, throwable) -> {
             if (throwable != null) {
                 serverResourceManager.close();

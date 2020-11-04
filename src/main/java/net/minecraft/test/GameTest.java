@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.entity.StructureBlockBlockEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.BlockRotation;
+import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 
 public class GameTest {
@@ -21,15 +22,17 @@ public class GameTest {
     private final Collection<TestListener> listeners = Lists.newArrayList();
     private final int ticksLeft;
     private final Collection<TimedTaskRunner> field_21452 = Lists.newCopyOnWriteArrayList();
-    private Object2LongMap<Runnable> field_21453 = new Object2LongOpenHashMap<>();
+    private final Object2LongMap<Runnable> field_21453 = new Object2LongOpenHashMap<>();
     private long expectedStopTime;
     private long field_21455;
-    private boolean started = false;
+    private boolean started;
     private final Stopwatch stopwatch = Stopwatch.createUnstarted();
-    private boolean completed = false;
+    private boolean completed;
     private final BlockRotation field_25301;
     @Nullable
     private Throwable throwable;
+    @Nullable
+    private StructureBlockBlockEntity field_27805;
 
     public GameTest(TestFunction testFunction, BlockRotation blockRotation, ServerWorld serverWorld) {
         this.testFunction = testFunction;
@@ -156,13 +159,20 @@ public class GameTest {
     }
 
     public void init(BlockPos blockPos, int i) {
-        StructureBlockBlockEntity structureBlockBlockEntity = StructureTestUtil.method_22250(
-            this.getStructureName(), blockPos, this.method_29402(), i, this.world, false
-        );
-        this.setPos(structureBlockBlockEntity.getPos());
-        structureBlockBlockEntity.setStructureName(this.getStructurePath());
+        this.field_27805 = StructureTestUtil.method_22250(this.getStructureName(), blockPos, this.method_29402(), i, this.world, false);
+        this.pos = this.field_27805.getPos();
+        this.field_27805.setStructureName(this.getStructurePath());
         StructureTestUtil.placeStartButton(this.pos, new BlockPos(1, 0, -1), this.method_29402(), this.world);
         this.listeners.forEach(testListener -> testListener.onStarted(this));
+    }
+
+    public void method_32240() {
+        if (this.field_27805 == null) {
+            throw new IllegalStateException("Expected structure to be initialized, but it was null");
+        }
+
+        BlockBox blockBox = StructureTestUtil.method_29410(this.field_27805);
+        StructureTestUtil.clearArea(blockBox, this.pos.getY(), this.world);
     }
 
     public boolean isRequired() {
@@ -183,6 +193,18 @@ public class GameTest {
 
     public TestFunction method_29403() {
         return this.testFunction;
+    }
+
+    public boolean method_32241() {
+        return this.testFunction.method_32257();
+    }
+
+    public int method_32242() {
+        return this.testFunction.method_32258();
+    }
+
+    public int method_32243() {
+        return this.testFunction.method_32259();
     }
 }
 

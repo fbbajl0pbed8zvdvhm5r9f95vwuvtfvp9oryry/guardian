@@ -357,6 +357,10 @@ public class Util {
         return array[random.nextInt(array.length)];
     }
 
+    public static <T> T method_32309(List<T> list, Random random) {
+        return list.get(random.nextInt(list.size()));
+    }
+
     private static BooleanSupplier renameTask(final Path src, final Path dest) {
         return new BooleanSupplier() {
             @Override
@@ -467,10 +471,6 @@ public class Util {
         }
     }
 
-    public static Consumer<String> method_29188(String string, Consumer<String> consumer) {
-        return string2 -> consumer.accept(string + string2);
-    }
-
     /**
      * Moves the {@code cursor} in the {@code string} by a {@code delta} amount.
      * Skips surrogate characters.
@@ -493,6 +493,10 @@ public class Util {
         }
 
         return cursor;
+    }
+
+    public static Consumer<String> addPrefix(String prefix, Consumer<String> consumer) {
+        return string2 -> consumer.accept(prefix + string2);
     }
 
     public static DataResult<int[]> toIntArray(IntStream intStream, int length) {

@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.ItemRenderer;
@@ -22,9 +23,9 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
     private final ItemRenderer itemRenderer;
     private final Random random = new Random();
 
-    public ItemEntityRenderer(EntityRenderDispatcher dispatcher, ItemRenderer itemRenderer) {
-        super(dispatcher);
-        this.itemRenderer = itemRenderer;
+    public ItemEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1);
+        this.itemRenderer = lvt1.method_32168();
         this.shadowRadius = 0.15F;
         this.shadowOpacity = 0.75F;
     }

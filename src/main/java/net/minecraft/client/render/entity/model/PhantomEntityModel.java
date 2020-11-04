@@ -1,15 +1,20 @@
 package net.minecraft.client.render.entity.model;
 
-import com.google.common.collect.ImmutableList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5597;
+import net.minecraft.class_5603;
+import net.minecraft.class_5606;
+import net.minecraft.class_5607;
+import net.minecraft.class_5609;
+import net.minecraft.class_5610;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class PhantomEntityModel<T extends Entity> extends CompositeEntityModel<T> {
-    private final ModelPart body;
+public class PhantomEntityModel<T extends Entity> extends class_5597<T> {
+    private final ModelPart field_27463;
     private final ModelPart leftWing;
     private final ModelPart leftWingTip;
     private final ModelPart rightWing;
@@ -17,52 +22,66 @@ public class PhantomEntityModel<T extends Entity> extends CompositeEntityModel<T
     private final ModelPart tail;
     private final ModelPart lowerTail;
 
-    public PhantomEntityModel() {
-        this.textureWidth = 64;
-        this.textureHeight = 64;
-        this.body = new ModelPart(this, 0, 8);
-        this.body.addCuboid(-3.0F, -2.0F, -8.0F, 5.0F, 3.0F, 9.0F);
-        this.tail = new ModelPart(this, 3, 20);
-        this.tail.addCuboid(-2.0F, 0.0F, 0.0F, 3.0F, 2.0F, 6.0F);
-        this.tail.setPivot(0.0F, -2.0F, 1.0F);
-        this.body.addChild(this.tail);
-        this.lowerTail = new ModelPart(this, 4, 29);
-        this.lowerTail.addCuboid(-1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 6.0F);
-        this.lowerTail.setPivot(0.0F, 0.5F, 6.0F);
-        this.tail.addChild(this.lowerTail);
-        this.leftWing = new ModelPart(this, 23, 12);
-        this.leftWing.addCuboid(0.0F, 0.0F, 0.0F, 6.0F, 2.0F, 9.0F);
-        this.leftWing.setPivot(2.0F, -2.0F, -8.0F);
-        this.leftWingTip = new ModelPart(this, 16, 24);
-        this.leftWingTip.addCuboid(0.0F, 0.0F, 0.0F, 13.0F, 1.0F, 9.0F);
-        this.leftWingTip.setPivot(6.0F, 0.0F, 0.0F);
-        this.leftWing.addChild(this.leftWingTip);
-        this.rightWing = new ModelPart(this, 23, 12);
-        this.rightWing.mirror = true;
-        this.rightWing.addCuboid(-6.0F, 0.0F, 0.0F, 6.0F, 2.0F, 9.0F);
-        this.rightWing.setPivot(-3.0F, -2.0F, -8.0F);
-        this.rightWingTip = new ModelPart(this, 16, 24);
-        this.rightWingTip.mirror = true;
-        this.rightWingTip.addCuboid(-13.0F, 0.0F, 0.0F, 13.0F, 1.0F, 9.0F);
-        this.rightWingTip.setPivot(-6.0F, 0.0F, 0.0F);
-        this.rightWing.addChild(this.rightWingTip);
-        this.leftWing.roll = 0.1F;
-        this.leftWingTip.roll = 0.1F;
-        this.rightWing.roll = -0.1F;
-        this.rightWingTip.roll = -0.1F;
-        this.body.pitch = -0.1F;
-        ModelPart modelPart = new ModelPart(this, 0, 0);
-        modelPart.addCuboid(-4.0F, -2.0F, -5.0F, 7.0F, 3.0F, 5.0F);
-        modelPart.setPivot(0.0F, 1.0F, -7.0F);
-        modelPart.pitch = 0.2F;
-        this.body.addChild(modelPart);
-        this.body.addChild(this.leftWing);
-        this.body.addChild(this.rightWing);
+    public PhantomEntityModel(ModelPart modelPart) {
+        this.field_27463 = modelPart;
+        ModelPart modelPart2 = modelPart.method_32086("body");
+        this.tail = modelPart2.method_32086("tail_base");
+        this.lowerTail = this.tail.method_32086("tail_tip");
+        this.leftWing = modelPart2.method_32086("left_wing_base");
+        this.leftWingTip = this.leftWing.method_32086("left_wing_tip");
+        this.rightWing = modelPart2.method_32086("right_wing_base");
+        this.rightWingTip = this.rightWing.method_32086("right_wing_tip");
+    }
+
+    public static class_5607 method_32024() {
+        class_5609 lvt0 = new class_5609();
+        class_5610 lvt1 = lvt0.method_32111();
+        class_5610 lvt2 = lvt1.method_32117(
+            "body",
+            class_5606.method_32108().method_32101(0, 8).method_32097(-3.0F, -2.0F, -8.0F, 5.0F, 3.0F, 9.0F),
+            class_5603.method_32092(-0.1F, 0.0F, 0.0F)
+        );
+        class_5610 lvt3 = lvt2.method_32117(
+            "tail_base",
+            class_5606.method_32108().method_32101(3, 20).method_32097(-2.0F, 0.0F, 0.0F, 3.0F, 2.0F, 6.0F),
+            class_5603.method_32090(0.0F, -2.0F, 1.0F)
+        );
+        lvt3.method_32117(
+            "tail_tip",
+            class_5606.method_32108().method_32101(4, 29).method_32097(-1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 6.0F),
+            class_5603.method_32090(0.0F, 0.5F, 6.0F)
+        );
+        class_5610 lvt4 = lvt2.method_32117(
+            "left_wing_base",
+            class_5606.method_32108().method_32101(23, 12).method_32097(0.0F, 0.0F, 0.0F, 6.0F, 2.0F, 9.0F),
+            class_5603.method_32091(2.0F, -2.0F, -8.0F, 0.0F, 0.0F, 0.1F)
+        );
+        lvt4.method_32117(
+            "left_wing_tip",
+            class_5606.method_32108().method_32101(16, 24).method_32097(0.0F, 0.0F, 0.0F, 13.0F, 1.0F, 9.0F),
+            class_5603.method_32091(6.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.1F)
+        );
+        class_5610 lvt5 = lvt2.method_32117(
+            "right_wing_base",
+            class_5606.method_32108().method_32101(23, 12).method_32096().method_32097(-6.0F, 0.0F, 0.0F, 6.0F, 2.0F, 9.0F),
+            class_5603.method_32091(-3.0F, -2.0F, -8.0F, 0.0F, 0.0F, -0.1F)
+        );
+        lvt5.method_32117(
+            "right_wing_tip",
+            class_5606.method_32108().method_32101(16, 24).method_32096().method_32097(-13.0F, 0.0F, 0.0F, 13.0F, 1.0F, 9.0F),
+            class_5603.method_32091(-6.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.1F)
+        );
+        lvt2.method_32117(
+            "head",
+            class_5606.method_32108().method_32101(0, 0).method_32097(-4.0F, -2.0F, -5.0F, 7.0F, 3.0F, 5.0F),
+            class_5603.method_32091(0.0F, 1.0F, -7.0F, 0.2F, 0.0F, 0.0F)
+        );
+        return class_5607.method_32110(lvt0, 64, 64);
     }
 
     @Override
-    public Iterable<ModelPart> getParts() {
-        return ImmutableList.of(this.body);
+    public ModelPart method_32008() {
+        return this.field_27463;
     }
 
     @Override

@@ -17,5 +17,10 @@ public abstract class AbstractNumberTag implements Tag {
     public abstract float getFloat();
 
     public abstract Number getNumber();
+
+    @Override
+    public String toString() {
+        return this.asString();
+    }
 }
 

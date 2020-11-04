@@ -72,7 +72,7 @@ public class SoundManager extends SinglePreparationResourceReloadListener<SoundM
 
                         profiler.pop();
                     } catch (RuntimeException runtimeException) {
-                        LOGGER.warn("Invalid sounds.json in resourcepack: '{}'", resource.getResourcePackName(), runtimeException);
+                        LOGGER.warn("Invalid {} in resourcepack: '{}'", "sounds.json", resource.getResourcePackName(), runtimeException);
                     }
 
                     profiler.pop();

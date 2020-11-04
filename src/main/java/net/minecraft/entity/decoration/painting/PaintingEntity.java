@@ -10,6 +10,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.AbstractDecorationEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Packet;
@@ -100,7 +101,7 @@ public class PaintingEntity extends AbstractDecorationEntity {
             this.playSound(SoundEvents.ENTITY_PAINTING_BREAK, 1.0F, 1.0F);
             if (entity instanceof PlayerEntity) {
                 PlayerEntity playerEntity = (PlayerEntity)entity;
-                if (playerEntity.abilities.creativeMode) {
+                if (playerEntity.getAbilities().creativeMode) {
                     return;
                 }
             }
@@ -129,6 +130,12 @@ public class PaintingEntity extends AbstractDecorationEntity {
     public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean interpolate) {
         BlockPos blockPos = this.attachmentPos.add(x - this.getX(), y - this.getY(), z - this.getZ());
         this.updatePosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public ItemStack getPickBlockStack() {
+        return new ItemStack(Items.PAINTING);
     }
 }
 

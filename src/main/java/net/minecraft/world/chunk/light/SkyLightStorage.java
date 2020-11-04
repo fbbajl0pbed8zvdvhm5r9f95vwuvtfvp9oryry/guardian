@@ -28,33 +28,37 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
 
     @Override
     protected int getLight(long blockPos) {
-        long l = ChunkSectionPos.fromBlockPos(blockPos);
-        int i = ChunkSectionPos.unpackY(l);
-        SkyLightStorage.Data data = this.uncachedStorage;
-        int j = data.columnToTopSection.get(ChunkSectionPos.withZeroY(l));
+        return this.method_31931(blockPos, false);
+    }
+
+    protected int method_31931(long l, boolean bl) {
+        long m = ChunkSectionPos.fromBlockPos(l);
+        int i = ChunkSectionPos.unpackY(m);
+        SkyLightStorage.Data data = bl ? this.storage : this.uncachedStorage;
+        int j = data.columnToTopSection.get(ChunkSectionPos.withZeroY(m));
         if (j != data.minSectionY && i < j) {
-            ChunkNibbleArray chunkNibbleArray = this.getLightSection(data, l);
+            ChunkNibbleArray chunkNibbleArray = this.getLightSection(data, m);
             if (chunkNibbleArray == null) {
-                blockPos = BlockPos.removeChunkSectionLocalY(blockPos);
+                l = BlockPos.removeChunkSectionLocalY(l);
 
                 while (chunkNibbleArray == null) {
-                    l = ChunkSectionPos.offset(l, Direction.UP);
                     if (++i >= j) {
                         return 15;
                     }
 
-                    blockPos = BlockPos.add(blockPos, 0, 16, 0);
-                    chunkNibbleArray = this.getLightSection(data, l);
+                    l = BlockPos.add(l, 0, 16, 0);
+                    m = ChunkSectionPos.offset(m, Direction.UP);
+                    chunkNibbleArray = this.getLightSection(data, m);
                 }
             }
 
             return chunkNibbleArray.get(
-                ChunkSectionPos.getLocalCoord(BlockPos.unpackLongX(blockPos)),
-                ChunkSectionPos.getLocalCoord(BlockPos.unpackLongY(blockPos)),
-                ChunkSectionPos.getLocalCoord(BlockPos.unpackLongZ(blockPos))
+                ChunkSectionPos.getLocalCoord(BlockPos.unpackLongX(l)),
+                ChunkSectionPos.getLocalCoord(BlockPos.unpackLongY(l)),
+                ChunkSectionPos.getLocalCoord(BlockPos.unpackLongZ(l))
             );
         } else {
-            return 15;
+            return bl && !this.isSectionEnabled(m) ? 0 : 15;
         }
     }
 
@@ -221,14 +225,14 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
                             for (int y = 0; y < 16; y++) {
                                 for (int z = 0; z < 16; z++) {
                                     long ab = BlockPos.asLong(
-                                        ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackX(l)) + y,
+                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackX(l), y),
                                         ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackY(l)),
-                                        ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackZ(l)) + z
+                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackZ(l), z)
                                     );
                                     long bb = BlockPos.asLong(
-                                        ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackX(l)) + y,
+                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackX(l), y),
                                         ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackY(l)) - 1,
-                                        ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackZ(l)) + z
+                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackZ(l), z)
                                     );
                                     lightProvider.updateLevel(ab, bb, lightProvider.getPropagatedLevel(ab, bb, 0), true);
                                 }
@@ -237,9 +241,9 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
                             for (int cb = 0; cb < 16; cb++) {
                                 for (int db = 0; db < 16; db++) {
                                     long eb = BlockPos.asLong(
-                                        ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackX(l)) + cb,
-                                        ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackY(l)) + 16 - 1,
-                                        ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackZ(l)) + db
+                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackX(l), cb),
+                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackY(l), 15),
+                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackZ(l), db)
                                     );
                                     lightProvider.updateLevel(Long.MAX_VALUE, eb, 0, true);
                                 }
@@ -256,9 +260,9 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
                         for (int gb = 0; gb < 16; gb++) {
                             for (int hb = 0; hb < 16; hb++) {
                                 long ib = BlockPos.asLong(
-                                    ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackX(fb)) + gb,
-                                    ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackY(fb)) + 16 - 1,
-                                    ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackZ(fb)) + hb
+                                    ChunkSectionPos.method_32205(ChunkSectionPos.unpackX(fb), gb),
+                                    ChunkSectionPos.method_32205(ChunkSectionPos.unpackY(fb), 15),
+                                    ChunkSectionPos.method_32205(ChunkSectionPos.unpackZ(fb), hb)
                                 );
                                 lightProvider.updateLevel(Long.MAX_VALUE, ib, 15, false);
                             }
@@ -274,22 +278,6 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
 
     protected boolean isAboveMinHeight(int sectionY) {
         return sectionY >= this.storage.minSectionY;
-    }
-
-    protected boolean isTopmostBlock(long blockPos) {
-        int i = BlockPos.unpackLongY(blockPos);
-        if ((i & 15) != 15) {
-            return false;
-        }
-
-        long l = ChunkSectionPos.fromBlockPos(blockPos);
-        long m = ChunkSectionPos.withZeroY(l);
-        if (!this.enabledColumns.contains(m)) {
-            return false;
-        }
-
-        int j = this.storage.columnToTopSection.get(m);
-        return ChunkSectionPos.getBlockCoord(j) == i + 16;
     }
 
     protected boolean isAtOrAboveTopmostSection(long sectionPos) {

@@ -1,26 +1,36 @@
 package net.minecraft.client.render.entity.model;
 
-import com.google.common.collect.ImmutableList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5597;
+import net.minecraft.class_5603;
+import net.minecraft.class_5606;
+import net.minecraft.class_5607;
+import net.minecraft.class_5609;
+import net.minecraft.class_5610;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class LeashKnotEntityModel<T extends Entity> extends CompositeEntityModel<T> {
+public class LeashKnotEntityModel<T extends Entity> extends class_5597<T> {
+    private final ModelPart field_27442;
     private final ModelPart leashKnot;
 
-    public LeashKnotEntityModel() {
-        this.textureWidth = 32;
-        this.textureHeight = 32;
-        this.leashKnot = new ModelPart(this, 0, 0);
-        this.leashKnot.addCuboid(-3.0F, -6.0F, -3.0F, 6.0F, 8.0F, 6.0F, 0.0F);
-        this.leashKnot.setPivot(0.0F, 0.0F, 0.0F);
+    public LeashKnotEntityModel(ModelPart modelPart) {
+        this.field_27442 = modelPart;
+        this.leashKnot = modelPart.method_32086("knot");
+    }
+
+    public static class_5607 method_32017() {
+        class_5609 lvt0 = new class_5609();
+        class_5610 lvt1 = lvt0.method_32111();
+        lvt1.method_32117("knot", class_5606.method_32108().method_32101(0, 0).method_32097(-3.0F, -8.0F, -3.0F, 6.0F, 8.0F, 6.0F), class_5603.field_27701);
+        return class_5607.method_32110(lvt0, 32, 32);
     }
 
     @Override
-    public Iterable<ModelPart> getParts() {
-        return ImmutableList.of(this.leashKnot);
+    public ModelPart method_32008() {
+        return this.field_27442;
     }
 
     @Override

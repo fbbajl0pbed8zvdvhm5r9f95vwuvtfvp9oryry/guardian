@@ -210,7 +210,7 @@ public class CreeperEntity extends HostileEntity implements SkinOverlayOwner {
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if (itemStack.getItem() == Items.FLINT_AND_STEEL) {
+        if (itemStack.isOf(Items.FLINT_AND_STEEL)) {
             this.world
                 .playSound(
                     player,
@@ -241,7 +241,7 @@ public class CreeperEntity extends HostileEntity implements SkinOverlayOwner {
             float f = this.shouldRenderOverlay() ? 2.0F : 1.0F;
             this.dead = true;
             this.world.createExplosion(this, this.getX(), this.getY(), this.getZ(), this.explosionRadius * f, destructionType);
-            this.remove();
+            this.discard();
             this.spawnEffectsCloud();
         }
     }

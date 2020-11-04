@@ -200,7 +200,7 @@ public class CommandManager {
             );
             if (SharedConstants.isDevelopment) {
                 commandSource.sendError(new LiteralText(Util.getInnermostMessage(exception)));
-                LOGGER.error("'" + command + "' threw an exception", exception);
+                LOGGER.error("'{}' threw an exception", command, exception);
             }
 
             return 0;

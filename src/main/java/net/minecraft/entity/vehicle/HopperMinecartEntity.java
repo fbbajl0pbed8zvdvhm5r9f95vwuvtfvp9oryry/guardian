@@ -67,11 +67,6 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
     }
 
     @Override
-    public World getWorld() {
-        return this.world;
-    }
-
-    @Override
     public double getHopperX() {
         return this.getX();
     }
@@ -108,7 +103,7 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
     }
 
     public boolean canOperate() {
-        if (HopperBlockEntity.extract(this)) {
+        if (HopperBlockEntity.extract(this.world, this)) {
             return true;
         }
 

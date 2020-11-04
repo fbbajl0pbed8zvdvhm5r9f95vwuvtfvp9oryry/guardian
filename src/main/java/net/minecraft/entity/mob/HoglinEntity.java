@@ -48,8 +48,8 @@ import net.minecraft.world.WorldView;
 public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
     private static final TrackedData<Boolean> BABY = DataTracker.registerData(HoglinEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private int movementCooldownTicks;
-    private int timeInOverworld = 0;
-    private boolean cannotBeHunted = false;
+    private int timeInOverworld;
+    private boolean cannotBeHunted;
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super HoglinEntity>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ADULT, SensorType.HOGLIN_SPECIFIC_SENSOR
     );
@@ -261,7 +261,7 @@ public class HoglinEntity extends AnimalEntity implements Monster, Hoglin {
 
     @Override
     public boolean isBreedingItem(ItemStack stack) {
-        return stack.getItem() == Items.CRIMSON_FUNGUS;
+        return stack.isOf(Items.CRIMSON_FUNGUS);
     }
 
     public boolean isAdult() {

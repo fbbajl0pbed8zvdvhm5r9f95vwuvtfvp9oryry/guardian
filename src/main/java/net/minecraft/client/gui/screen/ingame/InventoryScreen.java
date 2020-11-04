@@ -31,7 +31,7 @@ public class InventoryScreen extends AbstractInventoryScreen<PlayerScreenHandler
     private boolean mouseDown;
 
     public InventoryScreen(PlayerEntity player) {
-        super(player.playerScreenHandler, player.inventory, new TranslatableText("container.crafting"));
+        super(player.playerScreenHandler, player.getInventory(), new TranslatableText("container.crafting"));
         this.passEvents = true;
         this.titleX = 97;
     }

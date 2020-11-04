@@ -163,23 +163,23 @@ public final class Matrix4f {
     }
 
     @Environment(EnvType.CLIENT)
-    public void writeToBuffer(FloatBuffer floatBuffer) {
-        floatBuffer.put(pack(0, 0), this.a00);
-        floatBuffer.put(pack(0, 1), this.a01);
-        floatBuffer.put(pack(0, 2), this.a02);
-        floatBuffer.put(pack(0, 3), this.a03);
-        floatBuffer.put(pack(1, 0), this.a10);
-        floatBuffer.put(pack(1, 1), this.a11);
-        floatBuffer.put(pack(1, 2), this.a12);
-        floatBuffer.put(pack(1, 3), this.a13);
-        floatBuffer.put(pack(2, 0), this.a20);
-        floatBuffer.put(pack(2, 1), this.a21);
-        floatBuffer.put(pack(2, 2), this.a22);
-        floatBuffer.put(pack(2, 3), this.a23);
-        floatBuffer.put(pack(3, 0), this.a30);
-        floatBuffer.put(pack(3, 1), this.a31);
-        floatBuffer.put(pack(3, 2), this.a32);
-        floatBuffer.put(pack(3, 3), this.a33);
+    public void writeToBuffer(FloatBuffer buffer) {
+        buffer.put(pack(0, 0), this.a00);
+        buffer.put(pack(0, 1), this.a01);
+        buffer.put(pack(0, 2), this.a02);
+        buffer.put(pack(0, 3), this.a03);
+        buffer.put(pack(1, 0), this.a10);
+        buffer.put(pack(1, 1), this.a11);
+        buffer.put(pack(1, 2), this.a12);
+        buffer.put(pack(1, 3), this.a13);
+        buffer.put(pack(2, 0), this.a20);
+        buffer.put(pack(2, 1), this.a21);
+        buffer.put(pack(2, 2), this.a22);
+        buffer.put(pack(2, 3), this.a23);
+        buffer.put(pack(3, 0), this.a30);
+        buffer.put(pack(3, 1), this.a31);
+        buffer.put(pack(3, 2), this.a32);
+        buffer.put(pack(3, 3), this.a33);
     }
 
     @Environment(EnvType.CLIENT)
@@ -381,6 +381,19 @@ public final class Matrix4f {
     @Environment(EnvType.CLIENT)
     public Matrix4f copy() {
         return new Matrix4f(this);
+    }
+
+    /**
+     * Multiplies the matrix by the translation matrix consisting of {@code x}, {@code y} and {@code z}.
+     * 
+     * <p>{@code multiplyByTranslation(x, y, z)} is equivalent to {@code multiply(Matrix4f.translate(x, y, z))}.
+     */
+    @Environment(EnvType.CLIENT)
+    public void multiplyByTranslation(float x, float y, float z) {
+        this.a03 = this.a00 * x + this.a01 * y + this.a02 * z + this.a03;
+        this.a13 = this.a10 * x + this.a11 * y + this.a12 * z + this.a13;
+        this.a23 = this.a20 * x + this.a21 * y + this.a22 * z + this.a23;
+        this.a33 = this.a30 * x + this.a31 * y + this.a32 * z + this.a33;
     }
 
     @Environment(EnvType.CLIENT)

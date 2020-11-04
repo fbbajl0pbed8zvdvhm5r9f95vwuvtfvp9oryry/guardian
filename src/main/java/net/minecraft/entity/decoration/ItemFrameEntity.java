@@ -213,7 +213,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
             } else {
                 if (entity instanceof PlayerEntity) {
                     PlayerEntity playerEntity = (PlayerEntity)entity;
-                    if (playerEntity.abilities.creativeMode) {
+                    if (playerEntity.getAbilities().creativeMode) {
                         this.removeFromFrame(itemStack);
                         return;
                     }
@@ -235,7 +235,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     private void removeFromFrame(ItemStack map) {
-        if (map.getItem() == Items.FILLED_MAP) {
+        if (map.isOf(Items.FILLED_MAP)) {
             MapState mapState = FilledMapItem.getOrCreateMapState(map, this.world);
             mapState.removeFrame(this.attachmentPos, this.getEntityId());
             mapState.setDirty(true);
@@ -356,9 +356,9 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
         if (!this.world.isClient) {
             if (!bl) {
-                if (bl2 && !this.removed) {
+                if (bl2 && !this.isRemoved()) {
                     this.setHeldItemStack(itemStack);
-                    if (!player.abilities.creativeMode) {
+                    if (!player.getAbilities().creativeMode) {
                         itemStack.decrement(1);
                     }
                 }
@@ -380,6 +380,20 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     @Override
     public Packet<?> createSpawnPacket() {
         return new EntitySpawnS2CPacket(this, this.getType(), this.facing.getId(), this.getDecorationBlockPos());
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void onSpawnPacket(EntitySpawnS2CPacket packet) {
+        super.onSpawnPacket(packet);
+        this.setFacing(Direction.byId(packet.getEntityData()));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public ItemStack getPickBlockStack() {
+        ItemStack itemStack = this.getHeldItemStack();
+        return itemStack.isEmpty() ? new ItemStack(Items.ITEM_FRAME) : itemStack.copy();
     }
 }
 

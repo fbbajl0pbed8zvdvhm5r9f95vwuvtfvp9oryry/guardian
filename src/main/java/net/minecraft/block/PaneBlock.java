@@ -76,8 +76,7 @@ public class PaneBlock extends HorizontalConnectingBlock {
     }
 
     public final boolean connectsTo(BlockState state, boolean bl) {
-        Block block = state.getBlock();
-        return !cannotConnect(block) && bl || block instanceof PaneBlock || block.isIn(BlockTags.WALLS);
+        return !cannotConnect(state) && bl || state.getBlock() instanceof PaneBlock || state.isIn(BlockTags.WALLS);
     }
 
     @Override

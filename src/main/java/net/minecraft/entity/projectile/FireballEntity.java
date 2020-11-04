@@ -1,7 +1,5 @@
 package net.minecraft.entity.projectile;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -18,11 +16,6 @@ public class FireballEntity extends AbstractFireballEntity {
 
     public FireballEntity(EntityType<? extends FireballEntity> entityType, World world) {
         super(entityType, world);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public FireballEntity(World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
-        super(EntityType.FIREBALL, x, y, z, velocityX, velocityY, velocityZ, world);
     }
 
     public FireballEntity(World world, LivingEntity owner, double velocityX, double velocityY, double velocityZ) {
@@ -44,7 +37,7 @@ public class FireballEntity extends AbstractFireballEntity {
                     bl,
                     bl ? Explosion.DestructionType.DESTROY : Explosion.DestructionType.NONE
                 );
-            this.remove();
+            this.discard();
         }
     }
 

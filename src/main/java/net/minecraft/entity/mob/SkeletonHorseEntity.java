@@ -113,7 +113,7 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
     public void tickMovement() {
         super.tickMovement();
         if (this.isTrapped() && this.trapTime++ >= 18000) {
-            this.remove();
+            this.discard();
         }
     }
 
@@ -183,7 +183,7 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
         }
 
         if (!itemStack.isEmpty()) {
-            if (itemStack.getItem() == Items.SADDLE && !this.isSaddled()) {
+            if (itemStack.isOf(Items.SADDLE) && !this.isSaddled()) {
                 this.openInventory(player);
                 return ActionResult.success(this.world.isClient);
             }

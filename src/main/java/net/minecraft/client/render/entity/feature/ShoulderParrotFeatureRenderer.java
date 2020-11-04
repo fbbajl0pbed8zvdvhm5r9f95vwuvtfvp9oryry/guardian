@@ -2,10 +2,12 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5599;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.ParrotEntityRenderer;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.ParrotEntityModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
@@ -15,10 +17,11 @@ import net.minecraft.nbt.CompoundTag;
 
 @Environment(EnvType.CLIENT)
 public class ShoulderParrotFeatureRenderer<T extends PlayerEntity> extends FeatureRenderer<T, PlayerEntityModel<T>> {
-    private final ParrotEntityModel model = new ParrotEntityModel();
+    private final ParrotEntityModel model;
 
-    public ShoulderParrotFeatureRenderer(FeatureRendererContext<T, PlayerEntityModel<T>> featureRendererContext) {
+    public ShoulderParrotFeatureRenderer(FeatureRendererContext<T, PlayerEntityModel<T>> featureRendererContext, class_5599 synchronousResourceReloadListener) {
         super(featureRendererContext);
+        this.model = new ParrotEntityModel(synchronousResourceReloadListener.method_32072(EntityModelLayers.PARROT));
     }
 
     public void render(

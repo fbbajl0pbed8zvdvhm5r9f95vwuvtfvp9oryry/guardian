@@ -53,7 +53,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
 
     @Environment(EnvType.CLIENT)
     public static class ResourcePackEntry extends AlwaysSelectedEntryListWidget.Entry<PackListWidget.ResourcePackEntry> {
-        private PackListWidget widget;
+        private final PackListWidget widget;
         protected final MinecraftClient client;
         protected final Screen screen;
         private final ResourcePackOrganizer.Pack pack;

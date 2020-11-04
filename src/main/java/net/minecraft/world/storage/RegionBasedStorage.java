@@ -51,11 +51,14 @@ public final class RegionBasedStorage implements AutoCloseable {
         }
     }
 
-    protected void write(ChunkPos pos, CompoundTag tag) throws IOException {
+    protected void write(ChunkPos pos, @Nullable CompoundTag tag) throws IOException {
         RegionFile regionFile = this.getRegionFile(pos);
-
-        try (DataOutputStream dataOutputStream = regionFile.getChunkOutputStream(pos)) {
-            NbtIo.write(tag, dataOutputStream);
+        if (tag == null) {
+            regionFile.method_31740(pos);
+        } else {
+            try (DataOutputStream dataOutputStream = regionFile.getChunkOutputStream(pos)) {
+                NbtIo.write(tag, dataOutputStream);
+            }
         }
     }
 

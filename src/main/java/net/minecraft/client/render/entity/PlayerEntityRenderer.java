@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
@@ -18,6 +19,7 @@ import net.minecraft.client.render.entity.feature.StuckArrowsFeatureRenderer;
 import net.minecraft.client.render.entity.feature.StuckStingersFeatureRenderer;
 import net.minecraft.client.render.entity.feature.TridentRiptideFeatureRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -39,21 +41,23 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPlayerEntity, PlayerEntityModel<AbstractClientPlayerEntity>> {
-    public PlayerEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        this(entityRenderDispatcher, false);
-    }
-
-    public PlayerEntityRenderer(EntityRenderDispatcher dispatcher, boolean bl) {
-        super(dispatcher, new PlayerEntityModel<>(0.0F, bl), 0.5F);
-        this.addFeature(new ArmorFeatureRenderer<>(this, new BipedEntityModel(0.5F), new BipedEntityModel(1.0F)));
+    public PlayerEntityRenderer(class_5617.class_5618 lvt1, boolean bl) {
+        super(lvt1, new PlayerEntityModel<>(lvt1.method_32167(bl ? EntityModelLayers.PLAYER_SLIM : EntityModelLayers.PLAYER), bl), 0.5F);
+        this.addFeature(
+            new ArmorFeatureRenderer<>(
+                this,
+                new BipedEntityModel(lvt1.method_32167(bl ? EntityModelLayers.PLAYER_SLIM_INNER_ARMOR : EntityModelLayers.PLAYER_INNER_ARMOR)),
+                new BipedEntityModel(lvt1.method_32167(bl ? EntityModelLayers.PLAYER_SLIM_OUTER_ARMOR : EntityModelLayers.PLAYER_OUTER_ARMOR))
+            )
+        );
         this.addFeature(new HeldItemFeatureRenderer<>(this));
-        this.addFeature(new StuckArrowsFeatureRenderer<>(this));
+        this.addFeature(new StuckArrowsFeatureRenderer<>(lvt1, this));
         this.addFeature(new Deadmau5FeatureRenderer(this));
         this.addFeature(new CapeFeatureRenderer(this));
-        this.addFeature(new HeadFeatureRenderer<>(this));
-        this.addFeature(new ElytraFeatureRenderer<>(this));
-        this.addFeature(new ShoulderParrotFeatureRenderer<>(this));
-        this.addFeature(new TridentRiptideFeatureRenderer<>(this));
+        this.addFeature(new HeadFeatureRenderer<>(this, lvt1.method_32170()));
+        this.addFeature(new ElytraFeatureRenderer<>(this, lvt1.method_32170()));
+        this.addFeature(new ShoulderParrotFeatureRenderer<>(this, lvt1.method_32170()));
+        this.addFeature(new TridentRiptideFeatureRenderer<>(this, lvt1.method_32170()));
         this.addFeature(new StuckStingersFeatureRenderer<>(this));
     }
 
@@ -122,7 +126,11 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
             if (useAction == UseAction.CROSSBOW && hand == abstractClientPlayerEntity.getActiveHand()) {
                 return BipedEntityModel.ArmPose.CROSSBOW_CHARGE;
             }
-        } else if (!abstractClientPlayerEntity.handSwinging && itemStack.getItem() == Items.CROSSBOW && CrossbowItem.isCharged(itemStack)) {
+
+            if (useAction == UseAction.SPYGLASS) {
+                return BipedEntityModel.ArmPose.SPYGLASS;
+            }
+        } else if (!abstractClientPlayerEntity.handSwinging && itemStack.isOf(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack)) {
             return BipedEntityModel.ArmPose.CROSSBOW_HOLD;
         }
 
@@ -168,7 +176,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
     }
 
     public void renderLeftArm(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, AbstractClientPlayerEntity player) {
-        this.renderArm(matrices, vertexConsumers, light, player, this.model.leftArm, this.model.leftSleeve);
+        this.renderArm(matrices, vertexConsumers, light, player, this.model.field_27433, this.model.leftSleeve);
     }
 
     private void renderArm(

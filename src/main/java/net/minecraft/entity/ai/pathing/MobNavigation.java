@@ -1,6 +1,6 @@
 package net.minecraft.entity.ai.pathing;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
@@ -38,15 +38,15 @@ public class MobNavigation extends EntityNavigation {
         if (this.world.getBlockState(target).isAir()) {
             BlockPos blockPos = target.down();
 
-            while (blockPos.getY() > 0 && this.world.getBlockState(blockPos).isAir()) {
+            while (blockPos.getY() > this.world.getBottomHeightLimit() && this.world.getBlockState(blockPos).isAir()) {
                 blockPos = blockPos.down();
             }
 
-            if (blockPos.getY() > 0) {
+            if (blockPos.getY() > this.world.getBottomHeightLimit()) {
                 return super.findPathTo(blockPos.up(), distance);
             }
 
-            while (blockPos.getY() < this.world.getHeight() && this.world.getBlockState(blockPos).isAir()) {
+            while (blockPos.getY() < this.world.getTopHeightLimit() && this.world.getBlockState(blockPos).isAir()) {
                 blockPos = blockPos.up();
             }
 
@@ -59,7 +59,7 @@ public class MobNavigation extends EntityNavigation {
 
         BlockPos blockPos2 = target.up();
 
-        while (blockPos2.getY() < this.world.getHeight() && this.world.getBlockState(blockPos2).getMaterial().isSolid()) {
+        while (blockPos2.getY() < this.world.getTopHeightLimit() && this.world.getBlockState(blockPos2).getMaterial().isSolid()) {
             blockPos2 = blockPos2.up();
         }
 
@@ -76,14 +76,14 @@ public class MobNavigation extends EntityNavigation {
      */
     private int getPathfindingY() {
         if (this.entity.isTouchingWater() && this.canSwim()) {
-            int i = MathHelper.floor(this.entity.getY());
-            Block block = this.world.getBlockState(new BlockPos(this.entity.getX(), i, this.entity.getZ())).getBlock();
+            int i = this.entity.getBlockY();
+            BlockState blockState = this.world.getBlockState(new BlockPos(this.entity.getX(), i, this.entity.getZ()));
             int j = 0;
 
-            while (block == Blocks.WATER) {
-                block = this.world.getBlockState(new BlockPos(this.entity.getX(), ++i, this.entity.getZ())).getBlock();
+            while (blockState.isOf(Blocks.WATER)) {
+                blockState = this.world.getBlockState(new BlockPos(this.entity.getX(), ++i, this.entity.getZ()));
                 if (++j > 16) {
-                    return MathHelper.floor(this.entity.getY());
+                    return this.entity.getBlockY();
                 }
             }
 

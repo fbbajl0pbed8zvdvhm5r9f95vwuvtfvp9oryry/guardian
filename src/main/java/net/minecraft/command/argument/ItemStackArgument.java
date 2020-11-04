@@ -29,7 +29,7 @@ public class ItemStackArgument implements Predicate<ItemStack> {
     }
 
     public boolean test(ItemStack itemStack) {
-        return itemStack.getItem() == this.item && NbtHelper.matches(this.tag, itemStack.getTag(), true);
+        return itemStack.isOf(this.item) && NbtHelper.matches(this.tag, itemStack.getTag(), true);
     }
 
     public ItemStack createStack(int amount, boolean checkOverstack) throws CommandSyntaxException {

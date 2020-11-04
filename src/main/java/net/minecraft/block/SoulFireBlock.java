@@ -18,11 +18,11 @@ public class SoulFireBlock extends AbstractFireBlock {
 
     @Override
     public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
-        return isSoulBase(world.getBlockState(pos.down()).getBlock());
+        return isSoulBase(world.getBlockState(pos.down()));
     }
 
-    public static boolean isSoulBase(Block block) {
-        return block.isIn(BlockTags.SOUL_FIRE_BASE_BLOCKS);
+    public static boolean isSoulBase(BlockState blockState) {
+        return blockState.isIn(BlockTags.SOUL_FIRE_BASE_BLOCKS);
     }
 
     @Override

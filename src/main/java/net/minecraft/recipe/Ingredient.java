@@ -62,7 +62,7 @@ public final class Ingredient implements Predicate<ItemStack> {
         }
 
         for (ItemStack itemStack2 : this.matchingStacks) {
-            if (itemStack2.getItem() == itemStack.getItem()) {
+            if (itemStack2.isOf(itemStack.getItem())) {
                 return true;
             }
         }

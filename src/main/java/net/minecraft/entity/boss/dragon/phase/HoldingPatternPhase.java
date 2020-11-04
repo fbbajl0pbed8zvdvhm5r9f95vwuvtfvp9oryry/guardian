@@ -65,7 +65,7 @@ public class HoldingPatternPhase extends AbstractPhase {
             }
 
             if (playerEntity != null
-                && !playerEntity.abilities.invulnerable
+                && !playerEntity.getAbilities().invulnerable
                 && (this.dragon.getRandom().nextInt(MathHelper.abs((int)d) + 2) == 0 || this.dragon.getRandom().nextInt(i + 2) == 0)) {
                 this.method_6843(playerEntity);
                 return;
@@ -129,7 +129,7 @@ public class HoldingPatternPhase extends AbstractPhase {
 
     @Override
     public void crystalDestroyed(EndCrystalEntity crystal, BlockPos pos, DamageSource source, @Nullable PlayerEntity player) {
-        if (player != null && !player.abilities.invulnerable) {
+        if (player != null && !player.getAbilities().invulnerable) {
             this.method_6843(player);
         }
     }

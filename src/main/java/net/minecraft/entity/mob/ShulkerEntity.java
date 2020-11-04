@@ -74,7 +74,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         this.goalSelector.add(4, new ShulkerEntity.ShootBulletGoal());
         this.goalSelector.add(7, new ShulkerEntity.PeekGoal());
         this.goalSelector.add(8, new LookAroundGoal(this));
-        this.targetSelector.add(1, new RevengeGoal(this).setGroupRevenge());
+        this.targetSelector.add(1, new RevengeGoal(this, this.getClass()).setGroupRevenge());
         this.targetSelector.add(2, new ShulkerEntity.SearchForPlayerGoal(this));
         this.targetSelector.add(3, new ShulkerEntity.SearchForTargetGoal(this));
     }
@@ -294,12 +294,13 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
             for (int i = 0; i < 5; i++) {
                 BlockPos blockPos2 = blockPos.add(8 - this.random.nextInt(17), 8 - this.random.nextInt(17), 8 - this.random.nextInt(17));
-                if (blockPos2.getY() > 0
+                if (blockPos2.getY() > this.world.getBottomHeightLimit()
                     && this.world.isAir(blockPos2)
                     && this.world.getWorldBorder().contains(blockPos2)
                     && this.world.isSpaceEmpty(this, new Box(blockPos2))) {
                     Direction direction = this.findAttachSide(blockPos2);
                     if (direction != null) {
+                        this.detach();
                         this.dataTracker.set(ATTACHED_FACE, direction);
                         this.playSound(SoundEvents.ENTITY_SHULKER_TELEPORT, 1.0F, 1.0F);
                         this.dataTracker.set(ATTACHED_BLOCK, Optional.of(blockPos2));
@@ -312,7 +313,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
             return false;
         } else {
-            return true;
+            return false;
         }
     }
 
@@ -359,19 +360,43 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             }
         }
 
-        if (super.damage(source, amount)) {
-            if (this.getHealth() < this.getMaxHealth() * 0.5 && this.random.nextInt(4) == 0) {
-                this.tryTeleport();
-            }
-
-            return true;
-        } else {
+        if (!super.damage(source, amount)) {
             return false;
         }
+
+        if (this.getHealth() < this.getMaxHealth() * 0.5 && this.random.nextInt(4) == 0) {
+            this.tryTeleport();
+        } else if (source.isProjectile()) {
+            Entity entity2 = source.getSource();
+            if (entity2 != null && entity2.getType() == EntityType.SHULKER_BULLET) {
+                this.spawnNewShulker();
+            }
+        }
+
+        return true;
     }
 
     private boolean isClosed() {
         return this.getPeekAmount() == 0;
+    }
+
+    private void spawnNewShulker() {
+        Vec3d vec3d = this.getPos();
+        Box box = this.getBoundingBox();
+        if (!this.isClosed() && this.tryTeleport()) {
+            int i = this.world.getEntitiesByType(EntityType.SHULKER, box.expand(8.0), Entity::isAlive).size();
+            float f = (i - 1) / 5.0F;
+            if (!(this.world.random.nextFloat() < f)) {
+                ShulkerEntity shulkerEntity = EntityType.SHULKER.create(this.world);
+                DyeColor dyeColor = this.getColor();
+                if (dyeColor != null) {
+                    shulkerEntity.setColor(dyeColor);
+                }
+
+                shulkerEntity.refreshPositionAfterTeleport(vec3d);
+                this.world.spawnEntity(shulkerEntity);
+            }
+        }
     }
 
     @Override
@@ -410,6 +435,11 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         this.dataTracker.set(PEEK_AMOUNT, (byte)peekAmount);
     }
 
+    @Override
+    protected float getActiveEyeHeight(EntityPose pose, EntityDimensions dimensions) {
+        return 0.5F;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getOpenProgress(float delta) {
         return MathHelper.lerp(delta, this.prevOpenProgress, this.openProgress);
@@ -423,11 +453,6 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     @Environment(EnvType.CLIENT)
     public BlockPos getPrevAttachedBlock() {
         return this.prevAttachedBlock;
-    }
-
-    @Override
-    protected float getActiveEyeHeight(EntityPose pose, EntityDimensions dimensions) {
-        return 0.5F;
     }
 
     @Override
@@ -454,11 +479,14 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         return this.prevAttachedBlock != null && this.getAttachedBlock() != null;
     }
 
+    public void setColor(DyeColor color) {
+        this.dataTracker.set(COLOR, (byte)color.getId());
+    }
+
     @Nullable
-    @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
-        Byte byte_ = this.dataTracker.get(COLOR);
-        return byte_ != 16 && byte_ <= 15 ? DyeColor.byId(byte_) : null;
+        byte b = this.dataTracker.get(COLOR);
+        return b != 16 && b <= 15 ? DyeColor.byId(b) : null;
     }
 
     class PeekGoal extends Goal {

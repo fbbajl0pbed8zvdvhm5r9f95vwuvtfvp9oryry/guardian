@@ -438,6 +438,22 @@ public class GlStateManager {
         GL15.glBufferData(target, data, usage);
     }
 
+    public static void method_31945(int i, long l, int j) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        GL15.glBufferData(i, l, j);
+    }
+
+    @Nullable
+    public static ByteBuffer method_31946(int i, int j) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        return GL15.glMapBuffer(i, j);
+    }
+
+    public static void method_31947(int i) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        GL15.glUnmapBuffer(i);
+    }
+
     public static void deleteBuffers(int buffer) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
         GL15.glDeleteBuffers(buffer);
@@ -1239,9 +1255,9 @@ public class GlStateManager {
         GL20.glEnableVertexAttribArray(index);
     }
 
-    public static void drawArrays(int mode, int first, int count) {
+    public static void drawArrays(int mode, int first, int count, long l) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
-        GL11.glDrawArrays(mode, first, count);
+        GL11.glDrawElements(mode, first, count, l);
     }
 
     public static void lineWidth(float width) {

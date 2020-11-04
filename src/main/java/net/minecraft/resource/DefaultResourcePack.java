@@ -25,6 +25,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.resource.metadata.PackResourceMetadata;
 import net.minecraft.resource.metadata.ResourceMetadataReader;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -58,10 +59,12 @@ public class DefaultResourcePack implements ResourcePack {
             }
         }
     });
+    public final PackResourceMetadata field_26938;
     public final Set<String> namespaces;
 
-    public DefaultResourcePack(String... namespaces) {
-        this.namespaces = ImmutableSet.copyOf(namespaces);
+    public DefaultResourcePack(PackResourceMetadata packResourceMetadata, String... strings) {
+        this.field_26938 = packResourceMetadata;
+        this.namespaces = ImmutableSet.copyOf(strings);
     }
 
     @Override
@@ -218,10 +221,16 @@ public class DefaultResourcePack implements ResourcePack {
     @Override
     public <T> T parseMetadata(ResourceMetadataReader<T> metaReader) throws IOException {
         try (InputStream inputStream = this.openRoot("pack.mcmeta")) {
-            return AbstractFileResourcePack.parseMetadata(metaReader, inputStream);
-        } catch (RuntimeException | FileNotFoundException exception) {
-            return null;
+            if (inputStream != null) {
+                T object = AbstractFileResourcePack.parseMetadata(metaReader, inputStream);
+                if (object != null) {
+                    return object;
+                }
+            }
+        } catch (RuntimeException | FileNotFoundException var18) {
         }
+
+        return (T)(metaReader == PackResourceMetadata.READER ? this.field_26938 : null);
     }
 
     @Override

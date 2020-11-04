@@ -8,6 +8,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.world.HeightLimitView;
 
 public class CrashReportSection {
     private final CrashReport report;
@@ -21,19 +23,19 @@ public class CrashReportSection {
     }
 
     @Environment(EnvType.CLIENT)
-    public static String createPositionString(double x, double y, double z) {
-        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f - %s", x, y, z, createPositionString(new BlockPos(x, y, z)));
+    public static String createPositionString(HeightLimitView heightLimitView, double d, double e, double f) {
+        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f - %s", d, e, f, createPositionString(heightLimitView, new BlockPos(d, e, f)));
     }
 
-    public static String createPositionString(BlockPos pos) {
-        return createPositionString(pos.getX(), pos.getY(), pos.getZ());
+    public static String createPositionString(HeightLimitView heightLimitView, BlockPos blockPos) {
+        return createPositionString(heightLimitView, blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 
-    public static String createPositionString(int x, int y, int z) {
+    public static String createPositionString(HeightLimitView heightLimitView, int i, int j, int k) {
         StringBuilder stringBuilder = new StringBuilder();
 
         try {
-            stringBuilder.append(String.format("World: (%d,%d,%d)", x, y, z));
+            stringBuilder.append(String.format("World: (%d,%d,%d)", i, j, k));
         } catch (Throwable throwable) {
             stringBuilder.append("(Error finding world loc)");
         }
@@ -41,16 +43,21 @@ public class CrashReportSection {
         stringBuilder.append(", ");
 
         try {
-            int i = x >> 4;
-            int j = z >> 4;
-            int k = x & 15;
-            int l = y >> 4;
-            int m = z & 15;
-            int n = i << 4;
-            int o = j << 4;
-            int p = (i + 1 << 4) - 1;
-            int q = (j + 1 << 4) - 1;
-            stringBuilder.append(String.format("Chunk: (at %d,%d,%d in %d,%d; contains blocks %d,0,%d to %d,255,%d)", k, l, m, i, j, n, o, p, q));
+            int l = ChunkSectionPos.getSectionCoord(i);
+            int m = ChunkSectionPos.getSectionCoord(j);
+            int n = ChunkSectionPos.getSectionCoord(k);
+            int o = i & 15;
+            int p = j & 15;
+            int q = k & 15;
+            int r = ChunkSectionPos.getBlockCoord(l);
+            int s = heightLimitView.getBottomHeightLimit();
+            int t = ChunkSectionPos.getBlockCoord(n);
+            int u = ChunkSectionPos.getBlockCoord(l + 1) - 1;
+            int v = heightLimitView.getTopHeightLimit() - 1;
+            int w = ChunkSectionPos.getBlockCoord(n + 1) - 1;
+            stringBuilder.append(
+                String.format("Section: (at %d,%d,%d in %d,%d,%d; chunk contains blocks %d,%d,%d to %d,%d,%d)", o, p, q, l, m, n, r, s, t, u, v, w)
+            );
         } catch (Throwable throwable2) {
             stringBuilder.append("(Error finding chunk loc)");
         }
@@ -58,18 +65,20 @@ public class CrashReportSection {
         stringBuilder.append(", ");
 
         try {
-            int r = x >> 9;
-            int s = z >> 9;
-            int t = r << 5;
-            int u = s << 5;
-            int v = (r + 1 << 5) - 1;
-            int w = (s + 1 << 5) - 1;
-            int ab = r << 9;
-            int bb = s << 9;
-            int cb = (r + 1 << 9) - 1;
-            int db = (s + 1 << 9) - 1;
+            int x = i >> 9;
+            int y = k >> 9;
+            int z = x << 5;
+            int ab = y << 5;
+            int bb = (x + 1 << 5) - 1;
+            int cb = (y + 1 << 5) - 1;
+            int db = x << 9;
+            int eb = heightLimitView.getBottomHeightLimit();
+            int fb = y << 9;
+            int gb = (x + 1 << 9) - 1;
+            int hb = heightLimitView.getTopHeightLimit() - 1;
+            int ib = (y + 1 << 9) - 1;
             stringBuilder.append(
-                String.format("Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,0,%d to %d,255,%d)", r, s, t, u, v, w, ab, bb, cb, db)
+                String.format("Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,%d,%d to %d,%d,%d)", x, y, z, ab, bb, cb, db, eb, fb, gb, hb, ib)
             );
         } catch (Throwable throwable3) {
             stringBuilder.append("(Error finding world loc)");
@@ -164,12 +173,12 @@ public class CrashReportSection {
         return this.stackTrace;
     }
 
-    public static void addBlockInfo(CrashReportSection element, BlockPos pos, @Nullable BlockState state) {
-        if (state != null) {
-            element.add("Block", state::toString);
+    public static void addBlockInfo(CrashReportSection element, HeightLimitView heightLimitView, BlockPos blockPos, @Nullable BlockState blockState) {
+        if (blockState != null) {
+            element.add("Block", blockState::toString);
         }
 
-        element.add("Block location", () -> createPositionString(pos));
+        element.add("Block location", () -> createPositionString(heightLimitView, blockPos));
     }
 
     static class Element {

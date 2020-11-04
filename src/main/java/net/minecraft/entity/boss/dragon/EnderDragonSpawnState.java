@@ -89,7 +89,7 @@ public enum EnderDragonSpawnState {
                     world.createExplosion(
                         endCrystalEntity, endCrystalEntity.getX(), endCrystalEntity.getY(), endCrystalEntity.getZ(), 6.0F, Explosion.DestructionType.NONE
                     );
-                    endCrystalEntity.remove();
+                    endCrystalEntity.discard();
                 }
             } else if (i >= 80) {
                 world.syncWorldEvent(3001, new BlockPos(0, 128, 0), 0);

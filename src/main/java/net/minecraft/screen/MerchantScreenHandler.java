@@ -175,9 +175,9 @@ public class MerchantScreenHandler extends ScreenHandler {
                 if (!itemStack.isEmpty()) {
                     player.dropItem(itemStack, false);
                 }
-            } else {
-                player.inventory.offerOrDrop(player.world, this.merchantInventory.removeStack(0));
-                player.inventory.offerOrDrop(player.world, this.merchantInventory.removeStack(1));
+            } else if (player instanceof ServerPlayerEntity) {
+                player.getInventory().offerOrDrop(this.merchantInventory.removeStack(0));
+                player.getInventory().offerOrDrop(this.merchantInventory.removeStack(1));
             }
         }
     }
@@ -215,7 +215,7 @@ public class MerchantScreenHandler extends ScreenHandler {
         if (!stack.isEmpty()) {
             for (int i = 3; i < 39; i++) {
                 ItemStack itemStack = this.slots.get(i).getStack();
-                if (!itemStack.isEmpty() && this.equals(stack, itemStack)) {
+                if (!itemStack.isEmpty() && ItemStack.method_31577(stack, itemStack)) {
                     ItemStack itemStack2 = this.merchantInventory.getStack(slot);
                     int j = itemStack2.isEmpty() ? 0 : itemStack2.getCount();
                     int k = Math.min(stack.getMaxCount() - j, itemStack.getCount());
@@ -232,17 +232,13 @@ public class MerchantScreenHandler extends ScreenHandler {
         }
     }
 
-    private boolean equals(ItemStack itemStack, ItemStack otherItemStack) {
-        return itemStack.getItem() == otherItemStack.getItem() && ItemStack.areTagsEqual(itemStack, otherItemStack);
+    public TradeOfferList getRecipes() {
+        return this.merchant.getOffers();
     }
 
     @Environment(EnvType.CLIENT)
     public void setOffers(TradeOfferList offers) {
         this.merchant.setOffersFromServer(offers);
-    }
-
-    public TradeOfferList getRecipes() {
-        return this.merchant.getOffers();
     }
 
     @Environment(EnvType.CLIENT)

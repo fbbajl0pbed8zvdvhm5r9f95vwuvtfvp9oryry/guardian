@@ -10,9 +10,9 @@ public class FailureLoggingTestCompletionListener implements TestCompletionListe
     @Override
     public void onTestFailed(GameTest gameTest) {
         if (gameTest.isRequired()) {
-            LOGGER.error(gameTest.getStructurePath() + " failed! " + Util.getInnermostMessage(gameTest.getThrowable()));
+            LOGGER.error("{} failed! {}", gameTest.getStructurePath(), Util.getInnermostMessage(gameTest.getThrowable()));
         } else {
-            LOGGER.warn("(optional) " + gameTest.getStructurePath() + " failed. " + Util.getInnermostMessage(gameTest.getThrowable()));
+            LOGGER.warn("(optional) {} failed. {}", gameTest.getStructurePath(), Util.getInnermostMessage(gameTest.getThrowable()));
         }
     }
 }

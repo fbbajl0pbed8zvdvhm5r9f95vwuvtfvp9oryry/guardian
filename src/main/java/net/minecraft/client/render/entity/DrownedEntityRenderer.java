@@ -2,8 +2,10 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.entity.feature.DrownedOverlayFeatureRenderer;
 import net.minecraft.client.render.entity.model.DrownedEntityModel;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.mob.DrownedEntity;
@@ -15,9 +17,14 @@ import net.minecraft.util.math.MathHelper;
 public class DrownedEntityRenderer extends ZombieBaseEntityRenderer<DrownedEntity, DrownedEntityModel<DrownedEntity>> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/zombie/drowned.png");
 
-    public DrownedEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new DrownedEntityModel<>(0.0F, 0.0F, 64, 64), new DrownedEntityModel<>(0.5F, true), new DrownedEntityModel<>(1.0F, true));
-        this.addFeature(new DrownedOverlayFeatureRenderer<>(this));
+    public DrownedEntityRenderer(class_5617.class_5618 lvt1) {
+        super(
+            lvt1,
+            new DrownedEntityModel<>(lvt1.method_32167(EntityModelLayers.DROWNED)),
+            new DrownedEntityModel<>(lvt1.method_32167(EntityModelLayers.DROWNED_INNER_ARMOR)),
+            new DrownedEntityModel<>(lvt1.method_32167(EntityModelLayers.DROWNED_OUTER_ARMOR))
+        );
+        this.addFeature(new DrownedOverlayFeatureRenderer<>(this, lvt1.method_32170()));
     }
 
     @Override

@@ -110,7 +110,7 @@ public class PolarBearEntity extends AnimalEntity implements Angerable {
     @Override
     public void readCustomDataFromTag(CompoundTag tag) {
         super.readCustomDataFromTag(tag);
-        this.angerFromTag((ServerWorld)this.world, tag);
+        this.angerFromTag(this.world, tag);
     }
 
     @Override

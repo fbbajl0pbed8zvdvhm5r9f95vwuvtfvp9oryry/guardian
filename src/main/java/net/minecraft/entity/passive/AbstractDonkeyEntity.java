@@ -120,7 +120,7 @@ public abstract class AbstractDonkeyEntity extends HorseBaseEntity {
                 return true;
             }
 
-            if (!this.hasChest() && item.getItem() == Blocks.CHEST.asItem()) {
+            if (!this.hasChest() && item.isOf(Blocks.CHEST.asItem())) {
                 this.setHasChest(true);
                 this.onChestedStatusChanged();
                 return true;
@@ -154,10 +154,10 @@ public abstract class AbstractDonkeyEntity extends HorseBaseEntity {
                 return ActionResult.success(this.world.isClient);
             }
 
-            if (!this.hasChest() && itemStack.getItem() == Blocks.CHEST.asItem()) {
+            if (!this.hasChest() && itemStack.isOf(Blocks.CHEST.asItem())) {
                 this.setHasChest(true);
                 this.playAddChestSound();
-                if (!player.abilities.creativeMode) {
+                if (!player.getAbilities().creativeMode) {
                     itemStack.decrement(1);
                 }
 
@@ -165,7 +165,7 @@ public abstract class AbstractDonkeyEntity extends HorseBaseEntity {
                 return ActionResult.success(this.world.isClient);
             }
 
-            if (!this.isBaby() && !this.isSaddled() && itemStack.getItem() == Items.SADDLE) {
+            if (!this.isBaby() && !this.isSaddled() && itemStack.isOf(Items.SADDLE)) {
                 this.openInventory(player);
                 return ActionResult.success(this.world.isClient);
             }

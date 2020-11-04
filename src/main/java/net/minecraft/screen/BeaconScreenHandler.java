@@ -16,7 +16,7 @@ public class BeaconScreenHandler extends ScreenHandler {
     private final Inventory payment = new SimpleInventory(1) {
         @Override
         public boolean isValid(int slot, ItemStack stack) {
-            return stack.getItem().isIn(ItemTags.BEACON_PAYMENT_ITEMS);
+            return stack.isIn(ItemTags.BEACON_PAYMENT_ITEMS);
         }
 
         @Override
@@ -158,7 +158,7 @@ public class BeaconScreenHandler extends ScreenHandler {
 
         @Override
         public boolean canInsert(ItemStack stack) {
-            return stack.getItem().isIn(ItemTags.BEACON_PAYMENT_ITEMS);
+            return stack.isIn(ItemTags.BEACON_PAYMENT_ITEMS);
         }
 
         @Override

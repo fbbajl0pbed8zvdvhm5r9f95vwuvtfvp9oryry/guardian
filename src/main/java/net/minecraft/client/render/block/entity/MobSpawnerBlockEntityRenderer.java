@@ -12,9 +12,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.MobSpawnerLogic;
 
 @Environment(EnvType.CLIENT)
-public class MobSpawnerBlockEntityRenderer extends BlockEntityRenderer<MobSpawnerBlockEntity> {
-    public MobSpawnerBlockEntityRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        super(blockEntityRenderDispatcher);
+public class MobSpawnerBlockEntityRenderer implements BlockEntityRenderer<MobSpawnerBlockEntity> {
+    public MobSpawnerBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
     }
 
     public void render(
@@ -23,7 +22,7 @@ public class MobSpawnerBlockEntityRenderer extends BlockEntityRenderer<MobSpawne
         matrixStack.push();
         matrixStack.translate(0.5, 0.0, 0.5);
         MobSpawnerLogic mobSpawnerLogic = mobSpawnerBlockEntity.getLogic();
-        Entity entity = mobSpawnerLogic.getRenderedEntity();
+        Entity entity = mobSpawnerLogic.getRenderedEntity(mobSpawnerBlockEntity.getWorld());
         if (entity != null) {
             float g = 0.53125F;
             float h = Math.max(entity.getWidth(), entity.getHeight());

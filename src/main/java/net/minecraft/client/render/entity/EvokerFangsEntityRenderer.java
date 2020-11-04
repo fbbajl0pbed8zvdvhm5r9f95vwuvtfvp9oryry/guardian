@@ -2,9 +2,11 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EvokerFangsEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -14,10 +16,11 @@ import net.minecraft.util.Identifier;
 @Environment(EnvType.CLIENT)
 public class EvokerFangsEntityRenderer extends EntityRenderer<EvokerFangsEntity> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/illager/evoker_fangs.png");
-    private final EvokerFangsEntityModel<EvokerFangsEntity> model = new EvokerFangsEntityModel<>();
+    private final EvokerFangsEntityModel<EvokerFangsEntity> model;
 
-    public EvokerFangsEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public EvokerFangsEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1);
+        this.model = new EvokerFangsEntityModel<>(lvt1.method_32167(EntityModelLayers.EVOKER_FANGS));
     }
 
     public void render(EvokerFangsEntity evokerFangsEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {

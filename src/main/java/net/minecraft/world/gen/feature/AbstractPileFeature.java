@@ -22,7 +22,7 @@ public class AbstractPileFeature extends Feature<BlockPileFeatureConfig> {
         BlockPos blockPos,
         BlockPileFeatureConfig blockPileFeatureConfig
     ) {
-        if (blockPos.getY() < 5) {
+        if (blockPos.getY() < structureWorldAccess.getBottomHeightLimit() + 5) {
             return false;
         }
 
@@ -45,7 +45,7 @@ public class AbstractPileFeature extends Feature<BlockPileFeatureConfig> {
     private boolean canPlacePileBlock(WorldAccess world, BlockPos pos, Random random) {
         BlockPos blockPos = pos.down();
         BlockState blockState = world.getBlockState(blockPos);
-        return blockState.isOf(Blocks.GRASS_PATH) ? random.nextBoolean() : blockState.isSideSolidFullSquare(world, blockPos, Direction.UP);
+        return blockState.isOf(Blocks.DIRT_PATH) ? random.nextBoolean() : blockState.isSideSolidFullSquare(world, blockPos, Direction.UP);
     }
 
     private void addPileBlock(WorldAccess world, BlockPos pos, Random random, BlockPileFeatureConfig config) {

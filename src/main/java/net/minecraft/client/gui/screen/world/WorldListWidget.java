@@ -319,12 +319,9 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                                     }
                                 },
                                 new TranslatableText("selectWorld.versionQuestion"),
-                                new TranslatableText(
-                                    "selectWorld.versionWarning",
-                                    this.level.getVersion(),
-                                    new TranslatableText("selectWorld.versionJoinButton"),
-                                    ScreenTexts.CANCEL
-                                )
+                                new TranslatableText("selectWorld.versionWarning", this.level.getVersion()),
+                                new TranslatableText("selectWorld.versionJoinButton"),
+                                ScreenTexts.CANCEL
                             )
                         );
                 } else {

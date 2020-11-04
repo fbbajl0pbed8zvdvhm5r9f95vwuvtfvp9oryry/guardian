@@ -7,6 +7,7 @@ import java.util.function.Function;
 import net.minecraft.block.Block;
 import net.minecraft.block.ComposterBlock;
 import net.minecraft.block.FireBlock;
+import net.minecraft.block.cauldron.CauldronBehavior;
 import net.minecraft.block.dispenser.DispenserBehavior;
 import net.minecraft.command.EntitySelectorOptions;
 import net.minecraft.command.argument.ArgumentTypes;
@@ -48,6 +49,7 @@ public class Bootstrap {
             BrewingRecipeRegistry.registerDefaults();
             EntitySelectorOptions.register();
             DispenserBehavior.registerDefaults();
+            CauldronBehavior.registerBehavior();
             ArgumentTypes.register();
             RequiredTagListRegistry.validateRegistrations();
             setOutputStreams();
@@ -95,7 +97,7 @@ public class Bootstrap {
         }
 
         if (SharedConstants.isDevelopment) {
-            getMissingTranslations().forEach(string -> LOGGER.error("Missing translations: " + string));
+            getMissingTranslations().forEach(string -> LOGGER.error("Missing translations: {}", string));
             CommandManager.checkMissing();
         }
 

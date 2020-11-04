@@ -4,8 +4,7 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Objects;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
+import net.minecraft.class_5627;
 
 public class StringTag implements Tag {
     public static final TagReader<StringTag> READER = new TagReader<StringTag>() {
@@ -60,7 +59,7 @@ public class StringTag implements Tag {
 
     @Override
     public String toString() {
-        return escape(this.value);
+        return Tag.super.asString();
     }
 
     public StringTag copy() {
@@ -83,11 +82,8 @@ public class StringTag implements Tag {
     }
 
     @Override
-    public Text toText(String indent, int depth) {
-        String string = escape(this.value);
-        String string2 = string.substring(0, 1);
-        Text text = new LiteralText(string.substring(1, string.length() - 1)).formatted(GREEN);
-        return new LiteralText(string2).append(text).append(string2);
+    public void method_32289(class_5627 lvt1) {
+        lvt1.method_32302(this);
     }
 
     public static String escape(String value) {

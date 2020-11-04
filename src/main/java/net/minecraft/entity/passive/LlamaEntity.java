@@ -34,7 +34,6 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.LlamaSpitEntity;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundTag;
@@ -179,12 +178,11 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         int j = 0;
         float f = 0.0F;
         boolean bl = false;
-        Item item2 = item.getItem();
-        if (item2 == Items.WHEAT) {
+        if (item.isOf(Items.WHEAT)) {
             i = 10;
             j = 3;
             f = 2.0F;
-        } else if (item2 == Blocks.HAY_BLOCK.asItem()) {
+        } else if (item.isOf(Blocks.HAY_BLOCK.asItem())) {
             i = 90;
             j = 6;
             f = 10.0F;
@@ -319,8 +317,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
 
     @Override
     public boolean isHorseArmor(ItemStack item) {
-        Item item2 = item.getItem();
-        return ItemTags.CARPETS.contains(item2);
+        return item.isIn(ItemTags.CARPETS);
     }
 
     @Override

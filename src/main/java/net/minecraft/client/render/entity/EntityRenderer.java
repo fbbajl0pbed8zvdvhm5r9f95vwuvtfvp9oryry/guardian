@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.Frustum;
@@ -20,11 +21,13 @@ import net.minecraft.world.LightType;
 @Environment(EnvType.CLIENT)
 public abstract class EntityRenderer<T extends Entity> {
     protected final EntityRenderDispatcher dispatcher;
+    private final TextRenderer field_27761;
     protected float shadowRadius;
     protected float shadowOpacity = 1.0F;
 
-    protected EntityRenderer(EntityRenderDispatcher dispatcher) {
-        this.dispatcher = dispatcher;
+    protected EntityRenderer(class_5617.class_5618 lvt1) {
+        this.dispatcher = lvt1.method_32166();
+        this.field_27761 = lvt1.method_32171();
     }
 
     public final int getLight(T entity, float tickDelta) {
@@ -79,7 +82,7 @@ public abstract class EntityRenderer<T extends Entity> {
     public abstract Identifier getTexture(T entity);
 
     public TextRenderer getFontRenderer() {
-        return this.dispatcher.getTextRenderer();
+        return this.field_27761;
     }
 
     protected void renderLabelIfPresent(T entity, Text text, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
@@ -104,10 +107,6 @@ public abstract class EntityRenderer<T extends Entity> {
 
             matrices.pop();
         }
-    }
-
-    public EntityRenderDispatcher getRenderManager() {
-        return this.dispatcher;
     }
 }
 

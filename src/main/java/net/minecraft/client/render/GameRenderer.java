@@ -372,7 +372,7 @@ public class GameRenderer implements SynchronousResourceReloadListener, AutoClos
 
     private void renderHand(MatrixStack matrices, Camera camera, float tickDelta) {
         if (!this.renderingPanorama) {
-            this.loadProjectionMatrix(this.getBasicProjectionMatrix(camera, tickDelta, false));
+            this.loadProjectionMatrix(this.getBasicProjectionMatrix(this.getFov(camera, tickDelta, false)));
             MatrixStack.Entry entry = matrices.peek();
             entry.getModel().loadIdentity();
             entry.getNormal().loadIdentity();
@@ -418,7 +418,7 @@ public class GameRenderer implements SynchronousResourceReloadListener, AutoClos
         RenderSystem.matrixMode(5888);
     }
 
-    public Matrix4f getBasicProjectionMatrix(Camera camera, float f, boolean bl) {
+    public Matrix4f getBasicProjectionMatrix(double d) {
         MatrixStack matrixStack = new MatrixStack();
         matrixStack.peek().getModel().loadIdentity();
         if (this.zoom != 1.0F) {
@@ -430,10 +430,7 @@ public class GameRenderer implements SynchronousResourceReloadListener, AutoClos
             .getModel()
             .multiply(
                 Matrix4f.viewboxMatrix(
-                    this.getFov(camera, f, bl),
-                    (float)this.client.getWindow().getFramebufferWidth() / this.client.getWindow().getFramebufferHeight(),
-                    0.05F,
-                    this.viewDistance * 4.0F
+                    d, (float)this.client.getWindow().getFramebufferWidth() / this.client.getWindow().getFramebufferHeight(), 0.05F, this.viewDistance * 4.0F
                 )
             );
         return matrixStack.peek().getModel();
@@ -593,7 +590,7 @@ public class GameRenderer implements SynchronousResourceReloadListener, AutoClos
 
         Entity entity = this.client.getCameraEntity();
         boolean bl = entity instanceof PlayerEntity && !this.client.options.hudHidden;
-        if (bl && !((PlayerEntity)entity).abilities.allowModifyWorld) {
+        if (bl && !((PlayerEntity)entity).getAbilities().allowModifyWorld) {
             ItemStack itemStack = ((LivingEntity)entity).getMainHandStack();
             HitResult hitResult = this.client.crosshairTarget;
             if (hitResult != null && hitResult.getType() == HitResult.Type.BLOCK) {
@@ -628,7 +625,8 @@ public class GameRenderer implements SynchronousResourceReloadListener, AutoClos
         Camera camera = this.camera;
         this.viewDistance = this.client.options.viewDistance * 16;
         MatrixStack matrixStack = new MatrixStack();
-        matrixStack.peek().getModel().multiply(this.getBasicProjectionMatrix(camera, tickDelta, true));
+        double d = this.getFov(camera, tickDelta, true);
+        matrixStack.peek().getModel().multiply(this.getBasicProjectionMatrix(d));
         this.bobViewWhenHurt(matrixStack, tickDelta);
         if (this.client.options.bobView) {
             this.bobView(matrixStack, tickDelta);
@@ -658,6 +656,7 @@ public class GameRenderer implements SynchronousResourceReloadListener, AutoClos
         );
         matrix.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(camera.getPitch()));
         matrix.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(camera.getYaw() + 180.0F));
+        this.client.worldRenderer.method_32133(matrix, camera.getPos(), this.getBasicProjectionMatrix(Math.max(d, this.client.options.fov)));
         this.client.worldRenderer.render(matrix, tickDelta, limitTime, bl, camera, this, this.lightmapTextureManager, matrix4f);
         this.client.getProfiler().swap("hand");
         if (this.renderHand) {
@@ -742,7 +741,7 @@ public class GameRenderer implements SynchronousResourceReloadListener, AutoClos
         this.client.getTextureManager().bindTexture(field_26730);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
+        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
         bufferBuilder.vertex(m, n + l, -90.0).texture(0.0F, 1.0F).next();
         bufferBuilder.vertex(m + e, n + l, -90.0).texture(1.0F, 1.0F).next();
         bufferBuilder.vertex(m + e, n, -90.0).texture(1.0F, 0.0F).next();

@@ -23,7 +23,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.class_5459;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BedBlock;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.HoneyBlock;
@@ -59,7 +58,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
-import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ElytraItem;
 import net.minecraft.item.FoodComponent;
 import net.minecraft.item.Item;
@@ -325,7 +323,7 @@ public abstract class LivingEntity extends Entity {
             this.extinguish();
         }
 
-        boolean bl2 = bl && ((PlayerEntity)this).abilities.invulnerable;
+        boolean bl2 = bl && ((PlayerEntity)this).getAbilities().invulnerable;
         if (this.isAlive()) {
             if (this.isSubmergedIn(FluidTags.WATER)
                 && !this.world.getBlockState(new BlockPos(this.getX(), this.getEyeY(), this.getZ())).isOf(Blocks.BUBBLE_COLUMN)) {
@@ -493,7 +491,7 @@ public abstract class LivingEntity extends Entity {
         return this.isBaby() ? 0.5F : 1.0F;
     }
 
-    protected boolean method_29920() {
+    protected boolean shouldSwimInFluids() {
         return true;
     }
 
@@ -505,7 +503,7 @@ public abstract class LivingEntity extends Entity {
     protected void updatePostDeath() {
         this.deathTime++;
         if (this.deathTime == 20) {
-            this.remove();
+            this.remove(Entity.RemovalReason.KILLED);
 
             for (int i = 0; i < 20; i++) {
                 double d = this.random.nextGaussian() * 0.02;
@@ -592,15 +590,8 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void onEquipStack(ItemStack stack) {
-        if (!stack.isEmpty()) {
-            SoundEvent soundEvent = SoundEvents.ITEM_ARMOR_EQUIP_GENERIC;
-            Item item = stack.getItem();
-            if (item instanceof ArmorItem) {
-                soundEvent = ((ArmorItem)item).getMaterial().getEquipSound();
-            } else if (item == Items.ELYTRA) {
-                soundEvent = SoundEvents.ITEM_ARMOR_EQUIP_ELYTRA;
-            }
-
+        SoundEvent soundEvent = stack.method_31572();
+        if (!stack.isEmpty() && soundEvent != null && !this.isSpectator()) {
             this.playSound(soundEvent, 1.0F, 1.0F);
         }
     }
@@ -774,11 +765,10 @@ public abstract class LivingEntity extends Entity {
 
         if (entity != null) {
             ItemStack itemStack = this.getEquippedStack(EquipmentSlot.HEAD);
-            Item item = itemStack.getItem();
             EntityType<?> entityType = entity.getType();
-            if (entityType == EntityType.SKELETON && item == Items.SKELETON_SKULL
-                || entityType == EntityType.ZOMBIE && item == Items.ZOMBIE_HEAD
-                || entityType == EntityType.CREEPER && item == Items.CREEPER_HEAD) {
+            if (entityType == EntityType.SKELETON && itemStack.isOf(Items.SKELETON_SKULL)
+                || entityType == EntityType.ZOMBIE && itemStack.isOf(Items.ZOMBIE_HEAD)
+                || entityType == EntityType.CREEPER && itemStack.isOf(Items.CREEPER_HEAD)) {
                 d *= 0.5;
             }
         }
@@ -1139,7 +1129,7 @@ public abstract class LivingEntity extends Entity {
 
         for (Hand hand : Hand.values()) {
             ItemStack itemStack2 = this.getStackInHand(hand);
-            if (itemStack2.getItem() == Items.TOTEM_OF_UNDYING) {
+            if (itemStack2.isOf(Items.TOTEM_OF_UNDYING)) {
                 itemStack = itemStack2.copy();
                 itemStack2.decrement(1);
                 break;
@@ -1227,7 +1217,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void onDeath(DamageSource source) {
-        if (!this.removed && !this.dead) {
+        if (!this.isRemoved() && !this.dead) {
             Entity entity = source.getAttacker();
             LivingEntity livingEntity = this.getPrimeAdversary();
             if (this.scoreAmount >= 0 && livingEntity != null) {
@@ -1305,17 +1295,11 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void dropXp() {
-        if (!this.world.isClient
+        if (this.world instanceof ServerWorld
             && (this.shouldAlwaysDropXp() || this.playerHitTimer > 0 && this.canDropLootAndXp() && this.world.getGameRules().getBoolean(GameRules.DO_MOB_LOOT))
             )
          {
-            int i = this.getCurrentExperience(this.attackingPlayer);
-
-            while (i > 0) {
-                int j = ExperienceOrbEntity.roundToOrbSize(i);
-                i -= j;
-                this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.getX(), this.getY(), this.getZ(), j));
-            }
+            ExperienceOrbEntity.method_31493((ServerWorld)this.world, this.getPos(), this.getCurrentExperience(this.attackingPlayer));
         }
     }
 
@@ -1398,11 +1382,10 @@ public abstract class LivingEntity extends Entity {
         } else {
             BlockPos blockPos = this.getBlockPos();
             BlockState blockState = this.getBlockState();
-            Block block = blockState.getBlock();
-            if (block.isIn(BlockTags.CLIMBABLE)) {
+            if (blockState.isIn(BlockTags.CLIMBABLE)) {
                 this.climbingPos = Optional.of(blockPos);
                 return true;
-            } else if (block instanceof TrapdoorBlock && this.canEnterTrapdoor(blockPos, blockState)) {
+            } else if (blockState.getBlock() instanceof TrapdoorBlock && this.canEnterTrapdoor(blockPos, blockState)) {
                 this.climbingPos = Optional.of(blockPos);
                 return true;
             } else {
@@ -1428,7 +1411,7 @@ public abstract class LivingEntity extends Entity {
 
     @Override
     public boolean isAlive() {
-        return !this.removed && this.getHealth() > 0.0F;
+        return !this.isRemoved() && this.getHealth() > 0.0F;
     }
 
     @Override
@@ -1808,7 +1791,7 @@ public abstract class LivingEntity extends Entity {
      * <p>This checks both the entity's main and off hand.
      */
     public boolean isHolding(Item item) {
-        return this.isHolding(item2 -> item2 == item);
+        return this.isHolding(itemStack -> itemStack.isOf(item));
     }
 
     /**
@@ -1816,8 +1799,8 @@ public abstract class LivingEntity extends Entity {
      * 
      * <p>This checks both the entity's main and off hand.
      */
-    public boolean isHolding(Predicate<Item> predicate) {
-        return predicate.test(this.getMainHandStack().getItem()) || predicate.test(this.getOffHandStack().getItem());
+    public boolean isHolding(Predicate<ItemStack> predicate) {
+        return predicate.test(this.getMainHandStack()) || predicate.test(this.getOffHandStack());
     }
 
     public ItemStack getStackInHand(Hand hand) {
@@ -1906,7 +1889,7 @@ public abstract class LivingEntity extends Entity {
 
     private void onDismounted(Entity vehicle) {
         Vec3d vec3d2;
-        if (!vehicle.removed && !this.world.getBlockState(vehicle.getBlockPos()).getBlock().isIn(BlockTags.PORTALS)) {
+        if (!vehicle.isRemoved() && !this.world.getBlockState(vehicle.getBlockPos()).isIn(BlockTags.PORTALS)) {
             vec3d2 = vehicle.updatePassengerForDismount(this);
         } else {
             vec3d2 = new Vec3d(vehicle.getX(), vehicle.getY() + vehicle.getHeight(), vehicle.getZ());
@@ -1968,7 +1951,7 @@ public abstract class LivingEntity extends Entity {
             }
 
             FluidState fluidState = this.world.getFluidState(this.getBlockPos());
-            if (this.isTouchingWater() && this.method_29920() && !this.canWalkOnFluid(fluidState.getFluid())) {
+            if (this.isTouchingWater() && this.shouldSwimInFluids() && !this.canWalkOnFluid(fluidState.getFluid())) {
                 double e = this.getY();
                 float f = this.isSprinting() ? 0.9F : this.getBaseMovementSpeedMultiplier();
                 float g = 0.02F;
@@ -2003,7 +1986,7 @@ public abstract class LivingEntity extends Entity {
                 if (this.horizontalCollision && this.doesNotCollide(vec3d2.x, vec3d2.y + 0.6F - this.getY() + e, vec3d2.z)) {
                     this.setVelocity(vec3d2.x, 0.3F, vec3d2.z);
                 }
-            } else if (this.isInLava() && this.method_29920() && !this.canWalkOnFluid(fluidState.getFluid())) {
+            } else if (this.isInLava() && this.shouldSwimInFluids() && !this.canWalkOnFluid(fluidState.getFluid())) {
                 double i = this.getY();
                 this.updateVelocity(0.02F, movementInput);
                 this.move(MovementType.SELF, this.getVelocity());
@@ -2076,7 +2059,7 @@ public abstract class LivingEntity extends Entity {
                     v += (0.05 * (this.getStatusEffect(StatusEffects.LEVITATION).getAmplifier() + 1) - vec3d7.y) * 0.2;
                     this.fallDistance = 0.0F;
                 } else if (this.world.isClient && !this.world.isChunkLoaded(blockPos)) {
-                    if (this.getY() > 0.0) {
+                    if (this.getY() > this.world.getBottomHeightLimit()) {
                         v = -0.1;
                     } else {
                         v = 0.0;
@@ -2471,7 +2454,7 @@ public abstract class LivingEntity extends Entity {
 
         this.world.getProfiler().pop();
         this.world.getProfiler().push("jump");
-        if (this.jumping && this.method_29920()) {
+        if (this.jumping && this.shouldSwimInFluids()) {
             double k;
             if (this.isInLava()) {
                 k = this.getFluidHeight(FluidTags.LAVA);
@@ -2526,7 +2509,7 @@ public abstract class LivingEntity extends Entity {
         boolean bl = this.getFlag(7);
         if (bl && !this.onGround && !this.hasVehicle() && !this.hasStatusEffect(StatusEffects.LEVITATION)) {
             ItemStack itemStack = this.getEquippedStack(EquipmentSlot.CHEST);
-            if (itemStack.getItem() == Items.ELYTRA && ElytraItem.isUsable(itemStack)) {
+            if (itemStack.isOf(Items.ELYTRA) && ElytraItem.isUsable(itemStack)) {
                 bl = true;
                 if (!this.world.isClient && (this.roll + 1) % 20 == 0) {
                     itemStack.damage(1, this, livingEntity -> livingEntity.sendEquipmentBreakStatus(EquipmentSlot.CHEST));
@@ -2650,15 +2633,19 @@ public abstract class LivingEntity extends Entity {
         this.jumping = jumping;
     }
 
-    public void method_29499(ItemEntity itemEntity) {
-        PlayerEntity playerEntity = itemEntity.getThrower() != null ? this.world.getPlayerByUuid(itemEntity.getThrower()) : null;
+    /**
+     * Called to trigger advancement criteria when an entity picks up an item
+     * thrown by a player.
+     */
+    public void triggerItemPickedUpByEntityCriteria(ItemEntity item) {
+        PlayerEntity playerEntity = item.getThrower() != null ? this.world.getPlayerByUuid(item.getThrower()) : null;
         if (playerEntity instanceof ServerPlayerEntity) {
-            Criteria.THROWN_ITEM_PICKED_UP_BY_ENTITY.trigger((ServerPlayerEntity)playerEntity, itemEntity.getStack(), this);
+            Criteria.THROWN_ITEM_PICKED_UP_BY_ENTITY.trigger((ServerPlayerEntity)playerEntity, item.getStack(), this);
         }
     }
 
     public void sendPickup(Entity item, int count) {
-        if (!item.removed
+        if (!item.isRemoved()
             && !this.world.isClient
             && (item instanceof ItemEntity || item instanceof PersistentProjectileEntity || item instanceof ExperienceOrbEntity)) {
             ((ServerWorld)this.world)
@@ -2695,7 +2682,7 @@ public abstract class LivingEntity extends Entity {
 
     @Override
     public boolean collides() {
-        return !this.removed;
+        return !this.isRemoved();
     }
 
     @Override
@@ -2963,7 +2950,7 @@ public abstract class LivingEntity extends Entity {
         if (world.isChunkLoaded(blockPos)) {
             boolean bl2 = false;
 
-            while (!bl2 && blockPos.getY() > 0) {
+            while (!bl2 && blockPos.getY() > world.getBottomHeightLimit()) {
                 BlockPos blockPos2 = blockPos.down();
                 BlockState blockState = world.getBlockState(blockPos2);
                 if (blockState.getMaterial().blocksMovement()) {
@@ -3146,7 +3133,7 @@ public abstract class LivingEntity extends Entity {
                 1.0F + (world.random.nextFloat() - world.random.nextFloat()) * 0.4F
             );
             this.applyFoodEffects(stack, world, this);
-            if (!(this instanceof PlayerEntity) || !((PlayerEntity)this).abilities.creativeMode) {
+            if (!(this instanceof PlayerEntity) || !((PlayerEntity)this).getAbilities().creativeMode) {
                 stack.decrement(1);
             }
         }
@@ -3195,7 +3182,7 @@ public abstract class LivingEntity extends Entity {
     @Environment(EnvType.CLIENT)
     @Override
     public Box getVisibilityBoundingBox() {
-        if (this.getEquippedStack(EquipmentSlot.HEAD).getItem() == Items.DRAGON_HEAD) {
+        if (this.getEquippedStack(EquipmentSlot.HEAD).isOf(Items.DRAGON_HEAD)) {
             float f = 0.5F;
             return this.getBoundingBox().expand(0.5, 0.5, 0.5);
         } else {

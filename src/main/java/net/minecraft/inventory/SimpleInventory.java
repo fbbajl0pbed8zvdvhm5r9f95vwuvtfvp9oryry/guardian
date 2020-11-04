@@ -105,7 +105,7 @@ public class SimpleInventory implements Inventory, RecipeInputProvider {
         boolean bl = false;
 
         for (ItemStack itemStack : this.stacks) {
-            if (itemStack.isEmpty() || this.canCombine(itemStack, stack) && itemStack.getCount() < itemStack.getMaxCount()) {
+            if (itemStack.isEmpty() || ItemStack.method_31577(itemStack, stack) && itemStack.getCount() < itemStack.getMaxCount()) {
                 bl = true;
                 break;
             }
@@ -197,17 +197,13 @@ public class SimpleInventory implements Inventory, RecipeInputProvider {
     private void addToExistingSlot(ItemStack stack) {
         for (int i = 0; i < this.size; i++) {
             ItemStack itemStack = this.getStack(i);
-            if (this.canCombine(itemStack, stack)) {
+            if (ItemStack.method_31577(itemStack, stack)) {
                 this.transfer(stack, itemStack);
                 if (stack.isEmpty()) {
                     return;
                 }
             }
         }
-    }
-
-    private boolean canCombine(ItemStack one, ItemStack two) {
-        return one.getItem() == two.getItem() && ItemStack.areTagsEqual(one, two);
     }
 
     private void transfer(ItemStack source, ItemStack target) {

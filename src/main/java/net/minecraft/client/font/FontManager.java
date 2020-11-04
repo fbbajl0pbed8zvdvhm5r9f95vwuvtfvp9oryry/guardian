@@ -79,8 +79,9 @@ public class FontManager implements AutoCloseable {
                                 } catch (RuntimeException runtimeException) {
                                     FontManager.LOGGER
                                         .warn(
-                                            "Unable to read definition '{}' in fonts.json in resourcepack: '{}': {}",
+                                            "Unable to read definition '{}' in {} in resourcepack: '{}': {}",
                                             identifier2,
+                                            "fonts.json",
                                             resource.getResourcePackName(),
                                             runtimeException.getMessage()
                                         );
@@ -91,8 +92,9 @@ public class FontManager implements AutoCloseable {
                         } catch (RuntimeException runtimeException2) {
                             FontManager.LOGGER
                                 .warn(
-                                    "Unable to load font '{}' in fonts.json in resourcepack: '{}': {}",
+                                    "Unable to load font '{}' in {} in resourcepack: '{}': {}",
                                     identifier2,
+                                    "fonts.json",
                                     resource.getResourcePackName(),
                                     runtimeException2.getMessage()
                                 );
@@ -101,7 +103,7 @@ public class FontManager implements AutoCloseable {
                         profiler.pop();
                     }
                 } catch (IOException iOException) {
-                    FontManager.LOGGER.warn("Unable to load font '{}' in fonts.json: {}", identifier2, iOException.getMessage());
+                    FontManager.LOGGER.warn("Unable to load font '{}' in {}: {}", identifier2, "fonts.json", iOException.getMessage());
                 }
 
                 profiler.push("caching");

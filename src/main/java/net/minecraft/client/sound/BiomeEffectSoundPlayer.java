@@ -24,7 +24,7 @@ public class BiomeEffectSoundPlayer implements ClientPlayerTickable {
     private final SoundManager soundManager;
     private final BiomeAccess biomeAccess;
     private final Random random;
-    private Object2ObjectArrayMap<Biome, BiomeEffectSoundPlayer.MusicLoop> soundLoops = new Object2ObjectArrayMap<>();
+    private final Object2ObjectArrayMap<Biome, BiomeEffectSoundPlayer.MusicLoop> soundLoops = new Object2ObjectArrayMap<>();
     private Optional<BiomeMoodSound> moodSound = Optional.empty();
     private Optional<BiomeAdditionsSound> additionsSound = Optional.empty();
     private float moodPercentage;

@@ -36,7 +36,7 @@ public class RealmsServerPlayerList extends ValueObject {
                 realmsServerPlayerList.players = Lists.newArrayList();
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse RealmsServerPlayerList: " + exception.getMessage());
+            LOGGER.error("Could not parse RealmsServerPlayerList: {}", exception.getMessage());
         }
 
         return realmsServerPlayerList;

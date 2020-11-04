@@ -8,6 +8,8 @@ public class TestFunction {
     private final String structurePath;
     private final String structureName;
     private final boolean required;
+    private final int field_27814;
+    private final int field_27815;
     private final Consumer<StartupParameter> starter;
     private final int tickLimit;
     private final long duration;
@@ -48,6 +50,18 @@ public class TestFunction {
 
     public BlockRotation method_29424() {
         return this.field_25306;
+    }
+
+    public boolean method_32257() {
+        return this.field_27814 > 1;
+    }
+
+    public int method_32258() {
+        return this.field_27814;
+    }
+
+    public int method_32259() {
+        return this.field_27815;
     }
 }
 

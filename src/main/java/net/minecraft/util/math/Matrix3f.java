@@ -24,11 +24,11 @@ public final class Matrix3f {
     public Matrix3f() {
     }
 
-    public Matrix3f(Quaternion source) {
-        float f = source.getX();
-        float g = source.getY();
-        float h = source.getZ();
-        float i = source.getW();
+    public Matrix3f(Quaternion quaternion) {
+        float f = quaternion.getX();
+        float g = quaternion.getY();
+        float h = quaternion.getZ();
+        float i = quaternion.getW();
         float j = 2.0F * f * f;
         float k = 2.0F * g * g;
         float l = 2.0F * h * h;

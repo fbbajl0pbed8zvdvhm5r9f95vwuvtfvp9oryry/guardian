@@ -171,14 +171,14 @@ public class BlockArgumentParser {
 
     private boolean hasBlockEntity(TagGroup<Block> tagGroup) {
         if (this.blockState != null) {
-            return this.blockState.getBlock().hasBlockEntity();
+            return this.blockState.hasBlockEntity();
         }
 
         if (this.tagId != null) {
             Tag<Block> tag = tagGroup.getTag(this.tagId);
             if (tag != null) {
                 for (Block block : tag.values()) {
-                    if (block.hasBlockEntity()) {
+                    if (block.getDefaultState().hasBlockEntity()) {
                         return true;
                     }
                 }
@@ -260,7 +260,7 @@ public class BlockArgumentParser {
 
                 for (Block block : tag.values()) {
                     bl |= !block.getStateManager().getProperties().isEmpty();
-                    bl2 |= block.hasBlockEntity();
+                    bl2 |= block.getDefaultState().hasBlockEntity();
                     if (bl && bl2) {
                         break;
                     }
@@ -285,7 +285,7 @@ public class BlockArgumentParser {
                 suggestionsBuilder.suggest(String.valueOf('['));
             }
 
-            if (this.blockState.getBlock().hasBlockEntity()) {
+            if (this.blockState.hasBlockEntity()) {
                 suggestionsBuilder.suggest(String.valueOf('{'));
             }
         }

@@ -1,6 +1,5 @@
 package net.minecraft.util.collection;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -60,17 +59,14 @@ public class TypeFilterableList<T> extends AbstractCollection<T> {
             throw new IllegalArgumentException("Don't know how to search for " + type);
         }
 
-        List<T> list = this.elementsByType.computeIfAbsent(type, class_ -> this.allElements.stream().filter(class_::isInstance).collect(Collectors.toList()));
+        List<? extends T> list = this.elementsByType
+            .computeIfAbsent(type, class_ -> this.allElements.stream().filter(class_::isInstance).collect(Collectors.toList()));
         return (Collection<S>)Collections.unmodifiableCollection(list);
     }
 
     @Override
     public Iterator<T> iterator() {
         return this.allElements.isEmpty() ? Collections.emptyIterator() : Iterators.unmodifiableIterator(this.allElements.iterator());
-    }
-
-    public List<T> method_29903() {
-        return ImmutableList.copyOf(this.allElements);
     }
 
     @Override

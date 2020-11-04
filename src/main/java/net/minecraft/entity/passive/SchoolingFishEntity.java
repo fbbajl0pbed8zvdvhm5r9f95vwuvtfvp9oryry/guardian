@@ -71,7 +71,7 @@ public abstract class SchoolingFishEntity extends FishEntity {
     public void tick() {
         super.tick();
         if (this.hasOtherFishInGroup() && this.world.random.nextInt(200) == 1) {
-            List<FishEntity> list = this.world
+            List<? extends FishEntity> list = this.world
                 .getNonSpectatingEntities((Class<? extends FishEntity>)this.getClass(), this.getBoundingBox().expand(8.0, 8.0, 8.0));
             if (list.size() <= 1) {
                 this.groupSize = 1;
@@ -93,7 +93,7 @@ public abstract class SchoolingFishEntity extends FishEntity {
         }
     }
 
-    public void pullInOtherFish(Stream<SchoolingFishEntity> fish) {
+    public void pullInOtherFish(Stream<? extends SchoolingFishEntity> fish) {
         fish.limit(this.getMaxGroupSize() - this.groupSize)
             .filter(schoolingFishEntity -> schoolingFishEntity != this)
             .forEach(schoolingFishEntity -> schoolingFishEntity.joinGroupOf(this));

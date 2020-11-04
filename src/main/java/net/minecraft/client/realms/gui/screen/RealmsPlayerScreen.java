@@ -19,6 +19,7 @@ import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.util.RealmsTextureManager;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.math.MatrixStack;
@@ -234,7 +235,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
         this.client.getTextureManager().bindTexture(OPTIONS_BACKGROUND);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
-        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
         bufferBuilder.vertex(0.0, this.height, 0.0).texture(0.0F, (this.height - i) / 32.0F + 0.0F).color(64, 64, 64, 255).next();
         bufferBuilder.vertex(this.width, this.height, 0.0).texture(this.width / 32.0F, (this.height - i) / 32.0F + 0.0F).color(64, 64, 64, 255).next();
         bufferBuilder.vertex(this.width, i, 0.0).texture(this.width / 32.0F, 0.0F).color(64, 64, 64, 255).next();

@@ -36,7 +36,7 @@ public class PunchTreeTutorialStepHandler implements TutorialStepHandler {
             if (this.ticks == 1) {
                 ClientPlayerEntity clientPlayerEntity = this.manager.getClient().player;
                 if (clientPlayerEntity != null) {
-                    if (clientPlayerEntity.inventory.contains(ItemTags.LOGS)) {
+                    if (clientPlayerEntity.getInventory().contains(ItemTags.LOGS)) {
                         this.manager.setStep(TutorialStep.CRAFT_PLANKS);
                         return;
                     }
@@ -83,7 +83,7 @@ public class PunchTreeTutorialStepHandler implements TutorialStepHandler {
 
     @Override
     public void onSlotUpdate(ItemStack stack) {
-        if (ItemTags.LOGS.contains(stack.getItem())) {
+        if (stack.isIn(ItemTags.LOGS)) {
             this.manager.setStep(TutorialStep.CRAFT_PLANKS);
         }
     }

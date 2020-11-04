@@ -162,14 +162,14 @@ public class MapState extends PersistentState {
             this.updateTrackers.add(playerUpdateTracker);
         }
 
-        if (!player.inventory.contains(stack)) {
+        if (!player.getInventory().contains(stack)) {
             this.icons.remove(player.getName().getString());
         }
 
         for (int i = 0; i < this.updateTrackers.size(); i++) {
             MapState.PlayerUpdateTracker playerUpdateTracker2 = this.updateTrackers.get(i);
             String string = playerUpdateTracker2.player.getName().getString();
-            if (!playerUpdateTracker2.player.removed && (playerUpdateTracker2.player.inventory.contains(stack) || stack.isInFrame())) {
+            if (!playerUpdateTracker2.player.isRemoved() && (playerUpdateTracker2.player.getInventory().contains(stack) || stack.isInFrame())) {
                 if (!stack.isInFrame() && playerUpdateTracker2.player.world.getRegistryKey() == this.dimension && this.showIcons) {
                     this.addIcon(
                         MapIcon.Type.PLAYER,

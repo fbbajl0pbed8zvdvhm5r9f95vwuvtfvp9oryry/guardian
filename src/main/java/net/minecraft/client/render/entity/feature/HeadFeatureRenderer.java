@@ -1,12 +1,17 @@
 package net.minecraft.client.render.entity.feature;
 
 import com.mojang.authlib.GameProfile;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5599;
 import net.minecraft.block.AbstractSkullBlock;
+import net.minecraft.block.SkullBlock;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.block.entity.SkullBlockEntityModel;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.ModelWithHead;
@@ -30,16 +35,18 @@ public class HeadFeatureRenderer<T extends LivingEntity, M extends EntityModel<T
     private final float field_24474;
     private final float field_24475;
     private final float field_24476;
+    private final Map<SkullBlock.SkullType, SkullBlockEntityModel> field_27771;
 
-    public HeadFeatureRenderer(FeatureRendererContext<T, M> featureRendererContext) {
-        this(featureRendererContext, 1.0F, 1.0F, 1.0F);
+    public HeadFeatureRenderer(FeatureRendererContext<T, M> featureRendererContext, class_5599 synchronousResourceReloadListener) {
+        this(featureRendererContext, synchronousResourceReloadListener, 1.0F, 1.0F, 1.0F);
     }
 
-    public HeadFeatureRenderer(FeatureRendererContext<T, M> featureRendererContext, float f, float g, float h) {
+    public HeadFeatureRenderer(FeatureRendererContext<T, M> featureRendererContext, class_5599 synchronousResourceReloadListener, float f, float g, float h) {
         super(featureRendererContext);
         this.field_24474 = f;
         this.field_24475 = g;
         this.field_24476 = h;
+        this.field_27771 = SkullBlockEntityRenderer.method_32160(synchronousResourceReloadListener);
     }
 
     public void render(
@@ -82,9 +89,10 @@ public class HeadFeatureRenderer<T extends LivingEntity, M extends EntityModel<T
                 }
 
                 matrixStack.translate(-0.5, 0.0, -0.5);
-                SkullBlockEntityRenderer.render(
-                    null, 180.0F, ((AbstractSkullBlock)((BlockItem)item).getBlock()).getSkullType(), gameProfile, f, matrixStack, vertexConsumerProvider, i
-                );
+                SkullBlock.SkullType skullType = ((AbstractSkullBlock)((BlockItem)item).getBlock()).getSkullType();
+                SkullBlockEntityModel skullBlockEntityModel = this.field_27771.get(skullType);
+                RenderLayer renderLayer = SkullBlockEntityRenderer.method_3578(skullType, gameProfile);
+                SkullBlockEntityRenderer.method_32161(null, 180.0F, f, matrixStack, vertexConsumerProvider, i, skullBlockEntityModel, renderLayer);
             } else if (!(item instanceof ArmorItem) || ((ArmorItem)item).getSlotType() != EquipmentSlot.HEAD) {
                 float p = 0.625F;
                 matrixStack.translate(0.0, -0.25, 0.0);

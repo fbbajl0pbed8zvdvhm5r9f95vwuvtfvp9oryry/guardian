@@ -21,6 +21,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.PageTurnWidget;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.client.util.Rect2i;
@@ -215,7 +216,7 @@ public class BookEditScreen extends Screen {
                 this.itemStack.putSubTag("title", StringTag.of(this.title.trim()));
             }
 
-            int i = this.hand == Hand.MAIN_HAND ? this.player.inventory.selectedSlot : 40;
+            int i = this.hand == Hand.MAIN_HAND ? this.player.getInventory().selectedSlot : 40;
             this.client.getNetworkHandler().sendPacket(new BookUpdateC2SPacket(this.itemStack, signBook, i));
         }
     }
@@ -441,7 +442,7 @@ public class BookEditScreen extends Screen {
         RenderSystem.disableTexture();
         RenderSystem.enableColorLogicOp();
         RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-        bufferBuilder.begin(7, VertexFormats.POSITION);
+        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
 
         for (Rect2i rect2i : rect2is) {
             int i = rect2i.getX();

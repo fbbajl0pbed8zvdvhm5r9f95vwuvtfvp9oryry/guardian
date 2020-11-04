@@ -82,32 +82,34 @@ public class Explosion {
     }
 
     @Environment(EnvType.CLIENT)
-    public Explosion(World world, @Nullable Entity entity, double d, double e, double f, float g, boolean bl, Explosion.DestructionType destructionType) {
-        this(world, entity, null, null, d, e, f, g, bl, destructionType);
+    public Explosion(
+        World world, @Nullable Entity entity, double x, double y, double z, float power, boolean createFire, Explosion.DestructionType destructionType
+    ) {
+        this(world, entity, null, null, x, y, z, power, createFire, destructionType);
     }
 
     public Explosion(
         World world,
         @Nullable Entity entity,
         @Nullable DamageSource damageSource,
-        @Nullable ExplosionBehavior explosionBehavior,
-        double d,
-        double e,
-        double f,
-        float g,
-        boolean bl,
+        @Nullable ExplosionBehavior behavior,
+        double x,
+        double y,
+        double z,
+        float power,
+        boolean createFire,
         Explosion.DestructionType destructionType
     ) {
         this.world = world;
         this.entity = entity;
-        this.power = g;
-        this.x = d;
-        this.y = e;
-        this.z = f;
-        this.createFire = bl;
+        this.power = power;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.createFire = createFire;
         this.destructionType = destructionType;
         this.damageSource = damageSource == null ? DamageSource.explosion(this) : damageSource;
-        this.behavior = explosionBehavior == null ? this.chooseBehavior(entity) : explosionBehavior;
+        this.behavior = behavior == null ? this.chooseBehavior(entity) : behavior;
     }
 
     private ExplosionBehavior chooseBehavior(@Nullable Entity entity) {
@@ -229,7 +231,7 @@ public class Explosion {
                         entity.setVelocity(entity.getVelocity().add(z * fb, ab * fb, bb * fb));
                         if (entity instanceof PlayerEntity) {
                             PlayerEntity playerEntity = (PlayerEntity)entity;
-                            if (!playerEntity.isSpectator() && (!playerEntity.isCreative() || !playerEntity.abilities.flying)) {
+                            if (!playerEntity.isSpectator() && (!playerEntity.isCreative() || !playerEntity.getAbilities().flying)) {
                                 this.affectedPlayers.put(playerEntity, new Vec3d(z * eb, ab * eb, bb * eb));
                             }
                         }
@@ -274,7 +276,7 @@ public class Explosion {
                     BlockPos blockPos2 = blockPos.toImmutable();
                     this.world.getProfiler().push("explosion_blocks");
                     if (block.shouldDropItemsOnExplosion(this) && this.world instanceof ServerWorld) {
-                        BlockEntity blockEntity = block.hasBlockEntity() ? this.world.getBlockEntity(blockPos) : null;
+                        BlockEntity blockEntity = blockState.hasBlockEntity() ? this.world.getBlockEntity(blockPos) : null;
                         LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world)
                             .random(this.world.random)
                             .parameter(LootContextParameters.ORIGIN, Vec3d.ofCenter(blockPos))

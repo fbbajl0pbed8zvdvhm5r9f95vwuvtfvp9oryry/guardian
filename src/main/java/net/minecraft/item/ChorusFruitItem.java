@@ -24,7 +24,11 @@ public class ChorusFruitItem extends Item {
 
             for (int i = 0; i < 16; i++) {
                 double g = user.getX() + (user.getRandom().nextDouble() - 0.5) * 16.0;
-                double h = MathHelper.clamp(user.getY() + (user.getRandom().nextInt(16) - 8), 0.0, world.getDimensionHeight() - 1);
+                double h = MathHelper.clamp(
+                    user.getY() + (user.getRandom().nextInt(16) - 8),
+                    world.getBottomHeightLimit(),
+                    world.getBottomHeightLimit() + world.getDimensionHeight() - 1
+                );
                 double j = user.getZ() + (user.getRandom().nextDouble() - 0.5) * 16.0;
                 if (user.hasVehicle()) {
                     user.stopRiding();

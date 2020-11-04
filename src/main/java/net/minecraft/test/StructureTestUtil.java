@@ -22,7 +22,7 @@ import net.minecraft.command.argument.BlockStateArgument;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.StringNbtReader;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.structure.Structure;
 import net.minecraft.structure.StructureManager;
@@ -37,8 +37,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.gen.chunk.FlatChunkGeneratorConfig;
 import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class StructureTestUtil {
+    private static final Logger field_27813 = LogManager.getLogger();
     public static String testStructuresDirectoryName = "gameteststructures";
 
     public static BlockRotation method_29408(int i) {
@@ -138,7 +141,7 @@ public class StructureTestUtil {
         world.clearUpdatesInArea(blockBox);
         Box box = new Box(blockBox.minX, blockBox.minY, blockBox.minZ, blockBox.maxX, blockBox.maxY, blockBox.maxZ);
         List<Entity> list = world.getEntitiesByClass(Entity.class, box, entity -> !(entity instanceof PlayerEntity));
-        list.forEach(Entity::remove);
+        list.forEach(Entity::discard);
     }
 
     public static BlockBox method_29409(BlockPos blockPos, BlockPos blockPos2, BlockRotation blockRotation) {
@@ -227,7 +230,7 @@ public class StructureTestUtil {
         try {
             BufferedReader bufferedReader = Files.newBufferedReader(path);
             String string = IOUtils.toString(bufferedReader);
-            return StringNbtReader.parse(string);
+            return NbtHelper.method_32260(string);
         } catch (IOException iOException) {
             return null;
         } catch (CommandSyntaxException commandSyntaxException) {
@@ -240,8 +243,9 @@ public class StructureTestUtil {
         FlatChunkGeneratorConfig flatChunkGeneratorConfig = FlatChunkGeneratorConfig.getDefaultConfig(world.getRegistryManager().get(Registry.BIOME_KEY));
         if (flatChunkGeneratorConfig instanceof FlatChunkGeneratorConfig) {
             BlockState[] blockStates = flatChunkGeneratorConfig.getLayerBlocks();
-            if (pos.getY() < altitude && pos.getY() <= blockStates.length) {
-                blockState = blockStates[pos.getY() - 1];
+            int i = flatChunkGeneratorConfig.method_31926(pos.getY());
+            if (pos.getY() < altitude && i > 0 && i <= blockStates.length) {
+                blockState = blockStates[i - 1];
             }
         } else if (pos.getY() == altitude - 1) {
             blockState = world.getBiome(pos).getGenerationSettings().getSurfaceConfig().getTopMaterial();

@@ -75,7 +75,7 @@ public class ArmorFeatureRenderer<T extends LivingEntity, M extends BipedEntityM
             case CHEST:
                 bipedModel.torso.visible = true;
                 bipedModel.rightArm.visible = true;
-                bipedModel.leftArm.visible = true;
+                bipedModel.field_27433.visible = true;
                 break;
             case LEGS:
                 bipedModel.torso.visible = true;

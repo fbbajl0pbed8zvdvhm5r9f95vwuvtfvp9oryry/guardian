@@ -16,7 +16,7 @@ public class SkullItem extends WallStandingBlockItem {
 
     @Override
     public Text getName(ItemStack stack) {
-        if (stack.getItem() == Items.PLAYER_HEAD && stack.hasTag()) {
+        if (stack.isOf(Items.PLAYER_HEAD) && stack.hasTag()) {
             String string = null;
             CompoundTag compoundTag = stack.getTag();
             if (compoundTag.contains("SkullOwner", 8)) {

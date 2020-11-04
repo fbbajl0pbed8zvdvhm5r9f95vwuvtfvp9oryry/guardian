@@ -29,17 +29,17 @@ public class ReloadableResourceManagerImpl implements ReloadableResourceManager 
     private final List<ResourceReloadListener> listeners = Lists.newArrayList();
     private final List<ResourceReloadListener> initialListeners = Lists.newArrayList();
     private final Set<String> namespaces = Sets.newLinkedHashSet();
-    private final List<ResourcePack> field_25145 = Lists.newArrayList();
+    private final List<ResourcePack> packs = Lists.newArrayList();
     private final ResourceType type;
 
     public ReloadableResourceManagerImpl(ResourceType type) {
         this.type = type;
     }
 
-    public void addPack(ResourcePack resourcePack) {
-        this.field_25145.add(resourcePack);
+    public void addPack(ResourcePack pack) {
+        this.packs.add(pack);
 
-        for (String string : resourcePack.getNamespaces(this.type)) {
+        for (String string : pack.getNamespaces(this.type)) {
             this.namespaces.add(string);
             NamespaceResourceManager namespaceResourceManager = this.namespaceManagers.get(string);
             if (namespaceResourceManager == null) {
@@ -47,7 +47,7 @@ public class ReloadableResourceManagerImpl implements ReloadableResourceManager 
                 this.namespaceManagers.put(string, namespaceResourceManager);
             }
 
-            namespaceResourceManager.addPack(resourcePack);
+            namespaceResourceManager.addPack(pack);
         }
     }
 
@@ -100,8 +100,8 @@ public class ReloadableResourceManagerImpl implements ReloadableResourceManager 
     private void clear() {
         this.namespaceManagers.clear();
         this.namespaces.clear();
-        this.field_25145.forEach(ResourcePack::close);
-        this.field_25145.clear();
+        this.packs.forEach(ResourcePack::close);
+        this.packs.clear();
     }
 
     @Override
@@ -153,7 +153,7 @@ public class ReloadableResourceManagerImpl implements ReloadableResourceManager 
     @Environment(EnvType.CLIENT)
     @Override
     public Stream<ResourcePack> streamResourcePacks() {
-        return this.field_25145.stream();
+        return this.packs.stream();
     }
 
     static class FailedResourceReloadMonitor implements ResourceReloadMonitor {

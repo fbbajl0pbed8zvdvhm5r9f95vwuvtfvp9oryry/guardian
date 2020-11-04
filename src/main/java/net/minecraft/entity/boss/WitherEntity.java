@@ -279,7 +279,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
                         Entity entity = this.world.getEntityById(k);
                         if (entity == null || !entity.isAlive() || this.squaredDistanceTo(entity) > 900.0 || !this.canSee(entity)) {
                             this.setTrackedEntityId(j, 0);
-                        } else if (entity instanceof PlayerEntity && ((PlayerEntity)entity).abilities.invulnerable) {
+                        } else if (entity instanceof PlayerEntity && ((PlayerEntity)entity).getAbilities().invulnerable) {
                             this.setTrackedEntityId(j, 0);
                         } else {
                             this.method_6878(j + 1, (LivingEntity)entity);
@@ -294,7 +294,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
                             LivingEntity livingEntity = list.get(this.random.nextInt(list.size()));
                             if (livingEntity != this && livingEntity.isAlive() && this.canSee(livingEntity)) {
                                 if (livingEntity instanceof PlayerEntity) {
-                                    if (!((PlayerEntity)livingEntity).abilities.invulnerable) {
+                                    if (!((PlayerEntity)livingEntity).getAbilities().invulnerable) {
                                         this.setTrackedEntityId(j, livingEntity.getEntityId());
                                     }
                                 } else {
@@ -353,7 +353,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
     }
 
     public static boolean canDestroy(BlockState block) {
-        return !block.isAir() && !BlockTags.WITHER_IMMUNE.contains(block.getBlock());
+        return !block.isAir() && !block.isIn(BlockTags.WITHER_IMMUNE);
     }
 
     public void method_6885() {
@@ -499,7 +499,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
     @Override
     public void checkDespawn() {
         if (this.world.getDifficulty() == Difficulty.PEACEFUL && this.isDisallowedInPeaceful()) {
-            this.remove();
+            this.discard();
         } else {
             this.despawnCounter = 0;
         }

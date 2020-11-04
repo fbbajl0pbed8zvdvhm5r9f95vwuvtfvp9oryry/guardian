@@ -30,7 +30,7 @@ public class BackupList extends ValueObject {
                 }
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse BackupList: " + exception.getMessage());
+            LOGGER.error("Could not parse BackupList: {}", exception.getMessage());
         }
 
         return backupList;

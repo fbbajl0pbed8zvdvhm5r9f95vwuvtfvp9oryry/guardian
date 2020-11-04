@@ -67,7 +67,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
     private final Map<Identifier, Tag<Item>> searchResultTags = Maps.newTreeMap();
 
     public CreativeInventoryScreen(PlayerEntity player) {
-        super(new CreativeInventoryScreen.CreativeScreenHandler(player), player.inventory, LiteralText.EMPTY);
+        super(new CreativeInventoryScreen.CreativeScreenHandler(player), player.getInventory(), LiteralText.EMPTY);
         player.currentScreenHandler = this.handler;
         this.passEvents = true;
         this.backgroundHeight = 136;
@@ -93,7 +93,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
         boolean bl = actionType == SlotActionType.QUICK_MOVE;
         actionType = invSlot == -999 && actionType == SlotActionType.PICKUP ? SlotActionType.THROW : actionType;
         if (slot == null && selectedTab != ItemGroup.INVENTORY.getIndex() && actionType != SlotActionType.QUICK_CRAFT) {
-            PlayerInventory playerInventory2 = this.client.player.inventory;
+            PlayerInventory playerInventory2 = this.client.player.getInventory();
             if (!playerInventory2.getCursorStack().isEmpty() && this.lastClickOutsideBounds) {
                 if (clickData == 0) {
                     this.client.player.dropItem(playerInventory2.getCursorStack(), true);
@@ -118,17 +118,17 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                 }
             } else if (selectedTab == ItemGroup.INVENTORY.getIndex()) {
                 if (slot == this.deleteItemSlot) {
-                    this.client.player.inventory.setCursorStack(ItemStack.EMPTY);
+                    this.client.player.getInventory().setCursorStack(ItemStack.EMPTY);
                 } else if (actionType == SlotActionType.THROW && slot != null && slot.hasStack()) {
                     ItemStack itemStack = slot.takeStack(clickData == 0 ? 1 : slot.getStack().getMaxCount());
                     ItemStack itemStack2 = slot.getStack();
                     this.client.player.dropItem(itemStack, true);
                     this.client.interactionManager.dropCreativeStack(itemStack);
                     this.client.interactionManager.clickCreativeStack(itemStack2, ((CreativeInventoryScreen.CreativeSlot)slot).slot.id);
-                } else if (actionType == SlotActionType.THROW && !this.client.player.inventory.getCursorStack().isEmpty()) {
-                    this.client.player.dropItem(this.client.player.inventory.getCursorStack(), true);
-                    this.client.interactionManager.dropCreativeStack(this.client.player.inventory.getCursorStack());
-                    this.client.player.inventory.setCursorStack(ItemStack.EMPTY);
+                } else if (actionType == SlotActionType.THROW && !this.client.player.getInventory().getCursorStack().isEmpty()) {
+                    this.client.player.dropItem(this.client.player.getInventory().getCursorStack(), true);
+                    this.client.interactionManager.dropCreativeStack(this.client.player.getInventory().getCursorStack());
+                    this.client.player.getInventory().setCursorStack(ItemStack.EMPTY);
                 } else {
                     this.client
                         .player
@@ -137,14 +137,14 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
                     this.client.player.playerScreenHandler.sendContentUpdates();
                 }
             } else if (actionType != SlotActionType.QUICK_CRAFT && slot.inventory == INVENTORY) {
-                PlayerInventory playerInventory = this.client.player.inventory;
+                PlayerInventory playerInventory = this.client.player.getInventory();
                 ItemStack itemStack3 = playerInventory.getCursorStack();
                 ItemStack itemStack4 = slot.getStack();
                 if (actionType == SlotActionType.SWAP) {
                     if (!itemStack4.isEmpty()) {
                         ItemStack itemStack5 = itemStack4.copy();
                         itemStack5.setCount(itemStack5.getMaxCount());
-                        this.client.player.inventory.setStack(clickData, itemStack5);
+                        this.client.player.getInventory().setStack(clickData, itemStack5);
                         this.client.player.playerScreenHandler.sendContentUpdates();
                     }
 
@@ -270,7 +270,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
     @Override
     public void removed() {
         super.removed();
-        if (this.client.player != null && this.client.player.inventory != null) {
+        if (this.client.player != null && this.client.player.getInventory() != null) {
             this.client.player.playerScreenHandler.removeListener(this.listener);
         }
 
@@ -605,7 +605,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
             List<Text> list2 = Lists.newArrayList(list);
             Item item = stack.getItem();
             ItemGroup itemGroup = item.getGroup();
-            if (itemGroup == null && item == Items.ENCHANTED_BOOK) {
+            if (itemGroup == null && stack.isOf(Items.ENCHANTED_BOOK)) {
                 Map<Enchantment, Integer> map = EnchantmentHelper.get(stack);
                 if (map.size() == 1) {
                     Enchantment enchantment = map.keySet().iterator().next();
@@ -620,7 +620,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
             }
 
             this.searchResultTags.forEach((identifier, tag) -> {
-                if (tag.contains(item)) {
+                if (stack.isIn((Tag<Item>)tag)) {
                     list2.add(1, new LiteralText("#" + identifier).formatted(Formatting.DARK_PURPLE));
                 }
             });
@@ -755,14 +755,14 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
         if (restore) {
             for (int i = 0; i < PlayerInventory.getHotbarSize(); i++) {
                 ItemStack itemStack = hotbarStorageEntry.get(i).copy();
-                clientPlayerEntity.inventory.setStack(i, itemStack);
+                clientPlayerEntity.getInventory().setStack(i, itemStack);
                 client.interactionManager.clickCreativeStack(itemStack, 36 + i);
             }
 
             clientPlayerEntity.playerScreenHandler.sendContentUpdates();
         } else if (save) {
             for (int j = 0; j < PlayerInventory.getHotbarSize(); j++) {
-                hotbarStorageEntry.set(j, clientPlayerEntity.inventory.getStack(j).copy());
+                hotbarStorageEntry.set(j, clientPlayerEntity.getInventory().getStack(j).copy());
             }
 
             Text text = client.options.keysHotbar[index].getBoundKeyLocalizedText();
@@ -778,7 +778,7 @@ public class CreativeInventoryScreen extends AbstractInventoryScreen<CreativeInv
 
         public CreativeScreenHandler(PlayerEntity playerEntity) {
             super(null, 0);
-            PlayerInventory playerInventory = playerEntity.inventory;
+            PlayerInventory playerInventory = playerEntity.getInventory();
 
             for (int i = 0; i < 5; i++) {
                 for (int j = 0; j < 9; j++) {

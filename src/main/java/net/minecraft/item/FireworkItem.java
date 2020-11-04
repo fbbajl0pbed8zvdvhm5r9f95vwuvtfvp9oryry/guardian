@@ -56,7 +56,7 @@ public class FireworkItem extends Item {
             ItemStack itemStack = user.getStackInHand(hand);
             if (!world.isClient) {
                 world.spawnEntity(new FireworkRocketEntity(world, itemStack, user));
-                if (!user.abilities.creativeMode) {
+                if (!user.getAbilities().creativeMode) {
                     itemStack.decrement(1);
                 }
             }
@@ -97,6 +97,13 @@ public class FireworkItem extends Item {
                 }
             }
         }
+    }
+
+    @Override
+    public ItemStack getDefaultStack() {
+        ItemStack itemStack = new ItemStack(this);
+        itemStack.getOrCreateTag().putByte("Flight", (byte)1);
+        return itemStack;
     }
 
     public enum Type {

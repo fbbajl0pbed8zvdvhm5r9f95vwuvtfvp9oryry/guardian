@@ -31,20 +31,14 @@ public class ChunkDataS2CPacket implements Packet<ClientPlayPacketListener> {
     private int[] biomeArray;
     private byte[] data;
     private List<CompoundTag> blockEntities;
-    private boolean isFullChunk;
 
     public ChunkDataS2CPacket() {
     }
 
-    /**
-     * @param includedSectionsMask a bitmask of the vertical chunk sections that should be included in this packet.
-     * 65535 will send all sections.
-     */
-    public ChunkDataS2CPacket(WorldChunk chunk, int includedSectionsMask) {
+    public ChunkDataS2CPacket(WorldChunk chunk) {
         ChunkPos chunkPos = chunk.getPos();
         this.chunkX = chunkPos.x;
         this.chunkZ = chunkPos.z;
-        this.isFullChunk = includedSectionsMask == 65535;
         this.heightmaps = new CompoundTag();
 
         for (Entry<Heightmap.Type, Heightmap> entry : chunk.getHeightmaps()) {
@@ -53,22 +47,15 @@ public class ChunkDataS2CPacket implements Packet<ClientPlayPacketListener> {
             }
         }
 
-        if (this.isFullChunk) {
-            this.biomeArray = chunk.getBiomeArray().toIntArray();
-        }
-
-        this.data = new byte[this.getDataSize(chunk, includedSectionsMask)];
-        this.verticalStripBitmask = this.writeData(new PacketByteBuf(this.getWriteBuffer()), chunk, includedSectionsMask);
+        this.biomeArray = chunk.getBiomeArray().toIntArray();
+        this.data = new byte[this.getDataSize(chunk)];
+        this.verticalStripBitmask = this.writeData(new PacketByteBuf(this.getWriteBuffer()), chunk);
         this.blockEntities = Lists.newArrayList();
 
         for (Entry<BlockPos, BlockEntity> entry2 : chunk.getBlockEntities().entrySet()) {
-            BlockPos blockPos = entry2.getKey();
             BlockEntity blockEntity = entry2.getValue();
-            int i = blockPos.getY() >> 4;
-            if (this.isFullChunk() || (includedSectionsMask & 1 << i) != 0) {
-                CompoundTag compoundTag = blockEntity.toInitialChunkDataTag();
-                this.blockEntities.add(compoundTag);
-            }
+            CompoundTag compoundTag = blockEntity.toInitialChunkDataTag();
+            this.blockEntities.add(compoundTag);
         }
     }
 
@@ -76,13 +63,9 @@ public class ChunkDataS2CPacket implements Packet<ClientPlayPacketListener> {
     public void read(PacketByteBuf buf) throws IOException {
         this.chunkX = buf.readInt();
         this.chunkZ = buf.readInt();
-        this.isFullChunk = buf.readBoolean();
         this.verticalStripBitmask = buf.readVarInt();
         this.heightmaps = buf.readCompoundTag();
-        if (this.isFullChunk) {
-            this.biomeArray = buf.readIntArray(BiomeArray.DEFAULT_LENGTH);
-        }
-
+        this.biomeArray = buf.readIntArray(BiomeArray.DEFAULT_LENGTH);
         int i = buf.readVarInt();
         if (i > 2097152) {
             throw new RuntimeException("Chunk Packet trying to allocate too much memory on read.");
@@ -102,7 +85,6 @@ public class ChunkDataS2CPacket implements Packet<ClientPlayPacketListener> {
     public void write(PacketByteBuf buf) throws IOException {
         buf.writeInt(this.chunkX);
         buf.writeInt(this.chunkZ);
-        buf.writeBoolean(this.isFullChunk);
         buf.writeVarInt(this.verticalStripBitmask);
         buf.writeCompoundTag(this.heightmaps);
         if (this.biomeArray != null) {
@@ -133,14 +115,14 @@ public class ChunkDataS2CPacket implements Packet<ClientPlayPacketListener> {
         return byteBuf;
     }
 
-    public int writeData(PacketByteBuf packetByteBuf, WorldChunk chunk, int includedSectionsMask) {
+    public int writeData(PacketByteBuf packetByteBuf, WorldChunk chunk) {
         int i = 0;
         ChunkSection[] chunkSections = chunk.getSectionArray();
         int j = 0;
 
         for (int k = chunkSections.length; j < k; j++) {
             ChunkSection chunkSection = chunkSections[j];
-            if (chunkSection != WorldChunk.EMPTY_SECTION && (!this.isFullChunk() || !chunkSection.isEmpty()) && (includedSectionsMask & 1 << j) != 0) {
+            if (chunkSection != WorldChunk.EMPTY_SECTION && !chunkSection.isEmpty()) {
                 i |= 1 << j;
                 chunkSection.toPacket(packetByteBuf);
             }
@@ -149,23 +131,19 @@ public class ChunkDataS2CPacket implements Packet<ClientPlayPacketListener> {
         return i;
     }
 
-    protected int getDataSize(WorldChunk chunk, int includedSectionsMark) {
+    protected int getDataSize(WorldChunk chunk) {
         int i = 0;
         ChunkSection[] chunkSections = chunk.getSectionArray();
         int j = 0;
 
         for (int k = chunkSections.length; j < k; j++) {
             ChunkSection chunkSection = chunkSections[j];
-            if (chunkSection != WorldChunk.EMPTY_SECTION && (!this.isFullChunk() || !chunkSection.isEmpty()) && (includedSectionsMark & 1 << j) != 0) {
+            if (chunkSection != WorldChunk.EMPTY_SECTION && !chunkSection.isEmpty()) {
                 i += chunkSection.getPacketSize();
             }
         }
 
         return i;
-    }
-
-    public boolean isFullChunk() {
-        return this.isFullChunk;
     }
 
     @Environment(EnvType.CLIENT)

@@ -75,7 +75,7 @@ public abstract class ForgingScreenHandler extends ScreenHandler {
     @Override
     public void close(PlayerEntity player) {
         super.close(player);
-        this.context.run((world, blockPos) -> this.dropInventory(player, world, this.input));
+        this.context.run((world, blockPos) -> this.dropInventory(player, this.input));
     }
 
     @Override

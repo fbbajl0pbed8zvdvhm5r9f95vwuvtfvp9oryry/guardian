@@ -9,6 +9,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.ShulkerEntityModel;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
@@ -17,12 +18,11 @@ import net.minecraft.util.DyeColor;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
-public class ShulkerBoxBlockEntityRenderer extends BlockEntityRenderer<ShulkerBoxBlockEntity> {
+public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity> {
     private final ShulkerEntityModel<?> model;
 
-    public ShulkerBoxBlockEntityRenderer(ShulkerEntityModel<?> shulkerEntityModel, BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        super(blockEntityRenderDispatcher);
-        this.model = shulkerEntityModel;
+    public ShulkerBoxBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
+        this.model = new ShulkerEntityModel(context.getLayerModelPart(EntityModelLayers.SHULKER));
     }
 
     public void render(

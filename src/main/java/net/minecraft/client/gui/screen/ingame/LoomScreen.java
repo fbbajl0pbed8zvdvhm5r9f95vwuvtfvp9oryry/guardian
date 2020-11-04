@@ -13,6 +13,7 @@ import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BannerBlockEntityRenderer;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.model.ModelLoader;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.util.math.MatrixStack;
@@ -34,7 +35,7 @@ import net.minecraft.util.math.MathHelper;
 public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     private static final Identifier TEXTURE = new Identifier("textures/gui/container/loom.png");
     private static final int PATTERN_BUTTON_ROW_COUNT = (BannerPattern.COUNT - BannerPattern.field_24417 - 1 + 4 - 1) / 4;
-    private final ModelPart bannerField;
+    private ModelPart bannerField;
     @Nullable
     private List<Pair<BannerPattern, DyeColor>> field_21841;
     private ItemStack banner = ItemStack.EMPTY;
@@ -47,11 +48,16 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     private boolean scrollbarClicked;
     private int firstPatternButtonId = 1;
 
-    public LoomScreen(LoomScreenHandler handler, PlayerInventory inventory, Text title) {
-        super(handler, inventory, title);
-        this.bannerField = BannerBlockEntityRenderer.createBanner();
-        handler.setInventoryChangeListener(this::onInventoryChanged);
+    public LoomScreen(LoomScreenHandler loomScreenHandler, PlayerInventory inventory, Text title) {
+        super(loomScreenHandler, inventory, title);
+        loomScreenHandler.setInventoryChangeListener(this::onInventoryChanged);
         this.titleY -= 2;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        this.bannerField = this.client.method_31974().method_32072(EntityModelLayers.BANNER).method_32086("flag");
     }
 
     @Override

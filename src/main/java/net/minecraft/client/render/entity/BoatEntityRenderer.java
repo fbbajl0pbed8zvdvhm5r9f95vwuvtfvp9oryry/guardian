@@ -1,12 +1,18 @@
 package net.minecraft.client.render.entity;
 
+import com.google.common.collect.ImmutableMap;
+import com.mojang.datafixers.util.Pair;
+import java.util.Map;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.BoatEntityModel;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -16,19 +22,21 @@ import net.minecraft.util.math.Quaternion;
 
 @Environment(EnvType.CLIENT)
 public class BoatEntityRenderer extends EntityRenderer<BoatEntity> {
-    private static final Identifier[] TEXTURES = new Identifier[]{
-        new Identifier("textures/entity/boat/oak.png"),
-        new Identifier("textures/entity/boat/spruce.png"),
-        new Identifier("textures/entity/boat/birch.png"),
-        new Identifier("textures/entity/boat/jungle.png"),
-        new Identifier("textures/entity/boat/acacia.png"),
-        new Identifier("textures/entity/boat/dark_oak.png")
-    };
-    protected final BoatEntityModel model = new BoatEntityModel();
+    private final Map<BoatEntity.Type, Pair<Identifier, BoatEntityModel>> field_27758;
 
-    public BoatEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public BoatEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1);
         this.shadowRadius = 0.8F;
+        this.field_27758 = Stream.of(BoatEntity.Type.values())
+            .collect(
+                ImmutableMap.toImmutableMap(
+                    type -> (BoatEntity.Type)type,
+                    type -> Pair.of(
+                        new Identifier("textures/entity/boat/" + type.getName() + ".png"),
+                        new BoatEntityModel(lvt1.method_32167(EntityModelLayers.createBoat(type)))
+                    )
+                )
+            );
     }
 
     public void render(BoatEntity boatEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
@@ -50,14 +58,17 @@ public class BoatEntityRenderer extends EntityRenderer<BoatEntity> {
             matrixStack.multiply(new Quaternion(new Vector3f(1.0F, 0.0F, 1.0F), boatEntity.interpolateBubbleWobble(g), true));
         }
 
+        Pair<Identifier, BoatEntityModel> pair = this.field_27758.get(boatEntity.getBoatType());
+        Identifier identifier = pair.getFirst();
+        BoatEntityModel boatEntityModel = pair.getSecond();
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
         matrixStack.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(90.0F));
-        this.model.setAngles(boatEntity, g, 0.0F, -0.1F, 0.0F, 0.0F);
-        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(this.model.getLayer(this.getTexture(boatEntity)));
-        this.model.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
+        boatEntityModel.setAngles(boatEntity, g, 0.0F, -0.1F, 0.0F, 0.0F);
+        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(boatEntityModel.getLayer(identifier));
+        boatEntityModel.render(matrixStack, vertexConsumer, i, OverlayTexture.DEFAULT_UV, 1.0F, 1.0F, 1.0F, 1.0F);
         if (!boatEntity.isSubmergedInWater()) {
             VertexConsumer vertexConsumer2 = vertexConsumerProvider.getBuffer(RenderLayer.getWaterMask());
-            this.model.getBottom().render(matrixStack, vertexConsumer2, i, OverlayTexture.DEFAULT_UV);
+            boatEntityModel.getBottom().render(matrixStack, vertexConsumer2, i, OverlayTexture.DEFAULT_UV);
         }
 
         matrixStack.pop();
@@ -65,7 +76,7 @@ public class BoatEntityRenderer extends EntityRenderer<BoatEntity> {
     }
 
     public Identifier getTexture(BoatEntity boatEntity) {
-        return TEXTURES[boatEntity.getBoatType().ordinal()];
+        return this.field_27758.get(boatEntity.getBoatType()).getFirst();
     }
 }
 

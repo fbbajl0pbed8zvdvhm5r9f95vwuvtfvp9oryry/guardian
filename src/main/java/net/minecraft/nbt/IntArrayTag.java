@@ -5,9 +5,7 @@ import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
+import net.minecraft.class_5627;
 import org.apache.commons.lang3.ArrayUtils;
 
 public class IntArrayTag extends AbstractListTag<IntTag> {
@@ -77,17 +75,7 @@ public class IntArrayTag extends AbstractListTag<IntTag> {
 
     @Override
     public String toString() {
-        StringBuilder stringBuilder = new StringBuilder("[I;");
-
-        for (int i = 0; i < this.value.length; i++) {
-            if (i != 0) {
-                stringBuilder.append(',');
-            }
-
-            stringBuilder.append(this.value[i]);
-        }
-
-        return stringBuilder.append(']').toString();
+        return this.asString();
     }
 
     public IntArrayTag copy() {
@@ -111,19 +99,8 @@ public class IntArrayTag extends AbstractListTag<IntTag> {
     }
 
     @Override
-    public Text toText(String indent, int depth) {
-        Text text = new LiteralText("I").formatted(RED);
-        MutableText mutableText = new LiteralText("[").append(text).append(";");
-
-        for (int i = 0; i < this.value.length; i++) {
-            mutableText.append(" ").append(new LiteralText(String.valueOf(this.value[i])).formatted(GOLD));
-            if (i != this.value.length - 1) {
-                mutableText.append(",");
-            }
-        }
-
-        mutableText.append("]");
-        return mutableText;
+    public void method_32289(class_5627 lvt1) {
+        lvt1.method_32296(this);
     }
 
     @Override

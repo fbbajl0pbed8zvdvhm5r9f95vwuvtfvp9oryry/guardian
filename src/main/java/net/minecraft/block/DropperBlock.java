@@ -12,7 +12,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPointerImpl;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
 
 public class DropperBlock extends DispenserBlock {
     private static final DispenserBehavior BEHAVIOR = new ItemDispenserBehavior();
@@ -27,8 +26,8 @@ public class DropperBlock extends DispenserBlock {
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockView world) {
-        return new DropperBlockEntity();
+    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return new DropperBlockEntity(pos, state);
     }
 
     @Override

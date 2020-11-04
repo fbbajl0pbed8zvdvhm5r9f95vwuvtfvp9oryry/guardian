@@ -194,6 +194,14 @@ public class ShapedRecipe implements CraftingRecipe {
         return i;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean method_31584() {
+        DefaultedList<Ingredient> defaultedList = this.getPreviewInputs();
+        return defaultedList.isEmpty()
+            || defaultedList.stream().filter(ingredient -> !ingredient.isEmpty()).anyMatch(ingredient -> ingredient.getMatchingStacksClient().length == 0);
+    }
+
     private static int findNextIngredientReverse(String pattern) {
         int i = pattern.length() - 1;
 

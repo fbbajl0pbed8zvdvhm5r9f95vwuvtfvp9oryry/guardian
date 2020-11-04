@@ -7,8 +7,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import net.minecraft.class_5493;
+import net.minecraft.class_5532;
+import net.minecraft.class_5534;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
@@ -60,7 +61,7 @@ public class MoveThroughVillageGoal extends Goal {
             return false;
         }
 
-        Vec3d vec3d = TargetFinder.findGroundTarget(
+        Vec3d vec3d = class_5534.method_31530(
             this.mob,
             15,
             7,
@@ -91,7 +92,7 @@ public class MoveThroughVillageGoal extends Goal {
         this.targetPath = mobNavigation.findPathTo(this.target, 0);
         mobNavigation.setCanPathThroughDoors(bl);
         if (this.targetPath == null) {
-            Vec3d vec3d2 = TargetFinder.findTargetTowards(this.mob, 10, 7, Vec3d.ofBottomCenter(this.target));
+            Vec3d vec3d2 = class_5532.method_31512(this.mob, 10, 7, Vec3d.ofBottomCenter(this.target), (float) (Math.PI / 2));
             if (vec3d2 == null) {
                 return false;
             }

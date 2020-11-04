@@ -134,7 +134,7 @@ public class RavagerEntity extends RaiderEntity {
     @Nullable
     @Override
     public Entity getPrimaryPassenger() {
-        return this.getPassengerList().isEmpty() ? null : this.getPassengerList().get(0);
+        return this.getFirstPassenger();
     }
 
     @Override
@@ -232,12 +232,12 @@ public class RavagerEntity extends RaiderEntity {
 
     private void roar() {
         if (this.isAlive()) {
-            for (Entity entity : this.world.getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(4.0), IS_NOT_RAVAGER)) {
-                if (!(entity instanceof IllagerEntity)) {
-                    entity.damage(DamageSource.mob(this), 6.0F);
+            for (LivingEntity livingEntity : this.world.getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(4.0), IS_NOT_RAVAGER)) {
+                if (!(livingEntity instanceof IllagerEntity)) {
+                    livingEntity.damage(DamageSource.mob(this), 6.0F);
                 }
 
-                this.knockBack(entity);
+                this.knockBack(livingEntity);
             }
 
             Vec3d vec3d = this.getBoundingBox().getCenter();

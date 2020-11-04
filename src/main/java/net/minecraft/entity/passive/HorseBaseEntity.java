@@ -42,7 +42,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryChangedListener;
 import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundTag;
@@ -415,7 +414,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
 
     public ActionResult method_30009(PlayerEntity playerEntity, ItemStack itemStack) {
         boolean bl = this.receiveFood(playerEntity, itemStack);
-        if (!playerEntity.abilities.creativeMode) {
+        if (!playerEntity.getAbilities().creativeMode) {
             itemStack.decrement(1);
         }
 
@@ -431,23 +430,22 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
         float f = 0.0F;
         int i = 0;
         int j = 0;
-        Item item2 = item.getItem();
-        if (item2 == Items.WHEAT) {
+        if (item.isOf(Items.WHEAT)) {
             f = 2.0F;
             i = 20;
             j = 3;
-        } else if (item2 == Items.SUGAR) {
+        } else if (item.isOf(Items.SUGAR)) {
             f = 1.0F;
             i = 30;
             j = 3;
-        } else if (item2 == Blocks.HAY_BLOCK.asItem()) {
+        } else if (item.isOf(Blocks.HAY_BLOCK.asItem())) {
             f = 20.0F;
             i = 180;
-        } else if (item2 == Items.APPLE) {
+        } else if (item.isOf(Items.APPLE)) {
             f = 3.0F;
             i = 60;
             j = 3;
-        } else if (item2 == Items.GOLDEN_CARROT) {
+        } else if (item.isOf(Items.GOLDEN_CARROT)) {
             f = 4.0F;
             i = 60;
             j = 5;
@@ -455,7 +453,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
                 bl = true;
                 this.lovePlayer(player);
             }
-        } else if (item2 == Items.GOLDEN_APPLE || item2 == Items.ENCHANTED_GOLDEN_APPLE) {
+        } else if (item.isOf(Items.GOLDEN_APPLE) || item.isOf(Items.ENCHANTED_GOLDEN_APPLE)) {
             f = 10.0F;
             i = 240;
             j = 10;
@@ -801,7 +799,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
 
         if (tag.contains("SaddleItem", 10)) {
             ItemStack itemStack = ItemStack.fromTag(tag.getCompound("SaddleItem"));
-            if (itemStack.getItem() == Items.SADDLE) {
+            if (itemStack.isOf(Items.SADDLE)) {
                 this.items.setStack(0, itemStack);
             }
         }
@@ -996,17 +994,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
     @Override
     public boolean equip(int slot, ItemStack item) {
         int i = slot - 400;
-        if (i >= 0 && i < 2 && i < this.items.size()) {
-            if (i == 0 && item.getItem() != Items.SADDLE) {
-                return false;
-            } else if (i != 1 || this.hasArmorSlot() && this.isHorseArmor(item)) {
-                this.items.setStack(i, item);
-                this.updateSaddle();
-                return true;
-            } else {
-                return false;
-            }
-        } else {
+        if (i < 0 || i >= 2 || i >= this.items.size()) {
             int j = slot - 500 + 2;
             if (j >= 2 && j < this.items.size()) {
                 this.items.setStack(j, item);
@@ -1014,13 +1002,21 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
             } else {
                 return false;
             }
+        } else if (i == 0 && !item.isOf(Items.SADDLE)) {
+            return false;
+        } else if (i != 1 || this.hasArmorSlot() && this.isHorseArmor(item)) {
+            this.items.setStack(i, item);
+            this.updateSaddle();
+            return true;
+        } else {
+            return false;
         }
     }
 
     @Nullable
     @Override
     public Entity getPrimaryPassenger() {
-        return this.getPassengerList().isEmpty() ? null : this.getPassengerList().get(0);
+        return this.getFirstPassenger();
     }
 
     @Nullable

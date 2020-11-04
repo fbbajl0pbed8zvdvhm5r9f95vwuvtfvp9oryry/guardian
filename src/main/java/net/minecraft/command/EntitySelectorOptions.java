@@ -317,7 +317,7 @@ public class EntitySelectorOptions {
                     if (entitySelectorReader.readTagCharacter()) {
                         Identifier identifier = Identifier.fromCommandInput(entitySelectorReader.getReader());
                         entitySelectorReader.setPredicate(
-                            entity -> entity.getServer().getTagManager().getEntityTypes().getTagOrEmpty(identifier).contains(entity.getType()) != bl
+                            entity -> entity.getType().isIn(entity.getServer().getTagManager().getEntityTypes().getTagOrEmpty(identifier)) != bl
                         );
                     } else {
                         Identifier identifier2 = Identifier.fromCommandInput(entitySelectorReader.getReader());
@@ -356,7 +356,7 @@ public class EntitySelectorOptions {
                 entitySelectorReader.setPredicate(entity -> {
                     CompoundTag compoundTag2 = entity.toTag(new CompoundTag());
                     if (entity instanceof ServerPlayerEntity) {
-                        ItemStack itemStack = ((ServerPlayerEntity)entity).inventory.getMainHandStack();
+                        ItemStack itemStack = ((ServerPlayerEntity)entity).getInventory().getMainHandStack();
                         if (!itemStack.isEmpty()) {
                             compoundTag2.put("SelectedItem", itemStack.toTag(new CompoundTag()));
                         }

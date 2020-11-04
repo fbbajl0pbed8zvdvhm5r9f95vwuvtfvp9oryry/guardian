@@ -89,7 +89,7 @@ public class SittingFlamingPhase extends AbstractSittingPhase {
     @Override
     public void endPhase() {
         if (this.field_7051 != null) {
-            this.field_7051.remove();
+            this.field_7051.discard();
             this.field_7051 = null;
         }
     }

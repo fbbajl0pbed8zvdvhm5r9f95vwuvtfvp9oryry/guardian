@@ -204,7 +204,7 @@ public class HorseEntity extends HorseBaseEntity {
                 return ActionResult.success(this.world.isClient);
             }
 
-            boolean bl = !this.isBaby() && !this.isSaddled() && itemStack.getItem() == Items.SADDLE;
+            boolean bl = !this.isBaby() && !this.isSaddled() && itemStack.isOf(Items.SADDLE);
             if (this.isHorseArmor(itemStack) || bl) {
                 this.openInventory(player);
                 return ActionResult.success(this.world.isClient);

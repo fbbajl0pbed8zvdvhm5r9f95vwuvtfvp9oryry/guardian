@@ -119,7 +119,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         }
 
         this.drawForeground(matrices, mouseX, mouseY);
-        PlayerInventory playerInventory = this.client.player.inventory;
+        PlayerInventory playerInventory = this.client.player.getInventory();
         ItemStack itemStack = this.touchDragStack.isEmpty() ? playerInventory.getCursorStack() : this.touchDragStack;
         if (!itemStack.isEmpty()) {
             int p = 8;
@@ -158,7 +158,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     protected void drawMouseoverTooltip(MatrixStack matrices, int x, int y) {
-        if (this.client.player.inventory.getCursorStack().isEmpty() && this.focusedSlot != null && this.focusedSlot.hasStack()) {
+        if (this.client.player.getInventory().getCursorStack().isEmpty() && this.focusedSlot != null && this.focusedSlot.hasStack()) {
             this.renderTooltip(matrices, this.focusedSlot.getStack(), x, y);
         }
     }
@@ -186,7 +186,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         ItemStack itemStack = slot.getStack();
         boolean bl = false;
         boolean bl2 = slot == this.touchDragSlotStart && !this.touchDragStack.isEmpty() && !this.touchIsRightClickDrag;
-        ItemStack itemStack2 = this.client.player.inventory.getCursorStack();
+        ItemStack itemStack2 = this.client.player.getInventory().getCursorStack();
         String string = null;
         if (slot == this.touchDragSlotStart && !this.touchDragStack.isEmpty() && this.touchIsRightClickDrag && !itemStack.isEmpty()) {
             itemStack = itemStack.copy();
@@ -240,7 +240,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     private void calculateOffset() {
-        ItemStack itemStack = this.client.player.inventory.getCursorStack();
+        ItemStack itemStack = this.client.player.getInventory().getCursorStack();
         if (!itemStack.isEmpty() && this.cursorDragging) {
             if (this.heldButtonType == 2) {
                 this.draggedStackRemainder = itemStack.getMaxCount();
@@ -301,7 +301,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                 k = -999;
             }
 
-            if (this.client.options.touchscreen && bl2 && this.client.player.inventory.getCursorStack().isEmpty()) {
+            if (this.client.options.touchscreen && bl2 && this.client.player.getInventory().getCursorStack().isEmpty()) {
                 this.client.openScreen(null);
                 return true;
             }
@@ -316,7 +316,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                         this.touchDragSlotStart = null;
                     }
                 } else if (!this.cursorDragging) {
-                    if (this.client.player.inventory.getCursorStack().isEmpty()) {
+                    if (this.client.player.getInventory().getCursorStack().isEmpty()) {
                         if (this.client.options.keyPickItem.matchesMouse(button)) {
                             this.onMouseClick(slot, k, button, SlotActionType.CLONE);
                         } else {
@@ -360,7 +360,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     private void method_30107(int i) {
-        if (this.focusedSlot != null && this.client.player.inventory.getCursorStack().isEmpty()) {
+        if (this.focusedSlot != null && this.client.player.getInventory().getCursorStack().isEmpty()) {
             if (this.client.options.keySwapHands.matchesMouse(i)) {
                 this.onMouseClick(this.focusedSlot, this.focusedSlot.id, 40, SlotActionType.SWAP);
                 return;
@@ -381,7 +381,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         Slot slot = this.getSlotAt(mouseX, mouseY);
-        ItemStack itemStack = this.client.player.inventory.getCursorStack();
+        ItemStack itemStack = this.client.player.getInventory().getCursorStack();
         if (this.touchDragSlotStart != null && this.client.options.touchscreen) {
             if (button == 0 || button == 1) {
                 if (this.touchDragStack.isEmpty()) {
@@ -475,7 +475,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                     if (k != -1 && !this.touchDragStack.isEmpty() && bl2) {
                         this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, button, SlotActionType.PICKUP);
                         this.onMouseClick(slot, k, 0, SlotActionType.PICKUP);
-                        if (this.client.player.inventory.getCursorStack().isEmpty()) {
+                        if (this.client.player.getInventory().getCursorStack().isEmpty()) {
                             this.touchDropReturningStack = ItemStack.EMPTY;
                         } else {
                             this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, button, SlotActionType.PICKUP);
@@ -504,7 +504,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                 }
 
                 this.onMouseClick(null, -999, ScreenHandler.packQuickCraftData(2, this.heldButtonType), SlotActionType.QUICK_CRAFT);
-            } else if (!this.client.player.inventory.getCursorStack().isEmpty()) {
+            } else if (!this.client.player.getInventory().getCursorStack().isEmpty()) {
                 if (this.client.options.keyPickItem.matchesMouse(button)) {
                     this.onMouseClick(slot, k, button, SlotActionType.CLONE);
                 } else {
@@ -522,7 +522,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             }
         }
 
-        if (this.client.player.inventory.getCursorStack().isEmpty()) {
+        if (this.client.player.getInventory().getCursorStack().isEmpty()) {
             this.lastButtonClickTime = 0L;
         }
 
@@ -577,7 +577,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     protected boolean handleHotbarKeyPressed(int keyCode, int scanCode) {
-        if (this.client.player.inventory.getCursorStack().isEmpty() && this.focusedSlot != null) {
+        if (this.client.player.getInventory().getCursorStack().isEmpty() && this.focusedSlot != null) {
             if (this.client.options.keySwapHands.matchesKey(keyCode, scanCode)) {
                 this.onMouseClick(this.focusedSlot, this.focusedSlot.id, 40, SlotActionType.SWAP);
                 return true;
@@ -609,7 +609,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     @Override
     public void tick() {
         super.tick();
-        if (!this.client.player.isAlive() || this.client.player.removed) {
+        if (!this.client.player.isAlive() || this.client.player.isRemoved()) {
             this.client.player.closeHandledScreen();
         }
     }

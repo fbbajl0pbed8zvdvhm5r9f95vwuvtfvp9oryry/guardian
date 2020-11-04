@@ -20,6 +20,7 @@ public class BlockAgeStructureProcessor extends StructureProcessor {
         .fieldOf("mossiness")
         .xmap(BlockAgeStructureProcessor::new, blockAgeStructureProcessor -> blockAgeStructureProcessor.mossiness)
         .codec();
+    private static final BlockState[] field_27338 = new BlockState[]{Blocks.STONE_SLAB.getDefaultState(), Blocks.STONE_BRICK_SLAB.getDefaultState()};
     private final float mossiness;
 
     public BlockAgeStructureProcessor(float mossiness) {
@@ -76,12 +77,11 @@ public class BlockAgeStructureProcessor extends StructureProcessor {
             return null;
         }
 
-        BlockState[] blockStates = new BlockState[]{Blocks.STONE_SLAB.getDefaultState(), Blocks.STONE_BRICK_SLAB.getDefaultState()};
-        BlockState[] blockStates2 = new BlockState[]{
+        BlockState[] blockStates = new BlockState[]{
             Blocks.MOSSY_STONE_BRICK_STAIRS.getDefaultState().with(StairsBlock.FACING, direction).with(StairsBlock.HALF, blockHalf),
             Blocks.MOSSY_STONE_BRICK_SLAB.getDefaultState()
         };
-        return this.process(random, blockStates, blockStates2);
+        return this.process(random, field_27338, blockStates);
     }
 
     @Nullable

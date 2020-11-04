@@ -86,7 +86,7 @@ public class ItemPredicateArgumentType implements ArgumentType<ItemPredicateArgu
         }
 
         public boolean test(ItemStack itemStack) {
-            return itemStack.getItem() == this.item && NbtHelper.matches(this.compound, itemStack.getTag(), true);
+            return itemStack.isOf(this.item) && NbtHelper.matches(this.compound, itemStack.getTag(), true);
         }
     }
 
@@ -105,7 +105,7 @@ public class ItemPredicateArgumentType implements ArgumentType<ItemPredicateArgu
         }
 
         public boolean test(ItemStack itemStack) {
-            return this.tag.contains(itemStack.getItem()) && NbtHelper.matches(this.compound, itemStack.getTag(), true);
+            return itemStack.isIn(this.tag) && NbtHelper.matches(this.compound, itemStack.getTag(), true);
         }
     }
 }

@@ -28,10 +28,10 @@ public class SplashTextResourceSupplier extends SinglePreparationResourceReloadL
     private static final Identifier RESOURCE_ID = new Identifier("texts/splashes.txt");
     private static final Random RANDOM = new Random();
     private final List<String> splashTexts = Lists.newArrayList();
-    private final Session field_18934;
+    private final Session session;
 
     public SplashTextResourceSupplier(Session session) {
-        this.field_18934 = session;
+        this.session = session;
     }
 
     protected List<String> prepare(ResourceManager resourceManager, Profiler profiler) {
@@ -63,8 +63,8 @@ public class SplashTextResourceSupplier extends SinglePreparationResourceReloadL
         } else if (this.splashTexts.isEmpty()) {
             return null;
         } else {
-            return this.field_18934 != null && RANDOM.nextInt(this.splashTexts.size()) == 42
-                ? this.field_18934.getUsername().toUpperCase(Locale.ROOT) + " IS YOU"
+            return this.session != null && RANDOM.nextInt(this.splashTexts.size()) == 42
+                ? this.session.getUsername().toUpperCase(Locale.ROOT) + " IS YOU"
                 : this.splashTexts.get(RANDOM.nextInt(this.splashTexts.size()));
         }
     }

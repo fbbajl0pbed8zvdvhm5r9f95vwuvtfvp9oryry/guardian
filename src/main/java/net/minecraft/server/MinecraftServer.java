@@ -1591,7 +1591,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             GameRules.accept(new GameRules.Visitor() {
                 @Override
                 public <T extends GameRules.Rule<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type) {
-                    list.add(String.format("%s=%s\n", key.getName(), gameRules.<T>get(key).toString()));
+                    list.add(String.format("%s=%s\n", key.getName(), gameRules.get(key)));
                 }
             });
 
@@ -1680,6 +1680,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     @Nullable
     public TextStream createFilterer(ServerPlayerEntity player) {
         return null;
+    }
+
+    public boolean requireResourcePack() {
+        return false;
     }
 }
 

@@ -2,7 +2,9 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.entity.feature.PhantomEyesFeatureRenderer;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.PhantomEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -13,8 +15,8 @@ import net.minecraft.util.Identifier;
 public class PhantomEntityRenderer extends MobEntityRenderer<PhantomEntity, PhantomEntityModel<PhantomEntity>> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/phantom.png");
 
-    public PhantomEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new PhantomEntityModel<>(), 0.75F);
+    public PhantomEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1, new PhantomEntityModel<>(lvt1.method_32167(EntityModelLayers.PHANTOM)), 0.75F);
         this.addFeature(new PhantomEyesFeatureRenderer<>(this));
     }
 

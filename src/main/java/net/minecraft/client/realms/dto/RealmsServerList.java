@@ -33,7 +33,7 @@ public class RealmsServerList extends ValueObject {
                 }
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse McoServerList: " + exception.getMessage());
+            LOGGER.error("Could not parse McoServerList: {}", exception.getMessage());
         }
 
         return realmsServerList;

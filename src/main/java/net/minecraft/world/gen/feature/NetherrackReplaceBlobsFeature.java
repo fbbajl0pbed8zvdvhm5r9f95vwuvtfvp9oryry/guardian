@@ -24,16 +24,23 @@ public class NetherrackReplaceBlobsFeature extends Feature<NetherrackReplaceBlob
         NetherrackReplaceBlobsFeatureConfig netherrackReplaceBlobsFeatureConfig
     ) {
         Block block = netherrackReplaceBlobsFeatureConfig.target.getBlock();
-        BlockPos blockPos2 = method_27107(structureWorldAccess, blockPos.mutableCopy().clamp(Direction.Axis.Y, 1, structureWorldAccess.getHeight() - 1), block);
+        BlockPos blockPos2 = method_27107(
+            structureWorldAccess,
+            blockPos.mutableCopy().clamp(Direction.Axis.Y, structureWorldAccess.getBottomHeightLimit() + 1, structureWorldAccess.getTopHeightLimit() - 1),
+            block
+        );
         if (blockPos2 == null) {
             return false;
         }
 
         int i = netherrackReplaceBlobsFeatureConfig.getRadius().getValue(random);
+        int j = netherrackReplaceBlobsFeatureConfig.getRadius().getValue(random);
+        int k = netherrackReplaceBlobsFeatureConfig.getRadius().getValue(random);
+        int l = Math.max(i, Math.max(j, k));
         boolean bl = false;
 
-        for (BlockPos blockPos3 : BlockPos.iterateOutwards(blockPos2, i, i, i)) {
-            if (blockPos3.getManhattanDistance(blockPos2) > i) {
+        for (BlockPos blockPos3 : BlockPos.iterateOutwards(blockPos2, i, j, k)) {
+            if (blockPos3.getManhattanDistance(blockPos2) > l) {
                 break;
             }
 
@@ -49,7 +56,7 @@ public class NetherrackReplaceBlobsFeature extends Feature<NetherrackReplaceBlob
 
     @Nullable
     private static BlockPos method_27107(WorldAccess worldAccess, BlockPos.Mutable mutable, Block block) {
-        while (mutable.getY() > 1) {
+        while (mutable.getY() > worldAccess.getBottomHeightLimit() + 1) {
             BlockState blockState = worldAccess.getBlockState(mutable);
             if (blockState.isOf(block)) {
                 return mutable;

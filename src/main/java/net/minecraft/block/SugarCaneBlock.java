@@ -68,7 +68,7 @@ public class SugarCaneBlock extends Block {
     @Override
     public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
         BlockState blockState = world.getBlockState(pos.down());
-        if (blockState.getBlock() == this) {
+        if (blockState.isOf(this)) {
             return true;
         }
 

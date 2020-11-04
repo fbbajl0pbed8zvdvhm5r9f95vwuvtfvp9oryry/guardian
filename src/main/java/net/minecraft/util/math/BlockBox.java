@@ -52,15 +52,6 @@ public class BlockBox {
         return new BlockBox(Math.min(x1, x2), Math.min(y1, y2), Math.min(z1, z2), Math.max(x1, x2), Math.max(y1, y2), Math.max(z1, z2));
     }
 
-    public BlockBox(BlockBox source) {
-        this.minX = source.minX;
-        this.minY = source.minY;
-        this.minZ = source.minZ;
-        this.maxX = source.maxX;
-        this.maxY = source.maxY;
-        this.maxZ = source.maxZ;
-    }
-
     public BlockBox(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
         this.minX = minX;
         this.minY = minY;
@@ -77,15 +68,6 @@ public class BlockBox {
         this.maxX = Math.max(v1.getX(), v2.getX());
         this.maxY = Math.max(v1.getY(), v2.getY());
         this.maxZ = Math.max(v1.getZ(), v2.getZ());
-    }
-
-    public BlockBox(int minX, int minZ, int maxX, int maxZ) {
-        this.minX = minX;
-        this.minZ = minZ;
-        this.maxX = maxX;
-        this.maxZ = maxZ;
-        this.minY = 1;
-        this.maxY = 512;
     }
 
     public boolean intersects(BlockBox other) {

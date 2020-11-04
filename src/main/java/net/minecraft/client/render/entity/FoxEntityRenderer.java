@@ -2,7 +2,9 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.entity.feature.FoxHeldItemFeatureRenderer;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.FoxEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -17,8 +19,8 @@ public class FoxEntityRenderer extends MobEntityRenderer<FoxEntity, FoxEntityMod
     private static final Identifier SNOW_TEXTURE = new Identifier("textures/entity/fox/snow_fox.png");
     private static final Identifier SLEEPING_SNOW_TEXTURE = new Identifier("textures/entity/fox/snow_fox_sleep.png");
 
-    public FoxEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new FoxEntityModel<>(), 0.4F);
+    public FoxEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1, new FoxEntityModel<>(lvt1.method_32167(EntityModelLayers.FOX)), 0.4F);
         this.addFeature(new FoxHeldItemFeatureRenderer(this));
     }
 

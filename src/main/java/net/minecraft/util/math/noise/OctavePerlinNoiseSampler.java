@@ -27,8 +27,8 @@ public class OctavePerlinNoiseSampler implements NoiseSampler {
         this(random, new IntRBTreeSet(octaves));
     }
 
-    public static OctavePerlinNoiseSampler method_30847(ChunkRandom chunkRandom, int i, DoubleList doubleList) {
-        return new OctavePerlinNoiseSampler(chunkRandom, Pair.of(i, doubleList));
+    public static OctavePerlinNoiseSampler create(ChunkRandom random, int offset, DoubleList octaves) {
+        return new OctavePerlinNoiseSampler(random, Pair.of(offset, octaves));
     }
 
     private static Pair<Integer, DoubleList> method_30848(IntSortedSet intSortedSet) {

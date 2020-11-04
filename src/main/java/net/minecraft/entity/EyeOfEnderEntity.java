@@ -36,12 +36,11 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
 
     public EyeOfEnderEntity(World world, double x, double y, double z) {
         this(EntityType.EYE_OF_ENDER, world);
-        this.lifespan = 0;
         this.updatePosition(x, y, z);
     }
 
     public void setItem(ItemStack stack) {
-        if (stack.getItem() != Items.ENDER_EYE || stack.hasTag()) {
+        if (!stack.isOf(Items.ENDER_EYE) || stack.hasTag()) {
             this.getDataTracker().set(ITEM, Util.make(stack.copy(), stackx -> stackx.setCount(1)));
         }
     }
@@ -150,7 +149,7 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
             this.lifespan++;
             if (this.lifespan > 80 && !this.world.isClient) {
                 this.playSound(SoundEvents.ENTITY_ENDER_EYE_DEATH, 1.0F, 1.0F);
-                this.remove();
+                this.discard();
                 if (this.dropsItem) {
                     this.world.spawnEntity(new ItemEntity(this.world, this.getX(), this.getY(), this.getZ(), this.getStack()));
                 } else {

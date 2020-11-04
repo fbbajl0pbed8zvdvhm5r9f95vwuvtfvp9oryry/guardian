@@ -79,7 +79,7 @@ public class TraderLlamaEntity extends LlamaEntity {
             this.despawnDelay = this.heldByTrader() ? ((WanderingTraderEntity)this.getHoldingEntity()).getDespawnDelay() - 1 : this.despawnDelay - 1;
             if (this.despawnDelay <= 0) {
                 this.detachLeash(true, false);
-                this.remove();
+                this.discard();
             }
         }
     }

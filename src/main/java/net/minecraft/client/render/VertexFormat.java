@@ -83,5 +83,75 @@ public class VertexFormat {
             }
         }
     }
+
+    @Environment(EnvType.CLIENT)
+    public enum DrawMode {
+        LINES(1, 2, 2),
+        LINE_STRIP(3, 2, 1),
+        TRIANGLES(4, 3, 3),
+        TRIANGLE_STRIP(5, 3, 1),
+        TRIANGLE_FAN(6, 3, 1),
+        QUADS(4, 4, 4);
+
+        public final int mode;
+        public final int field_27384;
+        public final int field_27385;
+
+        DrawMode(int mode, int i, int j) {
+            this.mode = mode;
+            this.field_27384 = i;
+            this.field_27385 = j;
+        }
+
+        public int method_31973(int vertexCount) {
+            int i;
+            switch (this) {
+                case LINES:
+                case LINE_STRIP:
+                case TRIANGLES:
+                case TRIANGLE_STRIP:
+                case TRIANGLE_FAN:
+                    i = vertexCount;
+                    break;
+                case QUADS:
+                    i = vertexCount / 4 * 6;
+                    break;
+                default:
+                    i = 0;
+            }
+
+            return i;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum IntType {
+        BYTE(5121, 1),
+        SHORT(5123, 2),
+        INT(5125, 4);
+
+        public final int field_27374;
+        public final int size;
+
+        IntType(int i, int size) {
+            this.field_27374 = i;
+            this.size = size;
+        }
+
+        /**
+         * Gets the smallest type in which the given number fits.
+         * 
+         * @return the smallest type
+         * 
+         * @param number a number from 8 to 32 bits of memory
+         */
+        public static VertexFormat.IntType getSmallestTypeFor(int number) {
+            if ((number & -65536) != 0) {
+                return INT;
+            } else {
+                return (number & 0xFF00) != 0 ? SHORT : BYTE;
+            }
+        }
+    }
 }
 

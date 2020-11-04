@@ -88,7 +88,7 @@ public class TripwireBlock extends Block {
 
     @Override
     public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient && !player.getMainHandStack().isEmpty() && player.getMainHandStack().getItem() == Items.SHEARS) {
+        if (!world.isClient && !player.getMainHandStack().isEmpty() && player.getMainHandStack().isOf(Items.SHEARS)) {
             world.setBlockState(pos, state.with(DISARMED, true), 4);
         }
 
@@ -156,8 +156,7 @@ public class TripwireBlock extends Block {
     }
 
     public boolean shouldConnectTo(BlockState state, Direction facing) {
-        Block block = state.getBlock();
-        return block == this.hookBlock ? state.get(TripwireHookBlock.FACING) == facing.getOpposite() : block == this;
+        return state.isOf(this.hookBlock) ? state.get(TripwireHookBlock.FACING) == facing.getOpposite() : state.isOf(this);
     }
 
     @Override

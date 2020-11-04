@@ -190,7 +190,7 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if (itemStack.getItem() == Items.SHEARS) {
+        if (itemStack.isOf(Items.SHEARS)) {
             if (!this.world.isClient && this.isShearable()) {
                 this.sheared(SoundCategory.PLAYERS);
                 itemStack.damage(1, player, playerEntity -> playerEntity.sendToolBreakStatus(hand));

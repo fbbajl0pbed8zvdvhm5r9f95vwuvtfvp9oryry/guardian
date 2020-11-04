@@ -187,8 +187,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
         }
 
         PlayerEntity playerEntity = (PlayerEntity)entity;
-        return playerEntity.getMainHandStack().getItem() == Items.WARPED_FUNGUS_ON_A_STICK
-            || playerEntity.getOffHandStack().getItem() == Items.WARPED_FUNGUS_ON_A_STICK;
+        return playerEntity.getMainHandStack().isOf(Items.WARPED_FUNGUS_ON_A_STICK) || playerEntity.getOffHandStack().isOf(Items.WARPED_FUNGUS_ON_A_STICK);
     }
 
     @Override
@@ -199,7 +198,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
     @Nullable
     @Override
     public Entity getPrimaryPassenger() {
-        return this.getPassengerList().isEmpty() ? null : this.getPassengerList().get(0);
+        return this.getFirstPassenger();
     }
 
     @Override
@@ -355,7 +354,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return this.getPassengerList().isEmpty() && !this.isSubmergedIn(FluidTags.LAVA);
+        return !this.hasPassengers() && !this.isSubmergedIn(FluidTags.LAVA);
     }
 
     @Override
@@ -412,7 +411,7 @@ public class StriderEntity extends AnimalEntity implements ItemSteerable, Saddle
             ActionResult actionResult = super.interactMob(player, hand);
             if (!actionResult.isAccepted()) {
                 ItemStack itemStack = player.getStackInHand(hand);
-                return itemStack.getItem() == Items.SADDLE ? itemStack.useOnEntity(player, this, hand) : ActionResult.PASS;
+                return itemStack.isOf(Items.SADDLE) ? itemStack.useOnEntity(player, this, hand) : ActionResult.PASS;
             }
 
             if (bl && !this.isSilent()) {

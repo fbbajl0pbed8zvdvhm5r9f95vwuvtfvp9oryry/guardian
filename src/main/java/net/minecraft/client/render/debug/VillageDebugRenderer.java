@@ -57,7 +57,7 @@ public class VillageDebugRenderer implements DebugRenderer.Renderer {
     public void setFreeTicketCount(BlockPos pos, int freeTicketCount) {
         VillageDebugRenderer.PointOfInterest pointOfInterest = this.pointsOfInterest.get(pos);
         if (pointOfInterest == null) {
-            LOGGER.warn("Strange, setFreeTicketCount was called for an unknown POI: " + pos);
+            LOGGER.warn("Strange, setFreeTicketCount was called for an unknown POI: {}", pos);
         } else {
             pointOfInterest.freeTicketCount = freeTicketCount;
         }
@@ -86,7 +86,7 @@ public class VillageDebugRenderer implements DebugRenderer.Renderer {
     private void method_24805() {
         this.brains.entrySet().removeIf(entry -> {
             Entity entity = this.client.world.getEntityById(entry.getValue().field_18924);
-            return entity == null || entity.removed;
+            return entity == null || entity.isRemoved();
         });
     }
 

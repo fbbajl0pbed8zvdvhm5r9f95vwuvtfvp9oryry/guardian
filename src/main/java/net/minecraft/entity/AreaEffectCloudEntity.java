@@ -199,7 +199,7 @@ public class AreaEffectCloudEntity extends Entity {
             }
         } else {
             if (this.age >= this.waitTime + this.duration) {
-                this.remove();
+                this.discard();
                 return;
             }
 
@@ -215,7 +215,7 @@ public class AreaEffectCloudEntity extends Entity {
             if (this.radiusGrowth != 0.0F) {
                 f += this.radiusGrowth;
                 if (f < 0.5F) {
-                    this.remove();
+                    this.discard();
                     return;
                 }
 
@@ -272,7 +272,7 @@ public class AreaEffectCloudEntity extends Entity {
                                     if (this.radiusOnUse != 0.0F) {
                                         f += this.radiusOnUse;
                                         if (f < 0.5F) {
-                                            this.remove();
+                                            this.discard();
                                             return;
                                         }
 
@@ -282,7 +282,7 @@ public class AreaEffectCloudEntity extends Entity {
                                     if (this.durationOnUse != 0) {
                                         this.duration = this.duration + this.durationOnUse;
                                         if (this.duration <= 0) {
-                                            this.remove();
+                                            this.discard();
                                             return;
                                         }
                                     }

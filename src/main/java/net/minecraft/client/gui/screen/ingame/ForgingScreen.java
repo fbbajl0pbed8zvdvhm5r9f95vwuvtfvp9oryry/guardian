@@ -15,7 +15,7 @@ import net.minecraft.util.collection.DefaultedList;
 
 @Environment(EnvType.CLIENT)
 public class ForgingScreen<T extends ForgingScreenHandler> extends HandledScreen<T> implements ScreenHandlerListener {
-    private Identifier texture;
+    private final Identifier texture;
 
     public ForgingScreen(T handler, PlayerInventory playerInventory, Text title, Identifier texture) {
         super(handler, playerInventory, title);

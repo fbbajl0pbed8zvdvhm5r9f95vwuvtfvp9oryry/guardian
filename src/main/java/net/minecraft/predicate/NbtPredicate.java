@@ -58,7 +58,7 @@ public class NbtPredicate {
     public static CompoundTag entityToTag(Entity entity) {
         CompoundTag compoundTag = entity.toTag(new CompoundTag());
         if (entity instanceof PlayerEntity) {
-            ItemStack itemStack = ((PlayerEntity)entity).inventory.getMainHandStack();
+            ItemStack itemStack = ((PlayerEntity)entity).getInventory().getMainHandStack();
             if (!itemStack.isEmpty()) {
                 compoundTag.put("SelectedItem", itemStack.toTag(new CompoundTag()));
             }

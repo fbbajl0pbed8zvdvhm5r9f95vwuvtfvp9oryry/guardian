@@ -28,12 +28,14 @@ import net.minecraft.world.BlockRenderView;
 public class BlockRenderManager implements SynchronousResourceReloadListener {
     private final BlockModels models;
     private final BlockModelRenderer blockModelRenderer;
+    private final BuiltinModelItemRenderer field_27742;
     private final FluidRenderer fluidRenderer;
     private final Random random = new Random();
     private final BlockColors blockColors;
 
-    public BlockRenderManager(BlockModels models, BlockColors blockColors) {
+    public BlockRenderManager(BlockModels models, BuiltinModelItemRenderer builtinModelItemRenderer, BlockColors blockColors) {
         this.models = models;
+        this.field_27742 = builtinModelItemRenderer;
         this.blockColors = blockColors;
         this.blockModelRenderer = new BlockModelRenderer(this.blockColors);
         this.fluidRenderer = new FluidRenderer();
@@ -65,7 +67,7 @@ public class BlockRenderManager implements SynchronousResourceReloadListener {
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Tesselating block in world");
             CrashReportSection crashReportSection = crashReport.addElement("Block being tesselated");
-            CrashReportSection.addBlockInfo(crashReportSection, pos, state);
+            CrashReportSection.addBlockInfo(crashReportSection, world, pos, state);
             throw new CrashException(crashReport);
         }
     }
@@ -76,7 +78,7 @@ public class BlockRenderManager implements SynchronousResourceReloadListener {
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Tesselating liquid in world");
             CrashReportSection crashReportSection = crashReport.addElement("Block being tesselated");
-            CrashReportSection.addBlockInfo(crashReportSection, pos, null);
+            CrashReportSection.addBlockInfo(crashReportSection, blockRenderView, pos, null);
             throw new CrashException(crashReport);
         }
     }
@@ -113,8 +115,7 @@ public class BlockRenderManager implements SynchronousResourceReloadListener {
                         );
                     break;
                 case ENTITYBLOCK_ANIMATED:
-                    BuiltinModelItemRenderer.INSTANCE
-                        .render(new ItemStack(state.getBlock()), ModelTransformation.Mode.NONE, matrices, vertexConsumer, light, overlay);
+                    this.field_27742.render(new ItemStack(state.getBlock()), ModelTransformation.Mode.NONE, matrices, vertexConsumer, light, overlay);
             }
         }
     }

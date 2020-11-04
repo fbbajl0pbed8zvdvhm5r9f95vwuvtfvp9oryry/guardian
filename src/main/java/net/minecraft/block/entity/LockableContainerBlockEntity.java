@@ -14,21 +14,22 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Nameable;
+import net.minecraft.util.math.BlockPos;
 
 public abstract class LockableContainerBlockEntity extends BlockEntity implements Inventory, NamedScreenHandlerFactory, Nameable {
     private ContainerLock lock = ContainerLock.EMPTY;
     private Text customName;
 
-    protected LockableContainerBlockEntity(BlockEntityType<?> blockEntityType) {
-        super(blockEntityType);
+    protected LockableContainerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
+        super(blockEntityType, blockPos, blockState);
     }
 
     @Override
-    public void fromTag(BlockState state, CompoundTag tag) {
-        super.fromTag(state, tag);
-        this.lock = ContainerLock.fromTag(tag);
-        if (tag.contains("CustomName", 8)) {
-            this.customName = Text.Serializer.fromJson(tag.getString("CustomName"));
+    public void fromTag(CompoundTag compoundTag) {
+        super.fromTag(compoundTag);
+        this.lock = ContainerLock.fromTag(compoundTag);
+        if (compoundTag.contains("CustomName", 8)) {
+            this.customName = Text.Serializer.fromJson(compoundTag.getString("CustomName"));
         }
     }
 

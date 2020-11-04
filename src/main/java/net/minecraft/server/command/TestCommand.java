@@ -24,8 +24,8 @@ import net.minecraft.command.argument.BlockStateArgument;
 import net.minecraft.command.argument.TestClassArgumentType;
 import net.minecraft.command.argument.TestFunctionArgumentType;
 import net.minecraft.data.dev.NbtProvider;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
@@ -252,7 +252,7 @@ public class TestCommand {
                 for (int j = 0; j < z; j++) {
                     BlockPos blockPos3 = new BlockPos(blockPos2.getX() + i, blockPos2.getY() + 1, blockPos2.getZ() + j);
                     Block block = Blocks.POLISHED_ANDESITE;
-                    BlockStateArgument blockStateArgument = new BlockStateArgument(block.getDefaultState(), Collections.EMPTY_SET, null);
+                    BlockStateArgument blockStateArgument = new BlockStateArgument(block.getDefaultState(), Collections.emptySet(), null);
                     blockStateArgument.setBlockState(serverWorld, blockPos3, 2);
                 }
             }
@@ -491,7 +491,7 @@ public class TestCommand {
             Files.createDirectories(path2.getParent());
 
             try (OutputStream outputStream = Files.newOutputStream(path2)) {
-                NbtIo.writeCompressed(StringNbtReader.parse(string), outputStream);
+                NbtIo.writeCompressed(NbtHelper.method_32260(string), outputStream);
             }
 
             sendMessage(serverCommandSource, "Imported to " + path2.toAbsolutePath());

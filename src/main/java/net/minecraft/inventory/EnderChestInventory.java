@@ -1,5 +1,6 @@
 package net.minecraft.inventory;
 
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -7,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 
 public class EnderChestInventory extends SimpleInventory {
+    @Nullable
     private EnderChestBlockEntity activeBlockEntity;
 
     public EnderChestInventory() {
@@ -15,6 +17,10 @@ public class EnderChestInventory extends SimpleInventory {
 
     public void setActiveBlockEntity(EnderChestBlockEntity blockEntity) {
         this.activeBlockEntity = blockEntity;
+    }
+
+    public boolean method_31556(EnderChestBlockEntity enderChestBlockEntity) {
+        return this.activeBlockEntity == enderChestBlockEntity;
     }
 
     @Override
@@ -57,7 +63,7 @@ public class EnderChestInventory extends SimpleInventory {
     @Override
     public void onOpen(PlayerEntity player) {
         if (this.activeBlockEntity != null) {
-            this.activeBlockEntity.onOpen();
+            this.activeBlockEntity.onOpen(player);
         }
 
         super.onOpen(player);
@@ -66,7 +72,7 @@ public class EnderChestInventory extends SimpleInventory {
     @Override
     public void onClose(PlayerEntity player) {
         if (this.activeBlockEntity != null) {
-            this.activeBlockEntity.onClose();
+            this.activeBlockEntity.onClose(player);
         }
 
         super.onClose(player);

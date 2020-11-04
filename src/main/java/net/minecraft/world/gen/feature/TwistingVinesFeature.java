@@ -9,7 +9,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.StructureWorldAccess;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 
@@ -58,7 +57,7 @@ public class TwistingVinesFeature extends Feature<DefaultFeatureConfig> {
     private static boolean method_27220(WorldAccess worldAccess, BlockPos.Mutable mutable) {
         do {
             mutable.move(0, -1, 0);
-            if (World.isOutOfBuildLimitVertically(mutable)) {
+            if (worldAccess.isOutOfHeightLimit(mutable)) {
                 return false;
             }
         } while (worldAccess.getBlockState(mutable).isAir());

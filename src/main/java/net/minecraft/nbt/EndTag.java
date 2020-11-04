@@ -3,8 +3,7 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
+import net.minecraft.class_5627;
 
 public class EndTag implements Tag {
     public static final TagReader<EndTag> READER = new TagReader<EndTag>() {
@@ -49,7 +48,7 @@ public class EndTag implements Tag {
 
     @Override
     public String toString() {
-        return "END";
+        return this.asString();
     }
 
     public EndTag copy() {
@@ -57,8 +56,8 @@ public class EndTag implements Tag {
     }
 
     @Override
-    public Text toText(String indent, int depth) {
-        return LiteralText.EMPTY;
+    public void method_32289(class_5627 lvt1) {
+        lvt1.method_32294(this);
     }
 }
 

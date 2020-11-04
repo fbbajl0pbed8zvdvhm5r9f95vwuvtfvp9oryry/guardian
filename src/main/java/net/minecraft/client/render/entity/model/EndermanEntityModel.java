@@ -2,6 +2,12 @@ package net.minecraft.client.render.entity.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5603;
+import net.minecraft.class_5605;
+import net.minecraft.class_5606;
+import net.minecraft.class_5607;
+import net.minecraft.class_5609;
+import net.minecraft.class_5610;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.entity.LivingEntity;
 
@@ -10,43 +16,57 @@ public class EndermanEntityModel<T extends LivingEntity> extends BipedEntityMode
     public boolean carryingBlock;
     public boolean angry;
 
-    public EndermanEntityModel(float f) {
-        super(0.0F, -14.0F, 64, 32);
-        float g = -14.0F;
-        this.helmet = new ModelPart(this, 0, 16);
-        this.helmet.addCuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, f - 0.5F);
-        this.helmet.setPivot(0.0F, -14.0F, 0.0F);
-        this.torso = new ModelPart(this, 32, 16);
-        this.torso.addCuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, f);
-        this.torso.setPivot(0.0F, -14.0F, 0.0F);
-        this.rightArm = new ModelPart(this, 56, 0);
-        this.rightArm.addCuboid(-1.0F, -2.0F, -1.0F, 2.0F, 30.0F, 2.0F, f);
-        this.rightArm.setPivot(-3.0F, -12.0F, 0.0F);
-        this.leftArm = new ModelPart(this, 56, 0);
-        this.leftArm.mirror = true;
-        this.leftArm.addCuboid(-1.0F, -2.0F, -1.0F, 2.0F, 30.0F, 2.0F, f);
-        this.leftArm.setPivot(5.0F, -12.0F, 0.0F);
-        this.rightLeg = new ModelPart(this, 56, 0);
-        this.rightLeg.addCuboid(-1.0F, 0.0F, -1.0F, 2.0F, 30.0F, 2.0F, f);
-        this.rightLeg.setPivot(-2.0F, -2.0F, 0.0F);
-        this.leftLeg = new ModelPart(this, 56, 0);
-        this.leftLeg.mirror = true;
-        this.leftLeg.addCuboid(-1.0F, 0.0F, -1.0F, 2.0F, 30.0F, 2.0F, f);
-        this.leftLeg.setPivot(2.0F, -2.0F, 0.0F);
+    public EndermanEntityModel(ModelPart modelPart) {
+        super(modelPart);
+    }
+
+    public static class_5607 method_31995() {
+        float f = -14.0F;
+        class_5609 lvt1 = BipedEntityModel.method_32011(class_5605.field_27715, -14.0F);
+        class_5610 lvt2 = lvt1.method_32111();
+        class_5603 lvt3 = class_5603.method_32090(0.0F, -13.0F, 0.0F);
+        lvt2.method_32117("hat", class_5606.method_32108().method_32101(0, 16).method_32098(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new class_5605(-0.5F)), lvt3);
+        lvt2.method_32117("head", class_5606.method_32108().method_32101(0, 0).method_32097(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F), lvt3);
+        lvt2.method_32117(
+            "body",
+            class_5606.method_32108().method_32101(32, 16).method_32097(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F),
+            class_5603.method_32090(0.0F, -14.0F, 0.0F)
+        );
+        lvt2.method_32117(
+            "right_arm",
+            class_5606.method_32108().method_32101(56, 0).method_32097(-1.0F, -2.0F, -1.0F, 2.0F, 30.0F, 2.0F),
+            class_5603.method_32090(-5.0F, -12.0F, 0.0F)
+        );
+        lvt2.method_32117(
+            "left_arm",
+            class_5606.method_32108().method_32101(56, 0).method_32096().method_32097(-1.0F, -2.0F, -1.0F, 2.0F, 30.0F, 2.0F),
+            class_5603.method_32090(5.0F, -12.0F, 0.0F)
+        );
+        lvt2.method_32117(
+            "right_leg",
+            class_5606.method_32108().method_32101(56, 0).method_32097(-1.0F, 0.0F, -1.0F, 2.0F, 30.0F, 2.0F),
+            class_5603.method_32090(-2.0F, -5.0F, 0.0F)
+        );
+        lvt2.method_32117(
+            "left_leg",
+            class_5606.method_32108().method_32101(56, 0).method_32096().method_32097(-1.0F, 0.0F, -1.0F, 2.0F, 30.0F, 2.0F),
+            class_5603.method_32090(2.0F, -5.0F, 0.0F)
+        );
+        return class_5607.method_32110(lvt1, 64, 32);
     }
 
     @Override
     public void setAngles(T livingEntity, float f, float g, float h, float i, float j) {
         super.setAngles(livingEntity, f, g, h, i, j);
         this.head.visible = true;
-        float k = -14.0F;
+        int k = -14;
         this.torso.pitch = 0.0F;
         this.torso.pivotY = -14.0F;
         this.torso.pivotZ = -0.0F;
         this.rightLeg.pitch -= 0.0F;
         this.leftLeg.pitch -= 0.0F;
         this.rightArm.pitch = (float)(this.rightArm.pitch * 0.5);
-        this.leftArm.pitch = (float)(this.leftArm.pitch * 0.5);
+        this.field_27433.pitch = (float)(this.field_27433.pitch * 0.5);
         this.rightLeg.pitch = (float)(this.rightLeg.pitch * 0.5);
         this.leftLeg.pitch = (float)(this.leftLeg.pitch * 0.5);
         float l = 0.4F;
@@ -54,16 +74,16 @@ public class EndermanEntityModel<T extends LivingEntity> extends BipedEntityMode
             this.rightArm.pitch = 0.4F;
         }
 
-        if (this.leftArm.pitch > 0.4F) {
-            this.leftArm.pitch = 0.4F;
+        if (this.field_27433.pitch > 0.4F) {
+            this.field_27433.pitch = 0.4F;
         }
 
         if (this.rightArm.pitch < -0.4F) {
             this.rightArm.pitch = -0.4F;
         }
 
-        if (this.leftArm.pitch < -0.4F) {
-            this.leftArm.pitch = -0.4F;
+        if (this.field_27433.pitch < -0.4F) {
+            this.field_27433.pitch = -0.4F;
         }
 
         if (this.rightLeg.pitch > 0.4F) {
@@ -84,13 +104,11 @@ public class EndermanEntityModel<T extends LivingEntity> extends BipedEntityMode
 
         if (this.carryingBlock) {
             this.rightArm.pitch = -0.5F;
-            this.leftArm.pitch = -0.5F;
+            this.field_27433.pitch = -0.5F;
             this.rightArm.roll = 0.05F;
-            this.leftArm.roll = -0.05F;
+            this.field_27433.roll = -0.05F;
         }
 
-        this.rightArm.pivotZ = 0.0F;
-        this.leftArm.pivotZ = 0.0F;
         this.rightLeg.pivotZ = 0.0F;
         this.leftLeg.pivotZ = 0.0F;
         this.rightLeg.pivotY = -5.0F;
@@ -108,9 +126,9 @@ public class EndermanEntityModel<T extends LivingEntity> extends BipedEntityMode
             this.head.pivotY -= 5.0F;
         }
 
-        float n = -14.0F;
+        int n = -14;
         this.rightArm.setPivot(-5.0F, -12.0F, 0.0F);
-        this.leftArm.setPivot(5.0F, -12.0F, 0.0F);
+        this.field_27433.setPivot(5.0F, -12.0F, 0.0F);
     }
 }
 

@@ -3,6 +3,7 @@ package net.minecraft.block.entity;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
@@ -26,8 +27,8 @@ public abstract class LootableContainerBlockEntity extends LockableContainerBloc
     protected Identifier lootTableId;
     protected long lootTableSeed;
 
-    protected LootableContainerBlockEntity(BlockEntityType<?> blockEntityType) {
-        super(blockEntityType);
+    protected LootableContainerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
+        super(blockEntityType, blockPos, blockState);
     }
 
     public static void setLootTable(BlockView world, Random random, BlockPos pos, Identifier id) {

@@ -119,7 +119,9 @@ public abstract class LavaFluid extends FlowableFluid {
     }
 
     private boolean hasBurnableBlock(WorldView world, BlockPos pos) {
-        return pos.getY() >= 0 && pos.getY() < 256 && !world.isChunkLoaded(pos) ? false : world.getBlockState(pos).getMaterial().isBurnable();
+        return pos.getY() >= world.getBottomHeightLimit() && pos.getY() < world.getTopHeightLimit() && !world.isChunkLoaded(pos)
+            ? false
+            : world.getBlockState(pos).getMaterial().isBurnable();
     }
 
     @Override

@@ -38,7 +38,7 @@ public class WorldTemplate extends ValueObject {
                 JsonUtils.getStringOr("type", node, WorldTemplate.WorldTemplateType.WORLD_TEMPLATE.name())
             );
         } catch (Exception exception) {
-            LOGGER.error("Could not parse WorldTemplate: " + exception.getMessage());
+            LOGGER.error("Could not parse WorldTemplate: {}", exception.getMessage());
         }
 
         return worldTemplate;

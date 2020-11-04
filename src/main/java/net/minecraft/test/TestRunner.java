@@ -21,11 +21,8 @@ public class TestRunner {
     private final TestManager testManager;
     private final int sizeZ;
     private final List<GameTest> tests = Lists.newArrayList();
-    private final Map<GameTest, BlockPos> field_25300 = Maps.newHashMap();
     private final List<Pair<GameTestBatch, Collection<GameTest>>> batches = Lists.newArrayList();
-    private TestSet currentBatchTests;
-    private int currentBatchIndex = 0;
-    private BlockPos.Mutable reusablePos;
+    private final BlockPos.Mutable reusablePos;
 
     public TestRunner(Collection<GameTestBatch> collection, BlockPos pos, BlockRotation blockRotation, ServerWorld serverWorld, TestManager testManager, int i) {
         this.reusablePos = pos.mutableCopy();
@@ -54,42 +51,43 @@ public class TestRunner {
         this.runBatch(0);
     }
 
-    private void runBatch(int index) {
-        this.currentBatchIndex = index;
-        this.currentBatchTests = new TestSet();
+    private void runBatch(final int index) {
         if (index < this.batches.size()) {
-            Pair<GameTestBatch, Collection<GameTest>> pair = this.batches.get(this.currentBatchIndex);
-            GameTestBatch gameTestBatch = pair.getFirst();
+            Pair<GameTestBatch, Collection<GameTest>> pair = this.batches.get(index);
+            final GameTestBatch gameTestBatch = pair.getFirst();
             Collection<GameTest> collection = pair.getSecond();
-            this.method_29401(collection);
-            gameTestBatch.setWorld(this.world);
+            Map<GameTest, BlockPos> map = this.method_29401(collection);
             String string = gameTestBatch.getId();
-            LOGGER.info("Running test batch '" + string + "' (" + collection.size() + " tests)...");
-            collection.forEach(gameTest -> {
-                this.currentBatchTests.add(gameTest);
-                this.currentBatchTests.addListener(new TestListener() {
-                    @Override
-                    public void onStarted(GameTest test) {
+            LOGGER.info("Running test batch '{}' ({} tests)...", string, collection.size());
+            gameTestBatch.setWorld(this.world);
+            final TestSet testSet = new TestSet();
+            collection.forEach(testSet::add);
+            testSet.addListener(new TestListener() {
+                private void method_32239() {
+                    if (testSet.isDone()) {
+                        gameTestBatch.method_32237(TestRunner.this.world);
+                        TestRunner.this.runBatch(index + 1);
                     }
+                }
 
-                    @Override
-                    public void onFailed(GameTest test) {
-                        TestRunner.this.onTestCompleted(test);
-                    }
-                });
-                BlockPos blockPos = this.field_25300.get(gameTest);
+                @Override
+                public void onStarted(GameTest test) {
+                }
+
+                @Override
+                public void onFailed(GameTest test) {
+                    this.method_32239();
+                }
+            });
+            collection.forEach(gameTest -> {
+                BlockPos blockPos = map.get(gameTest);
                 TestUtil.startTest(gameTest, blockPos, this.testManager);
             });
         }
     }
 
-    private void onTestCompleted(GameTest test) {
-        if (this.currentBatchTests.isDone()) {
-            this.runBatch(this.currentBatchIndex + 1);
-        }
-    }
-
-    private void method_29401(Collection<GameTest> collection) {
+    private Map<GameTest, BlockPos> method_29401(Collection<GameTest> collection) {
+        Map<GameTest, BlockPos> map = Maps.newHashMap();
         int i = 0;
         Box box = new Box(this.reusablePos);
 
@@ -100,7 +98,7 @@ public class TestRunner {
             );
             Box box2 = StructureTestUtil.getStructureBoundingBox(structureBlockBlockEntity);
             gameTest.setPos(structureBlockBlockEntity.getPos());
-            this.field_25300.put(gameTest, new BlockPos(this.reusablePos));
+            map.put(gameTest, new BlockPos(this.reusablePos));
             box = box.union(box2);
             this.reusablePos.move((int)box2.getXLength() + 5, 0, 0);
             if (i++ % this.sizeZ == this.sizeZ - 1) {
@@ -109,6 +107,8 @@ public class TestRunner {
                 box = new Box(this.reusablePos);
             }
         }
+
+        return map;
     }
 }
 

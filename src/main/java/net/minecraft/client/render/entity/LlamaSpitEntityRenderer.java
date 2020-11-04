@@ -2,9 +2,11 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LlamaSpitEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -15,10 +17,11 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class LlamaSpitEntityRenderer extends EntityRenderer<LlamaSpitEntity> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/llama/spit.png");
-    private final LlamaSpitEntityModel<LlamaSpitEntity> model = new LlamaSpitEntityModel<>();
+    private final LlamaSpitEntityModel<LlamaSpitEntity> model;
 
-    public LlamaSpitEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public LlamaSpitEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1);
+        this.model = new LlamaSpitEntityModel<>(lvt1.method_32167(EntityModelLayers.LLAMA_SPIT));
     }
 
     public void render(LlamaSpitEntity llamaSpitEntity, float f, float g, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {

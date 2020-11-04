@@ -34,12 +34,12 @@ import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
 public class SpawnEggItem extends Item {
-    private static final Map<EntityType<?>, SpawnEggItem> SPAWN_EGGS = Maps.newIdentityHashMap();
+    private static final Map<EntityType<? extends MobEntity>, SpawnEggItem> SPAWN_EGGS = Maps.newIdentityHashMap();
     private final int primaryColor;
     private final int secondaryColor;
     private final EntityType<?> type;
 
-    public SpawnEggItem(EntityType<?> type, int primaryColor, int secondaryColor, Item.Settings settings) {
+    public SpawnEggItem(EntityType<? extends MobEntity> type, int primaryColor, int secondaryColor, Item.Settings settings) {
         super(settings);
         this.type = type;
         this.primaryColor = primaryColor;
@@ -119,7 +119,7 @@ public class SpawnEggItem extends Item {
                 return TypedActionResult.pass(itemStack);
             }
 
-            if (!user.abilities.creativeMode) {
+            if (!user.getAbilities().creativeMode) {
                 itemStack.decrement(1);
             }
 
@@ -189,7 +189,7 @@ public class SpawnEggItem extends Item {
             mobEntity2.setCustomName(itemStack.getName());
         }
 
-        if (!user.abilities.creativeMode) {
+        if (!user.getAbilities().creativeMode) {
             itemStack.decrement(1);
         }
 

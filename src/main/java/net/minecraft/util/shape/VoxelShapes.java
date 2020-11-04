@@ -26,7 +26,7 @@ import net.minecraft.world.WorldView;
 public final class VoxelShapes {
     private static final VoxelShape FULL_CUBE = Util.make(() -> {
         VoxelSet voxelSet = new BitSetVoxelSet(1, 1, 1);
-        voxelSet.set(0, 0, 0, true, true);
+        voxelSet.set(0, 0, 0);
         return new SimpleVoxelShape(voxelSet);
     });
     public static final VoxelShape UNBOUNDED = cuboid(
@@ -50,50 +50,64 @@ public final class VoxelShapes {
     }
 
     public static VoxelShape cuboid(double xMin, double yMin, double zMin, double xMax, double yMax, double zMax) {
-        return cuboid(new Box(xMin, yMin, zMin, xMax, yMax, zMax));
-    }
-
-    public static VoxelShape cuboid(Box box) {
-        int i = findRequiredBitResolution(box.minX, box.maxX);
-        int j = findRequiredBitResolution(box.minY, box.maxY);
-        int k = findRequiredBitResolution(box.minZ, box.maxZ);
-        if (i >= 0 && j >= 0 && k >= 0) {
-            if (i == 0 && j == 0 && k == 0) {
-                return box.contains(0.5, 0.5, 0.5) ? fullCube() : empty();
-            }
-
-            int l = 1 << i;
-            int m = 1 << j;
-            int n = 1 << k;
-            int o = (int)Math.round(box.minX * l);
-            int p = (int)Math.round(box.maxX * l);
-            int q = (int)Math.round(box.minY * m);
-            int r = (int)Math.round(box.maxY * m);
-            int s = (int)Math.round(box.minZ * n);
-            int t = (int)Math.round(box.maxZ * n);
-            BitSetVoxelSet bitSetVoxelSet = new BitSetVoxelSet(l, m, n, o, q, s, p, r, t);
-
-            for (long u = o; u < p; u++) {
-                for (long v = q; v < r; v++) {
-                    for (long w = s; w < t; w++) {
-                        bitSetVoxelSet.set((int)u, (int)v, (int)w, false, true);
-                    }
-                }
-            }
-
-            return new SimpleVoxelShape(bitSetVoxelSet);
+        if (!(xMin > xMax) && !(yMin > yMax) && !(zMin > zMax)) {
+            return method_31943(xMin, yMin, zMin, xMax, yMax, zMax);
         } else {
-            return new ArrayVoxelShape(FULL_CUBE.voxels, new double[]{box.minX, box.maxX}, new double[]{box.minY, box.maxY}, new double[]{box.minZ, box.maxZ});
+            throw new IllegalArgumentException("The min values need to be smaller or equals to the max values");
         }
     }
 
-    private static int findRequiredBitResolution(double min, double max) {
+    public static VoxelShape method_31943(double d, double e, double f, double g, double h, double i) {
+        if (!(g - d < 1.0E-7) && !(h - e < 1.0E-7) && !(i - f < 1.0E-7)) {
+            int j = findRequiredBitResolution(d, g);
+            int k = findRequiredBitResolution(e, h);
+            int l = findRequiredBitResolution(f, i);
+            if (j < 0 || k < 0 || l < 0) {
+                return new ArrayVoxelShape(
+                    FULL_CUBE.voxels,
+                    DoubleArrayList.wrap(new double[]{d, g}),
+                    DoubleArrayList.wrap(new double[]{e, h}),
+                    DoubleArrayList.wrap(new double[]{f, i})
+                );
+            }
+
+            if (j == 0 && k == 0 && l == 0) {
+                return fullCube();
+            }
+
+            int m = 1 << j;
+            int n = 1 << k;
+            int o = 1 << l;
+            BitSetVoxelSet bitSetVoxelSet = BitSetVoxelSet.method_31939(
+                m,
+                n,
+                o,
+                (int)Math.round(d * m),
+                (int)Math.round(e * n),
+                (int)Math.round(f * o),
+                (int)Math.round(g * m),
+                (int)Math.round(h * n),
+                (int)Math.round(i * o)
+            );
+            return new SimpleVoxelShape(bitSetVoxelSet);
+        } else {
+            return empty();
+        }
+    }
+
+    public static VoxelShape cuboid(Box box) {
+        return method_31943(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
+    }
+
+    @VisibleForTesting
+    protected static int findRequiredBitResolution(double min, double max) {
         if (!(min < -1.0E-7) && !(max > 1.0000001)) {
             for (int i = 0; i <= 3; i++) {
-                double d = min * (1 << i);
-                double e = max * (1 << i);
-                boolean bl = Math.abs(d - Math.floor(d)) < 1.0E-7;
-                boolean bl2 = Math.abs(e - Math.floor(e)) < 1.0E-7;
+                int j = 1 << i;
+                double d = min * j;
+                double e = max * j;
+                boolean bl = Math.abs(d - Math.round(d)) < 1.0E-7 * j;
+                boolean bl2 = Math.abs(e - Math.round(e)) < 1.0E-7 * j;
                 if (bl && bl2) {
                     return i;
                 }
@@ -141,15 +155,9 @@ public final class VoxelShapes {
         }
 
         PairList pairList = createListPair(1, one.getPointPositions(Direction.Axis.X), two.getPointPositions(Direction.Axis.X), bl, bl2);
-        PairList pairList2 = createListPair(
-            pairList.getPairs().size() - 1, one.getPointPositions(Direction.Axis.Y), two.getPointPositions(Direction.Axis.Y), bl, bl2
-        );
+        PairList pairList2 = createListPair(pairList.size() - 1, one.getPointPositions(Direction.Axis.Y), two.getPointPositions(Direction.Axis.Y), bl, bl2);
         PairList pairList3 = createListPair(
-            (pairList.getPairs().size() - 1) * (pairList2.getPairs().size() - 1),
-            one.getPointPositions(Direction.Axis.Z),
-            two.getPointPositions(Direction.Axis.Z),
-            bl,
-            bl2
+            (pairList.size() - 1) * (pairList2.size() - 1), one.getPointPositions(Direction.Axis.Z), two.getPointPositions(Direction.Axis.Z), bl, bl2
         );
         BitSetVoxelSet bitSetVoxelSet = BitSetVoxelSet.combine(one.voxels, two.voxels, pairList, pairList2, pairList3, function);
         return pairList instanceof FractionalPairList && pairList2 instanceof FractionalPairList && pairList3 instanceof FractionalPairList
@@ -162,43 +170,41 @@ public final class VoxelShapes {
             throw (IllegalArgumentException)Util.throwOrPause(new IllegalArgumentException());
         }
 
-        if (shape1 == shape2) {
-            return predicate.apply(true, true);
-        }
-
-        if (shape1.isEmpty()) {
-            return predicate.apply(false, !shape2.isEmpty());
-        }
-
-        if (shape2.isEmpty()) {
-            return predicate.apply(!shape1.isEmpty(), false);
-        }
-
-        boolean bl = predicate.apply(true, false);
-        boolean bl2 = predicate.apply(false, true);
-
-        for (Direction.Axis axis : AxisCycleDirection.AXES) {
-            if (shape1.getMax(axis) < shape2.getMin(axis) - 1.0E-7) {
-                return bl || bl2;
+        boolean bl = shape1.isEmpty();
+        boolean bl2 = shape2.isEmpty();
+        if (!bl && !bl2) {
+            if (shape1 == shape2) {
+                return predicate.apply(true, true);
             }
 
-            if (shape2.getMax(axis) < shape1.getMin(axis) - 1.0E-7) {
-                return bl || bl2;
-            }
-        }
+            boolean bl3 = predicate.apply(true, false);
+            boolean bl4 = predicate.apply(false, true);
 
-        PairList pairList = createListPair(1, shape1.getPointPositions(Direction.Axis.X), shape2.getPointPositions(Direction.Axis.X), bl, bl2);
-        PairList pairList2 = createListPair(
-            pairList.getPairs().size() - 1, shape1.getPointPositions(Direction.Axis.Y), shape2.getPointPositions(Direction.Axis.Y), bl, bl2
-        );
-        PairList pairList3 = createListPair(
-            (pairList.getPairs().size() - 1) * (pairList2.getPairs().size() - 1),
-            shape1.getPointPositions(Direction.Axis.Z),
-            shape2.getPointPositions(Direction.Axis.Z),
-            bl,
-            bl2
-        );
-        return matchesAnywhere(pairList, pairList2, pairList3, shape1.voxels, shape2.voxels, predicate);
+            for (Direction.Axis axis : AxisCycleDirection.AXES) {
+                if (shape1.getMax(axis) < shape2.getMin(axis) - 1.0E-7) {
+                    return bl3 || bl4;
+                }
+
+                if (shape2.getMax(axis) < shape1.getMin(axis) - 1.0E-7) {
+                    return bl3 || bl4;
+                }
+            }
+
+            PairList pairList = createListPair(1, shape1.getPointPositions(Direction.Axis.X), shape2.getPointPositions(Direction.Axis.X), bl3, bl4);
+            PairList pairList2 = createListPair(
+                pairList.size() - 1, shape1.getPointPositions(Direction.Axis.Y), shape2.getPointPositions(Direction.Axis.Y), bl3, bl4
+            );
+            PairList pairList3 = createListPair(
+                (pairList.size() - 1) * (pairList2.size() - 1),
+                shape1.getPointPositions(Direction.Axis.Z),
+                shape2.getPointPositions(Direction.Axis.Z),
+                bl3,
+                bl4
+            );
+            return matchesAnywhere(pairList, pairList2, pairList3, shape1.voxels, shape2.voxels, predicate);
+        } else {
+            return predicate.apply(!bl, !bl2);
+        }
     }
 
     private static boolean matchesAnywhere(PairList mergedX, PairList mergedY, PairList mergedZ, VoxelSet shape1, VoxelSet shape2, BooleanBiFunction predicate) {
@@ -390,12 +396,8 @@ public final class VoxelShapes {
             return new DisjointPairList(first, second, false);
         } else if (second.getDouble(j) < first.getDouble(0) - 1.0E-7) {
             return new DisjointPairList(second, first, true);
-        } else if (i != j || !Objects.equals(first, second)) {
-            return new SimplePairList(first, second, includeFirst, includeSecond);
-        } else if (first instanceof IdentityPairList) {
-            return (PairList)first;
         } else {
-            return second instanceof IdentityPairList ? (PairList)second : new IdentityPairList(first);
+            return i == j && Objects.equals(first, second) ? new IdentityPairList(first) : new SimplePairList(first, second, includeFirst, includeSecond);
         }
     }
 

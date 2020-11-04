@@ -139,7 +139,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
             this.setCollarColor(DyeColor.byId(tag.getInt("CollarColor")));
         }
 
-        this.angerFromTag((ServerWorld)this.world, tag);
+        this.angerFromTag(this.world, tag);
     }
 
     @Override
@@ -338,13 +338,13 @@ public class WolfEntity extends TameableEntity implements Angerable {
         ItemStack itemStack = player.getStackInHand(hand);
         Item item = itemStack.getItem();
         if (this.world.isClient) {
-            boolean bl = this.isOwner(player) || this.isTamed() || item == Items.BONE && !this.isTamed() && !this.hasAngerTime();
+            boolean bl = this.isOwner(player) || this.isTamed() || itemStack.isOf(Items.BONE) && !this.isTamed() && !this.hasAngerTime();
             return bl ? ActionResult.CONSUME : ActionResult.PASS;
         }
 
         if (this.isTamed()) {
             if (this.isBreedingItem(itemStack) && this.getHealth() < this.getMaxHealth()) {
-                if (!player.abilities.creativeMode) {
+                if (!player.getAbilities().creativeMode) {
                     itemStack.decrement(1);
                 }
 
@@ -368,14 +368,14 @@ public class WolfEntity extends TameableEntity implements Angerable {
             DyeColor dyeColor = ((DyeItem)item).getColor();
             if (dyeColor != this.getCollarColor()) {
                 this.setCollarColor(dyeColor);
-                if (!player.abilities.creativeMode) {
+                if (!player.getAbilities().creativeMode) {
                     itemStack.decrement(1);
                 }
 
                 return ActionResult.SUCCESS;
             }
-        } else if (item == Items.BONE && !this.hasAngerTime()) {
-            if (!player.abilities.creativeMode) {
+        } else if (itemStack.isOf(Items.BONE) && !this.hasAngerTime()) {
+            if (!player.getAbilities().creativeMode) {
                 itemStack.decrement(1);
             }
 

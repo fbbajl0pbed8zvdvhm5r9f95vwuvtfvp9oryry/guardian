@@ -125,7 +125,7 @@ public class PlayerScreenHandler extends AbstractRecipeScreenHandler<CraftingInv
         super.close(player);
         this.craftingResult.clear();
         if (!player.world.isClient) {
-            this.dropInventory(player, player.world, this.craftingInput);
+            this.dropInventory(player, this.craftingInput);
         }
     }
 

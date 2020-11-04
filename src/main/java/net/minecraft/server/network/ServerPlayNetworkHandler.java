@@ -496,30 +496,28 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
             boolean bl = packet.shouldTrackOutput();
             if (commandBlockExecutor != null) {
                 CommandBlockBlockEntity.Type type = commandBlockBlockEntity.getCommandBlockType();
-                Direction direction = this.player.world.getBlockState(blockPos).get(CommandBlock.FACING);
+                BlockState blockState = this.player.world.getBlockState(blockPos);
+                Direction direction = blockState.get(CommandBlock.FACING);
+                BlockState blockState2;
                 switch (packet.getType()) {
                     case SEQUENCE:
-                        BlockState blockState = Blocks.CHAIN_COMMAND_BLOCK.getDefaultState();
-                        this.player
-                            .world
-                            .setBlockState(blockPos, blockState.with(CommandBlock.FACING, direction).with(CommandBlock.CONDITIONAL, packet.isConditional()), 2);
+                        blockState2 = Blocks.CHAIN_COMMAND_BLOCK.getDefaultState();
                         break;
                     case AUTO:
-                        BlockState blockState2 = Blocks.REPEATING_COMMAND_BLOCK.getDefaultState();
-                        this.player
-                            .world
-                            .setBlockState(blockPos, blockState2.with(CommandBlock.FACING, direction).with(CommandBlock.CONDITIONAL, packet.isConditional()), 2);
+                        blockState2 = Blocks.REPEATING_COMMAND_BLOCK.getDefaultState();
                         break;
                     case REDSTONE:
                     default:
-                        BlockState blockState3 = Blocks.COMMAND_BLOCK.getDefaultState();
-                        this.player
-                            .world
-                            .setBlockState(blockPos, blockState3.with(CommandBlock.FACING, direction).with(CommandBlock.CONDITIONAL, packet.isConditional()), 2);
+                        blockState2 = Blocks.COMMAND_BLOCK.getDefaultState();
                 }
 
-                blockEntity.cancelRemoval();
-                this.player.world.setBlockEntity(blockPos, blockEntity);
+                BlockState blockState5 = blockState2.with(CommandBlock.FACING, direction).with(CommandBlock.CONDITIONAL, packet.isConditional());
+                if (blockState5 != blockState) {
+                    this.player.world.setBlockState(blockPos, blockState5, 2);
+                    blockEntity.setCachedState(blockState5);
+                    this.player.world.getWorldChunk(blockPos).setBlockEntity(blockEntity);
+                }
+
                 commandBlockExecutor.setCommand(string);
                 commandBlockExecutor.shouldTrackOutput(bl);
                 if (!bl) {
@@ -564,14 +562,18 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
     @Override
     public void onPickFromInventory(PickFromInventoryC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
-        this.player.inventory.swapSlotWithHotbar(packet.getSlot());
+        this.player.getInventory().swapSlotWithHotbar(packet.getSlot());
         this.player
             .networkHandler
             .sendPacket(
-                new ScreenHandlerSlotUpdateS2CPacket(-2, this.player.inventory.selectedSlot, this.player.inventory.getStack(this.player.inventory.selectedSlot))
+                new ScreenHandlerSlotUpdateS2CPacket(
+                    -2, this.player.getInventory().selectedSlot, this.player.getInventory().getStack(this.player.getInventory().selectedSlot)
+                )
             );
-        this.player.networkHandler.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(-2, packet.getSlot(), this.player.inventory.getStack(packet.getSlot())));
-        this.player.networkHandler.sendPacket(new HeldItemChangeS2CPacket(this.player.inventory.selectedSlot));
+        this.player
+            .networkHandler
+            .sendPacket(new ScreenHandlerSlotUpdateS2CPacket(-2, packet.getSlot(), this.player.getInventory().getStack(packet.getSlot())));
+        this.player.networkHandler.sendPacket(new HeldItemChangeS2CPacket(this.player.getInventory().selectedSlot));
     }
 
     @Override
@@ -696,7 +698,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
     @Override
     public void onBookUpdate(BookUpdateC2SPacket packet) {
         ItemStack itemStack = packet.getBook();
-        if (itemStack.getItem() == Items.WRITABLE_BOOK) {
+        if (itemStack.isOf(Items.WRITABLE_BOOK)) {
             CompoundTag compoundTag = itemStack.getTag();
             if (WritableBookItem.isValid(compoundTag)) {
                 List<String> list = Lists.newArrayList();
@@ -722,8 +724,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
     }
 
     private void method_31278(List<String> list, int i) {
-        ItemStack itemStack = this.player.inventory.getStack(i);
-        if (itemStack.getItem() == Items.WRITABLE_BOOK) {
+        ItemStack itemStack = this.player.getInventory().getStack(i);
+        if (itemStack.isOf(Items.WRITABLE_BOOK)) {
             ListTag listTag = new ListTag();
             list.stream().map(StringTag::of).forEach(listTag::add);
             itemStack.putSubTag("pages", listTag);
@@ -731,8 +733,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
     }
 
     private void method_31276(String string, List<String> list, int i) {
-        ItemStack itemStack = this.player.inventory.getStack(i);
-        if (itemStack.getItem() == Items.WRITABLE_BOOK) {
+        ItemStack itemStack = this.player.getInventory().getStack(i);
+        if (itemStack.isOf(Items.WRITABLE_BOOK)) {
             ItemStack itemStack2 = new ItemStack(Items.WRITTEN_BOOK);
             CompoundTag compoundTag = itemStack.getTag();
             if (compoundTag != null) {
@@ -750,7 +752,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
             }
 
             itemStack2.putSubTag("pages", listTag);
-            this.player.inventory.setStack(i, itemStack2);
+            this.player.getInventory().setStack(i, itemStack2);
         }
     }
 
@@ -885,7 +887,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
                                 this.floating = t >= -0.03125
                                     && this.player.interactionManager.getGameMode() != GameMode.SPECTATOR
                                     && !this.server.isFlightEnabled()
-                                    && !this.player.abilities.allowFlying
+                                    && !this.player.getAbilities().allowFlying
                                     && !this.player.hasStatusEffect(StatusEffects.LEVITATION)
                                     && !this.player.isFallFlying()
                                     && this.method_29780(this.player);
@@ -1056,6 +1058,11 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
 
     @Override
     public void onResourcePackStatus(ResourcePackStatusC2SPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
+        if (packet.getStatus() == ResourcePackStatusC2SPacket.Status.DECLINED && this.server.requireResourcePack()) {
+            LOGGER.info("Disconnecting {} due to resource pack rejection", this.player.getName());
+            this.disconnect(new TranslatableText("multiplayer.requiredTexturePrompt.disconnect"));
+        }
     }
 
     @Override
@@ -1120,11 +1127,11 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
     public void onUpdateSelectedSlot(UpdateSelectedSlotC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
         if (packet.getSelectedSlot() >= 0 && packet.getSelectedSlot() < PlayerInventory.getHotbarSize()) {
-            if (this.player.inventory.selectedSlot != packet.getSelectedSlot() && this.player.getActiveHand() == Hand.MAIN_HAND) {
+            if (this.player.getInventory().selectedSlot != packet.getSelectedSlot() && this.player.getActiveHand() == Hand.MAIN_HAND) {
                 this.player.clearActiveItem();
             }
 
-            this.player.inventory.selectedSlot = packet.getSelectedSlot();
+            this.player.getInventory().selectedSlot = packet.getSelectedSlot();
             this.player.updateLastActionTime();
         } else {
             LOGGER.warn("{} tried to set an invalid carried item", this.player.getName().getString());
@@ -1472,7 +1479,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener {
     @Override
     public void onPlayerAbilities(UpdatePlayerAbilitiesC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
-        this.player.abilities.flying = packet.isFlying() && this.player.abilities.allowFlying;
+        this.player.getAbilities().flying = packet.isFlying() && this.player.getAbilities().allowFlying;
     }
 
     @Override

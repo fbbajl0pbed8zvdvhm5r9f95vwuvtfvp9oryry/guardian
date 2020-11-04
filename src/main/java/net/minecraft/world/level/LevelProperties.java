@@ -5,7 +5,6 @@ import com.google.common.collect.Sets;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
-import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -31,6 +30,7 @@ import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
+import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.SaveProperties;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.gen.GeneratorOptions;
@@ -100,7 +100,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         int wanderingTraderSpawnDelay,
         int wanderingTraderSpawnChance,
         @Nullable UUID wanderingTraderId,
-        LinkedHashSet<String> serverBrands,
+        Set<String> set,
         Timer<MinecraftServer> scheduledEvents,
         @Nullable CompoundTag customBossEvents,
         CompoundTag dragonFight,
@@ -128,7 +128,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         this.wanderingTraderSpawnDelay = wanderingTraderSpawnDelay;
         this.wanderingTraderSpawnChance = wanderingTraderSpawnChance;
         this.wanderingTraderId = wanderingTraderId;
-        this.serverBrands = serverBrands;
+        this.serverBrands = set;
         this.playerData = playerData;
         this.dataVersion = dataVersion;
         this.scheduledEvents = scheduledEvents;
@@ -250,7 +250,7 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         RegistryReadingOps<Tag> registryReadingOps = RegistryReadingOps.of(NbtOps.INSTANCE, dynamicRegistryManager);
         GeneratorOptions.CODEC
             .encodeStart(registryReadingOps, this.generatorOptions)
-            .resultOrPartial(Util.method_29188("WorldGenSettings: ", LOGGER::error))
+            .resultOrPartial(Util.addPrefix("WorldGenSettings: ", LOGGER::error))
             .ifPresent(tag -> compoundTag.put("WorldGenSettings", tag));
         compoundTag.putInt("GameType", this.levelInfo.getGameMode().getId());
         compoundTag.putInt("SpawnX", this.spawnX);
@@ -513,8 +513,8 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
     }
 
     @Override
-    public void populateCrashReport(CrashReportSection reportSection) {
-        ServerWorldProperties.super.populateCrashReport(reportSection);
+    public void populateCrashReport(CrashReportSection reportSection, HeightLimitView heightLimitView) {
+        ServerWorldProperties.super.populateCrashReport(reportSection, heightLimitView);
         SaveProperties.super.populateCrashReport(reportSection);
     }
 

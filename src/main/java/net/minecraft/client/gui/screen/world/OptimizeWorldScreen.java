@@ -120,7 +120,7 @@ public class OptimizeWorldScreen extends Screen {
             );
             int m = 0;
 
-            for (RegistryKey<World> registryKey : this.updater.method_28304()) {
+            for (RegistryKey<World> registryKey : this.updater.getWorlds()) {
                 int n = MathHelper.floor(this.updater.getProgress(registryKey) * (j - i));
                 fill(matrices, i + m, k, i + m + n, l, DIMENSION_COLORS.getInt(registryKey));
                 m += n;

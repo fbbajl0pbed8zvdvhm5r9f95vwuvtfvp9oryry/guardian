@@ -1,7 +1,5 @@
 package net.minecraft.nbt;
 
-import com.google.common.base.Strings;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -9,9 +7,7 @@ import com.mojang.serialization.Dynamic;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import java.util.Collection;
 import java.util.Collections;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -19,21 +15,16 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
+import net.minecraft.class_5627;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class CompoundTag implements Tag {
     public static final Codec<CompoundTag> CODEC = Codec.PASSTHROUGH.comapFlatMap(dynamic -> {
         Tag tag = dynamic.convert(NbtOps.INSTANCE).getValue();
         return tag instanceof CompoundTag ? DataResult.success((CompoundTag)tag) : DataResult.error("Not a compound tag: " + tag);
     }, compoundTag -> new Dynamic<>(NbtOps.INSTANCE, compoundTag));
-    private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern PATTERN = Pattern.compile("[A-Za-z0-9._+-]+");
     public static final TagReader<CompoundTag> READER = new TagReader<CompoundTag>() {
         public CompoundTag read(DataInput dataInput, int i, PositionTracker positionTracker) throws IOException {
@@ -360,23 +351,7 @@ public class CompoundTag implements Tag {
 
     @Override
     public String toString() {
-        StringBuilder stringBuilder = new StringBuilder("{");
-        Collection<String> collection = this.tags.keySet();
-        if (LOGGER.isDebugEnabled()) {
-            List<String> list = Lists.newArrayList(this.tags.keySet());
-            Collections.sort(list);
-            collection = list;
-        }
-
-        for (String string : collection) {
-            if (stringBuilder.length() != 1) {
-                stringBuilder.append(',');
-            }
-
-            stringBuilder.append(escapeTagKey(string)).append(':').append(this.tags.get(string));
-        }
-
-        return stringBuilder.append('}').toString();
+        return this.asString();
     }
 
     public boolean isEmpty() {
@@ -453,61 +428,9 @@ public class CompoundTag implements Tag {
         return this;
     }
 
-    protected static String escapeTagKey(String key) {
-        return PATTERN.matcher(key).matches() ? key : StringTag.escape(key);
-    }
-
-    protected static Text prettyPrintTagKey(String key) {
-        if (PATTERN.matcher(key).matches()) {
-            return new LiteralText(key).formatted(AQUA);
-        }
-
-        String string = StringTag.escape(key);
-        String string2 = string.substring(0, 1);
-        Text text = new LiteralText(string.substring(1, string.length() - 1)).formatted(AQUA);
-        return new LiteralText(string2).append(text).append(string2);
-    }
-
     @Override
-    public Text toText(String indent, int depth) {
-        if (this.tags.isEmpty()) {
-            return new LiteralText("{}");
-        }
-
-        MutableText mutableText = new LiteralText("{");
-        Collection<String> collection = this.tags.keySet();
-        if (LOGGER.isDebugEnabled()) {
-            List<String> list = Lists.newArrayList(this.tags.keySet());
-            Collections.sort(list);
-            collection = list;
-        }
-
-        if (!indent.isEmpty()) {
-            mutableText.append("\n");
-        }
-
-        Iterator<String> iterator = collection.iterator();
-
-        while (iterator.hasNext()) {
-            String string = iterator.next();
-            MutableText mutableText2 = new LiteralText(Strings.repeat(indent, depth + 1))
-                .append(prettyPrintTagKey(string))
-                .append(String.valueOf(':'))
-                .append(" ")
-                .append(this.tags.get(string).toText(indent, depth + 1));
-            if (iterator.hasNext()) {
-                mutableText2.append(String.valueOf(',')).append(indent.isEmpty() ? " " : "\n");
-            }
-
-            mutableText.append(mutableText2);
-        }
-
-        if (!indent.isEmpty()) {
-            mutableText.append("\n").append(Strings.repeat(indent, depth));
-        }
-
-        mutableText.append("}");
-        return mutableText;
+    public void method_32289(class_5627 lvt1) {
+        lvt1.method_32292(this);
     }
 
     protected Map<String, Tag> toMap() {

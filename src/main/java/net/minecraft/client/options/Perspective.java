@@ -10,8 +10,8 @@ public enum Perspective {
     THIRD_PERSON_FRONT(false, true);
 
     private static final Perspective[] VALUES = values();
-    private boolean firstPerson;
-    private boolean frontView;
+    private final boolean firstPerson;
+    private final boolean frontView;
 
     Perspective(boolean firstPerson, boolean frontView) {
         this.firstPerson = firstPerson;

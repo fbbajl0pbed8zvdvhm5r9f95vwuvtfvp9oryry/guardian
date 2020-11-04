@@ -100,7 +100,7 @@ public class PotionEntity extends ThrownItemEntity implements FlyingItemEntity {
 
             int i = potion.hasInstantEffect() ? 2007 : 2002;
             this.world.syncWorldEvent(i, this.getBlockPos(), PotionUtil.getColor(itemStack));
-            this.remove();
+            this.discard();
         }
     }
 
@@ -181,7 +181,7 @@ public class PotionEntity extends ThrownItemEntity implements FlyingItemEntity {
     }
 
     private boolean isLingering() {
-        return this.getStack().getItem() == Items.LINGERING_POTION;
+        return this.getStack().isOf(Items.LINGERING_POTION);
     }
 
     private void extinguishFire(BlockPos pos, Direction direction) {

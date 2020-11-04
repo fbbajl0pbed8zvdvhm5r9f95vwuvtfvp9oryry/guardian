@@ -28,7 +28,7 @@ public class AreaHelper {
     @Nullable
     private BlockPos lowerCorner;
     private int height;
-    private int width;
+    private final int width;
 
     public static Optional<AreaHelper> method_30485(WorldAccess worldAccess, BlockPos blockPos, Direction.Axis axis) {
         return method_30486(worldAccess, blockPos, areaHelper -> areaHelper.isValid() && areaHelper.foundPortalBlocks == 0, axis);
@@ -63,7 +63,7 @@ public class AreaHelper {
 
     @Nullable
     private BlockPos method_30492(BlockPos blockPos) {
-        int i = Math.max(0, blockPos.getY() - 21);
+        int i = Math.max(this.world.getBottomHeightLimit(), blockPos.getY() - 21);
 
         while (blockPos.getY() > i && validStateInsidePortal(this.world.getBlockState(blockPos.down()))) {
             blockPos = blockPos.down();

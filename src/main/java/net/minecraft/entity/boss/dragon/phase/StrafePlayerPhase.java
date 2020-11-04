@@ -154,8 +154,8 @@ public class StrafePlayerPhase extends AbstractPhase {
         this.field_7062 = livingEntity;
         int i = this.dragon.getNearestPathNodeIndex();
         int j = this.dragon.getNearestPathNodeIndex(this.field_7062.getX(), this.field_7062.getY(), this.field_7062.getZ());
-        int k = MathHelper.floor(this.field_7062.getX());
-        int l = MathHelper.floor(this.field_7062.getZ());
+        int k = this.field_7062.getBlockX();
+        int l = this.field_7062.getBlockZ();
         double d = k - this.dragon.getX();
         double e = l - this.dragon.getZ();
         double f = MathHelper.sqrt(d * d + e * e);

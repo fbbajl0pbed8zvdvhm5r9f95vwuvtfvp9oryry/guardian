@@ -8,6 +8,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
+import net.minecraft.block.CandleBlock;
+import net.minecraft.block.CandleCakeBlock;
 import net.minecraft.block.CarvedPumpkinBlock;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.FluidDrainable;
@@ -416,7 +418,7 @@ public interface DispenserBehavior {
                 BlockState blockState = world.getBlockState(blockPos);
                 if (AbstractFireBlock.method_30032(world, blockPos, direction)) {
                     world.setBlockState(blockPos, AbstractFireBlock.getState(world, blockPos));
-                } else if (CampfireBlock.method_30035(blockState)) {
+                } else if (CampfireBlock.method_30035(blockState) || CandleBlock.canBeLit(blockState) || CandleCakeBlock.canBeLit(blockState)) {
                     world.setBlockState(blockPos, blockState.with(Properties.LIT, true));
                 } else if (blockState.getBlock() instanceof TntBlock) {
                     TntBlock.primeTnt(world, blockPos);
@@ -552,7 +554,7 @@ public interface DispenserBehavior {
                     ServerWorld serverWorld = pointer.getWorld();
                     BlockPos blockPos = pointer.getBlockPos().offset(pointer.getBlockState().get(DispenserBlock.FACING));
                     BlockState blockState = serverWorld.getBlockState(blockPos);
-                    if (blockState.method_27851(BlockTags.BEEHIVES, abstractBlockState -> abstractBlockState.contains(BeehiveBlock.HONEY_LEVEL))
+                    if (blockState.isIn(BlockTags.BEEHIVES, abstractBlockState -> abstractBlockState.contains(BeehiveBlock.HONEY_LEVEL))
                         && blockState.get(BeehiveBlock.HONEY_LEVEL) >= 5) {
                         ((BeehiveBlock)blockState.getBlock()).takeHoney(serverWorld, blockState, blockPos, null, BeehiveBlockEntity.BeeState.BEE_RELEASED);
                         this.setSuccess(true);

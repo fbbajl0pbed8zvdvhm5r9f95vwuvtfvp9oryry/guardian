@@ -4,11 +4,9 @@ import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5552;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.CommandBlock;
-import net.minecraft.block.JigsawBlock;
-import net.minecraft.block.StructureBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.recipebook.ClientRecipeBook;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -70,7 +68,7 @@ public class ClientPlayerInteractionManager {
     }
 
     public void copyAbilities(PlayerEntity player) {
-        this.gameMode.setAbilities(player.abilities);
+        this.gameMode.setAbilities(player.getAbilities());
     }
 
     public void setPreviousGameMode(GameMode gameMode) {
@@ -83,7 +81,7 @@ public class ClientPlayerInteractionManager {
         }
 
         this.gameMode = gameMode;
-        this.gameMode.setAbilities(this.client.player.abilities);
+        this.gameMode.setAbilities(this.client.player.getAbilities());
     }
 
     public boolean hasStatusBars() {
@@ -102,7 +100,7 @@ public class ClientPlayerInteractionManager {
         }
 
         Block block = blockState.getBlock();
-        if ((block instanceof CommandBlock || block instanceof StructureBlock || block instanceof JigsawBlock) && !this.client.player.isCreativeLevelTwoOp()) {
+        if (block instanceof class_5552 && !this.client.player.isCreativeLevelTwoOp()) {
             return false;
         }
 
@@ -251,7 +249,7 @@ public class ClientPlayerInteractionManager {
         ItemStack itemStack = this.client.player.getMainHandStack();
         boolean bl = this.selectedStack.isEmpty() && itemStack.isEmpty();
         if (!this.selectedStack.isEmpty() && !itemStack.isEmpty()) {
-            bl = itemStack.getItem() == this.selectedStack.getItem()
+            bl = itemStack.isOf(this.selectedStack.getItem())
                 && ItemStack.areTagsEqual(itemStack, this.selectedStack)
                 && (itemStack.isDamageable() || itemStack.getDamage() == this.selectedStack.getDamage());
         }
@@ -260,7 +258,7 @@ public class ClientPlayerInteractionManager {
     }
 
     private void syncSelectedSlot() {
-        int i = this.client.player.inventory.selectedSlot;
+        int i = this.client.player.getInventory().selectedSlot;
         if (i != this.lastSelectedSlot) {
             this.lastSelectedSlot = i;
             this.networkHandler.sendPacket(new UpdateSelectedSlotC2SPacket(this.lastSelectedSlot));
@@ -364,7 +362,7 @@ public class ClientPlayerInteractionManager {
      * @see net.minecraft.screen.ScreenHandler#onSlotClick(int, int, net.minecraft.screen.slot.SlotActionType, net.minecraft.entity.player.PlayerEntity)
      */
     public ItemStack clickSlot(int syncId, int slotId, int clickData, SlotActionType actionType, PlayerEntity player) {
-        short s = player.currentScreenHandler.getNextActionId(player.inventory);
+        short s = player.currentScreenHandler.getNextActionId(player.getInventory());
         ItemStack itemStack = player.currentScreenHandler.onSlotClick(slotId, clickData, actionType, player);
         this.networkHandler.sendPacket(new ClickSlotC2SPacket(syncId, slotId, clickData, actionType, itemStack, s));
         return itemStack;
@@ -456,7 +454,7 @@ public class ClientPlayerInteractionManager {
         while (this.unacknowledgedPlayerActions.size() >= 50) {
             Pair<BlockPos, PlayerActionC2SPacket.Action> pair = this.unacknowledgedPlayerActions.firstKey();
             this.unacknowledgedPlayerActions.removeFirst();
-            LOGGER.error("Too many unacked block actions, dropping " + pair);
+            LOGGER.error("Too many unacked block actions, dropping {}", pair);
         }
     }
 }

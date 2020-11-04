@@ -99,7 +99,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
                 .createExplosion(
                     this, this.getX(), this.getY(), this.getZ(), (float)(4.0 + this.random.nextDouble() * 1.5 * d), Explosion.DestructionType.BREAK
                 );
-            this.remove();
+            this.discard();
         }
     }
 

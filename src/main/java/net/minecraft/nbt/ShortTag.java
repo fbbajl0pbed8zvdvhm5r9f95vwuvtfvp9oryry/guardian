@@ -3,8 +3,7 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
+import net.minecraft.class_5627;
 
 public class ShortTag extends AbstractNumberTag {
     public static final TagReader<ShortTag> READER = new TagReader<ShortTag>() {
@@ -35,7 +34,7 @@ public class ShortTag extends AbstractNumberTag {
     }
 
     public static ShortTag of(short value) {
-        return value >= -128 && value <= 1024 ? ShortTag.Cache.VALUES[value + 128] : new ShortTag(value);
+        return value >= -128 && value <= 1024 ? ShortTag.Cache.VALUES[value - -128] : new ShortTag(value);
     }
 
     @Override
@@ -53,11 +52,6 @@ public class ShortTag extends AbstractNumberTag {
         return READER;
     }
 
-    @Override
-    public String toString() {
-        return this.value + "s";
-    }
-
     public ShortTag copy() {
         return this;
     }
@@ -73,9 +67,8 @@ public class ShortTag extends AbstractNumberTag {
     }
 
     @Override
-    public Text toText(String indent, int depth) {
-        Text text = new LiteralText("s").formatted(RED);
-        return new LiteralText(String.valueOf(this.value)).append(text).formatted(GOLD);
+    public void method_32289(class_5627 lvt1) {
+        lvt1.method_32301(this);
     }
 
     @Override

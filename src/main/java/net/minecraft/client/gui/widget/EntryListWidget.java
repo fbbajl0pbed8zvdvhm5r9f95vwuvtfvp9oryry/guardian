@@ -18,6 +18,7 @@ import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
@@ -175,7 +176,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
             this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             float f = 32.0F;
-            bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
             bufferBuilder.vertex(this.left, this.bottom, 0.0)
                 .texture(this.left / 32.0F, (this.bottom + (int)this.getScrollAmount()) / 32.0F)
                 .color(32, 32, 32, 255)
@@ -208,7 +209,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
             RenderSystem.depthFunc(519);
             float g = 32.0F;
             int m = -100;
-            bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
             bufferBuilder.vertex(this.left, this.top, -100.0).texture(0.0F, this.top / 32.0F).color(64, 64, 64, 255).next();
             bufferBuilder.vertex(this.left + this.width, this.top, -100.0).texture(this.width / 32.0F, this.top / 32.0F).color(64, 64, 64, 255).next();
             bufferBuilder.vertex(this.left + this.width, 0.0, -100.0).texture(this.width / 32.0F, 0.0F).color(64, 64, 64, 255).next();
@@ -228,7 +229,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
             RenderSystem.shadeModel(7425);
             RenderSystem.disableTexture();
             int n = 4;
-            bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
             bufferBuilder.vertex(this.left, this.top + 4, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 0).next();
             bufferBuilder.vertex(this.right, this.top + 4, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 0).next();
             bufferBuilder.vertex(this.right, this.top, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 255).next();
@@ -250,7 +251,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
                 q = this.top;
             }
 
-            bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
             bufferBuilder.vertex(i, this.bottom, 0.0).texture(0.0F, 1.0F).color(0, 0, 0, 255).next();
             bufferBuilder.vertex(j, this.bottom, 0.0).texture(1.0F, 1.0F).color(0, 0, 0, 255).next();
             bufferBuilder.vertex(j, this.top, 0.0).texture(1.0F, 0.0F).color(0, 0, 0, 255).next();
@@ -457,14 +458,14 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
                     RenderSystem.disableTexture();
                     float f = this.isFocused() ? 1.0F : 0.5F;
                     RenderSystem.color4f(f, f, f, 1.0F);
-                    bufferBuilder.begin(7, VertexFormats.POSITION);
+                    bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
                     bufferBuilder.vertex(p, m + n + 2, 0.0).next();
                     bufferBuilder.vertex(q, m + n + 2, 0.0).next();
                     bufferBuilder.vertex(q, m - 2, 0.0).next();
                     bufferBuilder.vertex(p, m - 2, 0.0).next();
                     tessellator.draw();
                     RenderSystem.color4f(0.0F, 0.0F, 0.0F, 1.0F);
-                    bufferBuilder.begin(7, VertexFormats.POSITION);
+                    bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
                     bufferBuilder.vertex(p + 1, m + n + 1, 0.0).next();
                     bufferBuilder.vertex(q - 1, m + n + 1, 0.0).next();
                     bufferBuilder.vertex(q - 1, m - 1, 0.0).next();
@@ -565,6 +566,19 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         @Deprecated
         private EntryListWidget<E> list;
 
+        /**
+         * Renders an entry in a list.
+         * 
+         * @param matrices the matrix stack used for rendering
+         * @param index the index of the entry
+         * @param y the Y coordinate of the entry
+         * @param x the X coordinate of the entry
+         * @param entryWidth the width of the entry
+         * @param entryHeight the height of the entry
+         * @param mouseX the X coordinate of the mouse
+         * @param mouseY the Y coordinate of the mouse
+         * @param hovered whether the mouse is hovering over the entry
+         */
         public abstract void render(
             MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
         );

@@ -8,6 +8,7 @@ import java.util.function.Function;
 import net.minecraft.command.argument.IdentifierArgumentType;
 import net.minecraft.command.argument.NbtPathArgumentType;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.DataCommand;
@@ -70,7 +71,7 @@ public class StorageDataObject implements DataCommandObject {
 
     @Override
     public Text feedbackQuery(Tag tag) {
-        return new TranslatableText("commands.data.storage.query", this.id, tag.toText());
+        return new TranslatableText("commands.data.storage.query", this.id, NbtHelper.method_32270(tag));
     }
 
     @Override

@@ -23,7 +23,7 @@ public class ElytraSoundInstance extends MovingSoundInstance {
     @Override
     public void tick() {
         this.tickCount++;
-        if (!this.player.removed && (this.tickCount <= 20 || this.player.isFallFlying())) {
+        if (!this.player.isRemoved() && (this.tickCount <= 20 || this.player.isFallFlying())) {
             this.x = (float)this.player.getX();
             this.y = (float)this.player.getY();
             this.z = (float)this.player.getZ();

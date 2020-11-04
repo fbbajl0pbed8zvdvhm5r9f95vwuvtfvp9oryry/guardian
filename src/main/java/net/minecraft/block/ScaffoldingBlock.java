@@ -54,7 +54,7 @@ public class ScaffoldingBlock extends Block implements Waterloggable {
 
     @Override
     public boolean canReplace(BlockState state, ItemPlacementContext context) {
-        return context.getStack().getItem() == this.asItem();
+        return context.getStack().isOf(this.asItem());
     }
 
     @Override

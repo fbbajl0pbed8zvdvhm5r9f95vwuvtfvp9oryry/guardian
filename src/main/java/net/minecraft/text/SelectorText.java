@@ -24,7 +24,7 @@ public class SelectorText extends BaseText implements ParsableText {
             EntitySelectorReader entitySelectorReader = new EntitySelectorReader(new StringReader(pattern));
             entitySelector = entitySelectorReader.read();
         } catch (CommandSyntaxException commandSyntaxException) {
-            LOGGER.warn("Invalid selector component: {}", pattern, commandSyntaxException.getMessage());
+            LOGGER.warn("Invalid selector component: {}: {}", pattern, commandSyntaxException.getMessage());
         }
 
         this.selector = entitySelector;

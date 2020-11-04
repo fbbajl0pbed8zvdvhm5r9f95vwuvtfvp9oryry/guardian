@@ -61,7 +61,7 @@ public class ProfilingResourceReloader extends ResourceReloader<ProfilingResourc
     private void finish(List<ProfilingResourceReloader.Summary> summaries) {
         this.reloadTimer.stop();
         int i = 0;
-        LOGGER.info("Resource reload finished after " + this.reloadTimer.elapsed(TimeUnit.MILLISECONDS) + " ms");
+        LOGGER.info("Resource reload finished after {} ms", this.reloadTimer.elapsed(TimeUnit.MILLISECONDS));
 
         for (ProfilingResourceReloader.Summary summary : summaries) {
             ProfileResult profileResult = summary.prepareProfile;
@@ -70,11 +70,11 @@ public class ProfilingResourceReloader extends ResourceReloader<ProfilingResourc
             int k = (int)(summary.applyTimeMs.get() / 1000000.0);
             int l = j + k;
             String string = summary.name;
-            LOGGER.info(string + " took approximately " + l + " ms (" + j + " ms preparing, " + k + " ms applying)");
+            LOGGER.info("{} took approximately {} ms ({} ms preparing, {} ms applying)", string, l, j, k);
             i += k;
         }
 
-        LOGGER.info("Total blocking time: " + i + " ms");
+        LOGGER.info("Total blocking time: {} ms", i);
     }
 
     public static class Summary {

@@ -8,22 +8,17 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.resource.metadata.PackResourceMetadata;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class ResourcePackProfile implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final PackResourceMetadata BROKEN_PACK_META = new PackResourceMetadata(
-        new TranslatableText("resourcePack.broken_assets").formatted(Formatting.RED, Formatting.ITALIC), SharedConstants.getGameVersion().getPackVersion()
-    );
     private final String name;
     private final Supplier<ResourcePack> packGetter;
     private final Text displayName;
@@ -45,15 +40,10 @@ public class ResourcePackProfile implements AutoCloseable {
     ) {
         try (ResourcePack resourcePack = packFactory.get()) {
             PackResourceMetadata packResourceMetadata = resourcePack.parseMetadata(PackResourceMetadata.READER);
-            if (alwaysEnabled && packResourceMetadata == null) {
-                LOGGER.error(
-                    "Broken/missing pack.mcmeta detected, fudging it into existance. Please check that your launcher has downloaded all assets for the game correctly!"
-                );
-                packResourceMetadata = BROKEN_PACK_META;
-            }
-
             if (packResourceMetadata != null) {
-                return containerFactory.create(name, alwaysEnabled, packFactory, resourcePack, packResourceMetadata, insertionPosition, resourcePackSource);
+                return containerFactory.create(
+                    name, new LiteralText(resourcePack.getName()), alwaysEnabled, packFactory, packResourceMetadata, insertionPosition, resourcePackSource
+                );
             }
 
             LOGGER.warn("Couldn't find pack meta for pack {}", name);
@@ -88,24 +78,15 @@ public class ResourcePackProfile implements AutoCloseable {
 
     public ResourcePackProfile(
         String name,
+        Text displayName,
         boolean alwaysEnabled,
         Supplier<ResourcePack> packFactory,
-        ResourcePack pack,
         PackResourceMetadata metadata,
+        ResourceType type,
         ResourcePackProfile.InsertionPosition direction,
         ResourcePackSource source
     ) {
-        this(
-            name,
-            alwaysEnabled,
-            packFactory,
-            new LiteralText(pack.getName()),
-            metadata.getDescription(),
-            ResourcePackCompatibility.from(metadata.getPackFormat()),
-            direction,
-            false,
-            source
-        );
+        this(name, alwaysEnabled, packFactory, displayName, metadata.getDescription(), ResourcePackCompatibility.from(metadata, type), direction, false, source);
     }
 
     @Environment(EnvType.CLIENT)
@@ -186,9 +167,9 @@ public class ResourcePackProfile implements AutoCloseable {
         @Nullable
         ResourcePackProfile create(
             String name,
+            Text displayName,
             boolean alwaysEnabled,
             Supplier<ResourcePack> packFactory,
-            ResourcePack pack,
             PackResourceMetadata metadata,
             ResourcePackProfile.InsertionPosition initialPosition,
             ResourcePackSource source

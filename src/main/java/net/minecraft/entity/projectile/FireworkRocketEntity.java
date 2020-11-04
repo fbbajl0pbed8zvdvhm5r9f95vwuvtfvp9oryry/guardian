@@ -19,8 +19,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.network.Packet;
-import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -177,7 +175,7 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
     private void explodeAndRemove() {
         this.world.sendEntityStatus(this, (byte)17);
         this.explode();
-        this.remove();
+        this.discard();
     }
 
     @Override
@@ -320,11 +318,6 @@ public class FireworkRocketEntity extends ProjectileEntity implements FlyingItem
     @Override
     public boolean isAttackable() {
         return false;
-    }
-
-    @Override
-    public Packet<?> createSpawnPacket() {
-        return new EntitySpawnS2CPacket(this);
     }
 }
 

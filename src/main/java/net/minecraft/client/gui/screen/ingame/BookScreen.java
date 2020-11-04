@@ -14,7 +14,6 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.PageTurnWidget;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.WrittenBookItem;
@@ -270,11 +269,10 @@ public class BookScreen extends Screen {
         }
 
         static BookScreen.Contents create(ItemStack stack) {
-            Item item = stack.getItem();
-            if (item == Items.WRITTEN_BOOK) {
+            if (stack.isOf(Items.WRITTEN_BOOK)) {
                 return new BookScreen.WrittenBookContents(stack);
             } else {
-                return item == Items.WRITABLE_BOOK ? new BookScreen.WritableBookContents(stack) : BookScreen.EMPTY_PROVIDER;
+                return stack.isOf(Items.WRITABLE_BOOK) ? new BookScreen.WritableBookContents(stack) : BookScreen.EMPTY_PROVIDER;
             }
         }
     }

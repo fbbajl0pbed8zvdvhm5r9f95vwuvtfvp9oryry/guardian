@@ -415,7 +415,7 @@ public class CatEntity extends TameableEntity {
                     DyeColor dyeColor = ((DyeItem)item).getColor();
                     if (dyeColor != this.getCollarColor()) {
                         this.setCollarColor(dyeColor);
-                        if (!player.abilities.creativeMode) {
+                        if (!player.getAbilities().creativeMode) {
                             itemStack.decrement(1);
                         }
 
@@ -525,7 +525,7 @@ public class CatEntity extends TameableEntity {
 
                 BlockPos blockPos = this.owner.getBlockPos();
                 BlockState blockState = this.cat.world.getBlockState(blockPos);
-                if (blockState.getBlock().isIn(BlockTags.BEDS)) {
+                if (blockState.isIn(BlockTags.BEDS)) {
                     this.bedPos = blockState.method_28500(BedBlock.FACING)
                         .map(direction -> blockPos.offset(direction.getOpposite()))
                         .orElseGet(() -> new BlockPos(blockPos));

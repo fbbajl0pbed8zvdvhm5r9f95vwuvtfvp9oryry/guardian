@@ -69,7 +69,7 @@ public class RespawnAnchorBlock extends Block {
 
         if (isChargeItem(itemStack) && canCharge(state)) {
             charge(world, pos, state);
-            if (!player.abilities.creativeMode) {
+            if (!player.getAbilities().creativeMode) {
                 itemStack.decrement(1);
             }
 
@@ -110,7 +110,7 @@ public class RespawnAnchorBlock extends Block {
     }
 
     private static boolean isChargeItem(ItemStack stack) {
-        return stack.getItem() == Items.GLOWSTONE;
+        return stack.isOf(Items.GLOWSTONE);
     }
 
     private static boolean canCharge(BlockState state) {

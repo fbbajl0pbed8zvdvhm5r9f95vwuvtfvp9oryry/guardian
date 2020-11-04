@@ -5,7 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
@@ -84,7 +84,7 @@ public class CommandFunction {
         }
 
         @Override
-        public void execute(CommandFunctionManager manager, ServerCommandSource source, ArrayDeque<CommandFunctionManager.Entry> stack, int maxChainLength) throws CommandSyntaxException {
+        public void execute(CommandFunctionManager manager, ServerCommandSource source, Deque<CommandFunctionManager.Entry> deque, int maxChainLength) throws CommandSyntaxException {
             manager.getDispatcher()
                 .execute(new ParseResults<>(this.parsed.getContext().withSource(source), this.parsed.getReader(), this.parsed.getExceptions()));
         }
@@ -96,7 +96,7 @@ public class CommandFunction {
     }
 
     public interface Element {
-        void execute(CommandFunctionManager manager, ServerCommandSource source, ArrayDeque<CommandFunctionManager.Entry> stack, int maxChainLength) throws CommandSyntaxException;
+        void execute(CommandFunctionManager manager, ServerCommandSource source, Deque<CommandFunctionManager.Entry> deque, int maxChainLength) throws CommandSyntaxException;
     }
 
     public static class FunctionElement implements CommandFunction.Element {
@@ -107,14 +107,14 @@ public class CommandFunction {
         }
 
         @Override
-        public void execute(CommandFunctionManager manager, ServerCommandSource source, ArrayDeque<CommandFunctionManager.Entry> stack, int maxChainLength) {
+        public void execute(CommandFunctionManager manager, ServerCommandSource source, Deque<CommandFunctionManager.Entry> deque, int maxChainLength) {
             this.function.get(manager).ifPresent(commandFunction -> {
                 CommandFunction.Element[] elements = commandFunction.getElements();
-                int j = maxChainLength - stack.size();
+                int j = maxChainLength - deque.size();
                 int k = Math.min(elements.length, j);
 
                 for (int l = k - 1; l >= 0; l--) {
-                    stack.addFirst(new CommandFunctionManager.Entry(manager, source, elements[l]));
+                    deque.addFirst(new CommandFunctionManager.Entry(manager, source, elements[l]));
                 }
             });
         }

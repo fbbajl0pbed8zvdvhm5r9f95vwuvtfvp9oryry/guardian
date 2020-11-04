@@ -9,15 +9,16 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.BookModel;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class LecternBlockEntityRenderer extends BlockEntityRenderer<LecternBlockEntity> {
-    private final BookModel book = new BookModel();
+public class LecternBlockEntityRenderer implements BlockEntityRenderer<LecternBlockEntity> {
+    private final BookModel book;
 
-    public LecternBlockEntityRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        super(blockEntityRenderDispatcher);
+    public LecternBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
+        this.book = new BookModel(context.getLayerModelPart(EntityModelLayers.BOOK));
     }
 
     public void render(LecternBlockEntity lecternBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {

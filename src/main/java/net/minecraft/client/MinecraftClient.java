@@ -46,6 +46,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_5599;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -80,7 +81,6 @@ import net.minecraft.client.gui.screen.advancement.AdvancementsScreen;
 import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.multiplayer.SocialInteractionsScreen;
 import net.minecraft.client.gui.screen.recipebook.RecipeResultCollection;
 import net.minecraft.client.gui.screen.world.EditWorldScreen;
@@ -107,6 +107,7 @@ import net.minecraft.client.render.BufferBuilderStorage;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.BlockModels;
@@ -114,6 +115,8 @@ import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.debug.DebugRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.entity.EntityRenderers;
+import net.minecraft.client.render.item.BuiltinModelItemRenderer;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.model.BakedModel;
@@ -152,20 +155,11 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.decoration.ArmorStandEntity;
-import net.minecraft.entity.decoration.EndCrystalEntity;
-import net.minecraft.entity.decoration.ItemFrameEntity;
-import net.minecraft.entity.decoration.LeashKnotEntity;
-import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.entity.vehicle.AbstractMinecartEntity;
-import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.item.SkullItem;
-import net.minecraft.item.SpawnEggItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -299,7 +293,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final SplashTextResourceSupplier splashTextLoader;
     private final VideoWarningManager videoWarningManager;
     private final MinecraftSessionService sessionService;
-    private final SocialInteractionsService field_26902;
+    private final SocialInteractionsService socialInteractionsService;
     private final PlayerSkinProvider skinProvider;
     private final BakedModelManager bakedModelManager;
     private final BlockRenderManager blockRenderManager;
@@ -309,6 +303,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final MinecraftClientGame game = new MinecraftClientGame(this);
     private final TutorialManager tutorialManager;
     private final SocialInteractionsManager socialInteractionsManager;
+    private final class_5599 field_27387;
+    private final BlockEntityRenderDispatcher field_27388;
     public static byte[] memoryReservedForCrash = new byte[10485760];
     @Nullable
     public ClientPlayerInteractionManager interactionManager;
@@ -387,12 +383,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourcePackManager = new ResourcePackManager(
             MinecraftClient::createResourcePackProfile,
             this.builtinPackProvider,
-            new FileResourcePackProvider(this.resourcePackDir, ResourcePackSource.field_25347)
+            new FileResourcePackProvider(this.resourcePackDir, ResourcePackSource.PACK_SOURCE_NONE)
         );
         this.netProxy = args.network.netProxy;
         YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.netProxy);
         this.sessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
-        this.field_26902 = this.method_31382(yggdrasilAuthenticationService, args);
+        this.socialInteractionsService = this.method_31382(yggdrasilAuthenticationService, args);
         this.session = args.network.session;
         LOGGER.info("Setting user: {}", this.session.getUsername());
         LOGGER.debug("(Session ID is {})", this.session.getSessionId());
@@ -480,15 +476,22 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.itemColors = ItemColors.create(this.blockColors);
         this.bakedModelManager = new BakedModelManager(this.textureManager, this.blockColors, this.options.mipmapLevels);
         this.resourceManager.registerListener(this.bakedModelManager);
-        this.itemRenderer = new ItemRenderer(this.textureManager, this.bakedModelManager, this.itemColors);
-        this.entityRenderDispatcher = new EntityRenderDispatcher(this.textureManager, this.itemRenderer, this.resourceManager, this.textRenderer, this.options);
+        this.field_27387 = new class_5599();
+        this.resourceManager.registerListener(this.field_27387);
+        this.field_27388 = new BlockEntityRenderDispatcher(this.textRenderer, this.field_27387, this::getBlockRenderManager);
+        this.resourceManager.registerListener(this.field_27388);
+        BuiltinModelItemRenderer builtinModelItemRenderer = new BuiltinModelItemRenderer(this.field_27388, this.field_27387);
+        this.resourceManager.registerListener(builtinModelItemRenderer);
+        this.itemRenderer = new ItemRenderer(this.textureManager, this.bakedModelManager, this.itemColors, builtinModelItemRenderer);
+        this.entityRenderDispatcher = new EntityRenderDispatcher(this.textureManager, this.itemRenderer, this.textRenderer, this.options, this.field_27387);
+        this.resourceManager.registerListener(this.entityRenderDispatcher);
         this.heldItemRenderer = new HeldItemRenderer(this);
         this.resourceManager.registerListener(this.itemRenderer);
         this.bufferBuilders = new BufferBuilderStorage();
         this.gameRenderer = new GameRenderer(this, this.resourceManager, this.bufferBuilders);
         this.resourceManager.registerListener(this.gameRenderer);
-        this.socialInteractionsManager = new SocialInteractionsManager(this, this.field_26902);
-        this.blockRenderManager = new BlockRenderManager(this.bakedModelManager.getBlockModels(), this.blockColors);
+        this.socialInteractionsManager = new SocialInteractionsManager(this, this.socialInteractionsService);
+        this.blockRenderManager = new BlockRenderManager(this.bakedModelManager.getBlockModels(), builtinModelItemRenderer, this.blockColors);
         this.resourceManager.registerListener(this.blockRenderManager);
         this.worldRenderer = new WorldRenderer(this, this.bufferBuilders);
         this.resourceManager.registerListener(this.worldRenderer);
@@ -819,6 +822,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         bl |= HandledScreens.validateScreens();
+        bl |= EntityRenderers.method_32172();
         if (bl) {
             throw new IllegalStateException("Your game data is foobar, fix the errors above!");
         }
@@ -849,11 +853,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             } else {
                 this.player.requestRespawn();
             }
-        }
-
-        if (screen instanceof TitleScreen || screen instanceof MultiplayerScreen) {
-            this.options.debugEnabled = false;
-            this.inGameHud.getChatHud().clear(true);
         }
 
         this.currentScreen = screen;
@@ -1168,7 +1167,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         int j = this.window.getFramebufferWidth() - 160 - 10;
         int k = this.window.getFramebufferHeight() - 320;
         RenderSystem.enableBlend();
-        bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
+        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
         bufferBuilder.vertex(j - 176.0F, k - 96.0F - 16.0F, 0.0).color(200, 0, 0, 0).next();
         bufferBuilder.vertex(j - 176.0F, k + 320, 0.0).color(200, 0, 0, 0).next();
         bufferBuilder.vertex(j + 176.0F, k + 320, 0.0).color(200, 0, 0, 0).next();
@@ -1179,7 +1178,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
         for (ProfilerTiming profilerTiming2 : list) {
             int l = MathHelper.floor(profilerTiming2.parentSectionUsagePercentage / 4.0) + 1;
-            bufferBuilder.begin(6, VertexFormats.POSITION_COLOR);
+            bufferBuilder.begin(VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION_COLOR);
             int m = profilerTiming2.getColor();
             int n = m >> 16 & 0xFF;
             int o = m >> 8 & 0xFF;
@@ -1194,7 +1193,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
 
             tessellator.draw();
-            bufferBuilder.begin(5, VertexFormats.POSITION_COLOR);
+            bufferBuilder.begin(VertexFormat.DrawMode.TRIANGLE_STRIP, VertexFormats.POSITION_COLOR);
 
             for (int r = l; r >= 0; r--) {
                 float s = (float)((d + profilerTiming2.parentSectionUsagePercentage * r / l) * (float) (Math.PI * 2) / 100.0);
@@ -1503,8 +1502,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
             this.profiler.swap("animateTick");
             if (!this.paused && this.world != null) {
-                this.world
-                    .doRandomBlockDisplayTicks(MathHelper.floor(this.player.getX()), MathHelper.floor(this.player.getY()), MathHelper.floor(this.player.getZ()));
+                this.world.doRandomBlockDisplayTicks(this.player.getBlockX(), this.player.getBlockY(), this.player.getBlockZ());
             }
 
             this.profiler.swap("particles");
@@ -1547,7 +1545,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 if (this.player.isSpectator()) {
                     this.inGameHud.getSpectatorHud().selectSlot(i);
                 } else if (!this.player.isCreative() || this.currentScreen != null || !bl2 && !bl) {
-                    this.player.inventory.selectedSlot = i;
+                    this.player.getInventory().selectedSlot = i;
                 } else {
                     CreativeInventoryScreen.onHotbarKeyPress(this, i, bl2, bl);
                 }
@@ -1685,7 +1683,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                     .setLifecycle(Lifecycle.stable())
                     .flatMap(jsonElement -> GeneratorOptions.CODEC.parse(registryOps, jsonElement));
                 GeneratorOptions generatorOptions2 = dataResult.resultOrPartial(
-                        Util.method_29188("Error reading worldgen settings after loading data packs: ", LOGGER::error)
+                        Util.addPrefix("Error reading worldgen settings after loading data packs: ", LOGGER::error)
                     )
                     .orElse(generatorOptions);
                 return new LevelProperties(levelInfo, generatorOptions2, dataResult.lifecycle());
@@ -1876,6 +1874,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     ) throws InterruptedException, ExecutionException {
         DataPackSettings dataPackSettings = function.apply(session);
         ResourcePackManager resourcePackManager = new ResourcePackManager(
+            ResourceType.SERVER_DATA,
             new VanillaDataPackProvider(),
             new FileResourcePackProvider(session.getDirectory(WorldSavePath.DATAPACKS).toFile(), ResourcePackSource.PACK_SOURCE_WORLD)
         );
@@ -1972,12 +1971,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private void setWorld(@Nullable ClientWorld world) {
         this.worldRenderer.setWorld(world);
         this.particleManager.setWorld(world);
-        BlockEntityRenderDispatcher.INSTANCE.setWorld(world);
+        this.field_27388.setWorld(world);
         this.updateWindowTitle();
     }
 
     public boolean isMultiplayerEnabled() {
-        return this.multiplayerEnabled && this.field_26902.serversAllowed();
+        return this.multiplayerEnabled && this.socialInteractionsService.serversAllowed();
     }
 
     /**
@@ -1988,12 +1987,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
      */
     public boolean shouldBlockMessages(UUID sender) {
         return this.isOnlineChatEnabled()
-            ? this.socialInteractionsManager.method_31391(sender)
+            ? this.socialInteractionsManager.isPlayerMuted(sender)
             : (this.player == null || !sender.equals(this.player.getUuid())) && !sender.equals(Util.NIL_UUID);
     }
 
     public boolean isOnlineChatEnabled() {
-        return this.onlineChatEnabled && this.field_26902.chatAllowed();
+        return this.onlineChatEnabled && this.socialInteractionsService.chatAllowed();
     }
 
     public final boolean isDemo() {
@@ -2023,24 +2022,24 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     private void doItemPick() {
         if (this.crosshairTarget != null && this.crosshairTarget.getType() != HitResult.Type.MISS) {
-            boolean bl = this.player.abilities.creativeMode;
+            boolean bl = this.player.getAbilities().creativeMode;
             BlockEntity blockEntity = null;
             HitResult.Type type = this.crosshairTarget.getType();
             ItemStack itemStack;
             if (type == HitResult.Type.BLOCK) {
                 BlockPos blockPos = ((BlockHitResult)this.crosshairTarget).getBlockPos();
                 BlockState blockState = this.world.getBlockState(blockPos);
-                Block block = blockState.getBlock();
                 if (blockState.isAir()) {
                     return;
                 }
 
+                Block block = blockState.getBlock();
                 itemStack = block.getPickStack(this.world, blockPos, blockState);
                 if (itemStack.isEmpty()) {
                     return;
                 }
 
-                if (bl && Screen.hasControlDown() && block.hasBlockEntity()) {
+                if (bl && Screen.hasControlDown() && blockState.hasBlockEntity()) {
                     blockEntity = this.world.getBlockEntity(blockPos);
                 }
             } else {
@@ -2049,55 +2048,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 }
 
                 Entity entity = ((EntityHitResult)this.crosshairTarget).getEntity();
-                if (entity instanceof PaintingEntity) {
-                    itemStack = new ItemStack(Items.PAINTING);
-                } else if (entity instanceof LeashKnotEntity) {
-                    itemStack = new ItemStack(Items.LEAD);
-                } else if (entity instanceof ItemFrameEntity) {
-                    ItemFrameEntity itemFrameEntity = (ItemFrameEntity)entity;
-                    ItemStack itemStack4 = itemFrameEntity.getHeldItemStack();
-                    if (itemStack4.isEmpty()) {
-                        itemStack = new ItemStack(Items.ITEM_FRAME);
-                    } else {
-                        itemStack = itemStack4.copy();
-                    }
-                } else if (entity instanceof AbstractMinecartEntity) {
-                    AbstractMinecartEntity abstractMinecartEntity = (AbstractMinecartEntity)entity;
-                    Item item;
-                    switch (abstractMinecartEntity.getMinecartType()) {
-                        case FURNACE:
-                            item = Items.FURNACE_MINECART;
-                            break;
-                        case CHEST:
-                            item = Items.CHEST_MINECART;
-                            break;
-                        case TNT:
-                            item = Items.TNT_MINECART;
-                            break;
-                        case HOPPER:
-                            item = Items.HOPPER_MINECART;
-                            break;
-                        case COMMAND_BLOCK:
-                            item = Items.COMMAND_BLOCK_MINECART;
-                            break;
-                        default:
-                            item = Items.MINECART;
-                    }
-
-                    itemStack = new ItemStack(item);
-                } else if (entity instanceof BoatEntity) {
-                    itemStack = new ItemStack(((BoatEntity)entity).asItem());
-                } else if (entity instanceof ArmorStandEntity) {
-                    itemStack = new ItemStack(Items.ARMOR_STAND);
-                } else if (entity instanceof EndCrystalEntity) {
-                    itemStack = new ItemStack(Items.END_CRYSTAL);
-                } else {
-                    SpawnEggItem spawnEggItem = SpawnEggItem.forEntity(entity.getType());
-                    if (spawnEggItem == null) {
-                        return;
-                    }
-
-                    itemStack = new ItemStack(spawnEggItem);
+                itemStack = entity.getPickBlockStack();
+                if (itemStack == null) {
+                    return;
                 }
             }
 
@@ -2111,7 +2064,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
                 LOGGER.warn("Picking on: [{}] {} gave null item", type, string);
             } else {
-                PlayerInventory playerInventory = this.player.inventory;
+                PlayerInventory playerInventory = this.player.getInventory();
                 if (blockEntity != null) {
                     this.addBlockEntityNbt(itemStack, blockEntity);
                 }
@@ -2363,7 +2316,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 Biome.Category category = this.player.world.getBiome(this.player.getBlockPos()).getCategory();
                 if (!this.musicTracker.isPlayingType(MusicType.UNDERWATER)
                     && (!this.player.isSubmergedInWater() || category != Biome.Category.OCEAN && category != Biome.Category.RIVER)) {
-                    return this.player.world.getRegistryKey() != World.NETHER && this.player.abilities.creativeMode && this.player.abilities.allowFlying
+                    return this.player.world.getRegistryKey() != World.NETHER
+                            && this.player.getAbilities().creativeMode
+                            && this.player.getAbilities().allowFlying
                         ? MusicType.CREATIVE
                         : this.world.getBiomeAccess().method_27344(this.player.getBlockPos()).getMusic().orElse(MusicType.GAME);
                 } else {
@@ -2422,6 +2377,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     public EntityRenderDispatcher getEntityRenderDispatcher() {
         return this.entityRenderDispatcher;
+    }
+
+    public BlockEntityRenderDispatcher method_31975() {
+        return this.field_27388;
     }
 
     public ItemRenderer getItemRenderer() {
@@ -2536,24 +2495,24 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     private static ResourcePackProfile createResourcePackProfile(
         String name,
-        boolean alwaysEnabled,
-        Supplier<ResourcePack> packFactory,
-        ResourcePack pack,
+        Text text,
+        boolean bl,
+        Supplier<ResourcePack> supplier,
         PackResourceMetadata metadata,
         ResourcePackProfile.InsertionPosition insertionPosition,
         ResourcePackSource source
     ) {
         int i = metadata.getPackFormat();
-        Supplier<ResourcePack> supplier = packFactory;
+        Supplier<ResourcePack> supplier2 = supplier;
         if (i <= 3) {
-            supplier = createV3ResourcePackFactory(supplier);
+            supplier2 = createV3ResourcePackFactory(supplier2);
         }
 
         if (i <= 4) {
-            supplier = createV4ResourcePackFactory(supplier);
+            supplier2 = createV4ResourcePackFactory(supplier2);
         }
 
-        return new ResourcePackProfile(name, alwaysEnabled, supplier, pack, metadata, insertionPosition, source);
+        return new ResourcePackProfile(name, text, bl, supplier2, metadata, ResourceType.CLIENT_RESOURCES, insertionPosition, source);
     }
 
     private static Supplier<ResourcePack> createV3ResourcePackFactory(Supplier<ResourcePack> packFactory) {
@@ -2566,6 +2525,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     public void resetMipmapLevels(int mipmapLevels) {
         this.bakedModelManager.resetMipmapLevels(mipmapLevels);
+    }
+
+    public class_5599 method_31974() {
+        return this.field_27387;
     }
 
     @Environment(EnvType.CLIENT)

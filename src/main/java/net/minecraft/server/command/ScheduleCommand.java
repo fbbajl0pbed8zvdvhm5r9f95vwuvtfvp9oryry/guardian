@@ -102,7 +102,7 @@ public class ScheduleCommand {
             timer.setEvent(string, l, new FunctionTimerCallback(identifier));
             source.sendFeedback(new TranslatableText("commands.schedule.created.function", identifier, i, l), true);
         }).ifRight(tag -> {
-            String string = "#" + identifier.toString();
+            String string = "#" + identifier;
             if (bl) {
                 timer.method_22593(string);
             }

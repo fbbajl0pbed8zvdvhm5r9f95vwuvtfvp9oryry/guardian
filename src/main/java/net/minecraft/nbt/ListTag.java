@@ -1,19 +1,13 @@
 package net.minecraft.nbt;
 
-import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
-import it.unimi.dsi.fastutil.bytes.ByteOpenHashSet;
-import it.unimi.dsi.fastutil.bytes.ByteSet;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import net.minecraft.text.LiteralText;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
+import net.minecraft.class_5627;
 
 public class ListTag extends AbstractListTag<Tag> {
     public static final TagReader<ListTag> READER = new TagReader<ListTag>() {
@@ -50,7 +44,6 @@ public class ListTag extends AbstractListTag<Tag> {
             return "TAG_List";
         }
     };
-    private static final ByteSet NBT_NUMBER_TYPES = new ByteOpenHashSet(Arrays.asList((byte)1, (byte)2, (byte)3, (byte)4, (byte)5, (byte)6));
     private final List<Tag> value;
     private byte type;
 
@@ -91,17 +84,7 @@ public class ListTag extends AbstractListTag<Tag> {
 
     @Override
     public String toString() {
-        StringBuilder stringBuilder = new StringBuilder("[");
-
-        for (int i = 0; i < this.value.size(); i++) {
-            if (i != 0) {
-                stringBuilder.append(',');
-            }
-
-            stringBuilder.append(this.value.get(i));
-        }
-
-        return stringBuilder.append(']').toString();
+        return this.asString();
     }
 
     private void forgetTypeIfEmpty() {
@@ -282,50 +265,8 @@ public class ListTag extends AbstractListTag<Tag> {
     }
 
     @Override
-    public Text toText(String indent, int depth) {
-        if (this.isEmpty()) {
-            return new LiteralText("[]");
-        }
-
-        if (NBT_NUMBER_TYPES.contains(this.type) && this.size() <= 8) {
-            String string = ", ";
-            MutableText mutableText = new LiteralText("[");
-
-            for (int i = 0; i < this.value.size(); i++) {
-                if (i != 0) {
-                    mutableText.append(", ");
-                }
-
-                mutableText.append(this.value.get(i).toText());
-            }
-
-            mutableText.append("]");
-            return mutableText;
-        } else {
-            MutableText mutableText2 = new LiteralText("[");
-            if (!indent.isEmpty()) {
-                mutableText2.append("\n");
-            }
-
-            String string2 = String.valueOf(',');
-
-            for (int j = 0; j < this.value.size(); j++) {
-                MutableText mutableText3 = new LiteralText(Strings.repeat(indent, depth + 1));
-                mutableText3.append(this.value.get(j).toText(indent, depth + 1));
-                if (j != this.value.size() - 1) {
-                    mutableText3.append(string2).append(indent.isEmpty() ? " " : "\n");
-                }
-
-                mutableText2.append(mutableText3);
-            }
-
-            if (!indent.isEmpty()) {
-                mutableText2.append("\n").append(Strings.repeat(indent, depth));
-            }
-
-            mutableText2.append("]");
-            return mutableText2;
-        }
+    public void method_32289(class_5627 lvt1) {
+        lvt1.method_32298(this);
     }
 
     @Override

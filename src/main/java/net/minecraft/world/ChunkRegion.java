@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5575;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;
@@ -139,7 +140,7 @@ public class ChunkRegion implements StructureWorldAccess {
 
     @Override
     public BlockState getBlockState(BlockPos pos) {
-        return this.getChunk(pos.getX() >> 4, pos.getZ() >> 4).getBlockState(pos);
+        return this.getChunk(ChunkSectionPos.getSectionCoord(pos.getX()), ChunkSectionPos.getSectionCoord(pos.getZ())).getBlockState(pos);
     }
 
     @Override
@@ -187,7 +188,7 @@ public class ChunkRegion implements StructureWorldAccess {
         }
 
         if (drop) {
-            BlockEntity blockEntity = blockState.getBlock().hasBlockEntity() ? this.getBlockEntity(pos) : null;
+            BlockEntity blockEntity = blockState.hasBlockEntity() ? this.getBlockEntity(pos) : null;
             Block.dropStacks(blockState, this.world, pos, blockEntity, breakingEntity, ItemStack.EMPTY);
         }
 
@@ -207,23 +208,22 @@ public class ChunkRegion implements StructureWorldAccess {
         BlockState blockState = chunk.getBlockState(pos);
         if (compoundTag != null) {
             if ("DUMMY".equals(compoundTag.getString("id"))) {
-                Block block = blockState.getBlock();
-                if (!(block instanceof BlockEntityProvider)) {
+                if (!blockState.hasBlockEntity()) {
                     return null;
                 }
 
-                blockEntity = ((BlockEntityProvider)block).createBlockEntity(this.world);
+                blockEntity = ((BlockEntityProvider)blockState.getBlock()).createBlockEntity(pos, blockState);
             } else {
-                blockEntity = BlockEntity.createFromTag(blockState, compoundTag);
+                blockEntity = BlockEntity.createFromTag(pos, blockState, compoundTag);
             }
 
             if (blockEntity != null) {
-                chunk.setBlockEntity(pos, blockEntity);
+                chunk.setBlockEntity(blockEntity);
                 return blockEntity;
             }
         }
 
-        if (blockState.getBlock() instanceof BlockEntityProvider) {
+        if (blockState.hasBlockEntity()) {
             LOGGER.warn("Tried to access a block entity before it was created. {}", pos);
         }
 
@@ -238,10 +238,14 @@ public class ChunkRegion implements StructureWorldAccess {
             this.world.onBlockChanged(pos, blockState, state);
         }
 
-        Block block = state.getBlock();
-        if (block.hasBlockEntity()) {
+        if (state.hasBlockEntity()) {
             if (chunk.getStatus().getChunkType() == ChunkStatus.ChunkType.field_12807) {
-                chunk.setBlockEntity(pos, ((BlockEntityProvider)block).createBlockEntity(this));
+                BlockEntity blockEntity = ((BlockEntityProvider)state.getBlock()).createBlockEntity(pos, state);
+                if (blockEntity != null) {
+                    chunk.setBlockEntity(blockEntity);
+                } else {
+                    chunk.removeBlockEntity(pos);
+                }
             } else {
                 CompoundTag compoundTag = new CompoundTag();
                 compoundTag.putInt("x", pos.getX());
@@ -250,7 +254,7 @@ public class ChunkRegion implements StructureWorldAccess {
                 compoundTag.putString("id", "DUMMY");
                 chunk.addPendingBlockEntityTag(compoundTag);
             }
-        } else if (blockState != null && blockState.getBlock().hasBlockEntity()) {
+        } else if (blockState != null && blockState.hasBlockEntity()) {
             chunk.removeBlockEntity(pos);
         }
 
@@ -267,8 +271,8 @@ public class ChunkRegion implements StructureWorldAccess {
 
     @Override
     public boolean spawnEntity(Entity entity) {
-        int i = MathHelper.floor(entity.getX() / 16.0);
-        int j = MathHelper.floor(entity.getZ() / 16.0);
+        int i = ChunkSectionPos.getSectionCoord(entity.getBlockX());
+        int j = ChunkSectionPos.getSectionCoord(entity.getBlockZ());
         this.getChunk(i, j).addEntity(entity);
         return true;
     }
@@ -306,7 +310,7 @@ public class ChunkRegion implements StructureWorldAccess {
 
     @Override
     public LocalDifficulty getLocalDifficulty(BlockPos pos) {
-        if (!this.isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)) {
+        if (!this.isChunkLoaded(ChunkSectionPos.getSectionCoord(pos.getX()), ChunkSectionPos.getSectionCoord(pos.getZ()))) {
             throw new RuntimeException("We are asking a region for a chunk out of bound");
         } else {
             return new LocalDifficulty(this.world.getDifficulty(), this.world.getTimeOfDay(), 0L, this.world.getMoonSize());
@@ -345,7 +349,7 @@ public class ChunkRegion implements StructureWorldAccess {
 
     @Override
     public int getTopY(Heightmap.Type heightmap, int x, int z) {
-        return this.getChunk(x >> 4, z >> 4).sampleHeightmap(heightmap, x & 15, z & 15) + 1;
+        return this.getChunk(ChunkSectionPos.getSectionCoord(x), ChunkSectionPos.getSectionCoord(z)).sampleHeightmap(heightmap, x & 15, z & 15) + 1;
     }
 
     @Override
@@ -371,7 +375,7 @@ public class ChunkRegion implements StructureWorldAccess {
     }
 
     @Override
-    public <T extends Entity> List<T> getEntitiesByClass(Class<? extends T> entityClass, Box box, @Nullable Predicate<? super T> predicate) {
+    public <T extends Entity> List<T> getEntitiesByType(class_5575<Entity, T> lvt1, Box box, Predicate<? super T> predicate) {
         return Collections.emptyList();
     }
 
@@ -388,6 +392,16 @@ public class ChunkRegion implements StructureWorldAccess {
     @Override
     public Stream<? extends StructureStart<?>> getStructures(ChunkSectionPos pos, StructureFeature<?> feature) {
         return this.field_26822.getStructuresWithChildren(pos, feature);
+    }
+
+    @Override
+    public int getSectionCount() {
+        return this.world.getSectionCount();
+    }
+
+    @Override
+    public int getBottomSectionLimit() {
+        return this.world.getBottomSectionLimit();
     }
 }
 

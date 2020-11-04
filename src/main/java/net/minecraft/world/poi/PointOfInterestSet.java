@@ -40,9 +40,7 @@ public class PointOfInterestSet {
                     )
                     .apply(instance, PointOfInterestSet::new)
             )
-            .orElseGet(
-                Util.method_29188("Failed to read POI section: ", LOGGER::error), () -> new PointOfInterestSet(updateListener, false, ImmutableList.of())
-            );
+            .orElseGet(Util.addPrefix("Failed to read POI section: ", LOGGER::error), () -> new PointOfInterestSet(updateListener, false, ImmutableList.of()));
     }
 
     public PointOfInterestSet(Runnable updateListener) {
@@ -92,7 +90,7 @@ public class PointOfInterestSet {
     public void remove(BlockPos pos) {
         PointOfInterest pointOfInterest = this.pointsOfInterestByPos.remove(ChunkSectionPos.packLocal(pos));
         if (pointOfInterest == null) {
-            LOGGER.error("POI data mismatch: never registered at " + pos);
+            LOGGER.error("POI data mismatch: never registered at {}", pos);
         } else {
             this.pointsOfInterestByType.get(pointOfInterest.getType()).remove(pointOfInterest);
             LOGGER.debug("Removed POI of type {} @ {}", pointOfInterest::getType, pointOfInterest::getPos);

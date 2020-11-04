@@ -83,7 +83,7 @@ public class Structure {
             for (BlockPos blockPos4 : BlockPos.iterate(blockPos2, blockPos3)) {
                 BlockPos blockPos5 = blockPos4.subtract(blockPos2);
                 BlockState blockState = world.getBlockState(blockPos4);
-                if (ignoredBlock == null || ignoredBlock != blockState.getBlock()) {
+                if (ignoredBlock == null || !blockState.isOf(ignoredBlock)) {
                     BlockEntity blockEntity = world.getBlockEntity(blockPos4);
                     Structure.StructureBlockInfo structureBlockInfo;
                     if (blockEntity != null) {
@@ -215,7 +215,8 @@ public class Structure {
             && this.size.getZ() >= 1) {
             BlockBox blockBox = placementData.getBoundingBox();
             List<BlockPos> list2 = Lists.newArrayListWithCapacity(placementData.shouldPlaceFluids() ? list.size() : 0);
-            List<Pair<BlockPos, CompoundTag>> list3 = Lists.newArrayListWithCapacity(list.size());
+            List<BlockPos> list3 = Lists.newArrayListWithCapacity(placementData.shouldPlaceFluids() ? list.size() : 0);
+            List<Pair<BlockPos, CompoundTag>> list4 = Lists.newArrayListWithCapacity(list.size());
             int j = Integer.MAX_VALUE;
             int k = Integer.MAX_VALUE;
             int l = Integer.MAX_VALUE;
@@ -241,7 +242,7 @@ public class Structure {
                         m = Math.max(m, blockPos2.getX());
                         n = Math.max(n, blockPos2.getY());
                         o = Math.max(o, blockPos2.getZ());
-                        list3.add(Pair.of(blockPos2, structureBlockInfo.tag));
+                        list4.add(Pair.of(blockPos2, structureBlockInfo.tag));
                         if (structureBlockInfo.tag != null) {
                             BlockEntity blockEntity2 = serverWorldAccess.getBlockEntity(blockPos2);
                             if (blockEntity2 != null) {
@@ -252,16 +253,18 @@ public class Structure {
                                     structureBlockInfo.tag.putLong("LootTableSeed", random.nextLong());
                                 }
 
-                                blockEntity2.fromTag(structureBlockInfo.state, structureBlockInfo.tag);
-                                blockEntity2.applyMirror(placementData.getMirror());
-                                blockEntity2.applyRotation(placementData.getRotation());
+                                blockEntity2.fromTag(structureBlockInfo.tag);
                             }
                         }
 
-                        if (fluidState != null && blockState.getBlock() instanceof FluidFillable) {
-                            ((FluidFillable)blockState.getBlock()).tryFillWithFluid(serverWorldAccess, blockPos2, blockState, fluidState);
-                            if (!fluidState.isStill()) {
-                                list2.add(blockPos2);
+                        if (fluidState != null) {
+                            if (blockState.getFluidState().isStill()) {
+                                list3.add(blockPos2);
+                            } else if (blockState.getBlock() instanceof FluidFillable) {
+                                ((FluidFillable)blockState.getBlock()).tryFillWithFluid(serverWorldAccess, blockPos2, blockState, fluidState);
+                                if (!fluidState.isStill()) {
+                                    list2.add(blockPos2);
+                                }
                             }
                         }
                     }
@@ -277,16 +280,13 @@ public class Structure {
 
                 while (iterator.hasNext()) {
                     BlockPos blockPos3 = iterator.next();
-                    BlockPos blockPos4 = blockPos3;
-                    FluidState fluidState2 = serverWorldAccess.getFluidState(blockPos4);
+                    FluidState fluidState2 = serverWorldAccess.getFluidState(blockPos3);
 
                     for (int p = 0; p < directions.length && !fluidState2.isStill(); p++) {
-                        BlockPos blockPos5 = blockPos4.offset(directions[p]);
-                        FluidState fluidState3 = serverWorldAccess.getFluidState(blockPos5);
-                        if (fluidState3.getHeight(serverWorldAccess, blockPos5) > fluidState2.getHeight(serverWorldAccess, blockPos4)
-                            || fluidState3.isStill() && !fluidState2.isStill()) {
+                        BlockPos blockPos4 = blockPos3.offset(directions[p]);
+                        FluidState fluidState3 = serverWorldAccess.getFluidState(blockPos4);
+                        if (fluidState3.isStill() && !list3.contains(blockPos4)) {
                             fluidState2 = fluidState3;
-                            blockPos4 = blockPos5;
                         }
                     }
 
@@ -309,28 +309,28 @@ public class Structure {
                     int r = k;
                     int s = l;
 
-                    for (Pair<BlockPos, CompoundTag> pair : list3) {
-                        BlockPos blockPos6 = pair.getFirst();
-                        voxelSet.set(blockPos6.getX() - q, blockPos6.getY() - r, blockPos6.getZ() - s, true, true);
+                    for (Pair<BlockPos, CompoundTag> pair : list4) {
+                        BlockPos blockPos5 = pair.getFirst();
+                        voxelSet.set(blockPos5.getX() - q, blockPos5.getY() - r, blockPos5.getZ() - s);
                     }
 
                     updateCorner(serverWorldAccess, i, voxelSet, q, r, s);
                 }
 
-                for (Pair<BlockPos, CompoundTag> pair2 : list3) {
-                    BlockPos blockPos7 = pair2.getFirst();
+                for (Pair<BlockPos, CompoundTag> pair2 : list4) {
+                    BlockPos blockPos6 = pair2.getFirst();
                     if (!placementData.shouldUpdateNeighbors()) {
-                        BlockState blockState3 = serverWorldAccess.getBlockState(blockPos7);
-                        BlockState blockState4 = Block.postProcessState(blockState3, serverWorldAccess, blockPos7);
+                        BlockState blockState3 = serverWorldAccess.getBlockState(blockPos6);
+                        BlockState blockState4 = Block.postProcessState(blockState3, serverWorldAccess, blockPos6);
                         if (blockState3 != blockState4) {
-                            serverWorldAccess.setBlockState(blockPos7, blockState4, i & -2 | 16);
+                            serverWorldAccess.setBlockState(blockPos6, blockState4, i & -2 | 16);
                         }
 
-                        serverWorldAccess.updateNeighbors(blockPos7, blockState4.getBlock());
+                        serverWorldAccess.updateNeighbors(blockPos6, blockState4.getBlock());
                     }
 
                     if (pair2.getSecond() != null) {
-                        BlockEntity blockEntity3 = serverWorldAccess.getBlockEntity(blockPos7);
+                        BlockEntity blockEntity3 = serverWorldAccess.getBlockEntity(blockPos6);
                         if (blockEntity3 != null) {
                             blockEntity3.markDirty();
                         }

@@ -54,7 +54,7 @@ public class RecipesProvider implements DataProvider {
     }
 
     @Override
-    public void run(DataCache cache) throws IOException {
+    public void run(DataCache cache) {
         Path path = this.root.getOutput();
         Set<Identifier> set = Sets.newHashSet();
         generate(
@@ -403,6 +403,22 @@ public class RecipesProvider implements DataProvider {
         method_24894(consumer, Blocks.RED_CONCRETE_POWDER, Items.RED_DYE);
         method_24894(consumer, Blocks.WHITE_CONCRETE_POWDER, Items.WHITE_DYE);
         method_24894(consumer, Blocks.YELLOW_CONCRETE_POWDER, Items.YELLOW_DYE);
+        method_32233(consumer, Blocks.BLACK_CANDLE, Items.BLACK_DYE);
+        method_32233(consumer, Blocks.BLUE_CANDLE, Items.BLUE_DYE);
+        method_32233(consumer, Blocks.BROWN_CANDLE, Items.BROWN_DYE);
+        method_32233(consumer, Blocks.CYAN_CANDLE, Items.CYAN_DYE);
+        method_32233(consumer, Blocks.GRAY_CANDLE, Items.GRAY_DYE);
+        method_32233(consumer, Blocks.GREEN_CANDLE, Items.GREEN_DYE);
+        method_32233(consumer, Blocks.LIGHT_BLUE_CANDLE, Items.LIGHT_BLUE_DYE);
+        method_32233(consumer, Blocks.LIGHT_GRAY_CANDLE, Items.LIGHT_GRAY_DYE);
+        method_32233(consumer, Blocks.LIME_CANDLE, Items.LIME_DYE);
+        method_32233(consumer, Blocks.MAGENTA_CANDLE, Items.MAGENTA_DYE);
+        method_32233(consumer, Blocks.ORANGE_CANDLE, Items.ORANGE_DYE);
+        method_32233(consumer, Blocks.PINK_CANDLE, Items.PINK_DYE);
+        method_32233(consumer, Blocks.PURPLE_CANDLE, Items.PURPLE_DYE);
+        method_32233(consumer, Blocks.RED_CANDLE, Items.RED_DYE);
+        method_32233(consumer, Blocks.WHITE_CANDLE, Items.WHITE_DYE);
+        method_32233(consumer, Blocks.YELLOW_CANDLE, Items.YELLOW_DYE);
         ShapedRecipeJsonFactory.create(Blocks.ACTIVATOR_RAIL, 6)
             .input('#', Blocks.REDSTONE_TORCH)
             .input('S', Items.STICK)
@@ -785,6 +801,204 @@ public class RecipesProvider implements DataProvider {
             .pattern("#")
             .criterion("has_stone_slab", conditionsFromItem(Blocks.SANDSTONE_SLAB))
             .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.COPPER_BLOCK)
+            .input('#', Items.COPPER_INGOT)
+            .pattern("###")
+            .pattern("###")
+            .pattern("###")
+            .criterion("has_copper_ingot", conditionsFromItem(Items.COPPER_INGOT))
+            .offerTo(consumer);
+        ShapelessRecipeJsonFactory.create(Items.COPPER_INGOT, 9)
+            .input(Blocks.COPPER_BLOCK)
+            .group("copper_ingot")
+            .criterion("has_copper_block", conditionsFromItem(Blocks.COPPER_BLOCK))
+            .offerTo(consumer, "copper_ingot_from_copper_block");
+        ShapedRecipeJsonFactory.create(Blocks.CUT_COPPER, 4)
+            .input('#', Blocks.COPPER_BLOCK)
+            .pattern("##")
+            .pattern("##")
+            .criterion("has_copper_block", conditionsFromItem(Blocks.COPPER_BLOCK))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.LIGHTLY_WEATHERED_CUT_COPPER, 4)
+            .input('#', Blocks.LIGHTLY_WEATHERED_COPPER_BLOCK)
+            .pattern("##")
+            .pattern("##")
+            .criterion("has_lightly_weathered_copper_block", conditionsFromItem(Blocks.LIGHTLY_WEATHERED_COPPER_BLOCK))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.SEMI_WEATHERED_CUT_COPPER, 4)
+            .input('#', Blocks.SEMI_WEATHERED_COPPER_BLOCK)
+            .pattern("##")
+            .pattern("##")
+            .criterion("has_semi_weathered_copper_block", conditionsFromItem(Blocks.SEMI_WEATHERED_COPPER_BLOCK))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.WEATHERED_CUT_COPPER, 4)
+            .input('#', Blocks.WEATHERED_COPPER_BLOCK)
+            .pattern("##")
+            .pattern("##")
+            .criterion("has_weathered_copper_block", conditionsFromItem(Blocks.WEATHERED_COPPER_BLOCK))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.CUT_COPPER_STAIRS, 4)
+            .input('#', Blocks.CUT_COPPER)
+            .pattern("#  ")
+            .pattern("## ")
+            .pattern("###")
+            .criterion("has_cut_copper", conditionsFromItem(Blocks.CUT_COPPER))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.LIGHTLY_WEATHERED_CUT_COPPER_STAIRS, 4)
+            .input('#', Blocks.LIGHTLY_WEATHERED_CUT_COPPER)
+            .pattern("#  ")
+            .pattern("## ")
+            .pattern("###")
+            .criterion("has_lightly_weathered_cut_copper", conditionsFromItem(Blocks.LIGHTLY_WEATHERED_CUT_COPPER))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.SEMI_WEATHERED_CUT_COPPER_STAIRS, 4)
+            .input('#', Blocks.SEMI_WEATHERED_CUT_COPPER)
+            .pattern("#  ")
+            .pattern("## ")
+            .pattern("###")
+            .criterion("has_semi_weathered_cut_copper", conditionsFromItem(Blocks.SEMI_WEATHERED_CUT_COPPER))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.WEATHERED_CUT_COPPER_STAIRS, 4)
+            .input('#', Blocks.WEATHERED_CUT_COPPER)
+            .pattern("#  ")
+            .pattern("## ")
+            .pattern("###")
+            .criterion("has_weathered_cut_copper", conditionsFromItem(Blocks.WEATHERED_CUT_COPPER))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.CUT_COPPER_SLAB, 4)
+            .input('#', Blocks.CUT_COPPER)
+            .pattern("###")
+            .criterion("has_cut_copper", conditionsFromItem(Blocks.CUT_COPPER))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.LIGHTLY_WEATHERED_CUT_COPPER_SLAB, 4)
+            .input('#', Blocks.LIGHTLY_WEATHERED_CUT_COPPER)
+            .pattern("###")
+            .criterion("has_lightly_weathered_cut_copper", conditionsFromItem(Blocks.LIGHTLY_WEATHERED_CUT_COPPER))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.SEMI_WEATHERED_CUT_COPPER_SLAB, 4)
+            .input('#', Blocks.SEMI_WEATHERED_CUT_COPPER)
+            .pattern("###")
+            .criterion("has_semi_weathered_cut_copper", conditionsFromItem(Blocks.SEMI_WEATHERED_CUT_COPPER))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.WEATHERED_CUT_COPPER_SLAB, 4)
+            .input('#', Blocks.WEATHERED_CUT_COPPER)
+            .pattern("###")
+            .criterion("has_weathered_cut_copper", conditionsFromItem(Blocks.WEATHERED_CUT_COPPER))
+            .offerTo(consumer);
+        ShapelessRecipeJsonFactory.create(Items.WAXED_COPPER)
+            .input(Items.COPPER_BLOCK)
+            .input(Items.HONEYCOMB)
+            .criterion("has_copper_block", conditionsFromItem(Items.COPPER_BLOCK))
+            .offerTo(consumer);
+        ShapelessRecipeJsonFactory.create(Items.WAXED_SEMI_WEATHERED_COPPER)
+            .input(Items.SEMI_WEATHERED_COPPER_BLOCK)
+            .input(Items.HONEYCOMB)
+            .criterion("has_semi_weathered_copper_block", conditionsFromItem(Items.SEMI_WEATHERED_COPPER_BLOCK))
+            .offerTo(consumer);
+        ShapelessRecipeJsonFactory.create(Items.WAXED_LIGHTLY_WEATHERED_COPPER)
+            .input(Items.LIGHTLY_WEATHERED_COPPER_BLOCK)
+            .input(Items.HONEYCOMB)
+            .criterion("has_lightly_weathered_copper_block", conditionsFromItem(Items.LIGHTLY_WEATHERED_COPPER_BLOCK))
+            .offerTo(consumer);
+        ShapelessRecipeJsonFactory.create(Items.WAXED_CUT_COPPER)
+            .input(Items.CUT_COPPER)
+            .input(Items.HONEYCOMB)
+            .criterion("has_cut_copper", conditionsFromItem(Items.CUT_COPPER))
+            .offerTo(consumer, "waxed_cut_copper_from_honeycomb");
+        ShapelessRecipeJsonFactory.create(Items.WAXED_SEMI_WEATHERED_CUT_COPPER)
+            .input(Items.SEMI_WEATHERED_CUT_COPPER)
+            .input(Items.HONEYCOMB)
+            .criterion("has_semi_weathered_cut_copper", conditionsFromItem(Items.SEMI_WEATHERED_CUT_COPPER))
+            .offerTo(consumer, "waxed_semi_weathered_cut_copper_from_honeycomb");
+        ShapelessRecipeJsonFactory.create(Items.WAXED_LIGHTLY_WEATHERED_CUT_COPPER)
+            .input(Items.LIGHTLY_WEATHERED_CUT_COPPER)
+            .input(Items.HONEYCOMB)
+            .criterion("has_lightly_weathered_cut_copper", conditionsFromItem(Items.LIGHTLY_WEATHERED_CUT_COPPER))
+            .offerTo(consumer, "waxed_lightly_weathered_cut_copper_from_honeycomb");
+        ShapelessRecipeJsonFactory.create(Items.WAXED_CUT_COPPER_STAIRS)
+            .input(Items.CUT_COPPER_STAIRS)
+            .input(Items.HONEYCOMB)
+            .criterion("has_copper_cut_stairs", conditionsFromItem(Items.CUT_COPPER_STAIRS))
+            .offerTo(consumer, "waxed_copper_cut_stairs_from_honeycomb");
+        ShapelessRecipeJsonFactory.create(Items.WAXED_SEMI_WEATHERED_CUT_COPPER_STAIRS)
+            .input(Items.SEMI_WEATHERED_CUT_COPPER_STAIRS)
+            .input(Items.HONEYCOMB)
+            .criterion("has_semi_weathered_cut_copper_stairs", conditionsFromItem(Items.SEMI_WEATHERED_CUT_COPPER_STAIRS))
+            .offerTo(consumer, "waxed_semi_weathered_cut_copper_stairs_from_honeycomb");
+        ShapelessRecipeJsonFactory.create(Items.WAXED_LIGHTLY_WEATHERED_CUT_COPPER_STAIRS)
+            .input(Items.LIGHTLY_WEATHERED_CUT_COPPER_STAIRS)
+            .input(Items.HONEYCOMB)
+            .criterion("has_lightly_weathered_cut_copper_stairs", conditionsFromItem(Items.LIGHTLY_WEATHERED_CUT_COPPER_STAIRS))
+            .offerTo(consumer, "waxed_lightly_weathered_cut_copper_stairs_from_honeycomb");
+        ShapelessRecipeJsonFactory.create(Items.WAXED_CUT_COPPER_SLAB)
+            .input(Items.CUT_COPPER_SLAB)
+            .input(Items.HONEYCOMB)
+            .criterion("has_copper_cut_slab", conditionsFromItem(Items.CUT_COPPER_SLAB))
+            .offerTo(consumer, "waxed_copper_cut_slab_from_honeycomb");
+        ShapelessRecipeJsonFactory.create(Items.WAXED_SEMI_WEATHERED_CUT_COPPER_SLAB)
+            .input(Items.SEMI_WEATHERED_CUT_COPPER_SLAB)
+            .input(Items.HONEYCOMB)
+            .criterion("has_semi_weathered_cut_copper_slab", conditionsFromItem(Items.SEMI_WEATHERED_CUT_COPPER_SLAB))
+            .offerTo(consumer, "waxed_semi_weathered_cut_copper_slab_from_honeycomb");
+        ShapelessRecipeJsonFactory.create(Items.WAXED_LIGHTLY_WEATHERED_CUT_COPPER_SLAB)
+            .input(Items.LIGHTLY_WEATHERED_CUT_COPPER_SLAB)
+            .input(Items.HONEYCOMB)
+            .criterion("has_lightly_weathered_cut_copper_slab", conditionsFromItem(Items.LIGHTLY_WEATHERED_CUT_COPPER_SLAB))
+            .offerTo(consumer, "waxed_lightly_weathered_cut_copper_slab_from_honeycomb");
+        ShapedRecipeJsonFactory.create(Blocks.WAXED_CUT_COPPER, 4)
+            .input('#', Blocks.WAXED_COPPER)
+            .pattern("##")
+            .pattern("##")
+            .criterion("has_waxed_copper", conditionsFromItem(Blocks.WAXED_COPPER))
+            .offerTo(consumer, "waxed_cut_copper_from_waxed_block");
+        ShapedRecipeJsonFactory.create(Blocks.WAXED_LIGHTLY_WEATHERED_CUT_COPPER, 4)
+            .input('#', Blocks.WAXED_LIGHTLY_WEATHERED_COPPER)
+            .pattern("##")
+            .pattern("##")
+            .criterion("has_waxed_lightly_weathered_copper", conditionsFromItem(Blocks.WAXED_LIGHTLY_WEATHERED_COPPER))
+            .offerTo(consumer, "waxed_lightly_weathered_cut_copper_from_waxed_block");
+        ShapedRecipeJsonFactory.create(Blocks.WAXED_SEMI_WEATHERED_CUT_COPPER, 4)
+            .input('#', Blocks.WAXED_SEMI_WEATHERED_COPPER)
+            .pattern("##")
+            .pattern("##")
+            .criterion("has_waxed_semi_weathered_copper", conditionsFromItem(Blocks.WAXED_SEMI_WEATHERED_COPPER))
+            .offerTo(consumer, "waxed_semi_weathered_cut_copper_from_waxed_block");
+        ShapedRecipeJsonFactory.create(Blocks.WAXED_CUT_COPPER_STAIRS, 4)
+            .input('#', Blocks.WAXED_CUT_COPPER)
+            .pattern("#  ")
+            .pattern("## ")
+            .pattern("###")
+            .criterion("has_waxed_cut_copper", conditionsFromItem(Blocks.WAXED_CUT_COPPER))
+            .offerTo(consumer, "waxed_cut_copper_stairs_from_waxed_block");
+        ShapedRecipeJsonFactory.create(Blocks.WAXED_LIGHTLY_WEATHERED_CUT_COPPER_STAIRS, 4)
+            .input('#', Blocks.WAXED_LIGHTLY_WEATHERED_CUT_COPPER)
+            .pattern("#  ")
+            .pattern("## ")
+            .pattern("###")
+            .criterion("has_waxed_lightly_weathered_cut_copper", conditionsFromItem(Blocks.WAXED_LIGHTLY_WEATHERED_CUT_COPPER))
+            .offerTo(consumer, "waxed_lightly_weathered_cut_copper_stairs_from_waxed_block");
+        ShapedRecipeJsonFactory.create(Blocks.WAXED_SEMI_WEATHERED_CUT_COPPER_STAIRS, 4)
+            .input('#', Blocks.WAXED_SEMI_WEATHERED_CUT_COPPER)
+            .pattern("#  ")
+            .pattern("## ")
+            .pattern("###")
+            .criterion("has_waxed_semi_weathered_cut_copper", conditionsFromItem(Blocks.WAXED_SEMI_WEATHERED_CUT_COPPER))
+            .offerTo(consumer, "waxed_semi_weathered_cut_copper_stairs_from_waxed_block");
+        ShapedRecipeJsonFactory.create(Blocks.WAXED_CUT_COPPER_SLAB, 4)
+            .input('#', Blocks.WAXED_CUT_COPPER)
+            .pattern("###")
+            .criterion("has_waxed_cut_copper", conditionsFromItem(Blocks.WAXED_CUT_COPPER))
+            .offerTo(consumer, "waxed_cut_copper_slab_from_waxed_block");
+        ShapedRecipeJsonFactory.create(Blocks.WAXED_LIGHTLY_WEATHERED_CUT_COPPER_SLAB, 4)
+            .input('#', Blocks.WAXED_LIGHTLY_WEATHERED_CUT_COPPER)
+            .pattern("###")
+            .criterion("has_waxed_lightly_weathered_cut_copper", conditionsFromItem(Blocks.WAXED_LIGHTLY_WEATHERED_CUT_COPPER))
+            .offerTo(consumer, "waxed_lightly_weathered_cut_copper_slab_from_waxed_block");
+        ShapedRecipeJsonFactory.create(Blocks.WAXED_SEMI_WEATHERED_CUT_COPPER_SLAB, 4)
+            .input('#', Blocks.WAXED_SEMI_WEATHERED_CUT_COPPER)
+            .pattern("###")
+            .criterion("has_waxed_semi_weathered_cut_copper", conditionsFromItem(Blocks.WAXED_SEMI_WEATHERED_CUT_COPPER))
+            .offerTo(consumer, "waxed_semi_weathered_cut_copper_slab_from_waxed_block");
         ShapelessRecipeJsonFactory.create(Items.CYAN_DYE, 2)
             .input(Items.BLUE_DYE)
             .input(Items.GREEN_DYE)
@@ -1006,6 +1220,11 @@ public class RecipesProvider implements DataProvider {
             .input(Ingredient.ofItems(Items.COAL, Items.CHARCOAL))
             .criterion("has_blaze_powder", conditionsFromItem(Items.BLAZE_POWDER))
             .offerTo(consumer);
+        ShapelessRecipeJsonFactory.create(Items.FIREWORK_ROCKET, 3)
+            .input(Items.GUNPOWDER)
+            .input(Items.PAPER)
+            .criterion("has_gunpowder", conditionsFromItem(Items.GUNPOWDER))
+            .offerTo(consumer, "firework_rocket_simple");
         ShapedRecipeJsonFactory.create(Items.FISHING_ROD)
             .input('#', Items.STICK)
             .input('X', Items.STRING)
@@ -1478,6 +1697,13 @@ public class RecipesProvider implements DataProvider {
             .input('#', Items.GOLD_INGOT)
             .pattern("##")
             .criterion("has_gold_ingot", conditionsFromItem(Items.GOLD_INGOT))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.LIGHTNING_ROD)
+            .input('#', Items.COPPER_INGOT)
+            .pattern("#")
+            .pattern("#")
+            .pattern("#")
+            .criterion("has_copper_ingot", conditionsFromItem(Items.COPPER_INGOT))
             .offerTo(consumer);
         ShapelessRecipeJsonFactory.create(Items.LIME_DYE, 2)
             .input(Items.GREEN_DYE)
@@ -2047,6 +2273,14 @@ public class RecipesProvider implements DataProvider {
             .pattern("#X#")
             .pattern(" # ")
             .criterion("has_glowstone_dust", conditionsFromItem(Items.GLOWSTONE_DUST))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Items.SPYGLASS)
+            .input('#', Items.AMETHYST_SHARD)
+            .input('X', Items.COPPER_INGOT)
+            .pattern(" # ")
+            .pattern(" X ")
+            .pattern(" X ")
+            .criterion("has_amethyst_shard", conditionsFromItem(Items.AMETHYST_SHARD))
             .offerTo(consumer);
         ShapedRecipeJsonFactory.create(Items.STICK, 4)
             .input('#', ItemTags.PLANKS)
@@ -2773,9 +3007,39 @@ public class RecipesProvider implements DataProvider {
             .criterion("has_iron_nugget", conditionsFromItem(Items.IRON_NUGGET))
             .criterion("has_iron_ingot", conditionsFromItem(Items.IRON_INGOT))
             .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Items.CANDLE)
+            .input('S', Items.STRING)
+            .input('H', Items.HONEYCOMB)
+            .pattern("S")
+            .pattern("H")
+            .criterion("has_string", conditionsFromItem(Items.STRING))
+            .criterion("has_honeycomb", conditionsFromItem(Items.HONEYCOMB))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.TINTED_GLASS, 2)
+            .input('G', Blocks.GLASS)
+            .input('S', Items.AMETHYST_SHARD)
+            .pattern(" S ")
+            .pattern("SGS")
+            .pattern(" S ")
+            .criterion("has_amethyst_shard", conditionsFromItem(Items.AMETHYST_SHARD))
+            .offerTo(consumer);
+        ShapedRecipeJsonFactory.create(Blocks.AMETHYST_BLOCK)
+            .input('S', Items.AMETHYST_SHARD)
+            .pattern("SS")
+            .pattern("SS")
+            .criterion("has_amethyst_shard", conditionsFromItem(Items.AMETHYST_SHARD))
+            .offerTo(consumer);
         ComplexRecipeJsonFactory.create(RecipeSerializer.ARMOR_DYE).offerTo(consumer, "armor_dye");
         ComplexRecipeJsonFactory.create(RecipeSerializer.BANNER_DUPLICATE).offerTo(consumer, "banner_duplicate");
         ComplexRecipeJsonFactory.create(RecipeSerializer.BOOK_CLONING).offerTo(consumer, "book_cloning");
+        ShapedRecipeJsonFactory.create(Items.BUNDLE)
+            .input('#', Items.RABBIT_HIDE)
+            .input('-', Items.STRING)
+            .pattern("-#-")
+            .pattern("# #")
+            .pattern("###")
+            .criterion("has_string", conditionsFromItem(Items.STRING))
+            .offerTo(consumer);
         ComplexRecipeJsonFactory.create(RecipeSerializer.FIREWORK_ROCKET).offerTo(consumer, "firework_rocket");
         ComplexRecipeJsonFactory.create(RecipeSerializer.FIREWORK_STAR).offerTo(consumer, "firework_star");
         ComplexRecipeJsonFactory.create(RecipeSerializer.FIREWORK_STAR_FADE).offerTo(consumer, "firework_star_fade");
@@ -2913,6 +3177,9 @@ public class RecipesProvider implements DataProvider {
         CookingRecipeJsonFactory.createSmelting(Ingredient.ofItems(Blocks.IRON_ORE.asItem()), Items.IRON_INGOT, 0.7F, 200)
             .criterion("has_iron_ore", conditionsFromItem(Blocks.IRON_ORE.asItem()))
             .offerTo(consumer);
+        CookingRecipeJsonFactory.createSmelting(Ingredient.ofItems(Blocks.COPPER_ORE), Items.COPPER_INGOT, 0.7F, 200)
+            .criterion("has_copper_ore", conditionsFromItem(Blocks.COPPER_ORE.asItem()))
+            .offerTo(consumer);
         CookingRecipeJsonFactory.createSmelting(Ingredient.ofItems(Blocks.CLAY), Blocks.TERRACOTTA.asItem(), 0.35F, 200)
             .criterion("has_clay_block", conditionsFromItem(Blocks.CLAY))
             .offerTo(consumer);
@@ -3008,6 +3275,9 @@ public class RecipesProvider implements DataProvider {
         CookingRecipeJsonFactory.createBlasting(Ingredient.ofItems(Blocks.IRON_ORE.asItem()), Items.IRON_INGOT, 0.7F, 100)
             .criterion("has_iron_ore", conditionsFromItem(Blocks.IRON_ORE.asItem()))
             .offerTo(consumer, "iron_ingot_from_blasting");
+        CookingRecipeJsonFactory.createBlasting(Ingredient.ofItems(Blocks.COPPER_ORE), Items.COPPER_INGOT, 0.7F, 100)
+            .criterion("has_copper_ore", conditionsFromItem(Blocks.COPPER_ORE.asItem()))
+            .offerTo(consumer, "copper_ingot_from_blasting");
         CookingRecipeJsonFactory.createBlasting(Ingredient.fromTag(ItemTags.GOLD_ORES), Items.GOLD_INGOT, 1.0F, 100)
             .criterion("has_gold_ore", conditionsFromTag(ItemTags.GOLD_ORES))
             .offerTo(consumer, "gold_ingot_from_blasting");
@@ -3725,6 +3995,15 @@ public class RecipesProvider implements DataProvider {
             .group("concrete_powder")
             .criterion("has_sand", conditionsFromItem(Blocks.SAND))
             .criterion("has_gravel", conditionsFromItem(Blocks.GRAVEL))
+            .offerTo(consumer);
+    }
+
+    public static void method_32233(Consumer<RecipeJsonProvider> consumer, ItemConvertible itemConvertible, ItemConvertible itemConvertible2) {
+        String string = Registry.ITEM.getId(itemConvertible2.asItem()).getPath();
+        ShapelessRecipeJsonFactory.create(itemConvertible)
+            .input(Blocks.CANDLE)
+            .input(itemConvertible2)
+            .criterion("has_" + string, conditionsFromItem(itemConvertible2))
             .offerTo(consumer);
     }
 

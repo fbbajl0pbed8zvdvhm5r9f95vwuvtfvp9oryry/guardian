@@ -40,7 +40,6 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundTag;
@@ -81,8 +80,8 @@ public class PandaEntity extends AnimalEntity {
     private float lastRollOverAnimationProgress;
     private PandaEntity.LookAtEntityGoal lookAtPlayerGoal;
     private static final Predicate<ItemEntity> IS_FOOD = itemEntity -> {
-        Item item = itemEntity.getStack().getItem();
-        return (item == Blocks.BAMBOO.asItem() || item == Blocks.CAKE.asItem()) && itemEntity.isAlive() && !itemEntity.cannotPickup();
+        ItemStack itemStack = itemEntity.getStack();
+        return (itemStack.isOf(Blocks.BAMBOO.asItem()) || itemStack.isOf(Blocks.CAKE.asItem())) && itemEntity.isAlive() && !itemEntity.cannotPickup();
     };
 
     public PandaEntity(EntityType<? extends PandaEntity> entityType, World world) {
@@ -513,12 +512,12 @@ public class PandaEntity extends AnimalEntity {
     @Override
     protected void loot(ItemEntity item) {
         if (this.getEquippedStack(EquipmentSlot.MAINHAND).isEmpty() && IS_FOOD.test(item)) {
-            this.method_29499(item);
+            this.triggerItemPickedUpByEntityCriteria(item);
             ItemStack itemStack = item.getStack();
             this.equipStack(EquipmentSlot.MAINHAND, itemStack);
             this.handDropChances[EquipmentSlot.MAINHAND.getEntitySlotId()] = 2.0F;
             this.sendPickup(item, itemStack.getCount());
-            item.remove();
+            item.discard();
         }
     }
 
@@ -622,7 +621,7 @@ public class PandaEntity extends AnimalEntity {
                 this.stop();
                 this.setEating(true);
                 ItemStack itemStack2 = this.getEquippedStack(EquipmentSlot.MAINHAND);
-                if (!itemStack2.isEmpty() && !player.abilities.creativeMode) {
+                if (!itemStack2.isEmpty() && !player.getAbilities().creativeMode) {
                     this.dropStack(itemStack2);
                 }
 
@@ -653,11 +652,11 @@ public class PandaEntity extends AnimalEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack stack) {
-        return stack.getItem() == Blocks.BAMBOO.asItem();
+        return stack.isOf(Blocks.BAMBOO.asItem());
     }
 
     private boolean canEat(ItemStack stack) {
-        return this.isBreedingItem(stack) || stack.getItem() == Blocks.CAKE.asItem();
+        return this.isBreedingItem(stack) || stack.isOf(Blocks.CAKE.asItem());
     }
 
     @Nullable
@@ -864,14 +863,15 @@ public class PandaEntity extends AnimalEntity {
                 } else {
                     this.target = this.mob
                         .world
-                        .getClosestEntityIncludingUngeneratedChunks(
-                            this.targetType,
+                        .getClosestEntity(
+                            this.mob
+                                .world
+                                .getEntitiesByClass(this.targetType, this.mob.getBoundingBox().expand(this.range, 3.0, this.range), livingEntity -> true),
                             this.targetPredicate,
                             this.mob,
                             this.mob.getX(),
                             this.mob.getEyeY(),
-                            this.mob.getZ(),
-                            this.mob.getBoundingBox().expand(this.range, 3.0, this.range)
+                            this.mob.getZ()
                         );
                 }
             }

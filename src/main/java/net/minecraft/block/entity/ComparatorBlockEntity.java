@@ -2,12 +2,13 @@ package net.minecraft.block.entity;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.math.BlockPos;
 
 public class ComparatorBlockEntity extends BlockEntity {
     private int outputSignal;
 
-    public ComparatorBlockEntity() {
-        super(BlockEntityType.COMPARATOR);
+    public ComparatorBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.COMPARATOR, blockPos, blockState);
     }
 
     @Override
@@ -18,9 +19,9 @@ public class ComparatorBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void fromTag(BlockState state, CompoundTag tag) {
-        super.fromTag(state, tag);
-        this.outputSignal = tag.getInt("OutputSignal");
+    public void fromTag(CompoundTag compoundTag) {
+        super.fromTag(compoundTag);
+        this.outputSignal = compoundTag.getInt("OutputSignal");
     }
 
     public int getOutputSignal() {

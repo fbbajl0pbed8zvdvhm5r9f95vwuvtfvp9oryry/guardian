@@ -135,9 +135,9 @@ public class CustomizeFlatLevelScreen extends Screen {
                 FlatChunkGeneratorLayer flatChunkGeneratorLayer = CustomizeFlatLevelScreen.this.config
                     .getLayers()
                     .get(CustomizeFlatLevelScreen.this.config.getLayers().size() - this.children().indexOf(superflatLayerItem) - 1);
-                Item item = flatChunkGeneratorLayer.getBlockState().getBlock().asItem();
-                if (item != Items.AIR) {
-                    NarratorManager.INSTANCE.narrate(new TranslatableText("narrator.select", item.getName(new ItemStack(item))).getString());
+                ItemStack itemStack = new ItemStack(flatChunkGeneratorLayer.getBlockState().getBlock());
+                if (!itemStack.isEmpty()) {
+                    NarratorManager.INSTANCE.narrate(new TranslatableText("narrator.select", itemStack.getItem().getName(itemStack)).getString());
                 }
             }
 

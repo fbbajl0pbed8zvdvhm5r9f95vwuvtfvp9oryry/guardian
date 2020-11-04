@@ -41,7 +41,7 @@ public class ArrowEntity extends PersistentProjectileEntity {
     }
 
     public void initFromStack(ItemStack stack) {
-        if (stack.getItem() == Items.TIPPED_ARROW) {
+        if (stack.isOf(Items.TIPPED_ARROW)) {
             this.potion = PotionUtil.getPotion(stack);
             Collection<StatusEffectInstance> collection = PotionUtil.getCustomPotionEffects(stack);
             if (!collection.isEmpty()) {
@@ -56,7 +56,7 @@ public class ArrowEntity extends PersistentProjectileEntity {
             } else {
                 this.setColor(i);
             }
-        } else if (stack.getItem() == Items.ARROW) {
+        } else if (stack.isOf(Items.ARROW)) {
             this.potion = Potions.EMPTY;
             this.effects.clear();
             this.dataTracker.set(COLOR, -1);

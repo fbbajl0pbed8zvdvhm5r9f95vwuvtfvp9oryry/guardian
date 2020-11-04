@@ -75,7 +75,7 @@ public class SlabBlock extends Block implements Waterloggable {
     public boolean canReplace(BlockState state, ItemPlacementContext context) {
         ItemStack itemStack = context.getStack();
         SlabType slabType = state.get(TYPE);
-        if (slabType == SlabType.DOUBLE || itemStack.getItem() != this.asItem()) {
+        if (slabType == SlabType.DOUBLE || !itemStack.isOf(this.asItem())) {
             return false;
         } else if (context.canReplaceExisting()) {
             boolean bl = context.getHitPos().y - context.getBlockPos().getY() > 0.5;

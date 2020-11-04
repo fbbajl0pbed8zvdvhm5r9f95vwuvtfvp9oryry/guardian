@@ -3,12 +3,14 @@ package net.minecraft.block;
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.enums.ChestType;
@@ -28,6 +30,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.screen.GenericContainerScreenHandler;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
@@ -254,6 +257,10 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return Stats.CUSTOM.getOrCreateStat(Stats.OPEN_CHEST);
     }
 
+    public BlockEntityType<? extends ChestBlockEntity> getExpectedEntityType() {
+        return this.entityTypeRetriever.get();
+    }
+
     @Nullable
     public static Inventory getInventory(ChestBlock block, BlockState state, World world, BlockPos pos, boolean ignoreBlocked) {
         return block.getBlockEntitySource(state, world, pos, ignoreBlocked).apply(INVENTORY_RETRIEVER).orElse(null);
@@ -301,8 +308,14 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockView world) {
-        return new ChestBlockEntity();
+    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return new ChestBlockEntity(pos, state);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+        return world.isClient ? checkType(type, this.getExpectedEntityType(), ChestBlockEntity::clientTick) : null;
     }
 
     public static boolean isChestBlocked(WorldAccess world, BlockPos pos) {
@@ -357,6 +370,14 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     @Override
     public boolean canPathfindThrough(BlockState state, BlockView world, BlockPos pos, NavigationType type) {
         return false;
+    }
+
+    @Override
+    public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        if (blockEntity instanceof ChestBlockEntity) {
+            ((ChestBlockEntity)blockEntity).onScheduledTick();
+        }
     }
 }
 

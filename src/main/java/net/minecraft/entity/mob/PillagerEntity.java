@@ -38,7 +38,6 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.raid.RaiderEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.BannerItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.RangedWeaponItem;
@@ -184,7 +183,7 @@ public class PillagerEntity extends IllagerEntity implements CrossbowUser {
         super.method_30759(f);
         if (this.random.nextInt(300) == 0) {
             ItemStack itemStack = this.getMainHandStack();
-            if (itemStack.getItem() == Items.CROSSBOW) {
+            if (itemStack.isOf(Items.CROSSBOW)) {
                 Map<Enchantment, Integer> map = EnchantmentHelper.get(itemStack);
                 map.putIfAbsent(Enchantments.PIERCING, 1);
                 EnchantmentHelper.set(map, itemStack);
@@ -234,22 +233,19 @@ public class PillagerEntity extends IllagerEntity implements CrossbowUser {
         ItemStack itemStack = item.getStack();
         if (itemStack.getItem() instanceof BannerItem) {
             super.loot(item);
-        } else {
-            Item item2 = itemStack.getItem();
-            if (this.method_7111(item2)) {
-                this.method_29499(item);
-                ItemStack itemStack2 = this.inventory.addStack(itemStack);
-                if (itemStack2.isEmpty()) {
-                    item.remove();
-                } else {
-                    itemStack.setCount(itemStack2.getCount());
-                }
+        } else if (this.method_7111(itemStack)) {
+            this.triggerItemPickedUpByEntityCriteria(item);
+            ItemStack itemStack2 = this.inventory.addStack(itemStack);
+            if (itemStack2.isEmpty()) {
+                item.discard();
+            } else {
+                itemStack.setCount(itemStack2.getCount());
             }
         }
     }
 
-    private boolean method_7111(Item item) {
-        return this.hasActiveRaid() && item == Items.WHITE_BANNER;
+    private boolean method_7111(ItemStack itemStack) {
+        return this.hasActiveRaid() && itemStack.isOf(Items.WHITE_BANNER);
     }
 
     @Override

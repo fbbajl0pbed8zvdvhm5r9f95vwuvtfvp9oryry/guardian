@@ -46,8 +46,8 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Waterlog
         return super.getPlacementState(ctx).with(WATERLOGGED, bl);
     }
 
-    public static boolean isDry(BlockState blockState) {
-        return !blockState.get(WATERLOGGED);
+    public static boolean isDry(BlockState state) {
+        return !state.get(WATERLOGGED);
     }
 
     @Override
@@ -76,7 +76,7 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Waterlog
 
     @Override
     public boolean canReplace(BlockState state, ItemPlacementContext context) {
-        return context.getStack().getItem() == this.asItem() && state.get(PICKLES) < 4 ? true : super.canReplace(state, context);
+        return context.getStack().isOf(this.asItem()) && state.get(PICKLES) < 4 ? true : super.canReplace(state, context);
     }
 
     @Override

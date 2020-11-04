@@ -362,7 +362,10 @@ public abstract class Option {
         (gameOptions, autoSuggestions) -> gameOptions.autoSuggestions = autoSuggestions
     );
     public static final BooleanOption field_26924 = new BooleanOption(
-        "options.hideMatchedNames", field_26925, gameOptions -> gameOptions.field_26926, (gameOptions, boolean_) -> gameOptions.field_26926 = boolean_
+        "options.hideMatchedNames",
+        field_26925,
+        gameOptions -> gameOptions.hideMatchedNames,
+        (gameOptions, boolean_) -> gameOptions.hideMatchedNames = boolean_
     );
     public static final BooleanOption CHAT_COLOR = new BooleanOption(
         "options.chat.color", gameOptions -> gameOptions.chatColors, (gameOptions, chatColors) -> gameOptions.chatColors = chatColors

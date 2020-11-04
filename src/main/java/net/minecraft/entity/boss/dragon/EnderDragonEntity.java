@@ -5,7 +5,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Material;
 import net.minecraft.entity.Entity;
@@ -398,7 +397,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
      */
     private void tickWithEndCrystals() {
         if (this.connectedCrystal != null) {
-            if (this.connectedCrystal.removed) {
+            if (this.connectedCrystal.isRemoved()) {
                 this.connectedCrystal = null;
             } else if (this.age % 10 == 0 && this.getHealth() < this.getMaxHealth()) {
                 this.setHealth(this.getHealth() + 1.0F);
@@ -468,9 +467,8 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                 for (int q = k; q <= n; q++) {
                     BlockPos blockPos = new BlockPos(o, p, q);
                     BlockState blockState = this.world.getBlockState(blockPos);
-                    Block block = blockState.getBlock();
                     if (!blockState.isAir() && blockState.getMaterial() != Material.FIRE) {
-                        if (this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && !BlockTags.DRAGON_IMMUNE.contains(block)) {
+                        if (this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && !blockState.isIn(BlockTags.DRAGON_IMMUNE)) {
                             bl2 = this.world.removeBlock(blockPos, false) || bl2;
                         } else {
                             bl = true;
@@ -537,7 +535,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
 
     @Override
     public void kill() {
-        this.remove();
+        this.remove(Entity.RemovalReason.KILLED);
         if (this.fight != null) {
             this.fight.updateFight(this);
             this.fight.dragonKilled(this);
@@ -564,9 +562,9 @@ public class EnderDragonEntity extends MobEntity implements Monster {
             i = 12000;
         }
 
-        if (!this.world.isClient) {
+        if (this.world instanceof ServerWorld) {
             if (this.ticksSinceDeath > 150 && this.ticksSinceDeath % 5 == 0 && bl) {
-                this.awardExperience(MathHelper.floor(i * 0.08F));
+                ExperienceOrbEntity.method_31493((ServerWorld)this.world, this.getPos(), MathHelper.floor(i * 0.08F));
             }
 
             if (this.ticksSinceDeath == 1 && !this.isSilent()) {
@@ -577,24 +575,16 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         this.move(MovementType.SELF, new Vec3d(0.0, 0.1F, 0.0));
         this.yaw += 20.0F;
         this.bodyYaw = this.yaw;
-        if (this.ticksSinceDeath == 200 && !this.world.isClient) {
+        if (this.ticksSinceDeath == 200 && this.world instanceof ServerWorld) {
             if (bl) {
-                this.awardExperience(MathHelper.floor(i * 0.2F));
+                ExperienceOrbEntity.method_31493((ServerWorld)this.world, this.getPos(), MathHelper.floor(i * 0.2F));
             }
 
             if (this.fight != null) {
                 this.fight.dragonKilled(this);
             }
 
-            this.remove();
-        }
-    }
-
-    private void awardExperience(int amount) {
-        while (amount > 0) {
-            int i = ExperienceOrbEntity.roundToOrbSize(amount);
-            amount -= i;
-            this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.getX(), this.getY(), this.getZ(), i));
+            this.remove(Entity.RemovalReason.KILLED);
         }
     }
 

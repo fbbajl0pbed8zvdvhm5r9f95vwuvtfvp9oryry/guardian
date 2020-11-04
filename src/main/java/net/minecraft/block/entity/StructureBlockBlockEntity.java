@@ -48,8 +48,8 @@ public class StructureBlockBlockEntity extends BlockEntity {
     private float integrity = 1.0F;
     private long seed;
 
-    public StructureBlockBlockEntity() {
-        super(BlockEntityType.STRUCTURE_BLOCK);
+    public StructureBlockBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.STRUCTURE_BLOCK, blockPos, blockState);
     }
 
     @Environment(EnvType.CLIENT)
@@ -83,49 +83,49 @@ public class StructureBlockBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void fromTag(BlockState state, CompoundTag tag) {
-        super.fromTag(state, tag);
-        this.setStructureName(tag.getString("name"));
-        this.author = tag.getString("author");
-        this.metadata = tag.getString("metadata");
-        int i = MathHelper.clamp(tag.getInt("posX"), -48, 48);
-        int j = MathHelper.clamp(tag.getInt("posY"), -48, 48);
-        int k = MathHelper.clamp(tag.getInt("posZ"), -48, 48);
+    public void fromTag(CompoundTag compoundTag) {
+        super.fromTag(compoundTag);
+        this.setStructureName(compoundTag.getString("name"));
+        this.author = compoundTag.getString("author");
+        this.metadata = compoundTag.getString("metadata");
+        int i = MathHelper.clamp(compoundTag.getInt("posX"), -48, 48);
+        int j = MathHelper.clamp(compoundTag.getInt("posY"), -48, 48);
+        int k = MathHelper.clamp(compoundTag.getInt("posZ"), -48, 48);
         this.offset = new BlockPos(i, j, k);
-        int l = MathHelper.clamp(tag.getInt("sizeX"), 0, 48);
-        int m = MathHelper.clamp(tag.getInt("sizeY"), 0, 48);
-        int n = MathHelper.clamp(tag.getInt("sizeZ"), 0, 48);
+        int l = MathHelper.clamp(compoundTag.getInt("sizeX"), 0, 48);
+        int m = MathHelper.clamp(compoundTag.getInt("sizeY"), 0, 48);
+        int n = MathHelper.clamp(compoundTag.getInt("sizeZ"), 0, 48);
         this.size = new BlockPos(l, m, n);
 
         try {
-            this.rotation = BlockRotation.valueOf(tag.getString("rotation"));
+            this.rotation = BlockRotation.valueOf(compoundTag.getString("rotation"));
         } catch (IllegalArgumentException illegalArgumentException) {
             this.rotation = BlockRotation.NONE;
         }
 
         try {
-            this.mirror = BlockMirror.valueOf(tag.getString("mirror"));
+            this.mirror = BlockMirror.valueOf(compoundTag.getString("mirror"));
         } catch (IllegalArgumentException illegalArgumentException2) {
             this.mirror = BlockMirror.NONE;
         }
 
         try {
-            this.mode = StructureBlockMode.valueOf(tag.getString("mode"));
+            this.mode = StructureBlockMode.valueOf(compoundTag.getString("mode"));
         } catch (IllegalArgumentException illegalArgumentException3) {
             this.mode = StructureBlockMode.DATA;
         }
 
-        this.ignoreEntities = tag.getBoolean("ignoreEntities");
-        this.powered = tag.getBoolean("powered");
-        this.showAir = tag.getBoolean("showair");
-        this.showBoundingBox = tag.getBoolean("showboundingbox");
-        if (tag.contains("integrity")) {
-            this.integrity = tag.getFloat("integrity");
+        this.ignoreEntities = compoundTag.getBoolean("ignoreEntities");
+        this.powered = compoundTag.getBoolean("powered");
+        this.showAir = compoundTag.getBoolean("showair");
+        this.showBoundingBox = compoundTag.getBoolean("showboundingbox");
+        if (compoundTag.contains("integrity")) {
+            this.integrity = compoundTag.getFloat("integrity");
         } else {
             this.integrity = 1.0F;
         }
 
-        this.seed = tag.getLong("seed");
+        this.seed = compoundTag.getLong("seed");
         this.updateBlockMode();
     }
 
@@ -292,7 +292,7 @@ public class StructureBlockBlockEntity extends BlockEntity {
             BlockPos blockPos = this.getPos();
             int i = 80;
             BlockPos blockPos2 = new BlockPos(blockPos.getX() - 80, 0, blockPos.getZ() - 80);
-            BlockPos blockPos3 = new BlockPos(blockPos.getX() + 80, 255, blockPos.getZ() + 80);
+            BlockPos blockPos3 = new BlockPos(blockPos.getX() + 80, this.world.getTopHeightLimit() - 1, blockPos.getZ() + 80);
             List<StructureBlockBlockEntity> list = this.findStructureBlockEntities(blockPos2, blockPos3);
             List<StructureBlockBlockEntity> list2 = this.findCorners(list);
             if (list2.size() < 1) {

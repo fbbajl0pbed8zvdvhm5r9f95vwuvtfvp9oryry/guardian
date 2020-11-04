@@ -2,6 +2,8 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.SalmonEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -13,8 +15,8 @@ import net.minecraft.util.math.MathHelper;
 public class SalmonEntityRenderer extends MobEntityRenderer<SalmonEntity, SalmonEntityModel<SalmonEntity>> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/fish/salmon.png");
 
-    public SalmonEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new SalmonEntityModel<>(), 0.4F);
+    public SalmonEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1, new SalmonEntityModel<>(lvt1.method_32167(EntityModelLayers.SALMON)), 0.4F);
     }
 
     public Identifier getTexture(SalmonEntity salmonEntity) {

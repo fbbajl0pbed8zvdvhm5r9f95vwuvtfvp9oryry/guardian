@@ -11,6 +11,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.math.Matrix4f;
@@ -73,7 +74,7 @@ public class PostProcessShader implements AutoCloseable {
         this.output.beginWrite(false);
         RenderSystem.depthFunc(519);
         BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
-        bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
+        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
         bufferBuilder.vertex(0.0, 0.0, 500.0).color(255, 255, 255, 255).next();
         bufferBuilder.vertex(f, 0.0, 500.0).color(255, 255, 255, 255).next();
         bufferBuilder.vertex(f, g, 500.0).color(255, 255, 255, 255).next();

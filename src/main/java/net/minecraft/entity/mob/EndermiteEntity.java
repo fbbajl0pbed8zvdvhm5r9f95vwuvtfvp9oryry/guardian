@@ -147,7 +147,7 @@ public class EndermiteEntity extends HostileEntity {
             }
 
             if (this.lifeTime >= 2400) {
-                this.remove();
+                this.discard();
             }
         }
     }

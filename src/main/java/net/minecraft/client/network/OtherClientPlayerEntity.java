@@ -70,12 +70,6 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
             h = 0.0F;
         }
 
-        if (!this.onGround && !this.isDead()) {
-            float j = (float)Math.atan(-this.getVelocity().y * 0.2F) * 15.0F;
-        } else {
-            float i = 0.0F;
-        }
-
         this.strideDistance = this.strideDistance + (h - this.strideDistance) * 0.4F;
         this.world.getProfiler().push("push");
         this.tickCramming();

@@ -12,6 +12,7 @@ import net.minecraft.resource.metadata.ResourceMetadataReader;
 import net.minecraft.util.Identifier;
 
 public interface ResourcePack extends AutoCloseable {
+    @Nullable
     @Environment(EnvType.CLIENT)
     InputStream openRoot(String fileName) throws IOException;
 

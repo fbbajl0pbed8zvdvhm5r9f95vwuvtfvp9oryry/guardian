@@ -1,6 +1,7 @@
 package net.minecraft.util.shape;
 
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 
 public final class CroppedVoxelSet extends VoxelSet {
     private final VoxelSet parent;
@@ -28,18 +29,24 @@ public final class CroppedVoxelSet extends VoxelSet {
     }
 
     @Override
-    public void set(int x, int y, int z, boolean resize, boolean included) {
-        this.parent.set(this.xMin + x, this.yMin + y, this.zMin + z, resize, included);
+    public void set(int x, int y, int z) {
+        this.parent.set(this.xMin + x, this.yMin + y, this.zMin + z);
     }
 
     @Override
     public int getMin(Direction.Axis axis) {
-        return Math.max(0, this.parent.getMin(axis) - axis.choose(this.xMin, this.yMin, this.zMin));
+        return this.method_31944(axis, this.parent.getMin(axis));
     }
 
     @Override
     public int getMax(Direction.Axis axis) {
-        return Math.min(axis.choose(this.xMax, this.yMax, this.zMax), this.parent.getMax(axis) - axis.choose(this.xMin, this.yMin, this.zMin));
+        return this.method_31944(axis, this.parent.getMax(axis));
+    }
+
+    private int method_31944(Direction.Axis axis, int i) {
+        int j = axis.choose(this.xMin, this.yMin, this.zMin);
+        int k = axis.choose(this.xMax, this.yMax, this.zMax);
+        return MathHelper.clamp(i, j, k) - j;
     }
 }
 

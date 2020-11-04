@@ -22,6 +22,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Util;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -76,8 +77,16 @@ public class RedstoneWireBlock extends Block {
             VoxelShapes.union(field_24414.get(Direction.WEST), Block.createCuboidShape(0.0, 0.0, 3.0, 1.0, 16.0, 13.0))
         )
     );
-    private final Map<BlockState, VoxelShape> field_24416 = Maps.newHashMap();
-    private static final Vector3f[] field_24466 = new Vector3f[16];
+    private static final Map<BlockState, VoxelShape> field_24416 = Maps.newHashMap();
+    private static final Vector3f[] field_24466 = Util.make(new Vector3f[16], vector3fs -> {
+        for (int i = 0; i <= 15; i++) {
+            float f = i / 15.0F;
+            float g = f * 0.6F + (f > 0.0F ? 0.4F : 0.3F);
+            float h = MathHelper.clamp(f * f * 0.7F - 0.5F, 0.0F, 1.0F);
+            float j = MathHelper.clamp(f * f * 0.6F - 0.7F, 0.0F, 1.0F);
+            vector3fs[i] = new Vector3f(g, h, j);
+        }
+    });
     private final BlockState dotState;
     private boolean wiresGivePower = true;
 
@@ -100,7 +109,7 @@ public class RedstoneWireBlock extends Block {
 
         for (BlockState blockState : this.getStateManager().getStates()) {
             if (blockState.get(POWER) == 0) {
-                this.field_24416.put(blockState, this.method_27845(blockState));
+                field_24416.put(blockState, this.method_27845(blockState));
             }
         }
     }
@@ -122,7 +131,7 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return this.field_24416.get(state.with(POWER, 0));
+        return field_24416.get(state.with(POWER, 0));
     }
 
     @Override
@@ -508,7 +517,7 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!player.abilities.allowModifyWorld) {
+        if (!player.getAbilities().allowModifyWorld) {
             return ActionResult.PASS;
         }
 
@@ -534,16 +543,6 @@ public class RedstoneWireBlock extends Block {
                 && world.getBlockState(blockPos).isSolidBlock(world, blockPos)) {
                 world.updateNeighborsExcept(blockPos, blockState2.getBlock(), direction.getOpposite());
             }
-        }
-    }
-
-    static {
-        for (int i = 0; i <= 15; i++) {
-            float f = i / 15.0F;
-            float g = f * 0.6F + (f > 0.0F ? 0.4F : 0.3F);
-            float h = MathHelper.clamp(f * f * 0.7F - 0.5F, 0.0F, 1.0F);
-            float j = MathHelper.clamp(f * f * 0.6F - 0.7F, 0.0F, 1.0F);
-            field_24466[i] = new Vector3f(g, h, j);
         }
     }
 }

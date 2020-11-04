@@ -46,7 +46,7 @@ public class TntEntity extends Entity {
 
     @Override
     public boolean collides() {
-        return !this.removed;
+        return !this.isRemoved();
     }
 
     @Override
@@ -63,7 +63,7 @@ public class TntEntity extends Entity {
 
         this.fuseTimer--;
         if (this.fuseTimer <= 0) {
-            this.remove();
+            this.discard();
             if (!this.world.isClient) {
                 this.explode();
             }

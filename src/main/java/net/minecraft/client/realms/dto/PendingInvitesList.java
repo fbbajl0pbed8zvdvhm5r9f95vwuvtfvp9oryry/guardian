@@ -30,7 +30,7 @@ public class PendingInvitesList extends ValueObject {
                 }
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse PendingInvitesList: " + exception.getMessage());
+            LOGGER.error("Could not parse PendingInvitesList: {}", exception.getMessage());
         }
 
         return pendingInvitesList;

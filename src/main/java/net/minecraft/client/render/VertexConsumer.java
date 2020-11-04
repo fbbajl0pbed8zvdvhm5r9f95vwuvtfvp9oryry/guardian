@@ -86,13 +86,15 @@ public interface VertexConsumer {
         int overlay,
         boolean useQuadColorData
     ) {
-        int[] is = quad.getVertexData();
+        float[] fs = new float[]{brightnesses[0], brightnesses[1], brightnesses[2], brightnesses[3]};
+        int[] is = new int[]{lights[0], lights[1], lights[2], lights[3]};
+        int[] js = quad.getVertexData();
         Vec3i vec3i = quad.getFace().getVector();
         Vector3f vector3f = new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
         Matrix4f matrix4f = matrixEntry.getModel();
         vector3f.transform(matrixEntry.getNormal());
         int i = 8;
-        int j = is.length / 8;
+        int j = js.length / 8;
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = memoryStack.malloc(VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL.getVertexSize());
@@ -100,7 +102,7 @@ public interface VertexConsumer {
 
             for (int k = 0; k < j; k++) {
                 ((Buffer)intBuffer).clear();
-                intBuffer.put(is, k * 8, 8);
+                intBuffer.put(js, k * 8, 8);
                 float f = byteBuffer.getFloat(0);
                 float g = byteBuffer.getFloat(4);
                 float h = byteBuffer.getFloat(8);
@@ -111,16 +113,16 @@ public interface VertexConsumer {
                     float l = (byteBuffer.get(12) & 0xFF) / 255.0F;
                     float m = (byteBuffer.get(13) & 0xFF) / 255.0F;
                     float n = (byteBuffer.get(14) & 0xFF) / 255.0F;
-                    o = l * brightnesses[k] * red;
-                    p = m * brightnesses[k] * green;
-                    q = n * brightnesses[k] * blue;
+                    o = l * fs[k] * red;
+                    p = m * fs[k] * green;
+                    q = n * fs[k] * blue;
                 } else {
-                    o = brightnesses[k] * red;
-                    p = brightnesses[k] * green;
-                    q = brightnesses[k] * blue;
+                    o = fs[k] * red;
+                    p = fs[k] * green;
+                    q = fs[k] * blue;
                 }
 
-                int u = lights[k];
+                int u = is[k];
                 float v = byteBuffer.getFloat(16);
                 float w = byteBuffer.getFloat(20);
                 Vector4f vector4f = new Vector4f(f, g, h, 1.0F);

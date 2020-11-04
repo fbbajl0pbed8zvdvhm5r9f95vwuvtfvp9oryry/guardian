@@ -24,15 +24,16 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DyeColor;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.collection.DefaultedList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.World;
 
-public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implements SidedInventory, Tickable {
+public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implements SidedInventory {
     private static final int[] AVAILABLE_SLOTS = IntStream.range(0, 27).toArray();
     private DefaultedList<ItemStack> inventory = DefaultedList.ofSize(27, ItemStack.EMPTY);
     private int viewerCount;
@@ -40,52 +41,51 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     private float animationProgress;
     private float prevAnimationProgress;
     @Nullable
-    private DyeColor cachedColor;
-    private boolean cachedColorUpdateNeeded;
+    private final DyeColor cachedColor;
 
-    public ShulkerBoxBlockEntity(@Nullable DyeColor color) {
-        super(BlockEntityType.SHULKER_BOX);
+    public ShulkerBoxBlockEntity(@Nullable DyeColor color, BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.SHULKER_BOX, blockPos, blockState);
         this.cachedColor = color;
     }
 
-    public ShulkerBoxBlockEntity() {
-        this(null);
-        this.cachedColorUpdateNeeded = true;
+    public ShulkerBoxBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.SHULKER_BOX, blockPos, blockState);
+        this.cachedColor = ShulkerBoxBlock.getColor(blockState.getBlock());
     }
 
-    @Override
-    public void tick() {
-        this.updateAnimation();
-        if (this.animationStage == ShulkerBoxBlockEntity.AnimationStage.OPENING || this.animationStage == ShulkerBoxBlockEntity.AnimationStage.CLOSING) {
-            this.pushEntities();
+    public static void tick(World world, BlockPos blockPos, BlockState blockState, ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
+        updateAnimation(world, blockPos, blockState, shulkerBoxBlockEntity);
+        if (shulkerBoxBlockEntity.animationStage == ShulkerBoxBlockEntity.AnimationStage.OPENING
+            || shulkerBoxBlockEntity.animationStage == ShulkerBoxBlockEntity.AnimationStage.CLOSING) {
+            pushEntities(world, blockPos, blockState, shulkerBoxBlockEntity.getAnimationProgress(1.0F));
         }
     }
 
-    protected void updateAnimation() {
-        this.prevAnimationProgress = this.animationProgress;
-        switch (this.animationStage) {
+    private static void updateAnimation(World world, BlockPos blockPos, BlockState blockState, ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
+        shulkerBoxBlockEntity.prevAnimationProgress = shulkerBoxBlockEntity.animationProgress;
+        switch (shulkerBoxBlockEntity.animationStage) {
             case CLOSED:
-                this.animationProgress = 0.0F;
+                shulkerBoxBlockEntity.animationProgress = 0.0F;
                 break;
             case OPENING:
-                this.animationProgress += 0.1F;
-                if (this.animationProgress >= 1.0F) {
-                    this.pushEntities();
-                    this.animationStage = ShulkerBoxBlockEntity.AnimationStage.OPENED;
-                    this.animationProgress = 1.0F;
-                    this.updateNeighborStates();
+                shulkerBoxBlockEntity.animationProgress += 0.1F;
+                if (shulkerBoxBlockEntity.animationProgress >= 1.0F) {
+                    pushEntities(world, blockPos, blockState, shulkerBoxBlockEntity.getAnimationProgress(1.0F));
+                    shulkerBoxBlockEntity.animationStage = ShulkerBoxBlockEntity.AnimationStage.OPENED;
+                    shulkerBoxBlockEntity.animationProgress = 1.0F;
+                    updateNeighborStates(world, blockPos, blockState);
                 }
                 break;
             case CLOSING:
-                this.animationProgress -= 0.1F;
-                if (this.animationProgress <= 0.0F) {
-                    this.animationStage = ShulkerBoxBlockEntity.AnimationStage.CLOSED;
-                    this.animationProgress = 0.0F;
-                    this.updateNeighborStates();
+                shulkerBoxBlockEntity.animationProgress -= 0.1F;
+                if (shulkerBoxBlockEntity.animationProgress <= 0.0F) {
+                    shulkerBoxBlockEntity.animationStage = ShulkerBoxBlockEntity.AnimationStage.CLOSED;
+                    shulkerBoxBlockEntity.animationProgress = 0.0F;
+                    updateNeighborStates(world, blockPos, blockState);
                 }
                 break;
             case OPENED:
-                this.animationProgress = 1.0F;
+                shulkerBoxBlockEntity.animationProgress = 1.0F;
         }
     }
 
@@ -94,34 +94,32 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     }
 
     public Box getBoundingBox(BlockState state) {
-        return this.getBoundingBox(state.get(ShulkerBoxBlock.FACING));
+        return getBoundingBox(state.get(ShulkerBoxBlock.FACING), this.getAnimationProgress(1.0F));
     }
 
-    public Box getBoundingBox(Direction openDirection) {
-        float f = this.getAnimationProgress(1.0F);
+    public static Box getBoundingBox(Direction direction, float f) {
         return VoxelShapes.fullCube()
             .getBoundingBox()
-            .stretch(0.5F * f * openDirection.getOffsetX(), 0.5F * f * openDirection.getOffsetY(), 0.5F * f * openDirection.getOffsetZ());
+            .stretch(0.5F * f * direction.getOffsetX(), 0.5F * f * direction.getOffsetY(), 0.5F * f * direction.getOffsetZ());
     }
 
-    private Box getCollisionBox(Direction facing) {
-        Direction direction = facing.getOpposite();
-        return this.getBoundingBox(facing).shrink(direction.getOffsetX(), direction.getOffsetY(), direction.getOffsetZ());
+    private static Box getCollisionBox(Direction direction, float f) {
+        Direction direction2 = direction.getOpposite();
+        return getBoundingBox(direction, f).shrink(direction2.getOffsetX(), direction2.getOffsetY(), direction2.getOffsetZ());
     }
 
-    private void pushEntities() {
-        BlockState blockState = this.world.getBlockState(this.getPos());
+    private static void pushEntities(World world, BlockPos blockPos, BlockState blockState, float f) {
         if (blockState.getBlock() instanceof ShulkerBoxBlock) {
             Direction direction = blockState.get(ShulkerBoxBlock.FACING);
-            Box box = this.getCollisionBox(direction).offset(this.pos);
-            List<Entity> list = this.world.getOtherEntities(null, box);
+            Box box = getCollisionBox(direction, f).offset(blockPos);
+            List<Entity> list = world.getOtherEntities(null, box);
             if (!list.isEmpty()) {
                 for (int i = 0; i < list.size(); i++) {
                     Entity entity = list.get(i);
                     if (entity.getPistonBehavior() != PistonBehavior.IGNORE) {
                         double d = 0.0;
                         double e = 0.0;
-                        double f = 0.0;
+                        double g = 0.0;
                         Box box2 = entity.getBoundingBox();
                         switch (direction.getAxis()) {
                             case X:
@@ -144,15 +142,15 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
                                 break;
                             case Z:
                                 if (direction.getDirection() == Direction.AxisDirection.POSITIVE) {
-                                    f = box.maxZ - box2.minZ;
+                                    g = box.maxZ - box2.minZ;
                                 } else {
-                                    f = box2.maxZ - box.minZ;
+                                    g = box2.maxZ - box.minZ;
                                 }
 
-                                f += 0.01;
+                                g += 0.01;
                         }
 
-                        entity.move(MovementType.SHULKER_BOX, new Vec3d(d * direction.getOffsetX(), e * direction.getOffsetY(), f * direction.getOffsetZ()));
+                        entity.move(MovementType.SHULKER_BOX, new Vec3d(d * direction.getOffsetX(), e * direction.getOffsetY(), g * direction.getOffsetZ()));
                     }
                 }
             }
@@ -170,12 +168,12 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
             this.viewerCount = data;
             if (data == 0) {
                 this.animationStage = ShulkerBoxBlockEntity.AnimationStage.CLOSING;
-                this.updateNeighborStates();
+                updateNeighborStates(this.getWorld(), this.pos, this.getCachedState());
             }
 
             if (data == 1) {
                 this.animationStage = ShulkerBoxBlockEntity.AnimationStage.OPENING;
-                this.updateNeighborStates();
+                updateNeighborStates(this.getWorld(), this.pos, this.getCachedState());
             }
 
             return true;
@@ -184,8 +182,8 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
         }
     }
 
-    private void updateNeighborStates() {
-        this.getCachedState().updateNeighbors(this.getWorld(), this.getPos(), 3);
+    private static void updateNeighborStates(World world, BlockPos blockPos, BlockState blockState) {
+        blockState.updateNeighbors(world, blockPos, 3);
     }
 
     @Override
@@ -222,9 +220,9 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     }
 
     @Override
-    public void fromTag(BlockState state, CompoundTag tag) {
-        super.fromTag(state, tag);
-        this.deserializeInventory(tag);
+    public void fromTag(CompoundTag compoundTag) {
+        super.fromTag(compoundTag);
+        this.deserializeInventory(compoundTag);
     }
 
     @Override
@@ -280,11 +278,6 @@ public class ShulkerBoxBlockEntity extends LootableContainerBlockEntity implemen
     @Nullable
     @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
-        if (this.cachedColorUpdateNeeded) {
-            this.cachedColor = ShulkerBoxBlock.getColor(this.getCachedState().getBlock());
-            this.cachedColorUpdateNeeded = false;
-        }
-
         return this.cachedColor;
     }
 

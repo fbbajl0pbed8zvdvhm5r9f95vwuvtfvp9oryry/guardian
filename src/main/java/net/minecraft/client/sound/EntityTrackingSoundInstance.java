@@ -31,7 +31,7 @@ public class EntityTrackingSoundInstance extends MovingSoundInstance {
 
     @Override
     public void tick() {
-        if (this.entity.removed) {
+        if (this.entity.isRemoved()) {
             this.setDone();
         } else {
             this.x = (float)this.entity.getX();

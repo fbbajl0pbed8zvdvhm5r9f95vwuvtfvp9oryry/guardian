@@ -21,6 +21,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.BlockView;
@@ -104,8 +105,8 @@ public abstract class StructurePiece {
     }
 
     public boolean intersectsChunk(ChunkPos chunkPos, int offset) {
-        int i = chunkPos.x << 4;
-        int j = chunkPos.z << 4;
+        int i = ChunkSectionPos.getBlockCoord(chunkPos.x);
+        int j = ChunkSectionPos.getBlockCoord(chunkPos.z);
         return this.boundingBox.intersectsXZ(i - offset, j - offset, i + 15 + offset, j + 15 + offset);
     }
 
@@ -396,7 +397,7 @@ public abstract class StructurePiece {
         if (blockBox.contains(new BlockPos(i, j, k))) {
             while (
                 (structureWorldAccess.isAir(new BlockPos(i, j, k)) || structureWorldAccess.getBlockState(new BlockPos(i, j, k)).getMaterial().isLiquid())
-                    && j > 1
+                    && j > structureWorldAccess.getBottomHeightLimit() + 1
             ) {
                 structureWorldAccess.setBlockState(new BlockPos(i, j, k), blockState, 2);
                 j--;

@@ -126,7 +126,7 @@ public class ShipwreckGenerator {
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
-            int i = 256;
+            int i = structureWorldAccess.getTopHeightLimit();
             int j = 0;
             BlockPos blockPos2 = this.structure.getSize();
             Heightmap.Type type = this.grounded ? Heightmap.Type.WORLD_SURFACE_WG : Heightmap.Type.OCEAN_FLOOR_WG;

@@ -16,11 +16,10 @@ import net.minecraft.util.math.Matrix3f;
 import net.minecraft.util.math.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class BeaconBlockEntityRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
+public class BeaconBlockEntityRenderer implements BlockEntityRenderer<BeaconBlockEntity> {
     public static final Identifier BEAM_TEXTURE = new Identifier("textures/entity/beacon_beam.png");
 
-    public BeaconBlockEntityRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        super(blockEntityRenderDispatcher);
+    public BeaconBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
     }
 
     public void render(BeaconBlockEntity beaconBlockEntity, float f, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, int j) {

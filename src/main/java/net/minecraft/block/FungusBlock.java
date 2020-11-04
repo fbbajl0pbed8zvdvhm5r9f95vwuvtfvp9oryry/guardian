@@ -33,8 +33,8 @@ public class FungusBlock extends PlantBlock implements Fertilizable {
     @Override
     public boolean isFertilizable(BlockView world, BlockPos pos, BlockState state, boolean isClient) {
         Block block = ((HugeFungusFeatureConfig)this.field_22135.get().config).validBaseBlock.getBlock();
-        Block block2 = world.getBlockState(pos.down()).getBlock();
-        return block2 == block;
+        BlockState blockState = world.getBlockState(pos.down());
+        return blockState.isOf(block);
     }
 
     @Override

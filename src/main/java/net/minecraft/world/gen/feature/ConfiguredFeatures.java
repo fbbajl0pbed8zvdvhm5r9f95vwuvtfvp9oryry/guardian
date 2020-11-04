@@ -907,6 +907,14 @@ public class ConfiguredFeatures {
             .decorate(Decorator.RANGE.configure(new RangeDecoratorConfig(8, 16, 128)))
             .spreadHorizontally()
     );
+    public static final ConfiguredFeature<?, ?> ORE_COPPER = register(
+        "ore_copper",
+        Feature.ORE
+            .configure(new OreFeatureConfig(OreFeatureConfig.Rules.BASE_STONE_OVERWORLD, ConfiguredFeatures.States.COPPER_ORE, 10))
+            .rangeOf(64)
+            .spreadHorizontally()
+            .repeat(10)
+    );
     public static final ConfiguredFeature<?, ?> CRIMSON_FUNGI = register(
         "crimson_fungi",
         Feature.HUGE_FUNGUS
@@ -1491,6 +1499,44 @@ public class ConfiguredFeatures {
             .configure(new RandomBooleanFeatureConfig(() -> HUGE_RED_MUSHROOM, () -> HUGE_BROWN_MUSHROOM))
             .decorate(ConfiguredFeatures.Decorators.SQUARE_HEIGHTMAP)
     );
+    public static final ConfiguredFeature<?, ?> AMETHYST_GEODE = register(
+        "amethyst_geode",
+        Feature.GEODE
+            .configure(
+                new GeodeFeatureConfig(
+                    new GeodeLayerConfig(
+                        new SimpleBlockStateProvider(ConfiguredFeatures.States.AIR),
+                        new SimpleBlockStateProvider(ConfiguredFeatures.States.AMETHYST_BLOCK),
+                        new SimpleBlockStateProvider(ConfiguredFeatures.States.BUDDING_AMETHYST),
+                        new SimpleBlockStateProvider(ConfiguredFeatures.States.CALCITE),
+                        new SimpleBlockStateProvider(ConfiguredFeatures.States.TUFF),
+                        ImmutableList.of(
+                            Blocks.SMALL_AMETHYST_BUD.getDefaultState(),
+                            Blocks.MEDIUM_AMETHYST_BUD.getDefaultState(),
+                            Blocks.LARGE_AMETHYST_BUD.getDefaultState(),
+                            Blocks.AMETHYST_CLUSTER.getDefaultState()
+                        )
+                    ),
+                    new GeodeLayerThicknessConfig(1.7, 2.2, 3.2, 4.2),
+                    new GeodeCrackConfig(0.95, 2.0, 2),
+                    0.35,
+                    0.083,
+                    true,
+                    4,
+                    7,
+                    3,
+                    5,
+                    1,
+                    3,
+                    -16,
+                    16,
+                    0.05
+                )
+            )
+            .decorate(Decorator.RANGE.configure(new RangeDecoratorConfig(6, 0, 47)))
+            .spreadHorizontally()
+            .applyChance(48)
+    );
 
     private static <FC extends FeatureConfig> ConfiguredFeature<FC, ?> register(String id, ConfiguredFeature<FC, ?> configuredFeature) {
         return Registry.register(BuiltinRegistries.CONFIGURED_FEATURE, id, configuredFeature);
@@ -1657,6 +1703,7 @@ public class ConfiguredFeatures {
         protected static final BlockState DIORITE = Blocks.DIORITE.getDefaultState();
         protected static final BlockState ANDESITE = Blocks.ANDESITE.getDefaultState();
         protected static final BlockState COAL_ORE = Blocks.COAL_ORE.getDefaultState();
+        protected static final BlockState COPPER_ORE = Blocks.COPPER_ORE.getDefaultState();
         protected static final BlockState IRON_ORE = Blocks.IRON_ORE.getDefaultState();
         protected static final BlockState GOLD_ORE = Blocks.GOLD_ORE.getDefaultState();
         protected static final BlockState REDSTONE_ORE = Blocks.REDSTONE_ORE.getDefaultState();
@@ -1680,6 +1727,11 @@ public class ConfiguredFeatures {
         protected static final BlockState WARPED_FUNGUS = Blocks.WARPED_FUNGUS.getDefaultState();
         protected static final BlockState WARPED_ROOTS = Blocks.WARPED_ROOTS.getDefaultState();
         protected static final BlockState NETHER_SPROUTS = Blocks.NETHER_SPROUTS.getDefaultState();
+        protected static final BlockState AIR = Blocks.AIR.getDefaultState();
+        protected static final BlockState AMETHYST_BLOCK = Blocks.AMETHYST_BLOCK.getDefaultState();
+        protected static final BlockState BUDDING_AMETHYST = Blocks.BUDDING_AMETHYST.getDefaultState();
+        protected static final BlockState CALCITE = Blocks.CALCITE.getDefaultState();
+        protected static final BlockState TUFF = Blocks.TUFF.getDefaultState();
     }
 }
 

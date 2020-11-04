@@ -2,8 +2,10 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.entity.feature.CatCollarFeatureRenderer;
 import net.minecraft.client.render.entity.model.CatEntityModel;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.passive.CatEntity;
@@ -15,9 +17,9 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class CatEntityRenderer extends MobEntityRenderer<CatEntity, CatEntityModel<CatEntity>> {
-    public CatEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new CatEntityModel<>(0.0F), 0.4F);
-        this.addFeature(new CatCollarFeatureRenderer(this));
+    public CatEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1, new CatEntityModel<>(lvt1.method_32167(EntityModelLayers.CAT)), 0.4F);
+        this.addFeature(new CatCollarFeatureRenderer(this, lvt1.method_32170()));
     }
 
     public Identifier getTexture(CatEntity catEntity) {

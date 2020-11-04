@@ -1,6 +1,6 @@
 package net.minecraft.item;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.decoration.LeashKnotEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -19,8 +19,8 @@ public class LeadItem extends Item {
     public ActionResult useOnBlock(ItemUsageContext context) {
         World world = context.getWorld();
         BlockPos blockPos = context.getBlockPos();
-        Block block = world.getBlockState(blockPos).getBlock();
-        if (block.isIn(BlockTags.FENCES)) {
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.isIn(BlockTags.FENCES)) {
             PlayerEntity playerEntity = context.getPlayer();
             if (!world.isClient && playerEntity != null) {
                 attachHeldMobsToBlock(playerEntity, world, blockPos);

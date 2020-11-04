@@ -9,6 +9,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5532;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -16,7 +17,6 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.TargetPredicate;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.MoveToRaidCenterGoal;
@@ -244,10 +244,10 @@ public abstract class RaiderEntity extends PatrolEntity {
                 this.dropStack(itemStack2);
             }
 
-            this.method_29499(item);
+            this.triggerItemPickedUpByEntityCriteria(item);
             this.equipStack(equipmentSlot, itemStack);
             this.sendPickup(item, itemStack.getCount());
-            item.remove();
+            item.discard();
             this.getRaid().setWaveCaptain(this.getWave(), this);
             this.setPatrolLeader(true);
         } else {
@@ -366,9 +366,9 @@ public abstract class RaiderEntity extends PatrolEntity {
         public void tick() {
             if (this.raider.getNavigation().isIdle()) {
                 Vec3d vec3d = Vec3d.ofBottomCenter(this.home);
-                Vec3d vec3d2 = TargetFinder.findTargetTowards(this.raider, 16, 7, vec3d, (float) (Math.PI / 10));
+                Vec3d vec3d2 = class_5532.method_31512(this.raider, 16, 7, vec3d, (float) (Math.PI / 10));
                 if (vec3d2 == null) {
-                    vec3d2 = TargetFinder.findTargetTowards(this.raider, 8, 7, vec3d);
+                    vec3d2 = class_5532.method_31512(this.raider, 8, 7, vec3d, (float) (Math.PI / 2));
                 }
 
                 if (vec3d2 == null) {

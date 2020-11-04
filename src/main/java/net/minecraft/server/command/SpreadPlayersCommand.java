@@ -56,7 +56,7 @@ public class SpreadPlayersCommand {
                                                                 Vec2ArgumentType.getVec2(commandContext, "center"),
                                                                 FloatArgumentType.getFloat(commandContext, "spreadDistance"),
                                                                 FloatArgumentType.getFloat(commandContext, "maxRange"),
-                                                                256,
+                                                                commandContext.getSource().getWorld().getTopHeightLimit(),
                                                                 BoolArgumentType.getBool(commandContext, "respectTeams"),
                                                                 EntityArgumentType.getEntities(commandContext, "targets")
                                                             )
@@ -305,7 +305,7 @@ public class SpreadPlayersCommand {
             mutable.move(Direction.DOWN);
             boolean bl2 = blockView.getBlockState(mutable).isAir();
 
-            while (mutable.getY() > 0) {
+            while (mutable.getY() > blockView.getBottomHeightLimit()) {
                 mutable.move(Direction.DOWN);
                 boolean bl3 = blockView.getBlockState(mutable).isAir();
                 if (!bl3 && bl2 && bl) {

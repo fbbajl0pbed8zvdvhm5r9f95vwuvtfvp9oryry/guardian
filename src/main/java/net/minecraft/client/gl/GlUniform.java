@@ -216,7 +216,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
     }
 
     private void uploadInts() {
-        ((Buffer)this.floatData).clear();
+        ((Buffer)this.intData).rewind();
         switch (this.dataType) {
             case 0:
                 RenderSystem.glUniform1(this.loc, this.intData);
@@ -236,7 +236,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
     }
 
     private void uploadFloats() {
-        ((Buffer)this.floatData).clear();
+        ((Buffer)this.floatData).rewind();
         switch (this.dataType) {
             case 4:
                 RenderSystem.glUniform1(this.loc, this.floatData);

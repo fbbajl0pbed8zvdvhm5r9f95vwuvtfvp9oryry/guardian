@@ -2,7 +2,9 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.entity.model.CodEntityModel;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.passive.CodEntity;
@@ -13,8 +15,8 @@ import net.minecraft.util.math.MathHelper;
 public class CodEntityRenderer extends MobEntityRenderer<CodEntity, CodEntityModel<CodEntity>> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/fish/cod.png");
 
-    public CodEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher, new CodEntityModel<>(), 0.3F);
+    public CodEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1, new CodEntityModel<>(lvt1.method_32167(EntityModelLayers.COD)), 0.3F);
     }
 
     public Identifier getTexture(CodEntity codEntity) {

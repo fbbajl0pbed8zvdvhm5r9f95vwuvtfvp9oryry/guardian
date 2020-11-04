@@ -8,9 +8,8 @@ import javax.annotation.Nullable;
 import net.minecraft.data.DataCache;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.text.Text;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -46,21 +45,21 @@ public class NbtProvider implements DataProvider {
     @Nullable
     public static Path convertNbtToSnbt(Path inputPath, String location, Path outputPath) {
         try {
-            CompoundTag compoundTag = NbtIo.readCompressed(Files.newInputStream(inputPath));
-            Text text = compoundTag.toText("    ", 0);
-            String string = text.getString() + "\n";
-            Path path = outputPath.resolve(location + ".snbt");
-            Files.createDirectories(path.getParent());
-
-            try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
-                bufferedWriter.write(string);
-            }
-
+            method_32234(outputPath.resolve(location + ".snbt"), NbtHelper.method_32271(NbtIo.readCompressed(Files.newInputStream(inputPath))));
             LOGGER.info("Converted {} from NBT to SNBT", location);
-            return path;
+            return outputPath.resolve(location + ".snbt");
         } catch (IOException iOException) {
             LOGGER.error("Couldn't convert {} from NBT to SNBT at {}", location, inputPath, iOException);
             return null;
+        }
+    }
+
+    public static void method_32234(Path path, String string) throws IOException {
+        Files.createDirectories(path.getParent());
+
+        try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
+            bufferedWriter.write(string);
+            bufferedWriter.write(10);
         }
     }
 }

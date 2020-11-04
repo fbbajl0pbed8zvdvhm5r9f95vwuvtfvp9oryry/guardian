@@ -2,9 +2,16 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5603;
+import net.minecraft.class_5606;
+import net.minecraft.class_5607;
+import net.minecraft.class_5609;
+import net.minecraft.class_5610;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.SkullEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.projectile.WitherSkullEntity;
@@ -16,10 +23,18 @@ import net.minecraft.util.math.MathHelper;
 public class WitherSkullEntityRenderer extends EntityRenderer<WitherSkullEntity> {
     private static final Identifier INVULNERABLE_TEXTURE = new Identifier("textures/entity/wither/wither_invulnerable.png");
     private static final Identifier TEXTURE = new Identifier("textures/entity/wither/wither.png");
-    private final SkullEntityModel model = new SkullEntityModel();
+    private final SkullEntityModel model;
 
-    public WitherSkullEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public WitherSkullEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1);
+        this.model = new SkullEntityModel(lvt1.method_32167(EntityModelLayers.WITHER_SKULL));
+    }
+
+    public static class_5607 method_32199() {
+        class_5609 lvt0 = new class_5609();
+        class_5610 lvt1 = lvt0.method_32111();
+        lvt1.method_32117("head", class_5606.method_32108().method_32101(0, 35).method_32097(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F), class_5603.field_27701);
+        return class_5607.method_32110(lvt0, 64, 64);
     }
 
     protected int getBlockLight(WitherSkullEntity witherSkullEntity, BlockPos blockPos) {

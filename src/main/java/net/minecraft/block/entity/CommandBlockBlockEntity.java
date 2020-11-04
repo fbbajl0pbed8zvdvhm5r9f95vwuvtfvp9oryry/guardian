@@ -61,8 +61,8 @@ public class CommandBlockBlockEntity extends BlockEntity {
         }
     };
 
-    public CommandBlockBlockEntity() {
-        super(BlockEntityType.COMMAND_BLOCK);
+    public CommandBlockBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.COMMAND_BLOCK, blockPos, blockState);
     }
 
     @Override
@@ -76,12 +76,12 @@ public class CommandBlockBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void fromTag(BlockState state, CompoundTag tag) {
-        super.fromTag(state, tag);
-        this.commandExecutor.deserialize(tag);
-        this.powered = tag.getBoolean("powered");
-        this.conditionMet = tag.getBoolean("conditionMet");
-        this.setAuto(tag.getBoolean("auto"));
+    public void fromTag(CompoundTag compoundTag) {
+        super.fromTag(compoundTag);
+        this.commandExecutor.deserialize(compoundTag);
+        this.powered = compoundTag.getBoolean("powered");
+        this.conditionMet = compoundTag.getBoolean("conditionMet");
+        this.setAuto(compoundTag.getBoolean("auto"));
     }
 
     @Nullable
@@ -182,12 +182,6 @@ public class CommandBlockBlockEntity extends BlockEntity {
     public boolean isConditionalCommandBlock() {
         BlockState blockState = this.world.getBlockState(this.getPos());
         return blockState.getBlock() instanceof CommandBlock ? blockState.get(CommandBlock.CONDITIONAL) : false;
-    }
-
-    @Override
-    public void cancelRemoval() {
-        this.resetBlock();
-        super.cancelRemoval();
     }
 
     public enum Type {

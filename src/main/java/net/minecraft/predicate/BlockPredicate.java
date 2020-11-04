@@ -43,12 +43,11 @@ public class BlockPredicate {
         }
 
         BlockState blockState = world.getBlockState(pos);
-        Block block = blockState.getBlock();
-        if (this.tag != null && !this.tag.contains(block)) {
+        if (this.tag != null && !blockState.isIn(this.tag)) {
             return false;
         }
 
-        if (this.block != null && block != this.block) {
+        if (this.block != null && !blockState.isOf(this.block)) {
             return false;
         }
 

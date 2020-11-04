@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BedBlock;
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EntityData;
@@ -130,9 +130,9 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if (itemStack.getItem() == Items.GOLDEN_APPLE) {
+        if (itemStack.isOf(Items.GOLDEN_APPLE)) {
             if (this.hasStatusEffect(StatusEffects.WEAKNESS)) {
-                if (!player.abilities.creativeMode) {
+                if (!player.getAbilities().creativeMode) {
                     itemStack.decrement(1);
                 }
 
@@ -245,8 +245,8 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
             for (int k = (int)this.getX() - 4; k < (int)this.getX() + 4 && j < 14; k++) {
                 for (int l = (int)this.getY() - 4; l < (int)this.getY() + 4 && j < 14; l++) {
                     for (int m = (int)this.getZ() - 4; m < (int)this.getZ() + 4 && j < 14; m++) {
-                        Block block = this.world.getBlockState(mutable.set(k, l, m)).getBlock();
-                        if (block == Blocks.IRON_BARS || block instanceof BedBlock) {
+                        BlockState blockState = this.world.getBlockState(mutable.set(k, l, m));
+                        if (blockState.isOf(Blocks.IRON_BARS) || blockState.getBlock() instanceof BedBlock) {
                             if (this.random.nextFloat() < 0.3F) {
                                 i++;
                             }

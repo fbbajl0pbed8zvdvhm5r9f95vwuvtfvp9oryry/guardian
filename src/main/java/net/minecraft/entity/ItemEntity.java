@@ -17,6 +17,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.tag.FluidTags;
@@ -75,7 +76,7 @@ public class ItemEntity extends Entity {
     @Override
     public void tick() {
         if (this.getStack().isEmpty()) {
-            this.remove();
+            this.discard();
         } else {
             super.tick();
             if (this.pickupDelay > 0 && this.pickupDelay != 32767) {
@@ -147,7 +148,7 @@ public class ItemEntity extends Entity {
             }
 
             if (!this.world.isClient && this.age >= 6000) {
-                this.remove();
+                this.discard();
             }
         }
     }
@@ -168,7 +169,7 @@ public class ItemEntity extends Entity {
                 .getEntitiesByClass(ItemEntity.class, this.getBoundingBox().expand(0.5, 0.0, 0.5), itemEntityx -> itemEntityx != this && itemEntityx.canMerge())) {
                 if (itemEntity.canMerge()) {
                     this.tryMerge(itemEntity);
-                    if (this.removed) {
+                    if (this.isRemoved()) {
                         break;
                     }
                 }
@@ -194,7 +195,7 @@ public class ItemEntity extends Entity {
     }
 
     public static boolean canMerge(ItemStack stack1, ItemStack stack2) {
-        if (stack2.getItem() != stack1.getItem()) {
+        if (!stack2.isOf(stack1.getItem())) {
             return false;
         } else if (stack2.getCount() + stack1.getCount() > stack2.getMaxCount()) {
             return false;
@@ -221,7 +222,7 @@ public class ItemEntity extends Entity {
         targetEntity.pickupDelay = Math.max(targetEntity.pickupDelay, sourceEntity.pickupDelay);
         targetEntity.age = Math.min(targetEntity.age, sourceEntity.age);
         if (sourceStack.isEmpty()) {
-            sourceEntity.remove();
+            sourceEntity.discard();
         }
     }
 
@@ -236,7 +237,7 @@ public class ItemEntity extends Entity {
             return false;
         }
 
-        if (!this.getStack().isEmpty() && this.getStack().getItem() == Items.NETHER_STAR && source.isExplosive()) {
+        if (!this.getStack().isEmpty() && this.getStack().isOf(Items.NETHER_STAR) && source.isExplosive()) {
             return false;
         }
 
@@ -247,7 +248,7 @@ public class ItemEntity extends Entity {
         this.scheduleVelocityUpdate();
         this.health = (int)(this.health - amount);
         if (this.health <= 0) {
-            this.remove();
+            this.discard();
         }
 
         return false;
@@ -290,7 +291,7 @@ public class ItemEntity extends Entity {
         CompoundTag compoundTag = tag.getCompound("Item");
         this.setStack(ItemStack.fromTag(compoundTag));
         if (this.getStack().isEmpty()) {
-            this.remove();
+            this.discard();
         }
     }
 
@@ -300,15 +301,15 @@ public class ItemEntity extends Entity {
             ItemStack itemStack = this.getStack();
             Item item = itemStack.getItem();
             int i = itemStack.getCount();
-            if (this.pickupDelay == 0 && (this.owner == null || this.owner.equals(player.getUuid())) && player.inventory.insertStack(itemStack)) {
+            if (this.pickupDelay == 0 && (this.owner == null || this.owner.equals(player.getUuid())) && player.getInventory().insertStack(itemStack)) {
                 player.sendPickup(this, i);
                 if (itemStack.isEmpty()) {
-                    this.remove();
+                    this.discard();
                     itemStack.setCount(i);
                 }
 
                 player.increaseStat(Stats.PICKED_UP.getOrCreateStat(item), i);
-                player.method_29499(this);
+                player.triggerItemPickedUpByEntityCriteria(this);
             }
         }
     }
@@ -411,6 +412,11 @@ public class ItemEntity extends Entity {
     @Override
     public Packet<?> createSpawnPacket() {
         return new EntitySpawnS2CPacket(this);
+    }
+
+    @Override
+    public SoundCategory getSoundCategory() {
+        return SoundCategory.AMBIENT;
     }
 
     @Environment(EnvType.CLIENT)

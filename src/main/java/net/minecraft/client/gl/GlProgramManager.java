@@ -34,7 +34,7 @@ public class GlProgramManager {
         }
     }
 
-    public static void linkProgram(GlProgram glProgram) throws IOException {
+    public static void linkProgram(GlProgram glProgram) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
         glProgram.getFragmentShader().attachTo(glProgram);
         glProgram.getVertexShader().attachTo(glProgram);

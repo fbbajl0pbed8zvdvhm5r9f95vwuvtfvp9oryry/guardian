@@ -71,18 +71,19 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                     for (int x = p; x <= q; x++) {
                         BlockPos blockPos3 = blockPos.add(v, w, x);
                         BlockState blockState = structureWorldAccess.getBlockState(blockPos3);
-                        if (v != k && w != -1 && x != p && v != l && w != 4 && x != q) {
-                            if (!blockState.isOf(Blocks.CHEST) && !blockState.isOf(Blocks.SPAWNER)) {
+                        if (v == k || w == -1 || x == p || v == l || w == 4 || x == q) {
+                            if (blockPos3.getY() >= structureWorldAccess.getBottomHeightLimit()
+                                && !structureWorldAccess.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
                                 structureWorldAccess.setBlockState(blockPos3, AIR, 2);
+                            } else if (blockState.getMaterial().isSolid() && !blockState.isOf(Blocks.CHEST)) {
+                                if (w == -1 && random.nextInt(4) != 0) {
+                                    structureWorldAccess.setBlockState(blockPos3, Blocks.MOSSY_COBBLESTONE.getDefaultState(), 2);
+                                } else {
+                                    structureWorldAccess.setBlockState(blockPos3, Blocks.COBBLESTONE.getDefaultState(), 2);
+                                }
                             }
-                        } else if (blockPos3.getY() >= 0 && !structureWorldAccess.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
+                        } else if (!blockState.isOf(Blocks.CHEST) && !blockState.isOf(Blocks.SPAWNER)) {
                             structureWorldAccess.setBlockState(blockPos3, AIR, 2);
-                        } else if (blockState.getMaterial().isSolid() && !blockState.isOf(Blocks.CHEST)) {
-                            if (w == -1 && random.nextInt(4) != 0) {
-                                structureWorldAccess.setBlockState(blockPos3, Blocks.MOSSY_COBBLESTONE.getDefaultState(), 2);
-                            } else {
-                                structureWorldAccess.setBlockState(blockPos3, Blocks.COBBLESTONE.getDefaultState(), 2);
-                            }
                         }
                     }
                 }

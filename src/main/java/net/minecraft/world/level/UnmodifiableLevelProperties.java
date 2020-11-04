@@ -7,6 +7,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
+import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.SaveProperties;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.timer.Timer;
@@ -208,9 +209,9 @@ public class UnmodifiableLevelProperties implements ServerWorldProperties {
     }
 
     @Override
-    public void populateCrashReport(CrashReportSection reportSection) {
+    public void populateCrashReport(CrashReportSection reportSection, HeightLimitView heightLimitView) {
         reportSection.add("Derived", true);
-        this.properties.populateCrashReport(reportSection);
+        this.properties.populateCrashReport(reportSection, heightLimitView);
     }
 }
 

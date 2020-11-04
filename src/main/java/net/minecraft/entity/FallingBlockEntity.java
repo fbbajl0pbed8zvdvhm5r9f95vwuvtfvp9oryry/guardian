@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ConcretePowderBlock;
@@ -91,13 +90,13 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     public boolean collides() {
-        return !this.removed;
+        return !this.isRemoved();
     }
 
     @Override
     public void tick() {
         if (this.block.isAir()) {
-            this.remove();
+            this.discard();
         } else {
             Block block = this.block.getBlock();
             if (this.timeFalling++ == 0) {
@@ -105,7 +104,7 @@ public class FallingBlockEntity extends Entity {
                 if (this.world.getBlockState(blockPos).isOf(block)) {
                     this.world.removeBlock(blockPos, false);
                 } else if (!this.world.isClient) {
-                    this.remove();
+                    this.discard();
                     return;
                 }
             }
@@ -141,7 +140,7 @@ public class FallingBlockEntity extends Entity {
                     BlockState blockState = this.world.getBlockState(blockPos2);
                     this.setVelocity(this.getVelocity().multiply(0.7, -0.5, 0.7));
                     if (!blockState.isOf(Blocks.MOVING_PISTON)) {
-                        this.remove();
+                        this.discard();
                         if (!this.destroyedOnLanding) {
                             boolean bl3 = blockState.canReplace(
                                 new AutomaticItemPlacementContext(this.world, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP)
@@ -158,7 +157,7 @@ public class FallingBlockEntity extends Entity {
                                         ((FallingBlock)block).onLanding(this.world, blockPos2, this.block, blockState, this);
                                     }
 
-                                    if (this.blockEntityData != null && block instanceof BlockEntityProvider) {
+                                    if (this.blockEntityData != null && this.block.hasBlockEntity()) {
                                         BlockEntity blockEntity = this.world.getBlockEntity(blockPos2);
                                         if (blockEntity != null) {
                                             CompoundTag compoundTag = blockEntity.toTag(new CompoundTag());
@@ -170,7 +169,7 @@ public class FallingBlockEntity extends Entity {
                                                 }
                                             }
 
-                                            blockEntity.fromTag(this.block, compoundTag);
+                                            blockEntity.fromTag(compoundTag);
                                             blockEntity.markDirty();
                                         }
                                     }
@@ -184,12 +183,16 @@ public class FallingBlockEntity extends Entity {
                             ((FallingBlock)block).onDestroyedOnLanding(this.world, blockPos2, this);
                         }
                     }
-                } else if (!this.world.isClient && (this.timeFalling > 100 && (blockPos2.getY() < 1 || blockPos2.getY() > 256) || this.timeFalling > 600)) {
+                } else if (!this.world.isClient
+                    && (
+                        this.timeFalling > 100 && (blockPos2.getY() <= this.world.getBottomHeightLimit() || blockPos2.getY() > this.world.getTopHeightLimit())
+                            || this.timeFalling > 600
+                    )) {
                     if (this.dropItem && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
                         this.dropItem(block);
                     }
 
-                    this.remove();
+                    this.discard();
                 }
             }
 
@@ -295,6 +298,19 @@ public class FallingBlockEntity extends Entity {
     @Override
     public Packet<?> createSpawnPacket() {
         return new EntitySpawnS2CPacket(this, Block.getRawIdFromState(this.getBlockState()));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void onSpawnPacket(EntitySpawnS2CPacket packet) {
+        super.onSpawnPacket(packet);
+        this.block = Block.getStateFromRawId(packet.getEntityData());
+        this.inanimate = true;
+        double d = packet.getX();
+        double e = packet.getY();
+        double f = packet.getZ();
+        this.updatePosition(d, e + (1.0F - this.getHeight()) / 2.0F, f);
+        this.setFallingBlockPos(this.getBlockPos());
     }
 }
 

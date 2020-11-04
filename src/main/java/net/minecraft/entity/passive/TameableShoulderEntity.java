@@ -17,7 +17,7 @@ public abstract class TameableShoulderEntity extends TameableEntity {
         compoundTag.putString("id", this.getSavedEntityId());
         this.toTag(compoundTag);
         if (player.addShoulderEntity(compoundTag)) {
-            this.remove();
+            this.discard();
             return true;
         } else {
             return false;

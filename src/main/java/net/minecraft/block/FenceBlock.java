@@ -48,20 +48,20 @@ public class FenceBlock extends HorizontalConnectingBlock {
 
     public boolean canConnect(BlockState state, boolean neighborIsFullSquare, Direction dir) {
         Block block = state.getBlock();
-        boolean bl = this.isFence(block);
+        boolean bl = this.isFence(state);
         boolean bl2 = block instanceof FenceGateBlock && FenceGateBlock.canWallConnect(state, dir);
-        return !cannotConnect(block) && neighborIsFullSquare || bl || bl2;
+        return !cannotConnect(state) && neighborIsFullSquare || bl || bl2;
     }
 
-    private boolean isFence(Block block) {
-        return block.isIn(BlockTags.FENCES) && block.isIn(BlockTags.WOODEN_FENCES) == this.getDefaultState().isIn(BlockTags.WOODEN_FENCES);
+    private boolean isFence(BlockState blockState) {
+        return blockState.isIn(BlockTags.FENCES) && blockState.isIn(BlockTags.WOODEN_FENCES) == this.getDefaultState().isIn(BlockTags.WOODEN_FENCES);
     }
 
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (world.isClient) {
             ItemStack itemStack = player.getStackInHand(hand);
-            return itemStack.getItem() == Items.LEAD ? ActionResult.SUCCESS : ActionResult.PASS;
+            return itemStack.isOf(Items.LEAD) ? ActionResult.SUCCESS : ActionResult.PASS;
         } else {
             return LeadItem.attachHeldMobsToBlock(player, world, pos);
         }

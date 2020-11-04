@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
@@ -33,8 +34,8 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
     protected M model;
     protected final List<FeatureRenderer<T, M>> features = Lists.newArrayList();
 
-    public LivingEntityRenderer(EntityRenderDispatcher dispatcher, M model, float shadowRadius) {
-        super(dispatcher);
+    public LivingEntityRenderer(class_5617.class_5618 lvt1, M model, float shadowRadius) {
+        super(lvt1);
         this.model = model;
         this.shadowRadius = shadowRadius;
     }

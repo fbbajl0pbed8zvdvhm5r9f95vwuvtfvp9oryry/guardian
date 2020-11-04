@@ -121,7 +121,7 @@ public class BackgroundRenderer {
             lastWaterFogColorUpdateTime = -1L;
         }
 
-        double d = camera.getPos().y * world.getLevelProperties().getHorizonShadingRatio();
+        double d = (camera.getPos().y - world.getBottomHeightLimit()) * world.getLevelProperties().getHorizonShadingRatio();
         if (camera.getFocusedEntity() instanceof LivingEntity && ((LivingEntity)camera.getFocusedEntity()).hasStatusEffect(StatusEffects.BLINDNESS)) {
             int fb = ((LivingEntity)camera.getFocusedEntity()).getStatusEffect(StatusEffects.BLINDNESS).getDuration();
             if (fb < 20) {

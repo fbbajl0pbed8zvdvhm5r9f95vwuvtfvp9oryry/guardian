@@ -207,8 +207,8 @@ public abstract class StructureFeature<C extends FeatureConfig> {
         StructureConfig config
     ) {
         int i = config.getSpacing();
-        int j = searchStartPos.getX() >> 4;
-        int k = searchStartPos.getZ() >> 4;
+        int j = ChunkSectionPos.getSectionCoord(searchStartPos.getX());
+        int k = ChunkSectionPos.getSectionCoord(searchStartPos.getZ());
         int l = 0;
         ChunkRandom chunkRandom = new ChunkRandom();
 
@@ -222,16 +222,19 @@ public abstract class StructureFeature<C extends FeatureConfig> {
                         int o = j + i * m;
                         int p = k + i * n;
                         ChunkPos chunkPos = this.getStartChunk(config, worldSeed, chunkRandom, o, p);
-                        Chunk chunk = world.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_STARTS);
-                        StructureStart<?> structureStart = structureAccessor.getStructureStart(ChunkSectionPos.from(chunk.getPos(), 0), this, chunk);
-                        if (structureStart != null && structureStart.hasChildren()) {
-                            if (skipExistingChunks && structureStart.isInExistingChunk()) {
-                                structureStart.incrementReferences();
-                                return structureStart.getPos();
-                            }
+                        boolean bl3 = world.getBiomeAccess().method_31608(chunkPos.x, chunkPos.z).getGenerationSettings().hasStructureFeature(this);
+                        if (bl3) {
+                            Chunk chunk = world.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_STARTS);
+                            StructureStart<?> structureStart = structureAccessor.getStructureStart(ChunkSectionPos.from(chunk.getPos(), 0), this, chunk);
+                            if (structureStart != null && structureStart.hasChildren()) {
+                                if (skipExistingChunks && structureStart.isInExistingChunk()) {
+                                    structureStart.incrementReferences();
+                                    return structureStart.getPos();
+                                }
 
-                            if (!skipExistingChunks) {
-                                return structureStart.getPos();
+                                if (!skipExistingChunks) {
+                                    return structureStart.getPos();
+                                }
                             }
                         }
 

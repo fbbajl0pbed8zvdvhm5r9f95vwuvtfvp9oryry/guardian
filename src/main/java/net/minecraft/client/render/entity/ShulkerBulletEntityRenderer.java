@@ -2,10 +2,12 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5617;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.ShulkerBulletEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector3f;
@@ -18,10 +20,11 @@ import net.minecraft.util.math.MathHelper;
 public class ShulkerBulletEntityRenderer extends EntityRenderer<ShulkerBulletEntity> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/shulker/spark.png");
     private static final RenderLayer LAYER = RenderLayer.getEntityTranslucent(TEXTURE);
-    private final ShulkerBulletEntityModel<ShulkerBulletEntity> model = new ShulkerBulletEntityModel<>();
+    private final ShulkerBulletEntityModel<ShulkerBulletEntity> model;
 
-    public ShulkerBulletEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public ShulkerBulletEntityRenderer(class_5617.class_5618 lvt1) {
+        super(lvt1);
+        this.model = new ShulkerBulletEntityModel<>(lvt1.method_32167(EntityModelLayers.SHULKER_BULLET));
     }
 
     protected int getBlockLight(ShulkerBulletEntity shulkerBulletEntity, BlockPos blockPos) {

@@ -85,7 +85,7 @@ public class ServerNetworkIo {
                         .childHandler(
                             new ChannelInitializer<Channel>() {
                                 @Override
-                                protected void initChannel(Channel channel) throws Exception {
+                                protected void initChannel(Channel channel) {
                                     try {
                                         channel.config().setOption(ChannelOption.TCP_NODELAY, true);
                                     } catch (ChannelException var4) {
@@ -120,7 +120,7 @@ public class ServerNetworkIo {
         synchronized (this.channels) {
             channelFuture = new ServerBootstrap().channel(LocalServerChannel.class).childHandler(new ChannelInitializer<Channel>() {
                 @Override
-                protected void initChannel(Channel channel) throws Exception {
+                protected void initChannel(Channel channel) {
                     ClientConnection clientConnection = new ClientConnection(NetworkSide.SERVERBOUND);
                     clientConnection.setPacketListener(new IntegratedServerHandshakeNetworkHandler(ServerNetworkIo.this.server, clientConnection));
                     ServerNetworkIo.this.connections.add(clientConnection);

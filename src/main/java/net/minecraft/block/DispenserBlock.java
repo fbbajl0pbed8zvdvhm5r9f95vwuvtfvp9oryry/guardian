@@ -34,7 +34,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Position;
 import net.minecraft.util.math.PositionImpl;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class DispenserBlock extends BlockWithEntity {
@@ -109,8 +108,8 @@ public class DispenserBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockView world) {
-        return new DispenserBlockEntity();
+    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return new DispenserBlockEntity(pos, state);
     }
 
     @Override

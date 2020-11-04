@@ -90,7 +90,7 @@ public class PistonHeadBlock extends FacingBlock {
 
     @Override
     public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient && player.abilities.creativeMode) {
+        if (!world.isClient && player.getAbilities().creativeMode) {
             BlockPos blockPos = pos.offset(state.get(FACING).getOpposite());
             if (this.method_26980(state, world.getBlockState(blockPos))) {
                 world.breakBlock(blockPos, false);

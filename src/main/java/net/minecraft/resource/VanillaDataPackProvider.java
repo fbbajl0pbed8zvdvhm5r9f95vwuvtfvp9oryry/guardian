@@ -1,9 +1,15 @@
 package net.minecraft.resource;
 
 import java.util.function.Consumer;
+import net.minecraft.SharedConstants;
+import net.minecraft.resource.metadata.PackResourceMetadata;
+import net.minecraft.text.TranslatableText;
 
 public class VanillaDataPackProvider implements ResourcePackProvider {
-    private final DefaultResourcePack pack = new DefaultResourcePack("minecraft");
+    public static final PackResourceMetadata DEFAULT_PACK_METADATA = new PackResourceMetadata(
+        new TranslatableText("dataPack.vanilla.description"), ResourceType.SERVER_DATA.getPackVersion(SharedConstants.getGameVersion())
+    );
+    private final DefaultResourcePack pack = new DefaultResourcePack(DEFAULT_PACK_METADATA, "minecraft");
 
     @Override
     public void register(Consumer<ResourcePackProfile> consumer, ResourcePackProfile.Factory factory) {

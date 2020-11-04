@@ -36,6 +36,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.network.encryption.PacketDecryptor;
 import net.minecraft.network.encryption.PacketEncryptor;
 import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.packet.s2c.login.LoginDisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.server.network.ServerLoginNetworkHandler;
 import net.minecraft.server.network.ServerPlayNetworkHandler;
@@ -102,7 +103,7 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     @Override
-    public void channelInactive(ChannelHandlerContext channelHandlerContext) throws Exception {
+    public void channelInactive(ChannelHandlerContext channelHandlerContext) {
         this.disconnect(new TranslatableText("disconnect.endOfStream"));
     }
 
@@ -121,7 +122,9 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
                     Text text = new TranslatableText("disconnect.genericReason", "Internal Exception: " + throwable);
                     if (bl) {
                         LOGGER.debug("Failed to sent packet", throwable);
-                        this.send(new DisconnectS2CPacket(text), future -> this.disconnect(text));
+                        NetworkState networkState = this.method_32306();
+                        Packet<?> packet = networkState == NetworkState.LOGIN ? new LoginDisconnectS2CPacket(text) : new DisconnectS2CPacket(text);
+                        this.send(packet, future -> this.disconnect(text));
                         this.disableAutoRead();
                     } else {
                         LOGGER.debug("Double fault", throwable);
@@ -132,7 +135,7 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
         }
     }
 
-    protected void channelRead0(ChannelHandlerContext channelHandlerContext, Packet<?> packet) throws Exception {
+    protected void channelRead0(ChannelHandlerContext channelHandlerContext, Packet<?> packet) {
         if (this.channel.isOpen()) {
             try {
                 handlePacket(packet, this.packetListener);
@@ -167,7 +170,7 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
 
     private void sendImmediately(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> callback) {
         NetworkState networkState = NetworkState.getPacketHandlerState(packet);
-        NetworkState networkState2 = this.channel.attr(ATTR_KEY_PROTOCOL).get();
+        NetworkState networkState2 = this.method_32306();
         this.packetsSentCounter++;
         if (networkState2 != networkState) {
             LOGGER.debug("Disabled auto read");
@@ -199,6 +202,10 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
                 channelFuturex.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
             });
         }
+    }
+
+    private NetworkState method_32306() {
+        return this.channel.attr(ATTR_KEY_PROTOCOL).get();
     }
 
     private void sendQueuedPackets() {
@@ -271,7 +278,7 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
             .handler(
                 new ChannelInitializer<Channel>() {
                     @Override
-                    protected void initChannel(Channel channel) throws Exception {
+                    protected void initChannel(Channel channel) {
                         try {
                             channel.config().setOption(ChannelOption.TCP_NODELAY, true);
                         } catch (ChannelException var3) {
@@ -298,7 +305,7 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
         final ClientConnection clientConnection = new ClientConnection(NetworkSide.CLIENTBOUND);
         new Bootstrap().group(CLIENT_IO_GROUP_LOCAL.get()).handler(new ChannelInitializer<Channel>() {
             @Override
-            protected void initChannel(Channel channel) throws Exception {
+            protected void initChannel(Channel channel) {
                 channel.pipeline().addLast("packet_handler", clientConnection);
             }
         }).channel(LocalChannel.class).connect(address).syncUninterruptibly();

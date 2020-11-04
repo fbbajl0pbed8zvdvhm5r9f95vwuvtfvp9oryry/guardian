@@ -77,11 +77,11 @@ public class ItemPredicate {
             return true;
         }
 
-        if (this.tag != null && !this.tag.contains(stack.getItem())) {
+        if (this.tag != null && !stack.isIn(this.tag)) {
             return false;
         }
 
-        if (this.item != null && stack.getItem() != this.item) {
+        if (this.item != null && !stack.isOf(this.item)) {
             return false;
         }
 

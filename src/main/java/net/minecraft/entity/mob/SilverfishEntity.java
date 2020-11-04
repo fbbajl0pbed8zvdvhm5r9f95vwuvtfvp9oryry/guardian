@@ -235,7 +235,7 @@ public class SilverfishEntity extends HostileEntity {
                 if (InfestedBlock.isInfestable(blockState)) {
                     worldAccess.setBlockState(blockPos, InfestedBlock.fromRegularBlock(blockState.getBlock()), 3);
                     this.mob.playSpawnEffects();
-                    this.mob.remove();
+                    this.mob.discard();
                 }
             }
         }

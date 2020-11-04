@@ -27,7 +27,7 @@ public class KnowledgeBookItem extends Item {
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
         CompoundTag compoundTag = itemStack.getTag();
-        if (!user.abilities.creativeMode) {
+        if (!user.getAbilities().creativeMode) {
             user.setStackInHand(hand, ItemStack.EMPTY);
         }
 

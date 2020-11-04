@@ -148,11 +148,11 @@ public class Mouse {
                         if (this.client.inGameHud.getSpectatorHud().isOpen()) {
                             this.client.inGameHud.getSpectatorHud().cycleSlot(-g);
                         } else {
-                            float h = MathHelper.clamp(this.client.player.abilities.getFlySpeed() + g * 0.005F, 0.0F, 0.2F);
-                            this.client.player.abilities.setFlySpeed(h);
+                            float h = MathHelper.clamp(this.client.player.getAbilities().getFlySpeed() + g * 0.005F, 0.0F, 0.2F);
+                            this.client.player.getAbilities().setFlySpeed(h);
                         }
                     } else {
-                        this.client.player.inventory.scrollInHotbar(g);
+                        this.client.player.getInventory().scrollInHotbar(g);
                     }
                 }
             }
@@ -224,31 +224,37 @@ public class Mouse {
         this.lastMouseUpdateTime = d;
         if (this.isCursorLocked() && this.client.isWindowFocused()) {
             double f = this.client.options.mouseSensitivity * 0.6F + 0.2F;
-            double g = f * f * f * 8.0;
-            double j;
+            double g = f * f * f;
+            double h = g * 8.0;
             double k;
+            double l;
             if (this.client.options.smoothCameraEnabled) {
-                double h = this.cursorXSmoother.smooth(this.cursorDeltaX * g, e * g);
-                double i = this.cursorYSmoother.smooth(this.cursorDeltaY * g, e * g);
-                j = h;
+                double i = this.cursorXSmoother.smooth(this.cursorDeltaX * h, e * h);
+                double j = this.cursorYSmoother.smooth(this.cursorDeltaY * h, e * h);
                 k = i;
+                l = j;
+            } else if (this.client.options.getPerspective().isFirstPerson() && this.client.player.isUsingSpyglass()) {
+                this.cursorXSmoother.clear();
+                this.cursorYSmoother.clear();
+                k = this.cursorDeltaX * g;
+                l = this.cursorDeltaY * g;
             } else {
                 this.cursorXSmoother.clear();
                 this.cursorYSmoother.clear();
-                j = this.cursorDeltaX * g;
-                k = this.cursorDeltaY * g;
+                k = this.cursorDeltaX * h;
+                l = this.cursorDeltaY * h;
             }
 
             this.cursorDeltaX = 0.0;
             this.cursorDeltaY = 0.0;
-            int n = 1;
+            int q = 1;
             if (this.client.options.invertYMouse) {
-                n = -1;
+                q = -1;
             }
 
-            this.client.getTutorialManager().onUpdateMouse(j, k);
+            this.client.getTutorialManager().onUpdateMouse(k, l);
             if (this.client.player != null) {
-                this.client.player.changeLookDirection(j, k * n);
+                this.client.player.changeLookDirection(k, l * q);
             }
         } else {
             this.cursorDeltaX = 0.0;

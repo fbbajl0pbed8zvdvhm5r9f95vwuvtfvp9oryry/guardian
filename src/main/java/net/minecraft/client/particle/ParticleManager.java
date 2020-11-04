@@ -156,6 +156,7 @@ public class ParticleManager implements ResourceReloadListener {
         this.registerFactory(ParticleTypes.LANDING_OBSIDIAN_TEAR, BlockLeakParticle.LandingObsidianTearFactory::new);
         this.registerFactory(ParticleTypes.REVERSE_PORTAL, ReversePortalParticle.Factory::new);
         this.registerFactory(ParticleTypes.WHITE_ASH, WhiteAshParticle.Factory::new);
+        this.registerFactory(ParticleTypes.SMALL_FLAME, FlameParticle.class_5613::new);
     }
 
     private <T extends ParticleEffect> void registerFactory(ParticleType<T> type, ParticleFactory<T> factory) {

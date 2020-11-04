@@ -271,7 +271,7 @@ public class ModelLoader {
 
         Block block = stateFactory.getOwner();
         return blockState -> {
-            if (blockState != null && block == blockState.getBlock()) {
+            if (blockState != null && blockState.isOf(block)) {
                 for (Entry<Property<?>, Comparable<?>> entry : map.entrySet()) {
                     if (!Objects.equals(blockState.get(entry.getKey()), entry.getValue())) {
                         return false;

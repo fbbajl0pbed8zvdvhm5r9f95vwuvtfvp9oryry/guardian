@@ -143,7 +143,7 @@ public abstract class FishEntity extends WaterCreatureEntity {
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if (itemStack.getItem() == Items.WATER_BUCKET && this.isAlive()) {
+        if (itemStack.isOf(Items.WATER_BUCKET) && this.isAlive()) {
             this.playSound(SoundEvents.ITEM_BUCKET_FILL_FISH, 1.0F, 1.0F);
             itemStack.decrement(1);
             ItemStack itemStack2 = this.getFishBucketItem();
@@ -154,11 +154,11 @@ public abstract class FishEntity extends WaterCreatureEntity {
 
             if (itemStack.isEmpty()) {
                 player.setStackInHand(hand, itemStack2);
-            } else if (!player.inventory.insertStack(itemStack2)) {
+            } else if (!player.getInventory().insertStack(itemStack2)) {
                 player.dropItem(itemStack2, false);
             }
 
-            this.remove();
+            this.discard();
             return ActionResult.success(this.world.isClient);
         } else {
             return super.interactMob(player, hand);

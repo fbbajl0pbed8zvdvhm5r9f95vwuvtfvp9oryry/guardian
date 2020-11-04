@@ -72,7 +72,7 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
 
     @Override
     protected double getMaxOffRailSpeed() {
-        return 0.2;
+        return (this.isTouchingWater() ? 3.0 : 4.0) / 20.0;
     }
 
     @Override
@@ -106,7 +106,12 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
             d = MathHelper.sqrt(d);
             this.pushX /= d;
             this.pushZ /= d;
-            this.setVelocity(this.getVelocity().multiply(0.8, 0.0, 0.8).add(this.pushX, 0.0, this.pushZ));
+            Vec3d vec3d = this.getVelocity().multiply(0.8, 0.0, 0.8).add(this.pushX, 0.0, this.pushZ);
+            if (this.isTouchingWater()) {
+                vec3d = vec3d.multiply(0.1);
+            }
+
+            this.setVelocity(vec3d);
         } else {
             this.setVelocity(this.getVelocity().multiply(0.98, 0.0, 0.98));
         }
@@ -118,7 +123,7 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
     public ActionResult interact(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         if (ACCEPTABLE_FUEL.test(itemStack) && this.fuel + 3600 <= 32000) {
-            if (!player.abilities.creativeMode) {
+            if (!player.getAbilities().creativeMode) {
                 itemStack.decrement(1);
             }
 

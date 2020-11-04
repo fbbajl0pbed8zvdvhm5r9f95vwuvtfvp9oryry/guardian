@@ -114,23 +114,23 @@ public class LevelStorage {
         Dynamic<T> dynamic3 = dataFixer.update(TypeReferences.CHUNK_GENERATOR_SETTINGS, dynamic2, i, SharedConstants.getGameVersion().getWorldVersion());
         DataResult<GeneratorOptions> dataResult = GeneratorOptions.CODEC.parse(dynamic3);
         return Pair.of(
-            dataResult.resultOrPartial(Util.method_29188("WorldGenSettings: ", LOGGER::error))
+            dataResult.resultOrPartial(Util.addPrefix("WorldGenSettings: ", LOGGER::error))
                 .orElseGet(
                     () -> {
                         Registry<DimensionType> registry = RegistryLookupCodec.of(Registry.DIMENSION_TYPE_KEY)
                             .codec()
                             .parse(dynamic3)
-                            .resultOrPartial(Util.method_29188("Dimension type registry: ", LOGGER::error))
+                            .resultOrPartial(Util.addPrefix("Dimension type registry: ", LOGGER::error))
                             .orElseThrow(() -> new IllegalStateException("Failed to get dimension registry"));
                         Registry<Biome> registry2 = RegistryLookupCodec.of(Registry.BIOME_KEY)
                             .codec()
                             .parse(dynamic3)
-                            .resultOrPartial(Util.method_29188("Biome registry: ", LOGGER::error))
+                            .resultOrPartial(Util.addPrefix("Biome registry: ", LOGGER::error))
                             .orElseThrow(() -> new IllegalStateException("Failed to get biome registry"));
                         Registry<ChunkGeneratorSettings> registry3 = RegistryLookupCodec.of(Registry.NOISE_SETTINGS_WORLDGEN)
                             .codec()
                             .parse(dynamic3)
-                            .resultOrPartial(Util.method_29188("Noise settings registry: ", LOGGER::error))
+                            .resultOrPartial(Util.addPrefix("Noise settings registry: ", LOGGER::error))
                             .orElseThrow(() -> new IllegalStateException("Failed to get noise settings registry"));
                         return GeneratorOptions.getDefaultOptions(registry, registry2, registry3);
                     }

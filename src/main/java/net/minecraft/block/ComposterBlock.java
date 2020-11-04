@@ -212,7 +212,7 @@ public class ComposterBlock extends Block implements InventoryProvider {
             if (i < 7 && !world.isClient) {
                 BlockState blockState = addToComposter(state, world, pos, itemStack);
                 world.syncWorldEvent(1500, pos, state != blockState ? 1 : 0);
-                if (!player.abilities.creativeMode) {
+                if (!player.getAbilities().creativeMode) {
                     itemStack.decrement(1);
                 }
             }
@@ -410,7 +410,7 @@ public class ComposterBlock extends Block implements InventoryProvider {
 
         @Override
         public boolean canExtract(int slot, ItemStack stack, Direction dir) {
-            return !this.dirty && dir == Direction.DOWN && stack.getItem() == Items.BONE_MEAL;
+            return !this.dirty && dir == Direction.DOWN && stack.isOf(Items.BONE_MEAL);
         }
 
         @Override
