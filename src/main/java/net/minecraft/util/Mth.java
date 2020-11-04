@@ -272,29 +272,10 @@ public class Mth {
         return ceillog2(i) - (isPowerOfTwo(i) ? 0 : 1);
     }
 
-    public static int roundUp(int i, int j) {
-        if (j == 0) {
-            return 0;
-        }
-
-        if (i == 0) {
-            return j;
-        }
-
-        if (i < 0) {
-            j *= -1;
-        }
-
-        int k = i % j;
-        return k == 0 ? i : i + j - k;
-    }
-
-    @Environment(EnvType.CLIENT)
     public static int color(float f, float g, float h) {
         return color(floor(f * 255.0F), floor(g * 255.0F), floor(h * 255.0F));
     }
 
-    @Environment(EnvType.CLIENT)
     public static int color(int i, int j, int k) {
         int l = i;
         l = (l << 8) + j;
@@ -382,6 +363,14 @@ public class Mth {
         return p;
     }
 
+    public static double fastInvSqrt(double d) {
+        double e = 0.5 * d;
+        long l = Double.doubleToRawLongBits(d);
+        l = 6910469410427058090L - (l >> 1);
+        d = Double.longBitsToDouble(l);
+        return d * (1.5 - e * d * d);
+    }
+
     @Environment(EnvType.CLIENT)
     public static float fastInvSqrt(float f) {
         float g = 0.5F * f;
@@ -391,12 +380,13 @@ public class Mth {
         return f * (1.5F - g * f * f);
     }
 
-    public static double fastInvSqrt(double d) {
-        double e = 0.5 * d;
-        long l = Double.doubleToRawLongBits(d);
-        l = 6910469410427058090L - (l >> 1);
-        d = Double.longBitsToDouble(l);
-        return d * (1.5 - e * d * d);
+    @Environment(EnvType.CLIENT)
+    public static float fastInvCubeRoot(float f) {
+        int i = Float.floatToIntBits(f);
+        i = 1419967116 - i / 3;
+        float g = Float.intBitsToFloat(i);
+        g = 0.6666667F * g + 1.0F / (3.0F * g * g * f);
+        return 0.6666667F * g + 1.0F / (3.0F * g * g * f);
     }
 
     public static int hsvToRgb(float f, float g, float h) {
@@ -447,15 +437,6 @@ public class Mth {
         int jb = clamp((int)(o * 255.0F), 0, 255);
         int kb = clamp((int)(p * 255.0F), 0, 255);
         return ib << 16 | jb << 8 | kb;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static float fastInvCubeRoot(float f) {
-        int i = Float.floatToIntBits(f);
-        i = 1419967116 - i / 3;
-        float g = Float.intBitsToFloat(i);
-        g = 0.6666667F * g + 1.0F / (3.0F * g * g * f);
-        return 0.6666667F * g + 1.0F / (3.0F * g * g * f);
     }
 
     public static int murmurHash3Mixer(int i) {
@@ -511,11 +492,6 @@ public class Mth {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public static float rotLerp(float f, float g, float h) {
-        return g + f * wrapDegrees(h - g);
-    }
-
     @Deprecated
     public static float rotlerp(float f, float g, float h) {
         float i = g - f;
@@ -531,8 +507,9 @@ public class Mth {
         return f + h * i;
     }
 
-    public static float square(float f) {
-        return f * f;
+    @Environment(EnvType.CLIENT)
+    public static float rotLerp(float f, float g, float h) {
+        return g + f * wrapDegrees(h - g);
     }
 
     @Deprecated
@@ -552,6 +529,14 @@ public class Mth {
     @Environment(EnvType.CLIENT)
     public static float triangleWave(float f, float g) {
         return (Math.abs(f % g - g * 0.5F) - g * 0.25F) / (g * 0.25F);
+    }
+
+    public static float square(float f) {
+        return f * f;
+    }
+
+    public static int roundToward(int i, int j) {
+        return (i + j - 1) / j * j;
     }
 
     static {

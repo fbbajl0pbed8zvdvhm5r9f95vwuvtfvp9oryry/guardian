@@ -30,7 +30,7 @@ import org.lwjgl.glfw.GLFWScrollCallbackI;
 @Environment(EnvType.CLIENT)
 public class InputConstants {
     @Nullable
-    private static final MethodHandle glfwRawMouseMotionSupported;
+    private static final MethodHandle GLFW_RAW_MOUSE_MOTION_SUPPORTED;
     private static final int GLFW_RAW_MOUSE_MOTION;
     public static final InputConstants.Key UNKNOWN;
 
@@ -82,7 +82,7 @@ public class InputConstants {
 
     public static boolean isRawMouseInputSupported() {
         try {
-            return glfwRawMouseMotionSupported != null && (boolean)glfwRawMouseMotionSupported.invokeExact();
+            return GLFW_RAW_MOUSE_MOTION_SUPPORTED != null && (boolean)GLFW_RAW_MOUSE_MOTION_SUPPORTED.invokeExact();
         } catch (Throwable throwable) {
             throw new RuntimeException(throwable);
         }
@@ -109,7 +109,7 @@ public class InputConstants {
             throw new RuntimeException(throwable);
         }
 
-        glfwRawMouseMotionSupported = methodHandle;
+        GLFW_RAW_MOUSE_MOTION_SUPPORTED = methodHandle;
         GLFW_RAW_MOUSE_MOTION = i;
         UNKNOWN = InputConstants.Type.KEYSYM.getOrCreate(-1);
     }

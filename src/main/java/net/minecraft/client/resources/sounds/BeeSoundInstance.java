@@ -33,7 +33,7 @@ public abstract class BeeSoundInstance extends AbstractTickableSoundInstance {
             this.hasSwitched = true;
         }
 
-        if (!this.bee.removed && !this.hasSwitched) {
+        if (!this.bee.isRemoved() && !this.hasSwitched) {
             this.x = (float)this.bee.getX();
             this.y = (float)this.bee.getY();
             this.z = (float)this.bee.getZ();

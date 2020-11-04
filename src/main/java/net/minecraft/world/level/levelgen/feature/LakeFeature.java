@@ -23,11 +23,11 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
     public boolean place(
         WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, BlockStateConfiguration blockStateConfiguration
     ) {
-        while (blockPos.getY() > 5 && worldGenLevel.isEmptyBlock(blockPos)) {
+        while (blockPos.getY() > worldGenLevel.getMinBuildHeight() + 5 && worldGenLevel.isEmptyBlock(blockPos)) {
             blockPos = blockPos.below();
         }
 
-        if (blockPos.getY() <= 4) {
+        if (blockPos.getY() <= worldGenLevel.getMinBuildHeight() + 4) {
             return false;
         }
 
@@ -103,8 +103,7 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                 for (int ab = 4; ab < 8; ab++) {
                     if (bls[(y * 16 + z) * 8 + ab]) {
                         BlockPos blockPos2 = blockPos.offset(y, ab - 1, z);
-                        if (isDirt(worldGenLevel.getBlockState(blockPos2).getBlock())
-                            && worldGenLevel.getBrightness(LightLayer.SKY, blockPos.offset(y, ab, z)) > 0) {
+                        if (isDirt(worldGenLevel.getBlockState(blockPos2)) && worldGenLevel.getBrightness(LightLayer.SKY, blockPos.offset(y, ab, z)) > 0) {
                             Biome biome = worldGenLevel.getBiome(blockPos2);
                             if (biome.getGenerationSettings().getSurfaceBuilderConfig().getTopMaterial().is(Blocks.MYCELIUM)) {
                                 worldGenLevel.setBlock(blockPos2, Blocks.MYCELIUM.defaultBlockState(), 2);

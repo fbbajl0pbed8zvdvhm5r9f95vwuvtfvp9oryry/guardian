@@ -198,6 +198,10 @@ public class PackSelectionScreen extends Screen {
             PackResources packResources = pack.open();
             InputStream inputStream = packResources.getRootResource("pack.png");
         ) {
+            if (inputStream == null) {
+                return DEFAULT_ICON;
+            }
+
             String string = pack.getId();
             ResourceLocation resourceLocation = new ResourceLocation(
                 "minecraft", "pack/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
@@ -205,7 +209,7 @@ public class PackSelectionScreen extends Screen {
             NativeImage nativeImage = NativeImage.read(inputStream);
             textureManager.register(resourceLocation, new DynamicTexture(nativeImage));
             return resourceLocation;
-        } catch (FileNotFoundException var41) {
+        } catch (FileNotFoundException var44) {
         } catch (Exception exception) {
             LOGGER.warn("Failed to load icon from pack {}", pack.getId(), exception);
         }

@@ -16,7 +16,7 @@ public interface ItemSteerable {
             return false;
         }
 
-        Entity entity = mob.getPassengers().isEmpty() ? null : mob.getPassengers().get(0);
+        Entity entity = mob.getFirstPassenger();
         if (mob.isVehicle() && mob.canBeControlledByRider() && entity instanceof Player) {
             mob.yRot = entity.yRot;
             mob.yRotO = mob.yRot;

@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
 import java.io.File;
 import java.net.URI;
@@ -168,7 +169,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Ti
             int t = 400;
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuilder();
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             Matrix4f matrix4f = poseStack.last().pose();
             fillGradient(matrix4f, bufferBuilder, m - 3, n - 4, m + o + 3, n - 3, 400, -267386864, -267386864);
             fillGradient(matrix4f, bufferBuilder, m - 3, n + p + 3, m + o + 3, n + p + 4, 400, -267386864, -267386864);
@@ -347,7 +348,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Ti
         this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         float f = 32.0F;
-        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         bufferBuilder.vertex(0.0, this.height, 0.0).uv(0.0F, this.height / 32.0F + i).color(64, 64, 64, 255).endVertex();
         bufferBuilder.vertex(this.width, this.height, 0.0).uv(this.width / 32.0F, this.height / 32.0F + i).color(64, 64, 64, 255).endVertex();
         bufferBuilder.vertex(this.width, 0.0, 0.0).uv(this.width / 32.0F, i).color(64, 64, 64, 255).endVertex();

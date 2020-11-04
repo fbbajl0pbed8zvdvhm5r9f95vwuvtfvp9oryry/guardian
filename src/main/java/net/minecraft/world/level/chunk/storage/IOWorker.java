@@ -34,7 +34,7 @@ public class IOWorker implements AutoCloseable {
         this.mailbox = new ProcessorMailbox<>(new StrictQueue.FixedPriorityQueue(IOWorker.Priority.values().length), Util.ioPool(), "IOWorker-" + string);
     }
 
-    public CompletableFuture<Void> store(ChunkPos chunkPos, CompoundTag compoundTag) {
+    public CompletableFuture<Void> store(ChunkPos chunkPos, @Nullable CompoundTag compoundTag) {
         return this.<CompletableFuture<Void>>submitTask(() -> {
             IOWorker.PendingStore pendingStore = this.pendingWrites.computeIfAbsent(chunkPos, chunkPosxx -> new IOWorker.PendingStore(compoundTag));
             pendingStore.data = compoundTag;
@@ -44,7 +44,21 @@ public class IOWorker implements AutoCloseable {
 
     @Nullable
     public CompoundTag load(ChunkPos chunkPos) throws IOException {
-        CompletableFuture<CompoundTag> completableFuture = this.submitTask(() -> {
+        CompletableFuture<CompoundTag> completableFuture = this.loadAsync(chunkPos);
+
+        try {
+            return completableFuture.join();
+        } catch (CompletionException completionException) {
+            if (completionException.getCause() instanceof IOException) {
+                throw (IOException)completionException.getCause();
+            } else {
+                throw completionException;
+            }
+        }
+    }
+
+    protected CompletableFuture<CompoundTag> loadAsync(ChunkPos chunkPos) {
+        return this.submitTask(() -> {
             IOWorker.PendingStore pendingStore = this.pendingWrites.get(chunkPos);
             if (pendingStore != null) {
                 return Either.left(pendingStore.data);
@@ -58,16 +72,6 @@ public class IOWorker implements AutoCloseable {
                 return Either.right(exception);
             }
         });
-
-        try {
-            return completableFuture.join();
-        } catch (CompletionException completionException) {
-            if (completionException.getCause() instanceof IOException) {
-                throw (IOException)completionException.getCause();
-            } else {
-                throw completionException;
-            }
-        }
     }
 
     public CompletableFuture<Void> synchronize() {
@@ -89,7 +93,7 @@ public class IOWorker implements AutoCloseable {
     }
 
     private <T> CompletableFuture<T> submitTask(Supplier<Either<T, Exception>> supplier) {
-        return this.mailbox.askEither(processorHandle -> new StrictQueue.IntRunnable(IOWorker.Priority.HIGH.ordinal(), () -> {
+        return this.mailbox.askEither(processorHandle -> new StrictQueue.IntRunnable(IOWorker.Priority.FOREGROUND.ordinal(), () -> {
             if (!this.shutdownRequested.get()) {
                 processorHandle.tell(supplier.get());
             }
@@ -109,7 +113,7 @@ public class IOWorker implements AutoCloseable {
     }
 
     private void tellStorePending() {
-        this.mailbox.tell(new StrictQueue.IntRunnable(IOWorker.Priority.LOW.ordinal(), this::storePendingChunk));
+        this.mailbox.tell(new StrictQueue.IntRunnable(IOWorker.Priority.BACKGROUND.ordinal(), this::storePendingChunk));
     }
 
     private void runStore(ChunkPos chunkPos, IOWorker.PendingStore pendingStore) {
@@ -125,22 +129,10 @@ public class IOWorker implements AutoCloseable {
     @Override
     public void close() throws IOException {
         if (this.shutdownRequested.compareAndSet(false, true)) {
-            CompletableFuture<Unit> completableFuture = this.mailbox
-                .ask(processorHandle -> new StrictQueue.IntRunnable(IOWorker.Priority.HIGH.ordinal(), () -> processorHandle.tell(Unit.INSTANCE)));
-
-            try {
-                completableFuture.join();
-            } catch (CompletionException completionException) {
-                if (completionException.getCause() instanceof IOException) {
-                    throw (IOException)completionException.getCause();
-                }
-
-                throw completionException;
-            }
-
+            this.mailbox
+                .ask(processorHandle -> new StrictQueue.IntRunnable(IOWorker.Priority.SHUTDOWN.ordinal(), () -> processorHandle.tell(Unit.INSTANCE)))
+                .join();
             this.mailbox.close();
-            this.pendingWrites.forEach(this::runStore);
-            this.pendingWrites.clear();
 
             try {
                 this.storage.close();
@@ -151,17 +143,19 @@ public class IOWorker implements AutoCloseable {
     }
 
     static class PendingStore {
+        @Nullable
         private CompoundTag data;
         private final CompletableFuture<Void> result = new CompletableFuture<>();
 
-        public PendingStore(CompoundTag compoundTag) {
+        public PendingStore(@Nullable CompoundTag compoundTag) {
             this.data = compoundTag;
         }
     }
 
     enum Priority {
-        HIGH,
-        LOW;
+        FOREGROUND,
+        BACKGROUND,
+        SHUTDOWN;
     }
 }
 

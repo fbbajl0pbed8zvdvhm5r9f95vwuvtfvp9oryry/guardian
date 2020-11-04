@@ -1,6 +1,5 @@
 package net.minecraft.util;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -60,17 +59,14 @@ public class ClassInstanceMultiMap<T> extends AbstractCollection<T> {
             throw new IllegalArgumentException("Don't know how to search for " + class_);
         }
 
-        List<T> list = this.byClass.computeIfAbsent(class_, class_x -> this.allInstances.stream().filter(class_x::isInstance).collect(Collectors.toList()));
+        List<? extends T> list = this.byClass
+            .computeIfAbsent(class_, class_x -> this.allInstances.stream().filter(class_x::isInstance).collect(Collectors.toList()));
         return (Collection<S>)Collections.unmodifiableCollection(list);
     }
 
     @Override
     public Iterator<T> iterator() {
         return this.allInstances.isEmpty() ? Collections.emptyIterator() : Iterators.unmodifiableIterator(this.allInstances.iterator());
-    }
-
-    public List<T> getAllInstances() {
-        return ImmutableList.copyOf(this.allInstances);
     }
 
     @Override

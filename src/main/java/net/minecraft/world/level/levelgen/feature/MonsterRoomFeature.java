@@ -73,18 +73,19 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
                     for (int x = p; x <= q; x++) {
                         BlockPos blockPos3 = blockPos.offset(v, w, x);
                         BlockState blockState = worldGenLevel.getBlockState(blockPos3);
-                        if (v != k && w != -1 && x != p && v != l && w != 4 && x != q) {
-                            if (!blockState.is(Blocks.CHEST) && !blockState.is(Blocks.SPAWNER)) {
+                        if (v == k || w == -1 || x == p || v == l || w == 4 || x == q) {
+                            if (blockPos3.getY() >= worldGenLevel.getMinBuildHeight()
+                                && !worldGenLevel.getBlockState(blockPos3.below()).getMaterial().isSolid()) {
                                 worldGenLevel.setBlock(blockPos3, AIR, 2);
+                            } else if (blockState.getMaterial().isSolid() && !blockState.is(Blocks.CHEST)) {
+                                if (w == -1 && random.nextInt(4) != 0) {
+                                    worldGenLevel.setBlock(blockPos3, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 2);
+                                } else {
+                                    worldGenLevel.setBlock(blockPos3, Blocks.COBBLESTONE.defaultBlockState(), 2);
+                                }
                             }
-                        } else if (blockPos3.getY() >= 0 && !worldGenLevel.getBlockState(blockPos3.below()).getMaterial().isSolid()) {
+                        } else if (!blockState.is(Blocks.CHEST) && !blockState.is(Blocks.SPAWNER)) {
                             worldGenLevel.setBlock(blockPos3, AIR, 2);
-                        } else if (blockState.getMaterial().isSolid() && !blockState.is(Blocks.CHEST)) {
-                            if (w == -1 && random.nextInt(4) != 0) {
-                                worldGenLevel.setBlock(blockPos3, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 2);
-                            } else {
-                                worldGenLevel.setBlock(blockPos3, Blocks.COBBLESTONE.defaultBlockState(), 2);
-                            }
                         }
                     }
                 }

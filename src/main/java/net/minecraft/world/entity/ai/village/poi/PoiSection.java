@@ -87,7 +87,7 @@ public class PoiSection {
     public void remove(BlockPos blockPos) {
         PoiRecord poiRecord = this.records.remove(SectionPos.sectionRelativePos(blockPos));
         if (poiRecord == null) {
-            LOGGER.error("POI data mismatch: never registered at " + blockPos);
+            LOGGER.error("POI data mismatch: never registered at {}", blockPos);
         } else {
             this.byType.get(poiRecord.getPoiType()).remove(poiRecord);
             LOGGER.debug("Removed POI of type {} @ {}", poiRecord::getPoiType, poiRecord::getPos);

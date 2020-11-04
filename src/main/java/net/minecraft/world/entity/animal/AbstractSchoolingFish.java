@@ -71,7 +71,7 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
     public void tick() {
         super.tick();
         if (this.hasFollowers() && this.level.random.nextInt(200) == 1) {
-            List<AbstractFish> list = this.level
+            List<? extends AbstractFish> list = this.level
                 .getEntitiesOfClass((Class<? extends AbstractFish>)this.getClass(), this.getBoundingBox().inflate(8.0, 8.0, 8.0));
             if (list.size() <= 1) {
                 this.schoolSize = 1;
@@ -93,7 +93,7 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
         }
     }
 
-    public void addFollowers(Stream<AbstractSchoolingFish> stream) {
+    public void addFollowers(Stream<? extends AbstractSchoolingFish> stream) {
         stream.limit(this.getMaxSchoolSize() - this.schoolSize)
             .filter(abstractSchoolingFish -> abstractSchoolingFish != this)
             .forEach(abstractSchoolingFish -> abstractSchoolingFish.startFollowing(this));

@@ -36,11 +36,12 @@ public abstract class Language {
     private static Language loadDefault() {
         Builder<String, String> builder = ImmutableMap.builder();
         BiConsumer<String, String> biConsumer = builder::put;
+        String string = "/assets/minecraft/lang/en_us.json";
 
         try (InputStream inputStream = Language.class.getResourceAsStream("/assets/minecraft/lang/en_us.json")) {
             loadFromJson(inputStream, biConsumer);
         } catch (IOException | JsonParseException exception) {
-            LOGGER.error("Couldn't read strings from /assets/minecraft/lang/en_us.json", exception);
+            LOGGER.error("Couldn't read strings from {}", "/assets/minecraft/lang/en_us.json", exception);
         }
 
         final Map<String, String> map = builder.build();
@@ -65,7 +66,7 @@ public abstract class Language {
             @Override
             public FormattedCharSequence getVisualOrder(FormattedText formattedText) {
                 return formattedCharSink -> formattedText.visit(
-                        (style, string) -> StringDecomposer.iterateFormatted(string, style, formattedCharSink)
+                        (style, stringx) -> StringDecomposer.iterateFormatted(stringx, style, formattedCharSink)
                             ? Optional.empty()
                             : FormattedText.STOP_ITERATION,
                         Style.EMPTY

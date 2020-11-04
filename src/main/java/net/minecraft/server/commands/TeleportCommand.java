@@ -262,6 +262,8 @@ public class TeleportCommand {
             throw INVALID_POSITION.create();
         }
 
+        float i = Mth.wrapDegrees(g);
+        float j = Mth.wrapDegrees(h);
         if (entity instanceof ServerPlayer) {
             ChunkPos chunkPos = new ChunkPos(new BlockPos(d, e, f));
             serverLevel.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkPos, 1, entity.getId());
@@ -271,18 +273,16 @@ public class TeleportCommand {
             }
 
             if (serverLevel == entity.level) {
-                ((ServerPlayer)entity).connection.teleport(d, e, f, g, h, set);
+                ((ServerPlayer)entity).connection.teleport(d, e, f, i, j, set);
             } else {
-                ((ServerPlayer)entity).teleportTo(serverLevel, d, e, f, g, h);
+                ((ServerPlayer)entity).teleportTo(serverLevel, d, e, f, i, j);
             }
 
-            entity.setYHeadRot(g);
+            entity.setYHeadRot(i);
         } else {
-            float i = Mth.wrapDegrees(g);
-            float j = Mth.wrapDegrees(h);
-            j = Mth.clamp(j, -90.0F, 90.0F);
+            float k = Mth.clamp(j, -90.0F, 90.0F);
             if (serverLevel == entity.level) {
-                entity.moveTo(d, e, f, i, j);
+                entity.moveTo(d, e, f, i, k);
                 entity.setYHeadRot(i);
             } else {
                 entity.unRide();
@@ -293,10 +293,10 @@ public class TeleportCommand {
                 }
 
                 entity.restoreFrom(entity2);
-                entity.moveTo(d, e, f, i, j);
+                entity.moveTo(d, e, f, i, k);
                 entity.setYHeadRot(i);
-                serverLevel.addFromAnotherDimension(entity);
-                entity2.removed = true;
+                serverLevel.addAndForceLoad(entity);
+                entity2.setRemoved(Entity.RemovalReason.CHANGED_DIMENSION);
             }
         }
 

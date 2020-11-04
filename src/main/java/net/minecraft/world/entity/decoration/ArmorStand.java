@@ -320,7 +320,7 @@ public class ArmorStand extends LivingEntity {
     @Override
     public InteractionResult interactAt(Player player, Vec3 vec3, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (this.isMarker() || itemStack.getItem() == Items.NAME_TAG) {
+        if (this.isMarker() || itemStack.is(Items.NAME_TAG)) {
             return InteractionResult.PASS;
         }
 
@@ -390,7 +390,7 @@ public class ArmorStand extends LivingEntity {
             return false;
         }
 
-        if (player.abilities.instabuild && itemStack2.isEmpty() && !itemStack.isEmpty()) {
+        if (player.getAbilities().instabuild && itemStack2.isEmpty() && !itemStack.isEmpty()) {
             ItemStack itemStack3 = itemStack.copy();
             itemStack3.setCount(1);
             this.setItemSlot(equipmentSlot, itemStack3);
@@ -416,12 +416,12 @@ public class ArmorStand extends LivingEntity {
 
     @Override
     public boolean hurt(DamageSource damageSource, float f) {
-        if (this.level.isClientSide || this.removed) {
+        if (this.level.isClientSide || this.isRemoved()) {
             return false;
         }
 
         if (DamageSource.OUT_OF_WORLD.equals(damageSource)) {
-            this.remove();
+            this.kill();
             return false;
         }
 
@@ -431,7 +431,7 @@ public class ArmorStand extends LivingEntity {
 
         if (damageSource.isExplosion()) {
             this.brokenByAnything(damageSource);
-            this.remove();
+            this.kill();
             return false;
         }
 
@@ -456,14 +456,14 @@ public class ArmorStand extends LivingEntity {
                 return false;
             }
 
-            if (damageSource.getEntity() instanceof Player && !((Player)damageSource.getEntity()).abilities.mayBuild) {
+            if (damageSource.getEntity() instanceof Player && !((Player)damageSource.getEntity()).getAbilities().mayBuild) {
                 return false;
             }
 
             if (damageSource.isCreativePlayer()) {
                 this.playBrokenSound();
                 this.showBreakingParticles();
-                this.remove();
+                this.kill();
                 return bl2;
             }
 
@@ -474,7 +474,7 @@ public class ArmorStand extends LivingEntity {
             } else {
                 this.brokenByPlayer(damageSource);
                 this.showBreakingParticles();
-                this.remove();
+                this.kill();
             }
 
             return true;
@@ -528,7 +528,7 @@ public class ArmorStand extends LivingEntity {
         g -= f;
         if (g <= 0.5F) {
             this.brokenByAnything(damageSource);
-            this.remove();
+            this.kill();
         } else {
             this.setHealth(g);
         }
@@ -652,7 +652,7 @@ public class ArmorStand extends LivingEntity {
 
     @Override
     public void kill() {
-        this.remove();
+        this.remove(Entity.RemovalReason.KILLED);
     }
 
     @Override
@@ -858,6 +858,12 @@ public class ArmorStand extends LivingEntity {
         } else {
             return super.getLightProbePosition(f);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public ItemStack getPickResult() {
+        return new ItemStack(Items.ARMOR_STAND);
     }
 }
 

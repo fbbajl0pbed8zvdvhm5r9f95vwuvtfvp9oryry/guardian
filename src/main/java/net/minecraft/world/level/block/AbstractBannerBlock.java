@@ -28,8 +28,8 @@ public abstract class AbstractBannerBlock extends BaseEntityBlock {
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
-        return new BannerBlockEntity(this.color);
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new BannerBlockEntity(blockPos, blockState, this.color);
     }
 
     @Override
@@ -47,7 +47,7 @@ public abstract class AbstractBannerBlock extends BaseEntityBlock {
     public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
         BlockEntity blockEntity = blockGetter.getBlockEntity(blockPos);
         return blockEntity instanceof BannerBlockEntity
-            ? ((BannerBlockEntity)blockEntity).getItem(blockState)
+            ? ((BannerBlockEntity)blockEntity).getItem()
             : super.getCloneItemStack(blockGetter, blockPos, blockState);
     }
 

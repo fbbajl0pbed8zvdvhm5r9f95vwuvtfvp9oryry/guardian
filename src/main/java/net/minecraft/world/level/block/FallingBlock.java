@@ -37,7 +37,7 @@ public class FallingBlock extends Block {
 
     @Override
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
-        if (isFree(serverLevel.getBlockState(blockPos.below())) && blockPos.getY() >= 0) {
+        if (isFree(serverLevel.getBlockState(blockPos.below())) && blockPos.getY() >= serverLevel.getMinBuildHeight()) {
             FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(
                 serverLevel, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, serverLevel.getBlockState(blockPos)
             );

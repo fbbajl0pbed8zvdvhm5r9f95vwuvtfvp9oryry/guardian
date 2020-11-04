@@ -25,7 +25,7 @@ public class RealmsServerAddress extends ValueObject {
             realmsServerAddress.resourcePackUrl = JsonUtils.getStringOr("resourcePackUrl", jsonObject, null);
             realmsServerAddress.resourcePackHash = JsonUtils.getStringOr("resourcePackHash", jsonObject, null);
         } catch (Exception exception) {
-            LOGGER.error("Could not parse RealmsServerAddress: " + exception.getMessage());
+            LOGGER.error("Could not parse RealmsServerAddress: {}", exception.getMessage());
         }
 
         return realmsServerAddress;
