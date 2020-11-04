@@ -39,7 +39,7 @@ public class ChunkBiomeContainer implements BiomeManager.NoiseBiomeSource {
             int j = is[i];
             Biome biome = (Biome)idMap.byId(j);
             if (biome == null) {
-                LOGGER.warn("Received invalid biome id: " + j);
+                LOGGER.warn((String)"Received invalid biome id: {}", (Object)j);
                 this.biomes[i] = (Biome)idMap.byId(0);
             } else {
                 this.biomes[i] = biome;

@@ -50,7 +50,7 @@ public class BlockColors {
         }, Blocks.OAK_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.VINE);
         blockColors.register((blockState, blockAndTintGetter, blockPos, i) -> {
             return blockAndTintGetter != null && blockPos != null ? BiomeColors.getAverageWaterColor(blockAndTintGetter, blockPos) : -1;
-        }, Blocks.WATER, Blocks.BUBBLE_COLUMN, Blocks.CAULDRON);
+        }, Blocks.WATER, Blocks.BUBBLE_COLUMN, Blocks.WATER_CAULDRON);
         blockColors.register((blockState, blockAndTintGetter, blockPos, i) -> {
             return RedStoneWireBlock.getColorForPower((Integer)blockState.getValue(RedStoneWireBlock.POWER));
         }, Blocks.REDSTONE_WIRE);

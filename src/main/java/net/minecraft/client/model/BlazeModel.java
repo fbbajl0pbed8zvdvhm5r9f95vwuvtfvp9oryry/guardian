@@ -1,36 +1,80 @@
 package net.minecraft.client.model;
 
-import com.google.common.collect.ImmutableList;
 import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class BlazeModel<T extends Entity> extends ListModel<T> {
+public class BlazeModel<T extends Entity> extends HierarchicalModel<T> {
+    private final ModelPart root;
     private final ModelPart[] upperBodyParts;
-    private final ModelPart head = new ModelPart(this, 0, 0);
-    private final ImmutableList<ModelPart> parts;
+    private final ModelPart head;
 
-    public BlazeModel() {
-        this.head.addBox(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F);
+    public BlazeModel(ModelPart modelPart) {
+        this.root = modelPart;
+        this.head = modelPart.getChild("head");
         this.upperBodyParts = new ModelPart[12];
-
-        for(int i = 0; i < this.upperBodyParts.length; ++i) {
-            this.upperBodyParts[i] = new ModelPart(this, 0, 16);
-            this.upperBodyParts[i].addBox(0.0F, 0.0F, 0.0F, 2.0F, 8.0F, 2.0F);
-        }
-
-        ImmutableList.Builder<ModelPart> builder = ImmutableList.builder();
-        builder.add((Object)this.head);
-        builder.addAll((Iterable)Arrays.asList(this.upperBodyParts));
-        this.parts = builder.build();
+        Arrays.setAll(this.upperBodyParts, (i) -> {
+            return modelPart.getChild(getPartName(i));
+        });
     }
 
-    public Iterable<ModelPart> parts() {
-        return this.parts;
+    private static String getPartName(int i) {
+        return "part" + i;
+    }
+
+    public static LayerDefinition createBodyLayer() {
+        MeshDefinition meshDefinition = new MeshDefinition();
+        PartDefinition partDefinition = meshDefinition.getRoot();
+        partDefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -4.0F, -4.0F, 8.0F, 8.0F, 8.0F), PartPose.ZERO);
+        float f = 0.0F;
+        CubeListBuilder cubeListBuilder = CubeListBuilder.create().texOffs(0, 16).addBox(0.0F, 0.0F, 0.0F, 2.0F, 8.0F, 2.0F);
+
+        int o;
+        float p;
+        float q;
+        float r;
+        for(o = 0; o < 4; ++o) {
+            p = Mth.cos(f) * 9.0F;
+            q = -2.0F + Mth.cos((float)(o * 2) * 0.25F);
+            r = Mth.sin(f) * 9.0F;
+            partDefinition.addOrReplaceChild(getPartName(o), cubeListBuilder, PartPose.offset(p, q, r));
+            ++f;
+        }
+
+        f = 0.7853982F;
+
+        for(o = 4; o < 8; ++o) {
+            p = Mth.cos(f) * 7.0F;
+            q = 2.0F + Mth.cos((float)(o * 2) * 0.25F);
+            r = Mth.sin(f) * 7.0F;
+            partDefinition.addOrReplaceChild(getPartName(o), cubeListBuilder, PartPose.offset(p, q, r));
+            ++f;
+        }
+
+        f = 0.47123894F;
+
+        for(o = 8; o < 12; ++o) {
+            p = Mth.cos(f) * 5.0F;
+            q = 11.0F + Mth.cos((float)o * 1.5F * 0.5F);
+            r = Mth.sin(f) * 5.0F;
+            partDefinition.addOrReplaceChild(getPartName(o), cubeListBuilder, PartPose.offset(p, q, r));
+            ++f;
+        }
+
+        return LayerDefinition.create(meshDefinition, 64, 32);
+    }
+
+    public ModelPart root() {
+        return this.root;
     }
 
     public void setupAnim(T entity, float f, float g, float h, float i, float j) {

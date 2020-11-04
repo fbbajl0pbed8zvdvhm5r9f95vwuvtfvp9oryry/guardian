@@ -53,12 +53,12 @@ public final class RegionFileStorage implements AutoCloseable {
 
         CompoundTag var5;
         try {
-            if (dataInputStream != null) {
-                var5 = NbtIo.read((DataInput)dataInputStream);
+            if (dataInputStream == null) {
+                var5 = null;
                 return var5;
             }
 
-            var5 = null;
+            var5 = NbtIo.read((DataInput)dataInputStream);
         } catch (Throwable var15) {
             var4 = var15;
             throw var15;
@@ -80,29 +80,33 @@ public final class RegionFileStorage implements AutoCloseable {
         return var5;
     }
 
-    protected void write(ChunkPos chunkPos, CompoundTag compoundTag) throws IOException {
+    protected void write(ChunkPos chunkPos, @Nullable CompoundTag compoundTag) throws IOException {
         RegionFile regionFile = this.getRegionFile(chunkPos);
-        DataOutputStream dataOutputStream = regionFile.getChunkDataOutputStream(chunkPos);
-        Throwable var5 = null;
+        if (compoundTag == null) {
+            regionFile.clear(chunkPos);
+        } else {
+            DataOutputStream dataOutputStream = regionFile.getChunkDataOutputStream(chunkPos);
+            Throwable var5 = null;
 
-        try {
-            NbtIo.write(compoundTag, (DataOutput)dataOutputStream);
-        } catch (Throwable var14) {
-            var5 = var14;
-            throw var14;
-        } finally {
-            if (dataOutputStream != null) {
-                if (var5 != null) {
-                    try {
+            try {
+                NbtIo.write(compoundTag, (DataOutput)dataOutputStream);
+            } catch (Throwable var14) {
+                var5 = var14;
+                throw var14;
+            } finally {
+                if (dataOutputStream != null) {
+                    if (var5 != null) {
+                        try {
+                            dataOutputStream.close();
+                        } catch (Throwable var13) {
+                            var5.addSuppressed(var13);
+                        }
+                    } else {
                         dataOutputStream.close();
-                    } catch (Throwable var13) {
-                        var5.addSuppressed(var13);
                     }
-                } else {
-                    dataOutputStream.close();
                 }
-            }
 
+            }
         }
 
     }

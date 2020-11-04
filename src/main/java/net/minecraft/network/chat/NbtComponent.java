@@ -74,7 +74,7 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
                     MutableComponent mutableComponent = Component.Serializer.fromJson(string);
                     return Stream.of(ComponentUtils.updateForEntity(commandSourceStack, mutableComponent, entity, i));
                 } catch (Exception var5) {
-                    LOGGER.warn((String)("Failed to parse component: " + string), (Throwable)var5);
+                    LOGGER.warn((String)"Failed to parse component: {}", (Object)string, (Object)var5);
                     return Stream.of();
                 }
             }).reduce((mutableComponent, mutableComponent2) -> {

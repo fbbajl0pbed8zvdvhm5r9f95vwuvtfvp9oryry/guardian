@@ -167,7 +167,7 @@ public class TurtleNodeEvaluator extends WalkNodeEvaluator {
 
                     int m = 0;
 
-                    while(j > 0 && blockPathTypes == BlockPathTypes.OPEN) {
+                    while(j > this.level.getMinBuildHeight() && blockPathTypes == BlockPathTypes.OPEN) {
                         --j;
                         if (m++ >= this.mob.getMaxFallDistance()) {
                             return null;

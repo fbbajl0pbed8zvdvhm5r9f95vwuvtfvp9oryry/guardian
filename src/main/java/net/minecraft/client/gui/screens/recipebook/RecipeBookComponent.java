@@ -69,7 +69,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         this.menu = recipeBookMenu;
         minecraft.player.containerMenu = recipeBookMenu;
         this.book = minecraft.player.getRecipeBook();
-        this.timesInventoryChanged = minecraft.player.inventory.getTimesChanged();
+        this.timesInventoryChanged = minecraft.player.getInventory().getTimesChanged();
         if (this.isVisible()) {
             this.initVisuals(bl);
         }
@@ -82,7 +82,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         int i = (this.width - 147) / 2 - this.xOffset;
         int j = (this.height - 166) / 2;
         this.stackedContents.clear();
-        this.minecraft.player.inventory.fillStackedContents(this.stackedContents);
+        this.minecraft.player.getInventory().fillStackedContents(this.stackedContents);
         this.menu.fillCraftSlotsStackedContents(this.stackedContents);
         String string = this.searchBox != null ? this.searchBox.getValue() : "";
         Font var10003 = this.minecraft.font;
@@ -231,9 +231,9 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
 
     public void tick() {
         if (this.isVisible()) {
-            if (this.timesInventoryChanged != this.minecraft.player.inventory.getTimesChanged()) {
+            if (this.timesInventoryChanged != this.minecraft.player.getInventory().getTimesChanged()) {
                 this.updateStackedContents();
-                this.timesInventoryChanged = this.minecraft.player.inventory.getTimesChanged();
+                this.timesInventoryChanged = this.minecraft.player.getInventory().getTimesChanged();
             }
 
             this.searchBox.tick();
@@ -242,7 +242,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
 
     private void updateStackedContents() {
         this.stackedContents.clear();
-        this.minecraft.player.inventory.fillStackedContents(this.stackedContents);
+        this.minecraft.player.getInventory().fillStackedContents(this.stackedContents);
         this.menu.fillCraftSlotsStackedContents(this.stackedContents);
         this.updateCollections(false);
     }

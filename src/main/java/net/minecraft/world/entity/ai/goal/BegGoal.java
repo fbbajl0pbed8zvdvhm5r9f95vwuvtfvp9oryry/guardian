@@ -62,7 +62,7 @@ public class BegGoal extends Goal {
         for(int var4 = 0; var4 < var3; ++var4) {
             InteractionHand interactionHand = var2[var4];
             ItemStack itemStack = player.getItemInHand(interactionHand);
-            if (this.wolf.isTame() && itemStack.getItem() == Items.BONE) {
+            if (this.wolf.isTame() && itemStack.is(Items.BONE)) {
                 return true;
             }
 

@@ -104,7 +104,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
         super.removed(player);
         this.resultSlots.clearContent();
         if (!player.level.isClientSide) {
-            this.clearContainer(player, player.level, this.craftSlots);
+            this.clearContainer(player, this.craftSlots);
         }
     }
 

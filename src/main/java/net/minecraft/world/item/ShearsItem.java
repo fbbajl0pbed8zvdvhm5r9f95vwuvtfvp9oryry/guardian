@@ -2,7 +2,6 @@ package net.minecraft.world.item;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -15,7 +14,7 @@ public class ShearsItem extends Item {
     }
 
     public boolean mineBlock(ItemStack itemStack, Level level, BlockState blockState, BlockPos blockPos, LivingEntity livingEntity) {
-        if (!level.isClientSide && !blockState.getBlock().is((Tag)BlockTags.FIRE)) {
+        if (!level.isClientSide && !blockState.is(BlockTags.FIRE)) {
             itemStack.hurtAndBreak(1, livingEntity, (livingEntityx) -> {
                 livingEntityx.broadcastBreakEvent(EquipmentSlot.MAINHAND);
             });

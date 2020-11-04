@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.feature;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -34,15 +35,13 @@ public class BuriedTreasureFeature extends StructureFeature<ProbabilityFeatureCo
         }
 
         public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome, ProbabilityFeatureConfiguration probabilityFeatureConfiguration) {
-            int k = i * 16;
-            int l = j * 16;
-            BlockPos blockPos = new BlockPos(k + 9, 90, l + 9);
+            BlockPos blockPos = new BlockPos(SectionPos.sectionToBlockCoord(i, 9), 90, SectionPos.sectionToBlockCoord(j, 9));
             this.pieces.add(new BuriedTreasurePieces.BuriedTreasurePiece(blockPos));
             this.calculateBoundingBox();
         }
 
         public BlockPos getLocatePos() {
-            return new BlockPos((this.getChunkX() << 4) + 9, 0, (this.getChunkZ() << 4) + 9);
+            return new BlockPos(SectionPos.sectionToBlockCoord(this.getChunkX(), 9), 0, SectionPos.sectionToBlockCoord(this.getChunkZ(), 9));
         }
     }
 }

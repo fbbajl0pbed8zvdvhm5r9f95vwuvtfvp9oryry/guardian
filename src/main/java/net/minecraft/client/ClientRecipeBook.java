@@ -55,7 +55,7 @@ public class ClientRecipeBook extends RecipeBook {
 
         while(var3.hasNext()) {
             Recipe<?> recipe = (Recipe)var3.next();
-            if (!recipe.isSpecial()) {
+            if (!recipe.isSpecial() && !recipe.isIncomplete()) {
                 RecipeBookCategories recipeBookCategories = getCategory(recipe);
                 String string = recipe.getGroup();
                 if (string.isEmpty()) {

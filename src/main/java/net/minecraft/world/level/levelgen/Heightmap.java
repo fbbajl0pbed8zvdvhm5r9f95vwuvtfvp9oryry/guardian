@@ -28,13 +28,15 @@ public class Heightmap {
     private static final Predicate<BlockState> MATERIAL_MOTION_BLOCKING = (blockState) -> {
         return blockState.getMaterial().blocksMotion();
     };
-    private final BitStorage data = new BitStorage(9, 256);
+    private final BitStorage data;
     private final Predicate<BlockState> isOpaque;
     private final ChunkAccess chunk;
 
     public Heightmap(ChunkAccess chunkAccess, Types types) {
         this.isOpaque = types.isOpaque();
         this.chunk = chunkAccess;
+        int i = (int)Math.ceil(Math.log((double)(chunkAccess.getHeight() + 1)) / Math.log(2.0));
+        this.data = new BitStorage(i, 256);
     }
 
     public static void primeHeightmaps(ChunkAccess chunkAccess, Set<Types> set) {
@@ -53,7 +55,7 @@ public class Heightmap {
                     objectList.add(chunkAccess.getOrCreateHeightmapUnprimed(types));
                 }
 
-                for(int m = j - 1; m >= 0; --m) {
+                for(int m = j - 1; m >= chunkAccess.getMinBuildHeight(); --m) {
                     mutableBlockPos.set(k, m, l);
                     BlockState blockState = chunkAccess.getBlockState(mutableBlockPos);
                     if (!blockState.is(Blocks.AIR)) {
@@ -90,7 +92,7 @@ public class Heightmap {
             } else if (l - 1 == j) {
                 BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-                for(int m = j - 1; m >= 0; --m) {
+                for(int m = j - 1; m >= this.chunk.getMinBuildHeight(); --m) {
                     mutableBlockPos.set(i, m, k);
                     if (this.isOpaque.test(this.chunk.getBlockState(mutableBlockPos))) {
                         this.setHeight(i, k, m + 1);
@@ -98,7 +100,7 @@ public class Heightmap {
                     }
                 }
 
-                this.setHeight(i, k, 0);
+                this.setHeight(i, k, this.chunk.getMinBuildHeight());
                 return true;
             }
 
@@ -111,11 +113,11 @@ public class Heightmap {
     }
 
     private int getFirstAvailable(int i) {
-        return this.data.get(i);
+        return this.data.get(i) + this.chunk.getMinBuildHeight();
     }
 
     private void setHeight(int i, int j, int k) {
-        this.data.set(getIndex(i, j), k);
+        this.data.set(getIndex(i, j), k - this.chunk.getMinBuildHeight());
     }
 
     public void setRawData(long[] ls) {

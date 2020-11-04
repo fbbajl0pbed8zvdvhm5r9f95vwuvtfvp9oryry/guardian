@@ -208,7 +208,7 @@ public class Explosion {
                         entity.setDeltaMovement(entity.getDeltaMovement().add(z * fb, ab * fb, bb * fb));
                         if (entity instanceof Player) {
                             Player player = (Player)entity;
-                            if (!player.isSpectator() && (!player.isCreative() || !player.abilities.flying)) {
+                            if (!player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
                                 this.hitPlayers.put(player, new Vec3(z * eb, ab * eb, bb * eb));
                             }
                         }
@@ -246,7 +246,7 @@ public class Explosion {
                     BlockPos blockPos2 = blockPos.immutable();
                     this.level.getProfiler().push("explosion_blocks");
                     if (block.dropFromExplosion(this) && this.level instanceof ServerLevel) {
-                        BlockEntity blockEntity = block.isEntityBlock() ? this.level.getBlockEntity(blockPos) : null;
+                        BlockEntity blockEntity = blockState.hasBlockEntity() ? this.level.getBlockEntity(blockPos) : null;
                         LootContext.Builder builder = (new LootContext.Builder((ServerLevel)this.level)).withRandom(this.level.random).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos)).withParameter(LootContextParams.TOOL, ItemStack.EMPTY).withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity).withOptionalParameter(LootContextParams.THIS_ENTITY, this.source);
                         if (this.blockInteraction == Explosion.BlockInteraction.DESTROY) {
                             builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);

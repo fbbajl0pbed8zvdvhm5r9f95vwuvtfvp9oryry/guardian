@@ -25,6 +25,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.SectionTracker;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkStatus;
@@ -35,8 +36,8 @@ public class PoiManager extends SectionStorage<PoiSection> {
     private final DistanceTracker distanceTracker = new DistanceTracker();
     private final LongSet loadedChunks = new LongOpenHashSet();
 
-    public PoiManager(File file, DataFixer dataFixer, boolean bl) {
-        super(file, PoiSection::codec, PoiSection::new, dataFixer, DataFixTypes.POI_CHUNK, bl);
+    public PoiManager(File file, DataFixer dataFixer, boolean bl, LevelHeightAccessor levelHeightAccessor) {
+        super(file, PoiSection::codec, PoiSection::new, dataFixer, DataFixTypes.POI_CHUNK, bl, levelHeightAccessor);
     }
 
     public void add(BlockPos blockPos, PoiType poiType) {
@@ -74,7 +75,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     public Stream<PoiRecord> getInChunk(Predicate<PoiType> predicate, ChunkPos chunkPos, Occupancy occupancy) {
-        return IntStream.range(0, 16).boxed().map((integer) -> {
+        return IntStream.range(this.levelHeightAccessor.getMinSection(), this.levelHeightAccessor.getMaxSection()).boxed().map((integer) -> {
             return this.getOrLoad(SectionPos.of(chunkPos, integer).asLong());
         }).filter(Optional::isPresent).flatMap((optional) -> {
             return ((PoiSection)optional.get()).getRecords(predicate, occupancy);
@@ -160,7 +161,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     public void checkConsistencyWithBlocks(ChunkPos chunkPos, LevelChunkSection levelChunkSection) {
-        SectionPos sectionPos = SectionPos.of(chunkPos, levelChunkSection.bottomBlockY() >> 4);
+        SectionPos sectionPos = SectionPos.of(chunkPos, SectionPos.blockToSectionCoord(levelChunkSection.bottomBlockY()));
         Util.ifElse(this.getOrLoad(sectionPos.asLong()), (poiSection) -> {
             poiSection.refresh((biConsumer) -> {
                 if (mayHavePoi(levelChunkSection)) {
@@ -193,7 +194,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     public void ensureLoadedAndValid(LevelReader levelReader, BlockPos blockPos, int i) {
-        SectionPos.aroundChunk(new ChunkPos(blockPos), Math.floorDiv(i, 16)).map((sectionPos) -> {
+        SectionPos.aroundChunk(new ChunkPos(blockPos), Math.floorDiv(i, 16), this.levelHeightAccessor.getMinSection(), this.levelHeightAccessor.getMaxSection()).map((sectionPos) -> {
             return Pair.of(sectionPos, this.getOrLoad(sectionPos.asLong()));
         }).filter((pair) -> {
             return !(Boolean)((Optional)pair.getSecond()).map(PoiSection::isValid).orElse(false);

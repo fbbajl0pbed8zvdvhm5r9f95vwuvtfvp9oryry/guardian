@@ -15,8 +15,8 @@ public class AmbientAdditionsSettings {
             return ambientAdditionsSettings.tickChance;
         })).apply(instance, (BiFunction)(AmbientAdditionsSettings::new));
     });
-    private SoundEvent soundEvent;
-    private double tickChance;
+    private final SoundEvent soundEvent;
+    private final double tickChance;
 
     public AmbientAdditionsSettings(SoundEvent soundEvent, double d) {
         this.soundEvent = soundEvent;

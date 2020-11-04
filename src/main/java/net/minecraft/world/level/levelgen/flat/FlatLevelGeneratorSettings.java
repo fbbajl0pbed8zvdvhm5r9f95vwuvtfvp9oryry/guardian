@@ -19,6 +19,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.data.worldgen.Features;
 import net.minecraft.data.worldgen.StructureFeatures;
 import net.minecraft.resources.RegistryLookupCodec;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.Biomes;
@@ -36,7 +37,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatur
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class FlatLevelGeneratorSettings {
+public class FlatLevelGeneratorSettings implements LevelHeightAccessor {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Codec<FlatLevelGeneratorSettings> CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(RegistryLookupCodec.create(Registry.BIOME_REGISTRY).forGetter((flatLevelGeneratorSettings) -> {
@@ -101,14 +102,12 @@ public class FlatLevelGeneratorSettings {
 
     public FlatLevelGeneratorSettings(StructureSettings structureSettings, Registry<Biome> registry) {
         this.layersInfo = Lists.newArrayList();
-        this.layers = new BlockState[256];
-        this.decoration = false;
-        this.addLakes = false;
         this.biomes = registry;
         this.structureSettings = structureSettings;
         this.biome = () -> {
             return (Biome)registry.getOrThrow(Biomes.PLAINS);
         };
+        this.layers = new BlockState[this.getHeight()];
     }
 
     @Environment(EnvType.CLIENT)
@@ -187,7 +186,8 @@ public class FlatLevelGeneratorSettings {
             BlockState blockState = blockStates[i];
             if (blockState != null && !Heightmap.Types.MOTION_BLOCKING.isOpaque().test(blockState)) {
                 this.layers[i] = null;
-                builder.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, Feature.FILL_LAYER.configured(new LayerConfiguration(i, blockState)));
+                int k = this.getMinBuildHeight() + i;
+                builder.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, Feature.FILL_LAYER.configured(new LayerConfiguration(k, blockState)));
             }
         }
 
@@ -217,7 +217,7 @@ public class FlatLevelGeneratorSettings {
 
     public void updateLayers() {
         Arrays.fill(this.layers, 0, this.layers.length, (Object)null);
-        int i = 0;
+        int i = this.getMinBuildHeight();
 
         FlatLayerInfo flatLayerInfo;
         for(Iterator var2 = this.layersInfo.iterator(); var2.hasNext(); i += flatLayerInfo.getHeight()) {
@@ -235,7 +235,7 @@ public class FlatLevelGeneratorSettings {
                 BlockState blockState = flatLayerInfo2.getBlockState();
                 if (!blockState.is(Blocks.AIR)) {
                     this.voidGen = false;
-                    this.layers[j] = blockState;
+                    this.layers[this.getLayerIndex(j)] = blockState;
                 }
             }
         }
@@ -253,6 +253,18 @@ public class FlatLevelGeneratorSettings {
         flatLevelGeneratorSettings.getLayersInfo().add(new FlatLayerInfo(1, Blocks.GRASS_BLOCK));
         flatLevelGeneratorSettings.updateLayers();
         return flatLevelGeneratorSettings;
+    }
+
+    public int getLayerIndex(int i) {
+        return i - this.getMinBuildHeight();
+    }
+
+    public int getSectionsCount() {
+        return 16;
+    }
+
+    public int getMinSection() {
+        return 0;
     }
 }
 

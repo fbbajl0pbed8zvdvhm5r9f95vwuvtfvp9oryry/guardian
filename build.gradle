@@ -25,7 +25,7 @@ dependencies {
     implementation "net.java.dev.jna:jna:4.4.0"
     implementation "net.java.dev.jna:platform:3.4.0"
     implementation "com.ibm.icu:icu4j:66.1"
-    implementation "com.mojang:javabridge:1.0.22"
+    implementation "com.mojang:javabridge:1.1.23"
     implementation "net.sf.jopt-simple:jopt-simple:5.0.3"
     implementation "io.netty:netty-all:4.1.25.Final"
     implementation "com.google.guava:guava:21.0"

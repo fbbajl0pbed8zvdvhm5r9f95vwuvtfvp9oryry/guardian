@@ -11,6 +11,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -57,7 +58,7 @@ public class StorageDataAccessor implements DataAccessor {
     }
 
     public Component getPrintSuccess(Tag tag) {
-        return new TranslatableComponent("commands.data.storage.query", new Object[]{this.id, tag.getPrettyDisplay()});
+        return new TranslatableComponent("commands.data.storage.query", new Object[]{this.id, NbtUtils.toPrettyComponent(tag)});
     }
 
     public Component getPrintSuccess(NbtPathArgument.NbtPath nbtPath, double d, int i) {

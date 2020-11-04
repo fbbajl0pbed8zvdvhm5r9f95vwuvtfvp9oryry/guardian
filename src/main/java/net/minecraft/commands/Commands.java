@@ -251,7 +251,7 @@ public class Commands {
                 }));
                 if (SharedConstants.IS_RUNNING_IN_IDE) {
                     commandSourceStack.sendFailure(new TextComponent(Util.describeError(var15)));
-                    LOGGER.error((String)("'" + string + "' threw an exception"), (Throwable)var15);
+                    LOGGER.error((String)"'{}' threw an exception", (Object)string, (Object)var15);
                 }
 
                 byte var19 = 0;

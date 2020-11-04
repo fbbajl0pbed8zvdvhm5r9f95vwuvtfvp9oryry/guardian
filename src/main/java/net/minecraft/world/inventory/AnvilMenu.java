@@ -40,11 +40,11 @@ public class AnvilMenu extends ItemCombinerMenu {
     }
 
     protected boolean mayPickup(Player player, boolean bl) {
-        return (player.abilities.instabuild || player.experienceLevel >= this.cost.get()) && this.cost.get() > 0;
+        return (player.getAbilities().instabuild || player.experienceLevel >= this.cost.get()) && this.cost.get() > 0;
     }
 
     protected ItemStack onTake(Player player, ItemStack itemStack) {
-        if (!player.abilities.instabuild) {
+        if (!player.getAbilities().instabuild) {
             player.giveExperienceLevels(-this.cost.get());
         }
 
@@ -64,7 +64,7 @@ public class AnvilMenu extends ItemCombinerMenu {
         this.cost.set(0);
         this.access.execute((level, blockPos) -> {
             BlockState blockState = level.getBlockState(blockPos);
-            if (!player.abilities.instabuild && blockState.is(BlockTags.ANVIL) && player.getRandom().nextFloat() < 0.12F) {
+            if (!player.getAbilities().instabuild && blockState.is(BlockTags.ANVIL) && player.getRandom().nextFloat() < 0.12F) {
                 BlockState blockState2 = AnvilBlock.damage(blockState);
                 if (blockState2 == null) {
                     level.removeBlock(blockPos, false);
@@ -97,7 +97,7 @@ public class AnvilMenu extends ItemCombinerMenu {
             j += itemStack.getBaseRepairCost() + (itemStack3.isEmpty() ? 0 : itemStack3.getBaseRepairCost());
             this.repairItemCountCost = 0;
             if (!itemStack3.isEmpty()) {
-                boolean bl = itemStack3.getItem() == Items.ENCHANTED_BOOK && !EnchantedBookItem.getEnchantments(itemStack3).isEmpty();
+                boolean bl = itemStack3.is(Items.ENCHANTED_BOOK) && !EnchantedBookItem.getEnchantments(itemStack3).isEmpty();
                 int o;
                 int p;
                 int q;
@@ -118,7 +118,7 @@ public class AnvilMenu extends ItemCombinerMenu {
 
                     this.repairItemCountCost = p;
                 } else {
-                    if (!bl && (itemStack2.getItem() != itemStack3.getItem() || !itemStack2.isDamageableItem())) {
+                    if (!bl && (!itemStack2.is(itemStack3.getItem()) || !itemStack2.isDamageableItem())) {
                         this.resultSlots.setItem(0, ItemStack.EMPTY);
                         this.cost.set(0);
                         return;
@@ -165,7 +165,7 @@ public class AnvilMenu extends ItemCombinerMenu {
                         int u = (Integer)map2.get(enchantment);
                         u = t == u ? u + 1 : Math.max(u, t);
                         boolean bl4 = enchantment.canEnchant(itemStack);
-                        if (this.player.abilities.instabuild || itemStack.getItem() == Items.ENCHANTED_BOOK) {
+                        if (this.player.getAbilities().instabuild || itemStack.is(Items.ENCHANTED_BOOK)) {
                             bl4 = true;
                         }
 
@@ -237,7 +237,7 @@ public class AnvilMenu extends ItemCombinerMenu {
                 this.cost.set(39);
             }
 
-            if (this.cost.get() >= 40 && !this.player.abilities.instabuild) {
+            if (this.cost.get() >= 40 && !this.player.getAbilities().instabuild) {
                 itemStack2 = ItemStack.EMPTY;
             }
 

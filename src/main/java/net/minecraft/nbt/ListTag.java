@@ -1,20 +1,13 @@
 package net.minecraft.nbt;
 
-import com.google.common.base.Strings;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
-import it.unimi.dsi.fastutil.bytes.ByteOpenHashSet;
-import it.unimi.dsi.fastutil.bytes.ByteSet;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
 
 public class ListTag extends CollectionTag<Tag> {
     public static final TagType<ListTag> TYPE = new TagType<ListTag>() {
@@ -49,7 +42,6 @@ public class ListTag extends CollectionTag<Tag> {
             return "TAG_List";
         }
     };
-    private static final ByteSet INLINE_ELEMENT_TYPES = new ByteOpenHashSet(Arrays.asList(1, 2, 3, 4, 5, 6));
     private final List<Tag> list;
     private byte type;
 
@@ -89,17 +81,7 @@ public class ListTag extends CollectionTag<Tag> {
     }
 
     public String toString() {
-        StringBuilder stringBuilder = new StringBuilder("[");
-
-        for(int i = 0; i < this.list.size(); ++i) {
-            if (i != 0) {
-                stringBuilder.append(',');
-            }
-
-            stringBuilder.append(this.list.get(i));
-        }
-
-        return stringBuilder.append(']').toString();
+        return this.getAsString();
     }
 
     private void updateTypeAfterRemove() {
@@ -275,51 +257,8 @@ public class ListTag extends CollectionTag<Tag> {
         return this.list.hashCode();
     }
 
-    public Component getPrettyDisplay(String string, int i) {
-        if (this.isEmpty()) {
-            return new TextComponent("[]");
-        } else {
-            int k;
-            if (INLINE_ELEMENT_TYPES.contains(this.type) && this.size() <= 8) {
-                String string2 = ", ";
-                MutableComponent mutableComponent = new TextComponent("[");
-
-                for(k = 0; k < this.list.size(); ++k) {
-                    if (k != 0) {
-                        mutableComponent.append(", ");
-                    }
-
-                    mutableComponent.append(((Tag)this.list.get(k)).getPrettyDisplay());
-                }
-
-                mutableComponent.append("]");
-                return mutableComponent;
-            } else {
-                MutableComponent mutableComponent2 = new TextComponent("[");
-                if (!string.isEmpty()) {
-                    mutableComponent2.append("\n");
-                }
-
-                String string3 = String.valueOf(',');
-
-                for(k = 0; k < this.list.size(); ++k) {
-                    MutableComponent mutableComponent3 = new TextComponent(Strings.repeat(string, i + 1));
-                    mutableComponent3.append(((Tag)this.list.get(k)).getPrettyDisplay(string, i + 1));
-                    if (k != this.list.size() - 1) {
-                        mutableComponent3.append(string3).append(string.isEmpty() ? " " : "\n");
-                    }
-
-                    mutableComponent2.append((Component)mutableComponent3);
-                }
-
-                if (!string.isEmpty()) {
-                    mutableComponent2.append("\n").append(Strings.repeat(string, i));
-                }
-
-                mutableComponent2.append("]");
-                return mutableComponent2;
-            }
-        }
+    public void accept(TagVisitor tagVisitor) {
+        tagVisitor.visitList(this);
     }
 
     public byte getElementType() {

@@ -46,7 +46,7 @@ public class FlyingPathNavigation extends PathNavigation {
                 this.followThePath();
             } else if (this.path != null && !this.path.isDone()) {
                 vec32 = this.path.getNextEntityPos(this.mob);
-                if (Mth.floor(this.mob.getX()) == Mth.floor(vec32.x) && Mth.floor(this.mob.getY()) == Mth.floor(vec32.y) && Mth.floor(this.mob.getZ()) == Mth.floor(vec32.z)) {
+                if (this.mob.getBlockX() == Mth.floor(vec32.x) && this.mob.getBlockY() == Mth.floor(vec32.y) && this.mob.getBlockZ() == Mth.floor(vec32.z)) {
                     this.path.advance();
                 }
             }

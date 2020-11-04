@@ -17,6 +17,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -97,7 +98,7 @@ public class Painting extends HangingEntity {
             this.playSound(SoundEvents.PAINTING_BREAK, 1.0F, 1.0F);
             if (entity instanceof Player) {
                 Player player = (Player)entity;
-                if (player.abilities.instabuild) {
+                if (player.getAbilities().instabuild) {
                     return;
                 }
             }
@@ -122,6 +123,11 @@ public class Painting extends HangingEntity {
     public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
         BlockPos blockPos = this.pos.offset(d - this.getX(), e - this.getY(), f - this.getZ());
         this.setPos((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ());
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getPickResult() {
+        return new ItemStack(Items.PAINTING);
     }
 }
 

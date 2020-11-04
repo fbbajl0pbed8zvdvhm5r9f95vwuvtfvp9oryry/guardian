@@ -4,7 +4,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -32,7 +31,7 @@ public class DetectorRailBlock extends BaseRailBlock {
 
     public DetectorRailBlock(BlockBehaviour.Properties properties) {
         super(true, properties);
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(POWERED, false)).setValue(SHAPE, RailShape.NORTH_SOUTH));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(POWERED, false)).setValue(SHAPE, RailShape.NORTH_SOUTH)).setValue(WATERLOGGED, false));
     }
 
     public boolean isSignalSource(BlockState blockState) {
@@ -69,7 +68,9 @@ public class DetectorRailBlock extends BaseRailBlock {
         if (this.canSurvive(blockState, level, blockPos)) {
             boolean bl = (Boolean)blockState.getValue(POWERED);
             boolean bl2 = false;
-            List<AbstractMinecart> list = this.getInteractingMinecartOfType(level, blockPos, AbstractMinecart.class, (Predicate)null);
+            List<AbstractMinecart> list = this.getInteractingMinecartOfType(level, blockPos, AbstractMinecart.class, (entity) -> {
+                return true;
+            });
             if (!list.isEmpty()) {
                 bl2 = true;
             }
@@ -116,7 +117,8 @@ public class DetectorRailBlock extends BaseRailBlock {
 
     public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (!blockState2.is(blockState.getBlock())) {
-            this.checkPressed(level, blockPos, this.updateState(blockState, level, blockPos, bl));
+            BlockState blockState3 = this.updateState(blockState, level, blockPos, bl);
+            this.checkPressed(level, blockPos, blockState3);
         }
     }
 
@@ -130,7 +132,9 @@ public class DetectorRailBlock extends BaseRailBlock {
 
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
         if ((Boolean)blockState.getValue(POWERED)) {
-            List<MinecartCommandBlock> list = this.getInteractingMinecartOfType(level, blockPos, MinecartCommandBlock.class, (Predicate)null);
+            List<MinecartCommandBlock> list = this.getInteractingMinecartOfType(level, blockPos, MinecartCommandBlock.class, (entity) -> {
+                return true;
+            });
             if (!list.isEmpty()) {
                 return ((MinecartCommandBlock)list.get(0)).getCommandBlock().getSuccessCount();
             }
@@ -144,7 +148,7 @@ public class DetectorRailBlock extends BaseRailBlock {
         return 0;
     }
 
-    protected <T extends AbstractMinecart> List<T> getInteractingMinecartOfType(Level level, BlockPos blockPos, Class<T> class_, @Nullable Predicate<Entity> predicate) {
+    private <T extends AbstractMinecart> List<T> getInteractingMinecartOfType(Level level, BlockPos blockPos, Class<T> class_, Predicate<Entity> predicate) {
         return level.getEntitiesOfClass(class_, this.getSearchBB(blockPos), predicate);
     }
 
@@ -270,7 +274,7 @@ public class DetectorRailBlock extends BaseRailBlock {
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(SHAPE, POWERED);
+        builder.add(SHAPE, POWERED, WATERLOGGED);
     }
 
     static {

@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<TriggerInstance> {
     private static final ResourceLocation ID = new ResourceLocation("bee_nest_destroyed");
@@ -36,9 +37,9 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<TriggerInsta
         }
     }
 
-    public void trigger(ServerPlayer serverPlayer, Block block, ItemStack itemStack, int i) {
+    public void trigger(ServerPlayer serverPlayer, BlockState blockState, ItemStack itemStack, int i) {
         this.trigger(serverPlayer, (triggerInstance) -> {
-            return triggerInstance.matches(block, itemStack, i);
+            return triggerInstance.matches(blockState, itemStack, i);
         });
     }
 
@@ -59,8 +60,8 @@ public class BeeNestDestroyedTrigger extends SimpleCriterionTrigger<TriggerInsta
             return new TriggerInstance(EntityPredicate.Composite.ANY, block, builder.build(), ints);
         }
 
-        public boolean matches(Block block, ItemStack itemStack, int i) {
-            if (this.block != null && block != this.block) {
+        public boolean matches(BlockState blockState, ItemStack itemStack, int i) {
+            if (this.block != null && !blockState.is(this.block)) {
                 return false;
             } else {
                 return !this.item.matches(itemStack) ? false : this.numBees.matches(i);

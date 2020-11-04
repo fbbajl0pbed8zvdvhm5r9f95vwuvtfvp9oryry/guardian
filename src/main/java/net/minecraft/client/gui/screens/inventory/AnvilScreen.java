@@ -88,7 +88,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         if (k > 0) {
             int l = 8453920;
             Object component3;
-            if (k >= 40 && !this.minecraft.player.abilities.instabuild) {
+            if (k >= 40 && !this.minecraft.player.getAbilities().instabuild) {
                 component3 = TOO_EXPENSIVE_TEXT;
                 l = 16736352;
             } else if (!((AnvilMenu)this.menu).getSlot(2).hasItem()) {

@@ -23,7 +23,7 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
         int k = true;
         this.addSlot(new Slot(container, 0, 8, 18) {
             public boolean mayPlace(ItemStack itemStack) {
-                return itemStack.getItem() == Items.SADDLE && !this.hasItem() && abstractHorse.isSaddleable();
+                return itemStack.is(Items.SADDLE) && !this.hasItem() && abstractHorse.isSaddleable();
             }
 
             @Environment(EnvType.CLIENT)

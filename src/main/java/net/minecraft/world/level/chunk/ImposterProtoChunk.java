@@ -26,7 +26,7 @@ public class ImposterProtoChunk extends ProtoChunk {
     private final LevelChunk wrapped;
 
     public ImposterProtoChunk(LevelChunk levelChunk) {
-        super(levelChunk.getPos(), UpgradeData.EMPTY);
+        super(levelChunk.getPos(), UpgradeData.EMPTY, levelChunk);
         this.wrapped = levelChunk;
     }
 
@@ -53,7 +53,7 @@ public class ImposterProtoChunk extends ProtoChunk {
         return null;
     }
 
-    public void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity) {
+    public void setBlockEntity(BlockEntity blockEntity) {
     }
 
     public void addEntity(Entity entity) {
@@ -88,9 +88,6 @@ public class ImposterProtoChunk extends ProtoChunk {
 
     public ChunkPos getPos() {
         return this.wrapped.getPos();
-    }
-
-    public void setLastSaveTime(long l) {
     }
 
     @Nullable
@@ -166,13 +163,13 @@ public class ImposterProtoChunk extends ProtoChunk {
     public ProtoTickList<Block> getBlockTicks() {
         return new ProtoTickList((block) -> {
             return block.defaultBlockState().isAir();
-        }, this.getPos());
+        }, this.getPos(), this);
     }
 
     public ProtoTickList<Fluid> getLiquidTicks() {
         return new ProtoTickList((fluid) -> {
             return fluid == Fluids.EMPTY;
-        }, this.getPos());
+        }, this.getPos(), this);
     }
 
     public BitSet getCarvingMask(GenerationStep.Carving carving) {

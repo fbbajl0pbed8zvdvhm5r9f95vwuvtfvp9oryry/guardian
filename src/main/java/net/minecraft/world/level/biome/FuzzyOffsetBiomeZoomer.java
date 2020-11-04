@@ -15,39 +15,31 @@ public enum FuzzyOffsetBiomeZoomer implements BiomeZoomer {
         double d = (double)(m & 3) / 4.0;
         double e = (double)(n & 3) / 4.0;
         double f = (double)(o & 3) / 4.0;
-        double[] ds = new double[8];
+        int s = 0;
+        double g = Double.POSITIVE_INFINITY;
 
-        int x;
-        int bb;
-        int cb;
-        for(x = 0; x < 8; ++x) {
-            boolean bl = (x & 4) == 0;
-            boolean bl2 = (x & 2) == 0;
-            boolean bl3 = (x & 1) == 0;
-            bb = bl ? p : p + 1;
-            cb = bl2 ? q : q + 1;
-            int v = bl3 ? r : r + 1;
-            double g = bl ? d : d - 1.0;
-            double h = bl2 ? e : e - 1.0;
-            double w = bl3 ? f : f - 1.0;
-            ds[x] = getFiddledDistance(l, bb, cb, v, g, h, w);
-        }
-
-        x = 0;
-        double y = ds[0];
-
-        int z;
-        for(z = 1; z < 8; ++z) {
-            if (y > ds[z]) {
-                x = z;
-                y = ds[z];
+        int t;
+        for(t = 0; t < 8; ++t) {
+            boolean bl = (t & 4) == 0;
+            boolean bl2 = (t & 2) == 0;
+            boolean bl3 = (t & 1) == 0;
+            int u = bl ? p : p + 1;
+            int v = bl2 ? q : q + 1;
+            int w = bl3 ? r : r + 1;
+            double h = bl ? d : d - 1.0;
+            double x = bl2 ? e : e - 1.0;
+            double y = bl3 ? f : f - 1.0;
+            double z = getFiddledDistance(l, u, v, w, h, x, y);
+            if (g > z) {
+                s = t;
+                g = z;
             }
         }
 
-        z = (x & 4) == 0 ? p : p + 1;
-        bb = (x & 2) == 0 ? q : q + 1;
-        cb = (x & 1) == 0 ? r : r + 1;
-        return noiseBiomeSource.getNoiseBiome(z, bb, cb);
+        t = (s & 4) == 0 ? p : p + 1;
+        int bb = (s & 2) == 0 ? q : q + 1;
+        int cb = (s & 1) == 0 ? r : r + 1;
+        return noiseBiomeSource.getNoiseBiome(t, bb, cb);
     }
 
     private static double getFiddledDistance(long l, int i, int j, int k, double d, double e, double f) {

@@ -30,7 +30,7 @@ public class Layer {
                 if (SharedConstants.IS_RUNNING_IN_IDE) {
                     throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("Unknown biome id: " + k));
                 } else {
-                    LOGGER.warn((String)"Unknown biome id: ", (Object)k);
+                    LOGGER.warn((String)"Unknown biome id: {}", (Object)k);
                     return (Biome)registry.get(Biomes.byId(0));
                 }
             } else {

@@ -50,9 +50,9 @@ public class ClearInventoryCommands {
 
         while(var5.hasNext()) {
             ServerPlayer serverPlayer = (ServerPlayer)var5.next();
-            j += serverPlayer.inventory.clearOrCountMatchingItems(predicate, i, serverPlayer.inventoryMenu.getCraftSlots());
+            j += serverPlayer.getInventory().clearOrCountMatchingItems(predicate, i, serverPlayer.inventoryMenu.getCraftSlots());
             serverPlayer.containerMenu.broadcastChanges();
-            serverPlayer.inventoryMenu.slotsChanged(serverPlayer.inventory);
+            serverPlayer.inventoryMenu.slotsChanged(serverPlayer.getInventory());
             serverPlayer.broadcastCarriedItem();
         }
 

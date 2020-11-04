@@ -210,7 +210,7 @@ public class LoomMenu extends AbstractContainerMenu {
     public void removed(Player player) {
         super.removed(player);
         this.access.execute((level, blockPos) -> {
-            this.clearContainer(player, player.level, this.inputContainer);
+            this.clearContainer(player, this.inputContainer);
         });
     }
 

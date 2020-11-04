@@ -28,6 +28,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.FilePackResources;
 import net.minecraft.server.packs.FolderPackResources;
 import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.VanillaPackResources;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.Pack;
@@ -45,8 +46,9 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientPackSource implements RepositorySource {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
+    private static final PackMetadataSection BUILT_IN;
+    private static final Logger LOGGER;
+    private static final Pattern SHA1;
     private final VanillaPackResources vanillaPack;
     private final File serverPackDir;
     private final ReentrantLock downloadLock = new ReentrantLock();
@@ -59,7 +61,7 @@ public class ClientPackSource implements RepositorySource {
     public ClientPackSource(File file, AssetIndex assetIndex) {
         this.serverPackDir = file;
         this.assetIndex = assetIndex;
-        this.vanillaPack = new DefaultClientPackResources(assetIndex);
+        this.vanillaPack = new DefaultClientPackResources(BUILT_IN, assetIndex);
     }
 
     public void loadPacks(Consumer<Pack> consumer, Pack.PackConstructor packConstructor) {
@@ -91,7 +93,7 @@ public class ClientPackSource implements RepositorySource {
         map.put("X-Minecraft-UUID", Minecraft.getInstance().getUser().getUuid());
         map.put("X-Minecraft-Version", SharedConstants.getCurrentVersion().getName());
         map.put("X-Minecraft-Version-ID", SharedConstants.getCurrentVersion().getId());
-        map.put("X-Minecraft-Pack-Format", String.valueOf(SharedConstants.getCurrentVersion().getPackVersion()));
+        map.put("X-Minecraft-Pack-Format", String.valueOf(PackType.CLIENT_RESOURCES.getVersion(SharedConstants.getCurrentVersion())));
         map.put("User-Agent", "Minecraft Java/" + SharedConstants.getCurrentVersion().getName());
         return map;
     }
@@ -260,7 +262,7 @@ public class ClientPackSource implements RepositorySource {
         LOGGER.info((String)"Applying server pack {}", (Object)file);
         this.serverPack = new Pack("server", true, () -> {
             return new FilePackResources(file);
-        }, new TranslatableComponent("resourcePack.server.name"), packMetadataSection3.getDescription(), PackCompatibility.forFormat(packMetadataSection3.getPackFormat()), Pack.Position.TOP, true, packSource);
+        }, new TranslatableComponent("resourcePack.server.name"), packMetadataSection3.getDescription(), PackCompatibility.forMetadata(packMetadataSection3, PackType.CLIENT_RESOURCES), Pack.Position.TOP, true, packSource);
         return Minecraft.getInstance().delayTextureReload();
     }
 
@@ -305,6 +307,12 @@ public class ClientPackSource implements RepositorySource {
                 return "Programmer Art";
             }
         };
+    }
+
+    static {
+        BUILT_IN = new PackMetadataSection(new TranslatableComponent("resourcePack.vanilla.description"), PackType.CLIENT_RESOURCES.getVersion(SharedConstants.getCurrentVersion()));
+        LOGGER = LogManager.getLogger();
+        SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
     }
 }
 

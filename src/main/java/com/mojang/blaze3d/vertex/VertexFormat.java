@@ -89,5 +89,68 @@ public class VertexFormat {
 
         }
     }
+
+    @Environment(EnvType.CLIENT)
+    public static enum Mode {
+        LINES(1, 2, 2),
+        LINE_STRIP(3, 2, 1),
+        TRIANGLES(4, 3, 3),
+        TRIANGLE_STRIP(5, 3, 1),
+        TRIANGLE_FAN(6, 3, 1),
+        QUADS(4, 4, 4);
+
+        public final int asGLMode;
+        public final int primitiveLength;
+        public final int primitiveStride;
+
+        private Mode(int i, int j, int k) {
+            this.asGLMode = i;
+            this.primitiveLength = j;
+            this.primitiveStride = k;
+        }
+
+        public int indexCount(int i) {
+            int l;
+            switch (this) {
+                case LINES:
+                case LINE_STRIP:
+                case TRIANGLES:
+                case TRIANGLE_STRIP:
+                case TRIANGLE_FAN:
+                    l = i;
+                    break;
+                case QUADS:
+                    l = i / 4 * 6;
+                    break;
+                default:
+                    l = 0;
+            }
+
+            return l;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static enum IndexType {
+        BYTE(5121, 1),
+        SHORT(5123, 2),
+        INT(5125, 4);
+
+        public final int asGLType;
+        public final int bytes;
+
+        private IndexType(int i, int j) {
+            this.asGLType = i;
+            this.bytes = j;
+        }
+
+        public static IndexType least(int i) {
+            if ((i & -65536) != 0) {
+                return INT;
+            } else {
+                return (i & '\uff00') != 0 ? SHORT : BYTE;
+            }
+        }
+    }
 }
 

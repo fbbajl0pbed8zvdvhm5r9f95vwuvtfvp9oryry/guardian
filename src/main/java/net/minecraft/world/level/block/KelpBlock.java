@@ -30,8 +30,8 @@ public class KelpBlock extends GrowingPlantHeadBlock implements LiquidBlockConta
         return Blocks.KELP_PLANT;
     }
 
-    protected boolean canAttachToBlock(Block block) {
-        return block != Blocks.MAGMA_BLOCK;
+    protected boolean canAttachTo(BlockState blockState) {
+        return !blockState.is(Blocks.MAGMA_BLOCK);
     }
 
     public boolean canPlaceLiquid(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, Fluid fluid) {

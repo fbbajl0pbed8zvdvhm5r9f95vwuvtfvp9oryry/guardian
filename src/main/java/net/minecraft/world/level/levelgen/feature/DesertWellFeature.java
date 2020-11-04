@@ -26,7 +26,7 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
-        for(blockPos = blockPos.above(); worldGenLevel.isEmptyBlock(blockPos) && blockPos.getY() > 2; blockPos = blockPos.below()) {
+        for(blockPos = blockPos.above(); worldGenLevel.isEmptyBlock(blockPos) && blockPos.getY() > worldGenLevel.getMinBuildHeight() + 2; blockPos = blockPos.below()) {
         }
 
         if (!IS_SAND.test(worldGenLevel.getBlockState(blockPos))) {

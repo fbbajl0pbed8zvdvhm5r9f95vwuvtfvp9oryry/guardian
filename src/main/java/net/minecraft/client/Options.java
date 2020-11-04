@@ -167,7 +167,6 @@ public class Options {
         this.incompatibleResourcePacks = Lists.newArrayList();
         this.chatVisibility = ChatVisiblity.FULL;
         this.chatOpacity = 1.0;
-        this.chatLineSpacing = 0.0;
         this.textBackgroundOpacity = 0.5;
         this.pauseOnLostFocus = true;
         this.modelParts = Sets.newHashSet((Object[])PlayerModelPart.values());
@@ -177,7 +176,6 @@ public class Options {
         this.chatWidth = 1.0;
         this.chatHeightUnfocused = 0.44366195797920227;
         this.chatHeightFocused = 1.0;
-        this.chatDelay = 0.0;
         this.mipmapLevels = 4;
         this.sourceVolumes = Maps.newEnumMap(SoundSource.class);
         this.useNativeTransport = true;

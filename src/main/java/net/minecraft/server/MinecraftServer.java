@@ -882,7 +882,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.profiler.popPush("players");
         this.playerList.tick();
         if (SharedConstants.IS_RUNNING_IN_IDE) {
-            GameTestTicker.singleton.tick();
+            GameTestTicker.SINGLETON.tick();
         }
 
         this.profiler.popPush("server gui refresh");
@@ -1579,7 +1579,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             final GameRules gameRules = this.getGameRules();
             GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
                 public <T extends GameRules.Value<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type) {
-                    list.add(String.format("%s=%s\n", key.getId(), gameRules.getRule(key).toString()));
+                    list.add(String.format("%s=%s\n", key.getId(), gameRules.getRule(key)));
                 }
             });
             Iterator var6 = list.iterator();
@@ -1732,6 +1732,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     @Nullable
     public TextFilter createTextFilterForPlayer(ServerPlayer serverPlayer) {
         return null;
+    }
+
+    public boolean isResourcePackRequired() {
+        return false;
     }
 
     static {

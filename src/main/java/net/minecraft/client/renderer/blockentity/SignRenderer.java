@@ -1,15 +1,24 @@
 package net.minecraft.client.renderer.blockentity;
 
+import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
@@ -25,41 +34,46 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
 
 @Environment(EnvType.CLIENT)
-public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
-    private final SignModel signModel = new SignModel();
+public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
+    private final Map<WoodType, SignModel> signModels;
+    private final Font font;
 
-    public SignRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        super(blockEntityRenderDispatcher);
+    public SignRenderer(BlockEntityRendererProvider.Context context) {
+        this.signModels = (Map)WoodType.values().collect(ImmutableMap.toImmutableMap((woodType) -> {
+            return woodType;
+        }, (woodType) -> {
+            return new SignModel(context.getLayer(ModelLayers.createSignModelName(woodType)));
+        }));
+        this.font = context.getFont();
     }
 
     public void render(SignBlockEntity signBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
         BlockState blockState = signBlockEntity.getBlockState();
         poseStack.pushPose();
         float g = 0.6666667F;
+        WoodType woodType = getWoodType(blockState.getBlock());
+        SignModel signModel = (SignModel)this.signModels.get(woodType);
         float h;
         if (blockState.getBlock() instanceof StandingSignBlock) {
             poseStack.translate(0.5, 0.5, 0.5);
             h = -((float)((Integer)blockState.getValue(StandingSignBlock.ROTATION) * 360) / 16.0F);
             poseStack.mulPose(Vector3f.YP.rotationDegrees(h));
-            this.signModel.stick.visible = true;
+            signModel.stick.visible = true;
         } else {
             poseStack.translate(0.5, 0.5, 0.5);
             h = -((Direction)blockState.getValue(WallSignBlock.FACING)).toYRot();
             poseStack.mulPose(Vector3f.YP.rotationDegrees(h));
             poseStack.translate(0.0, -0.3125, -0.4375);
-            this.signModel.stick.visible = false;
+            signModel.stick.visible = false;
         }
 
         poseStack.pushPose();
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        Material material = getMaterial(blockState.getBlock());
-        SignModel var10002 = this.signModel;
-        var10002.getClass();
-        VertexConsumer vertexConsumer = material.buffer(multiBufferSource, var10002::renderType);
-        this.signModel.sign.render(poseStack, vertexConsumer, i, j);
-        this.signModel.stick.render(poseStack, vertexConsumer, i, j);
+        Material material = Sheets.signTexture(woodType);
+        signModel.getClass();
+        VertexConsumer vertexConsumer = material.buffer(multiBufferSource, signModel::renderType);
+        signModel.root.render(poseStack, vertexConsumer, i, j);
         poseStack.popPose();
-        Font font = this.renderer.getFont();
         float l = 0.010416667F;
         poseStack.translate(0.0, 0.3333333432674408, 0.046666666865348816);
         poseStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
@@ -73,19 +87,19 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
 
         for(int s = 0; s < 4; ++s) {
             FormattedCharSequence formattedCharSequence = signBlockEntity.getRenderMessage(s, (component) -> {
-                List<FormattedCharSequence> list = font.split(component, 90);
+                List<FormattedCharSequence> list = this.font.split(component, 90);
                 return list.isEmpty() ? FormattedCharSequence.EMPTY : (FormattedCharSequence)list.get(0);
             });
             if (formattedCharSequence != null) {
-                float t = (float)(-font.width(formattedCharSequence) / 2);
-                font.drawInBatch((FormattedCharSequence)formattedCharSequence, t, (float)(s * 10 - 20), q, false, poseStack.last().pose(), multiBufferSource, false, 0, i);
+                float t = (float)(-this.font.width(formattedCharSequence) / 2);
+                this.font.drawInBatch((FormattedCharSequence)formattedCharSequence, t, (float)(s * 10 - 20), q, false, poseStack.last().pose(), multiBufferSource, false, 0, i);
             }
         }
 
         poseStack.popPose();
     }
 
-    public static Material getMaterial(Block block) {
+    public static WoodType getWoodType(Block block) {
         WoodType woodType2;
         if (block instanceof SignBlock) {
             woodType2 = ((SignBlock)block).type();
@@ -93,24 +107,34 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
             woodType2 = WoodType.OAK;
         }
 
-        return Sheets.signTexture(woodType2);
+        return woodType2;
+    }
+
+    public static SignModel createSignModel(EntityModelSet entityModelSet, WoodType woodType) {
+        return new SignModel(entityModelSet.getLayer(ModelLayers.createSignModelName(woodType)));
+    }
+
+    public static LayerDefinition createSignLayer() {
+        MeshDefinition meshDefinition = new MeshDefinition();
+        PartDefinition partDefinition = meshDefinition.getRoot();
+        partDefinition.addOrReplaceChild("sign", CubeListBuilder.create().texOffs(0, 0).addBox(-12.0F, -14.0F, -1.0F, 24.0F, 12.0F, 2.0F), PartPose.ZERO);
+        partDefinition.addOrReplaceChild("stick", CubeListBuilder.create().texOffs(0, 14).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 14.0F, 2.0F), PartPose.ZERO);
+        return LayerDefinition.create(meshDefinition, 64, 32);
     }
 
     @Environment(EnvType.CLIENT)
     public static final class SignModel extends Model {
-        public final ModelPart sign = new ModelPart(64, 32, 0, 0);
+        public final ModelPart root;
         public final ModelPart stick;
 
-        public SignModel() {
+        public SignModel(ModelPart modelPart) {
             super(RenderType::entityCutoutNoCull);
-            this.sign.addBox(-12.0F, -14.0F, -1.0F, 24.0F, 12.0F, 2.0F, 0.0F);
-            this.stick = new ModelPart(64, 32, 0, 14);
-            this.stick.addBox(-1.0F, -2.0F, -1.0F, 2.0F, 14.0F, 2.0F, 0.0F);
+            this.root = modelPart;
+            this.stick = modelPart.getChild("stick");
         }
 
         public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, float g, float h, float k) {
-            this.sign.render(poseStack, vertexConsumer, i, j, f, g, h, k);
-            this.stick.render(poseStack, vertexConsumer, i, j, f, g, h, k);
+            this.root.render(poseStack, vertexConsumer, i, j, f, g, h, k);
         }
     }
 }

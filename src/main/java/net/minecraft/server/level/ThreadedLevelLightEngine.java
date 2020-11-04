@@ -52,7 +52,7 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
 
     public void checkBlock(BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.immutable();
-        this.addTask(blockPos.getX() >> 4, blockPos.getZ() >> 4, ThreadedLevelLightEngine.TaskType.POST_UPDATE, Util.name(() -> {
+        this.addTask(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()), ThreadedLevelLightEngine.TaskType.POST_UPDATE, Util.name(() -> {
             super.checkBlock(blockPos2);
         }, () -> {
             return "checkBlock " + blockPos2;
@@ -67,12 +67,12 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
             super.enableLightSources(chunkPos, false);
 
             int j;
-            for(j = -1; j < 17; ++j) {
+            for(j = this.getMinLightSection(); j < this.getMaxLightSection(); ++j) {
                 super.queueSectionData(LightLayer.BLOCK, SectionPos.of(chunkPos, j), (DataLayer)null, true);
                 super.queueSectionData(LightLayer.SKY, SectionPos.of(chunkPos, j), (DataLayer)null, true);
             }
 
-            for(j = 0; j < 16; ++j) {
+            for(j = this.levelHeightAccessor.getMinSection(); j < this.levelHeightAccessor.getMaxSection(); ++j) {
                 super.updateSectionStatus(SectionPos.of(chunkPos, j), true);
             }
 
@@ -139,10 +139,11 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
         this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
             LevelChunkSection[] levelChunkSections = chunkAccess.getSections();
 
-            for(int i = 0; i < 16; ++i) {
+            for(int i = 0; i < chunkAccess.getSectionsCount(); ++i) {
                 LevelChunkSection levelChunkSection = levelChunkSections[i];
                 if (!LevelChunkSection.isEmpty(levelChunkSection)) {
-                    super.updateSectionStatus(SectionPos.of(chunkPos, i), false);
+                    int j = this.levelHeightAccessor.getSectionYFromSectionIndex(i);
+                    super.updateSectionStatus(SectionPos.of(chunkPos, j), false);
                 }
             }
 

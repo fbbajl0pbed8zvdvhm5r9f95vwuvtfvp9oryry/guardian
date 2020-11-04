@@ -15,7 +15,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobSpawnType;
@@ -194,7 +194,7 @@ public class Horse extends AbstractHorse {
                 return InteractionResult.sidedSuccess(this.level.isClientSide);
             }
 
-            boolean bl = !this.isBaby() && !this.isSaddled() && itemStack.getItem() == Items.SADDLE;
+            boolean bl = !this.isBaby() && !this.isSaddled() && itemStack.is(Items.SADDLE);
             if (this.isArmor(itemStack) || bl) {
                 this.openInventory(player);
                 return InteractionResult.sidedSuccess(this.level.isClientSide);
@@ -219,12 +219,12 @@ public class Horse extends AbstractHorse {
         }
     }
 
-    public AgableMob getBreedOffspring(ServerLevel serverLevel, AgableMob agableMob) {
+    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         AbstractHorse abstractHorse2;
-        if (agableMob instanceof Donkey) {
+        if (ageableMob instanceof Donkey) {
             abstractHorse2 = (AbstractHorse)EntityType.MULE.create(serverLevel);
         } else {
-            Horse horse = (Horse)agableMob;
+            Horse horse = (Horse)ageableMob;
             abstractHorse2 = (AbstractHorse)EntityType.HORSE.create(serverLevel);
             int i = this.random.nextInt(9);
             Variant variant3;
@@ -249,7 +249,7 @@ public class Horse extends AbstractHorse {
             ((Horse)abstractHorse2).setVariantAndMarkings(variant3, markings3);
         }
 
-        this.setOffspringAttributes(agableMob, abstractHorse2);
+        this.setOffspringAttributes(ageableMob, abstractHorse2);
         return abstractHorse2;
     }
 
@@ -279,7 +279,7 @@ public class Horse extends AbstractHorse {
         DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(Horse.class, EntityDataSerializers.INT);
     }
 
-    public static class HorseGroupData extends AgableMob.AgableMobGroupData {
+    public static class HorseGroupData extends AgeableMob.AgeableMobGroupData {
         public final Variant variant;
 
         public HorseGroupData(Variant variant) {

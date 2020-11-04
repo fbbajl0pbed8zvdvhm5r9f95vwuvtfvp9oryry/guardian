@@ -1,5 +1,8 @@
 package net.minecraft.world.item;
 
+import javax.annotation.Nullable;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -19,7 +22,7 @@ public class ElytraItem extends Item implements Wearable {
     }
 
     public boolean isValidRepairItem(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack2.getItem() == Items.PHANTOM_MEMBRANE;
+        return itemStack2.is(Items.PHANTOM_MEMBRANE);
     }
 
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
@@ -33,6 +36,11 @@ public class ElytraItem extends Item implements Wearable {
         } else {
             return InteractionResultHolder.fail(itemStack);
         }
+    }
+
+    @Nullable
+    public SoundEvent getEquipSound() {
+        return SoundEvents.ARMOR_EQUIP_ELYTRA;
     }
 }
 

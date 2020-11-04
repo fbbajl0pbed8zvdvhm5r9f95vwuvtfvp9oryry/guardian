@@ -159,10 +159,7 @@ public class MerchantMenu extends AbstractContainerMenu {
         super.removed(player);
         this.trader.setTradingPlayer((Player)null);
         if (!this.trader.getLevel().isClientSide) {
-            if (player.isAlive() && (!(player instanceof ServerPlayer) || !((ServerPlayer)player).hasDisconnected())) {
-                player.inventory.placeItemBackInInventory(player.level, this.tradeContainer.removeItemNoUpdate(0));
-                player.inventory.placeItemBackInInventory(player.level, this.tradeContainer.removeItemNoUpdate(1));
-            } else {
+            if (!player.isAlive() || player instanceof ServerPlayer && ((ServerPlayer)player).hasDisconnected()) {
                 ItemStack itemStack = this.tradeContainer.removeItemNoUpdate(0);
                 if (!itemStack.isEmpty()) {
                     player.drop(itemStack, false);
@@ -172,6 +169,9 @@ public class MerchantMenu extends AbstractContainerMenu {
                 if (!itemStack.isEmpty()) {
                     player.drop(itemStack, false);
                 }
+            } else if (player instanceof ServerPlayer) {
+                player.getInventory().placeItemBackInInventory(this.tradeContainer.removeItemNoUpdate(0));
+                player.getInventory().placeItemBackInInventory(this.tradeContainer.removeItemNoUpdate(1));
             }
 
         }
@@ -211,7 +211,7 @@ public class MerchantMenu extends AbstractContainerMenu {
         if (!itemStack.isEmpty()) {
             for(int j = 3; j < 39; ++j) {
                 ItemStack itemStack2 = ((Slot)this.slots.get(j)).getItem();
-                if (!itemStack2.isEmpty() && this.isSameItem(itemStack, itemStack2)) {
+                if (!itemStack2.isEmpty() && ItemStack.isSameItemSameTags(itemStack, itemStack2)) {
                     ItemStack itemStack3 = this.tradeContainer.getItem(i);
                     int k = itemStack3.isEmpty() ? 0 : itemStack3.getCount();
                     int l = Math.min(itemStack.getMaxStackSize() - k, itemStack2.getCount());
@@ -229,17 +229,13 @@ public class MerchantMenu extends AbstractContainerMenu {
 
     }
 
-    private boolean isSameItem(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack.getItem() == itemStack2.getItem() && ItemStack.tagMatches(itemStack, itemStack2);
+    public MerchantOffers getOffers() {
+        return this.trader.getOffers();
     }
 
     @Environment(EnvType.CLIENT)
     public void setOffers(MerchantOffers merchantOffers) {
         this.trader.overrideOffers(merchantOffers);
-    }
-
-    public MerchantOffers getOffers() {
-        return this.trader.getOffers();
     }
 
     @Environment(EnvType.CLIENT)

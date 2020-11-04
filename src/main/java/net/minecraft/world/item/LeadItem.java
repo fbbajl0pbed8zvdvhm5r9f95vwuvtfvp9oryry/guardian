@@ -4,14 +4,13 @@ import java.util.Iterator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 public class LeadItem extends Item {
@@ -22,8 +21,8 @@ public class LeadItem extends Item {
     public InteractionResult useOn(UseOnContext useOnContext) {
         Level level = useOnContext.getLevel();
         BlockPos blockPos = useOnContext.getClickedPos();
-        Block block = level.getBlockState(blockPos).getBlock();
-        if (block.is((Tag)BlockTags.FENCES)) {
+        BlockState blockState = level.getBlockState(blockPos);
+        if (blockState.is(BlockTags.FENCES)) {
             Player player = useOnContext.getPlayer();
             if (!level.isClientSide && player != null) {
                 bindPlayerMobs(player, level, blockPos);

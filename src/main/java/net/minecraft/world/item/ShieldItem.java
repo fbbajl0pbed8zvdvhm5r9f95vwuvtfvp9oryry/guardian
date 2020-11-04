@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -42,7 +43,7 @@ public class ShieldItem extends Item {
     }
 
     public boolean isValidRepairItem(ItemStack itemStack, ItemStack itemStack2) {
-        return ItemTags.PLANKS.contains(itemStack2.getItem()) || super.isValidRepairItem(itemStack, itemStack2);
+        return itemStack2.is((Tag)ItemTags.PLANKS) || super.isValidRepairItem(itemStack, itemStack2);
     }
 
     public static DyeColor getColor(ItemStack itemStack) {

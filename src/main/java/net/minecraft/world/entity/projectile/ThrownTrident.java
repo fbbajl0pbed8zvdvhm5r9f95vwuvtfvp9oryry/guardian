@@ -45,12 +45,6 @@ public class ThrownTrident extends AbstractArrow {
         this.entityData.set(ID_FOIL, itemStack.hasFoil());
     }
 
-    @Environment(EnvType.CLIENT)
-    public ThrownTrident(Level level, double d, double e, double f) {
-        super(EntityType.TRIDENT, d, e, f, level);
-        this.tridentItem = new ItemStack(Items.TRIDENT);
-    }
-
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(ID_LOYALTY, (byte)0);
@@ -70,7 +64,7 @@ public class ThrownTrident extends AbstractArrow {
                     this.spawnAtLocation(this.getPickupItem(), 0.1F);
                 }
 
-                this.remove();
+                this.discard();
             } else if (i > 0) {
                 this.setNoPhysics(true);
                 Vec3 vec3 = new Vec3(entity.getX() - this.getX(), entity.getEyeY() - this.getY(), entity.getZ() - this.getZ());
@@ -145,7 +139,7 @@ public class ThrownTrident extends AbstractArrow {
 
         this.setDeltaMovement(this.getDeltaMovement().multiply(-0.01, -0.1, -0.01));
         float g = 1.0F;
-        if (this.level instanceof ServerLevel && this.level.isThundering() && EnchantmentHelper.hasChanneling(this.tridentItem)) {
+        if (this.level instanceof ServerLevel && this.level.isThundering() && this.isChanneling()) {
             BlockPos blockPos = entity.blockPosition();
             if (this.level.canSeeSky(blockPos)) {
                 LightningBolt lightningBolt = (LightningBolt)EntityType.LIGHTNING_BOLT.create(this.level);
@@ -158,6 +152,10 @@ public class ThrownTrident extends AbstractArrow {
         }
 
         this.playSound(soundEvent, g, 1.0F);
+    }
+
+    public boolean isChanneling() {
+        return EnchantmentHelper.hasChanneling(this.tridentItem);
     }
 
     protected SoundEvent getDefaultHitGroundSoundEvent() {
@@ -199,14 +197,14 @@ public class ThrownTrident extends AbstractArrow {
         return 0.99F;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldRender(double d, double e, double f) {
-        return true;
-    }
-
     static {
         ID_LOYALTY = SynchedEntityData.defineId(ThrownTrident.class, EntityDataSerializers.BYTE);
         ID_FOIL = SynchedEntityData.defineId(ThrownTrident.class, EntityDataSerializers.BOOLEAN);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldRender(double d, double e, double f) {
+        return true;
     }
 }
 

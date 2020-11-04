@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.AbstractList;
 import java.util.Collection;
 import java.util.List;
@@ -173,7 +174,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
             this.minecraft.getTextureManager().bind(GuiComponent.BACKGROUND_LOCATION);
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             float g = 32.0F;
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             bufferBuilder.vertex((double)this.x0, (double)this.y1, 0.0).uv((float)this.x0 / 32.0F, (float)(this.y1 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
             bufferBuilder.vertex((double)this.x1, (double)this.y1, 0.0).uv((float)this.x1 / 32.0F, (float)(this.y1 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
             bufferBuilder.vertex((double)this.x1, (double)this.y0, 0.0).uv((float)this.x1 / 32.0F, (float)(this.y0 + (int)this.getScrollAmount()) / 32.0F).color(32, 32, 32, 255).endVertex();
@@ -194,7 +195,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
             RenderSystem.depthFunc(519);
             float h = 32.0F;
             int o = true;
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             bufferBuilder.vertex((double)this.x0, (double)this.y0, -100.0).uv(0.0F, (float)this.y0 / 32.0F).color(64, 64, 64, 255).endVertex();
             bufferBuilder.vertex((double)(this.x0 + this.width), (double)this.y0, -100.0).uv((float)this.width / 32.0F, (float)this.y0 / 32.0F).color(64, 64, 64, 255).endVertex();
             bufferBuilder.vertex((double)(this.x0 + this.width), 0.0, -100.0).uv((float)this.width / 32.0F, 0.0F).color(64, 64, 64, 255).endVertex();
@@ -212,7 +213,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
             RenderSystem.shadeModel(7425);
             RenderSystem.disableTexture();
             int p = true;
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             bufferBuilder.vertex((double)this.x0, (double)(this.y0 + 4), 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 0).endVertex();
             bufferBuilder.vertex((double)this.x1, (double)(this.y0 + 4), 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 0).endVertex();
             bufferBuilder.vertex((double)this.x1, (double)this.y0, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 255).endVertex();
@@ -234,7 +235,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
                 s = this.y0;
             }
 
-            bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             bufferBuilder.vertex((double)k, (double)this.y1, 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 255).endVertex();
             bufferBuilder.vertex((double)l, (double)this.y1, 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 255).endVertex();
             bufferBuilder.vertex((double)l, (double)this.y0, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 255).endVertex();
@@ -432,14 +433,14 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
                     RenderSystem.disableTexture();
                     float g = this.isFocused() ? 1.0F : 0.5F;
                     RenderSystem.color4f(g, g, g, 1.0F);
-                    bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+                    bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
                     bufferBuilder.vertex((double)v, (double)(q + r + 2), 0.0).endVertex();
                     bufferBuilder.vertex((double)u, (double)(q + r + 2), 0.0).endVertex();
                     bufferBuilder.vertex((double)u, (double)(q - 2), 0.0).endVertex();
                     bufferBuilder.vertex((double)v, (double)(q - 2), 0.0).endVertex();
                     tesselator.end();
                     RenderSystem.color4f(0.0F, 0.0F, 0.0F, 1.0F);
-                    bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+                    bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
                     bufferBuilder.vertex((double)(v + 1), (double)(q + r + 1), 0.0).endVertex();
                     bufferBuilder.vertex((double)(u - 1), (double)(q + r + 1), 0.0).endVertex();
                     bufferBuilder.vertex((double)(u - 1), (double)(q - 1), 0.0).endVertex();

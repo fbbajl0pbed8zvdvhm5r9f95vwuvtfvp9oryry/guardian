@@ -136,11 +136,11 @@ public class MouseHandler {
                         if (this.minecraft.gui.getSpectatorGui().isMenuActive()) {
                             this.minecraft.gui.getSpectatorGui().onMouseScrolled((double)(-i));
                         } else {
-                            float j = Mth.clamp(this.minecraft.player.abilities.getFlyingSpeed() + i * 0.005F, 0.0F, 0.2F);
-                            this.minecraft.player.abilities.setFlyingSpeed(j);
+                            float j = Mth.clamp(this.minecraft.player.getAbilities().getFlyingSpeed() + i * 0.005F, 0.0F, 0.2F);
+                            this.minecraft.player.getAbilities().setFlyingSpeed(j);
                         }
                     } else {
-                        this.minecraft.player.inventory.swapPaint((double)i);
+                        this.minecraft.player.getInventory().swapPaint((double)i);
                     }
                 }
             }
@@ -224,31 +224,37 @@ public class MouseHandler {
         this.lastMouseEventTime = d;
         if (this.isMouseGrabbed() && this.minecraft.isWindowActive()) {
             double f = this.minecraft.options.sensitivity * 0.6000000238418579 + 0.20000000298023224;
-            double g = f * f * f * 8.0;
-            double l;
-            double m;
+            double g = f * f * f;
+            double h = g * 8.0;
+            double o;
+            double p;
             if (this.minecraft.options.smoothCamera) {
-                double h = this.smoothTurnX.getNewDeltaValue(this.accumulatedDX * g, e * g);
-                double i = this.smoothTurnY.getNewDeltaValue(this.accumulatedDY * g, e * g);
-                l = h;
-                m = i;
+                double i = this.smoothTurnX.getNewDeltaValue(this.accumulatedDX * h, e * h);
+                double j = this.smoothTurnY.getNewDeltaValue(this.accumulatedDY * h, e * h);
+                o = i;
+                p = j;
+            } else if (this.minecraft.options.getCameraType().isFirstPerson() && this.minecraft.player.isScoping()) {
+                this.smoothTurnX.reset();
+                this.smoothTurnY.reset();
+                o = this.accumulatedDX * g;
+                p = this.accumulatedDY * g;
             } else {
                 this.smoothTurnX.reset();
                 this.smoothTurnY.reset();
-                l = this.accumulatedDX * g;
-                m = this.accumulatedDY * g;
+                o = this.accumulatedDX * h;
+                p = this.accumulatedDY * h;
             }
 
             this.accumulatedDX = 0.0;
             this.accumulatedDY = 0.0;
-            int n = 1;
+            int q = 1;
             if (this.minecraft.options.invertYMouse) {
-                n = -1;
+                q = -1;
             }
 
-            this.minecraft.getTutorial().onMouse(l, m);
+            this.minecraft.getTutorial().onMouse(o, p);
             if (this.minecraft.player != null) {
-                this.minecraft.player.turn(l, m * (double)n);
+                this.minecraft.player.turn(o, p * (double)q);
             }
 
         } else {

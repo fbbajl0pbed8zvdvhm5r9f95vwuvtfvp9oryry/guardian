@@ -38,6 +38,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
+import net.minecraft.network.protocol.login.ClientboundLoginDisconnectPacket;
 import net.minecraft.server.RunningOnDifferentThreadException;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.network.ServerLoginPacketListenerImpl;
@@ -95,7 +96,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         LOGGER.debug("Enabled auto read");
     }
 
-    public void channelInactive(ChannelHandlerContext channelHandlerContext) throws Exception {
+    public void channelInactive(ChannelHandlerContext channelHandlerContext) {
         this.disconnect(new TranslatableComponent("disconnect.endOfStream"));
     }
 
@@ -113,7 +114,9 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                     Component component = new TranslatableComponent("disconnect.genericReason", new Object[]{"Internal Exception: " + throwable});
                     if (bl) {
                         LOGGER.debug("Failed to sent packet", throwable);
-                        this.send(new ClientboundDisconnectPacket(component), (future) -> {
+                        ConnectionProtocol connectionProtocol = this.getCurrentProtocol();
+                        Packet<?> packet = connectionProtocol == ConnectionProtocol.LOGIN ? new ClientboundLoginDisconnectPacket(component) : new ClientboundDisconnectPacket(component);
+                        this.send((Packet)packet, (future) -> {
                             this.disconnect(component);
                         });
                         this.setReadOnly();
@@ -127,7 +130,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         }
     }
 
-    protected void channelRead0(ChannelHandlerContext channelHandlerContext, Packet<?> packet) throws Exception {
+    protected void channelRead0(ChannelHandlerContext channelHandlerContext, Packet<?> packet) {
         if (this.channel.isOpen()) {
             try {
                 genericsFtw(packet, this.packetListener);
@@ -164,7 +167,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
     private void sendPacket(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
         ConnectionProtocol connectionProtocol = ConnectionProtocol.getProtocolForPacket(packet);
-        ConnectionProtocol connectionProtocol2 = (ConnectionProtocol)this.channel.attr(ATTRIBUTE_PROTOCOL).get();
+        ConnectionProtocol connectionProtocol2 = this.getCurrentProtocol();
         ++this.sentPackets;
         if (connectionProtocol2 != connectionProtocol) {
             LOGGER.debug("Disabled auto read");
@@ -197,6 +200,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             });
         }
 
+    }
+
+    private ConnectionProtocol getCurrentProtocol() {
+        return (ConnectionProtocol)this.channel.attr(ATTRIBUTE_PROTOCOL).get();
     }
 
     private void flushQueue() {
@@ -268,7 +275,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         }
 
         ((Bootstrap)((Bootstrap)((Bootstrap)(new Bootstrap()).group((EventLoopGroup)lazyLoadedValue2.get())).handler(new ChannelInitializer<Channel>() {
-            protected void initChannel(Channel channel) throws Exception {
+            protected void initChannel(Channel channel) {
                 try {
                     channel.config().setOption(ChannelOption.TCP_NODELAY, true);
                 } catch (ChannelException var3) {
@@ -284,7 +291,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     public static Connection connectToLocalServer(SocketAddress socketAddress) {
         final Connection connection = new Connection(PacketFlow.CLIENTBOUND);
         ((Bootstrap)((Bootstrap)((Bootstrap)(new Bootstrap()).group((EventLoopGroup)LOCAL_WORKER_GROUP.get())).handler(new ChannelInitializer<Channel>() {
-            protected void initChannel(Channel channel) throws Exception {
+            protected void initChannel(Channel channel) {
                 channel.pipeline().addLast((String)"packet_handler", (ChannelHandler)connection);
             }
         })).channel(LocalChannel.class)).connect(socketAddress).syncUninterruptibly();

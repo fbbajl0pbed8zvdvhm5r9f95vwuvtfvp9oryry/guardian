@@ -8,6 +8,7 @@ import java.util.Random;
 import java.util.Set;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.SectionPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -35,13 +36,13 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
     }
 
     protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, WorldgenRandom worldgenRandom, int i, int j, Biome biome, ChunkPos chunkPos, NoneFeatureConfiguration noneFeatureConfiguration) {
-        Set<Biome> set = biomeSource.getBiomesWithin(i * 16 + 9, chunkGenerator.getSeaLevel(), j * 16 + 9, 16);
+        Set<Biome> set = biomeSource.getBiomesWithin(SectionPos.sectionToBlockCoord(i, 9), chunkGenerator.getSeaLevel(), SectionPos.sectionToBlockCoord(j, 9), 16);
         Iterator var12 = set.iterator();
 
         Biome biome2;
         do {
             if (!var12.hasNext()) {
-                Set<Biome> set2 = biomeSource.getBiomesWithin(i * 16 + 9, chunkGenerator.getSeaLevel(), j * 16 + 9, 29);
+                Set<Biome> set2 = biomeSource.getBiomesWithin(SectionPos.sectionToBlockCoord(i, 9), chunkGenerator.getSeaLevel(), SectionPos.sectionToBlockCoord(j, 9), 29);
                 Iterator var16 = set2.iterator();
 
                 Biome biome3;
@@ -86,8 +87,8 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
         }
 
         private void generatePieces(int i, int j) {
-            int k = i * 16 - 29;
-            int l = j * 16 - 29;
+            int k = SectionPos.sectionToBlockCoord(i) - 29;
+            int l = SectionPos.sectionToBlockCoord(j) - 29;
             Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(this.random);
             this.pieces.add(new OceanMonumentPieces.MonumentBuilding(this.random, k, l, direction));
             this.calculateBoundingBox();

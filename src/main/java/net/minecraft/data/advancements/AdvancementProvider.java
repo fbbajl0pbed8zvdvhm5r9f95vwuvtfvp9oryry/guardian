@@ -28,7 +28,7 @@ public class AdvancementProvider implements DataProvider {
         this.generator = dataGenerator;
     }
 
-    public void run(HashCache hashCache) throws IOException {
+    public void run(HashCache hashCache) {
         Path path = this.generator.getOutputFolder();
         Set<ResourceLocation> set = Sets.newHashSet();
         Consumer<Advancement> consumer = (advancement) -> {

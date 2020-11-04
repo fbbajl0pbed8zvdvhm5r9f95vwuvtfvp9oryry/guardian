@@ -52,7 +52,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     public boolean initServer() {
-        LOGGER.info("Starting integrated minecraft server version " + SharedConstants.getCurrentVersion().getName());
+        LOGGER.info((String)"Starting integrated minecraft server version {}", (Object)SharedConstants.getCurrentVersion().getName());
         this.setUsesAuthentication(true);
         this.setPvpAllowed(true);
         this.setFlightAllowed(true);

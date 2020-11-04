@@ -214,7 +214,7 @@ public class ItemInHandRenderer {
         ItemStack itemStack3;
         if (localPlayer.isUsingItem()) {
             itemStack3 = localPlayer.getUseItem();
-            if (itemStack3.getItem() == Items.BOW || itemStack3.getItem() == Items.CROSSBOW) {
+            if (itemStack3.is(Items.BOW) || itemStack3.is(Items.CROSSBOW)) {
                 bl = localPlayer.getUsedItemHand() == InteractionHand.MAIN_HAND;
                 bl2 = !bl;
             }
@@ -222,18 +222,18 @@ public class ItemInHandRenderer {
             InteractionHand interactionHand2 = localPlayer.getUsedItemHand();
             if (interactionHand2 == InteractionHand.MAIN_HAND) {
                 ItemStack itemStack2 = localPlayer.getOffhandItem();
-                if (itemStack2.getItem() == Items.CROSSBOW && CrossbowItem.isCharged(itemStack2)) {
+                if (itemStack2.is(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack2)) {
                     bl2 = false;
                 }
             }
         } else {
             itemStack3 = localPlayer.getMainHandItem();
             ItemStack itemStack4 = localPlayer.getOffhandItem();
-            if (itemStack3.getItem() == Items.CROSSBOW && CrossbowItem.isCharged(itemStack3)) {
+            if (itemStack3.is(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack3)) {
                 bl2 = !bl;
             }
 
-            if (itemStack4.getItem() == Items.CROSSBOW && CrossbowItem.isCharged(itemStack4)) {
+            if (itemStack4.is(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack4)) {
                 bl = !itemStack3.isEmpty();
                 bl2 = !bl;
             }
@@ -268,7 +268,7 @@ public class ItemInHandRenderer {
             if (bl && !abstractClientPlayer.isInvisible()) {
                 this.renderPlayerArm(poseStack, multiBufferSource, j, i, h, humanoidArm);
             }
-        } else if (itemStack.getItem() == Items.FILLED_MAP) {
+        } else if (itemStack.is(Items.FILLED_MAP)) {
             if (bl && this.offHandItem.isEmpty()) {
                 this.renderTwoHandedMap(poseStack, multiBufferSource, j, g, i, h);
             } else {
@@ -280,7 +280,7 @@ public class ItemInHandRenderer {
             float bb;
             float cb;
             float db;
-            if (itemStack.getItem() == Items.CROSSBOW) {
+            if (itemStack.is(Items.CROSSBOW)) {
                 bl4 = CrossbowItem.isCharged(itemStack);
                 boolean bl3 = humanoidArm == HumanoidArm.RIGHT;
                 int k = bl3 ? 1 : -1;

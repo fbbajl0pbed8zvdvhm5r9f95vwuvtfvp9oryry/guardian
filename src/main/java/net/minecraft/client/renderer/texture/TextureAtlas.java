@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -53,7 +54,7 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
         this.maxSupportedTextureSize = RenderSystem.maxSupportedTextureSize();
     }
 
-    public void load(ResourceManager resourceManager) throws IOException {
+    public void load(ResourceManager resourceManager) {
     }
 
     public void reload(Preparations preparations) {
@@ -143,7 +144,7 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
 
     private Collection<TextureAtlasSprite.Info> getBasicSpriteInfos(ResourceManager resourceManager, Set<ResourceLocation> set) {
         List<CompletableFuture<?>> list = Lists.newArrayList();
-        ConcurrentLinkedQueue<TextureAtlasSprite.Info> concurrentLinkedQueue = new ConcurrentLinkedQueue();
+        Queue<TextureAtlasSprite.Info> queue = new ConcurrentLinkedQueue();
         Iterator var5 = set.iterator();
 
         while(var5.hasNext()) {
@@ -191,27 +192,27 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
                         return;
                     }
 
-                    concurrentLinkedQueue.add(info3);
+                    queue.add(info3);
                 }, Util.backgroundExecutor()));
             }
         }
 
         CompletableFuture.allOf((CompletableFuture[])list.toArray(new CompletableFuture[0])).join();
-        return concurrentLinkedQueue;
+        return queue;
     }
 
     private List<TextureAtlasSprite> getLoadedSprites(ResourceManager resourceManager, Stitcher stitcher, int i) {
-        ConcurrentLinkedQueue<TextureAtlasSprite> concurrentLinkedQueue = new ConcurrentLinkedQueue();
+        Queue<TextureAtlasSprite> queue = new ConcurrentLinkedQueue();
         List<CompletableFuture<?>> list = Lists.newArrayList();
         stitcher.gatherSprites((info, j, k, l, m) -> {
             if (info == MissingTextureAtlasSprite.info()) {
                 MissingTextureAtlasSprite missingTextureAtlasSprite = MissingTextureAtlasSprite.newInstance(this, i, j, k, l, m);
-                concurrentLinkedQueue.add(missingTextureAtlasSprite);
+                queue.add(missingTextureAtlasSprite);
             } else {
                 list.add(CompletableFuture.runAsync(() -> {
                     TextureAtlasSprite textureAtlasSprite = this.load(resourceManager, info, j, k, i, l, m);
                     if (textureAtlasSprite != null) {
-                        concurrentLinkedQueue.add(textureAtlasSprite);
+                        queue.add(textureAtlasSprite);
                     }
 
                 }, Util.backgroundExecutor()));
@@ -219,7 +220,7 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
 
         });
         CompletableFuture.allOf((CompletableFuture[])list.toArray(new CompletableFuture[0])).join();
-        return Lists.newArrayList((Iterable)concurrentLinkedQueue);
+        return Lists.newArrayList((Iterable)queue);
     }
 
     @Nullable

@@ -3,7 +3,6 @@ package net.minecraft.world.level.block.entity;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.types.Type;
 import java.util.Set;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -14,6 +13,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonMovingBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -52,7 +52,7 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<JigsawBlockEntity> JIGSAW;
     public static final BlockEntityType<CampfireBlockEntity> CAMPFIRE;
     public static final BlockEntityType<BeehiveBlockEntity> BEEHIVE;
-    private final Supplier<? extends T> factory;
+    private final BlockEntitySupplier<? extends T> factory;
     private final Set<Block> validBlocks;
     private final Type<?> dataType;
 
@@ -70,19 +70,19 @@ public class BlockEntityType<T extends BlockEntity> {
         return (BlockEntityType)Registry.register(Registry.BLOCK_ENTITY_TYPE, (String)string, builder.build(type));
     }
 
-    public BlockEntityType(Supplier<? extends T> supplier, Set<Block> set, Type<?> type) {
-        this.factory = supplier;
+    public BlockEntityType(BlockEntitySupplier<? extends T> blockEntitySupplier, Set<Block> set, Type<?> type) {
+        this.factory = blockEntitySupplier;
         this.validBlocks = set;
         this.dataType = type;
     }
 
     @Nullable
-    public T create() {
-        return (BlockEntity)this.factory.get();
+    public T create(BlockPos blockPos, BlockState blockState) {
+        return this.factory.create(blockPos, blockState);
     }
 
-    public boolean isValid(Block block) {
-        return this.validBlocks.contains(block);
+    public boolean isValid(BlockState blockState) {
+        return this.validBlocks.contains(blockState.getBlock());
     }
 
     @Nullable
@@ -128,21 +128,26 @@ public class BlockEntityType<T extends BlockEntity> {
     }
 
     public static final class Builder<T extends BlockEntity> {
-        private final Supplier<? extends T> factory;
+        private final BlockEntitySupplier<? extends T> factory;
         private final Set<Block> validBlocks;
 
-        private Builder(Supplier<? extends T> supplier, Set<Block> set) {
-            this.factory = supplier;
+        private Builder(BlockEntitySupplier<? extends T> blockEntitySupplier, Set<Block> set) {
+            this.factory = blockEntitySupplier;
             this.validBlocks = set;
         }
 
-        public static <T extends BlockEntity> Builder<T> of(Supplier<? extends T> supplier, Block... blocks) {
-            return new Builder(supplier, ImmutableSet.copyOf((Object[])blocks));
+        public static <T extends BlockEntity> Builder<T> of(BlockEntitySupplier<? extends T> blockEntitySupplier, Block... blocks) {
+            return new Builder(blockEntitySupplier, ImmutableSet.copyOf((Object[])blocks));
         }
 
         public BlockEntityType<T> build(Type<?> type) {
             return new BlockEntityType(this.factory, this.validBlocks, type);
         }
+    }
+
+    @FunctionalInterface
+    interface BlockEntitySupplier<T extends BlockEntity> {
+        T create(BlockPos var1, BlockState var2);
     }
 }
 

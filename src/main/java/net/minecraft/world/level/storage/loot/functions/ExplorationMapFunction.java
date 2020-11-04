@@ -52,7 +52,7 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
     }
 
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        if (itemStack.getItem() != Items.MAP) {
+        if (!itemStack.is(Items.MAP)) {
             return itemStack;
         } else {
             Vec3 vec3 = (Vec3)lootContext.getParamOrNull(LootContextParams.ORIGIN);
@@ -114,7 +114,7 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
             try {
                 type = MapDecoration.Type.valueOf(string.toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException var10) {
-                ExplorationMapFunction.LOGGER.error((String)("Error while parsing loot table decoration entry. Found {}. Defaulting to " + ExplorationMapFunction.DEFAULT_DECORATION), (Object)string);
+                ExplorationMapFunction.LOGGER.error((String)"Error while parsing loot table decoration entry. Found {}. Defaulting to {}", (Object)string, (Object)ExplorationMapFunction.DEFAULT_DECORATION);
             }
 
             byte b = GsonHelper.getAsByte(jsonObject, "zoom", (byte)2);

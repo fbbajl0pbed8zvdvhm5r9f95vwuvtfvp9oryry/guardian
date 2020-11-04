@@ -77,7 +77,7 @@ public class ServerConnectionListener {
             }
 
             this.channels.add(((ServerBootstrap)((ServerBootstrap)(new ServerBootstrap()).channel(class_2)).childHandler(new ChannelInitializer<Channel>() {
-                protected void initChannel(Channel channel) throws Exception {
+                protected void initChannel(Channel channel) {
                     try {
                         channel.config().setOption(ChannelOption.TCP_NODELAY, true);
                     } catch (ChannelException var4) {
@@ -99,7 +99,7 @@ public class ServerConnectionListener {
         ChannelFuture channelFuture2;
         synchronized(this.channels) {
             channelFuture2 = ((ServerBootstrap)((ServerBootstrap)(new ServerBootstrap()).channel(LocalServerChannel.class)).childHandler(new ChannelInitializer<Channel>() {
-                protected void initChannel(Channel channel) throws Exception {
+                protected void initChannel(Channel channel) {
                     Connection connection = new Connection(PacketFlow.SERVERBOUND);
                     connection.setListener(new MemoryServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, connection));
                     ServerConnectionListener.this.connections.add(connection);

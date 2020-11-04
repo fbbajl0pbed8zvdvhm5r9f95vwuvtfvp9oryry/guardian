@@ -24,7 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -69,8 +69,8 @@ public class PolarBear extends Animal implements NeutralMob {
         super(entityType, level);
     }
 
-    public AgableMob getBreedOffspring(ServerLevel serverLevel, AgableMob agableMob) {
-        return (AgableMob)EntityType.POLAR_BEAR.create(serverLevel);
+    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return (AgeableMob)EntityType.POLAR_BEAR.create(serverLevel);
     }
 
     public boolean isFood(ItemStack itemStack) {
@@ -108,7 +108,7 @@ public class PolarBear extends Animal implements NeutralMob {
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.readPersistentAngerSaveData((ServerLevel)this.level, compoundTag);
+        this.readPersistentAngerSaveData(this.level, compoundTag);
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
@@ -228,7 +228,7 @@ public class PolarBear extends Animal implements NeutralMob {
 
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
         if (spawnGroupData == null) {
-            spawnGroupData = new AgableMob.AgableMobGroupData(1.0F);
+            spawnGroupData = new AgeableMob.AgeableMobGroupData(1.0F);
         }
 
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);

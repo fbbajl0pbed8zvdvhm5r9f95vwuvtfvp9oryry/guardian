@@ -120,7 +120,7 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
 
                         }
                     } catch (RuntimeException var45) {
-                        LOGGER.warn((String)"Invalid sounds.json in resourcepack: '{}'", (Object)resource.getSourceName(), (Object)var45);
+                        LOGGER.warn((String)"Invalid {} in resourcepack: '{}'", (Object)"sounds.json", resource.getSourceName(), var45);
                     }
                 }
             } catch (IOException var46) {

@@ -52,7 +52,7 @@ public abstract class Settings<T extends Settings<T>> {
 
             }
         } catch (IOException var15) {
-            LOGGER.error("Failed to load properties from file: " + path);
+            LOGGER.error((String)"Failed to load properties from file: {}", (Object)path);
         }
 
         return properties;
@@ -83,7 +83,7 @@ public abstract class Settings<T extends Settings<T>> {
 
             }
         } catch (IOException var15) {
-            LOGGER.error("Failed to store properties to file: " + path);
+            LOGGER.error((String)"Failed to store properties to file: {}", (Object)path);
         }
 
     }

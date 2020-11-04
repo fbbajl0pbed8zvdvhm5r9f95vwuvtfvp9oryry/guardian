@@ -23,8 +23,8 @@ import net.minecraft.world.entity.decoration.Painting;
 
 @Environment(EnvType.CLIENT)
 public class PaintingRenderer extends EntityRenderer<Painting> {
-    public PaintingRenderer(EntityRenderDispatcher entityRenderDispatcher) {
-        super(entityRenderDispatcher);
+    public PaintingRenderer(EntityRendererProvider.Context context) {
+        super(context);
     }
 
     public void render(Painting painting, float f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
@@ -74,9 +74,9 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
                 float bb = f + (float)(y * 16);
                 float cb = g + (float)((z + 1) * 16);
                 float db = g + (float)(z * 16);
-                int eb = Mth.floor(painting.getX());
+                int eb = painting.getBlockX();
                 int fb = Mth.floor(painting.getY() + (double)((cb + db) / 2.0F / 16.0F));
-                int gb = Mth.floor(painting.getZ());
+                int gb = painting.getBlockZ();
                 Direction direction = painting.getDirection();
                 if (direction == Direction.NORTH) {
                     eb = Mth.floor(painting.getX() + (double)((ab + bb) / 2.0F / 16.0F));

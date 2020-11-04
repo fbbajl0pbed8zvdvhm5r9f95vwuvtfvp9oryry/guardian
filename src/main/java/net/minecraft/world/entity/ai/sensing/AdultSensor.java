@@ -5,30 +5,30 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 
-public class AdultSensor extends Sensor<AgableMob> {
+public class AdultSensor extends Sensor<AgeableMob> {
     public Set<MemoryModuleType<?>> requires() {
         return ImmutableSet.of(MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleType.VISIBLE_LIVING_ENTITIES);
     }
 
-    protected void doTick(ServerLevel serverLevel, AgableMob agableMob) {
-        agableMob.getBrain().getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).ifPresent((list) -> {
-            this.setNearestVisibleAdult(agableMob, list);
+    protected void doTick(ServerLevel serverLevel, AgeableMob ageableMob) {
+        ageableMob.getBrain().getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).ifPresent((list) -> {
+            this.setNearestVisibleAdult(ageableMob, list);
         });
     }
 
-    private void setNearestVisibleAdult(AgableMob agableMob, List<LivingEntity> list) {
-        Optional<AgableMob> optional = list.stream().filter((livingEntity) -> {
-            return livingEntity.getType() == agableMob.getType();
+    private void setNearestVisibleAdult(AgeableMob ageableMob, List<LivingEntity> list) {
+        Optional<AgeableMob> optional = list.stream().filter((livingEntity) -> {
+            return livingEntity.getType() == ageableMob.getType();
         }).map((livingEntity) -> {
-            return (AgableMob)livingEntity;
-        }).filter((agableMobx) -> {
-            return !agableMobx.isBaby();
+            return (AgeableMob)livingEntity;
+        }).filter((ageableMobx) -> {
+            return !ageableMobx.isBaby();
         }).findFirst();
-        agableMob.getBrain().setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT, optional);
+        ageableMob.getBrain().setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT, optional);
     }
 }
 

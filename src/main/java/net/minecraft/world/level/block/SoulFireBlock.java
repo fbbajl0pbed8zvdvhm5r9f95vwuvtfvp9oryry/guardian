@@ -3,7 +3,6 @@ package net.minecraft.world.level.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -19,11 +18,11 @@ public class SoulFireBlock extends BaseFireBlock {
     }
 
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return canSurviveOnBlock(levelReader.getBlockState(blockPos.below()).getBlock());
+        return canSurviveOnBlock(levelReader.getBlockState(blockPos.below()));
     }
 
-    public static boolean canSurviveOnBlock(Block block) {
-        return block.is((Tag)BlockTags.SOUL_FIRE_BASE_BLOCKS);
+    public static boolean canSurviveOnBlock(BlockState blockState) {
+        return blockState.is(BlockTags.SOUL_FIRE_BASE_BLOCKS);
     }
 
     protected boolean canBurn(BlockState blockState) {

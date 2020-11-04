@@ -21,6 +21,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -61,11 +62,10 @@ public class BlockItem extends Item {
                     Player player = blockPlaceContext2.getPlayer();
                     ItemStack itemStack = blockPlaceContext2.getItemInHand();
                     BlockState blockState2 = level.getBlockState(blockPos);
-                    Block block = blockState2.getBlock();
-                    if (block == blockState.getBlock()) {
+                    if (blockState2.is(blockState.getBlock())) {
                         blockState2 = this.updateBlockStateFromTag(blockPos, level, itemStack, blockState2);
                         this.updateCustomBlockEntityTag(blockPos, level, player, itemStack, blockState2);
-                        block.setPlacedBy(level, blockPos, blockState2, player, itemStack);
+                        blockState2.getBlock().setPlacedBy(level, blockPos, blockState2, player, itemStack);
                         if (player instanceof ServerPlayer) {
                             CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, blockPos, itemStack);
                         }
@@ -73,7 +73,7 @@ public class BlockItem extends Item {
 
                     SoundType soundType = blockState2.getSoundType();
                     level.playSound(player, blockPos, this.getPlaceSound(blockState2), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
-                    if (player == null || !player.abilities.instabuild) {
+                    if (player == null || !player.getAbilities().instabuild) {
                         itemStack.shrink(1);
                     }
 
@@ -167,7 +167,7 @@ public class BlockItem extends Item {
                     compoundTag2.putInt("y", blockPos.getY());
                     compoundTag2.putInt("z", blockPos.getZ());
                     if (!compoundTag2.equals(compoundTag3)) {
-                        blockEntity.load(level.getBlockState(blockPos), compoundTag2);
+                        blockEntity.load(compoundTag2);
                         blockEntity.setChanged();
                         return true;
                     }
@@ -201,6 +201,10 @@ public class BlockItem extends Item {
 
     public void registerBlocks(Map<Block, Item> map, Item item) {
         map.put(this.getBlock(), item);
+    }
+
+    public boolean canFitInsideContainerItems() {
+        return !(this.block instanceof ShulkerBoxBlock);
     }
 }
 

@@ -1,6 +1,7 @@
 package net.minecraft.world.item.crafting;
 
 import com.google.gson.JsonObject;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.CompoundTag;
@@ -67,6 +68,13 @@ public class UpgradeRecipe implements Recipe<Container> {
 
     public RecipeType<?> getType() {
         return RecipeType.SMITHING;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isIncomplete() {
+        return Stream.of(this.base, this.addition).anyMatch((ingredient) -> {
+            return ingredient.getItems().length == 0;
+        });
     }
 
     public static class Serializer implements RecipeSerializer<UpgradeRecipe> {

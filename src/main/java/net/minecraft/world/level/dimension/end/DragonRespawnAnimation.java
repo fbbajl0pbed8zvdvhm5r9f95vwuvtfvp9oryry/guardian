@@ -89,7 +89,7 @@ public enum DragonRespawnAnimation {
                     endCrystal2 = (EndCrystal)var6.next();
                     endCrystal2.setBeamTarget((BlockPos)null);
                     serverLevel.explode(endCrystal2, endCrystal2.getX(), endCrystal2.getY(), endCrystal2.getZ(), 6.0F, Explosion.BlockInteraction.NONE);
-                    endCrystal2.remove();
+                    endCrystal2.discard();
                 }
             } else if (i >= 80) {
                 serverLevel.levelEvent(3001, new BlockPos(0, 128, 0), 0);

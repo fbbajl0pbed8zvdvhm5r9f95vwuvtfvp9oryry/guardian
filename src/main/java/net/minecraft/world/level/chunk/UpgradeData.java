@@ -14,10 +14,13 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction8;
+import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -34,20 +37,20 @@ import org.apache.logging.log4j.Logger;
 
 public class UpgradeData {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final UpgradeData EMPTY = new UpgradeData();
-    private static final Direction8[] DIRECTIONS = Direction8.values();
+    public static final UpgradeData EMPTY;
+    private static final Direction8[] DIRECTIONS;
     private final EnumSet<Direction8> sides;
     private final int[][] index;
-    private static final Map<Block, BlockFixer> MAP = new IdentityHashMap();
-    private static final Set<BlockFixer> CHUNKY_FIXERS = Sets.newHashSet();
+    private static final Map<Block, BlockFixer> MAP;
+    private static final Set<BlockFixer> CHUNKY_FIXERS;
 
-    private UpgradeData() {
+    private UpgradeData(LevelHeightAccessor levelHeightAccessor) {
         this.sides = EnumSet.noneOf(Direction8.class);
-        this.index = new int[16][];
+        this.index = new int[levelHeightAccessor.getSectionsCount()][];
     }
 
-    public UpgradeData(CompoundTag compoundTag) {
-        this();
+    public UpgradeData(CompoundTag compoundTag, LevelHeightAccessor levelHeightAccessor) {
+        this(levelHeightAccessor);
         if (compoundTag.contains("Indices", 10)) {
             CompoundTag compoundTag2 = compoundTag.getCompound("Indices");
 
@@ -60,11 +63,11 @@ public class UpgradeData {
         }
 
         int j = compoundTag.getInt("Sides");
-        Direction8[] var8 = Direction8.values();
-        int var9 = var8.length;
+        Direction8[] var9 = Direction8.values();
+        int var10 = var9.length;
 
-        for(int var5 = 0; var5 < var9; ++var5) {
-            Direction8 direction8 = var8[var5];
+        for(int var6 = 0; var6 < var10; ++var6) {
+            Direction8 direction8 = var9[var6];
             if ((j & 1 << direction8.ordinal()) != 0) {
                 this.sides.add(direction8);
             }
@@ -101,12 +104,12 @@ public class UpgradeData {
             boolean bl5 = set.size() == 1;
             ChunkPos chunkPos = levelChunk.getPos();
             int k = chunkPos.getMinBlockX() + (bl5 && (bl4 || bl3) ? 1 : (bl2 ? 0 : 15));
-            int l = chunkPos.getMinBlockX() + (bl5 && (bl4 || bl3) ? 14 : (bl2 ? 0 : 15));
+            int l = chunkPos.getMinBlockX() + (!bl5 || !bl4 && !bl3 ? (bl2 ? 0 : 15) : 14);
             int m = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 1);
-            int n = chunkPos.getMinBlockZ() + (bl5 && (bl || bl2) ? 14 : (bl4 ? 0 : 15));
+            int n = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 14);
             Direction[] directions = Direction.values();
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-            Iterator var18 = BlockPos.betweenClosed(k, 0, m, l, level.getMaxBuildHeight() - 1, n).iterator();
+            Iterator var18 = BlockPos.betweenClosed(k, level.getMinBuildHeight(), m, l, level.getMaxBuildHeight() - 1, n).iterator();
 
             while(var18.hasNext()) {
                 BlockPos blockPos = (BlockPos)var18.next();
@@ -137,11 +140,11 @@ public class UpgradeData {
         ChunkPos chunkPos = levelChunk.getPos();
         LevelAccessor levelAccessor = levelChunk.getLevel();
 
-        int i;
-        for(i = 0; i < 16; ++i) {
-            LevelChunkSection levelChunkSection = levelChunk.getSections()[i];
-            int[] is = this.index[i];
-            this.index[i] = null;
+        int n;
+        for(n = 0; n < this.index.length; ++n) {
+            LevelChunkSection levelChunkSection = levelChunk.getSections()[n];
+            int[] is = this.index[n];
+            this.index[n] = null;
             if (levelChunkSection != null && is != null && is.length > 0) {
                 Direction[] directions = Direction.values();
                 PalettedContainer<BlockState> palettedContainer = levelChunkSection.getStates();
@@ -153,7 +156,7 @@ public class UpgradeData {
                     int k = j & 15;
                     int l = j >> 8 & 15;
                     int m = j >> 4 & 15;
-                    mutableBlockPos.set(chunkPos.getMinBlockX() + k, (i << 4) + l, chunkPos.getMinBlockZ() + m);
+                    mutableBlockPos.set(chunkPos.getMinBlockX() + k, levelChunkSection.bottomBlockY() + l, chunkPos.getMinBlockZ() + m);
                     BlockState blockState = (BlockState)palettedContainer.get(j);
                     BlockState blockState2 = blockState;
                     Direction[] var20 = directions;
@@ -162,7 +165,7 @@ public class UpgradeData {
                     for(int var22 = 0; var22 < var21; ++var22) {
                         Direction direction = var20[var22];
                         mutableBlockPos2.setWithOffset(mutableBlockPos, direction);
-                        if (mutableBlockPos.getX() >> 4 == chunkPos.x && mutableBlockPos.getZ() >> 4 == chunkPos.z) {
+                        if (SectionPos.blockToSectionCoord(mutableBlockPos.getX()) == chunkPos.x && SectionPos.blockToSectionCoord(mutableBlockPos.getZ()) == chunkPos.z) {
                             blockState2 = updateState(blockState2, direction, levelAccessor, mutableBlockPos, mutableBlockPos2);
                         }
                     }
@@ -172,12 +175,12 @@ public class UpgradeData {
             }
         }
 
-        for(i = 0; i < this.index.length; ++i) {
-            if (this.index[i] != null) {
-                LOGGER.warn((String)"Discarding update data for section {} for chunk ({} {})", (Object)i, chunkPos.x, chunkPos.z);
+        for(n = 0; n < this.index.length; ++n) {
+            if (this.index[n] != null) {
+                LOGGER.warn((String)"Discarding update data for section {} for chunk ({} {})", (Object)levelAccessor.getSectionYFromSectionIndex(n), chunkPos.x, chunkPos.z);
             }
 
-            this.index[i] = null;
+            this.index[n] = null;
         }
 
     }
@@ -221,6 +224,13 @@ public class UpgradeData {
 
         compoundTag.putByte("Sides", (byte)j);
         return compoundTag;
+    }
+
+    static {
+        EMPTY = new UpgradeData(EmptyBlockGetter.INSTANCE);
+        DIRECTIONS = Direction8.values();
+        MAP = new IdentityHashMap();
+        CHUNKY_FIXERS = Sets.newHashSet();
     }
 
     static enum BlockFixers implements BlockFixer {

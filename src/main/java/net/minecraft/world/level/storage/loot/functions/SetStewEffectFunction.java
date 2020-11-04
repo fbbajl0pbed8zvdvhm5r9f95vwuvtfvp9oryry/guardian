@@ -37,7 +37,7 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
     }
 
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        if (itemStack.getItem() == Items.SUSPICIOUS_STEW && !this.effectDurationMap.isEmpty()) {
+        if (itemStack.is(Items.SUSPICIOUS_STEW) && !this.effectDurationMap.isEmpty()) {
             Random random = lootContext.getRandom();
             int i = random.nextInt(this.effectDurationMap.size());
             Map.Entry<MobEffect, RandomValueBounds> entry = (Map.Entry)Iterables.get(this.effectDurationMap.entrySet(), i);

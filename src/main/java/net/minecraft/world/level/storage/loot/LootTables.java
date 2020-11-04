@@ -56,7 +56,7 @@ public class LootTables extends SimpleJsonResourceReloadListener {
             validate(validationContext, resourceLocation, lootTable);
         });
         validationContext.getProblems().forEach((string, string2) -> {
-            LOGGER.warn("Found validation problem in " + string + ": " + string2);
+            LOGGER.warn((String)"Found validation problem in {}: {}", (Object)string, (Object)string2);
         });
         this.tables = immutableMap;
     }

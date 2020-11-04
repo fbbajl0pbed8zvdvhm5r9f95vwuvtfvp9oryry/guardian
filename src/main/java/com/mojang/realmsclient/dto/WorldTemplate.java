@@ -40,7 +40,7 @@ public class WorldTemplate extends ValueObject {
             worldTemplate.recommendedPlayers = JsonUtils.getStringOr("recommendedPlayers", jsonObject, "");
             worldTemplate.type = WorldTemplate.WorldTemplateType.valueOf(JsonUtils.getStringOr("type", jsonObject, WorldTemplate.WorldTemplateType.WORLD_TEMPLATE.name()));
         } catch (Exception var3) {
-            LOGGER.error("Could not parse WorldTemplate: " + var3.getMessage());
+            LOGGER.error((String)"Could not parse WorldTemplate: {}", (Object)var3.getMessage());
         }
 
         return worldTemplate;

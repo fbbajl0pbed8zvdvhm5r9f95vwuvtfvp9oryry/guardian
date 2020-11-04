@@ -93,7 +93,7 @@ public class CraftingMenu extends RecipeBookMenu<CraftingContainer> {
     public void removed(Player player) {
         super.removed(player);
         this.access.execute((level, blockPos) -> {
-            this.clearContainer(player, level, this.craftSlots);
+            this.clearContainer(player, this.craftSlots);
         });
     }
 

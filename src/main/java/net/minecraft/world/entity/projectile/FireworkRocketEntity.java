@@ -12,8 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -163,7 +161,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     private void explode() {
         this.level.broadcastEntityEvent(this, (byte)17);
         this.dealExplosionDamage();
-        this.remove();
+        this.discard();
     }
 
     protected void onHitEntity(EntityHitResult entityHitResult) {
@@ -301,10 +299,6 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
 
     public boolean isAttackable() {
         return false;
-    }
-
-    public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
     }
 
     static {

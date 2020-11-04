@@ -21,7 +21,7 @@ public class RealmsNews extends ValueObject {
             JsonObject jsonObject = jsonParser.parse(string).getAsJsonObject();
             realmsNews.newsLink = JsonUtils.getStringOr("newsLink", jsonObject, (String)null);
         } catch (Exception var4) {
-            LOGGER.error("Could not parse RealmsNews: " + var4.getMessage());
+            LOGGER.error((String)"Could not parse RealmsNews: {}", (Object)var4.getMessage());
         }
 
         return realmsNews;

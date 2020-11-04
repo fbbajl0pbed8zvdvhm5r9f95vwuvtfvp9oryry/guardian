@@ -73,7 +73,7 @@ public final class Ingredient implements Predicate<ItemStack> {
 
                 for(int var4 = 0; var4 < var3; ++var4) {
                     ItemStack itemStack2 = var2[var4];
-                    if (itemStack2.getItem() == itemStack.getItem()) {
+                    if (itemStack2.is(itemStack.getItem())) {
                         return true;
                     }
                 }

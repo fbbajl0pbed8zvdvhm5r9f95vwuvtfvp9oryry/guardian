@@ -8,9 +8,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Iterator;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
@@ -29,7 +29,7 @@ public final class LevelStem {
     public static final ResourceKey<LevelStem> OVERWORLD;
     public static final ResourceKey<LevelStem> NETHER;
     public static final ResourceKey<LevelStem> END;
-    private static final LinkedHashSet<ResourceKey<LevelStem>> BUILTIN_ORDER;
+    private static final Set<ResourceKey<LevelStem>> BUILTIN_ORDER;
     private final Supplier<DimensionType> type;
     private final ChunkGenerator generator;
 

@@ -30,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ModelBlockRenderer {
+    private static final Direction[] DIRECTIONS = Direction.values();
     private final BlockColors blockColors;
     private static final ThreadLocal<Cache> CACHE = ThreadLocal.withInitial(() -> {
         return new Cache();
@@ -49,7 +50,7 @@ public class ModelBlockRenderer {
         } catch (Throwable var17) {
             CrashReport crashReport = CrashReport.forThrowable(var17, "Tesselating block model");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block model being tesselated");
-            CrashReportCategory.populateBlockDetails(crashReportCategory, blockPos, blockState);
+            CrashReportCategory.populateBlockDetails(crashReportCategory, blockAndTintGetter, blockPos, blockState);
             crashReportCategory.setDetail("Using AO", (Object)bl2);
             throw new ReportedException(crashReport);
         }
@@ -57,19 +58,23 @@ public class ModelBlockRenderer {
 
     public boolean tesselateWithAO(BlockAndTintGetter blockAndTintGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l, int i) {
         boolean bl2 = false;
-        float[] fs = new float[Direction.values().length * 2];
+        float[] fs = new float[DIRECTIONS.length * 2];
         BitSet bitSet = new BitSet(3);
         AmbientOcclusionFace ambientOcclusionFace = new AmbientOcclusionFace();
-        Direction[] var16 = Direction.values();
-        int var17 = var16.length;
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+        Direction[] var17 = DIRECTIONS;
+        int var18 = var17.length;
 
-        for(int var18 = 0; var18 < var17; ++var18) {
-            Direction direction = var16[var18];
+        for(int var19 = 0; var19 < var18; ++var19) {
+            Direction direction = var17[var19];
             random.setSeed(l);
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
-            if (!list.isEmpty() && (!bl || Block.shouldRenderFace(blockState, blockAndTintGetter, blockPos, direction))) {
-                this.renderModelFaceAO(blockAndTintGetter, blockState, blockPos, poseStack, vertexConsumer, list, fs, bitSet, ambientOcclusionFace, i);
-                bl2 = true;
+            if (!list.isEmpty()) {
+                mutableBlockPos.setWithOffset(blockPos, direction);
+                if (!bl || Block.shouldRenderFace(blockState, blockAndTintGetter, blockPos, direction, mutableBlockPos)) {
+                    this.renderModelFaceAO(blockAndTintGetter, blockState, blockPos, poseStack, vertexConsumer, list, fs, bitSet, ambientOcclusionFace, i);
+                    bl2 = true;
+                }
             }
         }
 
@@ -86,17 +91,21 @@ public class ModelBlockRenderer {
     public boolean tesselateWithoutAO(BlockAndTintGetter blockAndTintGetter, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, PoseStack poseStack, VertexConsumer vertexConsumer, boolean bl, Random random, long l, int i) {
         boolean bl2 = false;
         BitSet bitSet = new BitSet(3);
-        Direction[] var14 = Direction.values();
-        int var15 = var14.length;
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+        Direction[] var15 = DIRECTIONS;
+        int var16 = var15.length;
 
-        for(int var16 = 0; var16 < var15; ++var16) {
-            Direction direction = var14[var16];
+        for(int var17 = 0; var17 < var16; ++var17) {
+            Direction direction = var15[var17];
             random.setSeed(l);
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, random);
-            if (!list.isEmpty() && (!bl || Block.shouldRenderFace(blockState, blockAndTintGetter, blockPos, direction))) {
-                int j = LevelRenderer.getLightColor(blockAndTintGetter, blockState, blockPos.relative(direction));
-                this.renderModelFaceFlat(blockAndTintGetter, blockState, blockPos, j, i, false, poseStack, vertexConsumer, list, bitSet);
-                bl2 = true;
+            if (!list.isEmpty()) {
+                mutableBlockPos.setWithOffset(blockPos, direction);
+                if (!bl || Block.shouldRenderFace(blockState, blockAndTintGetter, blockPos, direction, mutableBlockPos)) {
+                    int j = LevelRenderer.getLightColor(blockAndTintGetter, blockState, mutableBlockPos);
+                    this.renderModelFaceFlat(blockAndTintGetter, blockState, blockPos, j, i, false, poseStack, vertexConsumer, list, bitSet);
+                    bl2 = true;
+                }
             }
         }
 
@@ -169,7 +178,7 @@ public class ModelBlockRenderer {
             fs[Direction.UP.get3DDataValue()] = j;
             fs[Direction.NORTH.get3DDataValue()] = h;
             fs[Direction.SOUTH.get3DDataValue()] = k;
-            p = Direction.values().length;
+            p = DIRECTIONS.length;
             fs[Direction.WEST.get3DDataValue() + p] = 1.0F - f;
             fs[Direction.EAST.get3DDataValue() + p] = 1.0F - i;
             fs[Direction.DOWN.get3DDataValue() + p] = 1.0F - g;
@@ -228,7 +237,7 @@ public class ModelBlockRenderer {
     public void renderModel(PoseStack.Pose pose, VertexConsumer vertexConsumer, @Nullable BlockState blockState, BakedModel bakedModel, float f, float g, float h, int i, int j) {
         Random random = new Random();
         long l = 42L;
-        Direction[] var13 = Direction.values();
+        Direction[] var13 = DIRECTIONS;
         int var14 = var13.length;
 
         for(int var15 = 0; var15 < var14; ++var15) {
@@ -325,7 +334,7 @@ public class ModelBlockRenderer {
         private final int shape;
 
         private SizeInfo(Direction direction, boolean bl) {
-            this.shape = direction.get3DDataValue() + (bl ? Direction.values().length : 0);
+            this.shape = direction.get3DDataValue() + (bl ? ModelBlockRenderer.DIRECTIONS.length : 0);
         }
     }
 

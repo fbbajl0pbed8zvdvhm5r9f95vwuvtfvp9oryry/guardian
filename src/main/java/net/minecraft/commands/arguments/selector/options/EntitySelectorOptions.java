@@ -319,7 +319,7 @@ public class EntitySelectorOptions {
                     if (entitySelectorParser.isTag()) {
                         resourceLocation = ResourceLocation.read(entitySelectorParser.getReader());
                         entitySelectorParser.addPredicate((entity) -> {
-                            return entity.getServer().getTags().getEntityTypes().getTagOrEmpty(resourceLocation).contains(entity.getType()) != bl;
+                            return entity.getType().is(entity.getServer().getTags().getEntityTypes().getTagOrEmpty(resourceLocation)) != bl;
                         });
                     } else {
                         resourceLocation = ResourceLocation.read(entitySelectorParser.getReader());
@@ -362,7 +362,7 @@ public class EntitySelectorOptions {
                 entitySelectorParser.addPredicate((entity) -> {
                     CompoundTag compoundTag2 = entity.saveWithoutId(new CompoundTag());
                     if (entity instanceof ServerPlayer) {
-                        ItemStack itemStack = ((ServerPlayer)entity).inventory.getSelected();
+                        ItemStack itemStack = ((ServerPlayer)entity).getInventory().getSelected();
                         if (!itemStack.isEmpty()) {
                             compoundTag2.put("SelectedItem", itemStack.save(new CompoundTag()));
                         }

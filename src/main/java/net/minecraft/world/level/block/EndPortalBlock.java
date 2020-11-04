@@ -28,8 +28,8 @@ public class EndPortalBlock extends BaseEntityBlock {
         super(properties);
     }
 
-    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
-        return new TheEndPortalBlockEntity();
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new TheEndPortalBlockEntity(blockPos, blockState);
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {

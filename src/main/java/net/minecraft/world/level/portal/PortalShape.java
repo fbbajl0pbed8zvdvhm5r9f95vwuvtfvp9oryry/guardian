@@ -29,7 +29,7 @@ public class PortalShape {
     @Nullable
     private BlockPos bottomLeft;
     private int height;
-    private int width;
+    private final int width;
 
     public static Optional<PortalShape> findEmptyPortalShape(LevelAccessor levelAccessor, BlockPos blockPos, Direction.Axis axis) {
         return findPortalShape(levelAccessor, blockPos, (portalShape) -> {
@@ -67,7 +67,7 @@ public class PortalShape {
 
     @Nullable
     private BlockPos calculateBottomLeft(BlockPos blockPos) {
-        for(int i = Math.max(0, blockPos.getY() - 21); blockPos.getY() > i && isEmpty(this.level.getBlockState(blockPos.below())); blockPos = blockPos.below()) {
+        for(int i = Math.max(this.level.getMinBuildHeight(), blockPos.getY() - 21); blockPos.getY() > i && isEmpty(this.level.getBlockState(blockPos.below())); blockPos = blockPos.below()) {
         }
 
         Direction direction = this.rightDir.getOpposite();

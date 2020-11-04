@@ -31,7 +31,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public abstract class AbstractMinecartContainer extends AbstractMinecart implements Container, MenuProvider {
     private NonNullList<ItemStack> itemStacks;
-    private boolean dropEquipment;
     @Nullable
     private ResourceLocation lootTable;
     private long lootTableSeed;
@@ -39,13 +38,11 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     protected AbstractMinecartContainer(EntityType<?> entityType, Level level) {
         super(entityType, level);
         this.itemStacks = NonNullList.withSize(36, ItemStack.EMPTY);
-        this.dropEquipment = true;
     }
 
     protected AbstractMinecartContainer(EntityType<?> entityType, double d, double e, double f, Level level) {
         super(entityType, level, d, e, f);
         this.itemStacks = NonNullList.withSize(36, ItemStack.EMPTY);
-        this.dropEquipment = true;
     }
 
     public void destroy(DamageSource damageSource) {
@@ -120,25 +117,19 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     }
 
     public boolean stillValid(Player player) {
-        if (this.removed) {
+        if (this.isRemoved()) {
             return false;
         } else {
             return !(player.distanceToSqr(this) > 64.0);
         }
     }
 
-    @Nullable
-    public Entity changeDimension(ServerLevel serverLevel) {
-        this.dropEquipment = false;
-        return super.changeDimension(serverLevel);
-    }
-
-    public void remove() {
-        if (!this.level.isClientSide && this.dropEquipment) {
+    public void remove(Entity.RemovalReason removalReason) {
+        if (!this.level.isClientSide && removalReason.shouldDestroy()) {
             Containers.dropContents(this.level, (Entity)this, (Container)this);
         }
 
-        super.remove();
+        super.remove(removalReason);
     }
 
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
@@ -181,6 +172,10 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
         if (this.lootTable == null) {
             int i = 15 - AbstractContainerMenu.getRedstoneSignalFromContainer(this);
             f += (float)i * 0.001F;
+        }
+
+        if (this.isInWater()) {
+            f *= 0.95F;
         }
 
         this.setDeltaMovement(this.getDeltaMovement().multiply((double)f, 0.0, (double)f));

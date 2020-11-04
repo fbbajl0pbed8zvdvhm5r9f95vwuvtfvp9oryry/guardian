@@ -131,7 +131,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
 
     public void slotsChanged(Container container) {
         ItemStack itemStack = this.inputSlot.getItem();
-        if (itemStack.getItem() != this.input.getItem()) {
+        if (!itemStack.is(this.input.getItem())) {
             this.input = itemStack.copy();
             this.setupRecipeList(container, itemStack);
         }
@@ -223,7 +223,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
         super.removed(player);
         this.resultContainer.removeItemNoUpdate(1);
         this.access.execute((level, blockPos) -> {
-            this.clearContainer(player, player.level, this.container);
+            this.clearContainer(player, this.container);
         });
     }
 }

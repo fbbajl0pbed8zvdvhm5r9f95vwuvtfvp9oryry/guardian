@@ -159,7 +159,7 @@ public class ServerStatusPinger {
     private void pingLegacyServer(final ServerData serverData) {
         final ServerAddress serverAddress = ServerAddress.parseString(serverData.ip);
         ((Bootstrap)((Bootstrap)((Bootstrap)(new Bootstrap()).group((EventLoopGroup)Connection.NETWORK_WORKER_GROUP.get())).handler(new ChannelInitializer<Channel>() {
-            protected void initChannel(Channel channel) throws Exception {
+            protected void initChannel(Channel channel) {
                 try {
                     channel.config().setOption(ChannelOption.TCP_NODELAY, true);
                 } catch (ChannelException var3) {
@@ -205,7 +205,7 @@ public class ServerStatusPinger {
                         }
                     }
 
-                    protected void channelRead0(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf) throws Exception {
+                    protected void channelRead0(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf) {
                         short s = byteBuf.readUnsignedByte();
                         if (s == 255) {
                             String string = new String(byteBuf.readBytes(byteBuf.readShort() * 2).array(), StandardCharsets.UTF_16BE);
@@ -226,7 +226,7 @@ public class ServerStatusPinger {
                         channelHandlerContext.close();
                     }
 
-                    public void exceptionCaught(ChannelHandlerContext channelHandlerContext, Throwable throwable) throws Exception {
+                    public void exceptionCaught(ChannelHandlerContext channelHandlerContext, Throwable throwable) {
                         channelHandlerContext.close();
                     }
                 });

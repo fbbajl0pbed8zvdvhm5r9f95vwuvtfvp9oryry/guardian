@@ -109,7 +109,7 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     private boolean isFlammable(LevelReader levelReader, BlockPos blockPos) {
-        return blockPos.getY() >= 0 && blockPos.getY() < 256 && !levelReader.hasChunkAt(blockPos) ? false : levelReader.getBlockState(blockPos).getMaterial().isFlammable();
+        return blockPos.getY() >= levelReader.getMinBuildHeight() && blockPos.getY() < levelReader.getMaxBuildHeight() && !levelReader.hasChunkAt(blockPos) ? false : levelReader.getBlockState(blockPos).getMaterial().isFlammable();
     }
 
     protected void beforeDestroyingBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {

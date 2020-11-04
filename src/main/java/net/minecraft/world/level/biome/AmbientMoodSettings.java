@@ -21,10 +21,10 @@ public class AmbientMoodSettings {
         })).apply(instance, (Function4)(AmbientMoodSettings::new));
     });
     public static final AmbientMoodSettings LEGACY_CAVE_SETTINGS;
-    private SoundEvent soundEvent;
-    private int tickDelay;
-    private int blockSearchExtent;
-    private double soundPositionOffset;
+    private final SoundEvent soundEvent;
+    private final int tickDelay;
+    private final int blockSearchExtent;
+    private final double soundPositionOffset;
 
     public AmbientMoodSettings(SoundEvent soundEvent, int i, int j, double d) {
         this.soundEvent = soundEvent;

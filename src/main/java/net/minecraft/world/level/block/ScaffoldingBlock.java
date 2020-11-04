@@ -54,7 +54,7 @@ public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        return blockPlaceContext.getItemInHand().getItem() == this.asItem();
+        return blockPlaceContext.getItemInHand().is(this.asItem());
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {

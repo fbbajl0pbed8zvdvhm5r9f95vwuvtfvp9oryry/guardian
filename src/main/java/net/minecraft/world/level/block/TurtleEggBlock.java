@@ -129,7 +129,7 @@ public class TurtleEggBlock extends Block {
     }
 
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        return blockPlaceContext.getItemInHand().getItem() == this.asItem() && (Integer)blockState.getValue(EGGS) < 4 ? true : super.canBeReplaced(blockState, blockPlaceContext);
+        return blockPlaceContext.getItemInHand().is(this.asItem()) && (Integer)blockState.getValue(EGGS) < 4 ? true : super.canBeReplaced(blockState, blockPlaceContext);
     }
 
     @Nullable

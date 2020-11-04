@@ -33,6 +33,9 @@ public class References {
     public static final DSL.TypeReference POI_CHUNK = () -> {
         return "poi_chunk";
     };
+    public static final DSL.TypeReference ENTITY_CHUNK = () -> {
+        return "entity_chunk";
+    };
     public static final DSL.TypeReference BLOCK_ENTITY = () -> {
         return "block_entity";
     };

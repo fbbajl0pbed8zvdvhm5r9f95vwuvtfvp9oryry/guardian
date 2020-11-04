@@ -64,7 +64,7 @@ public abstract class EntityTypePredicate {
         }
 
         public boolean matches(EntityType<?> entityType) {
-            return this.tag.contains(entityType);
+            return entityType.is(this.tag);
         }
 
         public JsonElement serializeToJson() {

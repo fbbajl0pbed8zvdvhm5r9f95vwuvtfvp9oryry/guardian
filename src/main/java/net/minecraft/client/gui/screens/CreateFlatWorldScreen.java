@@ -122,9 +122,9 @@ public class CreateFlatWorldScreen extends Screen {
             super.setSelected(entry);
             if (entry != null) {
                 FlatLayerInfo flatLayerInfo = (FlatLayerInfo)CreateFlatWorldScreen.this.generator.getLayersInfo().get(CreateFlatWorldScreen.this.generator.getLayersInfo().size() - this.children().indexOf(entry) - 1);
-                Item item = flatLayerInfo.getBlockState().getBlock().asItem();
-                if (item != Items.AIR) {
-                    NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{item.getName(new ItemStack(item))})).getString());
+                ItemStack itemStack = new ItemStack(flatLayerInfo.getBlockState().getBlock());
+                if (!itemStack.isEmpty()) {
+                    NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{itemStack.getItem().getName(itemStack)})).getString());
                 }
             }
 

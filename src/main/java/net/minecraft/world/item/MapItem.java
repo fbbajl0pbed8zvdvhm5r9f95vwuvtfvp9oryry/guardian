@@ -132,16 +132,16 @@ public class MapItem extends ComplexItem {
                                         for(int z = 0; z < i; ++z) {
                                             int ab = levelChunk.getHeight(Heightmap.Types.WORLD_SURFACE, y + u, z + v) + 1;
                                             BlockState blockState;
-                                            if (ab <= 1) {
+                                            if (ab <= level.getMinBuildHeight() + 1) {
                                                 blockState = Blocks.BEDROCK.defaultBlockState();
                                             } else {
                                                 do {
                                                     --ab;
                                                     mutableBlockPos.set(chunkPos.getMinBlockX() + y + u, ab, chunkPos.getMinBlockZ() + z + v);
                                                     blockState = levelChunk.getBlockState(mutableBlockPos);
-                                                } while(blockState.getMapColor(level, mutableBlockPos) == MaterialColor.NONE && ab > 0);
+                                                } while(blockState.getMapColor(level, mutableBlockPos) == MaterialColor.NONE && ab > level.getMinBuildHeight());
 
-                                                if (ab > 0 && !blockState.getFluidState().isEmpty()) {
+                                                if (ab > level.getMinBuildHeight() && !blockState.getFluidState().isEmpty()) {
                                                     int bb = ab - 1;
                                                     mutableBlockPos2.set(mutableBlockPos);
 
@@ -150,7 +150,7 @@ public class MapItem extends ComplexItem {
                                                         mutableBlockPos2.setY(bb--);
                                                         blockState2 = levelChunk.getBlockState(mutableBlockPos2);
                                                         ++w;
-                                                    } while(bb > 0 && !blockState2.getFluidState().isEmpty());
+                                                    } while(bb > level.getMinBuildHeight() && !blockState2.getFluidState().isEmpty());
 
                                                     blockState = this.getCorrectStateForFluidBlock(level, blockState, mutableBlockPos);
                                                 }

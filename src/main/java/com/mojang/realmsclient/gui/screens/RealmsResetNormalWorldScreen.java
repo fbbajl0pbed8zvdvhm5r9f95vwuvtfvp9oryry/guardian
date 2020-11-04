@@ -20,7 +20,7 @@ public class RealmsResetNormalWorldScreen extends RealmsScreen {
     private EditBox seedEdit;
     private Boolean generateStructures = true;
     private Integer levelTypeIndex = 0;
-    private Component buttonTitle;
+    private final Component buttonTitle;
 
     public RealmsResetNormalWorldScreen(RealmsResetWorldScreen realmsResetWorldScreen, Component component) {
         this.lastScreen = realmsResetWorldScreen;

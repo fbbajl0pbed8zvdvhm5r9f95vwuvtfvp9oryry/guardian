@@ -25,7 +25,6 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class Inventory implements Container, Nameable {
@@ -56,11 +55,7 @@ public class Inventory implements Container, Nameable {
     }
 
     private boolean hasRemainingSpaceForItem(ItemStack itemStack, ItemStack itemStack2) {
-        return !itemStack.isEmpty() && this.isSameItem(itemStack, itemStack2) && itemStack.isStackable() && itemStack.getCount() < itemStack.getMaxStackSize() && itemStack.getCount() < this.getMaxStackSize();
-    }
-
-    private boolean isSameItem(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack.getItem() == itemStack2.getItem() && ItemStack.tagMatches(itemStack, itemStack2);
+        return !itemStack.isEmpty() && ItemStack.isSameItemSameTags(itemStack, itemStack2) && itemStack.isStackable() && itemStack.getCount() < itemStack.getMaxStackSize() && itemStack.getCount() < this.getMaxStackSize();
     }
 
     public int getFreeSlot() {
@@ -110,7 +105,7 @@ public class Inventory implements Container, Nameable {
     @Environment(EnvType.CLIENT)
     public int findSlotMatchingItem(ItemStack itemStack) {
         for(int i = 0; i < this.items.size(); ++i) {
-            if (!((ItemStack)this.items.get(i)).isEmpty() && this.isSameItem(itemStack, (ItemStack)this.items.get(i))) {
+            if (!((ItemStack)this.items.get(i)).isEmpty() && ItemStack.isSameItemSameTags(itemStack, (ItemStack)this.items.get(i))) {
                 return i;
             }
         }
@@ -121,7 +116,7 @@ public class Inventory implements Container, Nameable {
     public int findSlotMatchingUnusedItem(ItemStack itemStack) {
         for(int i = 0; i < this.items.size(); ++i) {
             ItemStack itemStack2 = (ItemStack)this.items.get(i);
-            if (!((ItemStack)this.items.get(i)).isEmpty() && this.isSameItem(itemStack, (ItemStack)this.items.get(i)) && !((ItemStack)this.items.get(i)).isDamaged() && !itemStack2.isEnchanted() && !itemStack2.hasCustomHoverName()) {
+            if (!((ItemStack)this.items.get(i)).isEmpty() && ItemStack.isSameItemSameTags(itemStack, (ItemStack)this.items.get(i)) && !((ItemStack)this.items.get(i)).isDamaged() && !itemStack2.isEnchanted() && !itemStack2.hasCustomHoverName()) {
                 return i;
             }
         }
@@ -272,7 +267,7 @@ public class Inventory implements Container, Nameable {
                         ((ItemStack)this.items.get(i)).setPopTime(5);
                         itemStack.setCount(0);
                         return true;
-                    } else if (this.player.abilities.instabuild) {
+                    } else if (this.player.getAbilities().instabuild) {
                         itemStack.setCount(0);
                         return true;
                     } else {
@@ -289,7 +284,7 @@ public class Inventory implements Container, Nameable {
                         }
                     } while(!itemStack.isEmpty() && itemStack.getCount() < j);
 
-                    if (itemStack.getCount() == j && this.player.abilities.instabuild) {
+                    if (itemStack.getCount() == j && this.player.getAbilities().instabuild) {
                         itemStack.setCount(0);
                         return true;
                     } else {
@@ -309,25 +304,26 @@ public class Inventory implements Container, Nameable {
         }
     }
 
-    public void placeItemBackInInventory(Level level, ItemStack itemStack) {
-        if (!level.isClientSide) {
-            while(!itemStack.isEmpty()) {
+    public void placeItemBackInInventory(ItemStack itemStack) {
+        while(true) {
+            if (!itemStack.isEmpty()) {
                 int i = this.getSlotWithRemainingSpace(itemStack);
                 if (i == -1) {
                     i = this.getFreeSlot();
                 }
 
-                if (i == -1) {
-                    this.player.drop(itemStack, false);
-                    break;
+                if (i != -1) {
+                    int j = itemStack.getMaxStackSize() - this.getItem(i).getCount();
+                    if (this.add(i, itemStack.split(j)) && this.player instanceof ServerPlayer) {
+                        ((ServerPlayer)this.player).connection.send(new ClientboundContainerSetSlotPacket(-2, i, this.getItem(i)));
+                    }
+                    continue;
                 }
 
-                int j = itemStack.getMaxStackSize() - this.getItem(i).getCount();
-                if (this.add(i, itemStack.split(j))) {
-                    ((ServerPlayer)this.player).connection.send(new ClientboundContainerSetSlotPacket(-2, i, this.getItem(i)));
-                }
+                this.player.drop(itemStack, false);
             }
 
+            return;
         }
     }
 
@@ -580,7 +576,7 @@ public class Inventory implements Container, Nameable {
     }
 
     public boolean stillValid(Player player) {
-        if (this.player.removed) {
+        if (this.player.isRemoved()) {
             return false;
         } else {
             return !(player.distanceToSqr(this.player) > 64.0);
@@ -615,7 +611,7 @@ public class Inventory implements Container, Nameable {
 
             while(var4.hasNext()) {
                 ItemStack itemStack = (ItemStack)var4.next();
-                if (!itemStack.isEmpty() && tag.contains(itemStack.getItem())) {
+                if (!itemStack.isEmpty() && itemStack.is(tag)) {
                     return true;
                 }
             }

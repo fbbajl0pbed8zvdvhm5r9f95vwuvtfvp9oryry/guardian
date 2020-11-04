@@ -30,23 +30,16 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureMana
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 public class JigsawBlockEntity extends BlockEntity {
-    private ResourceLocation name;
-    private ResourceLocation target;
-    private ResourceLocation pool;
+    private ResourceLocation name = new ResourceLocation("empty");
+    private ResourceLocation target = new ResourceLocation("empty");
+    private ResourceLocation pool = new ResourceLocation("empty");
     private JointType joint;
     private String finalState;
 
-    public JigsawBlockEntity(BlockEntityType<?> blockEntityType) {
-        super(blockEntityType);
-        this.name = new ResourceLocation("empty");
-        this.target = new ResourceLocation("empty");
-        this.pool = new ResourceLocation("empty");
+    public JigsawBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.JIGSAW, blockPos, blockState);
         this.joint = JigsawBlockEntity.JointType.ROLLABLE;
         this.finalState = "minecraft:air";
-    }
-
-    public JigsawBlockEntity() {
-        this(BlockEntityType.JIGSAW);
     }
 
     @Environment(EnvType.CLIENT)
@@ -104,14 +97,14 @@ public class JigsawBlockEntity extends BlockEntity {
         return compoundTag;
     }
 
-    public void load(BlockState blockState, CompoundTag compoundTag) {
-        super.load(blockState, compoundTag);
+    public void load(CompoundTag compoundTag) {
+        super.load(compoundTag);
         this.name = new ResourceLocation(compoundTag.getString("name"));
         this.target = new ResourceLocation(compoundTag.getString("target"));
         this.pool = new ResourceLocation(compoundTag.getString("pool"));
         this.finalState = compoundTag.getString("final_state");
         this.joint = (JointType)JigsawBlockEntity.JointType.byName(compoundTag.getString("joint")).orElseGet(() -> {
-            return JigsawBlock.getFrontFacing(blockState).getAxis().isHorizontal() ? JigsawBlockEntity.JointType.ALIGNED : JigsawBlockEntity.JointType.ROLLABLE;
+            return JigsawBlock.getFrontFacing(this.getBlockState()).getAxis().isHorizontal() ? JigsawBlockEntity.JointType.ALIGNED : JigsawBlockEntity.JointType.ROLLABLE;
         });
     }
 

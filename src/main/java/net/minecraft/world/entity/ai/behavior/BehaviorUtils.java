@@ -139,7 +139,9 @@ public class BehaviorUtils {
     public static Optional<LivingEntity> getLivingEntityFromUUIDMemory(LivingEntity livingEntity, MemoryModuleType<UUID> memoryModuleType) {
         Optional<UUID> optional = livingEntity.getBrain().getMemory(memoryModuleType);
         return optional.map((uUID) -> {
-            return (LivingEntity)((ServerLevel)livingEntity.level).getEntity(uUID);
+            return ((ServerLevel)livingEntity.level).getEntity(uUID);
+        }).map((entity) -> {
+            return entity instanceof LivingEntity ? (LivingEntity)entity : null;
         });
     }
 

@@ -9,7 +9,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -102,7 +102,7 @@ public class SkeletonHorse extends AbstractHorse {
     public void aiStep() {
         super.aiStep();
         if (this.isTrap() && this.trapTime++ >= 18000) {
-            this.remove();
+            this.discard();
         }
 
     }
@@ -144,8 +144,8 @@ public class SkeletonHorse extends AbstractHorse {
     }
 
     @Nullable
-    public AgableMob getBreedOffspring(ServerLevel serverLevel, AgableMob agableMob) {
-        return (AgableMob)EntityType.SKELETON_HORSE.create(serverLevel);
+    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+        return (AgeableMob)EntityType.SKELETON_HORSE.create(serverLevel);
     }
 
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
@@ -161,7 +161,7 @@ public class SkeletonHorse extends AbstractHorse {
             return super.mobInteract(player, interactionHand);
         } else {
             if (!itemStack.isEmpty()) {
-                if (itemStack.getItem() == Items.SADDLE && !this.isSaddled()) {
+                if (itemStack.is(Items.SADDLE) && !this.isSaddled()) {
                     this.openInventory(player);
                     return InteractionResult.sidedSuccess(this.level.isClientSide);
                 }

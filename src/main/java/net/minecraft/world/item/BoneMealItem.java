@@ -2,6 +2,7 @@ package net.minecraft.world.item;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,7 +12,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -79,6 +79,8 @@ public class BoneMealItem extends Item {
             if (!(level instanceof ServerLevel)) {
                 return true;
             } else {
+                Random random = level.getRandom();
+
                 label80:
                 for(int i = 0; i < 128; ++i) {
                     BlockPos blockPos2 = blockPos;
@@ -100,7 +102,7 @@ public class BoneMealItem extends Item {
                         }
                     }
 
-                    if (blockState.getBlock().is((Tag)BlockTags.WALL_CORALS)) {
+                    if (blockState.is(BlockTags.WALL_CORALS)) {
                         for(int k = 0; !blockState.canSurvive(level, blockPos2) && k < 4; ++k) {
                             blockState = (BlockState)blockState.setValue(BaseCoralWallFanBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random));
                         }
@@ -148,6 +150,7 @@ public class BoneMealItem extends Item {
             }
 
             levelAccessor.addParticle(ParticleTypes.HAPPY_VILLAGER, (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);
+            Random random = levelAccessor.getRandom();
 
             for(int j = 0; j < i; ++j) {
                 double h = random.nextGaussian() * 0.02;

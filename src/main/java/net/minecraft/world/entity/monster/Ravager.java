@@ -123,7 +123,7 @@ public class Ravager extends Raider {
 
     @Nullable
     public Entity getControllingPassenger() {
-        return this.getPassengers().isEmpty() ? null : (Entity)this.getPassengers().get(0);
+        return this.getFirstPassenger();
     }
 
     public void aiStep() {
@@ -222,13 +222,13 @@ public class Ravager extends Raider {
 
     private void roar() {
         if (this.isAlive()) {
-            List<Entity> list = this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), NO_RAVAGER_AND_ALIVE);
+            List<? extends LivingEntity> list = this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), NO_RAVAGER_AND_ALIVE);
 
-            Entity entity;
-            for(Iterator var2 = list.iterator(); var2.hasNext(); this.strongKnockback(entity)) {
-                entity = (Entity)var2.next();
-                if (!(entity instanceof AbstractIllager)) {
-                    entity.hurt(DamageSource.mobAttack(this), 6.0F);
+            LivingEntity livingEntity;
+            for(Iterator var2 = list.iterator(); var2.hasNext(); this.strongKnockback(livingEntity)) {
+                livingEntity = (LivingEntity)var2.next();
+                if (!(livingEntity instanceof AbstractIllager)) {
+                    livingEntity.hurt(DamageSource.mobAttack(this), 6.0F);
                 }
             }
 

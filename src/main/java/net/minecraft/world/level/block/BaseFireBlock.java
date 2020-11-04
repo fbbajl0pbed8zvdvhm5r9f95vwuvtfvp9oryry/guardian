@@ -37,7 +37,7 @@ public abstract class BaseFireBlock extends Block {
     public static BlockState getState(BlockGetter blockGetter, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.below();
         BlockState blockState = blockGetter.getBlockState(blockPos2);
-        return SoulFireBlock.canSurviveOnBlock(blockState.getBlock()) ? Blocks.SOUL_FIRE.defaultBlockState() : ((FireBlock)Blocks.FIRE).getStateForPlacement(blockGetter, blockPos);
+        return SoulFireBlock.canSurviveOnBlock(blockState) ? Blocks.SOUL_FIRE.defaultBlockState() : ((FireBlock)Blocks.FIRE).getStateForPlacement(blockGetter, blockPos);
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {

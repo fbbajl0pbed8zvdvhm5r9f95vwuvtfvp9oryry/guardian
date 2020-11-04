@@ -179,7 +179,7 @@ public class BlockStateParser {
 
     private boolean hasBlockEntity(TagCollection<Block> tagCollection) {
         if (this.state != null) {
-            return this.state.getBlock().isEntityBlock();
+            return this.state.hasBlockEntity();
         } else {
             if (this.tag != null) {
                 Tag<Block> tag = tagCollection.getTag(this.tag);
@@ -188,7 +188,7 @@ public class BlockStateParser {
 
                     while(var3.hasNext()) {
                         Block block = (Block)var3.next();
-                        if (block.isEntityBlock()) {
+                        if (block.defaultBlockState().hasBlockEntity()) {
                             return true;
                         }
                     }
@@ -290,7 +290,7 @@ public class BlockStateParser {
                 while(var6.hasNext()) {
                     Block block = (Block)var6.next();
                     bl |= !block.getStateDefinition().getProperties().isEmpty();
-                    bl2 |= block.isEntityBlock();
+                    bl2 |= block.defaultBlockState().hasBlockEntity();
                     if (bl && bl2) {
                         break;
                     }
@@ -315,7 +315,7 @@ public class BlockStateParser {
                 suggestionsBuilder.suggest(String.valueOf('['));
             }
 
-            if (this.state.getBlock().isEntityBlock()) {
+            if (this.state.hasBlockEntity()) {
                 suggestionsBuilder.suggest(String.valueOf('{'));
             }
         }

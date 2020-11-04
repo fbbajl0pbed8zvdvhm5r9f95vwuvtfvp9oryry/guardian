@@ -6,8 +6,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -40,10 +40,10 @@ public class GroundPathNavigation extends PathNavigation {
     public Path createPath(BlockPos blockPos, int i) {
         BlockPos blockPos3;
         if (this.level.getBlockState(blockPos).isAir()) {
-            for(blockPos3 = blockPos.below(); blockPos3.getY() > 0 && this.level.getBlockState(blockPos3).isAir(); blockPos3 = blockPos3.below()) {
+            for(blockPos3 = blockPos.below(); blockPos3.getY() > this.level.getMinBuildHeight() && this.level.getBlockState(blockPos3).isAir(); blockPos3 = blockPos3.below()) {
             }
 
-            if (blockPos3.getY() > 0) {
+            if (blockPos3.getY() > this.level.getMinBuildHeight()) {
                 return super.createPath(blockPos3.above(), i);
             }
 
@@ -70,21 +70,21 @@ public class GroundPathNavigation extends PathNavigation {
 
     private int getSurfaceY() {
         if (this.mob.isInWater() && this.canFloat()) {
-            int i = Mth.floor(this.mob.getY());
-            Block block = this.level.getBlockState(new BlockPos(this.mob.getX(), (double)i, this.mob.getZ())).getBlock();
+            int i = this.mob.getBlockY();
+            BlockState blockState = this.level.getBlockState(new BlockPos(this.mob.getX(), (double)i, this.mob.getZ()));
             int j = 0;
 
             do {
-                if (block != Blocks.WATER) {
+                if (!blockState.is(Blocks.WATER)) {
                     return i;
                 }
 
                 ++i;
-                block = this.level.getBlockState(new BlockPos(this.mob.getX(), (double)i, this.mob.getZ())).getBlock();
+                blockState = this.level.getBlockState(new BlockPos(this.mob.getX(), (double)i, this.mob.getZ()));
                 ++j;
             } while(j <= 16);
 
-            return Mth.floor(this.mob.getY());
+            return this.mob.getBlockY();
         } else {
             return Mth.floor(this.mob.getY() + 0.5);
         }

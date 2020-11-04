@@ -57,7 +57,7 @@ public class PortalForcer {
         double e = -1.0;
         BlockPos blockPos3 = null;
         WorldBorder worldBorder = this.level.getWorldBorder();
-        int i = this.level.getHeight() - 1;
+        int i = this.level.getMinBuildHeight() + this.level.getLogicalHeight() - 1;
         BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
         Iterator var13 = BlockPos.spiralAround(blockPos, 16, Direction.EAST, Direction.SOUTH).iterator();
 
@@ -74,7 +74,7 @@ public class PortalForcer {
 
                         int o;
                         if (d == -1.0) {
-                            blockPos2 = (new BlockPos(blockPos.getX(), Mth.clamp(blockPos.getY(), 70, this.level.getHeight() - 10), blockPos.getZ())).immutable();
+                            blockPos2 = (new BlockPos(blockPos.getX(), Mth.clamp(blockPos.getY(), 70, this.level.getMinBuildHeight() + this.level.getLogicalHeight() - 10), blockPos.getZ())).immutable();
                             Direction direction2 = direction.getClockWise();
                             if (!worldBorder.isWithinBounds(blockPos2)) {
                                 return Optional.empty();
@@ -120,11 +120,11 @@ public class PortalForcer {
 
             mutableBlockPos2.move(direction.getOpposite(), 1);
 
-            for(int l = p; l >= 0; --l) {
+            for(int l = p; l >= this.level.getMinBuildHeight(); --l) {
                 mutableBlockPos2.setY(l);
                 if (this.level.isEmptyBlock(mutableBlockPos2)) {
                     int m;
-                    for(m = l; l > 0 && this.level.isEmptyBlock(mutableBlockPos2.move(Direction.DOWN)); --l) {
+                    for(m = l; l > this.level.getMinBuildHeight() && this.level.isEmptyBlock(mutableBlockPos2.move(Direction.DOWN)); --l) {
                     }
 
                     if (l + 4 <= i) {

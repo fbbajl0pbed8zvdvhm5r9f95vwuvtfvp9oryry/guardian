@@ -1,14 +1,11 @@
 package net.minecraft.data.structures;
 
 import com.google.common.collect.Lists;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.Reader;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -23,15 +20,14 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.TagParser;
-import org.apache.commons.io.FileUtils;
+import net.minecraft.nbt.NbtUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class SnbtToNbt implements DataProvider {
     @Nullable
-    private static final Path dumpSnbtTo = null;
+    private static final Path DUMP_SNBT_TO = null;
     private static final Logger LOGGER = LogManager.getLogger();
     private final DataGenerator generator;
     private final List<Filter> filters = Lists.newArrayList();
@@ -72,9 +68,23 @@ public class SnbtToNbt implements DataProvider {
             });
         }
 
-        ((List)Util.sequence(list).join()).stream().filter(Objects::nonNull).forEach((taskResult) -> {
-            this.storeStructureIfChanged(hashCache, taskResult, path);
-        });
+        boolean bl = false;
+        Iterator var10 = list.iterator();
+
+        while(var10.hasNext()) {
+            CompletableFuture<TaskResult> completableFuture = (CompletableFuture)var10.next();
+
+            try {
+                this.storeStructureIfChanged(hashCache, (TaskResult)completableFuture.get(), path);
+            } catch (Exception var8) {
+                LOGGER.error((String)"Failed to process structure", (Throwable)var8);
+                bl = true;
+            }
+        }
+
+        if (bl) {
+            throw new IllegalStateException("Failed to convert all structures, aborting");
+        }
     }
 
     public String getName() {
@@ -86,7 +96,6 @@ public class SnbtToNbt implements DataProvider {
         return string.substring(0, string.length() - ".snbt".length());
     }
 
-    @Nullable
     private TaskResult readStructure(Path path, String string) {
         try {
             BufferedReader bufferedReader = Files.newBufferedReader(path);
@@ -95,29 +104,29 @@ public class SnbtToNbt implements DataProvider {
             TaskResult var11;
             try {
                 String string2 = IOUtils.toString((Reader)bufferedReader);
-                CompoundTag compoundTag = this.applyFilters(string, TagParser.parseTag(string2));
+                CompoundTag compoundTag = this.applyFilters(string, NbtUtils.snbtToStructure(string2));
                 ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
                 NbtIo.writeCompressed(compoundTag, (OutputStream)byteArrayOutputStream);
                 byte[] bs = byteArrayOutputStream.toByteArray();
                 String string3 = SHA1.hashBytes(bs).toString();
                 String string5;
-                if (dumpSnbtTo != null) {
-                    string5 = compoundTag.getPrettyDisplay("    ", 0).getString() + "\n";
+                if (DUMP_SNBT_TO != null) {
+                    string5 = NbtUtils.structureToSnbt(compoundTag);
                 } else {
                     string5 = null;
                 }
 
                 var11 = new TaskResult(string, bs, string5, string3);
-            } catch (Throwable var22) {
-                var4 = var22;
-                throw var22;
+            } catch (Throwable var21) {
+                var4 = var21;
+                throw var21;
             } finally {
                 if (bufferedReader != null) {
                     if (var4 != null) {
                         try {
                             bufferedReader.close();
-                        } catch (Throwable var21) {
-                            var4.addSuppressed(var21);
+                        } catch (Throwable var20) {
+                            var4.addSuppressed(var20);
                         }
                     } else {
                         bufferedReader.close();
@@ -127,22 +136,18 @@ public class SnbtToNbt implements DataProvider {
             }
 
             return var11;
-        } catch (CommandSyntaxException var24) {
-            LOGGER.error((String)"Couldn't convert {} from SNBT to NBT at {} as it's invalid SNBT", (Object)string, path, var24);
-        } catch (IOException var25) {
-            LOGGER.error((String)"Couldn't convert {} from SNBT to NBT at {}", (Object)string, path, var25);
+        } catch (Throwable var23) {
+            throw new StructureConversionException(path, var23);
         }
-
-        return null;
     }
 
     private void storeStructureIfChanged(HashCache hashCache, TaskResult taskResult, Path path) {
         Path path3;
         if (taskResult.snbtPayload != null) {
-            path3 = dumpSnbtTo.resolve(taskResult.name + ".snbt");
+            path3 = DUMP_SNBT_TO.resolve(taskResult.name + ".snbt");
 
             try {
-                FileUtils.write(path3.toFile(), taskResult.snbtPayload, (Charset)StandardCharsets.UTF_8);
+                NbtToSnbt.writeSnbt(path3, taskResult.snbtPayload);
             } catch (IOException var18) {
                 LOGGER.error((String)"Couldn't write structure SNBT {} at {}", (Object)taskResult.name, path3, var18);
             }
@@ -182,6 +187,12 @@ public class SnbtToNbt implements DataProvider {
             LOGGER.error((String)"Couldn't write structure {} at {}", (Object)taskResult.name, path3, var20);
         }
 
+    }
+
+    static class StructureConversionException extends RuntimeException {
+        public StructureConversionException(Path path, Throwable throwable) {
+            super(path.toAbsolutePath().toString(), throwable);
+        }
     }
 
     @FunctionalInterface

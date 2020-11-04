@@ -19,10 +19,20 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class EntitySelector {
+    private static final EntityTypeTest<Entity, ?> ANY_TYPE = new EntityTypeTest<Entity, Entity>() {
+        public Entity tryCast(Entity entity) {
+            return entity;
+        }
+
+        public Class<? extends Entity> getBaseClass() {
+            return Entity.class;
+        }
+    };
     private final int maxResults;
     private final boolean includesEntities;
     private final boolean worldLimited;
@@ -37,8 +47,7 @@ public class EntitySelector {
     private final String playerName;
     @Nullable
     private final UUID entityUUID;
-    @Nullable
-    private final EntityType<?> type;
+    private EntityTypeTest<Entity, ?> type;
     private final boolean usesSelector;
 
     public EntitySelector(int i, boolean bl, boolean bl2, Predicate<Entity> predicate, MinMaxBounds.Floats floats, Function<Vec3, Vec3> function, @Nullable AABB aABB, BiConsumer<Vec3, List<? extends Entity>> biConsumer, boolean bl3, @Nullable String string, @Nullable UUID uUID, @Nullable EntityType<?> entityType, boolean bl4) {
@@ -53,7 +62,7 @@ public class EntitySelector {
         this.currentEntity = bl3;
         this.playerName = string;
         this.entityUUID = uUID;
-        this.type = entityType;
+        this.type = (EntityTypeTest)(entityType == null ? ANY_TYPE : entityType);
         this.usesSelector = bl4;
     }
 
@@ -178,9 +187,7 @@ public class EntitySelector {
             } else {
                 Object list2;
                 if (this.isWorldLimited()) {
-                    ServerLevel var10000 = commandSourceStack.getLevel();
-                    predicate.getClass();
-                    list2 = var10000.getPlayers(predicate::test);
+                    list2 = commandSourceStack.getLevel().getPlayers(predicate);
                 } else {
                     list2 = Lists.newArrayList();
                     Iterator var5 = commandSourceStack.getServer().getPlayerList().getPlayers().iterator();

@@ -6,7 +6,13 @@ import com.mojang.math.Vector3f;
 import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
@@ -22,32 +28,31 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 
 @Environment(EnvType.CLIENT)
-public class BedRenderer extends BlockEntityRenderer<BedBlockEntity> {
-    private final ModelPart headPiece = new ModelPart(64, 64, 0, 0);
-    private final ModelPart footPiece;
-    private final ModelPart[] legs = new ModelPart[4];
+public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
+    private final ModelPart headRoot;
+    private final ModelPart footRoot;
 
-    public BedRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        super(blockEntityRenderDispatcher);
-        this.headPiece.addBox(0.0F, 0.0F, 0.0F, 16.0F, 16.0F, 6.0F, 0.0F);
-        this.footPiece = new ModelPart(64, 64, 0, 22);
-        this.footPiece.addBox(0.0F, 0.0F, 0.0F, 16.0F, 16.0F, 6.0F, 0.0F);
-        this.legs[0] = new ModelPart(64, 64, 50, 0);
-        this.legs[1] = new ModelPart(64, 64, 50, 6);
-        this.legs[2] = new ModelPart(64, 64, 50, 12);
-        this.legs[3] = new ModelPart(64, 64, 50, 18);
-        this.legs[0].addBox(0.0F, 6.0F, -16.0F, 3.0F, 3.0F, 3.0F);
-        this.legs[1].addBox(0.0F, 6.0F, 0.0F, 3.0F, 3.0F, 3.0F);
-        this.legs[2].addBox(-16.0F, 6.0F, -16.0F, 3.0F, 3.0F, 3.0F);
-        this.legs[3].addBox(-16.0F, 6.0F, 0.0F, 3.0F, 3.0F, 3.0F);
-        this.legs[0].xRot = 1.5707964F;
-        this.legs[1].xRot = 1.5707964F;
-        this.legs[2].xRot = 1.5707964F;
-        this.legs[3].xRot = 1.5707964F;
-        this.legs[0].zRot = 0.0F;
-        this.legs[1].zRot = 1.5707964F;
-        this.legs[2].zRot = 4.712389F;
-        this.legs[3].zRot = 3.1415927F;
+    public BedRenderer(BlockEntityRendererProvider.Context context) {
+        this.headRoot = context.getLayer(ModelLayers.BED_HEAD);
+        this.footRoot = context.getLayer(ModelLayers.BED_FOOT);
+    }
+
+    public static LayerDefinition createHeadLayer() {
+        MeshDefinition meshDefinition = new MeshDefinition();
+        PartDefinition partDefinition = meshDefinition.getRoot();
+        partDefinition.addOrReplaceChild("main", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, 0.0F, 0.0F, 16.0F, 16.0F, 6.0F), PartPose.ZERO);
+        partDefinition.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(50, 6).addBox(0.0F, 6.0F, 0.0F, 3.0F, 3.0F, 3.0F), PartPose.rotation(1.5707964F, 0.0F, 1.5707964F));
+        partDefinition.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(50, 18).addBox(-16.0F, 6.0F, 0.0F, 3.0F, 3.0F, 3.0F), PartPose.rotation(1.5707964F, 0.0F, 3.1415927F));
+        return LayerDefinition.create(meshDefinition, 64, 64);
+    }
+
+    public static LayerDefinition createFootLayer() {
+        MeshDefinition meshDefinition = new MeshDefinition();
+        PartDefinition partDefinition = meshDefinition.getRoot();
+        partDefinition.addOrReplaceChild("main", CubeListBuilder.create().texOffs(0, 22).addBox(0.0F, 0.0F, 0.0F, 16.0F, 16.0F, 6.0F), PartPose.ZERO);
+        partDefinition.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(50, 0).addBox(0.0F, 6.0F, -16.0F, 3.0F, 3.0F, 3.0F), PartPose.rotation(1.5707964F, 0.0F, 0.0F));
+        partDefinition.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(50, 12).addBox(-16.0F, 6.0F, -16.0F, 3.0F, 3.0F, 3.0F), PartPose.rotation(1.5707964F, 0.0F, 4.712389F));
+        return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
     public void render(BedBlockEntity bedBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
@@ -59,34 +64,23 @@ public class BedRenderer extends BlockEntityRenderer<BedBlockEntity> {
                 return false;
             });
             int k = ((Int2IntFunction)neighborCombineResult.apply(new BrightnessCombiner())).get(i);
-            this.renderPiece(poseStack, multiBufferSource, blockState.getValue(BedBlock.PART) == BedPart.HEAD, (Direction)blockState.getValue(BedBlock.FACING), material, k, j, false);
+            this.renderPiece(poseStack, multiBufferSource, blockState.getValue(BedBlock.PART) == BedPart.HEAD ? this.headRoot : this.footRoot, (Direction)blockState.getValue(BedBlock.FACING), material, k, j, false);
         } else {
-            this.renderPiece(poseStack, multiBufferSource, true, Direction.SOUTH, material, i, j, false);
-            this.renderPiece(poseStack, multiBufferSource, false, Direction.SOUTH, material, i, j, true);
+            this.renderPiece(poseStack, multiBufferSource, this.headRoot, Direction.SOUTH, material, i, j, false);
+            this.renderPiece(poseStack, multiBufferSource, this.footRoot, Direction.SOUTH, material, i, j, true);
         }
 
     }
 
-    private void renderPiece(PoseStack poseStack, MultiBufferSource multiBufferSource, boolean bl, Direction direction, Material material, int i, int j, boolean bl2) {
-        this.headPiece.visible = bl;
-        this.footPiece.visible = !bl;
-        this.legs[0].visible = !bl;
-        this.legs[1].visible = bl;
-        this.legs[2].visible = !bl;
-        this.legs[3].visible = bl;
+    private void renderPiece(PoseStack poseStack, MultiBufferSource multiBufferSource, ModelPart modelPart, Direction direction, Material material, int i, int j, boolean bl) {
         poseStack.pushPose();
-        poseStack.translate(0.0, 0.5625, bl2 ? -1.0 : 0.0);
+        poseStack.translate(0.0, 0.5625, bl ? -1.0 : 0.0);
         poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
         poseStack.translate(0.5, 0.5, 0.5);
         poseStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F + direction.toYRot()));
         poseStack.translate(-0.5, -0.5, -0.5);
         VertexConsumer vertexConsumer = material.buffer(multiBufferSource, RenderType::entitySolid);
-        this.headPiece.render(poseStack, vertexConsumer, i, j);
-        this.footPiece.render(poseStack, vertexConsumer, i, j);
-        this.legs[0].render(poseStack, vertexConsumer, i, j);
-        this.legs[1].render(poseStack, vertexConsumer, i, j);
-        this.legs[2].render(poseStack, vertexConsumer, i, j);
-        this.legs[3].render(poseStack, vertexConsumer, i, j);
+        modelPart.render(poseStack, vertexConsumer, i, j);
         poseStack.popPose();
     }
 }

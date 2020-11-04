@@ -22,97 +22,93 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class CampfireBlockEntity extends BlockEntity implements Clearable, TickableBlockEntity {
+public class CampfireBlockEntity extends BlockEntity implements Clearable {
     private final NonNullList<ItemStack> items;
     private final int[] cookingProgress;
     private final int[] cookingTime;
 
-    public CampfireBlockEntity() {
-        super(BlockEntityType.CAMPFIRE);
+    public CampfireBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.CAMPFIRE, blockPos, blockState);
         this.items = NonNullList.withSize(4, ItemStack.EMPTY);
         this.cookingProgress = new int[4];
         this.cookingTime = new int[4];
     }
 
-    public void tick() {
-        boolean bl = (Boolean)this.getBlockState().getValue(CampfireBlock.LIT);
-        boolean bl2 = this.level.isClientSide;
-        if (bl2) {
-            if (bl) {
-                this.makeParticles();
-            }
+    public static void cookTick(Level level, BlockPos blockPos, BlockState blockState, CampfireBlockEntity campfireBlockEntity) {
+        boolean bl = false;
 
-        } else {
-            if (bl) {
-                this.cook();
-            } else {
-                for(int i = 0; i < this.items.size(); ++i) {
-                    if (this.cookingProgress[i] > 0) {
-                        this.cookingProgress[i] = Mth.clamp(this.cookingProgress[i] - 2, 0, this.cookingTime[i]);
-                    }
-                }
-            }
-
-        }
-    }
-
-    private void cook() {
-        for(int i = 0; i < this.items.size(); ++i) {
-            ItemStack itemStack = (ItemStack)this.items.get(i);
+        for(int i = 0; i < campfireBlockEntity.items.size(); ++i) {
+            ItemStack itemStack = (ItemStack)campfireBlockEntity.items.get(i);
             if (!itemStack.isEmpty()) {
-                int var10002 = this.cookingProgress[i]++;
-                if (this.cookingProgress[i] >= this.cookingTime[i]) {
+                bl = true;
+                int var10002 = campfireBlockEntity.cookingProgress[i]++;
+                if (campfireBlockEntity.cookingProgress[i] >= campfireBlockEntity.cookingTime[i]) {
                     Container container = new SimpleContainer(new ItemStack[]{itemStack});
-                    ItemStack itemStack2 = (ItemStack)this.level.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, container, this.level).map((campfireCookingRecipe) -> {
+                    ItemStack itemStack2 = (ItemStack)level.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, container, level).map((campfireCookingRecipe) -> {
                         return campfireCookingRecipe.assemble(container);
                     }).orElse(itemStack);
-                    BlockPos blockPos = this.getBlockPos();
-                    Containers.dropItemStack(this.level, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), itemStack2);
-                    this.items.set(i, ItemStack.EMPTY);
-                    this.markUpdated();
+                    Containers.dropItemStack(level, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), itemStack2);
+                    campfireBlockEntity.items.set(i, ItemStack.EMPTY);
+                    level.sendBlockUpdated(blockPos, blockState, blockState, 3);
                 }
             }
+        }
+
+        if (bl) {
+            setChanged(level, blockPos, blockState);
         }
 
     }
 
-    private void makeParticles() {
-        Level level = this.getLevel();
-        if (level != null) {
-            BlockPos blockPos = this.getBlockPos();
-            Random random = level.random;
-            int j;
-            if (random.nextFloat() < 0.11F) {
-                for(j = 0; j < random.nextInt(2) + 2; ++j) {
-                    CampfireBlock.makeParticles(level, blockPos, (Boolean)this.getBlockState().getValue(CampfireBlock.SIGNAL_FIRE), false);
-                }
+    public static void cooldownTick(Level level, BlockPos blockPos, BlockState blockState, CampfireBlockEntity campfireBlockEntity) {
+        boolean bl = false;
+
+        for(int i = 0; i < campfireBlockEntity.items.size(); ++i) {
+            if (campfireBlockEntity.cookingProgress[i] > 0) {
+                bl = true;
+                campfireBlockEntity.cookingProgress[i] = Mth.clamp(campfireBlockEntity.cookingProgress[i] - 2, 0, campfireBlockEntity.cookingTime[i]);
             }
-
-            j = ((Direction)this.getBlockState().getValue(CampfireBlock.FACING)).get2DDataValue();
-
-            for(int k = 0; k < this.items.size(); ++k) {
-                if (!((ItemStack)this.items.get(k)).isEmpty() && random.nextFloat() < 0.2F) {
-                    Direction direction = Direction.from2DDataValue(Math.floorMod(k + j, 4));
-                    float f = 0.3125F;
-                    double d = (double)blockPos.getX() + 0.5 - (double)((float)direction.getStepX() * 0.3125F) + (double)((float)direction.getClockWise().getStepX() * 0.3125F);
-                    double e = (double)blockPos.getY() + 0.5;
-                    double g = (double)blockPos.getZ() + 0.5 - (double)((float)direction.getStepZ() * 0.3125F) + (double)((float)direction.getClockWise().getStepZ() * 0.3125F);
-
-                    for(int l = 0; l < 4; ++l) {
-                        level.addParticle(ParticleTypes.SMOKE, d, e, g, 0.0, 5.0E-4, 0.0);
-                    }
-                }
-            }
-
         }
+
+        if (bl) {
+            setChanged(level, blockPos, blockState);
+        }
+
+    }
+
+    public static void particleTick(Level level, BlockPos blockPos, BlockState blockState, CampfireBlockEntity campfireBlockEntity) {
+        Random random = level.random;
+        int j;
+        if (random.nextFloat() < 0.11F) {
+            for(j = 0; j < random.nextInt(2) + 2; ++j) {
+                CampfireBlock.makeParticles(level, blockPos, (Boolean)blockState.getValue(CampfireBlock.SIGNAL_FIRE), false);
+            }
+        }
+
+        j = ((Direction)blockState.getValue(CampfireBlock.FACING)).get2DDataValue();
+
+        for(int k = 0; k < campfireBlockEntity.items.size(); ++k) {
+            if (!((ItemStack)campfireBlockEntity.items.get(k)).isEmpty() && random.nextFloat() < 0.2F) {
+                Direction direction = Direction.from2DDataValue(Math.floorMod(k + j, 4));
+                float f = 0.3125F;
+                double d = (double)blockPos.getX() + 0.5 - (double)((float)direction.getStepX() * 0.3125F) + (double)((float)direction.getClockWise().getStepX() * 0.3125F);
+                double e = (double)blockPos.getY() + 0.5;
+                double g = (double)blockPos.getZ() + 0.5 - (double)((float)direction.getStepZ() * 0.3125F) + (double)((float)direction.getClockWise().getStepZ() * 0.3125F);
+
+                for(int l = 0; l < 4; ++l) {
+                    level.addParticle(ParticleTypes.SMOKE, d, e, g, 0.0, 5.0E-4, 0.0);
+                }
+            }
+        }
+
     }
 
     public NonNullList<ItemStack> getItems() {
         return this.items;
     }
 
-    public void load(BlockState blockState, CompoundTag compoundTag) {
-        super.load(blockState, compoundTag);
+    public void load(CompoundTag compoundTag) {
+        super.load(compoundTag);
         this.items.clear();
         ContainerHelper.loadAllItems(compoundTag, this.items);
         int[] js;

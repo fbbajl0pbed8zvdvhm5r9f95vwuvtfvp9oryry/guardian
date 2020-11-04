@@ -22,6 +22,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -56,7 +57,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.ai.util.RandomPos;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.player.Player;
@@ -223,7 +224,7 @@ public class Dolphin extends WaterAnimal {
                 this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
                 this.handDropChances[EquipmentSlot.MAINHAND.getIndex()] = 2.0F;
                 this.take(itemEntity, itemStack.getCount());
-                itemEntity.remove();
+                itemEntity.discard();
             }
         }
 
@@ -288,13 +289,13 @@ public class Dolphin extends WaterAnimal {
 
     protected InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (!itemStack.isEmpty() && itemStack.getItem().is(ItemTags.FISHES)) {
+        if (!itemStack.isEmpty() && itemStack.is((Tag)ItemTags.FISHES)) {
             if (!this.level.isClientSide) {
                 this.playSound(SoundEvents.DOLPHIN_EAT, 1.0F, 1.0F);
             }
 
             this.setGotFish(true);
-            if (!player.abilities.instabuild) {
+            if (!player.getAbilities().instabuild) {
                 itemStack.shrink(1);
             }
 
@@ -427,15 +428,15 @@ public class Dolphin extends WaterAnimal {
             Level level = this.dolphin.level;
             if (this.dolphin.closeToNextPos() || this.dolphin.getNavigation().isDone()) {
                 Vec3 vec3 = Vec3.atCenterOf(this.dolphin.getTreasurePos());
-                Vec3 vec32 = RandomPos.getPosTowards(this.dolphin, 16, 1, vec3, 0.39269909262657166);
+                Vec3 vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 16, 1, vec3, 0.39269909262657166);
                 if (vec32 == null) {
-                    vec32 = RandomPos.getPosTowards(this.dolphin, 8, 4, vec3);
+                    vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 8, 4, vec3, 1.5707963705062866);
                 }
 
                 if (vec32 != null) {
                     BlockPos blockPos = new BlockPos(vec32);
                     if (!level.getFluidState(blockPos).is(FluidTags.WATER) || !level.getBlockState(blockPos).isPathfindable(level, blockPos, PathComputationType.WATER)) {
-                        vec32 = RandomPos.getPosTowards(this.dolphin, 8, 5, vec3);
+                        vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 8, 5, vec3, 1.5707963705062866);
                     }
                 }
 

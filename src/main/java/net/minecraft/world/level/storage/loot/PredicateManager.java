@@ -57,7 +57,7 @@ public class PredicateManager extends SimpleJsonResourceReloadListener {
             lootItemCondition.validate(validationContext.enterCondition("{" + resourceLocation + "}", resourceLocation));
         });
         validationContext.getProblems().forEach((string, string2) -> {
-            LOGGER.warn("Found validation problem in " + string + ": " + string2);
+            LOGGER.warn((String)"Found validation problem in {}: {}", (Object)string, (Object)string2);
         });
         this.conditions = map2;
     }

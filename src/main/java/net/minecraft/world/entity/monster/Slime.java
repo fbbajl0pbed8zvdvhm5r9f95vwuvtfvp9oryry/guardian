@@ -178,7 +178,7 @@ public class Slime extends Mob implements Enemy {
         return super.getType();
     }
 
-    public void remove() {
+    public void remove(Entity.RemovalReason removalReason) {
         int i = this.getSize();
         if (!this.level.isClientSide && i > 1 && this.isDeadOrDying()) {
             Component component = this.getCustomName();
@@ -204,7 +204,7 @@ public class Slime extends Mob implements Enemy {
             }
         }
 
-        super.remove();
+        super.remove(removalReason);
     }
 
     public void push(Entity entity) {
@@ -407,7 +407,7 @@ public class Slime extends Mob implements Enemy {
             } else if (!livingEntity.isAlive()) {
                 return false;
             } else {
-                return livingEntity instanceof Player && ((Player)livingEntity).abilities.invulnerable ? false : this.slime.getMoveControl() instanceof SlimeMoveControl;
+                return livingEntity instanceof Player && ((Player)livingEntity).getAbilities().invulnerable ? false : this.slime.getMoveControl() instanceof SlimeMoveControl;
             }
         }
 
@@ -422,7 +422,7 @@ public class Slime extends Mob implements Enemy {
                 return false;
             } else if (!livingEntity.isAlive()) {
                 return false;
-            } else if (livingEntity instanceof Player && ((Player)livingEntity).abilities.invulnerable) {
+            } else if (livingEntity instanceof Player && ((Player)livingEntity).getAbilities().invulnerable) {
                 return false;
             } else {
                 return --this.growTiredTimer > 0;

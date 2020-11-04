@@ -10,13 +10,19 @@ public class IdenticalMerger implements IndexMerger {
     }
 
     public boolean forMergedIndexes(IndexMerger.IndexConsumer indexConsumer) {
-        for(int i = 0; i <= this.coords.size(); ++i) {
-            if (!indexConsumer.merge(i, i, i)) {
+        int i = this.coords.size() - 1;
+
+        for(int j = 0; j < i; ++j) {
+            if (!indexConsumer.merge(j, j, j)) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    public int size() {
+        return this.coords.size();
     }
 
     public DoubleList getList() {

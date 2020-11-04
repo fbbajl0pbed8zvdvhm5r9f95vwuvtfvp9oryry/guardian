@@ -3,7 +3,6 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 
 public class ConstructBeaconTrigger extends SimpleCriterionTrigger<TriggerInstance> {
     private static final ResourceLocation ID = new ResourceLocation("construct_beacon");
@@ -17,9 +16,9 @@ public class ConstructBeaconTrigger extends SimpleCriterionTrigger<TriggerInstan
         return new TriggerInstance(composite, ints);
     }
 
-    public void trigger(ServerPlayer serverPlayer, BeaconBlockEntity beaconBlockEntity) {
+    public void trigger(ServerPlayer serverPlayer, int i) {
         this.trigger(serverPlayer, (triggerInstance) -> {
-            return triggerInstance.matches(beaconBlockEntity);
+            return triggerInstance.matches(i);
         });
     }
 
@@ -35,8 +34,8 @@ public class ConstructBeaconTrigger extends SimpleCriterionTrigger<TriggerInstan
             return new TriggerInstance(EntityPredicate.Composite.ANY, ints);
         }
 
-        public boolean matches(BeaconBlockEntity beaconBlockEntity) {
-            return this.level.matches(beaconBlockEntity.getLevels());
+        public boolean matches(int i) {
+            return this.level.matches(i);
         }
 
         public JsonObject serializeToJson(SerializationContext serializationContext) {

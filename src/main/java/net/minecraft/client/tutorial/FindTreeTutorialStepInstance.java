@@ -44,7 +44,7 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
 
                     while(var2.hasNext()) {
                         Block block = (Block)var2.next();
-                        if (localPlayer.inventory.contains(new ItemStack(block))) {
+                        if (localPlayer.getInventory().contains(new ItemStack(block))) {
                             this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
                             return;
                         }
@@ -93,7 +93,7 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
             }
 
             block = (Block)var2.next();
-        } while(itemStack.getItem() != block.asItem());
+        } while(!itemStack.is(block.asItem()));
 
         this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
     }

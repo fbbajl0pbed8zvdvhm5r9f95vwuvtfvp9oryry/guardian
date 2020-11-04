@@ -1,13 +1,14 @@
 package net.minecraft.world.level.block.entity;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ComparatorBlockEntity extends BlockEntity {
     private int output;
 
-    public ComparatorBlockEntity() {
-        super(BlockEntityType.COMPARATOR);
+    public ComparatorBlockEntity(BlockPos blockPos, BlockState blockState) {
+        super(BlockEntityType.COMPARATOR, blockPos, blockState);
     }
 
     public CompoundTag save(CompoundTag compoundTag) {
@@ -16,8 +17,8 @@ public class ComparatorBlockEntity extends BlockEntity {
         return compoundTag;
     }
 
-    public void load(BlockState blockState, CompoundTag compoundTag) {
-        super.load(blockState, compoundTag);
+    public void load(CompoundTag compoundTag) {
+        super.load(compoundTag);
         this.output = compoundTag.getInt("OutputSignal");
     }
 

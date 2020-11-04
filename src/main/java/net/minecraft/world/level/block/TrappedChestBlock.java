@@ -21,8 +21,8 @@ public class TrappedChestBlock extends ChestBlock {
         });
     }
 
-    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
-        return new TrappedChestBlockEntity();
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new TrappedChestBlockEntity(blockPos, blockState);
     }
 
     protected Stat<ResourceLocation> getOpenChestStat() {

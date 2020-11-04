@@ -186,6 +186,16 @@ public class ShapedRecipe implements CraftingRecipe {
         return i;
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isIncomplete() {
+        NonNullList<Ingredient> nonNullList = this.getIngredients();
+        return nonNullList.isEmpty() || nonNullList.stream().filter((ingredient) -> {
+            return !ingredient.isEmpty();
+        }).anyMatch((ingredient) -> {
+            return ingredient.getItems().length == 0;
+        });
+    }
+
     private static int lastNonSpace(String string) {
         int i;
         for(i = string.length() - 1; i >= 0 && string.charAt(i) == ' '; --i) {

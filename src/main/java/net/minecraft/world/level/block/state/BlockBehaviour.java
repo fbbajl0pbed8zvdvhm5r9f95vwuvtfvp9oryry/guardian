@@ -44,6 +44,9 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.SupportType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -132,7 +135,7 @@ public abstract class BlockBehaviour {
 
     @Deprecated
     public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (this.isEntityBlock() && !blockState.is(blockState2.getBlock())) {
+        if (blockState.hasBlockEntity() && !blockState.is(blockState2.getBlock())) {
             level.removeBlockEntity(blockPos);
         }
 
@@ -194,7 +197,7 @@ public abstract class BlockBehaviour {
 
     @Deprecated
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        return this.material.isReplaceable() && (blockPlaceContext.getItemInHand().isEmpty() || blockPlaceContext.getItemInHand().getItem() != this.asItem());
+        return this.material.isReplaceable() && (blockPlaceContext.getItemInHand().isEmpty() || !blockPlaceContext.getItemInHand().is(this.asItem()));
     }
 
     @Deprecated
@@ -322,10 +325,6 @@ public abstract class BlockBehaviour {
     @Deprecated
     public int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
         return 0;
-    }
-
-    public final boolean isEntityBlock() {
-        return this instanceof EntityBlock;
     }
 
     public final ResourceLocation getLootTable() {
@@ -684,15 +683,24 @@ public abstract class BlockBehaviour {
         }
 
         public boolean is(Tag<Block> tag) {
-            return this.getBlock().is(tag);
+            return tag.contains(this.getBlock());
         }
 
         public boolean is(Tag<Block> tag, Predicate<BlockStateBase> predicate) {
-            return this.getBlock().is(tag) && predicate.test(this);
+            return this.is(tag) && predicate.test(this);
+        }
+
+        public boolean hasBlockEntity() {
+            return this.getBlock() instanceof EntityBlock;
+        }
+
+        @Nullable
+        public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockEntityType<T> blockEntityType) {
+            return this.getBlock() instanceof EntityBlock ? ((EntityBlock)this.getBlock()).getTicker(level, this.asState(), blockEntityType) : null;
         }
 
         public boolean is(Block block) {
-            return this.getBlock().is(block);
+            return this.getBlock() == block;
         }
 
         public FluidState getFluidState() {
@@ -1002,6 +1010,13 @@ public abstract class BlockBehaviour {
 
         public Properties requiresCorrectToolForDrops() {
             this.requiresCorrectToolForDrops = true;
+            return this;
+        }
+
+        public Properties color(MaterialColor materialColor) {
+            this.materialColor = (blockState) -> {
+                return materialColor;
+            };
             return this;
         }
     }

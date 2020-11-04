@@ -47,6 +47,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.piston.PistonHeadBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -72,7 +73,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         this.goalSelector.addGoal(4, new ShulkerAttackGoal());
         this.goalSelector.addGoal(7, new ShulkerPeekGoal());
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, (new HurtByTargetGoal(this, new Class[0])).setAlertOthers());
+        this.targetSelector.addGoal(1, (new HurtByTargetGoal(this, new Class[]{this.getClass()})).setAlertOthers());
         this.targetSelector.addGoal(2, new ShulkerNearestAttackGoal(this));
         this.targetSelector.addGoal(3, new ShulkerDefenseAttackGoal(this));
     }
@@ -290,9 +291,10 @@ public class Shulker extends AbstractGolem implements Enemy {
 
             for(int i = 0; i < 5; ++i) {
                 BlockPos blockPos2 = blockPos.offset(8 - this.random.nextInt(17), 8 - this.random.nextInt(17), 8 - this.random.nextInt(17));
-                if (blockPos2.getY() > 0 && this.level.isEmptyBlock(blockPos2) && this.level.getWorldBorder().isWithinBounds(blockPos2) && this.level.noCollision(this, new AABB(blockPos2))) {
+                if (blockPos2.getY() > this.level.getMinBuildHeight() && this.level.isEmptyBlock(blockPos2) && this.level.getWorldBorder().isWithinBounds(blockPos2) && this.level.noCollision(this, new AABB(blockPos2))) {
                     Direction direction = this.findAttachableFace(blockPos2);
                     if (direction != null) {
+                        this.unRide();
                         this.entityData.set(DATA_ATTACH_FACE_ID, direction);
                         this.playSound(SoundEvents.SHULKER_TELEPORT, 1.0F, 1.0F);
                         this.entityData.set(DATA_ATTACH_POS_ID, Optional.of(blockPos2));
@@ -305,7 +307,7 @@ public class Shulker extends AbstractGolem implements Enemy {
 
             return false;
         } else {
-            return true;
+            return false;
         }
     }
 
@@ -342,26 +344,51 @@ public class Shulker extends AbstractGolem implements Enemy {
     }
 
     public boolean hurt(DamageSource damageSource, float f) {
+        Entity entity2;
         if (this.isClosed()) {
-            Entity entity = damageSource.getDirectEntity();
-            if (entity instanceof AbstractArrow) {
+            entity2 = damageSource.getDirectEntity();
+            if (entity2 instanceof AbstractArrow) {
                 return false;
             }
         }
 
-        if (super.hurt(damageSource, f)) {
+        if (!super.hurt(damageSource, f)) {
+            return false;
+        } else {
             if ((double)this.getHealth() < (double)this.getMaxHealth() * 0.5 && this.random.nextInt(4) == 0) {
                 this.teleportSomewhere();
+            } else if (damageSource.isProjectile()) {
+                entity2 = damageSource.getDirectEntity();
+                if (entity2 != null && entity2.getType() == EntityType.SHULKER_BULLET) {
+                    this.hitByShulkerBullet();
+                }
             }
 
             return true;
-        } else {
-            return false;
         }
     }
 
     private boolean isClosed() {
         return this.getRawPeekAmount() == 0;
+    }
+
+    private void hitByShulkerBullet() {
+        Vec3 vec3 = this.position();
+        AABB aABB = this.getBoundingBox();
+        if (!this.isClosed() && this.teleportSomewhere()) {
+            int i = this.level.getEntities((EntityTypeTest)EntityType.SHULKER, aABB.inflate(8.0), Entity::isAlive).size();
+            float f = (float)(i - 1) / 5.0F;
+            if (!(this.level.random.nextFloat() < f)) {
+                Shulker shulker = (Shulker)EntityType.SHULKER.create(this.level);
+                DyeColor dyeColor = this.getColor();
+                if (dyeColor != null) {
+                    shulker.setColor(dyeColor);
+                }
+
+                shulker.moveTo(vec3);
+                this.level.addFreshEntity(shulker);
+            }
+        }
     }
 
     public boolean canBeCollidedWith() {
@@ -399,6 +426,10 @@ public class Shulker extends AbstractGolem implements Enemy {
         this.entityData.set(DATA_PEEK_ID, (byte)i);
     }
 
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions entityDimensions) {
+        return 0.5F;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getClientPeekAmount(float f) {
         return Mth.lerp(f, this.currentPeekAmountO, this.currentPeekAmount);
@@ -412,10 +443,6 @@ public class Shulker extends AbstractGolem implements Enemy {
     @Environment(EnvType.CLIENT)
     public BlockPos getOldAttachPosition() {
         return this.oldAttachPosition;
-    }
-
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions entityDimensions) {
-        return 0.5F;
     }
 
     public int getMaxHeadXRot() {
@@ -438,11 +465,14 @@ public class Shulker extends AbstractGolem implements Enemy {
         return this.oldAttachPosition != null && this.getAttachPosition() != null;
     }
 
+    public void setColor(DyeColor dyeColor) {
+        this.entityData.set(DATA_COLOR_ID, (byte)dyeColor.getId());
+    }
+
     @Nullable
-    @Environment(EnvType.CLIENT)
     public DyeColor getColor() {
-        Byte byte_ = (Byte)this.entityData.get(DATA_COLOR_ID);
-        return byte_ != 16 && byte_ <= 15 ? DyeColor.byId(byte_) : null;
+        byte b = (Byte)this.entityData.get(DATA_COLOR_ID);
+        return b != 16 && b <= 15 ? DyeColor.byId(b) : null;
     }
 
     static {

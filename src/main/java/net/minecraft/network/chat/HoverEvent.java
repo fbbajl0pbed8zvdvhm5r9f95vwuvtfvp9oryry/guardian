@@ -104,7 +104,7 @@ public class HoverEvent {
             return HoverEvent.ItemStackInfo.create(component);
         });
         public static final Action<EntityTooltipInfo> SHOW_ENTITY = new Action("show_entity", true, EntityTooltipInfo::create, EntityTooltipInfo::serialize, EntityTooltipInfo::create);
-        private static final Map<String, Action> LOOKUP;
+        private static final Map<String, Action<?>> LOOKUP;
         private final String name;
         private final boolean allowFromServer;
         private final Function<JsonElement, T> argDeserializer;
@@ -128,7 +128,7 @@ public class HoverEvent {
         }
 
         @Nullable
-        public static Action getByName(String string) {
+        public static Action<?> getByName(String string) {
             return (Action)LOOKUP.get(string);
         }
 

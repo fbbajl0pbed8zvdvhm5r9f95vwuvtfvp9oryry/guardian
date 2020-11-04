@@ -223,21 +223,30 @@ public class PackSelectionScreen extends Screen {
                 Throwable var6 = null;
 
                 try {
-                    String string = pack.getId();
-                    ResourceLocation resourceLocation = new ResourceLocation("minecraft", "pack/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon");
-                    NativeImage nativeImage = NativeImage.read(inputStream);
-                    textureManager.register((ResourceLocation)resourceLocation, (AbstractTexture)(new DynamicTexture(nativeImage)));
-                    var10 = resourceLocation;
-                } catch (Throwable var37) {
-                    var6 = var37;
-                    throw var37;
+                    Object string;
+                    try {
+                        if (inputStream == null) {
+                            string = DEFAULT_ICON;
+                            return (ResourceLocation)string;
+                        }
+
+                        string = pack.getId();
+                        ResourceLocation resourceLocation = new ResourceLocation("minecraft", "pack/" + Util.sanitizeName((String)string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars((CharSequence)string) + "/icon");
+                        NativeImage nativeImage = NativeImage.read(inputStream);
+                        textureManager.register((ResourceLocation)resourceLocation, (AbstractTexture)(new DynamicTexture(nativeImage)));
+                        var10 = resourceLocation;
+                    } catch (Throwable var40) {
+                        string = var40;
+                        var6 = var40;
+                        throw var40;
+                    }
                 } finally {
                     if (inputStream != null) {
                         if (var6 != null) {
                             try {
                                 inputStream.close();
-                            } catch (Throwable var36) {
-                                var6.addSuppressed(var36);
+                            } catch (Throwable var39) {
+                                var6.addSuppressed(var39);
                             }
                         } else {
                             inputStream.close();
@@ -245,16 +254,16 @@ public class PackSelectionScreen extends Screen {
                     }
 
                 }
-            } catch (Throwable var39) {
-                var4 = var39;
-                throw var39;
+            } catch (Throwable var42) {
+                var4 = var42;
+                throw var42;
             } finally {
                 if (packResources != null) {
                     if (var4 != null) {
                         try {
                             packResources.close();
-                        } catch (Throwable var35) {
-                            var4.addSuppressed(var35);
+                        } catch (Throwable var38) {
+                            var4.addSuppressed(var38);
                         }
                     } else {
                         packResources.close();
@@ -264,9 +273,9 @@ public class PackSelectionScreen extends Screen {
             }
 
             return var10;
-        } catch (FileNotFoundException var41) {
-        } catch (Exception var42) {
-            LOGGER.warn((String)"Failed to load icon from pack {}", (Object)pack.getId(), (Object)var42);
+        } catch (FileNotFoundException var44) {
+        } catch (Exception var45) {
+            LOGGER.warn((String)"Failed to load icon from pack {}", (Object)pack.getId(), (Object)var45);
         }
 
         return DEFAULT_ICON;

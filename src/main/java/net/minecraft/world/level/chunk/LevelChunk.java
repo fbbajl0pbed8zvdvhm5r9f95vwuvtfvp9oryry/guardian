@@ -1,7 +1,9 @@
 package net.minecraft.world.level.chunk;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.google.common.collect.UnmodifiableIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
@@ -9,11 +11,9 @@ import it.unimi.dsi.fastutil.shorts.ShortListIterator;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -25,16 +25,13 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ClassInstanceMultiMap;
-import net.minecraft.util.Mth;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.boss.EnderDragonPart;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ChunkTickList;
 import net.minecraft.world.level.EmptyTickList;
@@ -44,6 +41,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.DebugLevelSource;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -53,30 +53,43 @@ import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.AABB;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class LevelChunk implements ChunkAccess {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final TickingBlockEntity NULL_TICKER = new TickingBlockEntity() {
+        public void tick() {
+        }
+
+        public boolean isRemoved() {
+            return true;
+        }
+
+        public BlockPos getPos() {
+            return BlockPos.ZERO;
+        }
+
+        public String getType() {
+            return "<null>";
+        }
+    };
     @Nullable
     public static final LevelChunkSection EMPTY_SECTION = null;
     private final LevelChunkSection[] sections;
     private ChunkBiomeContainer biomes;
     private final Map<BlockPos, CompoundTag> pendingBlockEntities;
+    private final Map<BlockPos, RebindableTickingBlockEntityWrapper> tickersInLevel;
     private boolean loaded;
     private final Level level;
     private final Map<Heightmap.Types, Heightmap> heightmaps;
     private final UpgradeData upgradeData;
     private final Map<BlockPos, BlockEntity> blockEntities;
-    private final ClassInstanceMultiMap<Entity>[] entitySections;
     private final Map<StructureFeature<?>, StructureStart<?>> structureStarts;
     private final Map<StructureFeature<?>, LongSet> structuresRefences;
     private final ShortList[] postProcessing;
     private TickList<Block> blockTicks;
     private TickList<Fluid> liquidTicks;
-    private boolean lastSaveHadEntities;
-    private long lastSaveTime;
     private volatile boolean unsaved;
     private long inhabitedTime;
     @Nullable
@@ -91,14 +104,12 @@ public class LevelChunk implements ChunkAccess {
     }
 
     public LevelChunk(Level level, ChunkPos chunkPos, ChunkBiomeContainer chunkBiomeContainer, UpgradeData upgradeData, TickList<Block> tickList, TickList<Fluid> tickList2, long l, @Nullable LevelChunkSection[] levelChunkSections, @Nullable Consumer<LevelChunk> consumer) {
-        this.sections = new LevelChunkSection[16];
         this.pendingBlockEntities = Maps.newHashMap();
+        this.tickersInLevel = Maps.newHashMap();
         this.heightmaps = Maps.newEnumMap(Heightmap.Types.class);
         this.blockEntities = Maps.newHashMap();
         this.structureStarts = Maps.newHashMap();
         this.structuresRefences = Maps.newHashMap();
-        this.postProcessing = new ShortList[16];
-        this.entitySections = (ClassInstanceMultiMap[])(new ClassInstanceMultiMap[16]);
         this.level = level;
         this.chunkPos = chunkPos;
         this.upgradeData = upgradeData;
@@ -112,15 +123,12 @@ public class LevelChunk implements ChunkAccess {
             }
         }
 
-        for(int i = 0; i < this.entitySections.length; ++i) {
-            this.entitySections[i] = new ClassInstanceMultiMap(Entity.class);
-        }
-
         this.biomes = chunkBiomeContainer;
         this.blockTicks = tickList;
         this.liquidTicks = tickList2;
         this.inhabitedTime = l;
         this.postLoad = consumer;
+        this.sections = new LevelChunkSection[level.getSectionsCount()];
         if (levelChunkSections != null) {
             if (this.sections.length == levelChunkSections.length) {
                 System.arraycopy(levelChunkSections, 0, this.sections, 0, this.sections.length);
@@ -129,25 +137,16 @@ public class LevelChunk implements ChunkAccess {
             }
         }
 
+        this.postProcessing = new ShortList[level.getSectionsCount()];
     }
 
-    public LevelChunk(Level level, ProtoChunk protoChunk) {
-        this(level, protoChunk.getPos(), protoChunk.getBiomes(), protoChunk.getUpgradeData(), protoChunk.getBlockTicks(), protoChunk.getLiquidTicks(), protoChunk.getInhabitedTime(), protoChunk.getSections(), (Consumer)null);
-        Iterator var3 = protoChunk.getEntities().iterator();
+    public LevelChunk(ServerLevel serverLevel, ProtoChunk protoChunk, @Nullable Consumer<LevelChunk> consumer) {
+        this(serverLevel, protoChunk.getPos(), protoChunk.getBiomes(), protoChunk.getUpgradeData(), protoChunk.getBlockTicks(), protoChunk.getLiquidTicks(), protoChunk.getInhabitedTime(), protoChunk.getSections(), consumer);
+        Iterator var4 = protoChunk.getBlockEntities().values().iterator();
 
-        while(var3.hasNext()) {
-            CompoundTag compoundTag = (CompoundTag)var3.next();
-            EntityType.loadEntityRecursive(compoundTag, level, (entity) -> {
-                this.addEntity(entity);
-                return entity;
-            });
-        }
-
-        var3 = protoChunk.getBlockEntities().values().iterator();
-
-        while(var3.hasNext()) {
-            BlockEntity blockEntity = (BlockEntity)var3.next();
-            this.addBlockEntity(blockEntity);
+        while(var4.hasNext()) {
+            BlockEntity blockEntity = (BlockEntity)var4.next();
+            this.setBlockEntity(blockEntity);
         }
 
         this.pendingBlockEntities.putAll(protoChunk.getBlockEntityNbts());
@@ -158,10 +157,10 @@ public class LevelChunk implements ChunkAccess {
 
         this.setAllStarts(protoChunk.getAllStarts());
         this.setAllReferences(protoChunk.getAllReferences());
-        var3 = protoChunk.getHeightmaps().iterator();
+        var4 = protoChunk.getHeightmaps().iterator();
 
-        while(var3.hasNext()) {
-            Map.Entry<Heightmap.Types, Heightmap> entry = (Map.Entry)var3.next();
+        while(var4.hasNext()) {
+            Map.Entry<Heightmap.Types, Heightmap> entry = (Map.Entry)var4.next();
             if (ChunkStatus.FULL.heightmapsAfter().contains(entry.getKey())) {
                 this.getOrCreateHeightmapUnprimed((Heightmap.Types)entry.getKey()).setRawData(((Heightmap)entry.getValue()).getRawData());
             }
@@ -204,8 +203,9 @@ public class LevelChunk implements ChunkAccess {
             return blockState == null ? Blocks.AIR.defaultBlockState() : blockState;
         } else {
             try {
-                if (j >= 0 && j >> 4 < this.sections.length) {
-                    LevelChunkSection levelChunkSection = this.sections[j >> 4];
+                int l = this.getSectionIndex(j);
+                if (l >= 0 && l < this.sections.length) {
+                    LevelChunkSection levelChunkSection = this.sections[l];
                     if (!LevelChunkSection.isEmpty(levelChunkSection)) {
                         return levelChunkSection.getBlockState(i & 15, j & 15, k & 15);
                     }
@@ -216,7 +216,7 @@ public class LevelChunk implements ChunkAccess {
                 CrashReport crashReport = CrashReport.forThrowable(var8, "Getting block state");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block being got");
                 crashReportCategory.setDetail("Location", () -> {
-                    return CrashReportCategory.formatLocation(i, j, k);
+                    return CrashReportCategory.formatLocation(this, i, j, k);
                 });
                 throw new ReportedException(crashReport);
             }
@@ -229,8 +229,9 @@ public class LevelChunk implements ChunkAccess {
 
     public FluidState getFluidState(int i, int j, int k) {
         try {
-            if (j >= 0 && j >> 4 < this.sections.length) {
-                LevelChunkSection levelChunkSection = this.sections[j >> 4];
+            int l = this.getSectionIndex(j);
+            if (l >= 0 && l < this.sections.length) {
+                LevelChunkSection levelChunkSection = this.sections[l];
                 if (!LevelChunkSection.isEmpty(levelChunkSection)) {
                     return levelChunkSection.getFluidState(i & 15, j & 15, k & 15);
                 }
@@ -241,7 +242,7 @@ public class LevelChunk implements ChunkAccess {
             CrashReport crashReport = CrashReport.forThrowable(var7, "Getting fluid state");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being got");
             crashReportCategory.setDetail("Location", () -> {
-                return CrashReportCategory.formatLocation(i, j, k);
+                return CrashReportCategory.formatLocation(this, i, j, k);
             });
             throw new ReportedException(crashReport);
         }
@@ -249,63 +250,60 @@ public class LevelChunk implements ChunkAccess {
 
     @Nullable
     public BlockState setBlockState(BlockPos blockPos, BlockState blockState, boolean bl) {
-        int i = blockPos.getX() & 15;
-        int j = blockPos.getY();
-        int k = blockPos.getZ() & 15;
-        LevelChunkSection levelChunkSection = this.sections[j >> 4];
+        int i = blockPos.getY();
+        int j = this.getSectionIndex(i);
+        LevelChunkSection levelChunkSection = this.sections[j];
         if (levelChunkSection == EMPTY_SECTION) {
             if (blockState.isAir()) {
                 return null;
             }
 
-            levelChunkSection = new LevelChunkSection(j >> 4 << 4);
-            this.sections[j >> 4] = levelChunkSection;
+            levelChunkSection = new LevelChunkSection(SectionPos.blockToSectionCoord(i));
+            this.sections[j] = levelChunkSection;
         }
 
         boolean bl2 = levelChunkSection.isEmpty();
-        BlockState blockState2 = levelChunkSection.setBlockState(i, j & 15, k, blockState);
+        int k = blockPos.getX() & 15;
+        int l = i & 15;
+        int m = blockPos.getZ() & 15;
+        BlockState blockState2 = levelChunkSection.setBlockState(k, l, m, blockState);
         if (blockState2 == blockState) {
             return null;
         } else {
             Block block = blockState.getBlock();
-            Block block2 = blockState2.getBlock();
-            ((Heightmap)this.heightmaps.get(Heightmap.Types.MOTION_BLOCKING)).update(i, j, k, blockState);
-            ((Heightmap)this.heightmaps.get(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES)).update(i, j, k, blockState);
-            ((Heightmap)this.heightmaps.get(Heightmap.Types.OCEAN_FLOOR)).update(i, j, k, blockState);
-            ((Heightmap)this.heightmaps.get(Heightmap.Types.WORLD_SURFACE)).update(i, j, k, blockState);
+            ((Heightmap)this.heightmaps.get(Heightmap.Types.MOTION_BLOCKING)).update(k, i, m, blockState);
+            ((Heightmap)this.heightmaps.get(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES)).update(k, i, m, blockState);
+            ((Heightmap)this.heightmaps.get(Heightmap.Types.OCEAN_FLOOR)).update(k, i, m, blockState);
+            ((Heightmap)this.heightmaps.get(Heightmap.Types.WORLD_SURFACE)).update(k, i, m, blockState);
             boolean bl3 = levelChunkSection.isEmpty();
             if (bl2 != bl3) {
                 this.level.getChunkSource().getLightEngine().updateSectionStatus(blockPos, bl3);
             }
 
+            boolean bl4 = blockState2.hasBlockEntity();
             if (!this.level.isClientSide) {
                 blockState2.onRemove(this.level, blockPos, blockState, bl);
-            } else if (block2 != block && block2 instanceof EntityBlock) {
-                this.level.removeBlockEntity(blockPos);
+            } else if (!blockState2.is(block) && bl4) {
+                this.removeBlockEntity(blockPos);
             }
 
-            if (!levelChunkSection.getBlockState(i, j & 15, k).is(block)) {
+            if (!levelChunkSection.getBlockState(k, l, m).is(block)) {
                 return null;
             } else {
-                BlockEntity blockEntity2;
-                if (block2 instanceof EntityBlock) {
-                    blockEntity2 = this.getBlockEntity(blockPos, LevelChunk.EntityCreationType.CHECK);
-                    if (blockEntity2 != null) {
-                        blockEntity2.clearCache();
-                    }
-                }
-
                 if (!this.level.isClientSide) {
                     blockState.onPlace(this.level, blockPos, blockState2, bl);
                 }
 
-                if (block instanceof EntityBlock) {
-                    blockEntity2 = this.getBlockEntity(blockPos, LevelChunk.EntityCreationType.CHECK);
-                    if (blockEntity2 == null) {
-                        blockEntity2 = ((EntityBlock)block).newBlockEntity(this.level);
-                        this.level.setBlockEntity(blockPos, blockEntity2);
+                if (blockState.hasBlockEntity()) {
+                    BlockEntity blockEntity = this.getBlockEntity(blockPos, LevelChunk.EntityCreationType.CHECK);
+                    if (blockEntity == null) {
+                        blockEntity = ((EntityBlock)block).newBlockEntity(blockPos, blockState);
+                        if (blockEntity != null) {
+                            this.addAndRegisterBlockEntity(blockEntity);
+                        }
                     } else {
-                        blockEntity2.clearCache();
+                        blockEntity.setBlockState(blockState);
+                        this.updateBlockEntityTicker(blockEntity);
                     }
                 }
 
@@ -320,49 +318,12 @@ public class LevelChunk implements ChunkAccess {
         return this.level.getChunkSource().getLightEngine();
     }
 
+    @Deprecated
     public void addEntity(Entity entity) {
-        this.lastSaveHadEntities = true;
-        int i = Mth.floor(entity.getX() / 16.0);
-        int j = Mth.floor(entity.getZ() / 16.0);
-        if (i != this.chunkPos.x || j != this.chunkPos.z) {
-            LOGGER.warn((String)"Wrong location! ({}, {}) should be ({}, {}), {}", (Object)i, j, this.chunkPos.x, this.chunkPos.z, entity);
-            entity.removed = true;
-        }
-
-        int k = Mth.floor(entity.getY() / 16.0);
-        if (k < 0) {
-            k = 0;
-        }
-
-        if (k >= this.entitySections.length) {
-            k = this.entitySections.length - 1;
-        }
-
-        entity.inChunk = true;
-        entity.xChunk = this.chunkPos.x;
-        entity.yChunk = k;
-        entity.zChunk = this.chunkPos.z;
-        this.entitySections[k].add(entity);
     }
 
     public void setHeightmap(Heightmap.Types types, long[] ls) {
         ((Heightmap)this.heightmaps.get(types)).setRawData(ls);
-    }
-
-    public void removeEntity(Entity entity) {
-        this.removeEntity(entity, entity.yChunk);
-    }
-
-    public void removeEntity(Entity entity, int i) {
-        if (i < 0) {
-            i = 0;
-        }
-
-        if (i >= this.entitySections.length) {
-            i = this.entitySections.length - 1;
-        }
-
-        this.entitySections[i].remove(entity);
     }
 
     public int getHeight(Heightmap.Types types, int i, int j) {
@@ -372,8 +333,7 @@ public class LevelChunk implements ChunkAccess {
     @Nullable
     private BlockEntity createBlockEntity(BlockPos blockPos) {
         BlockState blockState = this.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        return !block.isEntityBlock() ? null : ((EntityBlock)block).newBlockEntity(this.level);
+        return !blockState.hasBlockEntity() ? null : ((EntityBlock)blockState.getBlock()).newBlockEntity(blockPos, blockState);
     }
 
     @Nullable
@@ -397,7 +357,9 @@ public class LevelChunk implements ChunkAccess {
         if (blockEntity == null) {
             if (entityCreationType == LevelChunk.EntityCreationType.IMMEDIATE) {
                 blockEntity = this.createBlockEntity(blockPos);
-                this.level.setBlockEntity(blockPos, blockEntity);
+                if (blockEntity != null) {
+                    this.addAndRegisterBlockEntity(blockEntity);
+                }
             }
         } else if (blockEntity.isRemoved()) {
             this.blockEntities.remove(blockPos);
@@ -407,17 +369,26 @@ public class LevelChunk implements ChunkAccess {
         return blockEntity;
     }
 
-    public void addBlockEntity(BlockEntity blockEntity) {
-        this.setBlockEntity(blockEntity.getBlockPos(), blockEntity);
-        if (this.loaded || this.level.isClientSide()) {
-            this.level.setBlockEntity(blockEntity.getBlockPos(), blockEntity);
+    public void addAndRegisterBlockEntity(BlockEntity blockEntity) {
+        this.setBlockEntity(blockEntity);
+        if (this.isInLevel()) {
+            this.updateBlockEntityTicker(blockEntity);
         }
 
     }
 
-    public void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity) {
-        if (this.getBlockState(blockPos).getBlock() instanceof EntityBlock) {
-            blockEntity.setLevelAndPosition(this.level, blockPos);
+    private boolean isInLevel() {
+        return this.loaded || this.level.isClientSide();
+    }
+
+    private boolean isTicking(BlockPos blockPos) {
+        return (this.level.isClientSide() || this.getFullStatus().isOrAfter(ChunkHolder.FullChunkStatus.TICKING)) && this.level.getWorldBorder().isWithinBounds(blockPos);
+    }
+
+    public void setBlockEntity(BlockEntity blockEntity) {
+        BlockPos blockPos = blockEntity.getBlockPos();
+        if (this.getBlockState(blockPos).hasBlockEntity()) {
+            blockEntity.setLevel(this.level);
             blockEntity.clearRemoved();
             BlockEntity blockEntity2 = (BlockEntity)this.blockEntities.put(blockPos.immutable(), blockEntity);
             if (blockEntity2 != null && blockEntity2 != blockEntity) {
@@ -451,11 +422,20 @@ public class LevelChunk implements ChunkAccess {
     }
 
     public void removeBlockEntity(BlockPos blockPos) {
-        if (this.loaded || this.level.isClientSide()) {
+        if (this.isInLevel()) {
             BlockEntity blockEntity = (BlockEntity)this.blockEntities.remove(blockPos);
             if (blockEntity != null) {
                 blockEntity.setRemoved();
             }
+        }
+
+        this.removeBlockEntityTicker(blockPos);
+    }
+
+    private void removeBlockEntityTicker(BlockPos blockPos) {
+        RebindableTickingBlockEntityWrapper rebindableTickingBlockEntityWrapper = (RebindableTickingBlockEntityWrapper)this.tickersInLevel.remove(blockPos);
+        if (rebindableTickingBlockEntityWrapper != null) {
+            rebindableTickingBlockEntityWrapper.rebind(NULL_TICKER);
         }
 
     }
@@ -472,97 +452,6 @@ public class LevelChunk implements ChunkAccess {
         this.unsaved = true;
     }
 
-    public void getEntities(@Nullable Entity entity, AABB aABB, List<Entity> list, @Nullable Predicate<? super Entity> predicate) {
-        int i = Mth.floor((aABB.minY - 2.0) / 16.0);
-        int j = Mth.floor((aABB.maxY + 2.0) / 16.0);
-        i = Mth.clamp(i, 0, this.entitySections.length - 1);
-        j = Mth.clamp(j, 0, this.entitySections.length - 1);
-
-        for(int k = i; k <= j; ++k) {
-            ClassInstanceMultiMap<Entity> classInstanceMultiMap = this.entitySections[k];
-            List<Entity> list2 = classInstanceMultiMap.getAllInstances();
-            int l = list2.size();
-
-            for(int m = 0; m < l; ++m) {
-                Entity entity2 = (Entity)list2.get(m);
-                if (entity2.getBoundingBox().intersects(aABB) && entity2 != entity) {
-                    if (predicate == null || predicate.test(entity2)) {
-                        list.add(entity2);
-                    }
-
-                    if (entity2 instanceof EnderDragon) {
-                        EnderDragonPart[] var13 = ((EnderDragon)entity2).getSubEntities();
-                        int var14 = var13.length;
-
-                        for(int var15 = 0; var15 < var14; ++var15) {
-                            EnderDragonPart enderDragonPart = var13[var15];
-                            if (enderDragonPart != entity && enderDragonPart.getBoundingBox().intersects(aABB) && (predicate == null || predicate.test(enderDragonPart))) {
-                                list.add(enderDragonPart);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-    }
-
-    public <T extends Entity> void getEntities(@Nullable EntityType<?> entityType, AABB aABB, List<? super T> list, Predicate<? super T> predicate) {
-        int i = Mth.floor((aABB.minY - 2.0) / 16.0);
-        int j = Mth.floor((aABB.maxY + 2.0) / 16.0);
-        i = Mth.clamp(i, 0, this.entitySections.length - 1);
-        j = Mth.clamp(j, 0, this.entitySections.length - 1);
-
-        label33:
-        for(int k = i; k <= j; ++k) {
-            Iterator var8 = this.entitySections[k].find(Entity.class).iterator();
-
-            while(true) {
-                Entity entity;
-                do {
-                    if (!var8.hasNext()) {
-                        continue label33;
-                    }
-
-                    entity = (Entity)var8.next();
-                } while(entityType != null && entity.getType() != entityType);
-
-                if (entity.getBoundingBox().intersects(aABB) && predicate.test(entity)) {
-                    list.add(entity);
-                }
-            }
-        }
-
-    }
-
-    public <T extends Entity> void getEntitiesOfClass(Class<? extends T> class_, AABB aABB, List<T> list, @Nullable Predicate<? super T> predicate) {
-        int i = Mth.floor((aABB.minY - 2.0) / 16.0);
-        int j = Mth.floor((aABB.maxY + 2.0) / 16.0);
-        i = Mth.clamp(i, 0, this.entitySections.length - 1);
-        j = Mth.clamp(j, 0, this.entitySections.length - 1);
-
-        label33:
-        for(int k = i; k <= j; ++k) {
-            Iterator var8 = this.entitySections[k].find(class_).iterator();
-
-            while(true) {
-                Entity entity;
-                do {
-                    do {
-                        if (!var8.hasNext()) {
-                            continue label33;
-                        }
-
-                        entity = (Entity)var8.next();
-                    } while(!entity.getBoundingBox().intersects(aABB));
-                } while(predicate != null && !predicate.test(entity));
-
-                list.add(entity);
-            }
-        }
-
-    }
-
     public boolean isEmpty() {
         return false;
     }
@@ -574,14 +463,19 @@ public class LevelChunk implements ChunkAccess {
     @Environment(EnvType.CLIENT)
     public void replaceWithPacketData(@Nullable ChunkBiomeContainer chunkBiomeContainer, FriendlyByteBuf friendlyByteBuf, CompoundTag compoundTag, int i) {
         boolean bl = chunkBiomeContainer != null;
-        Predicate<BlockPos> predicate = bl ? (blockPos) -> {
-            return true;
-        } : (blockPos) -> {
-            return (i & 1 << (blockPos.getY() >> 4)) != 0;
-        };
-        Stream var10000 = Sets.newHashSet((Iterable)this.blockEntities.keySet()).stream().filter(predicate);
-        Level var10001 = this.level;
-        var10000.forEach(var10001::removeBlockEntity);
+        if (bl) {
+            this.blockEntities.values().forEach(this::onBlockEntityRemove);
+            this.blockEntities.clear();
+        } else {
+            this.blockEntities.values().removeIf((blockEntity) -> {
+                if (this.isPositionInSection(i, blockEntity.getBlockPos())) {
+                    blockEntity.setRemoved();
+                    return true;
+                } else {
+                    return false;
+                }
+            });
+        }
 
         for(int j = 0; j < this.sections.length; ++j) {
             LevelChunkSection levelChunkSection = this.sections[j];
@@ -591,7 +485,7 @@ public class LevelChunk implements ChunkAccess {
                 }
             } else {
                 if (levelChunkSection == EMPTY_SECTION) {
-                    levelChunkSection = new LevelChunkSection(j << 4);
+                    levelChunkSection = new LevelChunkSection(this.getSectionYFromSectionIndex(j));
                     this.sections[j] = levelChunkSection;
                 }
 
@@ -603,28 +497,31 @@ public class LevelChunk implements ChunkAccess {
             this.biomes = chunkBiomeContainer;
         }
 
-        Heightmap.Types[] var12 = Heightmap.Types.values();
-        int var14 = var12.length;
+        Heightmap.Types[] var11 = Heightmap.Types.values();
+        int var12 = var11.length;
 
-        for(int var9 = 0; var9 < var14; ++var9) {
-            Heightmap.Types types = var12[var9];
+        for(int var8 = 0; var8 < var12; ++var8) {
+            Heightmap.Types types = var11[var8];
             String string = types.getSerializationKey();
             if (compoundTag.contains(string, 12)) {
                 this.setHeightmap(types, compoundTag.getLongArray(string));
             }
         }
 
-        Iterator var13 = this.blockEntities.values().iterator();
+    }
 
-        while(var13.hasNext()) {
-            BlockEntity blockEntity = (BlockEntity)var13.next();
-            blockEntity.clearCache();
-        }
-
+    private void onBlockEntityRemove(BlockEntity blockEntity) {
+        blockEntity.setRemoved();
+        this.tickersInLevel.remove(blockEntity.getBlockPos());
     }
 
     public ChunkBiomeContainer getBiomes() {
         return this.biomes;
+    }
+
+    @Environment(EnvType.CLIENT)
+    private boolean isPositionInSection(int i, BlockPos blockPos) {
+        return (i & 1 << this.getSectionIndex(blockPos.getY())) != 0;
     }
 
     public void setLoaded(boolean bl) {
@@ -643,16 +540,12 @@ public class LevelChunk implements ChunkAccess {
         return this.blockEntities;
     }
 
-    public ClassInstanceMultiMap<Entity>[] getEntitySections() {
-        return this.entitySections;
-    }
-
     public CompoundTag getBlockEntityNbt(BlockPos blockPos) {
         return (CompoundTag)this.pendingBlockEntities.get(blockPos);
     }
 
     public Stream<BlockPos> getLights() {
-        return StreamSupport.stream(BlockPos.betweenClosed(this.chunkPos.getMinBlockX(), 0, this.chunkPos.getMinBlockZ(), this.chunkPos.getMaxBlockX(), 255, this.chunkPos.getMaxBlockZ()).spliterator(), false).filter((blockPos) -> {
+        return StreamSupport.stream(BlockPos.betweenClosed(this.chunkPos.getMinBlockX(), 0, this.chunkPos.getMinBlockZ(), this.chunkPos.getMaxBlockX(), this.getMaxBuildHeight() - 1, this.chunkPos.getMaxBlockZ()).spliterator(), false).filter((blockPos) -> {
             return this.getBlockState(blockPos).getLightEmission() != 0;
         });
     }
@@ -670,15 +563,7 @@ public class LevelChunk implements ChunkAccess {
     }
 
     public boolean isUnsaved() {
-        return this.unsaved || this.lastSaveHadEntities && this.level.getGameTime() != this.lastSaveTime;
-    }
-
-    public void setLastSaveHadEntities(boolean bl) {
-        this.lastSaveHadEntities = bl;
-    }
-
-    public void setLastSaveTime(long l) {
-        this.lastSaveTime = l;
+        return this.unsaved;
     }
 
     @Nullable
@@ -737,7 +622,7 @@ public class LevelChunk implements ChunkAccess {
 
                 while(var3.hasNext()) {
                     Short short_ = (Short)var3.next();
-                    BlockPos blockPos = ProtoChunk.unpackOffsetCoordinates(short_, i, chunkPos);
+                    BlockPos blockPos = ProtoChunk.unpackOffsetCoordinates(short_, this.getSectionYFromSectionIndex(i), chunkPos);
                     BlockState blockState = this.getBlockState(blockPos);
                     BlockState blockState2 = Block.updateFromNeighbourShapes(blockState, this.level, blockPos);
                     this.level.setBlock(blockPos, blockState2, 20);
@@ -748,7 +633,7 @@ public class LevelChunk implements ChunkAccess {
         }
 
         this.unpackTicks();
-        Iterator var8 = Sets.newHashSet((Iterable)this.pendingBlockEntities.keySet()).iterator();
+        UnmodifiableIterator var8 = ImmutableList.copyOf((Collection)this.pendingBlockEntities.keySet()).iterator();
 
         while(var8.hasNext()) {
             BlockPos blockPos2 = (BlockPos)var8.next();
@@ -764,20 +649,19 @@ public class LevelChunk implements ChunkAccess {
         BlockState blockState = this.getBlockState(blockPos);
         BlockEntity blockEntity3;
         if ("DUMMY".equals(compoundTag.getString("id"))) {
-            Block block = blockState.getBlock();
-            if (block instanceof EntityBlock) {
-                blockEntity3 = ((EntityBlock)block).newBlockEntity(this.level);
+            if (blockState.hasBlockEntity()) {
+                blockEntity3 = ((EntityBlock)blockState.getBlock()).newBlockEntity(blockPos, blockState);
             } else {
                 blockEntity3 = null;
                 LOGGER.warn((String)"Tried to load a DUMMY block entity @ {} but found not block entity block {} at location", (Object)blockPos, (Object)blockState);
             }
         } else {
-            blockEntity3 = BlockEntity.loadStatic(blockState, compoundTag);
+            blockEntity3 = BlockEntity.loadStatic(blockPos, blockState, compoundTag);
         }
 
         if (blockEntity3 != null) {
-            blockEntity3.setLevelAndPosition(this.level, blockPos);
-            this.addBlockEntity(blockEntity3);
+            blockEntity3.setLevel(this.level);
+            this.addAndRegisterBlockEntity(blockEntity3);
         } else {
             LOGGER.warn((String)"Tried to load a block entity for block {} but failed at location {}", (Object)blockState, (Object)blockPos);
         }
@@ -829,6 +713,14 @@ public class LevelChunk implements ChunkAccess {
 
     }
 
+    public int getSectionsCount() {
+        return this.level.getSectionsCount();
+    }
+
+    public int getMinSection() {
+        return this.level.getMinSection();
+    }
+
     public ChunkStatus getStatus() {
         return ChunkStatus.FULL;
     }
@@ -848,6 +740,130 @@ public class LevelChunk implements ChunkAccess {
     public void setLightCorrect(boolean bl) {
         this.isLightCorrect = bl;
         this.setUnsaved(true);
+    }
+
+    public void invalidateAllBlockEntities() {
+        this.blockEntities.values().forEach(this::onBlockEntityRemove);
+    }
+
+    public void registerAllBlockEntitiesAfterLevelLoad() {
+        this.blockEntities.values().forEach(this::updateBlockEntityTicker);
+    }
+
+    private <T extends BlockEntity> void updateBlockEntityTicker(T blockEntity) {
+        BlockState blockState = blockEntity.getBlockState();
+        BlockEntityTicker<T> blockEntityTicker = blockState.getTicker(this.level, blockEntity.getType());
+        if (blockEntityTicker == null) {
+            this.removeBlockEntityTicker(blockEntity.getBlockPos());
+        } else {
+            this.tickersInLevel.compute(blockEntity.getBlockPos(), (blockPos, rebindableTickingBlockEntityWrapper) -> {
+                TickingBlockEntity tickingBlockEntity = this.createTicker(blockEntity, blockEntityTicker);
+                if (rebindableTickingBlockEntityWrapper != null) {
+                    rebindableTickingBlockEntityWrapper.rebind(tickingBlockEntity);
+                    return rebindableTickingBlockEntityWrapper;
+                } else if (this.isInLevel()) {
+                    RebindableTickingBlockEntityWrapper rebindableTickingBlockEntityWrapper2 = new RebindableTickingBlockEntityWrapper(tickingBlockEntity);
+                    this.level.addBlockEntityTicker(rebindableTickingBlockEntityWrapper2);
+                    return rebindableTickingBlockEntityWrapper2;
+                } else {
+                    return null;
+                }
+            });
+        }
+
+    }
+
+    private <T extends BlockEntity> TickingBlockEntity createTicker(T blockEntity, BlockEntityTicker<T> blockEntityTicker) {
+        return new BoundTickingBlockEntity(blockEntity, blockEntityTicker);
+    }
+
+    class RebindableTickingBlockEntityWrapper implements TickingBlockEntity {
+        private TickingBlockEntity ticker;
+
+        private RebindableTickingBlockEntityWrapper(TickingBlockEntity tickingBlockEntity) {
+            this.ticker = tickingBlockEntity;
+        }
+
+        private void rebind(TickingBlockEntity tickingBlockEntity) {
+            this.ticker = tickingBlockEntity;
+        }
+
+        public void tick() {
+            this.ticker.tick();
+        }
+
+        public boolean isRemoved() {
+            return this.ticker.isRemoved();
+        }
+
+        public BlockPos getPos() {
+            return this.ticker.getPos();
+        }
+
+        public String getType() {
+            return this.ticker.getType();
+        }
+
+        public String toString() {
+            return this.ticker.toString() + " <wrapped>";
+        }
+    }
+
+    class BoundTickingBlockEntity<T extends BlockEntity> implements TickingBlockEntity {
+        private final T blockEntity;
+        private final BlockEntityTicker<T> ticker;
+        private boolean loggedInvalidBlockState;
+
+        private BoundTickingBlockEntity(T blockEntity, BlockEntityTicker<T> blockEntityTicker) {
+            this.blockEntity = blockEntity;
+            this.ticker = blockEntityTicker;
+        }
+
+        public void tick() {
+            if (!this.blockEntity.isRemoved() && this.blockEntity.hasLevel()) {
+                BlockPos blockPos = this.blockEntity.getBlockPos();
+                if (LevelChunk.this.isTicking(blockPos)) {
+                    try {
+                        ProfilerFiller profilerFiller = LevelChunk.this.level.getProfiler();
+                        profilerFiller.push(this::getType);
+                        BlockState blockState = LevelChunk.this.getBlockState(blockPos);
+                        if (this.blockEntity.getType().isValid(blockState)) {
+                            this.ticker.tick(LevelChunk.this.level, this.blockEntity.getBlockPos(), blockState, this.blockEntity);
+                            this.loggedInvalidBlockState = false;
+                        } else if (!this.loggedInvalidBlockState) {
+                            this.loggedInvalidBlockState = true;
+                            LevelChunk.LOGGER.warn("Block entity {} @ {} state {} invalid for ticking:", this::getType, this::getPos, () -> {
+                                return blockState;
+                            });
+                        }
+
+                        profilerFiller.pop();
+                    } catch (Throwable var5) {
+                        CrashReport crashReport = CrashReport.forThrowable(var5, "Ticking block entity");
+                        CrashReportCategory crashReportCategory = crashReport.addCategory("Block entity being ticked");
+                        this.blockEntity.fillCrashReportCategory(crashReportCategory);
+                        throw new ReportedException(crashReport);
+                    }
+                }
+            }
+
+        }
+
+        public boolean isRemoved() {
+            return this.blockEntity.isRemoved();
+        }
+
+        public BlockPos getPos() {
+            return this.blockEntity.getBlockPos();
+        }
+
+        public String getType() {
+            return BlockEntityType.getKey(this.blockEntity.getType()).toString();
+        }
+
+        public String toString() {
+            return "Level ticker for " + this.getType() + "@" + this.getPos();
+        }
     }
 
     public static enum EntityCreationType {

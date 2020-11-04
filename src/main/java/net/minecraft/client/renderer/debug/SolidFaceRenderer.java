@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Iterator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -72,7 +73,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                 if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.WEST)) {
                     tesselator6 = Tesselator.getInstance();
                     bufferBuilder6 = tesselator6.getBuilder();
-                    bufferBuilder6.begin(5, DefaultVertexFormat.POSITION_COLOR);
+                    bufferBuilder6.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
                     bufferBuilder6.vertex(g, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
                     bufferBuilder6.vertex(g, h, l).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
                     bufferBuilder6.vertex(g, k, i).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
@@ -83,7 +84,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                 if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.SOUTH)) {
                     tesselator6 = Tesselator.getInstance();
                     bufferBuilder6 = tesselator6.getBuilder();
-                    bufferBuilder6.begin(5, DefaultVertexFormat.POSITION_COLOR);
+                    bufferBuilder6.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
                     bufferBuilder6.vertex(g, k, l).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
                     bufferBuilder6.vertex(g, h, l).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
                     bufferBuilder6.vertex(j, k, l).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
@@ -94,7 +95,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                 if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.EAST)) {
                     tesselator6 = Tesselator.getInstance();
                     bufferBuilder6 = tesselator6.getBuilder();
-                    bufferBuilder6.begin(5, DefaultVertexFormat.POSITION_COLOR);
+                    bufferBuilder6.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
                     bufferBuilder6.vertex(j, h, l).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
                     bufferBuilder6.vertex(j, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
                     bufferBuilder6.vertex(j, k, l).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
@@ -105,7 +106,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                 if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.NORTH)) {
                     tesselator6 = Tesselator.getInstance();
                     bufferBuilder6 = tesselator6.getBuilder();
-                    bufferBuilder6.begin(5, DefaultVertexFormat.POSITION_COLOR);
+                    bufferBuilder6.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
                     bufferBuilder6.vertex(j, k, i).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
                     bufferBuilder6.vertex(j, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
                     bufferBuilder6.vertex(g, k, i).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
@@ -116,7 +117,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                 if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.DOWN)) {
                     tesselator6 = Tesselator.getInstance();
                     bufferBuilder6 = tesselator6.getBuilder();
-                    bufferBuilder6.begin(5, DefaultVertexFormat.POSITION_COLOR);
+                    bufferBuilder6.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
                     bufferBuilder6.vertex(g, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
                     bufferBuilder6.vertex(j, h, i).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
                     bufferBuilder6.vertex(g, h, l).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
@@ -127,7 +128,7 @@ public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
                 if (blockState.isFaceSturdy(blockGetter, blockPos2, Direction.UP)) {
                     tesselator6 = Tesselator.getInstance();
                     bufferBuilder6 = tesselator6.getBuilder();
-                    bufferBuilder6.begin(5, DefaultVertexFormat.POSITION_COLOR);
+                    bufferBuilder6.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
                     bufferBuilder6.vertex(g, k, i).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
                     bufferBuilder6.vertex(g, k, l).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();
                     bufferBuilder6.vertex(j, k, i).color(1.0F, 0.0F, 0.0F, 0.5F).endVertex();

@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
@@ -50,13 +49,13 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
     public Node getStart() {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        int i = Mth.floor(this.mob.getY());
+        int i = this.mob.getBlockY();
         BlockState blockState = this.level.getBlockState(mutableBlockPos.set(this.mob.getX(), (double)i, this.mob.getZ()));
         BlockPos blockPos;
         if (!this.mob.canStandOnFluid(blockState.getFluidState().getType())) {
             if (this.canFloat() && this.mob.isInWater()) {
                 while(true) {
-                    if (blockState.getBlock() != Blocks.WATER && blockState.getFluidState() != Fluids.WATER.getSource(false)) {
+                    if (!blockState.is(Blocks.WATER) && blockState.getFluidState() != Fluids.WATER.getSource(false)) {
                         --i;
                         break;
                     }
@@ -67,7 +66,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             } else if (this.mob.isOnGround()) {
                 i = Mth.floor(this.mob.getY() + 0.5);
             } else {
-                for(blockPos = this.mob.blockPosition(); (this.level.getBlockState(blockPos).isAir() || this.level.getBlockState(blockPos).isPathfindable(this.level, blockPos, PathComputationType.LAND)) && blockPos.getY() > 0; blockPos = blockPos.below()) {
+                for(blockPos = this.mob.blockPosition(); (this.level.getBlockState(blockPos).isAir() || this.level.getBlockState(blockPos).isPathfindable(this.level, blockPos, PathComputationType.LAND)) && blockPos.getY() > this.mob.level.getMinBuildHeight(); blockPos = blockPos.below()) {
                 }
 
                 i = blockPos.above().getY();
@@ -250,7 +249,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                         return node;
                     }
 
-                    while(j > 0) {
+                    while(j > this.mob.level.getMinBuildHeight()) {
                         --j;
                         blockPathTypes2 = this.getCachedBlockType(this.mob, i, j, k);
                         if (blockPathTypes2 != BlockPathTypes.WATER) {
@@ -270,7 +269,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                     while(blockPathTypes2 == BlockPathTypes.OPEN) {
                         --j;
                         Node node4;
-                        if (j < 0) {
+                        if (j < this.mob.level.getMinBuildHeight()) {
                             node4 = this.getNode(i, o, k);
                             node4.type = BlockPathTypes.BLOCKED;
                             node4.costMalus = -1.0F;
@@ -412,7 +411,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         int j = mutableBlockPos.getY();
         int k = mutableBlockPos.getZ();
         BlockPathTypes blockPathTypes = getBlockPathTypeRaw(blockGetter, mutableBlockPos);
-        if (blockPathTypes == BlockPathTypes.OPEN && j >= 1) {
+        if (blockPathTypes == BlockPathTypes.OPEN && j >= blockGetter.getMinBuildHeight() + 1) {
             BlockPathTypes blockPathTypes2 = getBlockPathTypeRaw(blockGetter, mutableBlockPos.set(i, j - 1, k));
             blockPathTypes = blockPathTypes2 != BlockPathTypes.WALKABLE && blockPathTypes2 != BlockPathTypes.OPEN && blockPathTypes2 != BlockPathTypes.WATER && blockPathTypes2 != BlockPathTypes.LAVA ? BlockPathTypes.WALKABLE : BlockPathTypes.OPEN;
             if (blockPathTypes2 == BlockPathTypes.DAMAGE_FIRE) {
@@ -506,7 +505,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                     return BlockPathTypes.RAIL;
                 } else if (block instanceof LeavesBlock) {
                     return BlockPathTypes.LEAVES;
-                } else if (!block.is((Tag)BlockTags.FENCES) && !block.is((Tag)BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || (Boolean)blockState.getValue(FenceGateBlock.OPEN))) {
+                } else if (!blockState.is(BlockTags.FENCES) && !blockState.is(BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || (Boolean)blockState.getValue(FenceGateBlock.OPEN))) {
                     return !blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND) ? BlockPathTypes.BLOCKED : BlockPathTypes.OPEN;
                 } else {
                     return BlockPathTypes.FENCE;

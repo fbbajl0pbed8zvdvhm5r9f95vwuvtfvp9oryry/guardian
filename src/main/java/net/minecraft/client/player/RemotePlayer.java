@@ -63,13 +63,6 @@ public class RemotePlayer extends AbstractClientPlayer {
             h = 0.0F;
         }
 
-        float j;
-        if (!this.onGround && !this.isDeadOrDying()) {
-            j = (float)Math.atan(-this.getDeltaMovement().y * 0.20000000298023224) * 15.0F;
-        } else {
-            j = 0.0F;
-        }
-
         this.bob += (h - this.bob) * 0.4F;
         this.level.getProfiler().push("push");
         this.pushEntities();

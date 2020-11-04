@@ -59,15 +59,17 @@ public interface VertexConsumer {
     }
 
     default void putBulkData(PoseStack.Pose pose, BakedQuad bakedQuad, float[] fs, float f, float g, float h, int[] is, int i, boolean bl) {
-        int[] js = bakedQuad.getVertices();
+        float[] gs = new float[]{fs[0], fs[1], fs[2], fs[3]};
+        int[] js = new int[]{is[0], is[1], is[2], is[3]};
+        int[] ks = bakedQuad.getVertices();
         Vec3i vec3i = bakedQuad.getDirection().getNormal();
         Vector3f vector3f = new Vector3f((float)vec3i.getX(), (float)vec3i.getY(), (float)vec3i.getZ());
         Matrix4f matrix4f = pose.pose();
         vector3f.transform(pose.normal());
         int j = true;
-        int k = js.length / 8;
+        int k = ks.length / 8;
         MemoryStack memoryStack = MemoryStack.stackPush();
-        Throwable var17 = null;
+        Throwable var19 = null;
 
         try {
             ByteBuffer byteBuffer = memoryStack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());
@@ -75,7 +77,7 @@ public interface VertexConsumer {
 
             for(int l = 0; l < k; ++l) {
                 intBuffer.clear();
-                intBuffer.put(js, l * 8, 8);
+                intBuffer.put(ks, l * 8, 8);
                 float m = byteBuffer.getFloat(0);
                 float n = byteBuffer.getFloat(4);
                 float o = byteBuffer.getFloat(8);
@@ -88,32 +90,32 @@ public interface VertexConsumer {
                     float p = (float)(byteBuffer.get(12) & 255) / 255.0F;
                     z = (float)(byteBuffer.get(13) & 255) / 255.0F;
                     ab = (float)(byteBuffer.get(14) & 255) / 255.0F;
-                    v = p * fs[l] * f;
-                    w = z * fs[l] * g;
-                    x = ab * fs[l] * h;
+                    v = p * gs[l] * f;
+                    w = z * gs[l] * g;
+                    x = ab * gs[l] * h;
                 } else {
-                    v = fs[l] * f;
-                    w = fs[l] * g;
-                    x = fs[l] * h;
+                    v = gs[l] * f;
+                    w = gs[l] * g;
+                    x = gs[l] * h;
                 }
 
-                int y = is[l];
+                int y = js[l];
                 z = byteBuffer.getFloat(16);
                 ab = byteBuffer.getFloat(20);
                 Vector4f vector4f = new Vector4f(m, n, o, 1.0F);
                 vector4f.transform(matrix4f);
                 this.vertex(vector4f.x(), vector4f.y(), vector4f.z(), v, w, x, 1.0F, z, ab, i, y, vector3f.x(), vector3f.y(), vector3f.z());
             }
-        } catch (Throwable var38) {
-            var17 = var38;
-            throw var38;
+        } catch (Throwable var40) {
+            var19 = var40;
+            throw var40;
         } finally {
             if (memoryStack != null) {
-                if (var17 != null) {
+                if (var19 != null) {
                     try {
                         memoryStack.close();
-                    } catch (Throwable var37) {
-                        var17.addSuppressed(var37);
+                    } catch (Throwable var39) {
+                        var19.addSuppressed(var39);
                     }
                 } else {
                     memoryStack.close();

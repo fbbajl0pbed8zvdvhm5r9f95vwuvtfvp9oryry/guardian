@@ -61,7 +61,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
 
     public void tick() {
         Entity entity = this.getOwner();
-        if (this.level.isClientSide || (entity == null || !entity.removed) && this.level.hasChunkAt(this.blockPosition())) {
+        if (this.level.isClientSide || (entity == null || !entity.isRemoved()) && this.level.hasChunkAt(this.blockPosition())) {
             super.tick();
             if (this.shouldBurn()) {
                 this.setSecondsOnFire(1);
@@ -92,7 +92,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
             this.level.addParticle(this.getTrailParticle(), d, e + 0.5, f, 0.0, 0.0, 0.0);
             this.setPos(d, e, f);
         } else {
-            this.remove();
+            this.discard();
         }
     }
 
@@ -166,6 +166,21 @@ public abstract class AbstractHurtingProjectile extends Projectile {
         Entity entity = this.getOwner();
         int i = entity == null ? 0 : entity.getId();
         return new ClientboundAddEntityPacket(this.getId(), this.getUUID(), this.getX(), this.getY(), this.getZ(), this.xRot, this.yRot, this.getType(), i, new Vec3(this.xPower, this.yPower, this.zPower));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
+        super.recreateFromPacket(clientboundAddEntityPacket);
+        double d = clientboundAddEntityPacket.getXa();
+        double e = clientboundAddEntityPacket.getYa();
+        double f = clientboundAddEntityPacket.getZa();
+        double g = (double)Mth.sqrt(d * d + e * e + f * f);
+        if (g != 0.0) {
+            this.xPower = d / g * 0.1;
+            this.yPower = e / g * 0.1;
+            this.zPower = f / g * 0.1;
+        }
+
     }
 }
 

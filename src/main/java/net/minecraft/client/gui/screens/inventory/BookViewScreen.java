@@ -25,7 +25,6 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.WrittenBookItem;
@@ -332,11 +331,10 @@ public class BookViewScreen extends Screen {
         }
 
         static BookAccess fromItem(ItemStack itemStack) {
-            Item item = itemStack.getItem();
-            if (item == Items.WRITTEN_BOOK) {
+            if (itemStack.is(Items.WRITTEN_BOOK)) {
                 return new WrittenBookAccess(itemStack);
             } else {
-                return (BookAccess)(item == Items.WRITABLE_BOOK ? new WritableBookAccess(itemStack) : BookViewScreen.EMPTY_ACCESS);
+                return (BookAccess)(itemStack.is(Items.WRITABLE_BOOK) ? new WritableBookAccess(itemStack) : BookViewScreen.EMPTY_ACCESS);
             }
         }
     }

@@ -128,7 +128,7 @@ public class FogRenderer {
             biomeChangedTime = -1L;
         }
 
-        double d = camera.getPosition().y * clientLevel.getLevelData().getClearColorScale();
+        double d = (camera.getPosition().y - (double)clientLevel.getMinBuildHeight()) * clientLevel.getLevelData().getClearColorScale();
         if (camera.getEntity() instanceof LivingEntity && ((LivingEntity)camera.getEntity()).hasEffect(MobEffects.BLINDNESS)) {
             gb = ((LivingEntity)camera.getEntity()).getEffect(MobEffects.BLINDNESS).getDuration();
             if (gb < 20) {

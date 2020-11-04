@@ -34,7 +34,7 @@ public class FillPlayerHead extends LootItemConditionalFunction {
     }
 
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        if (itemStack.getItem() == Items.PLAYER_HEAD) {
+        if (itemStack.is(Items.PLAYER_HEAD)) {
             Entity entity = (Entity)lootContext.getParamOrNull(this.entityTarget.getParam());
             if (entity instanceof Player) {
                 GameProfile gameProfile = ((Player)entity).getGameProfile();

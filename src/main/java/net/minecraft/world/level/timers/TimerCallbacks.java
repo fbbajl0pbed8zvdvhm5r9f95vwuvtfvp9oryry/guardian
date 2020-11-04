@@ -39,13 +39,13 @@ public class TimerCallbacks<C> {
         ResourceLocation resourceLocation = ResourceLocation.tryParse(compoundTag.getString("Type"));
         TimerCallback.Serializer<C, ?> serializer = (TimerCallback.Serializer)this.idToSerializer.get(resourceLocation);
         if (serializer == null) {
-            LOGGER.error("Failed to deserialize timer callback: " + compoundTag);
+            LOGGER.error((String)"Failed to deserialize timer callback: {}", (Object)compoundTag);
             return null;
         } else {
             try {
                 return serializer.deserialize(compoundTag);
             } catch (Exception var5) {
-                LOGGER.error((String)("Failed to deserialize timer callback: " + compoundTag), (Throwable)var5);
+                LOGGER.error((String)"Failed to deserialize timer callback: {}", (Object)compoundTag, (Object)var5);
                 return null;
             }
         }

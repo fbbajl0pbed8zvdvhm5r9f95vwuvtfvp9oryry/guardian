@@ -24,7 +24,7 @@ public class SelectorComponent extends BaseComponent implements ContextAwareComp
             EntitySelectorParser entitySelectorParser = new EntitySelectorParser(new StringReader(string));
             entitySelector = entitySelectorParser.parse();
         } catch (CommandSyntaxException var4) {
-            LOGGER.warn((String)"Invalid selector component: {}", (Object)string, (Object)var4.getMessage());
+            LOGGER.warn((String)"Invalid selector component: {}: {}", (Object)string, (Object)var4.getMessage());
         }
 
         this.selector = entitySelector;

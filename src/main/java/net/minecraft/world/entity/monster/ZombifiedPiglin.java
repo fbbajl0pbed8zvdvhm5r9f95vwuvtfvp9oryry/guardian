@@ -13,6 +13,7 @@ import net.minecraft.util.TimeUtil;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -126,7 +127,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     private void alertOthers() {
         double d = this.getAttributeValue(Attributes.FOLLOW_RANGE);
         AABB aABB = AABB.unitCubeFromLowerCorner(this.position()).inflate(d, 10.0, d);
-        this.level.getLoadedEntitiesOfClass(ZombifiedPiglin.class, aABB).stream().filter((zombifiedPiglin) -> {
+        this.level.getEntitiesOfClass(ZombifiedPiglin.class, aABB, EntitySelector.NO_SPECTATORS).stream().filter((zombifiedPiglin) -> {
             return zombifiedPiglin != this;
         }).filter((zombifiedPiglin) -> {
             return zombifiedPiglin.getTarget() == null;
@@ -159,7 +160,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     public static boolean checkZombifiedPiglinSpawnRules(EntityType<ZombifiedPiglin> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random) {
-        return levelAccessor.getDifficulty() != Difficulty.PEACEFUL && levelAccessor.getBlockState(blockPos.below()).getBlock() != Blocks.NETHER_WART_BLOCK;
+        return levelAccessor.getDifficulty() != Difficulty.PEACEFUL && !levelAccessor.getBlockState(blockPos.below()).is(Blocks.NETHER_WART_BLOCK);
     }
 
     public boolean checkSpawnObstruction(LevelReader levelReader) {
@@ -173,7 +174,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.readPersistentAngerSaveData((ServerLevel)this.level, compoundTag);
+        this.readPersistentAngerSaveData(this.level, compoundTag);
     }
 
     public void setRemainingPersistentAngerTime(int i) {

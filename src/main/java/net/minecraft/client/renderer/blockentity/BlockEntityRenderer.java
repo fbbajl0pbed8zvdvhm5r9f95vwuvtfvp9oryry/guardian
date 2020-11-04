@@ -7,16 +7,10 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 @Environment(EnvType.CLIENT)
-public abstract class BlockEntityRenderer<T extends BlockEntity> {
-    protected final BlockEntityRenderDispatcher renderer;
+public interface BlockEntityRenderer<T extends BlockEntity> {
+    void render(T var1, float var2, PoseStack var3, MultiBufferSource var4, int var5, int var6);
 
-    public BlockEntityRenderer(BlockEntityRenderDispatcher blockEntityRenderDispatcher) {
-        this.renderer = blockEntityRenderDispatcher;
-    }
-
-    public abstract void render(T var1, float var2, PoseStack var3, MultiBufferSource var4, int var5, int var6);
-
-    public boolean shouldRenderOffScreen(T blockEntity) {
+    default boolean shouldRenderOffScreen(T blockEntity) {
         return false;
     }
 }

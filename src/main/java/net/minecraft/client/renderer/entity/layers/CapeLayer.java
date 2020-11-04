@@ -26,7 +26,7 @@ public class CapeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, AbstractClientPlayer abstractClientPlayer, float f, float g, float h, float j, float k, float l) {
         if (abstractClientPlayer.isCapeLoaded() && !abstractClientPlayer.isInvisible() && abstractClientPlayer.isModelPartShown(PlayerModelPart.CAPE) && abstractClientPlayer.getCloakTextureLocation() != null) {
             ItemStack itemStack = abstractClientPlayer.getItemBySlot(EquipmentSlot.CHEST);
-            if (itemStack.getItem() != Items.ELYTRA) {
+            if (!itemStack.is(Items.ELYTRA)) {
                 poseStack.pushPose();
                 poseStack.translate(0.0, 0.0, 0.125);
                 double d = Mth.lerp((double)h, abstractClientPlayer.xCloakO, abstractClientPlayer.xCloak) - Mth.lerp((double)h, abstractClientPlayer.xo, abstractClientPlayer.getX());

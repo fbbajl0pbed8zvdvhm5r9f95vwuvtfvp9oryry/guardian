@@ -77,7 +77,7 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
                             if (!blockState.is(Blocks.CHEST) && !blockState.is(Blocks.SPAWNER)) {
                                 worldGenLevel.setBlock(blockPos3, AIR, 2);
                             }
-                        } else if (blockPos3.getY() >= 0 && !worldGenLevel.getBlockState(blockPos3.below()).getMaterial().isSolid()) {
+                        } else if (blockPos3.getY() >= worldGenLevel.getMinBuildHeight() && !worldGenLevel.getBlockState(blockPos3.below()).getMaterial().isSolid()) {
                             worldGenLevel.setBlock(blockPos3, AIR, 2);
                         } else if (blockState.getMaterial().isSolid() && !blockState.is(Blocks.CHEST)) {
                             if (w == -1 && random.nextInt(4) != 0) {

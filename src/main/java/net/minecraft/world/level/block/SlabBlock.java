@@ -71,7 +71,7 @@ public class SlabBlock extends Block implements SimpleWaterloggedBlock {
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
         ItemStack itemStack = blockPlaceContext.getItemInHand();
         SlabType slabType = (SlabType)blockState.getValue(TYPE);
-        if (slabType != SlabType.DOUBLE && itemStack.getItem() == this.asItem()) {
+        if (slabType != SlabType.DOUBLE && itemStack.is(this.asItem())) {
             if (blockPlaceContext.replacingClickedOnBlock()) {
                 boolean bl = blockPlaceContext.getClickLocation().y - (double)blockPlaceContext.getClickedPos().getY() > 0.5;
                 Direction direction = blockPlaceContext.getClickedFace();

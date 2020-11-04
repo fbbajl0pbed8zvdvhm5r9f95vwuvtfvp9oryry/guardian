@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.Tag;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.BlockItem;
@@ -28,14 +29,14 @@ public class SuspiciousStewRecipe extends CustomRecipe {
         for(int i = 0; i < craftingContainer.getContainerSize(); ++i) {
             ItemStack itemStack = craftingContainer.getItem(i);
             if (!itemStack.isEmpty()) {
-                if (itemStack.getItem() == Blocks.BROWN_MUSHROOM.asItem() && !bl3) {
+                if (itemStack.is(Blocks.BROWN_MUSHROOM.asItem()) && !bl3) {
                     bl3 = true;
-                } else if (itemStack.getItem() == Blocks.RED_MUSHROOM.asItem() && !bl2) {
+                } else if (itemStack.is(Blocks.RED_MUSHROOM.asItem()) && !bl2) {
                     bl2 = true;
-                } else if (itemStack.getItem().is(ItemTags.SMALL_FLOWERS) && !bl) {
+                } else if (itemStack.is((Tag)ItemTags.SMALL_FLOWERS) && !bl) {
                     bl = true;
                 } else {
-                    if (itemStack.getItem() != Items.BOWL || bl4) {
+                    if (!itemStack.is(Items.BOWL) || bl4) {
                         return false;
                     }
 
@@ -52,7 +53,7 @@ public class SuspiciousStewRecipe extends CustomRecipe {
 
         for(int i = 0; i < craftingContainer.getContainerSize(); ++i) {
             ItemStack itemStack2 = craftingContainer.getItem(i);
-            if (!itemStack2.isEmpty() && itemStack2.getItem().is(ItemTags.SMALL_FLOWERS)) {
+            if (!itemStack2.isEmpty() && itemStack2.is((Tag)ItemTags.SMALL_FLOWERS)) {
                 itemStack = itemStack2;
                 break;
             }

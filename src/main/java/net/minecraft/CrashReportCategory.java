@@ -8,6 +8,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class CrashReportCategory {
@@ -22,64 +24,72 @@ public class CrashReportCategory {
     }
 
     @Environment(EnvType.CLIENT)
-    public static String formatLocation(double d, double e, double f) {
-        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f - %s", d, e, f, formatLocation(new BlockPos(d, e, f)));
+    public static String formatLocation(LevelHeightAccessor levelHeightAccessor, double d, double e, double f) {
+        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f - %s", d, e, f, formatLocation(levelHeightAccessor, new BlockPos(d, e, f)));
     }
 
-    public static String formatLocation(BlockPos blockPos) {
-        return formatLocation(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    public static String formatLocation(LevelHeightAccessor levelHeightAccessor, BlockPos blockPos) {
+        return formatLocation(levelHeightAccessor, blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 
-    public static String formatLocation(int i, int j, int k) {
+    public static String formatLocation(LevelHeightAccessor levelHeightAccessor, int i, int j, int k) {
         StringBuilder stringBuilder = new StringBuilder();
 
         try {
             stringBuilder.append(String.format("World: (%d,%d,%d)", i, j, k));
-        } catch (Throwable var16) {
+        } catch (Throwable var19) {
             stringBuilder.append("(Error finding world loc)");
         }
 
         stringBuilder.append(", ");
 
-        int u;
-        int v;
-        int w;
         int x;
         int y;
         int z;
         int ab;
         int bb;
         int cb;
+        int db;
+        int eb;
+        int fb;
+        int gb;
+        int hb;
+        int ib;
         try {
-            u = i >> 4;
-            v = k >> 4;
-            w = i & 15;
-            x = j >> 4;
-            y = k & 15;
-            z = u << 4;
-            ab = v << 4;
-            bb = (u + 1 << 4) - 1;
-            cb = (v + 1 << 4) - 1;
-            stringBuilder.append(String.format("Chunk: (at %d,%d,%d in %d,%d; contains blocks %d,0,%d to %d,255,%d)", w, x, y, u, v, z, ab, bb, cb));
-        } catch (Throwable var15) {
+            x = SectionPos.blockToSectionCoord(i);
+            y = SectionPos.blockToSectionCoord(j);
+            z = SectionPos.blockToSectionCoord(k);
+            ab = i & 15;
+            bb = j & 15;
+            cb = k & 15;
+            db = SectionPos.sectionToBlockCoord(x);
+            eb = levelHeightAccessor.getMinBuildHeight();
+            fb = SectionPos.sectionToBlockCoord(z);
+            gb = SectionPos.sectionToBlockCoord(x + 1) - 1;
+            hb = levelHeightAccessor.getMaxBuildHeight() - 1;
+            ib = SectionPos.sectionToBlockCoord(z + 1) - 1;
+            stringBuilder.append(String.format("Section: (at %d,%d,%d in %d,%d,%d; chunk contains blocks %d,%d,%d to %d,%d,%d)", ab, bb, cb, x, y, z, db, eb, fb, gb, hb, ib));
+        } catch (Throwable var18) {
             stringBuilder.append("(Error finding chunk loc)");
         }
 
         stringBuilder.append(", ");
 
         try {
-            u = i >> 9;
-            v = k >> 9;
-            w = u << 5;
-            x = v << 5;
-            y = (u + 1 << 5) - 1;
-            z = (v + 1 << 5) - 1;
-            ab = u << 9;
-            bb = v << 9;
-            cb = (u + 1 << 9) - 1;
-            int db = (v + 1 << 9) - 1;
-            stringBuilder.append(String.format("Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,0,%d to %d,255,%d)", u, v, w, x, y, z, ab, bb, cb, db));
-        } catch (Throwable var14) {
+            x = i >> 9;
+            y = k >> 9;
+            z = x << 5;
+            ab = y << 5;
+            bb = (x + 1 << 5) - 1;
+            cb = (y + 1 << 5) - 1;
+            db = x << 9;
+            eb = levelHeightAccessor.getMinBuildHeight();
+            fb = y << 9;
+            gb = (x + 1 << 9) - 1;
+            hb = levelHeightAccessor.getMaxBuildHeight() - 1;
+            ib = (y + 1 << 9) - 1;
+            stringBuilder.append(String.format("Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,%d,%d to %d,%d,%d)", x, y, z, ab, bb, cb, db, eb, fb, gb, hb, ib));
+        } catch (Throwable var17) {
             stringBuilder.append("(Error finding world loc)");
         }
 
@@ -173,13 +183,13 @@ public class CrashReportCategory {
         return this.stackTrace;
     }
 
-    public static void populateBlockDetails(CrashReportCategory crashReportCategory, BlockPos blockPos, @Nullable BlockState blockState) {
+    public static void populateBlockDetails(CrashReportCategory crashReportCategory, LevelHeightAccessor levelHeightAccessor, BlockPos blockPos, @Nullable BlockState blockState) {
         if (blockState != null) {
             crashReportCategory.setDetail("Block", blockState::toString);
         }
 
         crashReportCategory.setDetail("Block location", () -> {
-            return formatLocation(blockPos);
+            return formatLocation(levelHeightAccessor, blockPos);
         });
     }
 

@@ -15,6 +15,7 @@ import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
@@ -71,7 +72,7 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
                 for(int var22 = 0; var22 < var21; ++var22) {
                     String string2 = var20[var22];
-                    DebugRenderer.renderFloatingText(string2, (double)((chunkPos.x << 4) + 8), h + (double)i, (double)((chunkPos.z << 4) + 8), -1, 0.15F);
+                    DebugRenderer.renderFloatingText(string2, (double)SectionPos.sectionToBlockCoord(chunkPos.x, 8), h + (double)i, (double)SectionPos.sectionToBlockCoord(chunkPos.z, 8), -1, 0.15F);
                     i -= 2;
                 }
             }
@@ -91,8 +92,8 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         private ChunkData(IntegratedServer integratedServer, double d, double e) {
             ClientLevel clientLevel = ChunkDebugRenderer.this.minecraft.level;
             ResourceKey<Level> resourceKey = clientLevel.dimension();
-            int i = (int)d >> 4;
-            int j = (int)e >> 4;
+            int i = SectionPos.posToSectionCoord(d);
+            int j = SectionPos.posToSectionCoord(e);
             ImmutableMap.Builder<ChunkPos, String> builder = ImmutableMap.builder();
             ClientChunkCache clientChunkCache = clientLevel.getChunkSource();
 

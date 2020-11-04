@@ -155,14 +155,14 @@ public class MapItemSavedData extends SavedData {
             this.carriedBy.add(holdingPlayer);
         }
 
-        if (!player.inventory.contains(itemStack)) {
+        if (!player.getInventory().contains(itemStack)) {
             this.decorations.remove(player.getName().getString());
         }
 
         for(int i = 0; i < this.carriedBy.size(); ++i) {
             HoldingPlayer holdingPlayer2 = (HoldingPlayer)this.carriedBy.get(i);
             String string = holdingPlayer2.player.getName().getString();
-            if (!holdingPlayer2.player.removed && (holdingPlayer2.player.inventory.contains(itemStack) || itemStack.isFramed())) {
+            if (!holdingPlayer2.player.isRemoved() && (holdingPlayer2.player.getInventory().contains(itemStack) || itemStack.isFramed())) {
                 if (!itemStack.isFramed() && holdingPlayer2.player.level.dimension() == this.dimension && this.trackingPosition) {
                     this.addDecoration(MapDecoration.Type.PLAYER, holdingPlayer2.player.level, string, holdingPlayer2.player.getX(), holdingPlayer2.player.getZ(), (double)holdingPlayer2.player.yRot, (Component)null);
                 }

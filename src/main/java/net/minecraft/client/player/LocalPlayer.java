@@ -64,7 +64,6 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ElytraItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
@@ -145,7 +144,8 @@ public class LocalPlayer extends AbstractClientPlayer {
             return false;
         } else {
             if (entity instanceof AbstractMinecart) {
-                this.minecraft.getSoundManager().play(new RidingMinecartSoundInstance(this, (AbstractMinecart)entity));
+                this.minecraft.getSoundManager().play(new RidingMinecartSoundInstance(this, (AbstractMinecart)entity, true));
+                this.minecraft.getSoundManager().play(new RidingMinecartSoundInstance(this, (AbstractMinecart)entity, false));
             }
 
             if (entity instanceof Boat) {
@@ -269,7 +269,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     public boolean drop(boolean bl) {
         ServerboundPlayerActionPacket.Action action = bl ? ServerboundPlayerActionPacket.Action.DROP_ALL_ITEMS : ServerboundPlayerActionPacket.Action.DROP_ITEM;
         this.connection.send((Packet)(new ServerboundPlayerActionPacket(action, BlockPos.ZERO, Direction.DOWN)));
-        return this.inventory.removeItem(this.inventory.selected, bl && !this.inventory.getSelected().isEmpty() ? this.inventory.getSelected().getCount() : 1) != ItemStack.EMPTY;
+        return this.getInventory().removeItem(this.getInventory().selected, bl && !this.getInventory().getSelected().isEmpty() ? this.getInventory().getSelected().getCount() : 1) != ItemStack.EMPTY;
     }
 
     public void chat(String string) {
@@ -297,7 +297,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     public void clientSideCloseContainer() {
-        this.inventory.setCarried(ItemStack.EMPTY);
+        this.getInventory().setCarried(ItemStack.EMPTY);
         super.closeContainer();
         this.minecraft.setScreen((Screen)null);
     }
@@ -326,7 +326,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     public void onUpdateAbilities() {
-        this.connection.send((Packet)(new ServerboundPlayerAbilitiesPacket(this.abilities)));
+        this.connection.send((Packet)(new ServerboundPlayerAbilitiesPacket(this.getAbilities())));
     }
 
     public boolean isLocalPlayer() {
@@ -334,15 +334,15 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     public boolean isSuppressingSlidingDownLadder() {
-        return !this.abilities.flying && super.isSuppressingSlidingDownLadder();
+        return !this.getAbilities().flying && super.isSuppressingSlidingDownLadder();
     }
 
     public boolean canSpawnSprintParticle() {
-        return !this.abilities.flying && super.canSpawnSprintParticle();
+        return !this.getAbilities().flying && super.canSpawnSprintParticle();
     }
 
     public boolean canSpawnSoulSpeedParticle() {
-        return !this.abilities.flying && super.canSpawnSoulSpeedParticle();
+        return !this.getAbilities().flying && super.canSpawnSoulSpeedParticle();
     }
 
     protected void sendRidingJump() {
@@ -549,8 +549,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     public void openItemGui(ItemStack itemStack, InteractionHand interactionHand) {
-        Item item = itemStack.getItem();
-        if (item == Items.WRITABLE_BOOK) {
+        if (itemStack.is(Items.WRITABLE_BOOK)) {
             this.minecraft.setScreen(new BookEditScreen(this, itemStack, interactionHand));
         }
 
@@ -604,7 +603,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         boolean bl = this.input.jumping;
         boolean bl2 = this.input.shiftKeyDown;
         boolean bl3 = this.hasEnoughImpulseToStartSprinting();
-        this.crouching = !this.abilities.flying && !this.isSwimming() && this.canEnterPose(Pose.CROUCHING) && (this.isShiftKeyDown() || !this.isSleeping() && !this.canEnterPose(Pose.STANDING));
+        this.crouching = !this.getAbilities().flying && !this.isSwimming() && this.canEnterPose(Pose.CROUCHING) && (this.isShiftKeyDown() || !this.isSleeping() && !this.canEnterPose(Pose.STANDING));
         this.input.tick(this.isMovingSlowly());
         this.minecraft.getTutorial().onInput(this.input);
         if (this.isUsingItem() && !this.isPassenger()) {
@@ -633,7 +632,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.sprintTriggerTime = 0;
         }
 
-        boolean bl5 = (float)this.getFoodData().getFoodLevel() > 6.0F || this.abilities.mayfly;
+        boolean bl5 = (float)this.getFoodData().getFoodLevel() > 6.0F || this.getAbilities().mayfly;
         if ((this.onGround || this.isUnderWater()) && !bl2 && !bl3 && this.hasEnoughImpulseToStartSprinting() && !this.isSprinting() && bl5 && !this.isUsingItem() && !this.hasEffect(MobEffects.BLINDNESS)) {
             if (this.sprintTriggerTime <= 0 && !this.minecraft.options.keySprint.isDown()) {
                 this.sprintTriggerTime = 7;
@@ -660,10 +659,10 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         bl8 = false;
-        if (this.abilities.mayfly) {
+        if (this.getAbilities().mayfly) {
             if (this.minecraft.gameMode.isAlwaysFlying()) {
-                if (!this.abilities.flying) {
-                    this.abilities.flying = true;
+                if (!this.getAbilities().flying) {
+                    this.getAbilities().flying = true;
                     bl8 = true;
                     this.onUpdateAbilities();
                 }
@@ -671,7 +670,7 @@ public class LocalPlayer extends AbstractClientPlayer {
                 if (this.jumpTriggerTime == 0) {
                     this.jumpTriggerTime = 7;
                 } else if (!this.isSwimming()) {
-                    this.abilities.flying = !this.abilities.flying;
+                    this.getAbilities().flying = !this.getAbilities().flying;
                     bl8 = true;
                     this.onUpdateAbilities();
                     this.jumpTriggerTime = 0;
@@ -679,9 +678,9 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
         }
 
-        if (this.input.jumping && !bl8 && !bl && !this.abilities.flying && !this.isPassenger() && !this.onClimbable()) {
+        if (this.input.jumping && !bl8 && !bl && !this.getAbilities().flying && !this.isPassenger() && !this.onClimbable()) {
             ItemStack itemStack = this.getItemBySlot(EquipmentSlot.CHEST);
-            if (itemStack.getItem() == Items.ELYTRA && ElytraItem.isFlyEnabled(itemStack) && this.tryToStartFallFlying()) {
+            if (itemStack.is(Items.ELYTRA) && ElytraItem.isFlyEnabled(itemStack) && this.tryToStartFallFlying()) {
                 this.connection.send((Packet)(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING)));
             }
         }
@@ -700,7 +699,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.waterVisionTime = Mth.clamp(this.waterVisionTime - 10, 0, 600);
         }
 
-        if (this.abilities.flying && this.isControlledCamera()) {
+        if (this.getAbilities().flying && this.isControlledCamera()) {
             j = 0;
             if (this.input.shiftKeyDown) {
                 --j;
@@ -711,7 +710,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
 
             if (j != 0) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0, (double)((float)j * this.abilities.getFlyingSpeed() * 3.0F), 0.0));
+                this.setDeltaMovement(this.getDeltaMovement().add(0.0, (double)((float)j * this.getAbilities().getFlyingSpeed() * 3.0F), 0.0));
             }
         }
 
@@ -744,8 +743,8 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         super.aiStep();
-        if (this.onGround && this.abilities.flying && !this.minecraft.gameMode.isAlwaysFlying()) {
-            this.abilities.flying = false;
+        if (this.onGround && this.getAbilities().flying && !this.minecraft.gameMode.isAlwaysFlying()) {
+            this.getAbilities().flying = false;
             this.onUpdateAbilities();
         }
 

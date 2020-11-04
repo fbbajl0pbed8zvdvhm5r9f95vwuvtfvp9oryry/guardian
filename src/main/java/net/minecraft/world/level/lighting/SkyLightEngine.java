@@ -22,17 +22,7 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
     }
 
     protected int computeLevelFromNeighbor(long l, long m, int i) {
-        if (m == Long.MAX_VALUE) {
-            return 15;
-        } else {
-            if (l == Long.MAX_VALUE) {
-                if (!((SkyLightSectionStorage)this.storage).hasLightSource(m)) {
-                    return 15;
-                }
-
-                i = 0;
-            }
-
+        if (m != Long.MAX_VALUE && l != Long.MAX_VALUE) {
             if (i >= 15) {
                 return i;
             } else {
@@ -47,47 +37,28 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
                     int o = BlockPos.getX(m);
                     int p = BlockPos.getY(m);
                     int q = BlockPos.getZ(m);
-                    boolean bl = j == o && n == q;
                     int r = Integer.signum(o - j);
                     int s = Integer.signum(p - k);
                     int t = Integer.signum(q - n);
-                    Direction direction2;
-                    if (l == Long.MAX_VALUE) {
-                        direction2 = Direction.DOWN;
+                    Direction direction = Direction.fromNormal(r, s, t);
+                    if (direction == null) {
+                        throw new IllegalStateException(String.format("Light was spread in illegal direction %d, %d, %d", r, s, t));
                     } else {
-                        direction2 = Direction.fromNormal(r, s, t);
-                    }
-
-                    BlockState blockState2 = this.getStateAndOpacity(l, (MutableInt)null);
-                    VoxelShape voxelShape;
-                    if (direction2 != null) {
-                        voxelShape = this.getShape(blockState2, l, direction2);
-                        VoxelShape voxelShape2 = this.getShape(blockState, m, direction2.getOpposite());
+                        BlockState blockState2 = this.getStateAndOpacity(l, (MutableInt)null);
+                        VoxelShape voxelShape = this.getShape(blockState2, l, direction);
+                        VoxelShape voxelShape2 = this.getShape(blockState, m, direction.getOpposite());
                         if (Shapes.faceShapeOccludes(voxelShape, voxelShape2)) {
                             return 15;
-                        }
-                    } else {
-                        voxelShape = this.getShape(blockState2, l, Direction.DOWN);
-                        if (Shapes.faceShapeOccludes(voxelShape, Shapes.empty())) {
-                            return 15;
-                        }
-
-                        int u = bl ? -1 : 0;
-                        Direction direction3 = Direction.fromNormal(r, u, t);
-                        if (direction3 == null) {
-                            return 15;
-                        }
-
-                        VoxelShape voxelShape4 = this.getShape(blockState, m, direction3.getOpposite());
-                        if (Shapes.faceShapeOccludes(Shapes.empty(), voxelShape4)) {
-                            return 15;
+                        } else {
+                            boolean bl = j == o && n == q;
+                            boolean bl2 = bl && k > p;
+                            return bl2 && i == 0 && mutableInt.getValue() == 0 ? 0 : i + Math.max(1, mutableInt.getValue());
                         }
                     }
-
-                    boolean bl2 = l == Long.MAX_VALUE || bl && k > p;
-                    return bl2 && i == 0 && mutableInt.getValue() == 0 ? 0 : i + Math.max(1, mutableInt.getValue());
                 }
             }
+        } else {
+            return 15;
         }
     }
 
@@ -135,7 +106,8 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
                 }
 
                 if (((SkyLightSectionStorage)this.storage).storingLightForSection(x)) {
-                    this.checkNeighbor(l, w, i, bl);
+                    long y = BlockPos.offset(l, 0, -v, 0);
+                    this.checkNeighbor(y, w, i, bl);
                 }
 
                 ++v;
@@ -149,17 +121,6 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
 
     protected int getComputedLevel(long l, long m, int i) {
         int j = i;
-        if (Long.MAX_VALUE != m) {
-            int k = this.computeLevelFromNeighbor(Long.MAX_VALUE, l, 0);
-            if (i > k) {
-                j = k;
-            }
-
-            if (j == 0) {
-                return j;
-            }
-        }
-
         long n = SectionPos.blockToSection(l);
         DataLayer dataLayer = ((SkyLightSectionStorage)this.storage).getDataLayer(n, true);
         Direction[] var10 = DIRECTIONS;
@@ -168,46 +129,33 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
         for(int var12 = 0; var12 < var11; ++var12) {
             Direction direction = var10[var12];
             long o = BlockPos.offset(l, direction);
-            long p = SectionPos.blockToSection(o);
-            DataLayer dataLayer3;
-            if (n == p) {
-                dataLayer3 = dataLayer;
-            } else {
-                dataLayer3 = ((SkyLightSectionStorage)this.storage).getDataLayer(p, true);
-            }
-
-            if (dataLayer3 != null) {
-                if (o != m) {
-                    int q = this.computeLevelFromNeighbor(o, l, this.getLevel(dataLayer3, o));
-                    if (j > q) {
-                        j = q;
-                    }
-
-                    if (j == 0) {
-                        return j;
-                    }
-                }
-            } else if (direction != Direction.DOWN) {
-                for(o = BlockPos.getFlatIndex(o); !((SkyLightSectionStorage)this.storage).storingLightForSection(p) && !((SkyLightSectionStorage)this.storage).isAboveData(p); o = BlockPos.offset(o, 0, 16, 0)) {
-                    p = SectionPos.offset(p, Direction.UP);
+            if (o != m) {
+                long p = SectionPos.blockToSection(o);
+                DataLayer dataLayer3;
+                if (n == p) {
+                    dataLayer3 = dataLayer;
+                } else {
+                    dataLayer3 = ((SkyLightSectionStorage)this.storage).getDataLayer(p, true);
                 }
 
-                DataLayer dataLayer4 = ((SkyLightSectionStorage)this.storage).getDataLayer(p, true);
-                if (o != m) {
-                    int s;
-                    if (dataLayer4 != null) {
-                        s = this.computeLevelFromNeighbor(o, l, this.getLevel(dataLayer4, o));
-                    } else {
-                        s = ((SkyLightSectionStorage)this.storage).lightOnInSection(p) ? 0 : 15;
+                int q;
+                if (dataLayer3 != null) {
+                    q = this.getLevel(dataLayer3, o);
+                } else {
+                    if (direction == Direction.DOWN) {
+                        continue;
                     }
 
-                    if (j > s) {
-                        j = s;
-                    }
+                    q = 15 - ((SkyLightSectionStorage)this.storage).getLightValue(o, true);
+                }
 
-                    if (j == 0) {
-                        return j;
-                    }
+                int r = this.computeLevelFromNeighbor(o, l, q);
+                if (j > r) {
+                    j = r;
+                }
+
+                if (j == 0) {
+                    return j;
                 }
             }
         }

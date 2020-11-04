@@ -10,7 +10,6 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -31,65 +30,46 @@ public class ClientboundLevelChunkPacket implements Packet<ClientGamePacketListe
     private int[] biomes;
     private byte[] buffer;
     private List<CompoundTag> blockEntitiesTags;
-    private boolean fullChunk;
 
     public ClientboundLevelChunkPacket() {
     }
 
-    public ClientboundLevelChunkPacket(LevelChunk levelChunk, int i) {
+    public ClientboundLevelChunkPacket(LevelChunk levelChunk) {
         ChunkPos chunkPos = levelChunk.getPos();
         this.x = chunkPos.x;
         this.z = chunkPos.z;
-        this.fullChunk = i == 65535;
         this.heightmaps = new CompoundTag();
-        Iterator var4 = levelChunk.getHeightmaps().iterator();
+        Iterator var3 = levelChunk.getHeightmaps().iterator();
 
         Map.Entry entry2;
-        while(var4.hasNext()) {
-            entry2 = (Map.Entry)var4.next();
+        while(var3.hasNext()) {
+            entry2 = (Map.Entry)var3.next();
             if (((Heightmap.Types)entry2.getKey()).sendToClient()) {
                 this.heightmaps.put(((Heightmap.Types)entry2.getKey()).getSerializationKey(), new LongArrayTag(((Heightmap)entry2.getValue()).getRawData()));
             }
         }
 
-        if (this.fullChunk) {
-            this.biomes = levelChunk.getBiomes().writeBiomes();
-        }
-
-        this.buffer = new byte[this.calculateChunkSize(levelChunk, i)];
-        this.availableSections = this.extractChunkData(new FriendlyByteBuf(this.getWriteBuffer()), levelChunk, i);
+        this.biomes = levelChunk.getBiomes().writeBiomes();
+        this.buffer = new byte[this.calculateChunkSize(levelChunk)];
+        this.availableSections = this.extractChunkData(new FriendlyByteBuf(this.getWriteBuffer()), levelChunk);
         this.blockEntitiesTags = Lists.newArrayList();
-        var4 = levelChunk.getBlockEntities().entrySet().iterator();
+        var3 = levelChunk.getBlockEntities().entrySet().iterator();
 
-        while(true) {
-            BlockEntity blockEntity;
-            int j;
-            do {
-                if (!var4.hasNext()) {
-                    return;
-                }
-
-                entry2 = (Map.Entry)var4.next();
-                BlockPos blockPos = (BlockPos)entry2.getKey();
-                blockEntity = (BlockEntity)entry2.getValue();
-                j = blockPos.getY() >> 4;
-            } while(!this.isFullChunk() && (i & 1 << j) == 0);
-
+        while(var3.hasNext()) {
+            entry2 = (Map.Entry)var3.next();
+            BlockEntity blockEntity = (BlockEntity)entry2.getValue();
             CompoundTag compoundTag = blockEntity.getUpdateTag();
             this.blockEntitiesTags.add(compoundTag);
         }
+
     }
 
     public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
         this.x = friendlyByteBuf.readInt();
         this.z = friendlyByteBuf.readInt();
-        this.fullChunk = friendlyByteBuf.readBoolean();
         this.availableSections = friendlyByteBuf.readVarInt();
         this.heightmaps = friendlyByteBuf.readNbt();
-        if (this.fullChunk) {
-            this.biomes = friendlyByteBuf.readVarIntArray(ChunkBiomeContainer.BIOMES_SIZE);
-        }
-
+        this.biomes = friendlyByteBuf.readVarIntArray(ChunkBiomeContainer.BIOMES_SIZE);
         int i = friendlyByteBuf.readVarInt();
         if (i > 2097152) {
             throw new RuntimeException("Chunk Packet trying to allocate too much memory on read.");
@@ -109,7 +89,6 @@ public class ClientboundLevelChunkPacket implements Packet<ClientGamePacketListe
     public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
         friendlyByteBuf.writeInt(this.x);
         friendlyByteBuf.writeInt(this.z);
-        friendlyByteBuf.writeBoolean(this.fullChunk);
         friendlyByteBuf.writeVarInt(this.availableSections);
         friendlyByteBuf.writeNbt(this.heightmaps);
         if (this.biomes != null) {
@@ -143,39 +122,35 @@ public class ClientboundLevelChunkPacket implements Packet<ClientGamePacketListe
         return byteBuf;
     }
 
-    public int extractChunkData(FriendlyByteBuf friendlyByteBuf, LevelChunk levelChunk, int i) {
-        int j = 0;
+    public int extractChunkData(FriendlyByteBuf friendlyByteBuf, LevelChunk levelChunk) {
+        int i = 0;
         LevelChunkSection[] levelChunkSections = levelChunk.getSections();
-        int k = 0;
+        int j = 0;
 
-        for(int l = levelChunkSections.length; k < l; ++k) {
-            LevelChunkSection levelChunkSection = levelChunkSections[k];
-            if (levelChunkSection != LevelChunk.EMPTY_SECTION && (!this.isFullChunk() || !levelChunkSection.isEmpty()) && (i & 1 << k) != 0) {
-                j |= 1 << k;
+        for(int k = levelChunkSections.length; j < k; ++j) {
+            LevelChunkSection levelChunkSection = levelChunkSections[j];
+            if (levelChunkSection != LevelChunk.EMPTY_SECTION && !levelChunkSection.isEmpty()) {
+                i |= 1 << j;
                 levelChunkSection.write(friendlyByteBuf);
             }
         }
 
-        return j;
+        return i;
     }
 
-    protected int calculateChunkSize(LevelChunk levelChunk, int i) {
-        int j = 0;
+    protected int calculateChunkSize(LevelChunk levelChunk) {
+        int i = 0;
         LevelChunkSection[] levelChunkSections = levelChunk.getSections();
-        int k = 0;
+        int j = 0;
 
-        for(int l = levelChunkSections.length; k < l; ++k) {
-            LevelChunkSection levelChunkSection = levelChunkSections[k];
-            if (levelChunkSection != LevelChunk.EMPTY_SECTION && (!this.isFullChunk() || !levelChunkSection.isEmpty()) && (i & 1 << k) != 0) {
-                j += levelChunkSection.getSerializedSize();
+        for(int k = levelChunkSections.length; j < k; ++j) {
+            LevelChunkSection levelChunkSection = levelChunkSections[j];
+            if (levelChunkSection != LevelChunk.EMPTY_SECTION && !levelChunkSection.isEmpty()) {
+                i += levelChunkSection.getSerializedSize();
             }
         }
 
-        return j;
-    }
-
-    public boolean isFullChunk() {
-        return this.fullChunk;
+        return i;
     }
 
     @Environment(EnvType.CLIENT)

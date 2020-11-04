@@ -40,7 +40,7 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             int j = Mth.hsvToRgb(g, 0.9F, 0.9F);
             long l = SectionPos.blockToSection(blockPos2.asLong());
             if (longSet.add(l)) {
-                DebugRenderer.renderFloatingText(level.getChunkSource().getLightEngine().getDebugData(LightLayer.SKY, SectionPos.of(l)), (double)(SectionPos.x(l) * 16 + 8), (double)(SectionPos.y(l) * 16 + 8), (double)(SectionPos.z(l) * 16 + 8), 16711680, 0.3F);
+                DebugRenderer.renderFloatingText(level.getChunkSource().getLightEngine().getDebugData(LightLayer.SKY, SectionPos.of(l)), (double)SectionPos.sectionToBlockCoord(SectionPos.x(l), 8), (double)SectionPos.sectionToBlockCoord(SectionPos.y(l), 8), (double)SectionPos.sectionToBlockCoord(SectionPos.z(l), 8), 16711680, 0.3F);
             }
 
             if (i != 15) {

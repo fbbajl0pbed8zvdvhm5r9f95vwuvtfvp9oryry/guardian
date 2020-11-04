@@ -22,11 +22,8 @@ public class GameTestBatchRunner {
     private final GameTestTicker testTicker;
     private final int testsPerRow;
     private final List<GameTestInfo> allTestInfos = Lists.newArrayList();
-    private final Map<GameTestInfo, BlockPos> northWestCorners = Maps.newHashMap();
     private final List<Pair<GameTestBatch, Collection<GameTestInfo>>> batches = Lists.newArrayList();
-    private MultipleTestTracker currentBatchTracker;
-    private int currentBatchIndex = 0;
-    private BlockPos.MutableBlockPos nextTestNorthWestCorner;
+    private final BlockPos.MutableBlockPos nextTestNorthWestCorner;
 
     public GameTestBatchRunner(Collection<GameTestBatch> collection, BlockPos blockPos, Rotation rotation, ServerLevel serverLevel, GameTestTicker gameTestTicker, int i) {
         this.nextTestNorthWestCorner = blockPos.mutable();
@@ -58,52 +55,53 @@ public class GameTestBatchRunner {
         this.runBatch(0);
     }
 
-    private void runBatch(int i) {
-        this.currentBatchIndex = i;
-        this.currentBatchTracker = new MultipleTestTracker();
+    private void runBatch(final int i) {
         if (i < this.batches.size()) {
-            Pair<GameTestBatch, Collection<GameTestInfo>> pair = (Pair)this.batches.get(this.currentBatchIndex);
-            GameTestBatch gameTestBatch = (GameTestBatch)pair.getFirst();
+            Pair<GameTestBatch, Collection<GameTestInfo>> pair = (Pair)this.batches.get(i);
+            final GameTestBatch gameTestBatch = (GameTestBatch)pair.getFirst();
             Collection<GameTestInfo> collection = (Collection)pair.getSecond();
-            this.createStructuresForBatch(collection);
-            gameTestBatch.runBeforeBatchFunction(this.level);
+            Map<GameTestInfo, BlockPos> map = this.createStructuresForBatch(collection);
             String string = gameTestBatch.getName();
-            LOGGER.info("Running test batch '" + string + "' (" + collection.size() + " tests)...");
-            collection.forEach((gameTestInfo) -> {
-                this.currentBatchTracker.addTestToTrack(gameTestInfo);
-                this.currentBatchTracker.addListener(new GameTestListener() {
-                    public void testStructureLoaded(GameTestInfo gameTestInfo) {
+            LOGGER.info((String)"Running test batch '{}' ({} tests)...", (Object)string, (Object)collection.size());
+            gameTestBatch.runBeforeBatchFunction(this.level);
+            final MultipleTestTracker multipleTestTracker = new MultipleTestTracker();
+            collection.forEach(multipleTestTracker::addTestToTrack);
+            multipleTestTracker.addListener(new GameTestListener() {
+                private void testCompleted() {
+                    if (multipleTestTracker.isDone()) {
+                        gameTestBatch.runAfterBatchFunction(GameTestBatchRunner.this.level);
+                        GameTestBatchRunner.this.runBatch(i + 1);
                     }
 
-                    public void testFailed(GameTestInfo gameTestInfo) {
-                        GameTestBatchRunner.this.testCompleted(gameTestInfo);
-                    }
-                });
-                BlockPos blockPos = (BlockPos)this.northWestCorners.get(gameTestInfo);
+                }
+
+                public void testStructureLoaded(GameTestInfo gameTestInfo) {
+                }
+
+                public void testFailed(GameTestInfo gameTestInfo) {
+                    this.testCompleted();
+                }
+            });
+            collection.forEach((gameTestInfo) -> {
+                BlockPos blockPos = (BlockPos)map.get(gameTestInfo);
                 GameTestRunner.runTest(gameTestInfo, blockPos, this.testTicker);
             });
         }
     }
 
-    private void testCompleted(GameTestInfo gameTestInfo) {
-        if (this.currentBatchTracker.isDone()) {
-            this.runBatch(this.currentBatchIndex + 1);
-        }
-
-    }
-
-    private void createStructuresForBatch(Collection<GameTestInfo> collection) {
+    private Map<GameTestInfo, BlockPos> createStructuresForBatch(Collection<GameTestInfo> collection) {
+        Map<GameTestInfo, BlockPos> map = Maps.newHashMap();
         int i = 0;
         AABB aABB = new AABB(this.nextTestNorthWestCorner);
-        Iterator var4 = collection.iterator();
+        Iterator var5 = collection.iterator();
 
-        while(var4.hasNext()) {
-            GameTestInfo gameTestInfo = (GameTestInfo)var4.next();
+        while(var5.hasNext()) {
+            GameTestInfo gameTestInfo = (GameTestInfo)var5.next();
             BlockPos blockPos = new BlockPos(this.nextTestNorthWestCorner);
             StructureBlockEntity structureBlockEntity = StructureUtils.spawnStructure(gameTestInfo.getStructureName(), blockPos, gameTestInfo.getRotation(), 2, this.level, true);
             AABB aABB2 = StructureUtils.getStructureBounds(structureBlockEntity);
             gameTestInfo.setStructureBlockPos(structureBlockEntity.getBlockPos());
-            this.northWestCorners.put(gameTestInfo, new BlockPos(this.nextTestNorthWestCorner));
+            map.put(gameTestInfo, new BlockPos(this.nextTestNorthWestCorner));
             aABB = aABB.minmax(aABB2);
             this.nextTestNorthWestCorner.move((int)aABB2.getXsize() + 5, 0, 0);
             if (i++ % this.testsPerRow == this.testsPerRow - 1) {
@@ -113,6 +111,7 @@ public class GameTestBatchRunner {
             }
         }
 
+        return map;
     }
 }
 

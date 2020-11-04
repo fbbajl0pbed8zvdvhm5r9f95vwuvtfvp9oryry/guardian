@@ -71,7 +71,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     public void removed(Player player) {
         super.removed(player);
         this.access.execute((level, blockPos) -> {
-            this.clearContainer(player, level, this.inputSlots);
+            this.clearContainer(player, this.inputSlots);
         });
     }
 

@@ -27,5 +27,13 @@ public final class NoiseColumn implements BlockGetter {
     public FluidState getFluidState(BlockPos blockPos) {
         return this.getBlockState(blockPos).getFluidState();
     }
+
+    public int getSectionsCount() {
+        return 16;
+    }
+
+    public int getMinSection() {
+        return 0;
+    }
 }
 
