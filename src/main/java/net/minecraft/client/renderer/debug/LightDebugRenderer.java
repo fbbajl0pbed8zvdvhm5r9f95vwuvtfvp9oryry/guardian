@@ -40,9 +40,9 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             if (longSet.add(l)) {
                 DebugRenderer.renderFloatingText(
                     level.getChunkSource().getLightEngine().getDebugData(LightLayer.SKY, SectionPos.of(l)),
-                    SectionPos.x(l) * 16 + 8,
-                    SectionPos.y(l) * 16 + 8,
-                    SectionPos.z(l) * 16 + 8,
+                    SectionPos.sectionToBlockCoord(SectionPos.x(l), 8),
+                    SectionPos.sectionToBlockCoord(SectionPos.y(l), 8),
+                    SectionPos.sectionToBlockCoord(SectionPos.z(l), 8),
                     16711680,
                     0.3F
                 );

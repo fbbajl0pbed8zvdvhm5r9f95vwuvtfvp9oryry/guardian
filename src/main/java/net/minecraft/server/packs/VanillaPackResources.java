@@ -28,6 +28,7 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -58,9 +59,11 @@ public class VanillaPackResources implements PackResources {
             }
         }
     });
+    public final PackMetadataSection packMetadata;
     public final Set<String> namespaces;
 
-    public VanillaPackResources(String... strings) {
+    public VanillaPackResources(PackMetadataSection packMetadataSection, String... strings) {
+        this.packMetadata = packMetadataSection;
         this.namespaces = ImmutableSet.copyOf(strings);
     }
 
@@ -216,9 +219,18 @@ public class VanillaPackResources implements PackResources {
     @Override
     public <T> T getMetadataSection(MetadataSectionSerializer<T> metadataSectionSerializer) throws IOException {
         try (InputStream inputStream = this.getRootResource("pack.mcmeta")) {
-            return AbstractPackResources.getMetadataFromStream(metadataSectionSerializer, inputStream);
-        } catch (RuntimeException | FileNotFoundException exception) {
-            return null;
+            if (inputStream == null) {
+                return (T)(metadataSectionSerializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null);
+            } else {
+                T object = AbstractPackResources.getMetadataFromStream(metadataSectionSerializer, inputStream);
+                if (object == null) {
+                    return (T)(metadataSectionSerializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null);
+                } else {
+                    return object;
+                }
+            }
+        } catch (RuntimeException | FileNotFoundException var18) {
+            return (T)(metadataSectionSerializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null);
         }
     }
 

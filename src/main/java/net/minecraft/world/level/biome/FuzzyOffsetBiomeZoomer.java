@@ -16,34 +16,29 @@ public enum FuzzyOffsetBiomeZoomer implements BiomeZoomer {
         double d = (m & 3) / 4.0;
         double e = (n & 3) / 4.0;
         double f = (o & 3) / 4.0;
-        double[] ds = new double[8];
+        int s = 0;
+        double g = Double.POSITIVE_INFINITY;
 
-        for (int s = 0; s < 8; s++) {
-            boolean bl = (s & 4) == 0;
-            boolean bl2 = (s & 2) == 0;
-            boolean bl3 = (s & 1) == 0;
-            int t = bl ? p : p + 1;
-            int u = bl2 ? q : q + 1;
-            int v = bl3 ? r : r + 1;
-            double g = bl ? d : d - 1.0;
-            double h = bl2 ? e : e - 1.0;
-            double w = bl3 ? f : f - 1.0;
-            ds[s] = getFiddledDistance(l, t, u, v, g, h, w);
-        }
-
-        int x = 0;
-        double y = ds[0];
-
-        for (int z = 1; z < 8; z++) {
-            if (y > ds[z]) {
-                x = z;
-                y = ds[z];
+        for (int t = 0; t < 8; t++) {
+            boolean bl = (t & 4) == 0;
+            boolean bl2 = (t & 2) == 0;
+            boolean bl3 = (t & 1) == 0;
+            int u = bl ? p : p + 1;
+            int v = bl2 ? q : q + 1;
+            int w = bl3 ? r : r + 1;
+            double h = bl ? d : d - 1.0;
+            double x = bl2 ? e : e - 1.0;
+            double y = bl3 ? f : f - 1.0;
+            double z = getFiddledDistance(l, u, v, w, h, x, y);
+            if (g > z) {
+                s = t;
+                g = z;
             }
         }
 
-        int ab = (x & 4) == 0 ? p : p + 1;
-        int bb = (x & 2) == 0 ? q : q + 1;
-        int cb = (x & 1) == 0 ? r : r + 1;
+        int ab = (s & 4) == 0 ? p : p + 1;
+        int bb = (s & 2) == 0 ? q : q + 1;
+        int cb = (s & 1) == 0 ? r : r + 1;
         return noiseBiomeSource.getNoiseBiome(ab, bb, cb);
     }
 

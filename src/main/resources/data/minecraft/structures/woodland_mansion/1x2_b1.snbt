@@ -254,7 +254,7 @@
         {pos: [6, 7, 12], state: "minecraft:cobblestone"},
         {pos: [6, 7, 13], state: "minecraft:cobblestone"},
         {pos: [6, 7, 14], state: "minecraft:cobblestone"},
-        {pos: [1, 1, 1], state: "minecraft:cauldron{level:0}"},
+        {pos: [1, 1, 1], state: "minecraft:cauldron"},
         {pos: [1, 1, 2], state: "minecraft:air"},
         {pos: [1, 1, 3], state: "minecraft:air"},
         {pos: [1, 1, 4], state: "minecraft:air"},
@@ -846,7 +846,7 @@
     palette: [
         "minecraft:birch_planks",
         "minecraft:cobblestone",
-        "minecraft:cauldron{level:0}",
+        "minecraft:cauldron",
         "minecraft:air",
         "minecraft:cobblestone_slab{waterlogged:false,type:bottom}",
         "minecraft:brown_carpet",

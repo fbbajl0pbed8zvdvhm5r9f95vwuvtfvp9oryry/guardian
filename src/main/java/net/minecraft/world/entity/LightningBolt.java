@@ -17,6 +17,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -49,6 +51,14 @@ public class LightningBolt extends Entity {
         this.cause = serverPlayer;
     }
 
+    private void powerLightningRod() {
+        BlockPos blockPos = this.blockPosition().below();
+        BlockState blockState = this.level.getBlockState(blockPos);
+        if (blockState.is(Blocks.LIGHTNING_ROD)) {
+            ((LightningRodBlock)blockState.getBlock()).onLightningStrike(blockState, this.level, blockPos);
+        }
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -58,6 +68,7 @@ public class LightningBolt extends Entity {
                 this.spawnFire(4);
             }
 
+            this.powerLightningRod();
             this.level
                 .playSound(
                     null,
@@ -85,7 +96,7 @@ public class LightningBolt extends Entity {
         this.life--;
         if (this.life < 0) {
             if (this.flashes == 0) {
-                this.remove();
+                this.discard();
             } else if (this.life < -this.random.nextInt(10)) {
                 this.flashes--;
                 this.life = 1;

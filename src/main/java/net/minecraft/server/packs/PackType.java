@@ -1,17 +1,25 @@
 package net.minecraft.server.packs;
 
+import com.mojang.bridge.game.GameVersion;
+
 public enum PackType {
-    CLIENT_RESOURCES("assets"),
-    SERVER_DATA("data");
+    CLIENT_RESOURCES("assets", com.mojang.bridge.game.PackType.RESOURCE),
+    SERVER_DATA("data", com.mojang.bridge.game.PackType.DATA);
 
     private final String directory;
+    private final com.mojang.bridge.game.PackType bridgeType;
 
-    PackType(String string) {
+    PackType(String string, com.mojang.bridge.game.PackType packType) {
         this.directory = string;
+        this.bridgeType = packType;
     }
 
     public String getDirectory() {
         return this.directory;
+    }
+
+    public int getVersion(GameVersion gameVersion) {
+        return gameVersion.getPackVersion(this.bridgeType);
     }
 }
 

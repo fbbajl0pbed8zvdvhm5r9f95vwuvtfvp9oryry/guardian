@@ -25,7 +25,7 @@ public class GuardianAttackSoundInstance extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        if (!this.guardian.removed && this.guardian.getTarget() == null) {
+        if (!this.guardian.isRemoved() && this.guardian.getTarget() == null) {
             this.x = (float)this.guardian.getX();
             this.y = (float)this.guardian.getY();
             this.z = (float)this.guardian.getZ();

@@ -8,7 +8,7 @@ public class NonOverlappingMerger extends AbstractDoubleList implements IndexMer
     private final DoubleList upper;
     private final boolean swap;
 
-    public NonOverlappingMerger(DoubleList doubleList, DoubleList doubleList2, boolean bl) {
+    protected NonOverlappingMerger(DoubleList doubleList, DoubleList doubleList2, boolean bl) {
         this.lower = doubleList;
         this.upper = doubleList2;
         this.swap = bl;
@@ -25,7 +25,7 @@ public class NonOverlappingMerger extends AbstractDoubleList implements IndexMer
     }
 
     private boolean forNonSwappedIndexes(IndexMerger.IndexConsumer indexConsumer) {
-        int i = this.lower.size() - 1;
+        int i = this.lower.size();
 
         for (int j = 0; j < i; j++) {
             if (!indexConsumer.merge(j, -1, j)) {
@@ -33,12 +33,10 @@ public class NonOverlappingMerger extends AbstractDoubleList implements IndexMer
             }
         }
 
-        if (!indexConsumer.merge(i, -1, i)) {
-            return false;
-        }
+        int k = this.upper.size() - 1;
 
-        for (int k = 0; k < this.upper.size(); k++) {
-            if (!indexConsumer.merge(i, k, i + 1 + k)) {
+        for (int l = 0; l < k; l++) {
+            if (!indexConsumer.merge(i - 1, l, i + l)) {
                 return false;
             }
         }

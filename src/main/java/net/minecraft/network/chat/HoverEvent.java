@@ -110,8 +110,8 @@ public class HoverEvent {
         public static final HoverEvent.Action<HoverEvent.EntityTooltipInfo> SHOW_ENTITY = new HoverEvent.Action<>(
             "show_entity", true, HoverEvent.EntityTooltipInfo::create, HoverEvent.EntityTooltipInfo::serialize, HoverEvent.EntityTooltipInfo::create
         );
-        private static final Map<String, HoverEvent.Action> LOOKUP = Stream.of(SHOW_TEXT, SHOW_ITEM, SHOW_ENTITY)
-            .collect(ImmutableMap.toImmutableMap(HoverEvent.Action::getName, action -> (HoverEvent.Action)action));
+        private static final Map<String, HoverEvent.Action<?>> LOOKUP = Stream.of(SHOW_TEXT, SHOW_ITEM, SHOW_ENTITY)
+            .collect(ImmutableMap.toImmutableMap(HoverEvent.Action::getName, action -> (HoverEvent.Action<?>)action));
         private final String name;
         private final boolean allowFromServer;
         private final Function<JsonElement, T> argDeserializer;
@@ -135,7 +135,7 @@ public class HoverEvent {
         }
 
         @Nullable
-        public static HoverEvent.Action getByName(String string) {
+        public static HoverEvent.Action<?> getByName(String string) {
             return LOOKUP.get(string);
         }
 

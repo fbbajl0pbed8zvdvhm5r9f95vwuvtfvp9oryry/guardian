@@ -18,10 +18,21 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class EntitySelector {
+    private static final EntityTypeTest<Entity, ?> ANY_TYPE = new EntityTypeTest<Entity, Entity>() {
+        public Entity tryCast(Entity entity) {
+            return entity;
+        }
+
+        @Override
+        public Class<? extends Entity> getBaseClass() {
+            return Entity.class;
+        }
+    };
     private final int maxResults;
     private final boolean includesEntities;
     private final boolean worldLimited;
@@ -36,8 +47,7 @@ public class EntitySelector {
     private final String playerName;
     @Nullable
     private final UUID entityUUID;
-    @Nullable
-    private final EntityType<?> type;
+    private EntityTypeTest<Entity, ?> type;
     private final boolean usesSelector;
 
     public EntitySelector(
@@ -66,7 +76,7 @@ public class EntitySelector {
         this.currentEntity = bl3;
         this.playerName = string;
         this.entityUUID = uUID;
-        this.type = entityType;
+        this.type = entityType == null ? ANY_TYPE : entityType;
         this.usesSelector = bl4;
     }
 
@@ -148,9 +158,9 @@ public class EntitySelector {
 
     private void addEntities(List<Entity> list, ServerLevel serverLevel, Vec3 vec3, Predicate<Entity> predicate) {
         if (this.aabb != null) {
-            list.addAll(serverLevel.getEntities((EntityType<? extends Entity>)this.type, this.aabb.move(vec3), predicate));
+            list.addAll(serverLevel.getEntities((EntityTypeTest<Entity, ? extends Entity>)this.type, this.aabb.move(vec3), predicate));
         } else {
-            list.addAll(serverLevel.getEntities(this.type, predicate));
+            list.addAll(serverLevel.getEntities((EntityTypeTest<Entity, Entity>)this.type, predicate));
         }
     }
 
@@ -190,7 +200,7 @@ public class EntitySelector {
         } else {
             List<ServerPlayer> list;
             if (this.isWorldLimited()) {
-                list = commandSourceStack.getLevel().getPlayers(predicate::test);
+                list = commandSourceStack.getLevel().getPlayers(predicate);
             } else {
                 list = Lists.newArrayList();
 

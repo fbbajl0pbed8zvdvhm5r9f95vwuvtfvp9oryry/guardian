@@ -32,7 +32,7 @@ public class Layer {
                 throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("Unknown biome id: " + k));
             }
 
-            LOGGER.warn("Unknown biome id: ", k);
+            LOGGER.warn("Unknown biome id: {}", k);
             return registry.get(Biomes.byId(0));
         } else {
             return biome;

@@ -197,7 +197,7 @@ public class EndDragonFight {
             }
         }
 
-        List<EnderDragon> list = this.level.getDragons();
+        List<? extends EnderDragon> list = this.level.getDragons();
         if (list.isEmpty()) {
             this.dragonKilled = true;
         } else {
@@ -207,7 +207,7 @@ public class EndDragonFight {
             this.dragonKilled = false;
             if (!bl) {
                 LOGGER.info("But we didn't have a portal, let's remove it.");
-                enderDragon.remove();
+                enderDragon.discard();
                 this.dragonUUID = null;
             }
         }
@@ -218,7 +218,7 @@ public class EndDragonFight {
     }
 
     private void findOrCreateDragon() {
-        List<EnderDragon> list = this.level.getDragons();
+        List<? extends EnderDragon> list = this.level.getDragons();
         if (list.isEmpty()) {
             LOGGER.debug("Haven't seen the dragon, respawning it");
             this.createNewDragon();
@@ -287,7 +287,7 @@ public class EndDragonFight {
 
         int k = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, EndPodiumFeature.END_PODIUM_LOCATION).getY();
 
-        for (int l = k; l >= 0; l--) {
+        for (int l = k; l >= this.level.getMinBuildHeight(); l--) {
             BlockPattern.BlockPatternMatch blockPatternMatch2 = this.exitPortalPattern
                 .find(this.level, new BlockPos(EndPodiumFeature.END_PODIUM_LOCATION.getX(), l, EndPodiumFeature.END_PODIUM_LOCATION.getZ()));
             if (blockPatternMatch2 != null) {
