@@ -42,6 +42,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -194,6 +195,10 @@ public class Block extends BlockBehaviour implements ItemLike {
             }
 
             VoxelShape voxelShape = blockState.getFaceOcclusionShape(blockGetter, blockPos, direction);
+            if (voxelShape.isEmpty()) {
+                return true;
+            }
+
             VoxelShape voxelShape2 = blockState2.getFaceOcclusionShape(blockGetter, blockPos2, direction.getOpposite());
             boolean bl = Shapes.joinIsNotEmpty(voxelShape, voxelShape2, BooleanOp.ONLY_FIRST);
             if (object2ByteLinkedOpenHashMap.size() == 2048) {
@@ -378,7 +383,7 @@ public class Block extends BlockBehaviour implements ItemLike {
         }
     }
 
-    public void handleRain(BlockState blockState, Level level, BlockPos blockPos) {
+    public void handlePrecipitation(BlockState blockState, Level level, BlockPos blockPos, Biome.Precipitation precipitation) {
     }
 
     public boolean dropFromExplosion(Explosion explosion) {

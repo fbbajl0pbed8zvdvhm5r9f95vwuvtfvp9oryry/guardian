@@ -60,6 +60,7 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.DigDurabilityEnchantment;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -99,6 +100,11 @@ public final class ItemStack {
     private boolean cachedBreakBlockResult;
     private BlockInWorld cachedPlaceBlock;
     private boolean cachedPlaceBlockResult;
+
+    @Environment(EnvType.CLIENT)
+    public Optional<TooltipComponent> getTooltipImage() {
+        return this.getItem().getTooltipImage(this);
+    }
 
     public ItemStack(ItemLike itemLike) {
         this(itemLike, 1);
@@ -296,6 +302,10 @@ public final class ItemStack {
         }
     }
 
+    public boolean overrideStackedOnOther(ItemStack itemStack, ClickAction clickAction, Inventory inventory) {
+        return this.getItem().overrideStackedOnOther(this, itemStack, clickAction, inventory);
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isBarVisible() {
         return this.item.isBarVisible(this);
@@ -309,10 +319,6 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public int getBarColor() {
         return this.item.getBarColor(this);
-    }
-
-    public boolean overrideStackedOnOther(ItemStack itemStack, ClickAction clickAction, Inventory inventory) {
-        return this.getItem().overrideStackedOnOther(this, itemStack, clickAction, inventory);
     }
 
     public boolean overrideOtherStackedOnMe(ItemStack itemStack, ClickAction clickAction, Inventory inventory) {
@@ -551,11 +557,6 @@ public final class ItemStack {
         return compoundTag != null && compoundTag.contains("Name", 8);
     }
 
-    public void hideTooltipPart(ItemStack.TooltipPart tooltipPart) {
-        CompoundTag compoundTag = this.getOrCreateTag();
-        compoundTag.putInt("HideFlags", compoundTag.getInt("HideFlags") | tooltipPart.getMask());
-    }
-
     @Environment(EnvType.CLIENT)
     public List<Component> getTooltipLines(@Nullable Player player, TooltipFlag tooltipFlag) {
         List<Component> list = Lists.newArrayList();
@@ -566,7 +567,10 @@ public final class ItemStack {
 
         list.add(mutableComponent);
         if (!tooltipFlag.isAdvanced() && !this.hasCustomHoverName() && this.is(Items.FILLED_MAP)) {
-            list.add(new TextComponent("#" + MapItem.getMapId(this)).withStyle(ChatFormatting.GRAY));
+            Integer integer = MapItem.getMapId(this);
+            if (integer != null) {
+                list.add(new TextComponent("#" + integer).withStyle(ChatFormatting.GRAY));
+            }
         }
 
         int i = this.getHideFlags();
@@ -731,6 +735,15 @@ public final class ItemStack {
         return this.hasTag() && this.tag.contains("HideFlags", 99) ? this.tag.getInt("HideFlags") : 0;
     }
 
+    public void hideTooltipPart(ItemStack.TooltipPart tooltipPart) {
+        CompoundTag compoundTag = this.getOrCreateTag();
+        compoundTag.putInt("HideFlags", compoundTag.getInt("HideFlags") | tooltipPart.getMask());
+    }
+
+    public boolean hasFoil() {
+        return this.getItem().isFoil(this);
+    }
+
     @Environment(EnvType.CLIENT)
     public static void appendEnchantmentNames(List<Component> list, ListTag listTag) {
         for (int i = 0; i < listTag.size(); i++) {
@@ -769,10 +782,6 @@ public final class ItemStack {
         }
 
         return Lists.newArrayList(new TextComponent("missingno").withStyle(ChatFormatting.DARK_GRAY));
-    }
-
-    public boolean hasFoil() {
-        return this.getItem().isFoil(this);
     }
 
     public Rarity getRarity() {
