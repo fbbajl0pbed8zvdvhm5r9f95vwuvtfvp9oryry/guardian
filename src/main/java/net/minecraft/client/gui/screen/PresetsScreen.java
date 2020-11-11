@@ -46,6 +46,7 @@ import org.apache.logging.log4j.Logger;
 public class PresetsScreen extends Screen {
     private static final Logger field_25043 = LogManager.getLogger();
     private static final List<PresetsScreen.SuperflatPreset> PRESETS = Lists.newArrayList();
+    private static final RegistryKey<Biome> field_27985 = BiomeKeys.PLAINS;
     private final CustomizeFlatLevelScreen parent;
     private Text shareText;
     private Text listText;
@@ -126,7 +127,7 @@ public class PresetsScreen extends Screen {
         }
 
         FlatChunkGeneratorConfig flatChunkGeneratorConfig2 = flatChunkGeneratorConfig.method_29965(list, flatChunkGeneratorConfig.getStructuresConfig());
-        RegistryKey<Biome> registryKey = BiomeKeys.PLAINS;
+        RegistryKey<Biome> registryKey = field_27985;
         if (iterator.hasNext()) {
             try {
                 Identifier identifier = new Identifier(iterator.next());
@@ -134,6 +135,7 @@ public class PresetsScreen extends Screen {
                 registry.getOrEmpty(registryKey).orElseThrow(() -> new IllegalArgumentException("Invalid Biome: " + identifier));
             } catch (Exception exception) {
                 field_25043.error("Error while parsing flat world string => {}", exception.getMessage());
+                registryKey = field_27985;
             }
         }
 

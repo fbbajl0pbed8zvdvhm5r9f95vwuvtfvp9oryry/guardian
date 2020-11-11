@@ -35,7 +35,7 @@ public class RestoreTask extends LongRunningTask {
                 }
 
                 realmsClient.restoreWorld(this.worldId, this.backup.backupId);
-                pause(1);
+                pause(1L);
                 if (this.aborted()) {
                     return;
                 }

@@ -2,13 +2,13 @@ package net.minecraft.client.render.entity.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5603;
-import net.minecraft.class_5605;
-import net.minecraft.class_5606;
-import net.minecraft.class_5607;
-import net.minecraft.class_5609;
-import net.minecraft.class_5610;
+import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.model.ModelPartBuilder;
+import net.minecraft.client.model.ModelPartData;
+import net.minecraft.client.model.ModelTransform;
+import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.util.math.Dilation;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 
@@ -20,39 +20,37 @@ public class WitchEntityModel<T extends Entity> extends VillagerResemblingModel<
         super(modelPart);
     }
 
-    public static class_5607 method_32065() {
-        class_5609 lvt0 = VillagerResemblingModel.method_32064();
-        class_5610 lvt1 = lvt0.method_32111();
-        class_5610 lvt2 = lvt1.method_32117(
-            "head", class_5606.method_32108().method_32101(0, 0).method_32097(-4.0F, -10.0F, -4.0F, 8.0F, 10.0F, 8.0F), class_5603.field_27701
+    public static TexturedModelData getTexturedModelData() {
+        ModelData modelData = VillagerResemblingModel.getModelData();
+        ModelPartData modelPartData = modelData.getRoot();
+        ModelPartData modelPartData2 = modelPartData.addChild(
+            "head", ModelPartBuilder.create().uv(0, 0).cuboid(-4.0F, -10.0F, -4.0F, 8.0F, 10.0F, 8.0F), ModelTransform.NONE
         );
-        class_5610 lvt3 = lvt2.method_32117(
-            "hat",
-            class_5606.method_32108().method_32101(0, 64).method_32097(0.0F, 0.0F, 0.0F, 10.0F, 2.0F, 10.0F),
-            class_5603.method_32090(-5.0F, -10.03125F, -5.0F)
+        ModelPartData modelPartData3 = modelPartData2.addChild(
+            "hat", ModelPartBuilder.create().uv(0, 64).cuboid(0.0F, 0.0F, 0.0F, 10.0F, 2.0F, 10.0F), ModelTransform.pivot(-5.0F, -10.03125F, -5.0F)
         );
-        class_5610 lvt4 = lvt3.method_32117(
+        ModelPartData modelPartData4 = modelPartData3.addChild(
             "hat2",
-            class_5606.method_32108().method_32101(0, 76).method_32097(0.0F, 0.0F, 0.0F, 7.0F, 4.0F, 7.0F),
-            class_5603.method_32091(1.75F, -4.0F, 2.0F, -0.05235988F, 0.0F, 0.02617994F)
+            ModelPartBuilder.create().uv(0, 76).cuboid(0.0F, 0.0F, 0.0F, 7.0F, 4.0F, 7.0F),
+            ModelTransform.of(1.75F, -4.0F, 2.0F, -0.05235988F, 0.0F, 0.02617994F)
         );
-        class_5610 lvt5 = lvt4.method_32117(
+        ModelPartData modelPartData5 = modelPartData4.addChild(
             "hat3",
-            class_5606.method_32108().method_32101(0, 87).method_32097(0.0F, 0.0F, 0.0F, 4.0F, 4.0F, 4.0F),
-            class_5603.method_32091(1.75F, -4.0F, 2.0F, -0.10471976F, 0.0F, 0.05235988F)
+            ModelPartBuilder.create().uv(0, 87).cuboid(0.0F, 0.0F, 0.0F, 4.0F, 4.0F, 4.0F),
+            ModelTransform.of(1.75F, -4.0F, 2.0F, -0.10471976F, 0.0F, 0.05235988F)
         );
-        lvt5.method_32117(
+        modelPartData5.addChild(
             "hat4",
-            class_5606.method_32108().method_32101(0, 95).method_32098(0.0F, 0.0F, 0.0F, 1.0F, 2.0F, 1.0F, new class_5605(0.25F)),
-            class_5603.method_32091(1.75F, -2.0F, 2.0F, (float) (-Math.PI / 15), 0.0F, 0.10471976F)
+            ModelPartBuilder.create().uv(0, 95).cuboid(0.0F, 0.0F, 0.0F, 1.0F, 2.0F, 1.0F, new Dilation(0.25F)),
+            ModelTransform.of(1.75F, -2.0F, 2.0F, (float) (-Math.PI / 15), 0.0F, 0.10471976F)
         );
-        class_5610 lvt6 = lvt2.method_32116("nose");
-        lvt6.method_32117(
+        ModelPartData modelPartData6 = modelPartData2.getChild("nose");
+        modelPartData6.addChild(
             "mole",
-            class_5606.method_32108().method_32101(0, 0).method_32098(0.0F, 3.0F, -6.75F, 1.0F, 1.0F, 1.0F, new class_5605(-0.25F)),
-            class_5603.method_32090(0.0F, -2.0F, 0.0F)
+            ModelPartBuilder.create().uv(0, 0).cuboid(0.0F, 3.0F, -6.75F, 1.0F, 1.0F, 1.0F, new Dilation(-0.25F)),
+            ModelTransform.pivot(0.0F, -2.0F, 0.0F)
         );
-        return class_5607.method_32110(lvt0, 64, 128);
+        return TexturedModelData.of(modelData, 64, 128);
     }
 
     @Override

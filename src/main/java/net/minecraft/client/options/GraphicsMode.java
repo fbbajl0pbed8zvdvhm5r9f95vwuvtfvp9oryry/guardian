@@ -29,10 +29,6 @@ public enum GraphicsMode {
         return this.translationKey;
     }
 
-    public GraphicsMode next() {
-        return byId(this.getId() + 1);
-    }
-
     @Override
     public String toString() {
         switch (this) {

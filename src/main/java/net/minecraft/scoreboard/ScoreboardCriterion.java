@@ -11,7 +11,11 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.Registry;
 
 public class ScoreboardCriterion {
-    public static final Map<String, ScoreboardCriterion> OBJECTIVES = Maps.newHashMap();
+    /**
+     * A map of all scoreboard criteria by their names.
+     * Updated automatically in the constructor.
+     */
+    public static final Map<String, ScoreboardCriterion> CRITERIA = Maps.newHashMap();
     public static final ScoreboardCriterion DUMMY = new ScoreboardCriterion("dummy");
     public static final ScoreboardCriterion TRIGGER = new ScoreboardCriterion("trigger");
     public static final ScoreboardCriterion DEATH_COUNT = new ScoreboardCriterion("deathCount");
@@ -61,22 +65,22 @@ public class ScoreboardCriterion {
     };
     private final String name;
     private final boolean readOnly;
-    private final ScoreboardCriterion.RenderType criterionType;
+    private final ScoreboardCriterion.RenderType defaultRenderType;
 
     public ScoreboardCriterion(String name) {
         this(name, false, ScoreboardCriterion.RenderType.INTEGER);
     }
 
-    protected ScoreboardCriterion(String name, boolean readOnly, ScoreboardCriterion.RenderType renderType) {
+    protected ScoreboardCriterion(String name, boolean readOnly, ScoreboardCriterion.RenderType defaultRenderType) {
         this.name = name;
         this.readOnly = readOnly;
-        this.criterionType = renderType;
-        OBJECTIVES.put(name, this);
+        this.defaultRenderType = defaultRenderType;
+        CRITERIA.put(name, this);
     }
 
-    public static Optional<ScoreboardCriterion> createStatCriterion(String name) {
-        if (OBJECTIVES.containsKey(name)) {
-            return Optional.of(OBJECTIVES.get(name));
+    public static Optional<ScoreboardCriterion> getOrCreateStatCriterion(String name) {
+        if (CRITERIA.containsKey(name)) {
+            return Optional.of(CRITERIA.get(name));
         }
 
         int i = name.indexOf(58);
@@ -84,10 +88,10 @@ public class ScoreboardCriterion {
             ? Optional.empty()
             : Registry.STAT_TYPE
                 .getOrEmpty(Identifier.splitOn(name.substring(0, i), '.'))
-                .flatMap(statType -> createStatCriterion((StatType<?>)statType, Identifier.splitOn(name.substring(i + 1), '.')));
+                .flatMap(statType -> getOrCreateStatCriterion((StatType<?>)statType, Identifier.splitOn(name.substring(i + 1), '.')));
     }
 
-    private static <T> Optional<ScoreboardCriterion> createStatCriterion(StatType<T> statType, Identifier id) {
+    private static <T> Optional<ScoreboardCriterion> getOrCreateStatCriterion(StatType<T> statType, Identifier id) {
         return statType.getRegistry().getOrEmpty(id).map(statType::getOrCreateStat);
     }
 
@@ -99,8 +103,8 @@ public class ScoreboardCriterion {
         return this.readOnly;
     }
 
-    public ScoreboardCriterion.RenderType getCriterionType() {
-        return this.criterionType;
+    public ScoreboardCriterion.RenderType getDefaultRenderType() {
+        return this.defaultRenderType;
     }
 
     public enum RenderType {

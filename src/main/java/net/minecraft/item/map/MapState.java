@@ -3,13 +3,16 @@ package net.minecraft.item.map;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.Dynamic;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.class_22$class_5637;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -31,63 +34,67 @@ import org.apache.logging.log4j.Logger;
 
 public class MapState extends PersistentState {
     private static final Logger field_25019 = LogManager.getLogger();
-    public int xCenter;
-    public int zCenter;
-    public RegistryKey<World> dimension;
-    public boolean showIcons;
-    public boolean unlimitedTracking;
-    public byte scale;
+    public final int xCenter;
+    public final int zCenter;
+    public final RegistryKey<World> dimension;
+    private final boolean showIcons;
+    private final boolean unlimitedTracking;
+    public final byte scale;
     public byte[] colors = new byte[16384];
-    public boolean locked;
-    public final List<MapState.PlayerUpdateTracker> updateTrackers = Lists.newArrayList();
+    public final boolean locked;
+    private final List<MapState.PlayerUpdateTracker> updateTrackers = Lists.newArrayList();
     private final Map<PlayerEntity, MapState.PlayerUpdateTracker> updateTrackersByPlayer = Maps.newHashMap();
     private final Map<String, MapBannerMarker> banners = Maps.newHashMap();
-    public final Map<String, MapIcon> icons = Maps.newLinkedHashMap();
+    private final Map<String, MapIcon> icons = Maps.newLinkedHashMap();
     private final Map<String, MapFrameMarker> frames = Maps.newHashMap();
 
-    public MapState(String string) {
-        super(string);
-    }
-
-    public void init(int x, int z, int scale, boolean showIcons, boolean unlimitedTracking, RegistryKey<World> dimension) {
-        this.scale = (byte)scale;
-        this.calculateCenter(x, z, this.scale);
-        this.dimension = dimension;
-        this.showIcons = showIcons;
-        this.unlimitedTracking = unlimitedTracking;
+    private MapState(int i, int j, byte b, boolean bl, boolean bl2, boolean bl3, RegistryKey<World> registryKey) {
+        this.scale = b;
+        this.xCenter = i;
+        this.zCenter = j;
+        this.dimension = registryKey;
+        this.showIcons = bl;
+        this.unlimitedTracking = bl2;
+        this.locked = bl3;
         this.markDirty();
     }
 
-    public void calculateCenter(double x, double z, int scale) {
-        int i = 128 * (1 << scale);
-        int j = MathHelper.floor((x + 64.0) / i);
-        int k = MathHelper.floor((z + 64.0) / i);
-        this.xCenter = j * i + i / 2 - 64;
-        this.zCenter = k * i + i / 2 - 64;
+    public static MapState method_32363(double d, double e, byte b, boolean bl, boolean bl2, RegistryKey<World> registryKey) {
+        int i = 128 * (1 << b);
+        int j = MathHelper.floor((d + 64.0) / i);
+        int k = MathHelper.floor((e + 64.0) / i);
+        int l = j * i + i / 2 - 64;
+        int m = k * i + i / 2 - 64;
+        return new MapState(l, m, b, bl, bl2, false, registryKey);
     }
 
-    @Override
-    public void fromTag(CompoundTag tag) {
-        this.dimension = DimensionType.method_28521(new Dynamic<>(NbtOps.INSTANCE, tag.get("dimension")))
+    @Environment(EnvType.CLIENT)
+    public static MapState method_32362(byte b, boolean bl, RegistryKey<World> registryKey) {
+        return new MapState(0, 0, b, false, false, bl, registryKey);
+    }
+
+    public static MapState method_32371(CompoundTag compoundTag) {
+        RegistryKey<World> registryKey = DimensionType.method_28521(new Dynamic<>(NbtOps.INSTANCE, compoundTag.get("dimension")))
             .resultOrPartial(field_25019::error)
-            .orElseThrow(() -> new IllegalArgumentException("Invalid map dimension: " + tag.get("dimension")));
-        this.xCenter = tag.getInt("xCenter");
-        this.zCenter = tag.getInt("zCenter");
-        this.scale = (byte)MathHelper.clamp(tag.getByte("scale"), 0, 4);
-        this.showIcons = !tag.contains("trackingPosition", 1) || tag.getBoolean("trackingPosition");
-        this.unlimitedTracking = tag.getBoolean("unlimitedTracking");
-        this.locked = tag.getBoolean("locked");
-        this.colors = tag.getByteArray("colors");
-        if (this.colors.length != 16384) {
-            this.colors = new byte[16384];
+            .orElseThrow(() -> new IllegalArgumentException("Invalid map dimension: " + compoundTag.get("dimension")));
+        int i = compoundTag.getInt("xCenter");
+        int j = compoundTag.getInt("zCenter");
+        byte b = (byte)MathHelper.clamp(compoundTag.getByte("scale"), 0, 4);
+        boolean bl = !compoundTag.contains("trackingPosition", 1) || compoundTag.getBoolean("trackingPosition");
+        boolean bl2 = compoundTag.getBoolean("unlimitedTracking");
+        boolean bl3 = compoundTag.getBoolean("locked");
+        MapState mapState = new MapState(i, j, b, bl, bl2, bl3, registryKey);
+        byte[] bs = compoundTag.getByteArray("colors");
+        if (bs.length == 16384) {
+            mapState.colors = bs;
         }
 
-        ListTag listTag = tag.getList("banners", 10);
+        ListTag listTag = compoundTag.getList("banners", 10);
 
-        for (int i = 0; i < listTag.size(); i++) {
-            MapBannerMarker mapBannerMarker = MapBannerMarker.fromNbt(listTag.getCompound(i));
-            this.banners.put(mapBannerMarker.getKey(), mapBannerMarker);
-            this.addIcon(
+        for (int k = 0; k < listTag.size(); k++) {
+            MapBannerMarker mapBannerMarker = MapBannerMarker.fromNbt(listTag.getCompound(k));
+            mapState.banners.put(mapBannerMarker.getKey(), mapBannerMarker);
+            mapState.addIcon(
                 mapBannerMarker.getIconType(),
                 null,
                 mapBannerMarker.getKey(),
@@ -98,12 +105,12 @@ public class MapState extends PersistentState {
             );
         }
 
-        ListTag listTag2 = tag.getList("frames", 10);
+        ListTag listTag2 = compoundTag.getList("frames", 10);
 
-        for (int j = 0; j < listTag2.size(); j++) {
-            MapFrameMarker mapFrameMarker = MapFrameMarker.fromTag(listTag2.getCompound(j));
-            this.frames.put(mapFrameMarker.getKey(), mapFrameMarker);
-            this.addIcon(
+        for (int l = 0; l < listTag2.size(); l++) {
+            MapFrameMarker mapFrameMarker = MapFrameMarker.fromTag(listTag2.getCompound(l));
+            mapState.frames.put(mapFrameMarker.getKey(), mapFrameMarker);
+            mapState.addIcon(
                 MapIcon.Type.FRAME,
                 null,
                 "frame-" + mapFrameMarker.getEntityId(),
@@ -113,6 +120,8 @@ public class MapState extends PersistentState {
                 null
             );
         }
+
+        return mapState;
     }
 
     @Override
@@ -145,14 +154,17 @@ public class MapState extends PersistentState {
         return tag;
     }
 
-    public void copyFrom(MapState state) {
-        this.locked = true;
-        this.xCenter = state.xCenter;
-        this.zCenter = state.zCenter;
-        this.banners.putAll(state.banners);
-        this.icons.putAll(state.icons);
-        System.arraycopy(state.colors, 0, this.colors, 0, state.colors.length);
-        this.markDirty();
+    public MapState method_32361() {
+        MapState mapState = new MapState(this.xCenter, this.zCenter, this.scale, this.showIcons, this.unlimitedTracking, true, this.dimension);
+        mapState.banners.putAll(this.banners);
+        mapState.icons.putAll(this.icons);
+        System.arraycopy(this.colors, 0, mapState.colors, 0, this.colors.length);
+        mapState.markDirty();
+        return mapState;
+    }
+
+    public MapState method_32364(int i) {
+        return method_32363(this.xCenter, this.zCenter, (byte)MathHelper.clamp(this.scale + i, 0, 4), this.showIcons, this.unlimitedTracking, this.dimension);
     }
 
     public void update(PlayerEntity player, ItemStack stack) {
@@ -184,7 +196,7 @@ public class MapState extends PersistentState {
             } else {
                 this.updateTrackersByPlayer.remove(playerUpdateTracker2.player);
                 this.updateTrackers.remove(playerUpdateTracker2);
-                this.icons.remove(string);
+                this.method_32368(string);
             }
         }
 
@@ -193,7 +205,7 @@ public class MapState extends PersistentState {
             BlockPos blockPos = itemFrameEntity.getDecorationBlockPos();
             MapFrameMarker mapFrameMarker = this.frames.get(MapFrameMarker.getKey(blockPos));
             if (mapFrameMarker != null && itemFrameEntity.getEntityId() != mapFrameMarker.getEntityId() && this.frames.containsKey(mapFrameMarker.getKey())) {
-                this.icons.remove("frame-" + mapFrameMarker.getEntityId());
+                this.method_32368("frame-" + mapFrameMarker.getEntityId());
             }
 
             MapFrameMarker mapFrameMarker2 = new MapFrameMarker(
@@ -230,6 +242,11 @@ public class MapState extends PersistentState {
                 }
             }
         }
+    }
+
+    private void method_32368(String string) {
+        this.icons.remove(string);
+        this.method_32374();
     }
 
     public static void addDecorationsTag(ItemStack stack, BlockPos pos, String id, MapIcon.Type type) {
@@ -271,7 +288,7 @@ public class MapState extends PersistentState {
             }
         } else {
             if (type != MapIcon.Type.PLAYER) {
-                this.icons.remove(key);
+                this.method_32368(key);
                 return;
             }
 
@@ -280,7 +297,7 @@ public class MapState extends PersistentState {
                 type = MapIcon.Type.PLAYER_OFF_MAP;
             } else {
                 if (!this.unlimitedTracking) {
-                    this.icons.remove(key);
+                    this.method_32368(key);
                     return;
                 }
 
@@ -305,21 +322,30 @@ public class MapState extends PersistentState {
             }
         }
 
-        this.icons.put(key, new MapIcon(type, b, c, d, text));
+        MapIcon mapIcon = new MapIcon(type, b, c, d, text);
+        MapIcon mapIcon2 = this.icons.put(key, mapIcon);
+        if (!mapIcon.equals(mapIcon2)) {
+            this.method_32374();
+        }
     }
 
     @Nullable
-    public Packet<?> getPlayerMarkerPacket(ItemStack map, BlockView world, PlayerEntity pos) {
-        MapState.PlayerUpdateTracker playerUpdateTracker = this.updateTrackersByPlayer.get(pos);
-        return playerUpdateTracker == null ? null : playerUpdateTracker.getPacket(map);
+    public Packet<?> getPlayerMarkerPacket(int i, PlayerEntity playerEntity) {
+        MapState.PlayerUpdateTracker playerUpdateTracker = this.updateTrackersByPlayer.get(playerEntity);
+        return playerUpdateTracker == null ? null : playerUpdateTracker.getPacket(i);
     }
 
-    public void markDirty(int x, int z) {
+    private void markDirty(int x, int z) {
         this.markDirty();
 
         for (MapState.PlayerUpdateTracker playerUpdateTracker : this.updateTrackers) {
             playerUpdateTracker.markDirty(x, z);
         }
+    }
+
+    private void method_32374() {
+        this.markDirty();
+        this.updateTrackers.forEach(object -> object.method_32379());
     }
 
     public MapState.PlayerUpdateTracker getPlayerSyncData(PlayerEntity player) {
@@ -340,29 +366,17 @@ public class MapState extends PersistentState {
         double f = (d - this.xCenter) / i;
         double g = (e - this.zCenter) / i;
         int j = 63;
-        boolean bl = false;
         if (f >= -63.0 && g >= -63.0 && f <= 63.0 && g <= 63.0) {
             MapBannerMarker mapBannerMarker = MapBannerMarker.fromWorldBlock(world, pos);
             if (mapBannerMarker == null) {
                 return;
             }
 
-            boolean bl2 = true;
-            if (this.banners.containsKey(mapBannerMarker.getKey()) && this.banners.get(mapBannerMarker.getKey()).equals(mapBannerMarker)) {
-                this.banners.remove(mapBannerMarker.getKey());
-                this.icons.remove(mapBannerMarker.getKey());
-                bl2 = false;
-                bl = true;
-            }
-
-            if (bl2) {
+            if (this.banners.remove(mapBannerMarker.getKey(), mapBannerMarker)) {
+                this.method_32368(mapBannerMarker.getKey());
+            } else {
                 this.banners.put(mapBannerMarker.getKey(), mapBannerMarker);
                 this.addIcon(mapBannerMarker.getIconType(), world, mapBannerMarker.getKey(), d, e, 180.0, mapBannerMarker.getName());
-                bl = true;
-            }
-
-            if (bl) {
-                this.markDirty();
             }
         }
     }
@@ -376,15 +390,55 @@ public class MapState extends PersistentState {
                 MapBannerMarker mapBannerMarker2 = MapBannerMarker.fromWorldBlock(world, mapBannerMarker.getPos());
                 if (!mapBannerMarker.equals(mapBannerMarker2)) {
                     iterator.remove();
-                    this.icons.remove(mapBannerMarker.getKey());
+                    this.method_32368(mapBannerMarker.getKey());
                 }
             }
         }
     }
 
     public void removeFrame(BlockPos pos, int id) {
-        this.icons.remove("frame-" + id);
+        this.method_32368("frame-" + id);
         this.frames.remove(MapFrameMarker.getKey(pos));
+    }
+
+    public boolean method_32365(int i, int j, byte b) {
+        byte c = this.colors[i + j * 128];
+        if (c != b) {
+            this.method_32370(i, j, b);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public void method_32370(int i, int j, byte b) {
+        this.colors[i + j * 128] = b;
+        this.markDirty(i, j);
+    }
+
+    public boolean method_32372() {
+        for (MapIcon mapIcon : this.icons.values()) {
+            if (mapIcon.getType() == MapIcon.Type.MANSION || mapIcon.getType() == MapIcon.Type.MONUMENT) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void method_32369(MapIcon[] mapIcons) {
+        this.icons.clear();
+
+        for (int i = 0; i < mapIcons.length; i++) {
+            MapIcon mapIcon = mapIcons[i];
+            this.icons.put("icon-" + i, mapIcon);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Iterable<MapIcon> method_32373() {
+        return this.icons.values();
     }
 
     public class PlayerUpdateTracker {
@@ -394,48 +448,52 @@ public class MapState extends PersistentState {
         private int startZ;
         private int endX = 127;
         private int endZ = 127;
+        private boolean field_27891 = true;
         private int emptyPacketsRequested;
         public int field_131;
 
-        public PlayerUpdateTracker(PlayerEntity playerEntity) {
+        private PlayerUpdateTracker(PlayerEntity playerEntity) {
             this.player = playerEntity;
         }
 
-        @Nullable
-        public Packet<?> getPacket(ItemStack stack) {
-            if (this.dirty) {
-                this.dirty = false;
-                return new MapUpdateS2CPacket(
-                    FilledMapItem.getMapId(stack),
-                    MapState.this.scale,
-                    MapState.this.showIcons,
-                    MapState.this.locked,
-                    MapState.this.icons.values(),
-                    MapState.this.colors,
-                    this.startX,
-                    this.startZ,
-                    this.endX + 1 - this.startX,
-                    this.endZ + 1 - this.startZ
-                );
-            } else {
-                return this.emptyPacketsRequested++ % 5 == 0
-                    ? new MapUpdateS2CPacket(
-                        FilledMapItem.getMapId(stack),
-                        MapState.this.scale,
-                        MapState.this.showIcons,
-                        MapState.this.locked,
-                        MapState.this.icons.values(),
-                        MapState.this.colors,
-                        0,
-                        0,
-                        0,
-                        0
-                    )
-                    : null;
+        private class_22$class_5637 method_32375() {
+            int i = this.startX;
+            int j = this.startZ;
+            int k = this.endX + 1 - this.startX;
+            int l = this.endZ + 1 - this.startZ;
+            byte[] bs = new byte[k * l];
+
+            for (int m = 0; m < k; m++) {
+                for (int n = 0; n < l; n++) {
+                    bs[m + n * k] = MapState.this.colors[i + m + (j + n) * 128];
+                }
             }
+
+            return new class_22$class_5637(i, j, k, l, bs);
         }
 
-        public void markDirty(int x, int z) {
+        @Nullable
+        private Packet<?> getPacket(int i) {
+            class_22$class_5637 lvt2;
+            if (this.dirty) {
+                this.dirty = false;
+                lvt2 = this.method_32375();
+            } else {
+                lvt2 = null;
+            }
+
+            Collection<MapIcon> collection;
+            if (this.field_27891 && this.emptyPacketsRequested++ % 5 == 0) {
+                this.field_27891 = false;
+                collection = MapState.this.icons.values();
+            } else {
+                collection = null;
+            }
+
+            return collection == null && lvt2 == null ? null : new MapUpdateS2CPacket(i, MapState.this.scale, MapState.this.locked, collection, lvt2);
+        }
+
+        private void markDirty(int x, int z) {
             if (this.dirty) {
                 this.startX = Math.min(this.startX, x);
                 this.startZ = Math.min(this.startZ, z);
@@ -448,6 +506,10 @@ public class MapState extends PersistentState {
                 this.endX = x;
                 this.endZ = z;
             }
+        }
+
+        private void method_32379() {
+            this.field_27891 = true;
         }
     }
 }

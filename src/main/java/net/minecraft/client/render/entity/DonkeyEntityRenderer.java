@@ -5,7 +5,6 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5617;
 import net.minecraft.client.render.entity.model.DonkeyEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.entity.EntityType;
@@ -20,8 +19,8 @@ public class DonkeyEntityRenderer<T extends AbstractDonkeyEntity> extends HorseB
         )
     );
 
-    public DonkeyEntityRenderer(class_5617.class_5618 lvt1, float scale, EntityModelLayer entityModelLayer) {
-        super(lvt1, new DonkeyEntityModel<>(lvt1.method_32167(entityModelLayer)), scale);
+    public DonkeyEntityRenderer(EntityRendererFactory.Context ctx, float scale, EntityModelLayer layer) {
+        super(ctx, new DonkeyEntityModel<>(ctx.getPart(layer)), scale);
     }
 
     public Identifier getTexture(T abstractDonkeyEntity) {

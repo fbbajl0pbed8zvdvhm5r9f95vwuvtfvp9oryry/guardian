@@ -103,7 +103,7 @@ public abstract class Language {
 
     @Environment(EnvType.CLIENT)
     public List<OrderedText> reorder(List<StringVisitable> texts) {
-        return texts.stream().map(getInstance()::reorder).collect(ImmutableList.toImmutableList());
+        return texts.stream().map(this::reorder).collect(ImmutableList.toImmutableList());
     }
 }
 

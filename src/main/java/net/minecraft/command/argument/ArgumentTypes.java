@@ -94,8 +94,8 @@ public class ArgumentTypes {
     }
 
     @Nullable
-    private static ArgumentTypes.Entry<?> byId(Identifier identifier) {
-        return idMap.get(identifier);
+    private static ArgumentTypes.Entry<?> byId(Identifier id) {
+        return idMap.get(id);
     }
 
     @Nullable

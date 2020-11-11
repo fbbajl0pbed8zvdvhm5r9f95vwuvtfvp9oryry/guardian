@@ -175,11 +175,11 @@ public class FeatureUpdater {
                 }
 
                 String string6 = string + "_index";
-                ChunkUpdateState chunkUpdateState = persistentStateManager.getOrCreate(() -> new ChunkUpdateState(string6), string6);
+                ChunkUpdateState chunkUpdateState = persistentStateManager.getOrCreate(ChunkUpdateState::method_32358, ChunkUpdateState::new, string6);
                 if (!chunkUpdateState.getAll().isEmpty()) {
                     this.updateStates.put(string, chunkUpdateState);
                 } else {
-                    ChunkUpdateState chunkUpdateState2 = new ChunkUpdateState(string6);
+                    ChunkUpdateState chunkUpdateState2 = new ChunkUpdateState();
                     this.updateStates.put(string, chunkUpdateState2);
 
                     for (String string7 : compoundTag.getKeys()) {

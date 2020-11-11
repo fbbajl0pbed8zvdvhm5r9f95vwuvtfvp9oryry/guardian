@@ -302,6 +302,10 @@ public class PlayerInventory implements Inventory, Nameable {
     }
 
     public void offerOrDrop(ItemStack itemStack) {
+        this.method_32338(itemStack, true);
+    }
+
+    public void method_32338(ItemStack itemStack, boolean bl) {
         while (!itemStack.isEmpty()) {
             int i = this.getOccupiedSlotWithRoomForStack(itemStack);
             if (i == -1) {
@@ -314,7 +318,7 @@ public class PlayerInventory implements Inventory, Nameable {
             }
 
             int j = itemStack.getMaxCount() - this.getStack(i).getCount();
-            if (this.insertStack(i, itemStack.split(j)) && this.player instanceof ServerPlayerEntity) {
+            if (this.insertStack(i, itemStack.split(j)) && bl && this.player instanceof ServerPlayerEntity) {
                 ((ServerPlayerEntity)this.player).networkHandler.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(-2, i, this.getStack(i)));
             }
         }
@@ -492,6 +496,11 @@ public class PlayerInventory implements Inventory, Nameable {
         return new TranslatableText("container.inventory");
     }
 
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmorStack(int slot) {
+        return this.armor.get(slot);
+    }
+
     public void damageArmor(DamageSource damageSource, float f) {
         if (!(f <= 0.0F)) {
             f /= 4.0F;
@@ -511,11 +520,6 @@ public class PlayerInventory implements Inventory, Nameable {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmorStack(int slot) {
-        return this.armor.get(slot);
-    }
-
     public void dropAll() {
         for (List<ItemStack> list : this.combinedInventory) {
             for (int i = 0; i < list.size(); i++) {
@@ -533,13 +537,13 @@ public class PlayerInventory implements Inventory, Nameable {
         this.changeCount++;
     }
 
+    public void setCursorStack(ItemStack stack) {
+        this.cursorStack = stack;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getChangeCount() {
         return this.changeCount;
-    }
-
-    public void setCursorStack(ItemStack stack) {
-        this.cursorStack = stack;
     }
 
     public ItemStack getCursorStack() {
@@ -563,6 +567,14 @@ public class PlayerInventory implements Inventory, Nameable {
         return false;
     }
 
+    public void clone(PlayerInventory other) {
+        for (int i = 0; i < this.size(); i++) {
+            this.setStack(i, other.getStack(i));
+        }
+
+        this.selectedSlot = other.selectedSlot;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean contains(Tag<Item> tag) {
         for (List<ItemStack> list : this.combinedInventory) {
@@ -574,14 +586,6 @@ public class PlayerInventory implements Inventory, Nameable {
         }
 
         return false;
-    }
-
-    public void clone(PlayerInventory other) {
-        for (int i = 0; i < this.size(); i++) {
-            this.setStack(i, other.getStack(i));
-        }
-
-        this.selectedSlot = other.selectedSlot;
     }
 
     @Override

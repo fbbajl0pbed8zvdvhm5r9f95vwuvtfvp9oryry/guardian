@@ -9,8 +9,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.AbstractSkullBlock;
-import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -526,7 +524,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public boolean tryEquip(ItemStack equipment) {
-        EquipmentSlot equipmentSlot = getPreferredEquipmentSlot(equipment);
+        EquipmentSlot equipmentSlot = method_32326(equipment);
         ItemStack itemStack = this.getEquippedStack(equipmentSlot);
         boolean bl = this.prefersNewEquipment(equipment, itemStack);
         if (bl && this.canPickupItem(equipment)) {
@@ -903,21 +901,6 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    public static EquipmentSlot getPreferredEquipmentSlot(ItemStack stack) {
-        Item item = stack.getItem();
-        if (!stack.isOf(Blocks.CARVED_PUMPKIN.asItem()) && (!(item instanceof BlockItem) || !(((BlockItem)item).getBlock() instanceof AbstractSkullBlock))) {
-            if (item instanceof ArmorItem) {
-                return ((ArmorItem)item).getSlotType();
-            } else if (stack.isOf(Items.ELYTRA)) {
-                return EquipmentSlot.CHEST;
-            } else {
-                return stack.isOf(Items.SHIELD) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
-            }
-        } else {
-            return EquipmentSlot.HEAD;
-        }
-    }
-
     @Nullable
     public static Item getEquipmentForSlot(EquipmentSlot equipmentSlot, int equipmentLevel) {
         switch (equipmentSlot) {
@@ -1045,7 +1028,7 @@ public abstract class MobEntity extends LivingEntity {
 
     @Override
     public boolean canEquip(ItemStack stack) {
-        EquipmentSlot equipmentSlot = getPreferredEquipmentSlot(stack);
+        EquipmentSlot equipmentSlot = method_32326(stack);
         return this.getEquippedStack(equipmentSlot).isEmpty() && this.canPickUpLoot();
     }
 
@@ -1245,12 +1228,6 @@ public abstract class MobEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setHoldingEntityId(int id) {
-        this.holdingEntityId = id;
-        this.detachLeash(false, false);
-    }
-
     @Override
     public boolean startRiding(Entity entity, boolean force) {
         boolean bl = super.startRiding(entity, force);
@@ -1259,6 +1236,12 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         return bl;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setHoldingEntityId(int id) {
+        this.holdingEntityId = id;
+        this.detachLeash(false, false);
     }
 
     private void deserializeLeashTag() {
@@ -1284,44 +1267,8 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Override
-    public boolean equip(int slot, ItemStack item) {
-        EquipmentSlot equipmentSlot;
-        if (slot == 98) {
-            equipmentSlot = EquipmentSlot.MAINHAND;
-        } else if (slot == 99) {
-            equipmentSlot = EquipmentSlot.OFFHAND;
-        } else if (slot == 100 + EquipmentSlot.HEAD.getEntitySlotId()) {
-            equipmentSlot = EquipmentSlot.HEAD;
-        } else if (slot == 100 + EquipmentSlot.CHEST.getEntitySlotId()) {
-            equipmentSlot = EquipmentSlot.CHEST;
-        } else if (slot == 100 + EquipmentSlot.LEGS.getEntitySlotId()) {
-            equipmentSlot = EquipmentSlot.LEGS;
-        } else {
-            if (slot != 100 + EquipmentSlot.FEET.getEntitySlotId()) {
-                return false;
-            }
-
-            equipmentSlot = EquipmentSlot.FEET;
-        }
-
-        if (!item.isEmpty() && !canEquipmentSlotContain(equipmentSlot, item) && equipmentSlot != EquipmentSlot.HEAD) {
-            return false;
-        }
-
-        this.equipStack(equipmentSlot, item);
-        return true;
-    }
-
-    @Override
     public boolean isLogicalSideForUpdatingMovement() {
         return this.canBeControlledByRider() && super.isLogicalSideForUpdatingMovement();
-    }
-
-    public static boolean canEquipmentSlotContain(EquipmentSlot slot, ItemStack item) {
-        EquipmentSlot equipmentSlot = getPreferredEquipmentSlot(item);
-        return equipmentSlot == slot
-            || equipmentSlot == EquipmentSlot.MAINHAND && slot == EquipmentSlot.OFFHAND
-            || equipmentSlot == EquipmentSlot.OFFHAND && slot == EquipmentSlot.MAINHAND;
     }
 
     @Override
@@ -1417,7 +1364,8 @@ public abstract class MobEntity extends LivingEntity {
         if (this.world.isDay() && !this.world.isClient) {
             float f = this.getBrightnessAtEyes();
             BlockPos blockPos = new BlockPos(this.getX(), this.getEyeY(), this.getZ());
-            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !this.isWet() && this.world.isSkyVisible(blockPos)) {
+            boolean bl = this.isWet() || this.inPowderSnow;
+            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.world.isSkyVisible(blockPos)) {
                 return true;
             }
         }

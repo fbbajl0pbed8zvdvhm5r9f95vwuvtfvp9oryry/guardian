@@ -78,6 +78,7 @@ public class InGameHud extends DrawableHelper {
     private static final Identifier WIDGETS_TEXTURE = new Identifier("textures/gui/widgets.png");
     private static final Identifier PUMPKIN_BLUR = new Identifier("textures/misc/pumpkinblur.png");
     private static final Identifier SPYGLASS_SCOPE = new Identifier("textures/misc/spyglass_scope.png");
+    private static final Identifier POWDER_SNOW_OUTLINE = new Identifier("textures/misc/powder_snow_outline.png");
     private static final Text DEMO_EXPIRED_MESSAGE = new TranslatableText("demo.demoExpired");
     private final Random random = new Random();
     private final MinecraftClient client;
@@ -111,6 +112,7 @@ public class InGameHud extends DrawableHelper {
     private int scaledWidth;
     private int scaledHeight;
     private final Map<MessageType, List<ClientChatListener>> listeners = Maps.newHashMap();
+    private float spyglassScale;
 
     public InGameHud(MinecraftClient client) {
         this.client = client;
@@ -153,18 +155,27 @@ public class InGameHud extends DrawableHelper {
             RenderSystem.defaultBlendFunc();
         }
 
-        ItemStack itemStack = this.client.player.getInventory().getArmorStack(3);
+        float f = this.client.getLastFrameDuration();
+        this.spyglassScale = MathHelper.lerp(0.5F * f, this.spyglassScale, 1.125F);
         if (this.client.options.getPerspective().isFirstPerson()) {
             if (this.client.player.isUsingSpyglass()) {
-                this.renderOverlay(SPYGLASS_SCOPE, 0.5F, -16777216);
-            } else if (itemStack.isOf(Blocks.CARVED_PUMPKIN.asItem())) {
-                this.renderOverlay(PUMPKIN_BLUR);
+                this.renderSpyglassOverlay(this.spyglassScale);
+            } else {
+                this.spyglassScale = 0.5F;
+                ItemStack itemStack = this.client.player.getInventory().getArmorStack(3);
+                if (itemStack.isOf(Blocks.CARVED_PUMPKIN.asItem())) {
+                    this.renderOverlay(PUMPKIN_BLUR, 1.0F);
+                }
             }
         }
 
-        float f = MathHelper.lerp(tickDelta, this.client.player.lastNauseaStrength, this.client.player.nextNauseaStrength);
-        if (f > 0.0F && !this.client.player.hasStatusEffect(StatusEffects.NAUSEA)) {
-            this.renderPortalOverlay(f);
+        if (this.client.player.getFrozenTicks() > 0) {
+            this.renderOverlay(POWDER_SNOW_OUTLINE, this.client.player.getFreezingScale());
+        }
+
+        float g = MathHelper.lerp(tickDelta, this.client.player.lastNauseaStrength, this.client.player.nextNauseaStrength);
+        if (g > 0.0F && !this.client.player.hasStatusEffect(StatusEffects.NAUSEA)) {
+            this.renderPortalOverlay(g);
         }
 
         if (this.client.interactionManager.getCurrentGameMode() == GameMode.SPECTATOR) {
@@ -209,14 +220,14 @@ public class InGameHud extends DrawableHelper {
             this.client.getProfiler().push("sleep");
             RenderSystem.disableDepthTest();
             RenderSystem.disableAlphaTest();
-            float g = this.client.player.getSleepTimer();
-            float h = g / 100.0F;
-            if (h > 1.0F) {
-                h = 1.0F - (g - 100.0F) / 10.0F;
+            float h = this.client.player.getSleepTimer();
+            float j = h / 100.0F;
+            if (j > 1.0F) {
+                j = 1.0F - (h - 100.0F) / 10.0F;
             }
 
-            int j = (int)(220.0F * h) << 24 | 1052704;
-            fill(matrices, 0, 0, this.scaledWidth, this.scaledHeight, j);
+            int k = (int)(220.0F * j) << 24 | 1052704;
+            fill(matrices, 0, 0, this.scaledWidth, this.scaledHeight, k);
             RenderSystem.enableAlphaTest();
             RenderSystem.enableDepthTest();
             this.client.getProfiler().pop();
@@ -235,26 +246,26 @@ public class InGameHud extends DrawableHelper {
         if (!this.client.options.hudHidden) {
             if (this.overlayMessage != null && this.overlayRemaining > 0) {
                 this.client.getProfiler().push("overlayMessage");
-                float k = this.overlayRemaining - tickDelta;
-                int l = (int)(k * 255.0F / 20.0F);
-                if (l > 255) {
-                    l = 255;
+                float l = this.overlayRemaining - tickDelta;
+                int m = (int)(l * 255.0F / 20.0F);
+                if (m > 255) {
+                    m = 255;
                 }
 
-                if (l > 8) {
+                if (m > 8) {
                     RenderSystem.pushMatrix();
                     RenderSystem.translatef(this.scaledWidth / 2, this.scaledHeight - 68, 0.0F);
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
-                    int m = 16777215;
+                    int n = 16777215;
                     if (this.overlayTinted) {
-                        m = MathHelper.hsvToRgb(k / 50.0F, 0.7F, 0.6F) & 16777215;
+                        n = MathHelper.hsvToRgb(l / 50.0F, 0.7F, 0.6F) & 16777215;
                     }
 
-                    int n = l << 24 & 0xFF000000;
-                    int o = textRenderer.getWidth(this.overlayMessage);
-                    this.drawTextBackground(matrices, textRenderer, -4, o, 16777215 | n);
-                    textRenderer.draw(matrices, this.overlayMessage, -o / 2, -4.0F, m | n);
+                    int o = m << 24 & 0xFF000000;
+                    int p = textRenderer.getWidth(this.overlayMessage);
+                    this.drawTextBackground(matrices, textRenderer, -4, p, 16777215 | o);
+                    textRenderer.draw(matrices, this.overlayMessage, -p / 2, -4.0F, n | o);
                     RenderSystem.disableBlend();
                     RenderSystem.popMatrix();
                 }
@@ -264,36 +275,36 @@ public class InGameHud extends DrawableHelper {
 
             if (this.title != null && this.titleTotalTicks > 0) {
                 this.client.getProfiler().push("titleAndSubtitle");
-                float p = this.titleTotalTicks - tickDelta;
-                int q = 255;
+                float q = this.titleTotalTicks - tickDelta;
+                int r = 255;
                 if (this.titleTotalTicks > this.titleFadeOutTicks + this.titleRemainTicks) {
-                    float r = this.titleFadeInTicks + this.titleRemainTicks + this.titleFadeOutTicks - p;
-                    q = (int)(r * 255.0F / this.titleFadeInTicks);
+                    float s = this.titleFadeInTicks + this.titleRemainTicks + this.titleFadeOutTicks - q;
+                    r = (int)(s * 255.0F / this.titleFadeInTicks);
                 }
 
                 if (this.titleTotalTicks <= this.titleFadeOutTicks) {
-                    q = (int)(p * 255.0F / this.titleFadeOutTicks);
+                    r = (int)(q * 255.0F / this.titleFadeOutTicks);
                 }
 
-                q = MathHelper.clamp(q, 0, 255);
-                if (q > 8) {
+                r = MathHelper.clamp(r, 0, 255);
+                if (r > 8) {
                     RenderSystem.pushMatrix();
                     RenderSystem.translatef(this.scaledWidth / 2, this.scaledHeight / 2, 0.0F);
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
                     RenderSystem.pushMatrix();
                     RenderSystem.scalef(4.0F, 4.0F, 4.0F);
-                    int s = q << 24 & 0xFF000000;
-                    int t = textRenderer.getWidth(this.title);
-                    this.drawTextBackground(matrices, textRenderer, -10, t, 16777215 | s);
-                    textRenderer.drawWithShadow(matrices, this.title, -t / 2, -10.0F, 16777215 | s);
+                    int t = r << 24 & 0xFF000000;
+                    int u = textRenderer.getWidth(this.title);
+                    this.drawTextBackground(matrices, textRenderer, -10, u, 16777215 | t);
+                    textRenderer.drawWithShadow(matrices, this.title, -u / 2, -10.0F, 16777215 | t);
                     RenderSystem.popMatrix();
                     if (this.subtitle != null) {
                         RenderSystem.pushMatrix();
                         RenderSystem.scalef(2.0F, 2.0F, 2.0F);
-                        int u = textRenderer.getWidth(this.subtitle);
-                        this.drawTextBackground(matrices, textRenderer, 5, u, 16777215 | s);
-                        textRenderer.drawWithShadow(matrices, this.subtitle, -u / 2, 5.0F, 16777215 | s);
+                        int v = textRenderer.getWidth(this.subtitle);
+                        this.drawTextBackground(matrices, textRenderer, 5, v, 16777215 | t);
+                        textRenderer.drawWithShadow(matrices, this.subtitle, -v / 2, 5.0F, 16777215 | t);
                         RenderSystem.popMatrix();
                     }
 
@@ -309,9 +320,9 @@ public class InGameHud extends DrawableHelper {
             ScoreboardObjective scoreboardObjective = null;
             Team team = scoreboard.getPlayerTeam(this.client.player.getEntityName());
             if (team != null) {
-                int v = team.getColor().getColorIndex();
-                if (v >= 0) {
-                    scoreboardObjective = scoreboard.getObjectiveForSlot(3 + v);
+                int w = team.getColor().getColorIndex();
+                if (w >= 0) {
+                    scoreboardObjective = scoreboard.getObjectiveForSlot(3 + w);
                 }
             }
 
@@ -644,7 +655,7 @@ public class InGameHud extends DrawableHelper {
 
         for (ScoreboardPlayerScore scoreboardPlayerScore : collection) {
             Team team = scoreboard.getPlayerTeam(scoreboardPlayerScore.getPlayerName());
-            Text text2 = Team.modifyText(team, new LiteralText(scoreboardPlayerScore.getPlayerName()));
+            Text text2 = Team.decorateName(team, new LiteralText(scoreboardPlayerScore.getPlayerName()));
             list2.add(Pair.of(scoreboardPlayerScore, text2));
             j = Math.max(j, this.getFontRenderer().getWidth(text2) + k + this.getFontRenderer().getWidth(Integer.toString(scoreboardPlayerScore.getScore())));
         }
@@ -782,6 +793,8 @@ public class InGameHud extends DrawableHelper {
                     ab += 36;
                 } else if (playerEntity.hasStatusEffect(StatusEffects.WITHER)) {
                     ab += 72;
+                } else if (playerEntity.isFreezing()) {
+                    ab += 126;
                 }
 
                 int bb = 0;
@@ -927,72 +940,70 @@ public class InGameHud extends DrawableHelper {
         }
     }
 
-    private void renderOverlay(Identifier texture) {
-        this.renderOverlay(texture, 0.0F, 0);
-    }
-
-    private void renderOverlay(Identifier texture, float scale, int color) {
+    private void renderOverlay(Identifier texture, float opacity) {
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.defaultBlendFunc();
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, opacity);
         RenderSystem.disableAlphaTest();
         this.client.getTextureManager().bindTexture(texture);
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
-        if (scale == 0.0F) {
-            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-            bufferBuilder.vertex(0.0, this.scaledHeight, -90.0).texture(0.0F, 1.0F).next();
-            bufferBuilder.vertex(this.scaledWidth, this.scaledHeight, -90.0).texture(1.0F, 1.0F).next();
-            bufferBuilder.vertex(this.scaledWidth, 0.0, -90.0).texture(1.0F, 0.0F).next();
-            bufferBuilder.vertex(0.0, 0.0, -90.0).texture(0.0F, 0.0F).next();
-            tessellator.draw();
-        } else {
-            float f = Math.min(this.scaledWidth, this.scaledHeight);
-            float g = f * scale;
-            float h = Math.min(this.scaledWidth / f, this.scaledHeight / g);
-            float i = f * h;
-            float j = g * h;
-            float k = (this.scaledWidth - i) / 2.0F;
-            float l = (this.scaledHeight - j) / 2.0F;
-            float m = k + i;
-            float n = l + j;
-            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-            bufferBuilder.vertex(k, n, -90.0).texture(0.0F, 1.0F).next();
-            bufferBuilder.vertex(m, n, -90.0).texture(1.0F, 1.0F).next();
-            bufferBuilder.vertex(m, l, -90.0).texture(1.0F, 0.0F).next();
-            bufferBuilder.vertex(k, l, -90.0).texture(0.0F, 0.0F).next();
-            tessellator.draw();
-            int o = BackgroundHelper.ColorMixer.getRed(color);
-            int p = BackgroundHelper.ColorMixer.getGreen(color);
-            int q = BackgroundHelper.ColorMixer.getBlue(color);
-            int r = BackgroundHelper.ColorMixer.getAlpha(color);
-            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-            bufferBuilder.vertex(0.0, this.scaledHeight, -90.0).color(o, p, q, r).next();
-            bufferBuilder.vertex(this.scaledWidth, this.scaledHeight, -90.0).color(o, p, q, r).next();
-            bufferBuilder.vertex(this.scaledWidth, n, -90.0).color(o, p, q, r).next();
-            bufferBuilder.vertex(0.0, n, -90.0).color(o, p, q, r).next();
-            tessellator.draw();
-            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-            bufferBuilder.vertex(0.0, l, -90.0).color(o, p, q, r).next();
-            bufferBuilder.vertex(this.scaledWidth, l, -90.0).color(o, p, q, r).next();
-            bufferBuilder.vertex(this.scaledWidth, 0.0, -90.0).color(o, p, q, r).next();
-            bufferBuilder.vertex(0.0, 0.0, -90.0).color(o, p, q, r).next();
-            tessellator.draw();
-            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-            bufferBuilder.vertex(0.0, n, -90.0).color(o, p, q, r).next();
-            bufferBuilder.vertex(k, n, -90.0).color(o, p, q, r).next();
-            bufferBuilder.vertex(k, l, -90.0).color(o, p, q, r).next();
-            bufferBuilder.vertex(0.0, l, -90.0).color(o, p, q, r).next();
-            tessellator.draw();
-            bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-            bufferBuilder.vertex(m, n, -90.0).color(o, p, q, r).next();
-            bufferBuilder.vertex(this.scaledWidth, n, -90.0).color(o, p, q, r).next();
-            bufferBuilder.vertex(this.scaledWidth, l, -90.0).color(o, p, q, r).next();
-            bufferBuilder.vertex(m, l, -90.0).color(o, p, q, r).next();
-            tessellator.draw();
-        }
+        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+        bufferBuilder.vertex(0.0, this.scaledHeight, -90.0).texture(0.0F, 1.0F).next();
+        bufferBuilder.vertex(this.scaledWidth, this.scaledHeight, -90.0).texture(1.0F, 1.0F).next();
+        bufferBuilder.vertex(this.scaledWidth, 0.0, -90.0).texture(1.0F, 0.0F).next();
+        bufferBuilder.vertex(0.0, 0.0, -90.0).texture(0.0F, 0.0F).next();
+        tessellator.draw();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
+        RenderSystem.enableAlphaTest();
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+    }
 
+    private void renderSpyglassOverlay(float scale) {
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableAlphaTest();
+        this.client.getTextureManager().bindTexture(SPYGLASS_SCOPE);
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        float f = Math.min(this.scaledWidth, this.scaledHeight);
+        float g = f;
+        float h = Math.min(this.scaledWidth / f, this.scaledHeight / g) * scale;
+        float i = f * h;
+        float j = g * h;
+        float k = (this.scaledWidth - i) / 2.0F;
+        float l = (this.scaledHeight - j) / 2.0F;
+        float m = k + i;
+        float n = l + j;
+        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+        bufferBuilder.vertex(k, n, -90.0).texture(0.0F, 1.0F).next();
+        bufferBuilder.vertex(m, n, -90.0).texture(1.0F, 1.0F).next();
+        bufferBuilder.vertex(m, l, -90.0).texture(1.0F, 0.0F).next();
+        bufferBuilder.vertex(k, l, -90.0).texture(0.0F, 0.0F).next();
+        tessellator.draw();
+        RenderSystem.disableTexture();
+        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        bufferBuilder.vertex(0.0, this.scaledHeight, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(this.scaledWidth, this.scaledHeight, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(this.scaledWidth, n, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(0.0, n, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(0.0, l, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(this.scaledWidth, l, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(this.scaledWidth, 0.0, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(0.0, 0.0, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(0.0, n, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(k, n, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(k, l, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(0.0, l, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(m, n, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(this.scaledWidth, n, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(this.scaledWidth, l, -90.0).color(0, 0, 0, 255).next();
+        bufferBuilder.vertex(m, l, -90.0).color(0, 0, 0, 255).next();
+        tessellator.draw();
+        RenderSystem.enableTexture();
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
         RenderSystem.enableAlphaTest();
@@ -1201,7 +1212,7 @@ public class InGameHud extends DrawableHelper {
         return this.spectatorHud;
     }
 
-    public PlayerListHud getPlayerListWidget() {
+    public PlayerListHud getPlayerListHud() {
         return this.playerListHud;
     }
 

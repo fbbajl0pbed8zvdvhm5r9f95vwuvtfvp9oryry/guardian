@@ -2,13 +2,13 @@ package net.minecraft.client.render.entity.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5603;
-import net.minecraft.class_5605;
-import net.minecraft.class_5606;
-import net.minecraft.class_5607;
-import net.minecraft.class_5609;
-import net.minecraft.class_5610;
+import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.model.ModelPartBuilder;
+import net.minecraft.client.model.ModelPartData;
+import net.minecraft.client.model.ModelTransform;
+import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.util.math.Dilation;
 import net.minecraft.entity.passive.SheepEntity;
 
 @Environment(EnvType.CLIENT)
@@ -19,25 +19,25 @@ public class SheepWoolEntityModel<T extends SheepEntity> extends QuadrupedEntity
         super(modelPart, false, 8.0F, 4.0F, 2.0F, 2.0F, 24);
     }
 
-    public static class_5607 method_32037() {
-        class_5609 lvt0 = new class_5609();
-        class_5610 lvt1 = lvt0.method_32111();
-        lvt1.method_32117(
+    public static TexturedModelData getTexturedModelData() {
+        ModelData modelData = new ModelData();
+        ModelPartData modelPartData = modelData.getRoot();
+        modelPartData.addChild(
             "head",
-            class_5606.method_32108().method_32101(0, 0).method_32098(-3.0F, -4.0F, -4.0F, 6.0F, 6.0F, 6.0F, new class_5605(0.6F)),
-            class_5603.method_32090(0.0F, 6.0F, -8.0F)
+            ModelPartBuilder.create().uv(0, 0).cuboid(-3.0F, -4.0F, -4.0F, 6.0F, 6.0F, 6.0F, new Dilation(0.6F)),
+            ModelTransform.pivot(0.0F, 6.0F, -8.0F)
         );
-        lvt1.method_32117(
+        modelPartData.addChild(
             "body",
-            class_5606.method_32108().method_32101(28, 8).method_32098(-4.0F, -10.0F, -7.0F, 8.0F, 16.0F, 6.0F, new class_5605(1.75F)),
-            class_5603.method_32091(0.0F, 5.0F, 2.0F, (float) (Math.PI / 2), 0.0F, 0.0F)
+            ModelPartBuilder.create().uv(28, 8).cuboid(-4.0F, -10.0F, -7.0F, 8.0F, 16.0F, 6.0F, new Dilation(1.75F)),
+            ModelTransform.of(0.0F, 5.0F, 2.0F, (float) (Math.PI / 2), 0.0F, 0.0F)
         );
-        class_5606 lvt2 = class_5606.method_32108().method_32101(0, 16).method_32098(-2.0F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, new class_5605(0.5F));
-        lvt1.method_32117("right_hind_leg", lvt2, class_5603.method_32090(-3.0F, 12.0F, 7.0F));
-        lvt1.method_32117("left_hind_leg", lvt2, class_5603.method_32090(3.0F, 12.0F, 7.0F));
-        lvt1.method_32117("right_front_leg", lvt2, class_5603.method_32090(-3.0F, 12.0F, -5.0F));
-        lvt1.method_32117("left_front_leg", lvt2, class_5603.method_32090(3.0F, 12.0F, -5.0F));
-        return class_5607.method_32110(lvt0, 64, 32);
+        ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(0, 16).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 6.0F, 4.0F, new Dilation(0.5F));
+        modelPartData.addChild("right_hind_leg", modelPartBuilder, ModelTransform.pivot(-3.0F, 12.0F, 7.0F));
+        modelPartData.addChild("left_hind_leg", modelPartBuilder, ModelTransform.pivot(3.0F, 12.0F, 7.0F));
+        modelPartData.addChild("right_front_leg", modelPartBuilder, ModelTransform.pivot(-3.0F, 12.0F, -5.0F));
+        modelPartData.addChild("left_front_leg", modelPartBuilder, ModelTransform.pivot(3.0F, 12.0F, -5.0F));
+        return TexturedModelData.of(modelData, 64, 32);
     }
 
     public void animateModel(T sheepEntity, float f, float g, float h) {

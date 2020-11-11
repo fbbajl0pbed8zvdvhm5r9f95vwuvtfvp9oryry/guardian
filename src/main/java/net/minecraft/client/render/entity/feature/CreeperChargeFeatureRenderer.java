@@ -2,10 +2,10 @@ package net.minecraft.client.render.entity.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5599;
 import net.minecraft.client.render.entity.model.CreeperEntityModel;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
+import net.minecraft.client.render.entity.model.EntityModelLoader;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.util.Identifier;
 
@@ -15,10 +15,10 @@ public class CreeperChargeFeatureRenderer extends EnergySwirlOverlayFeatureRende
     private final CreeperEntityModel<CreeperEntity> model;
 
     public CreeperChargeFeatureRenderer(
-        FeatureRendererContext<CreeperEntity, CreeperEntityModel<CreeperEntity>> featureRendererContext, class_5599 synchronousResourceReloadListener
+        FeatureRendererContext<CreeperEntity, CreeperEntityModel<CreeperEntity>> featureRendererContext, EntityModelLoader entityModelLoader
     ) {
         super(featureRendererContext);
-        this.model = new CreeperEntityModel<>(synchronousResourceReloadListener.method_32072(EntityModelLayers.CREEPER_ARMOR));
+        this.model = new CreeperEntityModel<>(entityModelLoader.getModelPart(EntityModelLayers.CREEPER_ARMOR));
     }
 
     @Override

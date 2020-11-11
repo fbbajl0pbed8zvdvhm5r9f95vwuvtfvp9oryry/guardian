@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5617;
 import net.minecraft.client.render.entity.feature.HeadFeatureRenderer;
 import net.minecraft.client.render.entity.feature.VillagerClothingFeatureRenderer;
 import net.minecraft.client.render.entity.feature.VillagerHeldItemFeatureRenderer;
@@ -16,10 +15,10 @@ import net.minecraft.util.Identifier;
 public class VillagerEntityRenderer extends MobEntityRenderer<VillagerEntity, VillagerResemblingModel<VillagerEntity>> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/villager/villager.png");
 
-    public VillagerEntityRenderer(class_5617.class_5618 lvt1) {
-        super(lvt1, new VillagerResemblingModel<>(lvt1.method_32167(EntityModelLayers.VILLAGER)), 0.5F);
-        this.addFeature(new HeadFeatureRenderer<>(this, lvt1.method_32170()));
-        this.addFeature(new VillagerClothingFeatureRenderer<>(this, lvt1.method_32169(), "villager"));
+    public VillagerEntityRenderer(EntityRendererFactory.Context context) {
+        super(context, new VillagerResemblingModel<>(context.getPart(EntityModelLayers.VILLAGER)), 0.5F);
+        this.addFeature(new HeadFeatureRenderer<>(this, context.getModelLoader()));
+        this.addFeature(new VillagerClothingFeatureRenderer<>(this, context.getResourceManager(), "villager"));
         this.addFeature(new VillagerHeldItemFeatureRenderer<>(this));
     }
 

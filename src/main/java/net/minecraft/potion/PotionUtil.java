@@ -26,7 +26,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.Registry;
 
 public class PotionUtil {
-    private static final MutableText field_25817 = new TranslatableText("effect.none").formatted(Formatting.GRAY);
+    private static final Text field_25817 = new TranslatableText("effect.none").formatted(Formatting.GRAY);
 
     public static List<StatusEffectInstance> getPotionEffects(ItemStack stack) {
         return getPotionEffects(stack.getTag());
