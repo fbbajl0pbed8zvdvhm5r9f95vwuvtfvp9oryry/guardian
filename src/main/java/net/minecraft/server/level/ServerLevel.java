@@ -194,7 +194,9 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.updateSkyBrightness();
         this.prepareWeather();
         this.getWorldBorder().setAbsoluteMaxSize(minecraftServer.getAbsoluteMaxWorldSize());
-        this.raids = (Raids)this.getDataStorage().computeIfAbsent(() -> {
+        this.raids = (Raids)this.getDataStorage().computeIfAbsent((compoundTag) -> {
+            return Raids.load(this, compoundTag);
+        }, () -> {
             return new Raids(this);
         }, Raids.getFileId(this.dimensionType()));
         if (!minecraftServer.isSingleplayer()) {
@@ -467,13 +469,14 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 this.setBlockAndUpdate(blockPos3, Blocks.ICE.defaultBlockState());
             }
 
-            if (bl && biome.shouldSnow(this, blockPos2)) {
-                this.setBlockAndUpdate(blockPos2, Blocks.SNOW.defaultBlockState());
-            }
+            if (bl) {
+                if (biome.shouldSnow(this, blockPos2)) {
+                    this.setBlockAndUpdate(blockPos2, Blocks.SNOW.defaultBlockState());
+                }
 
-            if (bl && this.getBiome(blockPos3).getPrecipitation() == Biome.Precipitation.RAIN) {
                 BlockState blockState = this.getBlockState(blockPos3);
-                blockState.getBlock().handleRain(blockState, this, blockPos3);
+                Biome.Precipitation precipitation = this.getBiome(blockPos3).getPrecipitation();
+                blockState.getBlock().handlePrecipitation(blockState, this, blockPos3, precipitation);
             }
         }
 
@@ -512,7 +515,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private Optional<BlockPos> findLightningRod(BlockPos blockPos) {
         Optional<BlockPos> optional = this.getPoiManager().findClosest((poiType) -> {
             return poiType == PoiType.LIGHTNING_ROD;
-        }, blockPos, 64, PoiManager.Occupancy.ANY);
+        }, blockPos, 128, PoiManager.Occupancy.ANY);
         if (optional.isPresent()) {
             BlockPos blockPos2 = (BlockPos)optional.get();
             int i = this.getLevel().getHeight(Heightmap.Types.WORLD_SURFACE, blockPos2.getX(), blockPos2.getZ()) - 1;
@@ -998,17 +1001,15 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     @Nullable
     public MapItemSavedData getMapData(String string) {
-        return (MapItemSavedData)this.getServer().overworld().getDataStorage().get(() -> {
-            return new MapItemSavedData(string);
-        }, string);
+        return (MapItemSavedData)this.getServer().overworld().getDataStorage().get(MapItemSavedData::load, string);
     }
 
-    public void setMapData(MapItemSavedData mapItemSavedData) {
-        this.getServer().overworld().getDataStorage().set(mapItemSavedData);
+    public void setMapData(String string, MapItemSavedData mapItemSavedData) {
+        this.getServer().overworld().getDataStorage().set(string, mapItemSavedData);
     }
 
     public int getFreeMapId() {
-        return ((MapIndex)this.getServer().overworld().getDataStorage().computeIfAbsent(MapIndex::new, "idcounts")).getFreeAuxValueForMap();
+        return ((MapIndex)this.getServer().overworld().getDataStorage().computeIfAbsent(MapIndex::load, MapIndex::new, "idcounts")).getFreeAuxValueForMap();
     }
 
     public void setDefaultSpawnPos(BlockPos blockPos, float f) {
@@ -1033,12 +1034,12 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public LongSet getForcedChunks() {
-        ForcedChunksSavedData forcedChunksSavedData = (ForcedChunksSavedData)this.getDataStorage().get(ForcedChunksSavedData::new, "chunks");
+        ForcedChunksSavedData forcedChunksSavedData = (ForcedChunksSavedData)this.getDataStorage().get(ForcedChunksSavedData::load, "chunks");
         return (LongSet)(forcedChunksSavedData != null ? LongSets.unmodifiable(forcedChunksSavedData.getChunks()) : LongSets.EMPTY_SET);
     }
 
     public boolean setChunkForced(int i, int j, boolean bl) {
-        ForcedChunksSavedData forcedChunksSavedData = (ForcedChunksSavedData)this.getDataStorage().computeIfAbsent(ForcedChunksSavedData::new, "chunks");
+        ForcedChunksSavedData forcedChunksSavedData = (ForcedChunksSavedData)this.getDataStorage().computeIfAbsent(ForcedChunksSavedData::load, ForcedChunksSavedData::new, "chunks");
         ChunkPos chunkPos = new ChunkPos(i, j);
         long l = chunkPos.toLong();
         boolean bl3;
@@ -1155,8 +1156,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var153) {
-                        var4.addSuppressed(var153);
+                    } catch (Throwable var150) {
+                        var4.addSuppressed(var150);
                     }
                 } else {
                     writer.close();
@@ -1204,8 +1205,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var172 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var152) {
-                        var172.addSuppressed(var152);
+                    } catch (Throwable var154) {
+                        var172.addSuppressed(var154);
                     }
                 } else {
                     writer3.close();
@@ -1228,8 +1229,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var175 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var149) {
-                        var175.addSuppressed(var149);
+                    } catch (Throwable var153) {
+                        var175.addSuppressed(var153);
                     }
                 } else {
                     writer4.close();
@@ -1252,8 +1253,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var154) {
-                        var8.addSuppressed(var154);
+                    } catch (Throwable var149) {
+                        var8.addSuppressed(var149);
                     }
                 } else {
                     writer5.close();
@@ -1276,8 +1277,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var9 != null) {
                     try {
                         writer6.close();
-                    } catch (Throwable var150) {
-                        var9.addSuppressed(var150);
+                    } catch (Throwable var152) {
+                        var9.addSuppressed(var152);
                     }
                 } else {
                     writer6.close();

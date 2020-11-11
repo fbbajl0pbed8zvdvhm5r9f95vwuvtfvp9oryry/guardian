@@ -57,7 +57,7 @@ public class StructureBlock extends BaseEntityBlock implements GameMasterBlock {
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return (BlockState)this.defaultBlockState().setValue(MODE, StructureMode.DATA);
+        return (BlockState)this.defaultBlockState().setValue(MODE, StructureMode.LOAD);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

@@ -150,34 +150,6 @@ public class ArmorStand extends LivingEntity {
 
     }
 
-    public boolean setSlot(int i, ItemStack itemStack) {
-        EquipmentSlot equipmentSlot7;
-        if (i == 98) {
-            equipmentSlot7 = EquipmentSlot.MAINHAND;
-        } else if (i == 99) {
-            equipmentSlot7 = EquipmentSlot.OFFHAND;
-        } else if (i == 100 + EquipmentSlot.HEAD.getIndex()) {
-            equipmentSlot7 = EquipmentSlot.HEAD;
-        } else if (i == 100 + EquipmentSlot.CHEST.getIndex()) {
-            equipmentSlot7 = EquipmentSlot.CHEST;
-        } else if (i == 100 + EquipmentSlot.LEGS.getIndex()) {
-            equipmentSlot7 = EquipmentSlot.LEGS;
-        } else {
-            if (i != 100 + EquipmentSlot.FEET.getIndex()) {
-                return false;
-            }
-
-            equipmentSlot7 = EquipmentSlot.FEET;
-        }
-
-        if (!itemStack.isEmpty() && !Mob.isValidSlotForItem(equipmentSlot7, itemStack) && equipmentSlot7 != EquipmentSlot.HEAD) {
-            return false;
-        } else {
-            this.setItemSlot(equipmentSlot7, itemStack);
-            return true;
-        }
-    }
-
     public boolean canTakeItem(ItemStack itemStack) {
         EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(itemStack);
         return this.getItemBySlot(equipmentSlot).isEmpty() && !this.isDisabled(equipmentSlot);

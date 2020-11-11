@@ -46,6 +46,7 @@ public final class Material {
     public static final Material EGG;
     public static final Material CAKE;
     public static final Material AMETHYST;
+    public static final Material POWDER_SNOW;
     private final MaterialColor color;
     private final PushReaction pushReaction;
     private final boolean blocksMotion;
@@ -144,6 +145,7 @@ public final class Material {
         EGG = (new Builder(MaterialColor.PLANT)).destroyOnPush().build();
         CAKE = (new Builder(MaterialColor.NONE)).destroyOnPush().build();
         AMETHYST = (new Builder(MaterialColor.COLOR_PURPLE)).notSolidBlocking().destroyOnPush().build();
+        POWDER_SNOW = (new Builder(MaterialColor.SNOW)).nonSolid().noCollider().destroyOnPush().build();
     }
 
     public static class Builder {

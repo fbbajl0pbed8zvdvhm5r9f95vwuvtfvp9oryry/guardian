@@ -48,7 +48,7 @@ public class PickaxeItem extends DiggerItem {
                 object2IntOpenHashMap.put(block4, 3);
             }
 
-            var1 = ImmutableList.of(Blocks.DIAMOND_BLOCK, Blocks.DIAMOND_ORE, Blocks.EMERALD_ORE, Blocks.EMERALD_BLOCK, Blocks.GOLD_BLOCK, Blocks.GOLD_ORE, Blocks.REDSTONE_ORE, Blocks.AMETHYST_BLOCK, Blocks.AMETHYST_CLUSTER).iterator();
+            var1 = ImmutableList.of(Blocks.DIAMOND_BLOCK, Blocks.DIAMOND_ORE, Blocks.EMERALD_ORE, Blocks.EMERALD_BLOCK, Blocks.GOLD_BLOCK, Blocks.GOLD_ORE, Blocks.REDSTONE_ORE, Blocks.AMETHYST_BLOCK, Blocks.AMETHYST_CLUSTER, Blocks.SMALL_AMETHYST_BUD, Blocks.MEDIUM_AMETHYST_BUD, Blocks.LARGE_AMETHYST_BUD).iterator();
 
             while(var1.hasNext()) {
                 block4 = (Block)var1.next();

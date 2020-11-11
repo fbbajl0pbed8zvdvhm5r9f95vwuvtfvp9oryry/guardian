@@ -11,21 +11,21 @@ public class MapIndex extends SavedData {
     private final Object2IntMap<String> usedAuxIds = new Object2IntOpenHashMap();
 
     public MapIndex() {
-        super("idcounts");
         this.usedAuxIds.defaultReturnValue(-1);
     }
 
-    public void load(CompoundTag compoundTag) {
-        this.usedAuxIds.clear();
+    public static MapIndex load(CompoundTag compoundTag) {
+        MapIndex mapIndex = new MapIndex();
         Iterator var2 = compoundTag.getAllKeys().iterator();
 
         while(var2.hasNext()) {
             String string = (String)var2.next();
             if (compoundTag.contains(string, 99)) {
-                this.usedAuxIds.put(string, compoundTag.getInt(string));
+                mapIndex.usedAuxIds.put(string, compoundTag.getInt(string));
             }
         }
 
+        return mapIndex;
     }
 
     public CompoundTag save(CompoundTag compoundTag) {

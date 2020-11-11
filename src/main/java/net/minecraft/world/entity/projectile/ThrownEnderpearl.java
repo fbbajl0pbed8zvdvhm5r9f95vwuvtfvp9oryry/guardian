@@ -49,7 +49,6 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
                 if (serverPlayer.connection.getConnection().isConnected() && serverPlayer.level == this.level && !serverPlayer.isSleeping()) {
                     if (this.random.nextFloat() < 0.05F && this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
                         Endermite endermite = (Endermite)EntityType.ENDERMITE.create(this.level);
-                        endermite.setPlayerSpawned(true);
                         endermite.moveTo(entity.getX(), entity.getY(), entity.getZ(), entity.yRot, entity.xRot);
                         this.level.addFreshEntity(endermite);
                     }

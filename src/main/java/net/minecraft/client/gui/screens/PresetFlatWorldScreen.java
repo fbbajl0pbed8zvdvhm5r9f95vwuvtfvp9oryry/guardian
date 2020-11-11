@@ -47,6 +47,7 @@ import org.apache.logging.log4j.Logger;
 public class PresetFlatWorldScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final List<PresetInfo> PRESETS = Lists.newArrayList();
+    private static final ResourceKey<Biome> DEFAULT_BIOME;
     private final CreateFlatWorldScreen parent;
     private Component shareText;
     private Component listText;
@@ -128,7 +129,7 @@ public class PresetFlatWorldScreen extends Screen {
                 return FlatLevelGeneratorSettings.getDefault(registry);
             } else {
                 FlatLevelGeneratorSettings flatLevelGeneratorSettings2 = flatLevelGeneratorSettings.withLayers(list, flatLevelGeneratorSettings.structureSettings());
-                ResourceKey<Biome> resourceKey = Biomes.PLAINS;
+                ResourceKey<Biome> resourceKey = DEFAULT_BIOME;
                 if (iterator.hasNext()) {
                     try {
                         ResourceLocation resourceLocation = new ResourceLocation((String)iterator.next());
@@ -138,6 +139,7 @@ public class PresetFlatWorldScreen extends Screen {
                         });
                     } catch (Exception var8) {
                         LOGGER.error((String)"Error while parsing flat world string => {}", (Object)var8.getMessage());
+                        resourceKey = DEFAULT_BIOME;
                     }
                 }
 
@@ -261,6 +263,7 @@ public class PresetFlatWorldScreen extends Screen {
     }
 
     static {
+        DEFAULT_BIOME = Biomes.PLAINS;
         preset(new TranslatableComponent("createWorld.customize.preset.classic_flat"), Blocks.GRASS_BLOCK, Biomes.PLAINS, Arrays.asList(StructureFeature.VILLAGE), false, false, false, new FlatLayerInfo(1, Blocks.GRASS_BLOCK), new FlatLayerInfo(2, Blocks.DIRT), new FlatLayerInfo(1, Blocks.BEDROCK));
         preset(new TranslatableComponent("createWorld.customize.preset.tunnelers_dream"), Blocks.STONE, Biomes.MOUNTAINS, Arrays.asList(StructureFeature.MINESHAFT), true, true, false, new FlatLayerInfo(1, Blocks.GRASS_BLOCK), new FlatLayerInfo(5, Blocks.DIRT), new FlatLayerInfo(230, Blocks.STONE), new FlatLayerInfo(1, Blocks.BEDROCK));
         preset(new TranslatableComponent("createWorld.customize.preset.water_world"), Items.WATER_BUCKET, Biomes.DEEP_OCEAN, Arrays.asList(StructureFeature.OCEAN_RUIN, StructureFeature.SHIPWRECK, StructureFeature.OCEAN_MONUMENT), false, false, false, new FlatLayerInfo(90, Blocks.WATER), new FlatLayerInfo(5, Blocks.SAND), new FlatLayerInfo(5, Blocks.DIRT), new FlatLayerInfo(5, Blocks.STONE), new FlatLayerInfo(1, Blocks.BEDROCK));

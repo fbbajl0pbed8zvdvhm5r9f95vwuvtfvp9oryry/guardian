@@ -7,6 +7,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundSetDisplayObjectivePacket;
 import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket;
@@ -17,11 +18,12 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.ScoreboardSaveData;
 
 public class ServerScoreboard extends Scoreboard {
     private final MinecraftServer server;
     private final Set<Objective> trackedObjectives = Sets.newHashSet();
-    private Runnable[] dirtyListeners = new Runnable[0];
+    private final List<Runnable> dirtyListeners = Lists.newArrayList();
 
     public ServerScoreboard(MinecraftServer minecraftServer) {
         this.server = minecraftServer;
@@ -131,16 +133,14 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     public void addDirtyListener(Runnable runnable) {
-        this.dirtyListeners = (Runnable[])Arrays.copyOf(this.dirtyListeners, this.dirtyListeners.length + 1);
-        this.dirtyListeners[this.dirtyListeners.length - 1] = runnable;
+        this.dirtyListeners.add(runnable);
     }
 
     protected void setDirty() {
-        Runnable[] var1 = this.dirtyListeners;
-        int var2 = var1.length;
+        Iterator var1 = this.dirtyListeners.iterator();
 
-        for(int var3 = 0; var3 < var2; ++var3) {
-            Runnable runnable = var1[var3];
+        while(var1.hasNext()) {
+            Runnable runnable = (Runnable)var1.next();
             runnable.run();
         }
 
@@ -223,6 +223,16 @@ public class ServerScoreboard extends Scoreboard {
         }
 
         return i;
+    }
+
+    public ScoreboardSaveData createData() {
+        ScoreboardSaveData scoreboardSaveData = new ScoreboardSaveData(this);
+        this.addDirtyListener(scoreboardSaveData::setDirty);
+        return scoreboardSaveData;
+    }
+
+    public ScoreboardSaveData createData(CompoundTag compoundTag) {
+        return this.createData().load(compoundTag);
     }
 
     public static enum Method {

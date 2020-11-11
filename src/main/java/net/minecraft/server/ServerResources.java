@@ -13,6 +13,7 @@ import net.minecraft.tags.TagContainer;
 import net.minecraft.tags.TagManager;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.level.storage.loot.ItemModifierManager;
 import net.minecraft.world.level.storage.loot.LootTables;
 import net.minecraft.world.level.storage.loot.PredicateManager;
 
@@ -24,6 +25,7 @@ public class ServerResources implements AutoCloseable {
     private final TagManager tagManager;
     private final PredicateManager predicateManager;
     private final LootTables lootTables;
+    private final ItemModifierManager itemModifierManager;
     private final ServerAdvancementManager advancements;
     private final ServerFunctionLibrary functionLibrary;
 
@@ -33,6 +35,7 @@ public class ServerResources implements AutoCloseable {
         this.tagManager = new TagManager();
         this.predicateManager = new PredicateManager();
         this.lootTables = new LootTables(this.predicateManager);
+        this.itemModifierManager = new ItemModifierManager(this.predicateManager, this.lootTables);
         this.advancements = new ServerAdvancementManager(this.predicateManager);
         this.commands = new Commands(commandSelection);
         this.functionLibrary = new ServerFunctionLibrary(i, this.commands.getDispatcher());
@@ -40,6 +43,7 @@ public class ServerResources implements AutoCloseable {
         this.resources.registerReloadListener(this.predicateManager);
         this.resources.registerReloadListener(this.recipes);
         this.resources.registerReloadListener(this.lootTables);
+        this.resources.registerReloadListener(this.itemModifierManager);
         this.resources.registerReloadListener(this.functionLibrary);
         this.resources.registerReloadListener(this.advancements);
     }
@@ -54,6 +58,10 @@ public class ServerResources implements AutoCloseable {
 
     public LootTables getLootTables() {
         return this.lootTables;
+    }
+
+    public ItemModifierManager getItemModifierManager() {
+        return this.itemModifierManager;
     }
 
     public TagContainer getTags() {

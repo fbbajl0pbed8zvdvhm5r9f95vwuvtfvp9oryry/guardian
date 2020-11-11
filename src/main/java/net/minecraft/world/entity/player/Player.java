@@ -65,6 +65,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -82,7 +83,6 @@ import net.minecraft.world.food.FoodData;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemCooldowns;
@@ -605,8 +605,10 @@ public abstract class Player extends LivingEntity {
             return SoundEvents.PLAYER_HURT_ON_FIRE;
         } else if (damageSource == DamageSource.DROWN) {
             return SoundEvents.PLAYER_HURT_DROWN;
+        } else if (damageSource == DamageSource.SWEET_BERRY_BUSH) {
+            return SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH;
         } else {
-            return damageSource == DamageSource.SWEET_BERRY_BUSH ? SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH : SoundEvents.PLAYER_HURT;
+            return damageSource == DamageSource.FREEZE ? SoundEvents.PLAYER_HURT_FREEZE : SoundEvents.PLAYER_HURT;
         }
     }
 
@@ -1810,52 +1812,12 @@ public abstract class Player extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
-    public boolean setSlot(int i, ItemStack itemStack) {
+    public SlotAccess getSlot(int i) {
         if (i >= 0 && i < this.inventory.items.size()) {
-            this.inventory.setItem(i, itemStack);
-            return true;
+            return SlotAccess.forContainer(this.inventory, i);
         } else {
-            EquipmentSlot equipmentSlot5;
-            if (i == 100 + EquipmentSlot.HEAD.getIndex()) {
-                equipmentSlot5 = EquipmentSlot.HEAD;
-            } else if (i == 100 + EquipmentSlot.CHEST.getIndex()) {
-                equipmentSlot5 = EquipmentSlot.CHEST;
-            } else if (i == 100 + EquipmentSlot.LEGS.getIndex()) {
-                equipmentSlot5 = EquipmentSlot.LEGS;
-            } else if (i == 100 + EquipmentSlot.FEET.getIndex()) {
-                equipmentSlot5 = EquipmentSlot.FEET;
-            } else {
-                equipmentSlot5 = null;
-            }
-
-            if (i == 98) {
-                this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
-                return true;
-            } else if (i == 99) {
-                this.setItemSlot(EquipmentSlot.OFFHAND, itemStack);
-                return true;
-            } else if (equipmentSlot5 == null) {
-                int j = i - 200;
-                if (j >= 0 && j < this.enderChestInventory.getContainerSize()) {
-                    this.enderChestInventory.setItem(j, itemStack);
-                    return true;
-                } else {
-                    return false;
-                }
-            } else {
-                if (!itemStack.isEmpty()) {
-                    if (!(itemStack.getItem() instanceof ArmorItem) && !(itemStack.getItem() instanceof ElytraItem)) {
-                        if (equipmentSlot5 != EquipmentSlot.HEAD) {
-                            return false;
-                        }
-                    } else if (Mob.getEquipmentSlotForItem(itemStack) != equipmentSlot5) {
-                        return false;
-                    }
-                }
-
-                this.inventory.setItem(equipmentSlot5.getIndex() + this.inventory.items.size(), itemStack);
-                return true;
-            }
+            int j = i - 200;
+            return j >= 0 && j < this.enderChestInventory.getContainerSize() ? SlotAccess.forContainer(this.enderChestInventory, j) : super.getSlot(i);
         }
     }
 
@@ -2015,6 +1977,10 @@ public abstract class Player extends LivingEntity {
 
     public boolean isAlwaysTicking() {
         return true;
+    }
+
+    public boolean canFreeze() {
+        return super.canFreeze() && !this.isCreative();
     }
 
     @Environment(EnvType.CLIENT)

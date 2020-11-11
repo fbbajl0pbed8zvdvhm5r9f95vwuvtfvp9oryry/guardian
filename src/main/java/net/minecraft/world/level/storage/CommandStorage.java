@@ -16,27 +16,27 @@ public class CommandStorage {
         this.storage = dimensionDataStorage;
     }
 
-    private Container newStorage(String string, String string2) {
-        Container container = new Container(string2);
+    private Container newStorage(String string) {
+        Container container = new Container();
         this.namespaces.put(string, container);
         return container;
     }
 
     public CompoundTag get(ResourceLocation resourceLocation) {
         String string = resourceLocation.getNamespace();
-        String string2 = createId(string);
-        Container container = (Container)this.storage.get(() -> {
-            return this.newStorage(string, string2);
-        }, string2);
+        Container container = (Container)this.storage.get((compoundTag) -> {
+            return this.newStorage(string).load(compoundTag);
+        }, createId(string));
         return container != null ? container.get(resourceLocation.getPath()) : new CompoundTag();
     }
 
     public void set(ResourceLocation resourceLocation, CompoundTag compoundTag) {
         String string = resourceLocation.getNamespace();
-        String string2 = createId(string);
-        ((Container)this.storage.computeIfAbsent(() -> {
-            return this.newStorage(string, string2);
-        }, string2)).put(resourceLocation.getPath(), compoundTag);
+        ((Container)this.storage.computeIfAbsent((compoundTagx) -> {
+            return this.newStorage(string).load(compoundTagx);
+        }, () -> {
+            return this.newStorage(string);
+        }, createId(string))).put(resourceLocation.getPath(), compoundTag);
     }
 
     public Stream<ResourceLocation> keys() {
@@ -50,13 +50,13 @@ public class CommandStorage {
     }
 
     static class Container extends SavedData {
-        private final Map<String, CompoundTag> storage = Maps.newHashMap();
+        private final Map<String, CompoundTag> storage;
 
-        public Container(String string) {
-            super(string);
+        private Container() {
+            this.storage = Maps.newHashMap();
         }
 
-        public void load(CompoundTag compoundTag) {
+        private Container load(CompoundTag compoundTag) {
             CompoundTag compoundTag2 = compoundTag.getCompound("contents");
             Iterator var3 = compoundTag2.getAllKeys().iterator();
 
@@ -65,6 +65,7 @@ public class CommandStorage {
                 this.storage.put(string, compoundTag2.getCompound(string));
             }
 
+            return this;
         }
 
         public CompoundTag save(CompoundTag compoundTag) {

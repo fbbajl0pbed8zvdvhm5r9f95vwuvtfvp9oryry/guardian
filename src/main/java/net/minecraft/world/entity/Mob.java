@@ -68,8 +68,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.AbstractSkullBlock;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -905,21 +903,6 @@ public abstract class Mob extends LivingEntity {
 
     }
 
-    public static EquipmentSlot getEquipmentSlotForItem(ItemStack itemStack) {
-        Item item = itemStack.getItem();
-        if (!itemStack.is(Blocks.CARVED_PUMPKIN.asItem()) && (!(item instanceof BlockItem) || !(((BlockItem)item).getBlock() instanceof AbstractSkullBlock))) {
-            if (item instanceof ArmorItem) {
-                return ((ArmorItem)item).getSlot();
-            } else if (itemStack.is(Items.ELYTRA)) {
-                return EquipmentSlot.CHEST;
-            } else {
-                return itemStack.is(Items.SHIELD) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
-            }
-        } else {
-            return EquipmentSlot.HEAD;
-        }
-    }
-
     @Nullable
     public static Item getEquipmentForSlot(EquipmentSlot equipmentSlot, int i) {
         switch (equipmentSlot) {
@@ -1253,12 +1236,6 @@ public abstract class Mob extends LivingEntity {
 
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setDelayedLeashHolderId(int i) {
-        this.delayedLeashHolderId = i;
-        this.dropLeash(false, false);
-    }
-
     public boolean startRiding(Entity entity, boolean bl) {
         boolean bl2 = super.startRiding(entity, bl);
         if (bl2 && this.isLeashed()) {
@@ -1266,6 +1243,12 @@ public abstract class Mob extends LivingEntity {
         }
 
         return bl2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setDelayedLeashHolderId(int i) {
+        this.delayedLeashHolderId = i;
+        this.dropLeash(false, false);
     }
 
     private void restoreLeashFromSave() {
@@ -1291,41 +1274,8 @@ public abstract class Mob extends LivingEntity {
 
     }
 
-    public boolean setSlot(int i, ItemStack itemStack) {
-        EquipmentSlot equipmentSlot7;
-        if (i == 98) {
-            equipmentSlot7 = EquipmentSlot.MAINHAND;
-        } else if (i == 99) {
-            equipmentSlot7 = EquipmentSlot.OFFHAND;
-        } else if (i == 100 + EquipmentSlot.HEAD.getIndex()) {
-            equipmentSlot7 = EquipmentSlot.HEAD;
-        } else if (i == 100 + EquipmentSlot.CHEST.getIndex()) {
-            equipmentSlot7 = EquipmentSlot.CHEST;
-        } else if (i == 100 + EquipmentSlot.LEGS.getIndex()) {
-            equipmentSlot7 = EquipmentSlot.LEGS;
-        } else {
-            if (i != 100 + EquipmentSlot.FEET.getIndex()) {
-                return false;
-            }
-
-            equipmentSlot7 = EquipmentSlot.FEET;
-        }
-
-        if (!itemStack.isEmpty() && !isValidSlotForItem(equipmentSlot7, itemStack) && equipmentSlot7 != EquipmentSlot.HEAD) {
-            return false;
-        } else {
-            this.setItemSlot(equipmentSlot7, itemStack);
-            return true;
-        }
-    }
-
     public boolean isControlledByLocalInstance() {
         return this.canBeControlledByRider() && super.isControlledByLocalInstance();
-    }
-
-    public static boolean isValidSlotForItem(EquipmentSlot equipmentSlot, ItemStack itemStack) {
-        EquipmentSlot equipmentSlot2 = getEquipmentSlotForItem(itemStack);
-        return equipmentSlot2 == equipmentSlot || equipmentSlot2 == EquipmentSlot.MAINHAND && equipmentSlot == EquipmentSlot.OFFHAND || equipmentSlot2 == EquipmentSlot.OFFHAND && equipmentSlot == EquipmentSlot.MAINHAND;
     }
 
     public boolean isEffectiveAi() {
@@ -1417,7 +1367,8 @@ public abstract class Mob extends LivingEntity {
         if (this.level.isDay() && !this.level.isClientSide) {
             float f = this.getBrightness();
             BlockPos blockPos = new BlockPos(this.getX(), this.getEyeY(), this.getZ());
-            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !this.isInWaterRainOrBubble() && this.level.canSeeSky(blockPos)) {
+            boolean bl = this.isInWaterRainOrBubble() || this.bodyIsInPowderSnow;
+            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.level.canSeeSky(blockPos)) {
                 return true;
             }
         }

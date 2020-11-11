@@ -4,6 +4,8 @@ import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.DataResult;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -137,7 +139,7 @@ public class ServerPlayer extends Player implements ContainerListener {
     public ServerGamePacketListenerImpl connection;
     public final MinecraftServer server;
     public final ServerPlayerGameMode gameMode;
-    private final List<Integer> entitiesToRemove = Lists.newLinkedList();
+    private final IntList entitiesToRemove = new IntArrayList();
     private final PlayerAdvancements advancements;
     private final ServerStatsCounter stats;
     private float lastRecordedHealthAndAbsorption = Float.MIN_VALUE;
@@ -371,18 +373,9 @@ public class ServerPlayer extends Player implements ContainerListener {
             this.containerMenu = this.inventoryMenu;
         }
 
-        while(!this.entitiesToRemove.isEmpty()) {
-            int i = Math.min(this.entitiesToRemove.size(), Integer.MAX_VALUE);
-            int[] is = new int[i];
-            Iterator<Integer> iterator = this.entitiesToRemove.iterator();
-            int j = 0;
-
-            while(iterator.hasNext() && j < i) {
-                is[j++] = (Integer)iterator.next();
-                iterator.remove();
-            }
-
-            this.connection.send(new ClientboundRemoveEntitiesPacket(is));
+        if (!this.entitiesToRemove.isEmpty()) {
+            this.connection.send(new ClientboundRemoveEntitiesPacket(this.entitiesToRemove.toIntArray()));
+            this.entitiesToRemove.clear();
         }
 
         Entity entity = this.getCamera();
@@ -1240,7 +1233,7 @@ public class ServerPlayer extends Player implements ContainerListener {
     }
 
     public void cancelRemoveEntity(Entity entity) {
-        this.entitiesToRemove.remove(entity.getId());
+        this.entitiesToRemove.rem(entity.getId());
     }
 
     protected void updateInvisibilityStatus() {

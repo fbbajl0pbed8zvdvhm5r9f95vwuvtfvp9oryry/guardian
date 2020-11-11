@@ -41,6 +41,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagContainer;
+import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Difficulty;
@@ -57,6 +58,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.TickList;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -426,8 +428,8 @@ public class ClientLevel extends Level {
         return (MapItemSavedData)this.mapData.get(string);
     }
 
-    public void setMapData(MapItemSavedData mapItemSavedData) {
-        this.mapData.put(mapItemSavedData.getId(), mapItemSavedData);
+    public void setMapData(String string, MapItemSavedData mapItemSavedData) {
+        this.mapData.put(string, mapItemSavedData);
     }
 
     public int getFreeMapId() {
@@ -514,51 +516,51 @@ public class ClientLevel extends Level {
         return h * 0.8F + 0.2F;
     }
 
-    public Vec3 getSkyColor(BlockPos blockPos, float f) {
+    public Vec3 getSkyColor(Vec3 vec3, float f) {
         float g = this.getTimeOfDay(f);
+        Vec3 vec32 = vec3.subtract(2.0, 2.0, 2.0).scale(0.25);
+        BiomeManager biomeManager = this.getBiomeManager();
+        Vec3 vec33 = CubicSampler.gaussianSampleVec3(vec32, (ix, jx, kx) -> {
+            return Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(ix, jx, kx).getSkyColor());
+        });
         float h = Mth.cos(g * 6.2831855F) * 2.0F + 0.5F;
         h = Mth.clamp(h, 0.0F, 1.0F);
-        Biome biome = this.getBiome(blockPos);
-        int i = biome.getSkyColor();
-        float j = (float)(i >> 16 & 255) / 255.0F;
-        float k = (float)(i >> 8 & 255) / 255.0F;
-        float l = (float)(i & 255) / 255.0F;
-        j *= h;
-        k *= h;
-        l *= h;
-        float m = this.getRainLevel(f);
-        float p;
-        float s;
-        if (m > 0.0F) {
-            p = (j * 0.3F + k * 0.59F + l * 0.11F) * 0.6F;
-            s = 1.0F - m * 0.75F;
-            j = j * s + p * (1.0F - s);
-            k = k * s + p * (1.0F - s);
-            l = l * s + p * (1.0F - s);
+        float i = (float)vec33.x * h;
+        float j = (float)vec33.y * h;
+        float k = (float)vec33.z * h;
+        float l = this.getRainLevel(f);
+        float o;
+        float r;
+        if (l > 0.0F) {
+            o = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.6F;
+            r = 1.0F - l * 0.75F;
+            i = i * r + o * (1.0F - r);
+            j = j * r + o * (1.0F - r);
+            k = k * r + o * (1.0F - r);
         }
 
-        p = this.getThunderLevel(f);
-        if (p > 0.0F) {
-            s = (j * 0.3F + k * 0.59F + l * 0.11F) * 0.2F;
-            float r = 1.0F - p * 0.75F;
-            j = j * r + s * (1.0F - r);
-            k = k * r + s * (1.0F - r);
-            l = l * r + s * (1.0F - r);
+        o = this.getThunderLevel(f);
+        if (o > 0.0F) {
+            r = (i * 0.3F + j * 0.59F + k * 0.11F) * 0.2F;
+            float q = 1.0F - o * 0.75F;
+            i = i * q + r * (1.0F - q);
+            j = j * q + r * (1.0F - q);
+            k = k * q + r * (1.0F - q);
         }
 
         if (this.skyFlashTime > 0) {
-            s = (float)this.skyFlashTime - f;
-            if (s > 1.0F) {
-                s = 1.0F;
+            r = (float)this.skyFlashTime - f;
+            if (r > 1.0F) {
+                r = 1.0F;
             }
 
-            s *= 0.45F;
-            j = j * (1.0F - s) + 0.8F * s;
-            k = k * (1.0F - s) + 0.8F * s;
-            l = l * (1.0F - s) + 1.0F * s;
+            r *= 0.45F;
+            i = i * (1.0F - r) + 0.8F * r;
+            j = j * (1.0F - r) + 0.8F * r;
+            k = k * (1.0F - r) + 1.0F * r;
         }
 
-        return new Vec3((double)j, (double)k, (double)l);
+        return new Vec3((double)i, (double)j, (double)k);
     }
 
     public Vec3 getCloudColor(float f) {

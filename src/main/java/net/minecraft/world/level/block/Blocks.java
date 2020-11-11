@@ -6,6 +6,7 @@ import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.data.worldgen.Features;
 import net.minecraft.util.IntRange;
@@ -300,6 +301,7 @@ public class Blocks {
     public static final Block CAULDRON;
     public static final Block WATER_CAULDRON;
     public static final Block LAVA_CAULDRON;
+    public static final Block POWDER_SNOW_CAULDRON;
     public static final Block END_PORTAL;
     public static final Block END_PORTAL_FRAME;
     public static final Block END_STONE;
@@ -844,6 +846,7 @@ public class Blocks {
     public static final Block TUFF;
     public static final Block CALCITE;
     public static final Block TINTED_GLASS;
+    public static final Block POWDER_SNOW;
     public static final Block WEATHERED_COPPER_BLOCK;
     public static final Block SEMI_WEATHERED_COPPER_BLOCK;
     public static final Block LIGHTLY_WEATHERED_COPPER_BLOCK;
@@ -1258,10 +1261,11 @@ public class Blocks {
             return 1;
         }).noOcclusion()));
         CAULDRON = register("cauldron", new CauldronBlock(BlockBehaviour.Properties.of(Material.METAL, MaterialColor.STONE).requiresCorrectToolForDrops().strength(2.0F).noOcclusion()));
-        WATER_CAULDRON = register("water_cauldron", new WaterCauldronBlock(BlockBehaviour.Properties.copy(CAULDRON)));
+        WATER_CAULDRON = register("water_cauldron", new LayeredCauldronBlock(BlockBehaviour.Properties.copy(CAULDRON), LayeredCauldronBlock.RAIN, CauldronInteraction.WATER));
         LAVA_CAULDRON = register("lava_cauldron", new LavaCauldronBlock(BlockBehaviour.Properties.copy(CAULDRON).lightLevel((blockStatex) -> {
             return 15;
         })));
+        POWDER_SNOW_CAULDRON = register("powder_snow_cauldron", new LayeredCauldronBlock(BlockBehaviour.Properties.copy(CAULDRON), LayeredCauldronBlock.SNOW, CauldronInteraction.POWDER_SNOW));
         END_PORTAL = register("end_portal", new EndPortalBlock(BlockBehaviour.Properties.of(Material.PORTAL, MaterialColor.COLOR_BLACK).noCollission().lightLevel((blockStatex) -> {
             return 15;
         }).strength(-1.0F, 3600000.0F).noDrops()));
@@ -1846,6 +1850,7 @@ public class Blocks {
         TUFF = register("tuff", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.TERRACOTTA_GRAY).sound(SoundType.TUFF).requiresCorrectToolForDrops().strength(1.5F, 6.0F)));
         CALCITE = register("calcite", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.TERRACOTTA_WHITE).sound(SoundType.CALCITE).requiresCorrectToolForDrops().strength(0.75F)));
         TINTED_GLASS = register("tinted_glass", new TintedGlassBlock(BlockBehaviour.Properties.copy(GLASS).color(MaterialColor.COLOR_GRAY)));
+        POWDER_SNOW = register("powder_snow", new PowderSnowBlock(BlockBehaviour.Properties.of(Material.POWDER_SNOW).strength(0.1F).sound(SoundType.POWDER_SNOW).dynamicShape()));
         WEATHERED_COPPER_BLOCK = register("weathered_copper_block", new Block(BlockBehaviour.Properties.of(Material.METAL, MaterialColor.WARPED_NYLIUM).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.COPPER)));
         SEMI_WEATHERED_COPPER_BLOCK = register("semi_weathered_copper_block", new ChangeOverTimeFullBlock(BlockBehaviour.Properties.of(Material.METAL, MaterialColor.WARPED_STEM).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.COPPER), WEATHERED_COPPER_BLOCK));
         LIGHTLY_WEATHERED_COPPER_BLOCK = register("lightly_weathered_copper_block", new ChangeOverTimeFullBlock(BlockBehaviour.Properties.of(Material.METAL, MaterialColor.TERRACOTTA_LIGHT_GRAY).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.COPPER), SEMI_WEATHERED_COPPER_BLOCK));

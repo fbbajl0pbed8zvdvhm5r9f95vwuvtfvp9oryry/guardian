@@ -216,6 +216,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         int j;
         if (this.getInvulnerableTicks() > 0) {
             j = this.getInvulnerableTicks() - 1;
+            this.bossEvent.setProgress(1.0F - (float)j / 220.0F);
             if (j <= 0) {
                 Explosion.BlockInteraction blockInteraction = this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) ? Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.NONE;
                 this.level.explode(this, this.getX(), this.getEyeY(), this.getZ(), 7.0F, false, blockInteraction);
@@ -327,7 +328,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
                 this.heal(1.0F);
             }
 
-            this.bossEvent.setPercent(this.getHealth() / this.getMaxHealth());
+            this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
         }
     }
 
@@ -337,6 +338,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
 
     public void makeInvulnerable() {
         this.setInvulnerableTicks(220);
+        this.bossEvent.setProgress(0.0F);
         this.setHealth(this.getMaxHealth() / 3.0F);
     }
 

@@ -24,6 +24,10 @@ public class KelpPlantBlock extends GrowingPlantBodyBlock implements LiquidBlock
         return Fluids.WATER.getSource(false);
     }
 
+    protected boolean canAttachTo(BlockState blockState) {
+        return this.getHeadBlock().canAttachTo(blockState);
+    }
+
     public boolean canPlaceLiquid(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
         return false;
     }

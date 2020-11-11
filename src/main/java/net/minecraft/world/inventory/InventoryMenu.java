@@ -189,7 +189,6 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
         return this.craftSlots.getHeight();
     }
 
-    @Environment(EnvType.CLIENT)
     public int getSize() {
         return 5;
     }
@@ -198,14 +197,18 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
         return this.craftSlots;
     }
 
-    static {
-        TEXTURE_EMPTY_SLOTS = new ResourceLocation[]{EMPTY_ARMOR_SLOT_BOOTS, EMPTY_ARMOR_SLOT_LEGGINGS, EMPTY_ARMOR_SLOT_CHESTPLATE, EMPTY_ARMOR_SLOT_HELMET};
-        SLOT_IDS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-    }
-
     @Environment(EnvType.CLIENT)
     public RecipeBookType getRecipeBookType() {
         return RecipeBookType.CRAFTING;
+    }
+
+    public boolean shouldMoveToInventory(int i) {
+        return i != this.getResultSlotIndex();
+    }
+
+    static {
+        TEXTURE_EMPTY_SLOTS = new ResourceLocation[]{EMPTY_ARMOR_SLOT_BOOTS, EMPTY_ARMOR_SLOT_LEGGINGS, EMPTY_ARMOR_SLOT_CHESTPLATE, EMPTY_ARMOR_SLOT_HELMET};
+        SLOT_IDS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     }
 }
 

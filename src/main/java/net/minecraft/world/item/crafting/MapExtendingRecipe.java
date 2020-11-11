@@ -1,6 +1,5 @@
 package net.minecraft.world.item.crafting;
 
-import java.util.Iterator;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -8,7 +7,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public class MapExtendingRecipe extends ShapedRecipe {
@@ -32,31 +30,16 @@ public class MapExtendingRecipe extends ShapedRecipe {
             if (itemStack.isEmpty()) {
                 return false;
             } else {
-                MapItemSavedData mapItemSavedData = MapItem.getOrCreateSavedData(itemStack, level);
+                MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, level);
                 if (mapItemSavedData == null) {
                     return false;
-                } else if (this.isExplorationMap(mapItemSavedData)) {
+                } else if (mapItemSavedData.isExplorationMap()) {
                     return false;
                 } else {
                     return mapItemSavedData.scale < 4;
                 }
             }
         }
-    }
-
-    private boolean isExplorationMap(MapItemSavedData mapItemSavedData) {
-        if (mapItemSavedData.decorations != null) {
-            Iterator var2 = mapItemSavedData.decorations.values().iterator();
-
-            while(var2.hasNext()) {
-                MapDecoration mapDecoration = (MapDecoration)var2.next();
-                if (mapDecoration.getType() == MapDecoration.Type.MANSION || mapDecoration.getType() == MapDecoration.Type.MONUMENT) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     public ItemStack assemble(CraftingContainer craftingContainer) {

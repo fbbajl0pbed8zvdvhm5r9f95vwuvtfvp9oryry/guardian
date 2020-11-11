@@ -89,6 +89,12 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditions;
+import net.minecraft.world.level.storage.loot.providers.nbt.LootNbtProviderType;
+import net.minecraft.world.level.storage.loot.providers.nbt.NbtProviders;
+import net.minecraft.world.level.storage.loot.providers.number.LootNumberProviderType;
+import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
+import net.minecraft.world.level.storage.loot.providers.score.LootScoreProviderType;
+import net.minecraft.world.level.storage.loot.providers.score.ScoreboardNameProviders;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -129,6 +135,9 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final ResourceKey<Registry<LootPoolEntryType>> LOOT_ENTRY_REGISTRY;
     public static final ResourceKey<Registry<LootItemFunctionType>> LOOT_FUNCTION_REGISTRY;
     public static final ResourceKey<Registry<LootItemConditionType>> LOOT_ITEM_REGISTRY;
+    public static final ResourceKey<Registry<LootNumberProviderType>> LOOT_NUMBER_PROVIDER_REGISTRY;
+    public static final ResourceKey<Registry<LootNbtProviderType>> LOOT_NBT_PROVIDER_REGISTRY;
+    public static final ResourceKey<Registry<LootScoreProviderType>> LOOT_SCORE_PROVIDER_REGISTRY;
     public static final ResourceKey<Registry<DimensionType>> DIMENSION_TYPE_REGISTRY;
     public static final ResourceKey<Registry<Level>> DIMENSION_REGISTRY;
     public static final ResourceKey<Registry<LevelStem>> LEVEL_STEM_REGISTRY;
@@ -162,6 +171,9 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final Registry<LootPoolEntryType> LOOT_POOL_ENTRY_TYPE;
     public static final Registry<LootItemFunctionType> LOOT_FUNCTION_TYPE;
     public static final Registry<LootItemConditionType> LOOT_CONDITION_TYPE;
+    public static final Registry<LootNumberProviderType> LOOT_NUMBER_PROVIDER_TYPE;
+    public static final Registry<LootNbtProviderType> LOOT_NBT_PROVIDER_TYPE;
+    public static final Registry<LootScoreProviderType> LOOT_SCORE_PROVIDER_TYPE;
     public static final ResourceKey<Registry<NoiseGeneratorSettings>> NOISE_GENERATOR_SETTINGS_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredSurfaceBuilder<?>>> CONFIGURED_SURFACE_BUILDER_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredWorldCarver<?>>> CONFIGURED_CARVER_REGISTRY;
@@ -379,6 +391,9 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         LOOT_ENTRY_REGISTRY = createRegistryKey("loot_pool_entry_type");
         LOOT_FUNCTION_REGISTRY = createRegistryKey("loot_function_type");
         LOOT_ITEM_REGISTRY = createRegistryKey("loot_condition_type");
+        LOOT_NUMBER_PROVIDER_REGISTRY = createRegistryKey("loot_number_provider_type");
+        LOOT_NBT_PROVIDER_REGISTRY = createRegistryKey("loot_nbt_provider_type");
+        LOOT_SCORE_PROVIDER_REGISTRY = createRegistryKey("loot_score_provider_type");
         DIMENSION_TYPE_REGISTRY = createRegistryKey("dimension_type");
         DIMENSION_REGISTRY = createRegistryKey("dimension");
         LEVEL_STEM_REGISTRY = createRegistryKey("dimension");
@@ -471,6 +486,15 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         });
         LOOT_CONDITION_TYPE = registerSimple(LOOT_ITEM_REGISTRY, () -> {
             return LootItemConditions.INVERTED;
+        });
+        LOOT_NUMBER_PROVIDER_TYPE = registerSimple(LOOT_NUMBER_PROVIDER_REGISTRY, () -> {
+            return NumberProviders.CONSTANT;
+        });
+        LOOT_NBT_PROVIDER_TYPE = registerSimple(LOOT_NBT_PROVIDER_REGISTRY, () -> {
+            return NbtProviders.CONTEXT;
+        });
+        LOOT_SCORE_PROVIDER_TYPE = registerSimple(LOOT_SCORE_PROVIDER_REGISTRY, () -> {
+            return ScoreboardNameProviders.CONTEXT;
         });
         NOISE_GENERATOR_SETTINGS_REGISTRY = createRegistryKey("worldgen/noise_settings");
         CONFIGURED_SURFACE_BUILDER_REGISTRY = createRegistryKey("worldgen/configured_surface_builder");

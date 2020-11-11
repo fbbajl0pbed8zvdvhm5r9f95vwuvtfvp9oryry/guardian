@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.FormattedText;
@@ -125,10 +124,7 @@ public abstract class Language {
 
     @Environment(EnvType.CLIENT)
     public List<FormattedCharSequence> getVisualOrder(List<FormattedText> list) {
-        Stream var10000 = list.stream();
-        Language var10001 = getInstance();
-        var10001.getClass();
-        return (List)var10000.map(var10001::getVisualOrder).collect(ImmutableList.toImmutableList());
+        return (List)list.stream().map(this::getVisualOrder).collect(ImmutableList.toImmutableList());
     }
 }
 

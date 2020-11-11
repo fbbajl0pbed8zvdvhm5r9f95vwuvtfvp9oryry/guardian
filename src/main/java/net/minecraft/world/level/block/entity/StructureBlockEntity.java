@@ -55,10 +55,10 @@ public class StructureBlockEntity extends BlockEntity {
         this.structureSize = BlockPos.ZERO;
         this.mirror = Mirror.NONE;
         this.rotation = Rotation.NONE;
-        this.mode = StructureMode.DATA;
         this.ignoreEntities = true;
         this.showBoundingBox = true;
         this.integrity = 1.0F;
+        this.mode = (StructureMode)blockState.getValue(StructureBlock.MODE);
     }
 
     @Environment(EnvType.CLIENT)
@@ -249,24 +249,6 @@ public class StructureBlockEntity extends BlockEntity {
 
     public void setIgnoreEntities(boolean bl) {
         this.ignoreEntities = bl;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void nextMode() {
-        switch (this.getMode()) {
-            case SAVE:
-                this.setMode(StructureMode.LOAD);
-                break;
-            case LOAD:
-                this.setMode(StructureMode.CORNER);
-                break;
-            case CORNER:
-                this.setMode(StructureMode.DATA);
-                break;
-            case DATA:
-                this.setMode(StructureMode.SAVE);
-        }
-
     }
 
     @Environment(EnvType.CLIENT)

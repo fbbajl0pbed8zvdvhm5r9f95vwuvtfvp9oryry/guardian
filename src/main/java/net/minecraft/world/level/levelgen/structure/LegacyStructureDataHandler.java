@@ -210,13 +210,11 @@ public class LegacyStructureDataHandler {
                 }
 
                 String string6 = string + "_index";
-                StructureFeatureIndexSavedData structureFeatureIndexSavedData = (StructureFeatureIndexSavedData)dimensionDataStorage.computeIfAbsent(() -> {
-                    return new StructureFeatureIndexSavedData(string6);
-                }, string6);
+                StructureFeatureIndexSavedData structureFeatureIndexSavedData = (StructureFeatureIndexSavedData)dimensionDataStorage.computeIfAbsent(StructureFeatureIndexSavedData::load, StructureFeatureIndexSavedData::new, string6);
                 if (!structureFeatureIndexSavedData.getAll().isEmpty()) {
                     this.indexMap.put(string, structureFeatureIndexSavedData);
                 } else {
-                    StructureFeatureIndexSavedData structureFeatureIndexSavedData2 = new StructureFeatureIndexSavedData(string6);
+                    StructureFeatureIndexSavedData structureFeatureIndexSavedData2 = new StructureFeatureIndexSavedData();
                     this.indexMap.put(string, structureFeatureIndexSavedData2);
                     Iterator var17 = compoundTag.getAllKeys().iterator();
 

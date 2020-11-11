@@ -9,6 +9,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsBridge;
 
@@ -67,7 +68,8 @@ public class PauseScreen extends Screen {
             this.minecraft.setScreen(new ShareToLanScreen(this));
         }));
         button.active = this.minecraft.hasSingleplayerServer() && !this.minecraft.getSingleplayerServer().isPublished();
-        Button button2 = (Button)this.addButton(new Button(this.width / 2 - 102, this.height / 4 + 120 + -16, 204, 20, new TranslatableComponent("menu.returnToMenu"), (buttonx) -> {
+        Component component = this.minecraft.isLocalServer() ? new TranslatableComponent("menu.returnToMenu") : new TranslatableComponent("menu.disconnect");
+        this.addButton(new Button(this.width / 2 - 102, this.height / 4 + 120 + -16, 204, 20, component, (buttonx) -> {
             boolean bl = this.minecraft.isLocalServer();
             boolean bl2 = this.minecraft.isConnectedToRealms();
             buttonx.active = false;
@@ -88,10 +90,6 @@ public class PauseScreen extends Screen {
             }
 
         }));
-        if (!this.minecraft.isLocalServer()) {
-            button2.setMessage(new TranslatableComponent("menu.disconnect"));
-        }
-
     }
 
     public void tick() {

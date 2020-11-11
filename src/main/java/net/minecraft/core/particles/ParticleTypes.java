@@ -78,6 +78,7 @@ public class ParticleTypes {
     public static final SimpleParticleType REVERSE_PORTAL;
     public static final SimpleParticleType WHITE_ASH;
     public static final SimpleParticleType SMALL_FLAME;
+    public static final SimpleParticleType SNOWFLAKE;
     public static final Codec<ParticleOptions> CODEC;
 
     private static SimpleParticleType register(String string, boolean bl) {
@@ -165,6 +166,7 @@ public class ParticleTypes {
         REVERSE_PORTAL = register("reverse_portal", false);
         WHITE_ASH = register("white_ash", false);
         SMALL_FLAME = register("small_flame", false);
+        SNOWFLAKE = register("snowflake", false);
         CODEC = Registry.PARTICLE_TYPE.dispatch("type", ParticleOptions::getType, ParticleType::codec);
     }
 }

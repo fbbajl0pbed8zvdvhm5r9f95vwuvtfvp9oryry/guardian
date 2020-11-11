@@ -149,6 +149,10 @@ public abstract class WorldPreset {
 
     protected abstract ChunkGenerator generator(Registry<Biome> var1, Registry<NoiseGeneratorSettings> var2, long var3);
 
+    public static boolean isVisibleByDefault(WorldPreset worldPreset) {
+        return worldPreset != DEBUG;
+    }
+
     static {
         PRESETS = Lists.newArrayList((Object[])(NORMAL, FLAT, LARGE_BIOMES, AMPLIFIED, SINGLE_BIOME_SURFACE, SINGLE_BIOME_CAVES, SINGLE_BIOME_FLOATING_ISLANDS, DEBUG));
         EDITORS = ImmutableMap.of(Optional.of(FLAT), (createWorldScreen, worldGenSettings) -> {

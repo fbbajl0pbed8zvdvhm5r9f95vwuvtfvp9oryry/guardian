@@ -93,6 +93,8 @@ public class ModelTemplates {
     public static final ModelTemplate THREE_TURTLE_EGGS;
     public static final ModelTemplate FOUR_TURTLE_EGGS;
     public static final ModelTemplate SINGLE_FACE;
+    public static final ModelTemplate CAULDRON_LEVEL1;
+    public static final ModelTemplate CAULDRON_LEVEL2;
     public static final ModelTemplate CAULDRON_FULL;
     public static final ModelTemplate FLAT_ITEM;
     public static final ModelTemplate FLAT_HANDHELD_ITEM;
@@ -216,6 +218,8 @@ public class ModelTemplates {
         THREE_TURTLE_EGGS = create("template_three_turtle_eggs", TextureSlot.ALL);
         FOUR_TURTLE_EGGS = create("template_four_turtle_eggs", TextureSlot.ALL);
         SINGLE_FACE = create("template_single_face", TextureSlot.TEXTURE);
+        CAULDRON_LEVEL1 = create("template_cauldron_level1", TextureSlot.CONTENT, TextureSlot.INSIDE, TextureSlot.PARTICLE, TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
+        CAULDRON_LEVEL2 = create("template_cauldron_level2", TextureSlot.CONTENT, TextureSlot.INSIDE, TextureSlot.PARTICLE, TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
         CAULDRON_FULL = create("template_cauldron_full", TextureSlot.CONTENT, TextureSlot.INSIDE, TextureSlot.PARTICLE, TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
         FLAT_ITEM = createItem("generated", TextureSlot.LAYER0);
         FLAT_HANDHELD_ITEM = createItem("handheld", TextureSlot.LAYER0);

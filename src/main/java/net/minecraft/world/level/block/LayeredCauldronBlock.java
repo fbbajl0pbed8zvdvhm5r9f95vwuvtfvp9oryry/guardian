@@ -1,42 +1,50 @@
 package net.minecraft.world.level.block;
 
+import java.util.Map;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
-public class WaterCauldronBlock extends AbstractCauldronBlock {
+public class LayeredCauldronBlock extends AbstractCauldronBlock {
     public static final IntegerProperty LEVEL;
+    public static final Predicate<Biome.Precipitation> RAIN;
+    public static final Predicate<Biome.Precipitation> SNOW;
+    private final Predicate<Biome.Precipitation> fillPredicate;
 
-    public WaterCauldronBlock(BlockBehaviour.Properties properties) {
-        super(properties, CauldronInteraction.WATER);
+    public LayeredCauldronBlock(BlockBehaviour.Properties properties, Predicate<Biome.Precipitation> predicate, Map<Item, CauldronInteraction> map) {
+        super(properties, map);
+        this.fillPredicate = predicate;
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(LEVEL, 1));
     }
 
     protected double getContentHeight(BlockState blockState) {
-        return (double)(6 + (Integer)blockState.getValue(LEVEL) * 3) / 16.0;
+        return (6.0 + (double)(Integer)blockState.getValue(LEVEL) * 3.0) / 16.0;
     }
 
     public void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
         if (!level.isClientSide && entity.isOnFire() && this.isEntityInsideContent(blockState, blockPos, entity)) {
             entity.clearFire();
-            lowerWaterLevel(blockState, level, blockPos);
+            lowerFillLevel(blockState, level, blockPos);
         }
 
     }
 
-    public static void lowerWaterLevel(BlockState blockState, Level level, BlockPos blockPos) {
+    public static void lowerFillLevel(BlockState blockState, Level level, BlockPos blockPos) {
         int i = (Integer)blockState.getValue(LEVEL) - 1;
         level.setBlockAndUpdate(blockPos, i == 0 ? Blocks.CAULDRON.defaultBlockState() : (BlockState)blockState.setValue(LEVEL, i));
     }
 
-    public void handleRain(BlockState blockState, Level level, BlockPos blockPos) {
-        if (CauldronBlock.shouldHandleRain(level, blockPos) && (Integer)blockState.getValue(LEVEL) != 3) {
+    public void handlePrecipitation(BlockState blockState, Level level, BlockPos blockPos, Biome.Precipitation precipitation) {
+        if (CauldronBlock.shouldHandlePrecipitation(level) && (Integer)blockState.getValue(LEVEL) != 3 && this.fillPredicate.test(precipitation)) {
             level.setBlockAndUpdate(blockPos, (BlockState)blockState.cycle(LEVEL));
         }
     }
@@ -51,6 +59,12 @@ public class WaterCauldronBlock extends AbstractCauldronBlock {
 
     static {
         LEVEL = BlockStateProperties.LEVEL_CAULDRON;
+        RAIN = (precipitation) -> {
+            return precipitation == Biome.Precipitation.RAIN;
+        };
+        SNOW = (precipitation) -> {
+            return precipitation == Biome.Precipitation.SNOW;
+        };
     }
 }
 

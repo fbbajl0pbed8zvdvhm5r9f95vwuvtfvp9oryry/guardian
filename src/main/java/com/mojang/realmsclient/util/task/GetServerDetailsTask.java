@@ -11,13 +11,16 @@ import com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen;
 import com.mojang.realmsclient.gui.screens.RealmsLongConfirmationScreen;
 import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTaskScreen;
 import com.mojang.realmsclient.gui.screens.RealmsTermsScreen;
+import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 
@@ -37,103 +40,100 @@ public class GetServerDetailsTask extends LongRunningTask {
 
     public void run() {
         this.setTitle(new TranslatableComponent("mco.connect.connecting"));
-        RealmsClient realmsClient = RealmsClient.create();
-        boolean bl = false;
-        boolean bl2 = false;
-        int i = 5;
-        RealmsServerAddress realmsServerAddress = null;
-        boolean bl3 = false;
-        boolean bl4 = false;
 
-        for(int j = 0; j < 40 && !this.aborted(); ++j) {
-            try {
-                realmsServerAddress = realmsClient.join(this.server.id);
-                bl = true;
-            } catch (RetryCallException var11) {
-                i = var11.delaySeconds;
-            } catch (RealmsServiceException var12) {
-                if (var12.errorCode == 6002) {
-                    bl3 = true;
-                } else if (var12.errorCode == 6006) {
-                    bl4 = true;
-                } else {
-                    bl2 = true;
-                    this.error(var12.toString());
-                    LOGGER.error((String)"Couldn't connect to world", (Throwable)var12);
-                }
-                break;
-            } catch (Exception var13) {
-                bl2 = true;
-                LOGGER.error((String)"Couldn't connect to world", (Throwable)var13);
-                this.error(var13.getLocalizedMessage());
-                break;
+        RealmsServerAddress realmsServerAddress2;
+        try {
+            realmsServerAddress2 = this.fetchServerAddress();
+        } catch (CancellationException var4) {
+            LOGGER.info("User aborted connecting to realms");
+            return;
+        } catch (RealmsServiceException var5) {
+            switch (var5.errorCode) {
+                case 6002:
+                    setScreen(new RealmsTermsScreen(this.lastScreen, this.mainScreen, this.server));
+                    return;
+                case 6006:
+                    boolean bl = this.server.ownerUUID.equals(Minecraft.getInstance().getUser().getUuid());
+                    setScreen((Screen)(bl ? new RealmsBrokenWorldScreen(this.lastScreen, this.mainScreen, this.server.id, this.server.worldType == RealmsServer.WorldType.MINIGAME) : new RealmsGenericErrorScreen(new TranslatableComponent("mco.brokenworld.nonowner.title"), new TranslatableComponent("mco.brokenworld.nonowner.error"), this.lastScreen)));
+                    return;
+                default:
+                    this.error(var5.toString());
+                    LOGGER.error((String)"Couldn't connect to world", (Throwable)var5);
+                    return;
             }
-
-            if (bl) {
-                break;
-            }
-
-            this.sleep(i);
+        } catch (TimeoutException var6) {
+            this.error(new TranslatableComponent("mco.errorMessage.connectionFailure"));
+            return;
+        } catch (Exception var7) {
+            LOGGER.error((String)"Couldn't connect to world", (Throwable)var7);
+            this.error(var7.getLocalizedMessage());
+            return;
         }
 
-        if (bl3) {
-            setScreen(new RealmsTermsScreen(this.lastScreen, this.mainScreen, this.server));
-        } else if (bl4) {
-            if (this.server.ownerUUID.equals(Minecraft.getInstance().getUser().getUuid())) {
-                setScreen(new RealmsBrokenWorldScreen(this.lastScreen, this.mainScreen, this.server.id, this.server.worldType == RealmsServer.WorldType.MINIGAME));
-            } else {
-                setScreen(new RealmsGenericErrorScreen(new TranslatableComponent("mco.brokenworld.nonowner.title"), new TranslatableComponent("mco.brokenworld.nonowner.error"), this.lastScreen));
-            }
-        } else if (!this.aborted() && !bl2) {
-            if (bl) {
-                if (realmsServerAddress.resourcePackUrl != null && realmsServerAddress.resourcePackHash != null) {
-                    Component component = new TranslatableComponent("mco.configure.world.resourcepack.question.line1");
-                    Component component2 = new TranslatableComponent("mco.configure.world.resourcepack.question.line2");
-                    setScreen(new RealmsLongConfirmationScreen((blx) -> {
-                        try {
-                            if (blx) {
-                                Function<Throwable, Void> function = (throwable) -> {
-                                    Minecraft.getInstance().getClientPackSource().clearServerPack();
-                                    LOGGER.error((Object)throwable);
-                                    setScreen(new RealmsGenericErrorScreen(new TextComponent("Failed to download resource pack!"), this.lastScreen));
-                                    return null;
-                                };
-
-                                try {
-                                    Minecraft.getInstance().getClientPackSource().downloadAndSelectResourcePack(realmsServerAddress.resourcePackUrl, realmsServerAddress.resourcePackHash).thenRun(() -> {
-                                        this.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, this.server, realmsServerAddress)));
-                                    }).exceptionally(function);
-                                } catch (Exception var8) {
-                                    function.apply(var8);
-                                }
-                            } else {
-                                setScreen(this.lastScreen);
-                            }
-                        } finally {
-                            if (this.connectLock != null && this.connectLock.isHeldByCurrentThread()) {
-                                this.connectLock.unlock();
-                            }
-
-                        }
-
-                    }, RealmsLongConfirmationScreen.Type.Info, component, component2, true));
-                } else {
-                    this.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, this.server, realmsServerAddress)));
-                }
-            } else {
-                this.error(new TranslatableComponent("mco.errorMessage.connectionFailure"));
-            }
-        }
-
+        boolean bl2 = realmsServerAddress2.resourcePackUrl != null && realmsServerAddress2.resourcePackHash != null;
+        Screen screen = bl2 ? this.resourcePackDownloadConfirmationScreen(realmsServerAddress2, this::connectScreen) : this.connectScreen(realmsServerAddress2);
+        setScreen((Screen)screen);
     }
 
-    private void sleep(int i) {
-        try {
-            Thread.sleep((long)(i * 1000));
-        } catch (InterruptedException var3) {
-            LOGGER.warn(var3.getLocalizedMessage());
+    private RealmsServerAddress fetchServerAddress() throws RealmsServiceException, TimeoutException, CancellationException {
+        RealmsClient realmsClient = RealmsClient.create();
+        int i = 0;
+
+        while(i < 40) {
+            if (this.aborted()) {
+                throw new CancellationException();
+            }
+
+            try {
+                return realmsClient.join(this.server.id);
+            } catch (RetryCallException var4) {
+                pause((long)var4.delaySeconds);
+                ++i;
+            }
         }
 
+        throw new TimeoutException();
+    }
+
+    public RealmsLongRunningMcoTaskScreen connectScreen(RealmsServerAddress realmsServerAddress) {
+        return new RealmsLongRunningMcoTaskScreen(this.lastScreen, new ConnectTask(this.lastScreen, this.server, realmsServerAddress));
+    }
+
+    private RealmsLongConfirmationScreen resourcePackDownloadConfirmationScreen(RealmsServerAddress realmsServerAddress, Function<RealmsServerAddress, Screen> function) {
+        BooleanConsumer booleanConsumer = (bl) -> {
+            try {
+                if (!bl) {
+                    setScreen(this.lastScreen);
+                    return;
+                }
+
+                this.scheduleResourcePackDownload(realmsServerAddress).thenRun(() -> {
+                    setScreen((Screen)function.apply(realmsServerAddress));
+                }).exceptionally((throwable) -> {
+                    Minecraft.getInstance().getClientPackSource().clearServerPack();
+                    LOGGER.error((Object)throwable);
+                    setScreen(new RealmsGenericErrorScreen(new TextComponent("Failed to download resource pack!"), this.lastScreen));
+                    return null;
+                });
+            } finally {
+                if (this.connectLock.isHeldByCurrentThread()) {
+                    this.connectLock.unlock();
+                }
+
+            }
+
+        };
+        return new RealmsLongConfirmationScreen(booleanConsumer, RealmsLongConfirmationScreen.Type.Info, new TranslatableComponent("mco.configure.world.resourcepack.question.line1"), new TranslatableComponent("mco.configure.world.resourcepack.question.line2"), true);
+    }
+
+    private CompletableFuture<?> scheduleResourcePackDownload(RealmsServerAddress realmsServerAddress) {
+        try {
+            return Minecraft.getInstance().getClientPackSource().downloadAndSelectResourcePack(realmsServerAddress.resourcePackUrl, realmsServerAddress.resourcePackHash);
+        } catch (Exception var4) {
+            CompletableFuture<Void> completableFuture = new CompletableFuture();
+            completableFuture.completeExceptionally(var4);
+            return completableFuture;
+        }
     }
 }
 

@@ -331,9 +331,9 @@ public class ModelBakery {
                 });
                 boolean var25 = false;
 
-                label98: {
+                label97: {
                     try {
-                        label107: {
+                        label112: {
                             List list3;
                             try {
                                 var25 = true;
@@ -371,7 +371,7 @@ public class ModelBakery {
                             } catch (IOException var26) {
                                 LOGGER.warn((String)"Exception loading blockstate definition: {}: {}", (Object)resourceLocation4, (Object)var26);
                                 var25 = false;
-                                break label107;
+                                break label112;
                             }
 
                             Iterator var14 = list3.iterator();
@@ -414,7 +414,7 @@ public class ModelBakery {
                             }
 
                             var25 = false;
-                            break label98;
+                            break label97;
                         }
                     } catch (BlockStateDefinitionException var27) {
                         throw var27;

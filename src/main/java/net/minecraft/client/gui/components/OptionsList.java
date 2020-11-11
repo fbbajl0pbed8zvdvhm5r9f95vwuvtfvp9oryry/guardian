@@ -1,9 +1,11 @@
 package net.minecraft.client.gui.components;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -47,19 +49,17 @@ public class OptionsList extends ContainerObjectSelectionList<Entry> {
     public AbstractWidget findOption(Option option) {
         Iterator var2 = this.children().iterator();
 
-        while(var2.hasNext()) {
-            Entry entry = (Entry)var2.next();
-            Iterator var4 = entry.children.iterator();
-
-            while(var4.hasNext()) {
-                AbstractWidget abstractWidget = (AbstractWidget)var4.next();
-                if (abstractWidget instanceof OptionButton && ((OptionButton)abstractWidget).getOption() == option) {
-                    return abstractWidget;
-                }
+        AbstractWidget abstractWidget;
+        do {
+            if (!var2.hasNext()) {
+                return null;
             }
-        }
 
-        return null;
+            Entry entry = (Entry)var2.next();
+            abstractWidget = (AbstractWidget)entry.options.get(option);
+        } while(abstractWidget == null);
+
+        return abstractWidget;
     }
 
     public Optional<AbstractWidget> getMouseOver(double d, double e) {
@@ -82,19 +82,21 @@ public class OptionsList extends ContainerObjectSelectionList<Entry> {
 
     @Environment(EnvType.CLIENT)
     public static class Entry extends ContainerObjectSelectionList.Entry<Entry> {
+        private final Map<Option, AbstractWidget> options;
         private final List<AbstractWidget> children;
 
-        private Entry(List<AbstractWidget> list) {
-            this.children = list;
+        private Entry(Map<Option, AbstractWidget> map) {
+            this.options = map;
+            this.children = ImmutableList.copyOf(map.values());
         }
 
         public static Entry big(Options options, int i, Option option) {
-            return new Entry(ImmutableList.of(option.createButton(options, i / 2 - 155, 0, 310)));
+            return new Entry(ImmutableMap.of(option, option.createButton(options, i / 2 - 155, 0, 310)));
         }
 
         public static Entry small(Options options, int i, Option option, @Nullable Option option2) {
             AbstractWidget abstractWidget = option.createButton(options, i / 2 - 155, 0, 150);
-            return option2 == null ? new Entry(ImmutableList.of(abstractWidget)) : new Entry(ImmutableList.of(abstractWidget, option2.createButton(options, i / 2 - 155 + 160, 0, 150)));
+            return option2 == null ? new Entry(ImmutableMap.of(option, abstractWidget)) : new Entry(ImmutableMap.of(option, abstractWidget, option2, option2.createButton(options, i / 2 - 155 + 160, 0, 150)));
         }
 
         public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {

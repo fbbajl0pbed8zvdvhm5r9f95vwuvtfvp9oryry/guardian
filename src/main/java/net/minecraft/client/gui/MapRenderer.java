@@ -1,12 +1,13 @@
 package net.minecraft.client.gui;
 
-import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Iterator;
-import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -28,37 +29,34 @@ public class MapRenderer implements AutoCloseable {
     private static final ResourceLocation MAP_ICONS_LOCATION = new ResourceLocation("textures/map/map_icons.png");
     private static final RenderType MAP_ICONS;
     private final TextureManager textureManager;
-    private final Map<String, MapInstance> maps = Maps.newHashMap();
+    private final Int2ObjectMap<MapInstance> maps = new Int2ObjectOpenHashMap();
 
     public MapRenderer(TextureManager textureManager) {
         this.textureManager = textureManager;
     }
 
-    public void update(MapItemSavedData mapItemSavedData) {
-        this.getMapInstance(mapItemSavedData).updateTexture();
+    public void update(int i, MapItemSavedData mapItemSavedData) {
+        this.getOrCreateMapInstance(i, mapItemSavedData).updateTexture();
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, MapItemSavedData mapItemSavedData, boolean bl, int i) {
-        this.getMapInstance(mapItemSavedData).draw(poseStack, multiBufferSource, bl, i);
+    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, MapItemSavedData mapItemSavedData, boolean bl, int j) {
+        this.getOrCreateMapInstance(i, mapItemSavedData).draw(poseStack, multiBufferSource, bl, j);
     }
 
-    private MapInstance getMapInstance(MapItemSavedData mapItemSavedData) {
-        MapInstance mapInstance = (MapInstance)this.maps.get(mapItemSavedData.getId());
-        if (mapInstance == null) {
-            mapInstance = new MapInstance(mapItemSavedData);
-            this.maps.put(mapItemSavedData.getId(), mapInstance);
-        }
-
-        return mapInstance;
+    private MapInstance getOrCreateMapInstance(int i, MapItemSavedData mapItemSavedData) {
+        return (MapInstance)this.maps.computeIfAbsent(i, (ix) -> {
+            return new MapInstance(ix, mapItemSavedData);
+        });
     }
 
     @Nullable
-    public MapInstance getMapInstanceIfExists(String string) {
-        return (MapInstance)this.maps.get(string);
+    public MapItemSavedData retrieveMapFromRenderer(int i) {
+        MapInstance mapInstance = (MapInstance)this.maps.get(i);
+        return mapInstance != null ? mapInstance.data : null;
     }
 
     public void resetData() {
-        Iterator var1 = this.maps.values().iterator();
+        ObjectIterator var1 = this.maps.values().iterator();
 
         while(var1.hasNext()) {
             MapInstance mapInstance = (MapInstance)var1.next();
@@ -66,11 +64,6 @@ public class MapRenderer implements AutoCloseable {
         }
 
         this.maps.clear();
-    }
-
-    @Nullable
-    public MapItemSavedData getData(@Nullable MapInstance mapInstance) {
-        return mapInstance != null ? mapInstance.data : null;
     }
 
     public void close() {
@@ -87,10 +80,10 @@ public class MapRenderer implements AutoCloseable {
         private final DynamicTexture texture;
         private final RenderType renderType;
 
-        private MapInstance(MapItemSavedData mapItemSavedData) {
+        private MapInstance(int i, MapItemSavedData mapItemSavedData) {
             this.data = mapItemSavedData;
             this.texture = new DynamicTexture(128, 128, true);
-            ResourceLocation resourceLocation = MapRenderer.this.textureManager.register("map/" + mapItemSavedData.getId(), this.texture);
+            ResourceLocation resourceLocation = MapRenderer.this.textureManager.register("map/" + i, this.texture);
             this.renderType = RenderType.text(resourceLocation);
         }
 
@@ -121,7 +114,7 @@ public class MapRenderer implements AutoCloseable {
             vertexConsumer.vertex(matrix4f, 128.0F, 0.0F, -0.01F).color(255, 255, 255, 255).uv(1.0F, 0.0F).uv2(i).endVertex();
             vertexConsumer.vertex(matrix4f, 0.0F, 0.0F, -0.01F).color(255, 255, 255, 255).uv(0.0F, 0.0F).uv2(i).endVertex();
             int l = 0;
-            Iterator var11 = this.data.decorations.values().iterator();
+            Iterator var11 = this.data.getDecorations().iterator();
 
             while(true) {
                 MapDecoration mapDecoration;

@@ -20,13 +20,13 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.MinecraftServer;
@@ -193,19 +193,15 @@ public class EditGameRulesScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public class BooleanRuleEntry extends GameRuleEntry {
-        private final Button checkbox;
+        private final CycleButton<Boolean> checkbox;
 
-        public BooleanRuleEntry(final Component component, List<FormattedCharSequence> list, final String string, final GameRules.BooleanValue booleanValue) {
+        public BooleanRuleEntry(Component component, List<FormattedCharSequence> list, String string, GameRules.BooleanValue booleanValue) {
             super(list, component);
-            this.checkbox = new Button(10, 5, 44, 20, CommonComponents.optionStatus(booleanValue.get()), (button) -> {
-                boolean bl = !booleanValue.get();
-                booleanValue.set(bl, (MinecraftServer)null);
-                button.setMessage(CommonComponents.optionStatus(booleanValue.get()));
-            }) {
-                protected MutableComponent createNarrationMessage() {
-                    return CommonComponents.optionStatus(component, booleanValue.get()).append("\n").append(string);
-                }
-            };
+            this.checkbox = CycleButton.onOffBuilder(booleanValue.get()).displayOnlyValue().withCustomNarration((cycleButton) -> {
+                return cycleButton.createDefaultNarrationMessage().append("\n").append(string);
+            }).create(10, 5, 44, 20, component, (cycleButton, boolean_) -> {
+                booleanValue.set(boolean_, (MinecraftServer)null);
+            });
             this.children.add(this.checkbox);
         }
 

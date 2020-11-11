@@ -3,24 +3,30 @@ package net.minecraft.world.level.storage.loot.predicates;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.world.level.storage.loot.IntRange;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.RandomValueBounds;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 
 public class TimeCheck implements LootItemCondition {
     @Nullable
     private final Long period;
-    private final RandomValueBounds value;
+    private final IntRange value;
 
-    private TimeCheck(@Nullable Long long_, RandomValueBounds randomValueBounds) {
+    private TimeCheck(@Nullable Long long_, IntRange intRange) {
         this.period = long_;
-        this.value = randomValueBounds;
+        this.value = intRange;
     }
 
     public LootItemConditionType getType() {
         return LootItemConditions.TIME_CHECK;
+    }
+
+    public Set<LootContextParam<?>> getReferencedContextParams() {
+        return this.value.getReferencedContextParams();
     }
 
     public boolean test(LootContext lootContext) {
@@ -30,7 +36,7 @@ public class TimeCheck implements LootItemCondition {
             l %= this.period;
         }
 
-        return this.value.matchesValue((int)l);
+        return this.value.test(lootContext, (int)l);
     }
 
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<TimeCheck> {
@@ -41,8 +47,8 @@ public class TimeCheck implements LootItemCondition {
 
         public TimeCheck deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
             Long long_ = jsonObject.has("period") ? GsonHelper.getAsLong(jsonObject, "period") : null;
-            RandomValueBounds randomValueBounds = (RandomValueBounds)GsonHelper.getAsObject(jsonObject, "value", jsonDeserializationContext, RandomValueBounds.class);
-            return new TimeCheck(long_, randomValueBounds);
+            IntRange intRange = (IntRange)GsonHelper.getAsObject(jsonObject, "value", jsonDeserializationContext, IntRange.class);
+            return new TimeCheck(long_, intRange);
         }
     }
 }

@@ -43,6 +43,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Saddleable;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -925,27 +926,50 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         return false;
     }
 
-    public boolean setSlot(int i, ItemStack itemStack) {
+    private SlotAccess createEquipmentSlotAccess(final int i, final Predicate<ItemStack> predicate) {
+        return new SlotAccess() {
+            public ItemStack get() {
+                return AbstractHorse.this.inventory.getItem(i);
+            }
+
+            public boolean set(ItemStack itemStack) {
+                if (!predicate.test(itemStack)) {
+                    return false;
+                } else {
+                    AbstractHorse.this.inventory.setItem(i, itemStack);
+                    AbstractHorse.this.updateContainerEquipment();
+                    return true;
+                }
+            }
+        };
+    }
+
+    public SlotAccess getSlot(int i) {
         int j = i - 400;
         if (j >= 0 && j < 2 && j < this.inventory.getContainerSize()) {
-            if (j == 0 && !itemStack.is(Items.SADDLE)) {
-                return false;
-            } else if (j != 1 || this.canWearArmor() && this.isArmor(itemStack)) {
-                this.inventory.setItem(j, itemStack);
-                this.updateContainerEquipment();
-                return true;
-            } else {
-                return false;
+            if (j == 0) {
+                if (!this.canWearArmor()) {
+                    return SlotAccess.NULL;
+                }
+
+                return this.createEquipmentSlotAccess(j, (itemStack) -> {
+                    return itemStack.isEmpty() || itemStack.is(Items.SADDLE);
+                });
             }
-        } else {
-            int k = i - 500 + 2;
-            if (k >= 2 && k < this.inventory.getContainerSize()) {
-                this.inventory.setItem(k, itemStack);
-                return true;
-            } else {
-                return false;
+
+            if (j == 1) {
+                if (!this.canWearArmor()) {
+                    return SlotAccess.NULL;
+                }
+
+                return this.createEquipmentSlotAccess(j, (itemStack) -> {
+                    return itemStack.isEmpty() || this.isArmor(itemStack);
+                });
             }
         }
+
+        int k = i - 500 + 2;
+        return k >= 2 && k < this.inventory.getContainerSize() ? SlotAccess.forContainer(this.inventory, k) : super.getSlot(i);
     }
 
     @Nullable

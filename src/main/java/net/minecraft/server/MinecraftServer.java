@@ -134,7 +134,6 @@ import net.minecraft.world.level.levelgen.PhantomSpawner;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
-import net.minecraft.world.level.saveddata.SaveDataDirtyRunnable;
 import net.minecraft.world.level.storage.CommandStorage;
 import net.minecraft.world.level.storage.DerivedLevelData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
@@ -144,11 +143,11 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PlayerDataStorage;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.level.storage.WorldData;
+import net.minecraft.world.level.storage.loot.ItemModifierManager;
 import net.minecraft.world.level.storage.loot.LootTables;
 import net.minecraft.world.level.storage.loot.PredicateManager;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.scores.ScoreboardSaveData;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -273,9 +272,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     private void readScoreboard(DimensionDataStorage dimensionDataStorage) {
-        ScoreboardSaveData scoreboardSaveData = (ScoreboardSaveData)dimensionDataStorage.computeIfAbsent(ScoreboardSaveData::new, "scoreboard");
-        scoreboardSaveData.setScoreboard(this.getScoreboard());
-        this.getScoreboard().addDirtyListener(new SaveDataDirtyRunnable(scoreboardSaveData));
+        dimensionDataStorage.computeIfAbsent(this.getScoreboard()::createData, this.getScoreboard()::createData, "scoreboard");
     }
 
     protected abstract boolean initServer() throws IOException;
@@ -500,7 +497,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 }
 
                 serverLevel2 = (ServerLevel)var5.next();
-                forcedChunksSavedData = (ForcedChunksSavedData)serverLevel2.getDataStorage().get(ForcedChunksSavedData::new, "chunks");
+                forcedChunksSavedData = (ForcedChunksSavedData)serverLevel2.getDataStorage().get(ForcedChunksSavedData::load, "chunks");
             } while(forcedChunksSavedData == null);
 
             LongIterator longIterator = forcedChunksSavedData.getChunks().iterator();
@@ -1446,6 +1443,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.resources.getPredicateManager();
     }
 
+    public ItemModifierManager getItemModifierManager() {
+        return this.resources.getItemModifierManager();
+    }
+
     public GameRules getGameRules() {
         return this.overworld().getGameRules();
     }
@@ -1483,13 +1484,13 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
     }
 
-    public ProfilerFiller getProfiler() {
-        return this.profiler;
-    }
-
     @Environment(EnvType.CLIENT)
     public FrameTimer getFrameTimer() {
         return this.frameTimer;
+    }
+
+    public ProfilerFiller getProfiler() {
+        return this.profiler;
     }
 
     public abstract boolean isSingleplayerOwner(GameProfile var1);

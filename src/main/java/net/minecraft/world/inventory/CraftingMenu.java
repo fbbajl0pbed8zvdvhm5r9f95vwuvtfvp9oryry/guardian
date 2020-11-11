@@ -165,7 +165,6 @@ public class CraftingMenu extends RecipeBookMenu<CraftingContainer> {
         return this.craftSlots.getHeight();
     }
 
-    @Environment(EnvType.CLIENT)
     public int getSize() {
         return 10;
     }
@@ -173,6 +172,10 @@ public class CraftingMenu extends RecipeBookMenu<CraftingContainer> {
     @Environment(EnvType.CLIENT)
     public RecipeBookType getRecipeBookType() {
         return RecipeBookType.CRAFTING;
+    }
+
+    public boolean shouldMoveToInventory(int i) {
+        return i != this.getResultSlotIndex();
     }
 }
 
