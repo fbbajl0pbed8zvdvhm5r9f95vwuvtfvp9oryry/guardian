@@ -38,7 +38,7 @@ public class DownloadTask extends LongRunningTask {
                 }
 
                 WorldDownload worldDownload = realmsClient.requestDownloadInfo(this.worldId, this.slot);
-                pause(1);
+                pause(1L);
                 if (this.aborted()) {
                     return;
                 }

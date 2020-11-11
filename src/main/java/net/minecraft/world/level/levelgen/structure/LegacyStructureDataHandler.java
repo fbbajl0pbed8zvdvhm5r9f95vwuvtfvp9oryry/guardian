@@ -178,12 +178,12 @@ public class LegacyStructureDataHandler {
 
                 String string6 = string + "_index";
                 StructureFeatureIndexSavedData structureFeatureIndexSavedData = dimensionDataStorage.computeIfAbsent(
-                    () -> new StructureFeatureIndexSavedData(string6), string6
+                    StructureFeatureIndexSavedData::load, StructureFeatureIndexSavedData::new, string6
                 );
                 if (!structureFeatureIndexSavedData.getAll().isEmpty()) {
                     this.indexMap.put(string, structureFeatureIndexSavedData);
                 } else {
-                    StructureFeatureIndexSavedData structureFeatureIndexSavedData2 = new StructureFeatureIndexSavedData(string6);
+                    StructureFeatureIndexSavedData structureFeatureIndexSavedData2 = new StructureFeatureIndexSavedData();
                     this.indexMap.put(string, structureFeatureIndexSavedData2);
 
                     for (String string7 : compoundTag.getAllKeys()) {

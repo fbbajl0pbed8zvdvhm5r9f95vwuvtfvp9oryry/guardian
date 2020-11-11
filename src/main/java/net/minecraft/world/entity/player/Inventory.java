@@ -301,6 +301,10 @@ public class Inventory implements Container, Nameable {
     }
 
     public void placeItemBackInInventory(ItemStack itemStack) {
+        this.placeItemBackInInventory(itemStack, true);
+    }
+
+    public void placeItemBackInInventory(ItemStack itemStack, boolean bl) {
         while (!itemStack.isEmpty()) {
             int i = this.getSlotWithRemainingSpace(itemStack);
             if (i == -1) {
@@ -313,7 +317,7 @@ public class Inventory implements Container, Nameable {
             }
 
             int j = itemStack.getMaxStackSize() - this.getItem(i).getCount();
-            if (this.add(i, itemStack.split(j)) && this.player instanceof ServerPlayer) {
+            if (this.add(i, itemStack.split(j)) && bl && this.player instanceof ServerPlayer) {
                 ((ServerPlayer)this.player).connection.send(new ClientboundContainerSetSlotPacket(-2, i, this.getItem(i)));
             }
         }
@@ -491,6 +495,11 @@ public class Inventory implements Container, Nameable {
         return new TranslatableComponent("container.inventory");
     }
 
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmor(int i) {
+        return this.armor.get(i);
+    }
+
     public void hurtArmor(DamageSource damageSource, float f) {
         if (!(f <= 0.0F)) {
             f /= 4.0F;
@@ -506,11 +515,6 @@ public class Inventory implements Container, Nameable {
                 }
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmor(int i) {
-        return this.armor.get(i);
     }
 
     public void dropAll() {
@@ -530,13 +534,13 @@ public class Inventory implements Container, Nameable {
         this.timesChanged++;
     }
 
+    public void setCarried(ItemStack itemStack) {
+        this.carried = itemStack;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getTimesChanged() {
         return this.timesChanged;
-    }
-
-    public void setCarried(ItemStack itemStack) {
-        this.carried = itemStack;
     }
 
     public ItemStack getCarried() {
@@ -560,6 +564,14 @@ public class Inventory implements Container, Nameable {
         return false;
     }
 
+    public void replaceWith(Inventory inventory) {
+        for (int i = 0; i < this.getContainerSize(); i++) {
+            this.setItem(i, inventory.getItem(i));
+        }
+
+        this.selected = inventory.selected;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean contains(Tag<Item> tag) {
         for (List<ItemStack> list : this.compartments) {
@@ -571,14 +583,6 @@ public class Inventory implements Container, Nameable {
         }
 
         return false;
-    }
-
-    public void replaceWith(Inventory inventory) {
-        for (int i = 0; i < this.getContainerSize(); i++) {
-            this.setItem(i, inventory.getItem(i));
-        }
-
-        this.selected = inventory.selected;
     }
 
     @Override

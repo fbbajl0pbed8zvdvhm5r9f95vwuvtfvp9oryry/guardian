@@ -61,7 +61,8 @@ public class TntBlock extends Block {
     public void wasExploded(Level level, BlockPos blockPos, Explosion explosion) {
         if (!level.isClientSide) {
             PrimedTnt primedTnt = new PrimedTnt(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, explosion.getSourceMob());
-            primedTnt.setFuse((short)(level.random.nextInt(primedTnt.getLife() / 4) + primedTnt.getLife() / 8));
+            int i = primedTnt.getFuse();
+            primedTnt.setFuse((short)(level.random.nextInt(i / 4) + i / 8));
             level.addFreshEntity(primedTnt);
         }
     }
