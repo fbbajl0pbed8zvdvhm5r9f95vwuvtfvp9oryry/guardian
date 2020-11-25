@@ -582,7 +582,6 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
             return false;
         }
 
-        Entity entity = damageSource.getEntity();
         if (!this.level.isClientSide) {
             this.beePollinateGoal.stopPollinating();
         }

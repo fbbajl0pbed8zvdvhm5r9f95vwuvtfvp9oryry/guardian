@@ -41,7 +41,7 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
         this.signModels = WoodType.values()
             .collect(
                 ImmutableMap.toImmutableMap(
-                    woodType -> (WoodType)woodType, woodType -> new SignRenderer.SignModel(context.getLayer(ModelLayers.createSignModelName(woodType)))
+                    woodType -> (WoodType)woodType, woodType -> new SignRenderer.SignModel(context.bakeLayer(ModelLayers.createSignModelName(woodType)))
                 )
             );
         this.font = context.getFont();
@@ -109,7 +109,7 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
     }
 
     public static SignRenderer.SignModel createSignModel(EntityModelSet entityModelSet, WoodType woodType) {
-        return new SignRenderer.SignModel(entityModelSet.getLayer(ModelLayers.createSignModelName(woodType)));
+        return new SignRenderer.SignModel(entityModelSet.bakeLayer(ModelLayers.createSignModelName(woodType)));
     }
 
     public static LayerDefinition createSignLayer() {

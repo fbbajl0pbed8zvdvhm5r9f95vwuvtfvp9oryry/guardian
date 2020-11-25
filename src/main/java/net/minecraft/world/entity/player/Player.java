@@ -819,8 +819,10 @@ public abstract class Player extends LivingEntity {
             return !this.level.getGameRules().getBoolean(GameRules.RULE_DROWNING_DAMAGE);
         } else if (damageSource == DamageSource.FALL) {
             return !this.level.getGameRules().getBoolean(GameRules.RULE_FALL_DAMAGE);
+        } else if (damageSource.isFire()) {
+            return !this.level.getGameRules().getBoolean(GameRules.RULE_FIRE_DAMAGE);
         } else {
-            return damageSource.isFire() ? !this.level.getGameRules().getBoolean(GameRules.RULE_FIRE_DAMAGE) : false;
+            return damageSource == DamageSource.FREEZE ? !this.level.getGameRules().getBoolean(GameRules.RULE_FREEZE_DAMAGE) : false;
         }
     }
 
@@ -1711,9 +1713,6 @@ public abstract class Player extends LivingEntity {
     public void onUpdateAbilities() {
     }
 
-    public void setGameMode(GameType gameType) {
-    }
-
     @Override
     public Component getName() {
         return new TextComponent(this.gameProfile.getName());
@@ -1881,6 +1880,11 @@ public abstract class Player extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
+        return (this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
+    }
+
     @Override
     public SlotAccess getSlot(int i) {
         if (i >= 0 && i < this.inventory.items.size()) {
@@ -1891,9 +1895,9 @@ public abstract class Player extends LivingEntity {
         return j >= 0 && j < this.enderChestInventory.getContainerSize() ? SlotAccess.forContainer(this.enderChestInventory, j) : super.getSlot(i);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
-        return (this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
+    @Override
+    public void setRemainingFireTicks(int i) {
+        super.setRemainingFireTicks(this.abilities.invulnerable ? Math.min(i, 1) : i);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1904,11 +1908,6 @@ public abstract class Player extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    @Override
-    public void setRemainingFireTicks(int i) {
-        super.setRemainingFireTicks(this.abilities.invulnerable ? Math.min(i, 1) : i);
     }
 
     @Override
@@ -2022,6 +2021,11 @@ public abstract class Player extends LivingEntity {
         return this.abilities.flying || super.shouldRemoveSoulSpeed(blockState);
     }
 
+    @Override
+    public boolean isAlwaysTicking() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Vec3 getRopeHoldPosition(float f) {
@@ -2052,16 +2056,6 @@ public abstract class Player extends LivingEntity {
             double o = this.isCrouching() ? -0.2 : 0.07;
             return this.getPosition(f).add(new Vec3(d, n, o).yRot(-h));
         }
-    }
-
-    @Override
-    public boolean isAlwaysTicking() {
-        return true;
-    }
-
-    @Override
-    public boolean canFreeze() {
-        return super.canFreeze() && !this.isCreative();
     }
 
     @Environment(EnvType.CLIENT)
