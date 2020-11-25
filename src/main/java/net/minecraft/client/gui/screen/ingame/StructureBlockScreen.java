@@ -153,7 +153,7 @@ public class StructureBlockScreen extends Screen {
             })
         );
         this.buttonEntities = this.addButton(
-            CyclingButtonWidget.method_32613(this.structureBlock.shouldIgnoreEntities())
+            CyclingButtonWidget.method_32613(!this.structureBlock.shouldIgnoreEntities())
                 .method_32616()
                 .build(
                     this.width / 2 + 4 + 100,
@@ -161,7 +161,7 @@ public class StructureBlockScreen extends Screen {
                     50,
                     20,
                     INCLUDE_ENTITIES_TEXT,
-                    (cyclingButtonWidget, boolean_) -> this.structureBlock.setIgnoreEntities(boolean_)
+                    (cyclingButtonWidget, boolean_) -> this.structureBlock.setIgnoreEntities(!boolean_)
                 )
         );
         this.buttonMirror = this.addButton(

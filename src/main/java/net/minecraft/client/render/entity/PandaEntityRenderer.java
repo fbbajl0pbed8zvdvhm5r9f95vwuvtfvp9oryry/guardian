@@ -8,11 +8,11 @@ import net.minecraft.client.render.entity.feature.PandaHeldItemFeatureRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.PandaEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.passive.PandaEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3f;
 
 @Environment(EnvType.CLIENT)
 public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEntityModel<PandaEntity>> {
@@ -47,39 +47,39 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
                 float n = 90 * j / 7.0F;
                 float o = this.method_4086(m, n, j, h, 8.0F);
                 matrixStack.translate(0.0, (l + 0.2F) * (o / 90.0F), 0.0);
-                matrixStack.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(-o));
+                matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-o));
             } else if (i < 16) {
                 float p = (i - 8.0F) / 7.0F;
                 float q = 90.0F + 90.0F * p;
                 float r = 90.0F + 90.0F * (j - 8.0F) / 7.0F;
                 float s = this.method_4086(q, r, j, h, 16.0F);
                 matrixStack.translate(0.0, l + 0.2F + (l - 0.2F) * (s - 90.0F) / 90.0F, 0.0);
-                matrixStack.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(-s));
+                matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-s));
             } else if (i < 24.0F) {
                 float t = (i - 16.0F) / 7.0F;
                 float u = 180.0F + 90.0F * t;
                 float v = 180.0F + 90.0F * (j - 16.0F) / 7.0F;
                 float w = this.method_4086(u, v, j, h, 24.0F);
                 matrixStack.translate(0.0, l + l * (270.0F - w) / 90.0F, 0.0);
-                matrixStack.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(-w));
+                matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-w));
             } else if (i < 32) {
                 float x = (i - 24.0F) / 7.0F;
                 float y = 270.0F + 90.0F * x;
                 float z = 270.0F + 90.0F * (j - 24.0F) / 7.0F;
                 float ab = this.method_4086(y, z, j, h, 32.0F);
                 matrixStack.translate(0.0, l * ((360.0F - ab) / 90.0F), 0.0);
-                matrixStack.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(-ab));
+                matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-ab));
             }
         }
 
         float bb = pandaEntity.getScaredAnimationProgress(h);
         if (bb > 0.0F) {
             matrixStack.translate(0.0, 0.8F * bb, 0.0);
-            matrixStack.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(MathHelper.lerp(bb, pandaEntity.pitch, pandaEntity.pitch + 90.0F)));
+            matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(MathHelper.lerp(bb, pandaEntity.pitch, pandaEntity.pitch + 90.0F)));
             matrixStack.translate(0.0, -1.0F * bb, 0.0);
             if (pandaEntity.isScaredByThunderstorm()) {
                 float cb = (float)(Math.cos(pandaEntity.age * 1.25) * Math.PI * 0.05F);
-                matrixStack.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(cb));
+                matrixStack.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(cb));
                 if (pandaEntity.isBaby()) {
                     matrixStack.translate(0.0, 0.8F, 0.55F);
                 }
@@ -90,7 +90,7 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
         if (db > 0.0F) {
             float eb = pandaEntity.isBaby() ? 0.5F : 1.3F;
             matrixStack.translate(0.0, eb * db, 0.0);
-            matrixStack.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(MathHelper.lerp(db, pandaEntity.pitch, pandaEntity.pitch + 180.0F)));
+            matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(MathHelper.lerp(db, pandaEntity.pitch, pandaEntity.pitch + 180.0F)));
         }
     }
 

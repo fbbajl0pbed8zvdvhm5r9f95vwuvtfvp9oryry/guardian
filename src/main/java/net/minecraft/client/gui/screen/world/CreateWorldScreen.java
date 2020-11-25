@@ -58,7 +58,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class CreateWorldScreen extends Screen {
-    private static final Logger field_25480 = LogManager.getLogger();
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Text GAME_MODE_TEXT = new TranslatableText("selectWorld.gameMode");
     private static final Text ENTER_SEED_TEXT = new TranslatableText("selectWorld.enterSeed");
     private static final Text SEED_INFO_TEXT = new TranslatableText("selectWorld.seedInfo");
@@ -443,7 +443,7 @@ public class CreateWorldScreen extends Screen {
             try {
                 this.field_25477 = Files.createTempDirectory("mcworld-");
             } catch (IOException iOException) {
-                field_25480.warn("Failed to create temporary dir", iOException);
+                LOGGER.warn("Failed to create temporary dir", iOException);
                 SystemToast.addPackCopyFailure(this.client, this.saveDirectoryName);
                 this.method_30297();
             }
@@ -473,7 +473,7 @@ public class CreateWorldScreen extends Screen {
                 .handle(
                     (serverResourceManager, throwable) -> {
                         if (throwable != null) {
-                            field_25480.warn("Failed to validate datapack", throwable);
+                            LOGGER.warn("Failed to validate datapack", throwable);
                             this.client
                                 .send(
                                     () -> this.client
@@ -516,11 +516,11 @@ public class CreateWorldScreen extends Screen {
                     try {
                         Files.delete(path);
                     } catch (IOException iOException) {
-                        field_25480.warn("Failed to remove temporary file {}", path, iOExceptionx);
+                        LOGGER.warn("Failed to remove temporary file {}", path, iOExceptionx);
                     }
                 });
             } catch (IOException iOException) {
-                field_25480.warn("Failed to list temporary dir {}", this.field_25477);
+                LOGGER.warn("Failed to list temporary dir {}", this.field_25477);
             }
 
             this.field_25477 = null;
@@ -531,7 +531,7 @@ public class CreateWorldScreen extends Screen {
         try {
             Util.relativeCopy(path, path2, path3);
         } catch (IOException iOException) {
-            field_25480.warn("Failed to copy datapack file from {} to {}", path3, path2);
+            LOGGER.warn("Failed to copy datapack file from {} to {}", path3, path2);
             throw new CreateWorldScreen.WorldCreationException(iOException);
         }
     }
@@ -546,7 +546,7 @@ public class CreateWorldScreen extends Screen {
                 Files.createDirectories(path);
                 stream.filter(pathx -> !pathx.equals(this.field_25477)).forEach(path2 -> method_29687(this.field_25477, path, path2));
             } catch (IOException | CreateWorldScreen.WorldCreationException exception) {
-                field_25480.warn("Failed to copy datapacks to world {}", this.saveDirectoryName, exception);
+                LOGGER.warn("Failed to copy datapacks to world {}", this.saveDirectoryName, exception);
                 SystemToast.addPackCopyFailure(this.client, this.saveDirectoryName);
                 this.method_30297();
                 return false;
@@ -567,7 +567,7 @@ public class CreateWorldScreen extends Screen {
                     try {
                         path3 = Files.createTempDirectory("mcworld-");
                     } catch (IOException iOException) {
-                        field_25480.warn("Failed to create temporary dir");
+                        LOGGER.warn("Failed to create temporary dir");
                         throw new CreateWorldScreen.WorldCreationException(iOException);
                     }
 
@@ -577,7 +577,7 @@ public class CreateWorldScreen extends Screen {
                 method_29687(path, path3, path2);
             });
         } catch (IOException | CreateWorldScreen.WorldCreationException exception) {
-            field_25480.warn("Failed to copy datapacks from world {}", path, exception);
+            LOGGER.warn("Failed to copy datapacks from world {}", path, exception);
             SystemToast.addPackCopyFailure(minecraftClient, path.toString());
             return null;
         }

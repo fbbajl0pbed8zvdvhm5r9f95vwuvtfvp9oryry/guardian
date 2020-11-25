@@ -10,6 +10,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ConcretePowderBlock;
 import net.minecraft.block.FallingBlock;
+import net.minecraft.block.LandingBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -153,8 +154,8 @@ public class FallingBlockEntity extends Entity {
                                 }
 
                                 if (this.world.setBlockState(blockPos2, this.block, 3)) {
-                                    if (block instanceof FallingBlock) {
-                                        ((FallingBlock)block).onLanding(this.world, blockPos2, this.block, blockState, this);
+                                    if (block instanceof LandingBlock) {
+                                        ((LandingBlock)block).onLanding(this.world, blockPos2, this.block, blockState, this);
                                     }
 
                                     if (this.blockEntityData != null && this.block.hasBlockEntity()) {
@@ -174,13 +175,15 @@ public class FallingBlockEntity extends Entity {
                                         }
                                     }
                                 } else if (this.dropItem && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+                                    this.method_32752(block, blockPos2);
                                     this.dropItem(block);
                                 }
                             } else if (this.dropItem && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+                                this.method_32752(block, blockPos2);
                                 this.dropItem(block);
                             }
-                        } else if (block instanceof FallingBlock) {
-                            ((FallingBlock)block).onDestroyedOnLanding(this.world, blockPos2, this);
+                        } else {
+                            this.method_32752(block, blockPos2);
                         }
                     }
                 } else if (!this.world.isClient
@@ -197,6 +200,12 @@ public class FallingBlockEntity extends Entity {
             }
 
             this.setVelocity(this.getVelocity().multiply(0.98));
+        }
+    }
+
+    public void method_32752(Block block, BlockPos blockPos) {
+        if (block instanceof LandingBlock) {
+            ((LandingBlock)block).onDestroyedOnLanding(this.world, blockPos, this);
         }
     }
 
@@ -265,25 +274,25 @@ public class FallingBlockEntity extends Entity {
         }
     }
 
-    public void setHurtEntities(boolean hurtEntities) {
-        this.hurtEntities = hurtEntities;
-    }
-
     @Environment(EnvType.CLIENT)
     public World getWorldClient() {
         return this.world;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean doesRenderOnFire() {
-        return false;
+    public void setHurtEntities(boolean hurtEntities) {
+        this.hurtEntities = hurtEntities;
     }
 
     @Override
     public void populateCrashReport(CrashReportSection section) {
         super.populateCrashReport(section);
         section.add("Immitating BlockState", this.block.toString());
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean doesRenderOnFire() {
+        return false;
     }
 
     public BlockState getBlockState() {

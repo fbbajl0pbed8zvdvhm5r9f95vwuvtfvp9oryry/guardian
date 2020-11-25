@@ -827,8 +827,10 @@ public abstract class PlayerEntity extends LivingEntity {
             return !this.world.getGameRules().getBoolean(GameRules.DROWNING_DAMAGE);
         } else if (damageSource == DamageSource.FALL) {
             return !this.world.getGameRules().getBoolean(GameRules.FALL_DAMAGE);
+        } else if (damageSource.isFire()) {
+            return !this.world.getGameRules().getBoolean(GameRules.FIRE_DAMAGE);
         } else {
-            return damageSource.isFire() ? !this.world.getGameRules().getBoolean(GameRules.FIRE_DAMAGE) : false;
+            return damageSource == DamageSource.FREEZE ? !this.world.getGameRules().getBoolean(GameRules.FREEZE_DAMAGE) : false;
         }
     }
 
@@ -1746,9 +1748,6 @@ public abstract class PlayerEntity extends LivingEntity {
     public void sendAbilitiesUpdate() {
     }
 
-    public void setGameMode(GameMode gameMode) {
-    }
-
     @Override
     public Text getName() {
         return new LiteralText(this.gameProfile.getName());
@@ -1919,6 +1918,11 @@ public abstract class PlayerEntity extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + nickname).getBytes(StandardCharsets.UTF_8));
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isPartVisible(PlayerModelPart modelPart) {
+        return (this.getDataTracker().get(PLAYER_MODEL_PARTS) & modelPart.getBitFlag()) == modelPart.getBitFlag();
+    }
+
     @Override
     public class_5630 method_32318(int i) {
         if (i >= 0 && i < this.inventory.main.size()) {
@@ -1929,9 +1933,9 @@ public abstract class PlayerEntity extends LivingEntity {
         return j >= 0 && j < this.enderChestInventory.size() ? class_5630.method_32328(this.enderChestInventory, j) : super.method_32318(i);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isPartVisible(PlayerModelPart modelPart) {
-        return (this.getDataTracker().get(PLAYER_MODEL_PARTS) & modelPart.getBitFlag()) == modelPart.getBitFlag();
+    @Override
+    public void setFireTicks(int ticks) {
+        super.setFireTicks(this.abilities.invulnerable ? Math.min(ticks, 1) : ticks);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1942,11 +1946,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean reducedDebugInfo) {
         this.reducedDebugInfo = reducedDebugInfo;
-    }
-
-    @Override
-    public void setFireTicks(int ticks) {
-        super.setFireTicks(this.abilities.invulnerable ? Math.min(ticks, 1) : ticks);
     }
 
     @Override
@@ -2062,6 +2061,11 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.abilities.flying || super.method_29500(blockState);
     }
 
+    @Override
+    public boolean isPlayer() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Vec3d method_30951(float f) {
@@ -2092,16 +2096,6 @@ public abstract class PlayerEntity extends LivingEntity {
             double o = this.isInSneakingPose() ? -0.2 : 0.07;
             return this.method_30950(f).add(new Vec3d(d, n, o).rotateY(-h));
         }
-    }
-
-    @Override
-    public boolean isPlayer() {
-        return true;
-    }
-
-    @Override
-    public boolean canFreeze() {
-        return super.canFreeze() && !this.isCreative();
     }
 
     @Environment(EnvType.CLIENT)

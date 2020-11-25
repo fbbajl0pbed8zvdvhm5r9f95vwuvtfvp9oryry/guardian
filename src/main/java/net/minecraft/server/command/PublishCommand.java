@@ -31,7 +31,7 @@ public class PublishCommand {
             throw ALREADY_PUBLISHED_EXCEPTION.create(source.getMinecraftServer().getServerPort());
         }
 
-        if (!source.getMinecraftServer().openToLan(source.getMinecraftServer().getDefaultGameMode(), false, port)) {
+        if (!source.getMinecraftServer().openToLan(null, false, port)) {
             throw FAILED_EXCEPTION.create();
         }
 

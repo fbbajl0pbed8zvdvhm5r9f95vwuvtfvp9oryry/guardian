@@ -329,10 +329,12 @@ public class ItemCommand {
 
             class_5630 lvt7 = entity.method_32318(slot);
             if (lvt7 != class_5630.field_27860) {
-                ItemStack itemStack = method_32715(source, modifier, lvt7.method_32327());
-                map.put(entity, itemStack);
-                if (entity instanceof ServerPlayerEntity) {
-                    ((ServerPlayerEntity)entity).playerScreenHandler.sendContentUpdates();
+                ItemStack itemStack = method_32715(source, modifier, lvt7.method_32327().copy());
+                if (lvt7.method_32332(itemStack)) {
+                    map.put(entity, itemStack);
+                    if (entity instanceof ServerPlayerEntity) {
+                        ((ServerPlayerEntity)entity).playerScreenHandler.sendContentUpdates();
+                    }
                 }
             }
         }

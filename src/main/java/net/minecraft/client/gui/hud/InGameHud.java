@@ -505,36 +505,37 @@ public class InGameHud extends DrawableHelper {
             RenderSystem.enableRescaleNormal();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
+            int m = 1;
 
-            for (int m = 0; m < 9; m++) {
-                int n = i - 90 + m * 20 + 2;
-                int o = this.scaledHeight - 16 - 3;
-                this.renderHotbarItem(n, o, tickDelta, playerEntity, playerEntity.getInventory().main.get(m));
+            for (int n = 0; n < 9; n++) {
+                int o = i - 90 + n * 20 + 2;
+                int p = this.scaledHeight - 16 - 3;
+                this.renderHotbarItem(o, p, tickDelta, playerEntity, playerEntity.getInventory().main.get(n), m++);
             }
 
             if (!itemStack.isEmpty()) {
-                int p = this.scaledHeight - 16 - 3;
+                int q = this.scaledHeight - 16 - 3;
                 if (arm == Arm.LEFT) {
-                    this.renderHotbarItem(i - 91 - 26, p, tickDelta, playerEntity, itemStack);
+                    this.renderHotbarItem(i - 91 - 26, q, tickDelta, playerEntity, itemStack, m++);
                 } else {
-                    this.renderHotbarItem(i + 91 + 10, p, tickDelta, playerEntity, itemStack);
+                    this.renderHotbarItem(i + 91 + 10, q, tickDelta, playerEntity, itemStack, m++);
                 }
             }
 
             if (this.client.options.attackIndicator == AttackIndicator.HOTBAR) {
                 float f = this.client.player.getAttackCooldownProgress(0.0F);
                 if (f < 1.0F) {
-                    int q = this.scaledHeight - 20;
-                    int r = i + 91 + 6;
+                    int r = this.scaledHeight - 20;
+                    int s = i + 91 + 6;
                     if (arm == Arm.RIGHT) {
-                        r = i - 91 - 22;
+                        s = i - 91 - 22;
                     }
 
                     this.client.getTextureManager().bindTexture(DrawableHelper.GUI_ICONS_TEXTURE);
-                    int s = (int)(f * 19.0F);
+                    int t = (int)(f * 19.0F);
                     RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    this.drawTexture(matrices, r, q, 0, 94, 18, 18);
-                    this.drawTexture(matrices, r, q + 18 - s, 18, 112 - s, 18, s);
+                    this.drawTexture(matrices, s, r, 0, 94, 18, 18);
+                    this.drawTexture(matrices, s, r + 18 - t, 18, 112 - t, 18, t);
                 }
             }
 
@@ -1088,7 +1089,7 @@ public class InGameHud extends DrawableHelper {
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private void renderHotbarItem(int x, int y, float tickDelta, PlayerEntity player, ItemStack stack) {
+    private void renderHotbarItem(int x, int y, float tickDelta, PlayerEntity player, ItemStack stack, int i) {
         if (!stack.isEmpty()) {
             float f = stack.getCooldown() - tickDelta;
             if (f > 0.0F) {
@@ -1099,7 +1100,7 @@ public class InGameHud extends DrawableHelper {
                 RenderSystem.translatef(-(x + 8), -(y + 12), 0.0F);
             }
 
-            this.itemRenderer.renderInGuiWithOverrides(player, stack, x, y);
+            this.itemRenderer.renderInGuiWithOverrides(player, stack, x, y, i);
             if (f > 0.0F) {
                 RenderSystem.popMatrix();
             }

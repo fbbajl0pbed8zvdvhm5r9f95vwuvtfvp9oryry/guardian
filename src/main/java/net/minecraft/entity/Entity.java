@@ -123,7 +123,6 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
     protected int ridingCooldown;
     @Nullable
     private Entity vehicle;
-    public boolean teleporting;
     public World world;
     public double prevX;
     public double prevY;
@@ -880,7 +879,7 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
             }
 
             BlockState blockState = this.world.getBlockState(pos.up());
-            BlockSoundGroup blockSoundGroup = blockState.isIn(BlockTags.SNOW_STEP_SOUND_BLOCKS) ? blockState.getSoundGroup() : state.getSoundGroup();
+            BlockSoundGroup blockSoundGroup = blockState.isIn(BlockTags.INSIDE_STEP_SOUND_BLOCKS) ? blockState.getSoundGroup() : state.getSoundGroup();
             this.playSound(blockSoundGroup.getStepSound(), blockSoundGroup.getVolume() * 0.15F, blockSoundGroup.getPitch());
         }
     }
@@ -1145,10 +1144,6 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         }
     }
 
-    public void setWorld(World world) {
-        this.world = world;
-    }
-
     public void updatePositionAndAngles(double x, double y, double z, float yaw, float pitch) {
         this.method_30634(x, y, z);
         this.yaw = yaw % 360.0F;
@@ -1315,18 +1310,6 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         return new Vec3d(d, e, f);
     }
 
-    public HitResult raycast(double maxDistance, float tickDelta, boolean includeFluids) {
-        Vec3d vec3d = this.getCameraPosVec(tickDelta);
-        Vec3d vec3d2 = this.getRotationVec(tickDelta);
-        Vec3d vec3d3 = vec3d.add(vec3d2.x * maxDistance, vec3d2.y * maxDistance, vec3d2.z * maxDistance);
-        return this.world
-            .raycast(
-                new RaycastContext(
-                    vec3d, vec3d3, RaycastContext.ShapeType.OUTLINE, includeFluids ? RaycastContext.FluidHandling.ANY : RaycastContext.FluidHandling.NONE, this
-                )
-            );
-    }
-
     @Environment(EnvType.CLIENT)
     public Vec3d method_31166(float tickDelta) {
         return this.getCameraPosVec(tickDelta);
@@ -1338,6 +1321,18 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         double e = MathHelper.lerp(f, this.prevY, this.getY());
         double g = MathHelper.lerp(f, this.prevZ, this.getZ());
         return new Vec3d(d, e, g);
+    }
+
+    public HitResult raycast(double maxDistance, float tickDelta, boolean includeFluids) {
+        Vec3d vec3d = this.getCameraPosVec(tickDelta);
+        Vec3d vec3d2 = this.getRotationVec(tickDelta);
+        Vec3d vec3d3 = vec3d.add(vec3d2.x * maxDistance, vec3d2.y * maxDistance, vec3d2.z * maxDistance);
+        return this.world
+            .raycast(
+                new RaycastContext(
+                    vec3d, vec3d3, RaycastContext.ShapeType.OUTLINE, includeFluids ? RaycastContext.FluidHandling.ANY : RaycastContext.FluidHandling.NONE, this
+                )
+            );
     }
 
     public boolean collides() {
@@ -1352,21 +1347,6 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         if (killer instanceof ServerPlayerEntity) {
             Criteria.ENTITY_KILLED_PLAYER.trigger((ServerPlayerEntity)killer, this, damageSource);
         }
-    }
-
-    public boolean saveSelfToTag(CompoundTag tag) {
-        if (this.removalReason != null && !this.removalReason.shouldSave()) {
-            return false;
-        }
-
-        String string = this.getSavedEntityId();
-        if (string == null) {
-            return false;
-        }
-
-        tag.putString("id", string);
-        this.toTag(tag);
-        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1387,6 +1367,21 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
 
         d *= 64.0 * renderDistanceMultiplier;
         return distance < d * d;
+    }
+
+    public boolean saveSelfToTag(CompoundTag tag) {
+        if (this.removalReason != null && !this.removalReason.shouldSave()) {
+            return false;
+        }
+
+        String string = this.getSavedEntityId();
+        if (string == null) {
+            return false;
+        }
+
+        tag.putString("id", string);
+        this.toTag(tag);
+        return true;
     }
 
     public boolean saveToTag(CompoundTag tag) {
@@ -1623,7 +1618,7 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
 
         float f = 0.1F;
         float g = this.dimensions.width * 0.8F;
-        Box box = Box.method_30048(g, 0.1F, g).offset(this.getX(), this.getEyeY(), this.getZ());
+        Box box = Box.of(g, 0.1F, g).offset(this.getX(), this.getEyeY(), this.getZ());
         return this.world.getBlockCollisions(this, box, (blockState, blockPos) -> blockState.shouldSuffocate(this.world, blockPos)).findAny().isPresent();
     }
 
@@ -1664,12 +1659,12 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         }
     }
 
-    public double getHeightOffset() {
-        return 0.0;
-    }
-
     @Environment(EnvType.CLIENT)
     public void onPassengerLookAround(Entity passenger) {
+    }
+
+    public double getHeightOffset() {
+        return 0.0;
     }
 
     public double getMountedHeightOffset() {
@@ -1678,11 +1673,6 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
 
     public boolean startRiding(Entity entity) {
         return this.startRiding(entity, false);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isLiving() {
-        return this instanceof LivingEntity;
     }
 
     public boolean startRiding(Entity entity, boolean force) {
@@ -1704,6 +1694,11 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         } else {
             return false;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isLiving() {
+        return this instanceof LivingEntity;
     }
 
     protected boolean canStartRiding(Entity entity) {
@@ -1776,10 +1771,6 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         return this.passengerList.isEmpty();
     }
 
-    public float getTargetingMargin() {
-        return 0.0F;
-    }
-
     @Environment(EnvType.CLIENT)
     public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean interpolate) {
         this.updatePosition(x, y, z);
@@ -1791,17 +1782,16 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         this.setHeadYaw(yaw);
     }
 
+    public float getTargetingMargin() {
+        return 0.0F;
+    }
+
     public Vec3d getRotationVector() {
         return this.getRotationVector(this.pitch, this.yaw);
     }
 
     public Vec2f getRotationClient() {
         return new Vec2f(this.pitch, this.yaw);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d getRotationVecClient() {
-        return Vec3d.fromPolar(this.getRotationClient());
     }
 
     public void setInNetherPortal(BlockPos pos) {
@@ -1814,6 +1804,11 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
 
             this.inNetherPortal = true;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d getRotationVecClient() {
+        return Vec3d.fromPolar(this.getRotationClient());
     }
 
     protected void tickNetherPortal() {
@@ -1851,10 +1846,6 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         return 300;
     }
 
-    public Iterable<ItemStack> getItemsHand() {
-        return EMPTY_STACK_LIST;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setVelocityClient(double x, double y, double z) {
         this.setVelocity(x, y, z);
@@ -1870,6 +1861,10 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
+    }
+
+    public Iterable<ItemStack> getItemsHand() {
+        return EMPTY_STACK_LIST;
     }
 
     public Iterable<ItemStack> getArmorItems() {
@@ -1954,13 +1949,13 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         return this.getPose() == EntityPose.SWIMMING;
     }
 
+    public void setSwimming(boolean swimming) {
+        this.setFlag(4, swimming);
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldLeaveSwimmingPose() {
         return this.isInSwimmingPose() && !this.isTouchingWater();
-    }
-
-    public void setSwimming(boolean swimming) {
-        this.setFlag(4, swimming);
     }
 
     public boolean isGlowing() {
@@ -1978,6 +1973,11 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         return this.getFlag(5);
     }
 
+    @Nullable
+    public AbstractTeam getScoreboardTeam() {
+        return this.world.getScoreboard().getPlayerTeam(this.getEntityName());
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isInvisibleTo(PlayerEntity player) {
         if (player.isSpectator()) {
@@ -1988,11 +1988,6 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         return abstractTeam != null && player != null && player.getScoreboardTeam() == abstractTeam && abstractTeam.shouldShowFriendlyInvisibles()
             ? false
             : this.isInvisible();
-    }
-
-    @Nullable
-    public AbstractTeam getScoreboardTeam() {
-        return this.world.getScoreboard().getPlayerTeam(this.getEntityName());
     }
 
     public boolean isTeammate(Entity other) {
@@ -2349,14 +2344,14 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         section.add("Entity's Vehicle", () -> this.getVehicle().toString());
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean doesRenderOnFire() {
-        return this.isOnFire() && !this.isSpectator();
-    }
-
     public void setUuid(UUID uuid) {
         this.uuid = uuid;
         this.uuidString = this.uuid.toString();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean doesRenderOnFire() {
+        return this.isOnFire() && !this.isSpectator();
     }
 
     @Override
@@ -2376,12 +2371,6 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         return true;
     }
 
-    @Override
-    public Text getDisplayName() {
-        return Team.decorateName(this.getScoreboardTeam(), this.getName())
-            .styled(style -> style.withHoverEvent(this.getHoverEvent()).withInsertion(this.getUuidAsString()));
-    }
-
     @Environment(EnvType.CLIENT)
     public static double getRenderDistanceMultiplier() {
         return renderDistanceMultiplier;
@@ -2390,6 +2379,12 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
     @Environment(EnvType.CLIENT)
     public static void setRenderDistanceMultiplier(double value) {
         renderDistanceMultiplier = value;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return Team.decorateName(this.getScoreboardTeam(), this.getName())
+            .styled(style -> style.withHoverEvent(this.getHoverEvent()).withInsertion(this.getUuidAsString()));
     }
 
     public void setCustomName(@Nullable Text name) {
@@ -2436,15 +2431,15 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean shouldRenderName() {
+        return this.isCustomNameVisible();
+    }
+
     public void onTrackedDataSet(TrackedData<?> data) {
         if (POSE.equals(data)) {
             this.calculateDimensions();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean shouldRenderName() {
-        return this.isCustomNameVisible();
     }
 
     public void calculateDimensions() {
@@ -2493,17 +2488,17 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         return this.entityBounds;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Box getVisibilityBoundingBox() {
-        return this.getBoundingBox();
-    }
-
     protected Box calculateBoundsForPose(EntityPose pos) {
         EntityDimensions entityDimensions = this.getDimensions(pos);
         float f = entityDimensions.width / 2.0F;
         Vec3d vec3d = new Vec3d(this.getX() - f, this.getY(), this.getZ() - f);
         Vec3d vec3d2 = new Vec3d(this.getX() + f, this.getY() + entityDimensions.height, this.getZ() + f);
         return new Box(vec3d, vec3d2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Box getVisibilityBoundingBox() {
+        return this.getBoundingBox();
     }
 
     public void setBoundingBox(Box boundingBox) {
@@ -2514,22 +2509,22 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         return dimensions.height * 0.85F;
     }
 
-    public final float getStandingEyeHeight() {
-        return this.standingEyeHeight;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getEyeHeight(EntityPose pose) {
         return this.getEyeHeight(pose, this.getDimensions(pose));
     }
 
-    @Environment(EnvType.CLIENT)
-    public Vec3d method_29919() {
-        return new Vec3d(0.0, this.getStandingEyeHeight(), this.getWidth() * 0.4F);
+    public final float getStandingEyeHeight() {
+        return this.standingEyeHeight;
     }
 
     public class_5630 method_32318(int i) {
         return class_5630.field_27860;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Vec3d method_29919() {
+        return new Vec3d(0.0, this.getStandingEyeHeight(), this.getWidth() * 0.4F);
     }
 
     @Override
@@ -2668,14 +2663,14 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
         return this.getRootVehicle() == entity.getRootVehicle();
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hasPassengerDeep(Entity passenger) {
-        return this.method_31484().anyMatch(entity2 -> entity2 == passenger);
-    }
-
     public boolean isLogicalSideForUpdatingMovement() {
         Entity entity = this.getPrimaryPassenger();
         return entity instanceof PlayerEntity ? ((PlayerEntity)entity).isMainPlayer() : !this.world.isClient;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasPassengerDeep(Entity passenger) {
+        return this.method_31484().anyMatch(entity2 -> entity2 == passenger);
     }
 
     protected static Vec3d getPassengerDismountOffset(double vehicleWidth, double passengerWidth, float passengerYaw) {
@@ -2940,6 +2935,10 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
     public void checkDespawn() {
     }
 
+    public void setInPowderSnow(boolean inPowderSnow) {
+        this.inPowderSnow = inPowderSnow;
+    }
+
     @Environment(EnvType.CLIENT)
     public Vec3d method_30951(float f) {
         return this.method_30950(f).add(0.0, this.standingEyeHeight * 0.7, 0.0);
@@ -2963,10 +2962,6 @@ public abstract class Entity implements Nameable, class_5568, CommandOutput {
     @Environment(EnvType.CLIENT)
     public ItemStack getPickBlockStack() {
         return null;
-    }
-
-    public void setInPowderSnow(boolean inPowderSnow) {
-        this.inPowderSnow = inPowderSnow;
     }
 
     public boolean canFreeze() {
