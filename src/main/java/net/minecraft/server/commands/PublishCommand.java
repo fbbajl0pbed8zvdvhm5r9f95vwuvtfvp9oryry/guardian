@@ -10,6 +10,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.HttpUtil;
+import net.minecraft.world.level.GameType;
 
 public class PublishCommand {
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.publish.failed"));
@@ -30,7 +31,7 @@ public class PublishCommand {
     private static int publish(CommandSourceStack commandSourceStack, int i) throws CommandSyntaxException {
         if (commandSourceStack.getServer().isPublished()) {
             throw ERROR_ALREADY_PUBLISHED.create(commandSourceStack.getServer().getPort());
-        } else if (!commandSourceStack.getServer().publishServer(commandSourceStack.getServer().getDefaultGameType(), false, i)) {
+        } else if (!commandSourceStack.getServer().publishServer((GameType)null, false, i)) {
             throw ERROR_FAILED.create();
         } else {
             commandSourceStack.sendSuccess(new TranslatableComponent("commands.publish.success", new Object[]{i}), true);

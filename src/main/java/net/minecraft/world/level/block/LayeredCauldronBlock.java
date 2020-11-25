@@ -13,6 +13,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 public class LayeredCauldronBlock extends AbstractCauldronBlock {
     public static final IntegerProperty LEVEL;
@@ -24,6 +26,14 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
         super(properties, map);
         this.fillPredicate = predicate;
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(LEVEL, 1));
+    }
+
+    public boolean isFull(BlockState blockState) {
+        return (Integer)blockState.getValue(LEVEL) == 3;
+    }
+
+    protected boolean canReceiveStalactiteDrip(Fluid fluid) {
+        return fluid == Fluids.WATER && this.fillPredicate == RAIN;
     }
 
     protected double getContentHeight(BlockState blockState) {
@@ -55,6 +65,13 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LEVEL);
+    }
+
+    protected void receiveStalactiteDrip(BlockState blockState, Level level, BlockPos blockPos, Fluid fluid) {
+        if (!this.isFull(blockState)) {
+            level.setBlockAndUpdate(blockPos, (BlockState)blockState.setValue(LEVEL, (Integer)blockState.getValue(LEVEL) + 1));
+            level.levelEvent(1047, blockPos, 0);
+        }
     }
 
     static {

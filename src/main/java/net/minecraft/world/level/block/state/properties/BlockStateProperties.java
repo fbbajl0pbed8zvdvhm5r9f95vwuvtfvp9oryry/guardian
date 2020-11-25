@@ -98,6 +98,8 @@ public class BlockStateProperties {
     public static final EnumProperty<StairsShape> STAIRS_SHAPE;
     public static final EnumProperty<StructureMode> STRUCTUREBLOCK_MODE;
     public static final EnumProperty<BambooLeaves> BAMBOO_LEAVES;
+    public static final DirectionProperty VERTICAL_DIRECTION;
+    public static final EnumProperty<DripstoneThickness> DRIPSTONE_THICKNESS;
 
     static {
         HORIZONTAL_AXIS = EnumProperty.create("axis", Direction.Axis.class, (Enum[])(Direction.Axis.X, Direction.Axis.Z));
@@ -167,6 +169,8 @@ public class BlockStateProperties {
         STAIRS_SHAPE = EnumProperty.create("shape", StairsShape.class);
         STRUCTUREBLOCK_MODE = EnumProperty.create("mode", StructureMode.class);
         BAMBOO_LEAVES = EnumProperty.create("leaves", BambooLeaves.class);
+        VERTICAL_DIRECTION = DirectionProperty.create("vertical_direction", Direction.UP, Direction.DOWN);
+        DRIPSTONE_THICKNESS = EnumProperty.create("thickness", DripstoneThickness.class);
     }
 }
 

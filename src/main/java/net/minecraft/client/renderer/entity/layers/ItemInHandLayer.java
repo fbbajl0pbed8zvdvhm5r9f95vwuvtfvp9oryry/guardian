@@ -38,7 +38,7 @@ public class ItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> & 
         }
     }
 
-    private void renderArmWithItem(LivingEntity livingEntity, ItemStack itemStack, ItemTransforms.TransformType transformType, HumanoidArm humanoidArm, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    protected void renderArmWithItem(LivingEntity livingEntity, ItemStack itemStack, ItemTransforms.TransformType transformType, HumanoidArm humanoidArm, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
         if (!itemStack.isEmpty()) {
             poseStack.pushPose();
             ((ArmedModel)this.getParentModel()).translateToHand(humanoidArm, poseStack);

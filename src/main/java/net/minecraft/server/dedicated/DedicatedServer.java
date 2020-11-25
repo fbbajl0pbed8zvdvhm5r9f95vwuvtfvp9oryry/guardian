@@ -117,7 +117,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         this.setFlightAllowed(dedicatedServerProperties.allowFlight);
         this.setResourcePack(dedicatedServerProperties.resourcePack, this.getPackHash());
         this.setMotd(dedicatedServerProperties.motd);
-        this.setForceGameType(dedicatedServerProperties.forceGameMode);
         super.setPlayerIdleTimeout((Integer)dedicatedServerProperties.playerIdleTimeout.get());
         this.setEnforceWhitelist(dedicatedServerProperties.enforceWhitelist);
         this.worldData.setGameType(dedicatedServerProperties.gamemode);
@@ -354,10 +353,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.gui != null;
     }
 
-    public boolean publishServer(GameType gameType, boolean bl, int i) {
-        return false;
-    }
-
     public boolean isCommandBlockEnabled() {
         return this.getProperties().enableCommandBlock;
     }
@@ -536,6 +531,11 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     public boolean isResourcePackRequired() {
         return this.settings.getProperties().requireResourcePack;
+    }
+
+    @Nullable
+    public GameType getForcedGameType() {
+        return this.settings.getProperties().forceGameMode ? this.worldData.getGameType() : null;
     }
 }
 

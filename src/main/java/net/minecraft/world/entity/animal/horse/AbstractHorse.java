@@ -948,10 +948,6 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         int j = i - 400;
         if (j >= 0 && j < 2 && j < this.inventory.getContainerSize()) {
             if (j == 0) {
-                if (!this.canWearArmor()) {
-                    return SlotAccess.NULL;
-                }
-
                 return this.createEquipmentSlotAccess(j, (itemStack) -> {
                     return itemStack.isEmpty() || itemStack.is(Items.SADDLE);
                 });

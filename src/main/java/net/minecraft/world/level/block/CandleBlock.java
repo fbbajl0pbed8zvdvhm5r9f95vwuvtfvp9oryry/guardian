@@ -19,6 +19,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -127,6 +128,10 @@ public class CandleBlock extends AbstractCandleBlock implements SimpleWaterlogge
     @Environment(EnvType.CLIENT)
     protected Iterable<Vec3> getParticleOffsets(BlockState blockState) {
         return (Iterable)PARTICLE_OFFSETS.get((Integer)blockState.getValue(CANDLES));
+    }
+
+    public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
+        return Block.canSupportCenter(levelReader, blockPos.below(), Direction.UP);
     }
 
     static {

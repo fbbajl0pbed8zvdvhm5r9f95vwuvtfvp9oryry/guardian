@@ -12,7 +12,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.Tag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
@@ -30,7 +29,7 @@ public class PunchTreeTutorialStepInstance implements TutorialStepInstance {
 
     public void tick() {
         ++this.timeWaiting;
-        if (this.tutorial.getGameMode() != GameType.SURVIVAL) {
+        if (!this.tutorial.isSurvival()) {
             this.tutorial.setStep(TutorialSteps.NONE);
         } else {
             if (this.timeWaiting == 1) {

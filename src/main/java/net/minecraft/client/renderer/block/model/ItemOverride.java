@@ -35,20 +35,20 @@ public class ItemOverride {
         return this.model;
     }
 
-    boolean test(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
+    boolean test(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i) {
         Item item = itemStack.getItem();
-        Iterator var5 = this.predicates.entrySet().iterator();
+        Iterator var6 = this.predicates.entrySet().iterator();
 
         Map.Entry entry;
         ItemPropertyFunction itemPropertyFunction;
         do {
-            if (!var5.hasNext()) {
+            if (!var6.hasNext()) {
                 return true;
             }
 
-            entry = (Map.Entry)var5.next();
+            entry = (Map.Entry)var6.next();
             itemPropertyFunction = ItemProperties.getProperty(item, (ResourceLocation)entry.getKey());
-        } while(itemPropertyFunction != null && !(itemPropertyFunction.call(itemStack, clientLevel, livingEntity) < (Float)entry.getValue()));
+        } while(itemPropertyFunction != null && !(itemPropertyFunction.call(itemStack, clientLevel, livingEntity, i) < (Float)entry.getValue()));
 
         return false;
     }

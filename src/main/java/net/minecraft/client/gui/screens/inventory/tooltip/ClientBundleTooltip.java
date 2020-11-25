@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.inventory.tooltip;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Iterator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -40,12 +39,11 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
         int l = 0;
         int m = 0;
         int n = this.itemsPerRow();
-        Iterator var11 = this.items.iterator();
 
-        while(var11.hasNext()) {
-            ItemStack itemStack = (ItemStack)var11.next();
+        for(int o = 0; o < this.items.size(); ++o) {
+            ItemStack itemStack = (ItemStack)this.items.get(o);
             this.blitSlotBg(poseStack, l + i - 1, m + j - 1, k, textureManager, false);
-            itemRenderer.renderAndDecorateItem(itemStack, i + l, j + m);
+            itemRenderer.renderAndDecorateItem(itemStack, i + l, j + m, o);
             itemRenderer.renderGuiItemDecorations(font, itemStack, i + l, j + m);
             l += 18;
             if (l >= 18 * n) {

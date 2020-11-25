@@ -185,10 +185,6 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
         return this.remainingPersistentAngerTime;
     }
 
-    public boolean hurt(DamageSource damageSource, float f) {
-        return this.isInvulnerableTo(damageSource) ? false : super.hurt(damageSource, f);
-    }
-
     protected SoundEvent getAmbientSound() {
         return this.isAngry() ? SoundEvents.ZOMBIFIED_PIGLIN_ANGRY : SoundEvents.ZOMBIFIED_PIGLIN_AMBIENT;
     }

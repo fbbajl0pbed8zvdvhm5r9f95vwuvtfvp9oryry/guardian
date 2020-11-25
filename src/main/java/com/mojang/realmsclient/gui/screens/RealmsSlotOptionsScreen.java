@@ -11,7 +11,6 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.SelectedGameMode;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -21,11 +20,12 @@ import net.minecraft.realms.RealmsLabel;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameType;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSlotOptionsScreen extends RealmsScreen {
     public static final List<Difficulty> DIFFICULTIES;
-    public static final List<SelectedGameMode> GAME_MODES;
+    public static final List<GameType> GAME_MODES;
     private static final Component NAME_LABEL;
     private static final Component SPAWN_PROTECTION_TEXT;
     private EditBox nameEdit;
@@ -36,7 +36,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     private final RealmsServer.WorldType worldType;
     private final int activeSlot;
     private Difficulty difficulty;
-    private SelectedGameMode gameMode;
+    private GameType gameMode;
     private boolean pvp;
     private boolean spawnNPCs;
     private boolean spawnAnimals;
@@ -90,7 +90,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         this.column1X = this.width / 2 - this.columnWidth;
         int i = this.width / 2 + 10;
         this.difficulty = (Difficulty)findByIndex(DIFFICULTIES, this.options.difficulty, 2);
-        this.gameMode = (SelectedGameMode)findByIndex(GAME_MODES, this.options.gameMode, 0);
+        this.gameMode = (GameType)findByIndex(GAME_MODES, this.options.gameMode, 0);
         if (this.worldType == RealmsServer.WorldType.NORMAL) {
             this.pvp = this.options.pvp;
             this.spawnProtection = this.options.spawnProtection;
@@ -126,8 +126,8 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         CycleButton<Boolean> cycleButton = (CycleButton)this.addButton(CycleButton.onOffBuilder(this.pvp).create(i, row(1), this.columnWidth, 20, new TranslatableComponent("mco.configure.world.pvp"), (cycleButtonx, boolean_) -> {
             this.pvp = boolean_;
         }));
-        this.addButton(CycleButton.builder(SelectedGameMode::getDisplayName).withValues((Object[])SelectedGameMode.values()).withInitialValue(this.gameMode).create(this.column1X, row(3), this.columnWidth, 20, new TranslatableComponent("selectWorld.gameMode"), (cycleButtonx, selectedGameMode) -> {
-            this.gameMode = selectedGameMode;
+        this.addButton(CycleButton.builder(GameType::getShortDisplayName).withValues(GAME_MODES).withInitialValue(this.gameMode).create(this.column1X, row(3), this.columnWidth, 20, new TranslatableComponent("selectWorld.gameMode"), (cycleButtonx, gameType) -> {
+            this.gameMode = gameType;
         }));
         CycleButton<Boolean> cycleButton2 = (CycleButton)this.addButton(CycleButton.onOffBuilder(this.spawnAnimals).create(i, row(3), this.columnWidth, 20, new TranslatableComponent("mco.configure.world.spawnAnimals"), (cycleButtonx, boolean_) -> {
             this.spawnAnimals = boolean_;
@@ -213,7 +213,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
 
     static {
         DIFFICULTIES = ImmutableList.of(Difficulty.PEACEFUL, Difficulty.EASY, Difficulty.NORMAL, Difficulty.HARD);
-        GAME_MODES = ImmutableList.of(SelectedGameMode.SURVIVAL, SelectedGameMode.CREATIVE, SelectedGameMode.ADVENTURE);
+        GAME_MODES = ImmutableList.of(GameType.SURVIVAL, GameType.CREATIVE, GameType.ADVENTURE);
         NAME_LABEL = new TranslatableComponent("mco.configure.world.edit.slot.name");
         SPAWN_PROTECTION_TEXT = new TranslatableComponent("mco.configure.world.spawnProtection");
     }

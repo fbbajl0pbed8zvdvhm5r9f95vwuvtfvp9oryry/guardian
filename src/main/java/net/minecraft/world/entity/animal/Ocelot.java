@@ -157,10 +157,6 @@ public class Ocelot extends Animal {
         return entity.hurt(DamageSource.mobAttack(this), this.getAttackDamage());
     }
 
-    public boolean hurt(DamageSource damageSource, float f) {
-        return this.isInvulnerableTo(damageSource) ? false : super.hurt(damageSource, f);
-    }
-
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         if ((this.temptGoal == null || this.temptGoal.isRunning()) && !this.isTrusting() && this.isFood(itemStack) && player.distanceToSqr(this) < 9.0) {

@@ -21,7 +21,7 @@ public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerModel<Shulker>>
     public static final ResourceLocation[] TEXTURE_LOCATION;
 
     public ShulkerRenderer(EntityRendererProvider.Context context) {
-        super(context, new ShulkerModel(context.getLayer(ModelLayers.SHULKER)), 0.0F);
+        super(context, new ShulkerModel(context.bakeLayer(ModelLayers.SHULKER)), 0.0F);
         this.addLayer(new ShulkerHeadLayer(this));
     }
 

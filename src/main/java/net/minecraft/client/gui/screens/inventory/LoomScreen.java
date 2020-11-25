@@ -60,7 +60,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
     protected void init() {
         super.init();
-        this.flag = this.minecraft.getEntityModels().getLayer(ModelLayers.BANNER).getChild("flag");
+        this.flag = this.minecraft.getEntityModels().bakeLayer(ModelLayers.BANNER).getChild("flag");
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {

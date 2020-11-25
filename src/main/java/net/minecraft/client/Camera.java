@@ -1,9 +1,10 @@
 package net.minecraft.client;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -170,18 +171,22 @@ public class Camera {
             if (fluidState.is(FluidTags.WATER) && this.position.y < (double)((float)this.blockPosition.getY() + fluidState.getHeight(this.level, this.blockPosition))) {
                 return FogType.WATER;
             } else {
-                Vec3 vec3 = new Vec3(this.left);
-                Vec3 vec32 = new Vec3(this.forwards);
-                Vec3 vec33 = new Vec3(this.up);
-                Vec3 vec34 = vec32.add(vec33).add(vec3).scale(0.0833333358168602);
-                Vec3 vec35 = vec32.add(vec33).subtract(vec3).scale(0.0833333358168602);
-                Vec3 vec36 = vec32.subtract(vec33).add(vec3).scale(0.0833333358168602);
-                Vec3 vec37 = vec32.subtract(vec33).subtract(vec3).scale(0.0833333358168602);
-                ImmutableList<Vec3> immutableList = ImmutableList.of(vec34, vec35, vec36, vec37);
-                UnmodifiableIterator var10 = immutableList.iterator();
+                Minecraft minecraft = Minecraft.getInstance();
+                double d = (double)minecraft.getWindow().getWidth() / (double)minecraft.getWindow().getHeight();
+                double e = Math.tan(minecraft.options.fov * 0.01745329238474369 / 2.0) * 0.05000000074505806;
+                double f = e * d;
+                Vec3 vec3 = (new Vec3(this.forwards)).scale(0.05000000074505806);
+                Vec3 vec32 = (new Vec3(this.left)).scale(f);
+                Vec3 vec33 = (new Vec3(this.up)).scale(e);
+                Vec3 vec34 = vec3.add(vec33).add(vec32);
+                Vec3 vec35 = vec3.add(vec33).subtract(vec32);
+                Vec3 vec36 = vec3.subtract(vec33).add(vec32);
+                Vec3 vec37 = vec3.subtract(vec33).subtract(vec32);
+                List<Vec3> list = Arrays.asList(vec3, vec34, vec35, vec36, vec37);
+                Iterator var17 = list.iterator();
 
-                while(var10.hasNext()) {
-                    Vec3 vec38 = (Vec3)var10.next();
+                while(var17.hasNext()) {
+                    Vec3 vec38 = (Vec3)var17.next();
                     Vec3 vec39 = this.position.add(vec38);
                     BlockPos blockPos = new BlockPos(vec39);
                     FluidState fluidState2 = this.level.getFluidState(blockPos);

@@ -36,10 +36,10 @@ public class ItemProperties {
     private static final Map<ResourceLocation, ItemPropertyFunction> GENERIC_PROPERTIES = Maps.newHashMap();
     private static final ResourceLocation DAMAGED = new ResourceLocation("damaged");
     private static final ResourceLocation DAMAGE = new ResourceLocation("damage");
-    private static final ItemPropertyFunction PROPERTY_DAMAGED = (itemStack, clientLevel, livingEntity) -> {
+    private static final ItemPropertyFunction PROPERTY_DAMAGED = (itemStack, clientLevel, livingEntity, i) -> {
         return itemStack.isDamaged() ? 1.0F : 0.0F;
     };
-    private static final ItemPropertyFunction PROPERTY_DAMAGE = (itemStack, clientLevel, livingEntity) -> {
+    private static final ItemPropertyFunction PROPERTY_DAMAGE = (itemStack, clientLevel, livingEntity, i) -> {
         return Mth.clamp((float)itemStack.getDamageValue() / (float)itemStack.getMaxDamage(), 0.0F, 1.0F);
     };
     private static final Map<Item, Map<ResourceLocation, ItemPropertyFunction>> PROPERTIES = Maps.newHashMap();
@@ -77,26 +77,26 @@ public class ItemProperties {
     }
 
     static {
-        registerGeneric(new ResourceLocation("lefthanded"), (itemStack, clientLevel, livingEntity) -> {
+        registerGeneric(new ResourceLocation("lefthanded"), (itemStack, clientLevel, livingEntity, i) -> {
             return livingEntity != null && livingEntity.getMainArm() != HumanoidArm.RIGHT ? 1.0F : 0.0F;
         });
-        registerGeneric(new ResourceLocation("cooldown"), (itemStack, clientLevel, livingEntity) -> {
+        registerGeneric(new ResourceLocation("cooldown"), (itemStack, clientLevel, livingEntity, i) -> {
             return livingEntity instanceof Player ? ((Player)livingEntity).getCooldowns().getCooldownPercent(itemStack.getItem(), 0.0F) : 0.0F;
         });
-        registerGeneric(new ResourceLocation("custom_model_data"), (itemStack, clientLevel, livingEntity) -> {
+        registerGeneric(new ResourceLocation("custom_model_data"), (itemStack, clientLevel, livingEntity, i) -> {
             return itemStack.hasTag() ? (float)itemStack.getTag().getInt("CustomModelData") : 0.0F;
         });
-        register(Items.BOW, new ResourceLocation("pull"), (itemStack, clientLevel, livingEntity) -> {
+        register(Items.BOW, new ResourceLocation("pull"), (itemStack, clientLevel, livingEntity, i) -> {
             if (livingEntity == null) {
                 return 0.0F;
             } else {
                 return livingEntity.getUseItem() != itemStack ? 0.0F : (float)(itemStack.getUseDuration() - livingEntity.getUseItemRemainingTicks()) / 20.0F;
             }
         });
-        register(Items.BOW, new ResourceLocation("pulling"), (itemStack, clientLevel, livingEntity) -> {
+        register(Items.BOW, new ResourceLocation("pulling"), (itemStack, clientLevel, livingEntity, i) -> {
             return livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack ? 1.0F : 0.0F;
         });
-        register(Items.BUNDLE, new ResourceLocation("filled"), (itemStack, clientLevel, livingEntity) -> {
+        register(Items.BUNDLE, new ResourceLocation("filled"), (itemStack, clientLevel, livingEntity, i) -> {
             return BundleItem.getFullnessDisplay(itemStack);
         });
         register(Items.CLOCK, new ResourceLocation("time"), new ItemPropertyFunction() {
@@ -104,7 +104,7 @@ public class ItemProperties {
             private double rota;
             private long lastUpdateTick;
 
-            public float call(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
+            public float call(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i) {
                 Entity entity = livingEntity != null ? livingEntity : itemStack.getEntityRepresentation();
                 if (entity == null) {
                     return 0.0F;
@@ -146,7 +146,7 @@ public class ItemProperties {
             private final CompassWobble wobble = new CompassWobble();
             private final CompassWobble wobbleRandom = new CompassWobble();
 
-            public float call(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
+            public float call(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i) {
                 Entity entity = livingEntity != null ? livingEntity : itemStack.getEntityRepresentation();
                 if (entity == null) {
                     return 0.0F;
@@ -189,10 +189,14 @@ public class ItemProperties {
                             this.wobbleRandom.update(l, Math.random());
                         }
 
-                        double d = this.wobbleRandom.rotation + (double)((float)itemStack.hashCode() / 2.14748365E9F);
+                        double d = this.wobbleRandom.rotation + (double)((float)this.hash(i) / 2.14748365E9F);
                         return Mth.positiveModulo((float)d, 1.0F);
                     }
                 }
+            }
+
+            private int hash(int i) {
+                return i * 1327217883;
             }
 
             @Nullable
@@ -224,26 +228,26 @@ public class ItemProperties {
                 return Math.atan2(vec3.z() - entity.getZ(), vec3.x() - entity.getX());
             }
         });
-        register(Items.CROSSBOW, new ResourceLocation("pull"), (itemStack, clientLevel, livingEntity) -> {
+        register(Items.CROSSBOW, new ResourceLocation("pull"), (itemStack, clientLevel, livingEntity, i) -> {
             if (livingEntity == null) {
                 return 0.0F;
             } else {
                 return CrossbowItem.isCharged(itemStack) ? 0.0F : (float)(itemStack.getUseDuration() - livingEntity.getUseItemRemainingTicks()) / (float)CrossbowItem.getChargeDuration(itemStack);
             }
         });
-        register(Items.CROSSBOW, new ResourceLocation("pulling"), (itemStack, clientLevel, livingEntity) -> {
+        register(Items.CROSSBOW, new ResourceLocation("pulling"), (itemStack, clientLevel, livingEntity, i) -> {
             return livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack && !CrossbowItem.isCharged(itemStack) ? 1.0F : 0.0F;
         });
-        register(Items.CROSSBOW, new ResourceLocation("charged"), (itemStack, clientLevel, livingEntity) -> {
+        register(Items.CROSSBOW, new ResourceLocation("charged"), (itemStack, clientLevel, livingEntity, i) -> {
             return livingEntity != null && CrossbowItem.isCharged(itemStack) ? 1.0F : 0.0F;
         });
-        register(Items.CROSSBOW, new ResourceLocation("firework"), (itemStack, clientLevel, livingEntity) -> {
+        register(Items.CROSSBOW, new ResourceLocation("firework"), (itemStack, clientLevel, livingEntity, i) -> {
             return livingEntity != null && CrossbowItem.isCharged(itemStack) && CrossbowItem.containsChargedProjectile(itemStack, Items.FIREWORK_ROCKET) ? 1.0F : 0.0F;
         });
-        register(Items.ELYTRA, new ResourceLocation("broken"), (itemStack, clientLevel, livingEntity) -> {
+        register(Items.ELYTRA, new ResourceLocation("broken"), (itemStack, clientLevel, livingEntity, i) -> {
             return ElytraItem.isFlyEnabled(itemStack) ? 0.0F : 1.0F;
         });
-        register(Items.FISHING_ROD, new ResourceLocation("cast"), (itemStack, clientLevel, livingEntity) -> {
+        register(Items.FISHING_ROD, new ResourceLocation("cast"), (itemStack, clientLevel, livingEntity, i) -> {
             if (livingEntity == null) {
                 return 0.0F;
             } else {
@@ -256,13 +260,10 @@ public class ItemProperties {
                 return (bl || bl2) && livingEntity instanceof Player && ((Player)livingEntity).fishing != null ? 1.0F : 0.0F;
             }
         });
-        register(Items.SHIELD, new ResourceLocation("blocking"), (itemStack, clientLevel, livingEntity) -> {
+        register(Items.SHIELD, new ResourceLocation("blocking"), (itemStack, clientLevel, livingEntity, i) -> {
             return livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack ? 1.0F : 0.0F;
         });
-        register(Items.TRIDENT, new ResourceLocation("throwing"), (itemStack, clientLevel, livingEntity) -> {
-            return livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack ? 1.0F : 0.0F;
-        });
-        register(Items.SPYGLASS, new ResourceLocation("scoping"), (itemStack, clientLevel, livingEntity) -> {
+        register(Items.TRIDENT, new ResourceLocation("throwing"), (itemStack, clientLevel, livingEntity, i) -> {
             return livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack ? 1.0F : 0.0F;
         });
     }

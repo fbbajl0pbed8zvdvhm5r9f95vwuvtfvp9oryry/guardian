@@ -49,6 +49,7 @@ public class ModelTemplates {
     public static final ModelTemplate ORIENTABLE_TRAPDOOR_TOP;
     public static final ModelTemplate ORIENTABLE_TRAPDOOR_BOTTOM;
     public static final ModelTemplate ORIENTABLE_TRAPDOOR_OPEN;
+    public static final ModelTemplate POINTED_DRIPSTONE;
     public static final ModelTemplate CROSS;
     public static final ModelTemplate TINTED_CROSS;
     public static final ModelTemplate FLOWER_POT_CROSS;
@@ -170,6 +171,7 @@ public class ModelTemplates {
         ORIENTABLE_TRAPDOOR_TOP = create("template_orientable_trapdoor_top", "_top", TextureSlot.TEXTURE);
         ORIENTABLE_TRAPDOOR_BOTTOM = create("template_orientable_trapdoor_bottom", "_bottom", TextureSlot.TEXTURE);
         ORIENTABLE_TRAPDOOR_OPEN = create("template_orientable_trapdoor_open", "_open", TextureSlot.TEXTURE);
+        POINTED_DRIPSTONE = create("pointed_dripstone", TextureSlot.CROSS);
         CROSS = create("cross", TextureSlot.CROSS);
         TINTED_CROSS = create("tinted_cross", TextureSlot.CROSS);
         FLOWER_POT_CROSS = create("flower_pot_cross", TextureSlot.PLANT);

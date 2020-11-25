@@ -6,6 +6,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 public class CauldronBlock extends AbstractCauldronBlock {
     public CauldronBlock(BlockBehaviour.Properties properties) {
@@ -25,6 +27,21 @@ public class CauldronBlock extends AbstractCauldronBlock {
             }
 
         }
+    }
+
+    protected boolean canReceiveStalactiteDrip(Fluid fluid) {
+        return true;
+    }
+
+    protected void receiveStalactiteDrip(BlockState blockState, Level level, BlockPos blockPos, Fluid fluid) {
+        if (fluid == Fluids.WATER) {
+            level.setBlockAndUpdate(blockPos, Blocks.WATER_CAULDRON.defaultBlockState());
+            level.levelEvent(1047, blockPos, 0);
+        } else if (fluid == Fluids.LAVA) {
+            level.setBlockAndUpdate(blockPos, Blocks.LAVA_CAULDRON.defaultBlockState());
+            level.levelEvent(1046, blockPos, 0);
+        }
+
     }
 }
 

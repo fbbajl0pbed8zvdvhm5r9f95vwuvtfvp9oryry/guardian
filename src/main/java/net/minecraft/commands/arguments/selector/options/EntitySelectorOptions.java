@@ -228,7 +228,7 @@ public class EntitySelectorOptions {
 
                     for(int var8 = 0; var8 < var7; ++var8) {
                         GameType gameType = var6[var8];
-                        if (gameType != GameType.NOT_SET && gameType.getName().toLowerCase(Locale.ROOT).startsWith(string)) {
+                        if (gameType.getName().toLowerCase(Locale.ROOT).startsWith(string)) {
                             if (bl2) {
                                 suggestionsBuilder.suggest('!' + gameType.getName());
                             }
@@ -248,8 +248,8 @@ public class EntitySelectorOptions {
                     throw ERROR_INAPPLICABLE_OPTION.createWithContext(entitySelectorParser.getReader(), "gamemode");
                 } else {
                     String string = entitySelectorParser.getReader().readUnquotedString();
-                    GameType gameType = GameType.byName(string, GameType.NOT_SET);
-                    if (gameType == GameType.NOT_SET) {
+                    GameType gameType = GameType.byName(string, (GameType)null);
+                    if (gameType == null) {
                         entitySelectorParser.getReader().setCursor(i);
                         throw ERROR_GAME_MODE_INVALID.createWithContext(entitySelectorParser.getReader(), string);
                     } else {

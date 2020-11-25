@@ -9,6 +9,6 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public interface ItemPropertyFunction {
-    float call(ItemStack var1, @Nullable ClientLevel var2, @Nullable LivingEntity var3);
+    float call(ItemStack var1, @Nullable ClientLevel var2, @Nullable LivingEntity var3, int var4);
 }
 

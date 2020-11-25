@@ -1,5 +1,6 @@
 package net.minecraft.client.server;
 
+import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -39,6 +41,8 @@ public class IntegratedServer extends MinecraftServer {
     private final Minecraft minecraft;
     private boolean paused;
     private int publishedPort = -1;
+    @Nullable
+    private GameType publishedGameType;
     private LanServerPinger lanPinger;
     private UUID uuid;
 
@@ -141,14 +145,14 @@ public class IntegratedServer extends MinecraftServer {
         snooper.setDynamicData("snooper_partner", this.minecraft.getSnooper().getToken());
     }
 
-    public boolean publishServer(GameType gameType, boolean bl, int i) {
+    public boolean publishServer(@Nullable GameType gameType, boolean bl, int i) {
         try {
             this.getConnection().startTcpServerListener((InetAddress)null, i);
             LOGGER.info((String)"Started serving on {}", (Object)i);
             this.publishedPort = i;
             this.lanPinger = new LanServerPinger(this.getMotd(), i + "");
             this.lanPinger.start();
-            this.getPlayerList().setOverrideGameMode(gameType);
+            this.publishedGameType = gameType;
             this.getPlayerList().setAllowCheatsForAllPlayers(bl);
             int j = this.getProfilePermissions(this.minecraft.player.getGameProfile());
             this.minecraft.player.setPermissionLevel(j);
@@ -205,7 +209,7 @@ public class IntegratedServer extends MinecraftServer {
 
     public void setDefaultGameType(GameType gameType) {
         super.setDefaultGameType(gameType);
-        this.getPlayerList().setOverrideGameMode(gameType);
+        this.publishedGameType = null;
     }
 
     public boolean isCommandBlockEnabled() {
@@ -234,6 +238,11 @@ public class IntegratedServer extends MinecraftServer {
 
     public boolean forceSynchronousWrites() {
         return this.minecraft.options.syncWrites;
+    }
+
+    @Nullable
+    public GameType getForcedGameType() {
+        return this.isPublished() ? (GameType)MoreObjects.firstNonNull(this.publishedGameType, this.worldData.getGameType()) : null;
     }
 }
 

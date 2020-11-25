@@ -520,39 +520,40 @@ public class Gui extends GuiComponent {
             RenderSystem.enableRescaleNormal();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
+            int m = 1;
 
-            int p;
             int q;
             int r;
-            for(p = 0; p < 9; ++p) {
-                q = i - 90 + p * 20 + 2;
-                r = this.screenHeight - 16 - 3;
-                this.renderSlot(q, r, f, player, (ItemStack)player.getInventory().items.get(p));
+            int s;
+            for(q = 0; q < 9; ++q) {
+                r = i - 90 + q * 20 + 2;
+                s = this.screenHeight - 16 - 3;
+                this.renderSlot(r, s, f, player, (ItemStack)player.getInventory().items.get(q), m++);
             }
 
             if (!itemStack.isEmpty()) {
-                p = this.screenHeight - 16 - 3;
+                q = this.screenHeight - 16 - 3;
                 if (humanoidArm == HumanoidArm.LEFT) {
-                    this.renderSlot(i - 91 - 26, p, f, player, itemStack);
+                    this.renderSlot(i - 91 - 26, q, f, player, itemStack, m++);
                 } else {
-                    this.renderSlot(i + 91 + 10, p, f, player, itemStack);
+                    this.renderSlot(i + 91 + 10, q, f, player, itemStack, m++);
                 }
             }
 
             if (this.minecraft.options.attackIndicator == AttackIndicatorStatus.HOTBAR) {
                 float g = this.minecraft.player.getAttackStrengthScale(0.0F);
                 if (g < 1.0F) {
-                    q = this.screenHeight - 20;
-                    r = i + 91 + 6;
+                    r = this.screenHeight - 20;
+                    s = i + 91 + 6;
                     if (humanoidArm == HumanoidArm.RIGHT) {
-                        r = i - 91 - 22;
+                        s = i - 91 - 22;
                     }
 
                     this.minecraft.getTextureManager().bind(GuiComponent.GUI_ICONS_LOCATION);
-                    int s = (int)(g * 19.0F);
+                    int t = (int)(g * 19.0F);
                     RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    this.blit(poseStack, r, q, 0, 94, 18, 18);
-                    this.blit(poseStack, r, q + 18 - s, 18, 112 - s, 18, s);
+                    this.blit(poseStack, s, r, 0, 94, 18, 18);
+                    this.blit(poseStack, s, r + 18 - t, 18, 112 - t, 18, t);
                 }
             }
 
@@ -1129,7 +1130,7 @@ public class Gui extends GuiComponent {
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private void renderSlot(int i, int j, float f, Player player, ItemStack itemStack) {
+    private void renderSlot(int i, int j, float f, Player player, ItemStack itemStack, int k) {
         if (!itemStack.isEmpty()) {
             float g = (float)itemStack.getPopTime() - f;
             if (g > 0.0F) {
@@ -1140,7 +1141,7 @@ public class Gui extends GuiComponent {
                 RenderSystem.translatef((float)(-(i + 8)), (float)(-(j + 12)), 0.0F);
             }
 
-            this.itemRenderer.renderAndDecorateItem(player, itemStack, i, j);
+            this.itemRenderer.renderAndDecorateItem(player, itemStack, i, j, k);
             if (g > 0.0F) {
                 RenderSystem.popMatrix();
             }

@@ -56,10 +56,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.ServerScoreboard;
-import net.minecraft.server.level.DemoMode;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -72,7 +70,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.Blocks;
@@ -111,7 +108,6 @@ public abstract class PlayerList {
     private final RegistryAccess.RegistryHolder registryHolder;
     protected final int maxPlayers;
     private int viewDistance;
-    private GameType overrideGameMode;
     private boolean allowCheatsForAllPlayers;
     private int sendAllPlayerInfoIn;
 
@@ -156,7 +152,6 @@ public abstract class PlayerList {
         }
 
         serverPlayer.setLevel(serverLevel3);
-        serverPlayer.gameMode.setLevel((ServerLevel)serverPlayer.level);
         String string2 = "local";
         if (connection.getRemoteAddress() != null) {
             string2 = connection.getRemoteAddress().toString();
@@ -164,7 +159,7 @@ public abstract class PlayerList {
 
         LOGGER.info((String)"{}[{}] logged in with entity id {} at ({}, {}, {})", (Object)serverPlayer.getName().getString(), string2, serverPlayer.getId(), serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ());
         LevelData levelData = serverLevel3.getLevelData();
-        this.updatePlayerGameMode(serverPlayer, (ServerPlayer)null, serverLevel3);
+        serverPlayer.loadGameTypes(compoundTag);
         ServerGamePacketListenerImpl serverGamePacketListenerImpl = new ServerGamePacketListenerImpl(this.server, connection, serverPlayer);
         GameRules gameRules = serverLevel3.getGameRules();
         boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
@@ -422,15 +417,7 @@ public abstract class PlayerList {
             serverPlayer3.connection.disconnect(new TranslatableComponent("multiplayer.disconnect.duplicate_login"));
         }
 
-        ServerLevel serverLevel = this.server.overworld();
-        Object serverPlayerGameMode2;
-        if (this.server.isDemo()) {
-            serverPlayerGameMode2 = new DemoMode(serverLevel);
-        } else {
-            serverPlayerGameMode2 = new ServerPlayerGameMode(serverLevel);
-        }
-
-        return new ServerPlayer(this.server, serverLevel, gameProfile, (ServerPlayerGameMode)serverPlayerGameMode2);
+        return new ServerPlayer(this.server, this.server.overworld(), gameProfile);
     }
 
     public ServerPlayer respawn(ServerPlayer serverPlayer, boolean bl) {
@@ -448,26 +435,18 @@ public abstract class PlayerList {
         }
 
         ServerLevel serverLevel2 = serverLevel != null && optional2.isPresent() ? serverLevel : this.server.overworld();
-        Object serverPlayerGameMode2;
-        if (this.server.isDemo()) {
-            serverPlayerGameMode2 = new DemoMode(serverLevel2);
-        } else {
-            serverPlayerGameMode2 = new ServerPlayerGameMode(serverLevel2);
-        }
-
-        ServerPlayer serverPlayer2 = new ServerPlayer(this.server, serverLevel2, serverPlayer.getGameProfile(), (ServerPlayerGameMode)serverPlayerGameMode2);
+        ServerPlayer serverPlayer2 = new ServerPlayer(this.server, serverLevel2, serverPlayer.getGameProfile());
         serverPlayer2.connection = serverPlayer.connection;
         serverPlayer2.restoreFrom(serverPlayer, bl);
         serverPlayer2.setId(serverPlayer.getId());
         serverPlayer2.setMainArm(serverPlayer.getMainArm());
-        Iterator var11 = serverPlayer.getTags().iterator();
+        Iterator var10 = serverPlayer.getTags().iterator();
 
-        while(var11.hasNext()) {
-            String string = (String)var11.next();
+        while(var10.hasNext()) {
+            String string = (String)var10.next();
             serverPlayer2.addTag(string);
         }
 
-        this.updatePlayerGameMode(serverPlayer2, serverPlayer, serverLevel2);
         boolean bl3 = false;
         if (optional2.isPresent()) {
             BlockState blockState = serverLevel2.getBlockState(blockPos);
@@ -755,18 +734,8 @@ public abstract class PlayerList {
     }
 
     @Environment(EnvType.CLIENT)
-    public void setOverrideGameMode(GameType gameType) {
-        this.overrideGameMode = gameType;
-    }
-
-    private void updatePlayerGameMode(ServerPlayer serverPlayer, @Nullable ServerPlayer serverPlayer2, ServerLevel serverLevel) {
-        if (serverPlayer2 != null) {
-            serverPlayer.gameMode.setGameModeForPlayer(serverPlayer2.gameMode.getGameModeForPlayer(), serverPlayer2.gameMode.getPreviousGameModeForPlayer());
-        } else if (this.overrideGameMode != null) {
-            serverPlayer.gameMode.setGameModeForPlayer(this.overrideGameMode, GameType.NOT_SET);
-        }
-
-        serverPlayer.gameMode.updateGameMode(serverLevel.getServer().getWorldData().getGameType());
+    public void setAllowCheatsForAllPlayers(boolean bl) {
+        this.allowCheatsForAllPlayers = bl;
     }
 
     public void removeAll() {
@@ -774,11 +743,6 @@ public abstract class PlayerList {
             ((ServerPlayer)this.players.get(i)).connection.disconnect(new TranslatableComponent("multiplayer.disconnect.server_shutdown"));
         }
 
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setAllowCheatsForAllPlayers(boolean bl) {
-        this.allowCheatsForAllPlayers = bl;
     }
 
     public void broadcastMessage(Component component, ChatType chatType, UUID uUID) {

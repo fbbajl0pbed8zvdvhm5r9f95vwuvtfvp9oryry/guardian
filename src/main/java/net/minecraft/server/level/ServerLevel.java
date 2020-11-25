@@ -735,11 +735,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
         return this.addEntity(entity);
     }
 
-    public void addAndForceLoad(Entity entity) {
-        boolean bl = entity.forcedLoading;
-        entity.forcedLoading = true;
+    public void addDuringTeleport(Entity entity) {
         this.addEntity(entity);
-        entity.forcedLoading = bl;
     }
 
     public void addDuringCommandTeleport(ServerPlayer serverPlayer) {
@@ -1181,8 +1178,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var169 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var151) {
-                        var169.addSuppressed(var151);
+                    } catch (Throwable var153) {
+                        var169.addSuppressed(var153);
                     }
                 } else {
                     writer2.close();
@@ -1205,8 +1202,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var172 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var154) {
-                        var172.addSuppressed(var154);
+                    } catch (Throwable var149) {
+                        var172.addSuppressed(var149);
                     }
                 } else {
                     writer3.close();
@@ -1229,8 +1226,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var175 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var153) {
-                        var175.addSuppressed(var153);
+                    } catch (Throwable var154) {
+                        var175.addSuppressed(var154);
                     }
                 } else {
                     writer4.close();
@@ -1253,8 +1250,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var149) {
-                        var8.addSuppressed(var149);
+                    } catch (Throwable var151) {
+                        var8.addSuppressed(var151);
                     }
                 } else {
                     writer5.close();

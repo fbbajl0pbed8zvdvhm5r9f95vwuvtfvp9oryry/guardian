@@ -29,7 +29,7 @@ public class BoatRenderer extends EntityRenderer<Boat> {
         this.boatResources = (Map)Stream.of(Boat.Type.values()).collect(ImmutableMap.toImmutableMap((type) -> {
             return type;
         }, (type) -> {
-            return Pair.of(new ResourceLocation("textures/entity/boat/" + type.getName() + ".png"), new BoatModel(context.getLayer(ModelLayers.createBoatModelName(type))));
+            return Pair.of(new ResourceLocation("textures/entity/boat/" + type.getName() + ".png"), new BoatModel(context.bakeLayer(ModelLayers.createBoatModelName(type))));
         }));
     }
 

@@ -60,10 +60,6 @@ public abstract class Monster extends PathfinderMob implements Enemy {
         return SoundEvents.HOSTILE_SPLASH;
     }
 
-    public boolean hurt(DamageSource damageSource, float f) {
-        return this.isInvulnerableTo(damageSource) ? false : super.hurt(damageSource, f);
-    }
-
     protected SoundEvent getHurtSound(DamageSource damageSource) {
         return SoundEvents.HOSTILE_HURT;
     }

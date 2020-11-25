@@ -152,6 +152,18 @@ public enum Direction implements StringRepresentable {
         return this.axisDirection;
     }
 
+    public static Direction getFacingAxis(Entity entity, Axis axis) {
+        switch (axis) {
+            case X:
+                return EAST.isFacingAngle(entity.getViewYRot(1.0F)) ? EAST : WEST;
+            case Z:
+                return SOUTH.isFacingAngle(entity.getViewYRot(1.0F)) ? SOUTH : NORTH;
+            case Y:
+            default:
+                return entity.getViewXRot(1.0F) < 0.0F ? UP : DOWN;
+        }
+    }
+
     public Direction getOpposite() {
         return from3DDataValue(this.oppositeIndex);
     }
@@ -198,27 +210,27 @@ public enum Direction implements StringRepresentable {
         return this.normal.getZ();
     }
 
-    public String getName() {
-        return this.name;
-    }
-
     @Environment(EnvType.CLIENT)
     public Vector3f step() {
         return new Vector3f((float)this.getStepX(), (float)this.getStepY(), (float)this.getStepZ());
+    }
+
+    public String getName() {
+        return this.name;
     }
 
     public Axis getAxis() {
         return this.axis;
     }
 
-    public static Direction from3DDataValue(int i) {
-        return BY_3D_DATA[Mth.abs(i % BY_3D_DATA.length)];
-    }
-
     @Nullable
     @Environment(EnvType.CLIENT)
     public static Direction byName(@Nullable String string) {
         return string == null ? null : (Direction)BY_NAME.get(string.toLowerCase(Locale.ROOT));
+    }
+
+    public static Direction from3DDataValue(int i) {
+        return BY_3D_DATA[Mth.abs(i % BY_3D_DATA.length)];
     }
 
     public static Direction from2DDataValue(int i) {
@@ -238,11 +250,11 @@ public enum Direction implements StringRepresentable {
         switch (axis) {
             case X:
                 return axisDirection == Direction.AxisDirection.POSITIVE ? EAST : WEST;
-            case Y:
-                return axisDirection == Direction.AxisDirection.POSITIVE ? UP : DOWN;
             case Z:
             default:
                 return axisDirection == Direction.AxisDirection.POSITIVE ? SOUTH : NORTH;
+            case Y:
+                return axisDirection == Direction.AxisDirection.POSITIVE ? UP : DOWN;
         }
     }
 

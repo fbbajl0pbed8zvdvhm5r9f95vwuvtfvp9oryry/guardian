@@ -26,13 +26,11 @@ public class GameModeCommand {
 
         for(int var4 = 0; var4 < var3; ++var4) {
             GameType gameType = var2[var4];
-            if (gameType != GameType.NOT_SET) {
-                literalArgumentBuilder.then(((LiteralArgumentBuilder)Commands.literal(gameType.getName()).executes((commandContext) -> {
-                    return setMode(commandContext, Collections.singleton(((CommandSourceStack)commandContext.getSource()).getPlayerOrException()), gameType);
-                })).then(Commands.argument("target", EntityArgument.players()).executes((commandContext) -> {
-                    return setMode(commandContext, EntityArgument.getPlayers(commandContext, "target"), gameType);
-                })));
-            }
+            literalArgumentBuilder.then(((LiteralArgumentBuilder)Commands.literal(gameType.getName()).executes((commandContext) -> {
+                return setMode(commandContext, Collections.singleton(((CommandSourceStack)commandContext.getSource()).getPlayerOrException()), gameType);
+            })).then(Commands.argument("target", EntityArgument.players()).executes((commandContext) -> {
+                return setMode(commandContext, EntityArgument.getPlayers(commandContext, "target"), gameType);
+            })));
         }
 
         commandDispatcher.register(literalArgumentBuilder);
@@ -58,8 +56,7 @@ public class GameModeCommand {
 
         while(var4.hasNext()) {
             ServerPlayer serverPlayer = (ServerPlayer)var4.next();
-            if (serverPlayer.gameMode.getGameModeForPlayer() != gameType) {
-                serverPlayer.setGameMode(gameType);
+            if (serverPlayer.setGameMode(gameType)) {
                 logGamemodeChange((CommandSourceStack)commandContext.getSource(), serverPlayer, gameType);
                 ++i;
             }

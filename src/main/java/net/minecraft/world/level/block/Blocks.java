@@ -877,6 +877,8 @@ public class Blocks {
     public static final Block WAXED_LIGHTLY_WEATHERED_CUT_COPPER_SLAB;
     public static final Block WAXED_CUT_COPPER_SLAB;
     public static final Block LIGHTNING_ROD;
+    public static final Block POINTED_DRIPSTONE;
+    public static final Block DRIPSTONE_BLOCK;
 
     private static ToIntFunction<BlockState> litBlockEmission(int i) {
         return (blockState) -> {
@@ -1881,6 +1883,8 @@ public class Blocks {
         WAXED_LIGHTLY_WEATHERED_CUT_COPPER_SLAB = register("waxed_lightly_weathered_cut_copper_slab", new SlabBlock(BlockBehaviour.Properties.copy(WAXED_LIGHTLY_WEATHERED_CUT_COPPER).requiresCorrectToolForDrops()));
         WAXED_CUT_COPPER_SLAB = register("waxed_cut_copper_slab", new SlabBlock(BlockBehaviour.Properties.copy(WAXED_CUT_COPPER).requiresCorrectToolForDrops()));
         LIGHTNING_ROD = register("lightning_rod", new LightningRodBlock(BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.COPPER).noOcclusion()));
+        POINTED_DRIPSTONE = register("pointed_dripstone", new PointedDripstoneBlock(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.TERRACOTTA_BROWN).noOcclusion().sound(SoundType.POINTED_DRIPSTONE).randomTicks().strength(1.5F, 3.0F)));
+        DRIPSTONE_BLOCK = register("dripstone_block", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.TERRACOTTA_BROWN).sound(SoundType.DRIPSTONE_BLOCK).requiresCorrectToolForDrops().strength(1.5F, 1.0F)));
         Iterator var0 = Registry.BLOCK.iterator();
 
         while(var0.hasNext()) {

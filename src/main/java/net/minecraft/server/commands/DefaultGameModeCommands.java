@@ -20,11 +20,9 @@ public class DefaultGameModeCommands {
 
         for(int var4 = 0; var4 < var3; ++var4) {
             GameType gameType = var2[var4];
-            if (gameType != GameType.NOT_SET) {
-                literalArgumentBuilder.then(Commands.literal(gameType.getName()).executes((commandContext) -> {
-                    return setMode((CommandSourceStack)commandContext.getSource(), gameType);
-                }));
-            }
+            literalArgumentBuilder.then(Commands.literal(gameType.getName()).executes((commandContext) -> {
+                return setMode((CommandSourceStack)commandContext.getSource(), gameType);
+            }));
         }
 
         commandDispatcher.register(literalArgumentBuilder);
@@ -34,19 +32,19 @@ public class DefaultGameModeCommands {
         int i = 0;
         MinecraftServer minecraftServer = commandSourceStack.getServer();
         minecraftServer.setDefaultGameType(gameType);
-        if (minecraftServer.getForceGameType()) {
-            Iterator var4 = minecraftServer.getPlayerList().getPlayers().iterator();
+        GameType gameType2 = minecraftServer.getForcedGameType();
+        if (gameType2 != null) {
+            Iterator var5 = minecraftServer.getPlayerList().getPlayers().iterator();
 
-            while(var4.hasNext()) {
-                ServerPlayer serverPlayer = (ServerPlayer)var4.next();
-                if (serverPlayer.gameMode.getGameModeForPlayer() != gameType) {
-                    serverPlayer.setGameMode(gameType);
+            while(var5.hasNext()) {
+                ServerPlayer serverPlayer = (ServerPlayer)var5.next();
+                if (serverPlayer.setGameMode(gameType2)) {
                     ++i;
                 }
             }
         }
 
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.defaultgamemode.success", new Object[]{gameType.getDisplayName()}), true);
+        commandSourceStack.sendSuccess(new TranslatableComponent("commands.defaultgamemode.success", new Object[]{gameType.getLongDisplayName()}), true);
         return i;
     }
 }

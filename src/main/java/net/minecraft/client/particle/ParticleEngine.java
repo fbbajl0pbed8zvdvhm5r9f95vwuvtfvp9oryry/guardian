@@ -155,6 +155,10 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.REVERSE_PORTAL, (SpriteParticleRegistration)(ReversePortalParticle.ReversePortalProvider::new));
         this.register(ParticleTypes.WHITE_ASH, (SpriteParticleRegistration)(WhiteAshParticle.Provider::new));
         this.register(ParticleTypes.SMALL_FLAME, (SpriteParticleRegistration)(FlameParticle.SmallFlameProvider::new));
+        this.register(ParticleTypes.DRIPPING_DRIPSTONE_WATER, (SpriteParticleRegistration)(DripParticle.DripstoneWaterHangProvider::new));
+        this.register(ParticleTypes.FALLING_DRIPSTONE_WATER, (SpriteParticleRegistration)(DripParticle.DripstoneWaterFallProvider::new));
+        this.register(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, (SpriteParticleRegistration)(DripParticle.DripstoneLavaHangProvider::new));
+        this.register(ParticleTypes.FALLING_DRIPSTONE_LAVA, (SpriteParticleRegistration)(DripParticle.DripstoneLavaFallProvider::new));
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleProvider) {

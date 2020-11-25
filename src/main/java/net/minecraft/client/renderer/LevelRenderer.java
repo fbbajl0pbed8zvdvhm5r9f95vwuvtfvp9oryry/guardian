@@ -101,6 +101,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ComposterBlock;
+import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -1192,7 +1193,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                             RenderStateShard.WEATHER_TARGET.setupRenderState();
                                             profilerFiller.popPush("weather");
                                             this.renderSnowAndRain(lightTexture, f, d, e, g);
-                                            this.renderWorldBounds(camera);
+                                            this.renderWorldBorder(camera);
                                             RenderStateShard.WEATHER_TARGET.clearRenderState();
                                             this.transparencyChain.process(f);
                                             this.minecraft.getMainRenderTarget().bindWrite(false);
@@ -1200,7 +1201,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                             RenderSystem.depthMask(false);
                                             profilerFiller.popPush("weather");
                                             this.renderSnowAndRain(lightTexture, f, d, e, g);
-                                            this.renderWorldBounds(camera);
+                                            this.renderWorldBorder(camera);
                                             RenderSystem.depthMask(true);
                                         }
 
@@ -1935,7 +1936,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     }
 
-    private void renderWorldBounds(Camera camera) {
+    private void renderWorldBorder(Camera camera) {
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
         WorldBorder worldBorder = this.level.getWorldBorder();
         double d = (double)(this.minecraft.options.renderDistance * 16);
@@ -1943,8 +1944,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             double e = 1.0 - worldBorder.getDistanceToBorder(camera.getPosition().x, camera.getPosition().z) / d;
             e = Math.pow(e, 4.0);
             double f = camera.getPosition().x;
-            double g = camera.getPosition().y;
-            double h = camera.getPosition().z;
+            double g = camera.getPosition().z;
+            double h = (double)this.minecraft.gameRenderer.getDepthFar();
             RenderSystem.enableBlend();
             RenderSystem.enableDepthTest();
             RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
@@ -1964,10 +1965,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             float m = (float)(Util.getMillis() % 3000L) / 3000.0F;
             float n = 0.0F;
             float o = 0.0F;
-            float p = (float)this.level.getMaxBuildHeight() * 0.5F;
+            float p = (float)h;
             bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            double q = Math.max((double)Mth.floor(h - d), worldBorder.getMinZ());
-            double r = Math.min((double)Mth.ceil(h + d), worldBorder.getMaxZ());
+            double q = Math.max((double)Mth.floor(g - d), worldBorder.getMinZ());
+            double r = Math.min((double)Mth.ceil(g + d), worldBorder.getMaxZ());
             float eb;
             double fb;
             double gb;
@@ -1978,10 +1979,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 for(fb = q; fb < r; eb += 0.5F) {
                     gb = Math.min(1.0, r - fb);
                     hb = (float)gb * 0.5F;
-                    this.vertex(bufferBuilder, f, g, h, worldBorder.getMaxX(), this.level.getMaxBuildHeight(), fb, m + eb, m + 0.0F);
-                    this.vertex(bufferBuilder, f, g, h, worldBorder.getMaxX(), this.level.getMaxBuildHeight(), fb + gb, m + hb + eb, m + 0.0F);
-                    this.vertex(bufferBuilder, f, g, h, worldBorder.getMaxX(), 0, fb + gb, m + hb + eb, m + p);
-                    this.vertex(bufferBuilder, f, g, h, worldBorder.getMaxX(), 0, fb, m + eb, m + p);
+                    bufferBuilder.vertex(worldBorder.getMaxX() - f, -h, fb - g).uv(m + eb, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX() - f, -h, fb + gb - g).uv(m + hb + eb, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX() - f, h, fb + gb - g).uv(m + hb + eb, m + p).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX() - f, h, fb - g).uv(m + eb, m + p).endVertex();
                     ++fb;
                 }
             }
@@ -1992,40 +1993,40 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 for(fb = q; fb < r; eb += 0.5F) {
                     gb = Math.min(1.0, r - fb);
                     hb = (float)gb * 0.5F;
-                    this.vertex(bufferBuilder, f, g, h, worldBorder.getMinX(), this.level.getMaxBuildHeight(), fb, m + eb, m + 0.0F);
-                    this.vertex(bufferBuilder, f, g, h, worldBorder.getMinX(), this.level.getMaxBuildHeight(), fb + gb, m + hb + eb, m + 0.0F);
-                    this.vertex(bufferBuilder, f, g, h, worldBorder.getMinX(), 0, fb + gb, m + hb + eb, m + p);
-                    this.vertex(bufferBuilder, f, g, h, worldBorder.getMinX(), 0, fb, m + eb, m + p);
+                    bufferBuilder.vertex(worldBorder.getMinX() - f, -h, fb - g).uv(m + eb, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX() - f, -h, fb + gb - g).uv(m + hb + eb, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX() - f, h, fb + gb - g).uv(m + hb + eb, m + p).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX() - f, h, fb - g).uv(m + eb, m + p).endVertex();
                     ++fb;
                 }
             }
 
             q = Math.max((double)Mth.floor(f - d), worldBorder.getMinX());
             r = Math.min((double)Mth.ceil(f + d), worldBorder.getMaxX());
-            if (h > worldBorder.getMaxZ() - d) {
+            if (g > worldBorder.getMaxZ() - d) {
                 eb = 0.0F;
 
                 for(fb = q; fb < r; eb += 0.5F) {
                     gb = Math.min(1.0, r - fb);
                     hb = (float)gb * 0.5F;
-                    this.vertex(bufferBuilder, f, g, h, fb, this.level.getMaxBuildHeight(), worldBorder.getMaxZ(), m + eb, m + 0.0F);
-                    this.vertex(bufferBuilder, f, g, h, fb + gb, this.level.getMaxBuildHeight(), worldBorder.getMaxZ(), m + hb + eb, m + 0.0F);
-                    this.vertex(bufferBuilder, f, g, h, fb + gb, 0, worldBorder.getMaxZ(), m + hb + eb, m + p);
-                    this.vertex(bufferBuilder, f, g, h, fb, 0, worldBorder.getMaxZ(), m + eb, m + p);
+                    bufferBuilder.vertex(fb - f, -h, worldBorder.getMaxZ() - g).uv(m + eb, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(fb + gb - f, -h, worldBorder.getMaxZ() - g).uv(m + hb + eb, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(fb + gb - f, h, worldBorder.getMaxZ() - g).uv(m + hb + eb, m + p).endVertex();
+                    bufferBuilder.vertex(fb - f, h, worldBorder.getMaxZ() - g).uv(m + eb, m + p).endVertex();
                     ++fb;
                 }
             }
 
-            if (h < worldBorder.getMinZ() + d) {
+            if (g < worldBorder.getMinZ() + d) {
                 eb = 0.0F;
 
                 for(fb = q; fb < r; eb += 0.5F) {
                     gb = Math.min(1.0, r - fb);
                     hb = (float)gb * 0.5F;
-                    this.vertex(bufferBuilder, f, g, h, fb, this.level.getMaxBuildHeight(), worldBorder.getMinZ(), m + eb, m + 0.0F);
-                    this.vertex(bufferBuilder, f, g, h, fb + gb, this.level.getMaxBuildHeight(), worldBorder.getMinZ(), m + hb + eb, m + 0.0F);
-                    this.vertex(bufferBuilder, f, g, h, fb + gb, 0, worldBorder.getMinZ(), m + hb + eb, m + p);
-                    this.vertex(bufferBuilder, f, g, h, fb, 0, worldBorder.getMinZ(), m + eb, m + p);
+                    bufferBuilder.vertex(fb - f, -h, worldBorder.getMinZ() - g).uv(m + eb, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(fb + gb - f, -h, worldBorder.getMinZ() - g).uv(m + hb + eb, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(fb + gb - f, h, worldBorder.getMinZ() - g).uv(m + hb + eb, m + p).endVertex();
+                    bufferBuilder.vertex(fb - f, h, worldBorder.getMinZ() - g).uv(m + eb, m + p).endVertex();
                     ++fb;
                 }
             }
@@ -2041,10 +2042,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             RenderSystem.popMatrix();
             RenderSystem.depthMask(true);
         }
-    }
-
-    private void vertex(BufferBuilder bufferBuilder, double d, double e, double f, double g, int i, double h, float j, float k) {
-        bufferBuilder.vertex(g - d, (double)i - e, h - f).uv(j, k).endVertex();
     }
 
     private void renderHitOutline(PoseStack poseStack, VertexConsumer vertexConsumer, Entity entity, double d, double e, double f, BlockPos blockPos, BlockState blockState) {
@@ -2467,6 +2464,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             case 1044:
                 this.level.playLocalSound(blockPos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
+            case 1045:
+                this.level.playLocalSound(blockPos, SoundEvents.POINTED_DRIPSTONE_LAND, SoundSource.BLOCKS, 2.0F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
+                break;
+            case 1046:
+                this.level.playLocalSound(blockPos, SoundEvents.POINTED_DRIPSTONE_DRIP_LAVA_INTO_CAULDRON, SoundSource.BLOCKS, 2.0F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
+                break;
+            case 1047:
+                this.level.playLocalSound(blockPos, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER_INTO_CAULDRON, SoundSource.BLOCKS, 2.0F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
+                break;
             case 1500:
                 ComposterBlock.handleFill(this.level, blockPos, j > 0);
                 break;
@@ -2500,6 +2506,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 }
 
                 return;
+            case 1504:
+                PointedDripstoneBlock.spawnDripParticle(this.level, blockPos, this.level.getBlockState(blockPos));
+                break;
             case 2000:
                 Direction direction = Direction.from3DDataValue(j);
                 k = direction.getStepX();

@@ -403,8 +403,12 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
             poseStack.scale(this.zoom, this.zoom, 1.0F);
         }
 
-        poseStack.last().pose().multiply(Matrix4f.perspective(d, (float)this.minecraft.getWindow().getWidth() / (float)this.minecraft.getWindow().getHeight(), 0.05F, this.renderDistance * 4.0F));
+        poseStack.last().pose().multiply(Matrix4f.perspective(d, (float)this.minecraft.getWindow().getWidth() / (float)this.minecraft.getWindow().getHeight(), 0.05F, this.getDepthFar()));
         return poseStack.last().pose();
+    }
+
+    public float getDepthFar() {
+        return this.renderDistance * 4.0F;
     }
 
     public static float getNightVisionScale(LivingEntity livingEntity, float f) {
@@ -678,7 +682,7 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
             poseStack.mulPose(Vector3f.XP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));
             poseStack.mulPose(Vector3f.ZP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));
             MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
-            this.minecraft.getItemRenderer().renderStatic(this.itemActivationItem, ItemTransforms.TransformType.FIXED, 15728880, OverlayTexture.NO_OVERLAY, poseStack, bufferSource);
+            this.minecraft.getItemRenderer().renderStatic(this.itemActivationItem, ItemTransforms.TransformType.FIXED, 15728880, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, 0);
             poseStack.popPose();
             bufferSource.endBatch();
             RenderSystem.popAttributes();

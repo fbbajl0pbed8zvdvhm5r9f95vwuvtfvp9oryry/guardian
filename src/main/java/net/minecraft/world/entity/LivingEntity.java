@@ -52,6 +52,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.CombatRules;
@@ -192,6 +193,7 @@ public abstract class LivingEntity extends Entity {
     protected int fallFlyTicks;
     private BlockPos lastPos;
     private Optional<BlockPos> lastClimbablePos;
+    @Nullable
     private DamageSource lastDamageSource;
     private long lastDamageStamp;
     protected int autoSpinAttackTicks;
@@ -1567,7 +1569,6 @@ public abstract class LivingEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     public void handleEntityEvent(byte b) {
-        boolean bl;
         switch (b) {
             case 2:
             case 33:
@@ -1575,28 +1576,23 @@ public abstract class LivingEntity extends Entity {
             case 37:
             case 44:
             case 57:
-                bl = b == 33;
-                boolean bl2 = b == 36;
-                boolean bl3 = b == 37;
-                boolean bl4 = b == 44;
-                boolean bl5 = b == 57;
                 this.animationSpeed = 1.5F;
                 this.invulnerableTime = 20;
                 this.hurtDuration = 10;
                 this.hurtTime = this.hurtDuration;
                 this.hurtDir = 0.0F;
-                if (bl) {
+                if (b == 33) {
                     this.playSound(SoundEvents.THORNS_HIT, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                 }
 
                 DamageSource damageSource5;
-                if (bl3) {
+                if (b == 37) {
                     damageSource5 = DamageSource.ON_FIRE;
-                } else if (bl2) {
+                } else if (b == 36) {
                     damageSource5 = DamageSource.DROWN;
-                } else if (bl4) {
+                } else if (b == 44) {
                     damageSource5 = DamageSource.SWEET_BERRY_BUSH;
-                } else if (bl5) {
+                } else if (b == 57) {
                     damageSource5 = DamageSource.FREEZE;
                 } else {
                     damageSource5 = DamageSource.GENERIC;
@@ -1608,6 +1604,8 @@ public abstract class LivingEntity extends Entity {
                 }
 
                 this.hurt(DamageSource.GENERIC, 0.0F);
+                this.lastDamageSource = damageSource5;
+                this.lastDamageStamp = this.level.getGameTime();
                 break;
             case 3:
                 SoundEvent soundEvent2 = this.getDeathSound();
@@ -1668,7 +1666,7 @@ public abstract class LivingEntity extends Entity {
                 this.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + this.level.random.nextFloat() * 0.4F);
                 break;
             case 46:
-                bl = true;
+                int i = true;
 
                 for(int j = 0; j < 128; ++j) {
                     double d = (double)j / 127.0;
@@ -3206,7 +3204,11 @@ public abstract class LivingEntity extends Entity {
     }
 
     public boolean canFreeze() {
-        return !this.isSpectator();
+        if (this.isSpectator()) {
+            return false;
+        } else {
+            return !this.getItemBySlot(EquipmentSlot.HEAD).is((net.minecraft.tags.Tag)ItemTags.FREEZE_IMMUNE_WEARABLES) && !this.getItemBySlot(EquipmentSlot.CHEST).is((net.minecraft.tags.Tag)ItemTags.FREEZE_IMMUNE_WEARABLES) && !this.getItemBySlot(EquipmentSlot.LEGS).is((net.minecraft.tags.Tag)ItemTags.FREEZE_IMMUNE_WEARABLES) && !this.getItemBySlot(EquipmentSlot.FEET).is((net.minecraft.tags.Tag)ItemTags.FREEZE_IMMUNE_WEARABLES);
+        }
     }
 
     static {

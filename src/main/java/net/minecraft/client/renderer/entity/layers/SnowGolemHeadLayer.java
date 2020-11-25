@@ -29,7 +29,7 @@ public class SnowGolemHeadLayer extends RenderLayer<SnowGolem, SnowGolemModel<Sn
             poseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
             poseStack.scale(0.625F, -0.625F, -0.625F);
             ItemStack itemStack = new ItemStack(Blocks.CARVED_PUMPKIN);
-            Minecraft.getInstance().getItemRenderer().renderStatic(snowGolem, itemStack, ItemTransforms.TransformType.HEAD, false, poseStack, multiBufferSource, snowGolem.level, i, LivingEntityRenderer.getOverlayCoords(snowGolem, 0.0F));
+            Minecraft.getInstance().getItemRenderer().renderStatic(snowGolem, itemStack, ItemTransforms.TransformType.HEAD, false, poseStack, multiBufferSource, snowGolem.level, i, LivingEntityRenderer.getOverlayCoords(snowGolem, 0.0F), snowGolem.getId());
             poseStack.popPose();
         }
     }

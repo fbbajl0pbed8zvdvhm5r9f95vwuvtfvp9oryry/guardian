@@ -777,6 +777,8 @@ public abstract class Player extends LivingEntity {
             return !this.level.getGameRules().getBoolean(GameRules.RULE_FALL_DAMAGE);
         } else if (damageSource.isFire()) {
             return !this.level.getGameRules().getBoolean(GameRules.RULE_FIRE_DAMAGE);
+        } else if (damageSource == DamageSource.FREEZE) {
+            return !this.level.getGameRules().getBoolean(GameRules.RULE_FREEZE_DAMAGE);
         } else {
             return false;
         }
@@ -1652,9 +1654,6 @@ public abstract class Player extends LivingEntity {
     public void onUpdateAbilities() {
     }
 
-    public void setGameMode(GameType gameType) {
-    }
-
     public Component getName() {
         return new TextComponent(this.gameProfile.getName());
     }
@@ -1812,6 +1811,11 @@ public abstract class Player extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
+        return ((Byte)this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
+    }
+
     public SlotAccess getSlot(int i) {
         if (i >= 0 && i < this.inventory.items.size()) {
             return SlotAccess.forContainer(this.inventory, i);
@@ -1821,9 +1825,8 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
-        return ((Byte)this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
+    public void setRemainingFireTicks(int i) {
+        super.setRemainingFireTicks(this.abilities.invulnerable ? Math.min(i, 1) : i);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1834,10 +1837,6 @@ public abstract class Player extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    public void setRemainingFireTicks(int i) {
-        super.setRemainingFireTicks(this.abilities.invulnerable ? Math.min(i, 1) : i);
     }
 
     public HumanoidArm getMainArm() {
@@ -1943,6 +1942,10 @@ public abstract class Player extends LivingEntity {
         return this.abilities.flying || super.shouldRemoveSoulSpeed(blockState);
     }
 
+    public boolean isAlwaysTicking() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public Vec3 getRopeHoldPosition(float f) {
         double d = 0.22 * (this.getMainArm() == HumanoidArm.RIGHT ? -1.0 : 1.0);
@@ -1973,14 +1976,6 @@ public abstract class Player extends LivingEntity {
 
             return this.getPosition(f).add((new Vec3(d, -0.11, 0.85)).zRot(-m).xRot(-g).yRot(-h));
         }
-    }
-
-    public boolean isAlwaysTicking() {
-        return true;
-    }
-
-    public boolean canFreeze() {
-        return super.canFreeze() && !this.isCreative();
     }
 
     @Environment(EnvType.CLIENT)

@@ -200,7 +200,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
     }
 
-    public BakedModel getModel(ItemStack itemStack, @Nullable Level level, @Nullable LivingEntity livingEntity) {
+    public BakedModel getModel(ItemStack itemStack, @Nullable Level level, @Nullable LivingEntity livingEntity, int i) {
         BakedModel bakedModel2;
         if (itemStack.is(Items.TRIDENT)) {
             bakedModel2 = this.itemModelShaper.getModelManager().getModel(new ModelResourceLocation("minecraft:trident_in_hand#inventory"));
@@ -209,23 +209,23 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         }
 
         ClientLevel clientLevel = level instanceof ClientLevel ? (ClientLevel)level : null;
-        BakedModel bakedModel3 = bakedModel2.getOverrides().resolve(bakedModel2, itemStack, clientLevel, livingEntity);
+        BakedModel bakedModel3 = bakedModel2.getOverrides().resolve(bakedModel2, itemStack, clientLevel, livingEntity, i);
         return bakedModel3 == null ? this.itemModelShaper.getModelManager().getMissingModel() : bakedModel3;
     }
 
-    public void renderStatic(ItemStack itemStack, ItemTransforms.TransformType transformType, int i, int j, PoseStack poseStack, MultiBufferSource multiBufferSource) {
-        this.renderStatic((LivingEntity)null, itemStack, transformType, false, poseStack, multiBufferSource, (Level)null, i, j);
+    public void renderStatic(ItemStack itemStack, ItemTransforms.TransformType transformType, int i, int j, PoseStack poseStack, MultiBufferSource multiBufferSource, int k) {
+        this.renderStatic((LivingEntity)null, itemStack, transformType, false, poseStack, multiBufferSource, (Level)null, i, j, k);
     }
 
-    public void renderStatic(@Nullable LivingEntity livingEntity, ItemStack itemStack, ItemTransforms.TransformType transformType, boolean bl, PoseStack poseStack, MultiBufferSource multiBufferSource, @Nullable Level level, int i, int j) {
+    public void renderStatic(@Nullable LivingEntity livingEntity, ItemStack itemStack, ItemTransforms.TransformType transformType, boolean bl, PoseStack poseStack, MultiBufferSource multiBufferSource, @Nullable Level level, int i, int j, int k) {
         if (!itemStack.isEmpty()) {
-            BakedModel bakedModel = this.getModel(itemStack, level, livingEntity);
+            BakedModel bakedModel = this.getModel(itemStack, level, livingEntity, k);
             this.render(itemStack, transformType, bl, poseStack, multiBufferSource, i, j, bakedModel);
         }
     }
 
     public void renderGuiItem(ItemStack itemStack, int i, int j) {
-        this.renderGuiItem(itemStack, i, j, this.getModel(itemStack, (Level)null, (LivingEntity)null));
+        this.renderGuiItem(itemStack, i, j, this.getModel(itemStack, (Level)null, (LivingEntity)null, 0));
     }
 
     protected void renderGuiItem(ItemStack itemStack, int i, int j, BakedModel bakedModel) {
@@ -262,25 +262,29 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     }
 
     public void renderAndDecorateItem(ItemStack itemStack, int i, int j) {
-        this.tryRenderGuiItem(Minecraft.getInstance().player, itemStack, i, j);
+        this.tryRenderGuiItem(Minecraft.getInstance().player, itemStack, i, j, 0);
+    }
+
+    public void renderAndDecorateItem(ItemStack itemStack, int i, int j, int k) {
+        this.tryRenderGuiItem(Minecraft.getInstance().player, itemStack, i, j, k);
     }
 
     public void renderAndDecorateFakeItem(ItemStack itemStack, int i, int j) {
-        this.tryRenderGuiItem((LivingEntity)null, itemStack, i, j);
+        this.tryRenderGuiItem((LivingEntity)null, itemStack, i, j, 0);
     }
 
-    public void renderAndDecorateItem(LivingEntity livingEntity, ItemStack itemStack, int i, int j) {
-        this.tryRenderGuiItem(livingEntity, itemStack, i, j);
+    public void renderAndDecorateItem(LivingEntity livingEntity, ItemStack itemStack, int i, int j, int k) {
+        this.tryRenderGuiItem(livingEntity, itemStack, i, j, k);
     }
 
-    private void tryRenderGuiItem(@Nullable LivingEntity livingEntity, ItemStack itemStack, int i, int j) {
+    private void tryRenderGuiItem(@Nullable LivingEntity livingEntity, ItemStack itemStack, int i, int j, int k) {
         if (!itemStack.isEmpty()) {
             this.blitOffset += 50.0F;
 
             try {
-                this.renderGuiItem(itemStack, i, j, this.getModel(itemStack, (Level)null, livingEntity));
-            } catch (Throwable var8) {
-                CrashReport crashReport = CrashReport.forThrowable(var8, "Rendering item");
+                this.renderGuiItem(itemStack, i, j, this.getModel(itemStack, (Level)null, livingEntity, k));
+            } catch (Throwable var9) {
+                CrashReport crashReport = CrashReport.forThrowable(var9, "Rendering item");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Item being rendered");
                 crashReportCategory.setDetail("Item Type", () -> {
                     return String.valueOf(itemStack.getItem());

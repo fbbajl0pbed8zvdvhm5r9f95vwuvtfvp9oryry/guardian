@@ -1,22 +1,29 @@
 package net.minecraft.world.level;
 
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.entity.player.Abilities;
 
 public enum GameType {
-    NOT_SET(-1, ""),
     SURVIVAL(0, "survival"),
     CREATIVE(1, "creative"),
     ADVENTURE(2, "adventure"),
     SPECTATOR(3, "spectator");
 
+    public static final GameType DEFAULT_MODE = SURVIVAL;
     private final int id;
     private final String name;
+    private final Component shortName;
+    private final Component longName;
 
     private GameType(int i, String string) {
         this.id = i;
         this.name = string;
+        this.shortName = new TranslatableComponent("selectWorld.gameMode." + string);
+        this.longName = new TranslatableComponent("gameMode." + string);
     }
 
     public int getId() {
@@ -27,8 +34,13 @@ public enum GameType {
         return this.name;
     }
 
-    public Component getDisplayName() {
-        return new TranslatableComponent("gameMode." + this.name);
+    public Component getLongDisplayName() {
+        return this.longName;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Component getShortDisplayName() {
+        return this.shortName;
     }
 
     public void updatePlayerAbilities(Abilities abilities) {
@@ -64,7 +76,7 @@ public enum GameType {
     }
 
     public static GameType byId(int i) {
-        return byId(i, SURVIVAL);
+        return byId(i, DEFAULT_MODE);
     }
 
     public static GameType byId(int i, GameType gameType) {
@@ -97,6 +109,15 @@ public enum GameType {
         }
 
         return gameType;
+    }
+
+    public static int getNullableId(@Nullable GameType gameType) {
+        return gameType != null ? gameType.id : -1;
+    }
+
+    @Nullable
+    public static GameType byNullableId(int i) {
+        return i == -1 ? null : byId(i);
     }
 }
 

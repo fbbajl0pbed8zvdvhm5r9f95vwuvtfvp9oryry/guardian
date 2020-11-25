@@ -79,6 +79,10 @@ public class ParticleTypes {
     public static final SimpleParticleType WHITE_ASH;
     public static final SimpleParticleType SMALL_FLAME;
     public static final SimpleParticleType SNOWFLAKE;
+    public static final SimpleParticleType DRIPPING_DRIPSTONE_LAVA;
+    public static final SimpleParticleType FALLING_DRIPSTONE_LAVA;
+    public static final SimpleParticleType DRIPPING_DRIPSTONE_WATER;
+    public static final SimpleParticleType FALLING_DRIPSTONE_WATER;
     public static final Codec<ParticleOptions> CODEC;
 
     private static SimpleParticleType register(String string, boolean bl) {
@@ -167,6 +171,10 @@ public class ParticleTypes {
         WHITE_ASH = register("white_ash", false);
         SMALL_FLAME = register("small_flame", false);
         SNOWFLAKE = register("snowflake", false);
+        DRIPPING_DRIPSTONE_LAVA = register("dripping_dripstone_lava", false);
+        FALLING_DRIPSTONE_LAVA = register("falling_dripstone_lava", false);
+        DRIPPING_DRIPSTONE_WATER = register("dripping_dripstone_water", false);
+        FALLING_DRIPSTONE_WATER = register("falling_dripstone_water", false);
         CODEC = Registry.PARTICLE_TYPE.dispatch("type", ParticleOptions::getType, ParticleType::codec);
     }
 }

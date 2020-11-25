@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
@@ -49,11 +50,11 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
         int s;
         if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_NETHER) {
             if (bl) {
-                s = randomIntInclusive(random, 32, 100);
+                s = Mth.randomBetweenInclusive(random, 32, 100);
             } else if (random.nextFloat() < 0.5F) {
-                s = randomIntInclusive(random, 27, 29);
+                s = Mth.randomBetweenInclusive(random, 27, 29);
             } else {
-                s = randomIntInclusive(random, 29, 100);
+                s = Mth.randomBetweenInclusive(random, 29, 100);
             }
         } else {
             int p;
@@ -64,7 +65,7 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
                 p = i - j;
                 s = getRandomWithinInterval(random, 15, p);
             } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.PARTLY_BURIED) {
-                s = i - j + randomIntInclusive(random, 2, 8);
+                s = i - j + Mth.randomBetweenInclusive(random, 2, 8);
             } else {
                 s = i;
             }
@@ -98,12 +99,8 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
         return t;
     }
 
-    private static int randomIntInclusive(Random random, int i, int j) {
-        return random.nextInt(j - i + 1) + i;
-    }
-
     private static int getRandomWithinInterval(Random random, int i, int j) {
-        return i < j ? randomIntInclusive(random, i, j) : j;
+        return i < j ? Mth.randomBetweenInclusive(random, i, j) : j;
     }
 
     public static enum Type implements StringRepresentable {

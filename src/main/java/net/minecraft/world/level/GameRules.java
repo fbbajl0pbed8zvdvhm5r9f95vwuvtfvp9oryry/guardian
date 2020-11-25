@@ -61,6 +61,7 @@ public class GameRules {
     public static final Key<BooleanValue> RULE_DROWNING_DAMAGE;
     public static final Key<BooleanValue> RULE_FALL_DAMAGE;
     public static final Key<BooleanValue> RULE_FIRE_DAMAGE;
+    public static final Key<BooleanValue> RULE_FREEZE_DAMAGE;
     public static final Key<BooleanValue> RULE_DO_PATROL_SPAWNING;
     public static final Key<BooleanValue> RULE_DO_TRADER_SPAWNING;
     public static final Key<BooleanValue> RULE_FORGIVE_DEAD_PLAYERS;
@@ -195,6 +196,7 @@ public class GameRules {
         RULE_DROWNING_DAMAGE = register("drowningDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
         RULE_FALL_DAMAGE = register("fallDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
         RULE_FIRE_DAMAGE = register("fireDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
+        RULE_FREEZE_DAMAGE = register("freezeDamage", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
         RULE_DO_PATROL_SPAWNING = register("doPatrolSpawning", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true));
         RULE_DO_TRADER_SPAWNING = register("doTraderSpawning", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true));
         RULE_FORGIVE_DEAD_PLAYERS = register("forgiveDeadPlayers", GameRules.Category.MOBS, GameRules.BooleanValue.create(true));
