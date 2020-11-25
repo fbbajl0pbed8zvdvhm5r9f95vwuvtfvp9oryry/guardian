@@ -33,7 +33,7 @@ public class PublishCommand {
             throw ERROR_ALREADY_PUBLISHED.create(commandSourceStack.getServer().getPort());
         }
 
-        if (!commandSourceStack.getServer().publishServer(commandSourceStack.getServer().getDefaultGameType(), false, i)) {
+        if (!commandSourceStack.getServer().publishServer(null, false, i)) {
             throw ERROR_FAILED.create();
         }
 

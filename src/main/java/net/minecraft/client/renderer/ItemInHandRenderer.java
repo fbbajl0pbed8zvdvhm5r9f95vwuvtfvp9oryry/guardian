@@ -57,7 +57,18 @@ public class ItemInHandRenderer {
     ) {
         if (!itemStack.isEmpty()) {
             this.itemRenderer
-                .renderStatic(livingEntity, itemStack, transformType, bl, poseStack, multiBufferSource, livingEntity.level, i, OverlayTexture.NO_OVERLAY);
+                .renderStatic(
+                    livingEntity,
+                    itemStack,
+                    transformType,
+                    bl,
+                    poseStack,
+                    multiBufferSource,
+                    livingEntity.level,
+                    i,
+                    OverlayTexture.NO_OVERLAY,
+                    livingEntity.getId() + transformType.ordinal()
+                );
         }
     }
 

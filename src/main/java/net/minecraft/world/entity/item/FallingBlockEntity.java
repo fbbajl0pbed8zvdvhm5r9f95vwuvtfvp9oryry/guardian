@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ConcretePowderBlock;
+import net.minecraft.world.level.block.Fallable;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -153,8 +154,8 @@ public class FallingBlockEntity extends Entity {
                                 }
 
                                 if (this.level.setBlock(blockPos2, this.blockState, 3)) {
-                                    if (block instanceof FallingBlock) {
-                                        ((FallingBlock)block).onLand(this.level, blockPos2, this.blockState, blockState, this);
+                                    if (block instanceof Fallable) {
+                                        ((Fallable)block).onLand(this.level, blockPos2, this.blockState, blockState, this);
                                     }
 
                                     if (this.blockData != null && this.blockState.hasBlockEntity()) {
@@ -174,13 +175,15 @@ public class FallingBlockEntity extends Entity {
                                         }
                                     }
                                 } else if (this.dropItem && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                                    this.callOnBrokenAfterFall(block, blockPos2);
                                     this.spawnAtLocation(block);
                                 }
                             } else if (this.dropItem && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                                this.callOnBrokenAfterFall(block, blockPos2);
                                 this.spawnAtLocation(block);
                             }
-                        } else if (block instanceof FallingBlock) {
-                            ((FallingBlock)block).onBroken(this.level, blockPos2, this);
+                        } else {
+                            this.callOnBrokenAfterFall(block, blockPos2);
                         }
                     }
                 } else if (!this.level.isClientSide
@@ -197,6 +200,12 @@ public class FallingBlockEntity extends Entity {
             }
 
             this.setDeltaMovement(this.getDeltaMovement().scale(0.98));
+        }
+    }
+
+    public void callOnBrokenAfterFall(Block block, BlockPos blockPos) {
+        if (block instanceof Fallable) {
+            ((Fallable)block).onBrokenAfterFall(this.level, blockPos, this);
         }
     }
 
@@ -265,25 +274,25 @@ public class FallingBlockEntity extends Entity {
         }
     }
 
-    public void setHurtsEntities(boolean bl) {
-        this.hurtEntities = bl;
-    }
-
     @Environment(EnvType.CLIENT)
     public Level getLevel() {
         return this.level;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean displayFireAnimation() {
-        return false;
+    public void setHurtsEntities(boolean bl) {
+        this.hurtEntities = bl;
     }
 
     @Override
     public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
         super.fillCrashReportCategory(crashReportCategory);
         crashReportCategory.setDetail("Immitating BlockState", this.blockState.toString());
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean displayFireAnimation() {
+        return false;
     }
 
     public BlockState getBlockState() {
