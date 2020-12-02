@@ -171,7 +171,7 @@ public class ConduitBlockEntity extends BlockEntity {
         int k = blockPos.getX();
         int l = blockPos.getY();
         int m = blockPos.getZ();
-        AABB aABB = new AABB(k, l, m, k + 1, l + 1, m + 1).inflate(j).expandTowards(0.0, level.getMaxBuildHeight(), 0.0);
+        AABB aABB = new AABB(k, l, m, k + 1, l + 1, m + 1).inflate(j).expandTowards(0.0, level.getHeight(), 0.0);
         List<Player> list2 = level.getEntitiesOfClass(Player.class, aABB);
         if (!list2.isEmpty()) {
             for (Player player : list2) {

@@ -35,8 +35,6 @@ public enum DyeColor implements StringRepresentable {
     private final int id;
     private final String name;
     private final MaterialColor color;
-    private final int textureDiffuseColor;
-    private final int textureDiffuseColorBGR;
     private final float[] textureDiffuseColors;
     private final int fireworkColor;
     private final int textColor;
@@ -44,13 +42,11 @@ public enum DyeColor implements StringRepresentable {
     DyeColor(int i, String string, int j, MaterialColor materialColor, int k, int l) {
         this.id = i;
         this.name = string;
-        this.textureDiffuseColor = j;
         this.color = materialColor;
         this.textColor = l;
         int m = (j & 0xFF0000) >> 16;
         int n = (j & 0xFF00) >> 8;
         int o = (j & 0xFF) >> 0;
-        this.textureDiffuseColorBGR = o << 16 | n << 8 | m << 0;
         this.textureDiffuseColors = new float[]{m / 255.0F, n / 255.0F, o / 255.0F};
         this.fireworkColor = k;
     }

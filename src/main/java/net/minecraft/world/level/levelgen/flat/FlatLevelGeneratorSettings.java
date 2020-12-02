@@ -4,12 +4,14 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.StructureSettings;
@@ -52,6 +55,7 @@ public class FlatLevelGeneratorSettings implements LevelHeightAccessor {
                 )
                 .apply(instance, FlatLevelGeneratorSettings::new)
         )
+        .comapFlatMap(FlatLevelGeneratorSettings::validateHeight, Function.identity())
         .stable();
     private static final Map<StructureFeature<?>, ConfiguredStructureFeature<?, ?>> STRUCTURE_FEATURES = Util.make(Maps.newHashMap(), hashMap -> {
         hashMap.put(StructureFeature.MINESHAFT, StructureFeatures.MINESHAFT);
@@ -80,7 +84,14 @@ public class FlatLevelGeneratorSettings implements LevelHeightAccessor {
     private boolean decoration;
     private boolean addLakes;
 
-    public FlatLevelGeneratorSettings(
+    private static DataResult<FlatLevelGeneratorSettings> validateHeight(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
+        int i = flatLevelGeneratorSettings.layersInfo.stream().mapToInt(FlatLayerInfo::getHeight).sum();
+        return i > DimensionType.Y_SIZE
+            ? DataResult.error("Sum of layer heights is > " + DimensionType.Y_SIZE, flatLevelGeneratorSettings)
+            : DataResult.success(flatLevelGeneratorSettings);
+    }
+
+    private FlatLevelGeneratorSettings(
         Registry<Biome> registry, StructureSettings structureSettings, List<FlatLayerInfo> list, boolean bl, boolean bl2, Optional<Supplier<Biome>> optional
     ) {
         this(structureSettings, registry);
@@ -255,13 +266,13 @@ public class FlatLevelGeneratorSettings implements LevelHeightAccessor {
     }
 
     @Override
-    public int getSectionsCount() {
-        return 16;
+    public int getMinBuildHeight() {
+        return 0;
     }
 
     @Override
-    public int getMinSection() {
-        return 0;
+    public int getHeight() {
+        return 256;
     }
 }
 

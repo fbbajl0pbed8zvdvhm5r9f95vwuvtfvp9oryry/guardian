@@ -190,6 +190,10 @@ public abstract class BlockBehaviour {
         return BlockBehaviour.OffsetType.NONE;
     }
 
+    public float getMaxHorizontalOffset() {
+        return 0.25F;
+    }
+
     @Deprecated
     public BlockState rotate(BlockState blockState, Rotation rotation) {
         return blockState;
@@ -224,14 +228,14 @@ public abstract class BlockBehaviour {
     }
 
     @Deprecated
-    public VoxelShape getOcclusionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.getShape(blockGetter, blockPos);
-    }
-
-    @Deprecated
     @Environment(EnvType.CLIENT)
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         return Mth.getSeed(blockPos);
+    }
+
+    @Deprecated
+    public VoxelShape getOcclusionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return blockState.getShape(blockGetter, blockPos);
     }
 
     @Deprecated
@@ -265,14 +269,14 @@ public abstract class BlockBehaviour {
     }
 
     @Deprecated
-    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
-        return 0;
-    }
-
-    @Deprecated
     @Environment(EnvType.CLIENT)
     public float getShadeBrightness(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return blockState.isCollisionShapeFullBlock(blockGetter, blockPos) ? 0.2F : 1.0F;
+    }
+
+    @Deprecated
+    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+        return 0;
     }
 
     @Deprecated
@@ -557,17 +561,18 @@ public abstract class BlockBehaviour {
         }
 
         public Vec3 getOffset(BlockGetter blockGetter, BlockPos blockPos) {
-            BlockBehaviour.OffsetType offsetType = this.getBlock().getOffsetType();
+            Block block = this.getBlock();
+            BlockBehaviour.OffsetType offsetType = block.getOffsetType();
             if (offsetType == BlockBehaviour.OffsetType.NONE) {
                 return Vec3.ZERO;
             }
 
             long l = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
-            return new Vec3(
-                ((float)(l & 15L) / 15.0F - 0.5) * 0.5,
-                offsetType == BlockBehaviour.OffsetType.XYZ ? ((float)(l >> 4 & 15L) / 15.0F - 1.0) * 0.2 : 0.0,
-                ((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5
-            );
+            float f = block.getMaxHorizontalOffset();
+            double d = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+            double e = offsetType == BlockBehaviour.OffsetType.XYZ ? ((float)(l >> 4 & 15L) / 15.0F - 1.0) * 0.2 : 0.0;
+            double g = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+            return new Vec3(d, e, g);
         }
 
         public boolean triggerEvent(Level level, BlockPos blockPos, int i, int j) {

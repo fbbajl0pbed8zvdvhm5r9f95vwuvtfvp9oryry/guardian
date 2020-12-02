@@ -3,7 +3,6 @@ package net.minecraft.world.level.block;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.mojang.math.Vector3f;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -31,6 +30,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -70,13 +70,13 @@ public class RedStoneWireBlock extends Block {
         )
     );
     private static final Map<BlockState, VoxelShape> SHAPES_CACHE = Maps.newHashMap();
-    private static final Vector3f[] COLORS = Util.make(new Vector3f[16], vector3fs -> {
+    private static final Vec3[] COLORS = Util.make(new Vec3[16], vec3s -> {
         for (int i = 0; i <= 15; i++) {
             float f = i / 15.0F;
             float g = f * 0.6F + (f > 0.0F ? 0.4F : 0.3F);
             float h = Mth.clamp(f * f * 0.7F - 0.5F, 0.0F, 1.0F);
             float j = Mth.clamp(f * f * 0.6F - 0.7F, 0.0F, 1.0F);
-            vector3fs[i] = new Vector3f(g, h, j);
+            vec3s[i] = new Vec3(g, h, j);
         }
     });
     private final BlockState crossState;
@@ -434,14 +434,12 @@ public class RedStoneWireBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     public static int getColorForPower(int i) {
-        Vector3f vector3f = COLORS[i];
-        return Mth.color(vector3f.x(), vector3f.y(), vector3f.z());
+        Vec3 vec3 = COLORS[i];
+        return Mth.color((float)vec3.x(), (float)vec3.y(), (float)vec3.z());
     }
 
     @Environment(EnvType.CLIENT)
-    private void spawnParticlesAlongLine(
-        Level level, Random random, BlockPos blockPos, Vector3f vector3f, Direction direction, Direction direction2, float f, float g
-    ) {
+    private void spawnParticlesAlongLine(Level level, Random random, BlockPos blockPos, Vec3 vec3, Direction direction, Direction direction2, float f, float g) {
         float h = g - f;
         if (!(random.nextFloat() >= 0.2F * h)) {
             float i = 0.4375F;
@@ -449,15 +447,7 @@ public class RedStoneWireBlock extends Block {
             double d = 0.5 + 0.4375F * direction.getStepX() + j * direction2.getStepX();
             double e = 0.5 + 0.4375F * direction.getStepY() + j * direction2.getStepY();
             double k = 0.5 + 0.4375F * direction.getStepZ() + j * direction2.getStepZ();
-            level.addParticle(
-                new DustParticleOptions(vector3f.x(), vector3f.y(), vector3f.z(), 1.0F),
-                blockPos.getX() + d,
-                blockPos.getY() + e,
-                blockPos.getZ() + k,
-                0.0,
-                0.0,
-                0.0
-            );
+            level.addParticle(new DustParticleOptions(vec3, 1.0F), blockPos.getX() + d, blockPos.getY() + e, blockPos.getZ() + k, 0.0, 0.0, 0.0);
         }
     }
 
