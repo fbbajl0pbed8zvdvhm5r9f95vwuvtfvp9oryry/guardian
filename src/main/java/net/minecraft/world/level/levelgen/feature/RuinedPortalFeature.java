@@ -14,8 +14,8 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -89,7 +89,7 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
             new BlockPos(boundingBox.x0, 0, boundingBox.z1),
             new BlockPos(boundingBox.x1, 0, boundingBox.z1)
         );
-        List<BlockGetter> list2 = list.stream().map(blockPos -> chunkGenerator.getBaseColumn(blockPos.getX(), blockPos.getZ())).collect(Collectors.toList());
+        List<NoiseColumn> list2 = list.stream().map(blockPos -> chunkGenerator.getBaseColumn(blockPos.getX(), blockPos.getZ())).collect(Collectors.toList());
         Heightmap.Types types = verticalPlacement == RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR
             ? Heightmap.Types.OCEAN_FLOOR_WG
             : Heightmap.Types.WORLD_SURFACE_WG;
@@ -100,8 +100,8 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
             int u = 0;
             mutableBlockPos.set(0, t, 0);
 
-            for (BlockGetter blockGetter : list2) {
-                BlockState blockState = blockGetter.getBlockState(mutableBlockPos);
+            for (NoiseColumn noiseColumn : list2) {
+                BlockState blockState = noiseColumn.getBlockState(mutableBlockPos);
                 if (blockState != null && types.isOpaque().test(blockState)) {
                     if (++u == 3) {
                         return t;

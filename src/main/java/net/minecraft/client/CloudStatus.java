@@ -1,27 +1,18 @@
 package net.minecraft.client;
 
-import java.util.Arrays;
-import java.util.Comparator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public enum CloudStatus {
-    OFF(0, "options.off"),
-    FAST(1, "options.clouds.fast"),
-    FANCY(2, "options.clouds.fancy");
+    OFF("options.off"),
+    FAST("options.clouds.fast"),
+    FANCY("options.clouds.fancy");
 
-    private static final CloudStatus[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(CloudStatus::getId)).toArray(CloudStatus[]::new);
-    private final int id;
     private final String key;
 
-    CloudStatus(int i, String string) {
-        this.id = i;
+    CloudStatus(String string) {
         this.key = string;
-    }
-
-    public int getId() {
-        return this.id;
     }
 
     public String getKey() {

@@ -795,12 +795,14 @@ public class Gui extends GuiComponent {
 
             for (int z = Mth.ceil((f + p) / 2.0F) - 1; z >= 0; z--) {
                 int ab = 16;
-                if (player.hasEffect(MobEffects.POISON)) {
-                    ab += 36;
-                } else if (player.hasEffect(MobEffects.WITHER)) {
-                    ab += 72;
-                } else if (player.isFullyFrozen()) {
-                    ab += 126;
+                if (u <= 0) {
+                    if (player.hasEffect(MobEffects.POISON)) {
+                        ab += 36;
+                    } else if (player.hasEffect(MobEffects.WITHER)) {
+                        ab += 72;
+                    } else if (player.isFullyFrozen()) {
+                        ab += 126;
+                    }
                 }
 
                 int bb = 0;
