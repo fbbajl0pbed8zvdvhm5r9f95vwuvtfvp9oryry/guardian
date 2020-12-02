@@ -26,7 +26,6 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final GameType gamemode;
     public final String levelName;
     public final int serverPort;
-    public final int maxBuildHeight;
     public final Boolean announcePlayerAchievements;
     public final boolean enableQuery;
     public final int queryPort;
@@ -67,9 +66,6 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.gamemode = (GameType)this.get("gamemode", dispatchNumberOrString(GameType::byId, GameType::byName), GameType::getName, GameType.SURVIVAL);
         this.levelName = this.get("level-name", "world");
         this.serverPort = this.get("server-port", 25565);
-        this.maxBuildHeight = this.get("max-build-height", (integer) -> {
-            return Mth.clamp((integer + 8) / 16 * 16, 64, 256);
-        }, 256);
         this.announcePlayerAchievements = this.getLegacyBoolean("announce-player-achievements");
         this.enableQuery = this.get("enable-query", false);
         this.queryPort = this.get("query.port", 25565);

@@ -95,6 +95,8 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.level.entity.EntityInLevelCallback;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gameevent.GameEventListenerRegistrar;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -329,7 +331,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     @Environment(EnvType.CLIENT)
     protected void resetPos() {
         if (this.level != null) {
-            for(double d = this.getY(); d > (double)this.level.getMinBuildHeight() && d < (double)this.level.getMinBuildHeight(); ++d) {
+            for(double d = this.getY(); d > (double)this.level.getMinBuildHeight() && d < (double)this.level.getMaxBuildHeight(); ++d) {
                 this.setPos(this.getX(), d, this.getZ());
                 if (this.level.noCollision(this)) {
                     break;
@@ -604,11 +606,14 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                         }
 
                         this.playSwimSound(h);
+                        this.gameEvent(GameEvent.SWIM);
                     } else {
                         this.playStepSound(blockPos, blockState);
+                        this.gameEvent(GameEvent.STEP);
                     }
                 } else if (this.moveDist > this.nextFlap && this.makeFlySound() && blockState.isAir()) {
                     this.nextFlap = this.playFlySound(this.moveDist);
+                    this.gameEvent(GameEvent.FLAP);
                 }
             }
 
@@ -878,6 +883,14 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     protected void onInsideBlock(BlockState blockState) {
     }
 
+    protected void gameEvent(@Nullable Entity entity, GameEvent gameEvent) {
+        this.level.gameEvent(entity, gameEvent, this.blockPosition);
+    }
+
+    protected void gameEvent(GameEvent gameEvent) {
+        this.level.gameEvent(this, gameEvent, this.blockPosition);
+    }
+
     protected void playStepSound(BlockPos blockPos, BlockState blockState) {
         if (!blockState.getMaterial().isLiquid()) {
             if (blockState.is(BlockTags.CRYSTAL_SOUND_BLOCKS) && this.tickCount >= this.lastCrystalSoundPlayTick + 20) {
@@ -938,6 +951,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         if (bl) {
             if (this.fallDistance > 0.0F) {
                 blockState.getBlock().fallOn(this.level, blockPos, this, this.fallDistance);
+                this.gameEvent(GameEvent.HIT_GROUND);
             }
 
             this.fallDistance = 0.0F;
@@ -1091,6 +1105,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             this.level.addParticle(ParticleTypes.SPLASH, this.getX() + k, (double)(h + 1.0F), this.getZ() + l, vec3.x, vec3.y, vec3.z);
         }
 
+        this.gameEvent(GameEvent.SPLASH);
     }
 
     protected BlockState getBlockStateOn() {
@@ -1270,6 +1285,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         if (this.isInvulnerableTo(damageSource)) {
             return false;
         } else {
+            this.gameEvent(damageSource.getEntity(), GameEvent.ENTITY_HIT);
             this.markHurt();
             return false;
         }
@@ -1973,8 +1989,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     @Nullable
-    public Team getTeam() {
-        return this.level.getScoreboard().getPlayersTeam(this.getScoreboardName());
+    public GameEventListenerRegistrar getGameEventListenerRegistrar() {
+        return null;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1985,6 +2001,11 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             Team team = this.getTeam();
             return team != null && player != null && player.getTeam() == team && team.canSeeFriendlyInvisibles() ? false : this.isInvisible();
         }
+    }
+
+    @Nullable
+    public Team getTeam() {
+        return this.level.getScoreboard().getPlayersTeam(this.getScoreboardName());
     }
 
     public boolean isAlliedTo(Entity entity) {
@@ -2326,14 +2347,14 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         });
     }
 
-    public void setUUID(UUID uUID) {
-        this.uuid = uUID;
-        this.stringUUID = this.uuid.toString();
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean displayFireAnimation() {
         return this.isOnFire() && !this.isSpectator();
+    }
+
+    public void setUUID(UUID uUID) {
+        this.uuid = uUID;
+        this.stringUUID = this.uuid.toString();
     }
 
     public UUID getUUID() {
@@ -2352,6 +2373,12 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return true;
     }
 
+    public Component getDisplayName() {
+        return PlayerTeam.formatNameForTeam(this.getTeam(), this.getName()).withStyle((style) -> {
+            return style.withHoverEvent(this.createHoverEvent()).withInsertion(this.getStringUUID());
+        });
+    }
+
     @Environment(EnvType.CLIENT)
     public static double getViewScale() {
         return viewScale;
@@ -2360,12 +2387,6 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setViewScale(double d) {
         viewScale = d;
-    }
-
-    public Component getDisplayName() {
-        return PlayerTeam.formatNameForTeam(this.getTeam(), this.getName()).withStyle((style) -> {
-            return style.withHoverEvent(this.createHoverEvent()).withInsertion(this.getStringUUID());
-        });
     }
 
     public void setCustomName(@Nullable Component component) {
@@ -2414,16 +2435,16 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldShowName() {
-        return this.isCustomNameVisible();
-    }
-
     public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
         if (DATA_POSE.equals(entityDataAccessor)) {
             this.refreshDimensions();
         }
 
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldShowName() {
+        return this.isCustomNameVisible();
     }
 
     public void refreshDimensions() {
@@ -2466,17 +2487,17 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return this.bb;
     }
 
+    @Environment(EnvType.CLIENT)
+    public AABB getBoundingBoxForCulling() {
+        return this.getBoundingBox();
+    }
+
     protected AABB getBoundingBoxForPose(Pose pose) {
         EntityDimensions entityDimensions = this.getDimensions(pose);
         float f = entityDimensions.width / 2.0F;
         Vec3 vec3 = new Vec3(this.getX() - (double)f, this.getY(), this.getZ() - (double)f);
         Vec3 vec32 = new Vec3(this.getX() + (double)f, this.getY() + (double)entityDimensions.height, this.getZ() + (double)f);
         return new AABB(vec3, vec32);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public AABB getBoundingBoxForCulling() {
-        return this.getBoundingBox();
     }
 
     public void setBoundingBox(AABB aABB) {
@@ -2487,22 +2508,22 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return entityDimensions.height * 0.85F;
     }
 
+    public final float getEyeHeight() {
+        return this.eyeHeight;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getEyeHeight(Pose pose) {
         return this.getEyeHeight(pose, this.getDimensions(pose));
     }
 
-    public final float getEyeHeight() {
-        return this.eyeHeight;
+    @Environment(EnvType.CLIENT)
+    public Vec3 getLeashOffset() {
+        return new Vec3(0.0, (double)this.getEyeHeight(), (double)(this.getBbWidth() * 0.4F));
     }
 
     public SlotAccess getSlot(int i) {
         return SlotAccess.NULL;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3 getLeashOffset() {
-        return new Vec3(0.0, (double)this.getEyeHeight(), (double)(this.getBbWidth() * 0.4F));
     }
 
     public void sendMessage(Component component, UUID uUID) {
@@ -2638,6 +2659,13 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return this.getRootVehicle() == entity.getRootVehicle();
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean hasIndirectPassenger(Entity entity) {
+        return this.getIndirectPassengersStream().anyMatch((entity2) -> {
+            return entity2 == entity;
+        });
+    }
+
     public boolean isControlledByLocalInstance() {
         Entity entity = this.getControllingPassenger();
         if (entity instanceof Player) {
@@ -2645,13 +2673,6 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         } else {
             return !this.level.isClientSide;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hasIndirectPassenger(Entity entity) {
-        return this.getIndirectPassengersStream().anyMatch((entity2) -> {
-            return entity2 == entity;
-        });
     }
 
     protected static Vec3 getCollisionHorizontalEscapeVector(double d, double e, float f) {
@@ -2896,15 +2917,15 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             }
 
             this.levelCallback.onMove();
+            GameEventListenerRegistrar gameEventListenerRegistrar = this.getGameEventListenerRegistrar();
+            if (gameEventListenerRegistrar != null) {
+                gameEventListenerRegistrar.onListenerMove(this.level);
+            }
         }
 
     }
 
     public void checkDespawn() {
-    }
-
-    public void setBodyIsInPowderSnow(boolean bl) {
-        this.bodyIsInPowderSnow = bl;
     }
 
     @Environment(EnvType.CLIENT)
@@ -2930,6 +2951,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     @Environment(EnvType.CLIENT)
     public ItemStack getPickResult() {
         return null;
+    }
+
+    public void setBodyIsInPowderSnow(boolean bl) {
+        this.bodyIsInPowderSnow = bl;
     }
 
     public boolean canFreeze() {

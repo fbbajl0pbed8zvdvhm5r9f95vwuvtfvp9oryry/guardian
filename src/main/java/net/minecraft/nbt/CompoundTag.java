@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -22,7 +21,6 @@ import net.minecraft.ReportedException;
 
 public class CompoundTag implements Tag {
     public static final Codec<CompoundTag> CODEC;
-    private static final Pattern SIMPLE_VALUE;
     public static final TagType<CompoundTag> TYPE;
     private final Map<String, Tag> tags;
 
@@ -407,7 +405,6 @@ public class CompoundTag implements Tag {
         }, (compoundTag) -> {
             return new Dynamic(NbtOps.INSTANCE, compoundTag);
         });
-        SIMPLE_VALUE = Pattern.compile("[A-Za-z0-9._+-]+");
         TYPE = new TagType<CompoundTag>() {
             public CompoundTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
                 nbtAccounter.accountBits(384L);

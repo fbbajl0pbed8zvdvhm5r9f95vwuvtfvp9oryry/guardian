@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public class NoiseSlideSettings {
     public static final Codec<NoiseSlideSettings> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.INT.fieldOf("target").forGetter(NoiseSlideSettings::target), Codec.intRange(0, 256).fieldOf("size").forGetter(NoiseSlideSettings::size), Codec.INT.fieldOf("offset").forGetter(NoiseSlideSettings::offset)).apply(instance, (Function3)(NoiseSlideSettings::new));
+        return instance.group(Codec.INT.fieldOf("target").forGetter(NoiseSlideSettings::target), Codec.intRange(0, Integer.MAX_VALUE).fieldOf("size").forGetter(NoiseSlideSettings::size), Codec.INT.fieldOf("offset").forGetter(NoiseSlideSettings::offset)).apply(instance, (Function3)(NoiseSlideSettings::new));
     });
     private final int target;
     private final int size;

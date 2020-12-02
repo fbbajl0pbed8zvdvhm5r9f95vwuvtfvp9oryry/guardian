@@ -12,6 +12,7 @@ import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public class HangingEntityItem extends Item {
     private final EntityType<? extends HangingEntity> type;
@@ -50,6 +51,7 @@ public class HangingEntityItem extends Item {
             if (((HangingEntity)hangingEntity3).survives()) {
                 if (!level.isClientSide) {
                     ((HangingEntity)hangingEntity3).playPlacementSound();
+                    level.gameEvent(player, GameEvent.BLOCK_PLACE, blockPos);
                     level.addFreshEntity((Entity)hangingEntity3);
                 }
 

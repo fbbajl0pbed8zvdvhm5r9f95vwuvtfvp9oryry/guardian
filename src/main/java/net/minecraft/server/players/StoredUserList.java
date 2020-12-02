@@ -71,7 +71,7 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
     }
 
     public String[] getUserList() {
-        return (String[])this.map.keySet().toArray(new String[this.map.size()]);
+        return (String[])this.map.keySet().toArray(new String[0]);
     }
 
     public boolean isEmpty() {

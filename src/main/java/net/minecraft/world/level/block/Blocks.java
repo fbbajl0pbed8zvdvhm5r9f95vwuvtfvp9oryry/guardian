@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.SculkSensorPhase;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.Material;
@@ -847,6 +848,7 @@ public class Blocks {
     public static final Block CALCITE;
     public static final Block TINTED_GLASS;
     public static final Block POWDER_SNOW;
+    public static final Block SCULK_SENSOR;
     public static final Block WEATHERED_COPPER_BLOCK;
     public static final Block SEMI_WEATHERED_COPPER_BLOCK;
     public static final Block LIGHTLY_WEATHERED_COPPER_BLOCK;
@@ -1853,6 +1855,11 @@ public class Blocks {
         CALCITE = register("calcite", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.TERRACOTTA_WHITE).sound(SoundType.CALCITE).requiresCorrectToolForDrops().strength(0.75F)));
         TINTED_GLASS = register("tinted_glass", new TintedGlassBlock(BlockBehaviour.Properties.copy(GLASS).color(MaterialColor.COLOR_GRAY)));
         POWDER_SNOW = register("powder_snow", new PowderSnowBlock(BlockBehaviour.Properties.of(Material.POWDER_SNOW).strength(0.1F).sound(SoundType.POWDER_SNOW).dynamicShape()));
+        SCULK_SENSOR = register("sculk_sensor", new SculkSensorBlock(BlockBehaviour.Properties.of(Material.SCULK, MaterialColor.COLOR_CYAN).strength(1.5F).sound(SoundType.SCULK_SENSOR).lightLevel((blockStatex) -> {
+            return 1;
+        }).emissiveRendering((blockStatex, blockGetter, blockPos) -> {
+            return SculkSensorBlock.getPhase(blockStatex) == SculkSensorPhase.ACTIVE;
+        }), 8));
         WEATHERED_COPPER_BLOCK = register("weathered_copper_block", new Block(BlockBehaviour.Properties.of(Material.METAL, MaterialColor.WARPED_NYLIUM).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.COPPER)));
         SEMI_WEATHERED_COPPER_BLOCK = register("semi_weathered_copper_block", new ChangeOverTimeFullBlock(BlockBehaviour.Properties.of(Material.METAL, MaterialColor.WARPED_STEM).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.COPPER), WEATHERED_COPPER_BLOCK));
         LIGHTLY_WEATHERED_COPPER_BLOCK = register("lightly_weathered_copper_block", new ChangeOverTimeFullBlock(BlockBehaviour.Properties.of(Material.METAL, MaterialColor.TERRACOTTA_LIGHT_GRAY).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.COPPER), SEMI_WEATHERED_COPPER_BLOCK));
@@ -1873,9 +1880,9 @@ public class Blocks {
         WAXED_COPPER = register("waxed_copper", new Block(BlockBehaviour.Properties.copy(COPPER_BLOCK)));
         WAXED_SEMI_WEATHERED_COPPER = register("waxed_semi_weathered_copper", new Block(BlockBehaviour.Properties.copy(SEMI_WEATHERED_COPPER_BLOCK)));
         WAXED_LIGHTLY_WEATHERED_COPPER = register("waxed_lightly_weathered_copper", new Block(BlockBehaviour.Properties.copy(LIGHTLY_WEATHERED_COPPER_BLOCK)));
-        WAXED_SEMI_WEATHERED_CUT_COPPER = register("waxed_semi_weathered_cut_copper", new ChangeOverTimeFullBlock(BlockBehaviour.Properties.copy(SEMI_WEATHERED_COPPER_BLOCK), WEATHERED_CUT_COPPER));
-        WAXED_LIGHTLY_WEATHERED_CUT_COPPER = register("waxed_lightly_weathered_cut_copper", new ChangeOverTimeFullBlock(BlockBehaviour.Properties.copy(LIGHTLY_WEATHERED_COPPER_BLOCK), SEMI_WEATHERED_CUT_COPPER));
-        WAXED_CUT_COPPER = register("waxed_cut_copper", new ChangeOverTimeFullBlock(BlockBehaviour.Properties.copy(COPPER_BLOCK), LIGHTLY_WEATHERED_CUT_COPPER));
+        WAXED_SEMI_WEATHERED_CUT_COPPER = register("waxed_semi_weathered_cut_copper", new Block(BlockBehaviour.Properties.copy(SEMI_WEATHERED_COPPER_BLOCK)));
+        WAXED_LIGHTLY_WEATHERED_CUT_COPPER = register("waxed_lightly_weathered_cut_copper", new Block(BlockBehaviour.Properties.copy(LIGHTLY_WEATHERED_COPPER_BLOCK)));
+        WAXED_CUT_COPPER = register("waxed_cut_copper", new Block(BlockBehaviour.Properties.copy(COPPER_BLOCK)));
         WAXED_SEMI_WEATHERED_CUT_COPPER_STAIRS = register("waxed_semi_weathered_cut_copper_stairs", new StairBlock(WAXED_SEMI_WEATHERED_CUT_COPPER.defaultBlockState(), BlockBehaviour.Properties.copy(SEMI_WEATHERED_COPPER_BLOCK)));
         WAXED_LIGHTLY_WEATHERED_CUT_COPPER_STAIRS = register("waxed_lightly_weathered_cut_copper_stairs", new StairBlock(WAXED_LIGHTLY_WEATHERED_CUT_COPPER.defaultBlockState(), BlockBehaviour.Properties.copy(LIGHTLY_WEATHERED_COPPER_BLOCK)));
         WAXED_CUT_COPPER_STAIRS = register("waxed_cut_copper_stairs", new StairBlock(WAXED_CUT_COPPER.defaultBlockState(), BlockBehaviour.Properties.copy(COPPER_BLOCK)));

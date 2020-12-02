@@ -24,11 +24,11 @@ public enum EmptyBlockGetter implements BlockGetter {
         return Fluids.EMPTY.defaultFluidState();
     }
 
-    public int getSectionsCount() {
+    public int getMinBuildHeight() {
         return 0;
     }
 
-    public int getMinSection() {
+    public int getHeight() {
         return 0;
     }
 }

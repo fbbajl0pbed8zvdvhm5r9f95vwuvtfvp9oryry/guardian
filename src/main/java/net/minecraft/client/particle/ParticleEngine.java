@@ -103,6 +103,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.DRIPPING_WATER, (SpriteParticleRegistration)(DripParticle.WaterHangProvider::new));
         this.register(ParticleTypes.FALLING_WATER, (SpriteParticleRegistration)(DripParticle.WaterFallProvider::new));
         this.register(ParticleTypes.DUST, DustParticle.Provider::new);
+        this.register(ParticleTypes.DUST_COLOR_TRANSITION, DustColorTransitionParticle.Provider::new);
         this.register(ParticleTypes.EFFECT, (SpriteParticleRegistration)(SpellParticle.Provider::new));
         this.register(ParticleTypes.ELDER_GUARDIAN, (ParticleProvider)(new MobAppearanceParticle.Provider()));
         this.register(ParticleTypes.ENCHANTED_HIT, (SpriteParticleRegistration)(CritParticle.MagicProvider::new));
@@ -159,6 +160,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.FALLING_DRIPSTONE_WATER, (SpriteParticleRegistration)(DripParticle.DripstoneWaterFallProvider::new));
         this.register(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, (SpriteParticleRegistration)(DripParticle.DripstoneLavaHangProvider::new));
         this.register(ParticleTypes.FALLING_DRIPSTONE_LAVA, (SpriteParticleRegistration)(DripParticle.DripstoneLavaFallProvider::new));
+        this.register(ParticleTypes.VIBRATION, VibrationSignalParticle.Provider::new);
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleProvider) {

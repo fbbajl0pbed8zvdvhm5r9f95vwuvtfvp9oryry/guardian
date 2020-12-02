@@ -22,7 +22,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.NaturalSpawner;
@@ -253,30 +252,32 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         double ob = noiseSettings.randomDensityOffset() ? this.getRandomDensity(i, j) : 0.0;
         double pb = noiseSettings.densityFactor();
         double qb = noiseSettings.densityOffset();
+        int rb = Mth.intFloorDiv(noiseSettings.minY(), this.chunkHeight);
 
-        for(int rb = 0; rb <= this.chunkCountY; ++rb) {
-            double sb = this.sampleAndClampNoise(i, rb, j, eb, fb, gb, hb);
-            double tb = 1.0 - (double)rb * 2.0 / (double)this.chunkCountY + ob;
-            double ub = tb * pb + qb;
-            double vb = (ub + cb) * db;
-            if (vb > 0.0) {
-                sb += vb * 4.0;
+        for(int sb = 0; sb <= this.chunkCountY; ++sb) {
+            int tb = sb + rb;
+            double ub = this.sampleAndClampNoise(i, tb, j, eb, fb, gb, hb);
+            double vb = 1.0 - (double)tb * 2.0 / (double)this.chunkCountY + ob;
+            double wb = vb * pb + qb;
+            double xb = (wb + cb) * db;
+            if (xb > 0.0) {
+                ub += xb * 4.0;
             } else {
-                sb += vb;
+                ub += xb;
             }
 
-            double xb;
+            double zb;
             if (jb > 0.0) {
-                xb = ((double)(this.chunkCountY - rb) - kb) / jb;
-                sb = Mth.clampedLerp(ib, sb, xb);
+                zb = ((double)(this.chunkCountY - sb) - kb) / jb;
+                ub = Mth.clampedLerp(ib, ub, zb);
             }
 
             if (mb > 0.0) {
-                xb = ((double)rb - nb) / mb;
-                sb = Mth.clampedLerp(lb, sb, xb);
+                zb = ((double)sb - nb) / mb;
+                ub = Mth.clampedLerp(lb, ub, zb);
             }
 
-            ds[rb] = sb;
+            ds[sb] = ub;
         }
 
     }
@@ -298,10 +299,10 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         return this.iterateNoiseColumn(i, j, (BlockState[])null, types.isOpaque());
     }
 
-    public BlockGetter getBaseColumn(int i, int j) {
+    public NoiseColumn getBaseColumn(int i, int j) {
         BlockState[] blockStates = new BlockState[this.chunkCountY * this.chunkHeight];
         this.iterateNoiseColumn(i, j, blockStates, (Predicate)null);
-        return new NoiseColumn(blockStates);
+        return new NoiseColumn(((NoiseGeneratorSettings)this.settings.get()).noiseSettings().minY(), blockStates);
     }
 
     private int iterateNoiseColumn(int i, int j, @Nullable BlockState[] blockStates, @Nullable Predicate<BlockState> predicate) {
@@ -327,13 +328,14 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                 double v = (double)u / (double)this.chunkHeight;
                 double w = Mth.lerp3(v, d, e, f, q, h, s, g, r, p, t);
                 int x = o * this.chunkHeight + u;
-                BlockState blockState = this.generateBaseState(w, x);
+                int y = x + ((NoiseGeneratorSettings)this.settings.get()).noiseSettings().minY();
+                BlockState blockState = this.generateBaseState(w, y);
                 if (blockStates != null) {
                     blockStates[x] = blockState;
                 }
 
                 if (predicate != null && predicate.test(blockState)) {
-                    return x + 1;
+                    return y + 1;
                 }
             }
         }
@@ -387,8 +389,8 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         int k = noiseGeneratorSettings.getBedrockFloorPosition();
         int l = this.height - 1 - noiseGeneratorSettings.getBedrockRoofPosition();
         int m = true;
-        boolean bl = l + 5 - 1 >= 0 && l < this.height;
-        boolean bl2 = k + 5 - 1 >= 0 && k < this.height;
+        boolean bl = l + 5 - 1 >= chunkAccess.getMinBuildHeight() && l < chunkAccess.getMaxBuildHeight();
+        boolean bl2 = k + 5 - 1 >= chunkAccess.getMinBuildHeight() && k < chunkAccess.getMaxBuildHeight();
         if (bl || bl2) {
             Iterator var12 = BlockPos.betweenClosed(i, 0, j, i + 15, 0, j + 15).iterator();
 
@@ -506,7 +508,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                     double t = ds[1][p + 1][q + 1];
 
                     for(int u = this.chunkHeight - 1; u >= 0; --u) {
-                        int v = q * this.chunkHeight + u;
+                        int v = q * this.chunkHeight + u + ((NoiseGeneratorSettings)this.settings.get()).noiseSettings().minY();
                         int w = v & 15;
                         int x = protoChunk.getSectionIndex(v);
                         if (protoChunk.getSectionIndex(levelChunkSection.bottomBlockY()) != x) {

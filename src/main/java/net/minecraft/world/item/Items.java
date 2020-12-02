@@ -1053,6 +1053,7 @@ public class Items {
     public static final Item POWDER_SNOW_BUCKET;
     public static final Item POINTED_DRIPSTONE;
     public static final Item DRIPSTONE_BLOCK;
+    public static final Item SCULK_SENSOR;
 
     private static Item registerBlock(Block block) {
         return registerBlock(new BlockItem(block, new Item.Properties()));
@@ -2122,6 +2123,7 @@ public class Items {
         POWDER_SNOW_BUCKET = registerItem((String)"powder_snow_bucket", new SolidBucketItem(Blocks.POWDER_SNOW, SoundEvents.BUCKET_EMPTY_POWDER_SNOW, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
         POINTED_DRIPSTONE = registerBlock(Blocks.POINTED_DRIPSTONE, CreativeModeTab.TAB_DECORATIONS);
         DRIPSTONE_BLOCK = registerBlock(Blocks.DRIPSTONE_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        SCULK_SENSOR = registerBlock(Blocks.SCULK_SENSOR, CreativeModeTab.TAB_REDSTONE);
     }
 }
 

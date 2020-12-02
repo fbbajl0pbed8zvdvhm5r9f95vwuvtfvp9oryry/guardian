@@ -43,6 +43,8 @@ public class Sheets {
     public static final Material DEFAULT_SHULKER_TEXTURE_LOCATION;
     public static final List<Material> SHULKER_TEXTURE_LOCATION;
     public static final Map<WoodType, Material> SIGN_MATERIALS;
+    public static final Map<BannerPattern, Material> BANNER_MATERIALS;
+    public static final Map<BannerPattern, Material> SHIELD_MATERIALS;
     public static final Material[] BED_TEXTURES;
     public static final Material CHEST_TRAP_LOCATION;
     public static final Material CHEST_TRAP_LOCATION_LEFT;
@@ -98,22 +100,14 @@ public class Sheets {
     public static void getAllMaterials(Consumer<Material> consumer) {
         consumer.accept(DEFAULT_SHULKER_TEXTURE_LOCATION);
         SHULKER_TEXTURE_LOCATION.forEach(consumer);
-        BannerPattern[] var1 = BannerPattern.values();
+        BANNER_MATERIALS.values().forEach(consumer);
+        SHIELD_MATERIALS.values().forEach(consumer);
+        SIGN_MATERIALS.values().forEach(consumer);
+        Material[] var1 = BED_TEXTURES;
         int var2 = var1.length;
 
-        int var3;
-        for(var3 = 0; var3 < var2; ++var3) {
-            BannerPattern bannerPattern = var1[var3];
-            consumer.accept(new Material(BANNER_SHEET, bannerPattern.location(true)));
-            consumer.accept(new Material(SHIELD_SHEET, bannerPattern.location(false)));
-        }
-
-        SIGN_MATERIALS.values().forEach(consumer);
-        Material[] var5 = BED_TEXTURES;
-        var2 = var5.length;
-
-        for(var3 = 0; var3 < var2; ++var3) {
-            Material material = var5[var3];
+        for(int var3 = 0; var3 < var2; ++var3) {
+            Material material = var1[var3];
             consumer.accept(material);
         }
 
@@ -129,8 +123,28 @@ public class Sheets {
         consumer.accept(ENDER_CHEST_LOCATION);
     }
 
-    public static Material signTexture(WoodType woodType) {
+    private static Material createSignMaterial(WoodType woodType) {
         return new Material(SIGN_SHEET, new ResourceLocation("entity/signs/" + woodType.name()));
+    }
+
+    public static Material getSignMaterial(WoodType woodType) {
+        return (Material)SIGN_MATERIALS.get(woodType);
+    }
+
+    private static Material createBannerMaterial(BannerPattern bannerPattern) {
+        return new Material(BANNER_SHEET, bannerPattern.location(true));
+    }
+
+    public static Material getBannerMaterial(BannerPattern bannerPattern) {
+        return (Material)BANNER_MATERIALS.get(bannerPattern);
+    }
+
+    private static Material createShieldMaterial(BannerPattern bannerPattern) {
+        return new Material(SHIELD_SHEET, bannerPattern.location(false));
+    }
+
+    public static Material getShieldMaterial(BannerPattern bannerPattern) {
+        return (Material)SHIELD_MATERIALS.get(bannerPattern);
     }
 
     private static Material chestMaterial(String string) {
@@ -174,7 +188,9 @@ public class Sheets {
         SHULKER_TEXTURE_LOCATION = (List)Stream.of("white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black").map((string) -> {
             return new Material(SHULKER_SHEET, new ResourceLocation("entity/shulker/shulker_" + string));
         }).collect(ImmutableList.toImmutableList());
-        SIGN_MATERIALS = (Map)WoodType.values().collect(Collectors.toMap(Function.identity(), Sheets::signTexture));
+        SIGN_MATERIALS = (Map)WoodType.values().collect(Collectors.toMap(Function.identity(), Sheets::createSignMaterial));
+        BANNER_MATERIALS = (Map)Arrays.stream(BannerPattern.values()).collect(Collectors.toMap(Function.identity(), Sheets::createBannerMaterial));
+        SHIELD_MATERIALS = (Map)Arrays.stream(BannerPattern.values()).collect(Collectors.toMap(Function.identity(), Sheets::createShieldMaterial));
         BED_TEXTURES = (Material[])Arrays.stream(DyeColor.values()).sorted(Comparator.comparingInt(DyeColor::getId)).map((dyeColor) -> {
             return new Material(BED_SHEET, new ResourceLocation("entity/bed/" + dyeColor.getName()));
         }).toArray((i) -> {

@@ -52,6 +52,7 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<JigsawBlockEntity> JIGSAW;
     public static final BlockEntityType<CampfireBlockEntity> CAMPFIRE;
     public static final BlockEntityType<BeehiveBlockEntity> BEEHIVE;
+    public static final BlockEntityType<SculkSensorBlockEntity> SCULK_SENSOR;
     private final BlockEntitySupplier<? extends T> factory;
     private final Set<Block> validBlocks;
     private final Type<?> dataType;
@@ -125,6 +126,7 @@ public class BlockEntityType<T extends BlockEntity> {
         JIGSAW = register("jigsaw", BlockEntityType.Builder.of(JigsawBlockEntity::new, Blocks.JIGSAW));
         CAMPFIRE = register("campfire", BlockEntityType.Builder.of(CampfireBlockEntity::new, Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE));
         BEEHIVE = register("beehive", BlockEntityType.Builder.of(BeehiveBlockEntity::new, Blocks.BEE_NEST, Blocks.BEEHIVE));
+        SCULK_SENSOR = register("sculk_sensor", BlockEntityType.Builder.of(SculkSensorBlockEntity::new, Blocks.SCULK_SENSOR));
     }
 
     public static final class Builder<T extends BlockEntity> {

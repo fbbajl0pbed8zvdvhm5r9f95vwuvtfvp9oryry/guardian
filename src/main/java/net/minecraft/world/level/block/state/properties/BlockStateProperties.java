@@ -100,6 +100,7 @@ public class BlockStateProperties {
     public static final EnumProperty<BambooLeaves> BAMBOO_LEAVES;
     public static final DirectionProperty VERTICAL_DIRECTION;
     public static final EnumProperty<DripstoneThickness> DRIPSTONE_THICKNESS;
+    public static final EnumProperty<SculkSensorPhase> SCULK_SENSOR_PHASE;
 
     static {
         HORIZONTAL_AXIS = EnumProperty.create("axis", Direction.Axis.class, (Enum[])(Direction.Axis.X, Direction.Axis.Z));
@@ -171,6 +172,7 @@ public class BlockStateProperties {
         BAMBOO_LEAVES = EnumProperty.create("leaves", BambooLeaves.class);
         VERTICAL_DIRECTION = DirectionProperty.create("vertical_direction", Direction.UP, Direction.DOWN);
         DRIPSTONE_THICKNESS = EnumProperty.create("thickness", DripstoneThickness.class);
+        SCULK_SENSOR_PHASE = EnumProperty.create("sculk_sensor_phase", SculkSensorPhase.class);
     }
 }
 

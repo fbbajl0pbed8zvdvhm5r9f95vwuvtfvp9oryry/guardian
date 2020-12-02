@@ -26,8 +26,6 @@ import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.resources.RegistryDataPackCodec;
 import net.minecraft.resources.ResourceKey;
@@ -184,7 +182,6 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return Util.getRandom(this.randomCache, random);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean containsKey(ResourceLocation resourceLocation) {
         return this.storage.containsKey(resourceLocation);
     }

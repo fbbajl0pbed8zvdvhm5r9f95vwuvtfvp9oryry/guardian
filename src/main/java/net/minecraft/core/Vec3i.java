@@ -68,16 +68,19 @@ public class Vec3i implements Comparable<Vec3i> {
         return this.z;
     }
 
-    protected void setX(int i) {
+    protected Vec3i setX(int i) {
         this.x = i;
+        return this;
     }
 
-    protected void setY(int i) {
+    protected Vec3i setY(int i) {
         this.y = i;
+        return this;
     }
 
-    protected void setZ(int i) {
+    protected Vec3i setZ(int i) {
         this.z = i;
+        return this;
     }
 
     public Vec3i above() {
@@ -120,6 +123,10 @@ public class Vec3i implements Comparable<Vec3i> {
         return this.distSqr(position.x(), position.y(), position.z(), bl);
     }
 
+    public double distSqr(Vec3i vec3i, boolean bl) {
+        return this.distSqr((double)vec3i.x, (double)vec3i.y, (double)vec3i.z, bl);
+    }
+
     public double distSqr(double d, double e, double f, boolean bl) {
         double g = bl ? 0.5 : 0.0;
         double h = (double)this.getX() + g - d;
@@ -150,7 +157,7 @@ public class Vec3i implements Comparable<Vec3i> {
 
     static {
         CODEC = Codec.INT_STREAM.comapFlatMap((intStream) -> {
-            return Util.fixedSize(intStream, 3).map((is) -> {
+            return Util.fixedSize((IntStream)intStream, 3).map((is) -> {
                 return new Vec3i(is[0], is[1], is[2]);
             });
         }, (vec3i) -> {

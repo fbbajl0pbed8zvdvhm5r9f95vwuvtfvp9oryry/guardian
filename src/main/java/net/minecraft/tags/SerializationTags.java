@@ -12,6 +12,8 @@ public class SerializationTags {
         return named;
     }))), TagCollection.of((Map)EntityTypeTags.getWrappers().stream().collect(Collectors.toMap(Tag.Named::getName, (named) -> {
         return named;
+    }))), TagCollection.of((Map)GameEventTags.getWrappers().stream().collect(Collectors.toMap(Tag.Named::getName, (named) -> {
+        return named;
     }))));
 
     public static TagContainer getInstance() {

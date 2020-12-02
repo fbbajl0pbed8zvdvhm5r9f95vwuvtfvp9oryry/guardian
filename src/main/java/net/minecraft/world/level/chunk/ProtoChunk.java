@@ -160,8 +160,7 @@ public class ProtoChunk implements ChunkAccess {
                 LevelChunkSection levelChunkSection = this.getOrCreateSection(l);
                 BlockState blockState2 = levelChunkSection.setBlockState(i & 15, j & 15, k & 15, blockState);
                 if (this.status.isOrAfter(ChunkStatus.FEATURES) && blockState != blockState2 && (blockState.getLightBlock(this, blockPos) != blockState2.getLightBlock(this, blockPos) || blockState.getLightEmission() != blockState2.getLightEmission() || blockState.useShapeForLightOcclusion() || blockState2.useShapeForLightOcclusion())) {
-                    LevelLightEngine levelLightEngine = this.getLightEngine();
-                    levelLightEngine.checkBlock(blockPos);
+                    this.lightEngine.checkBlock(blockPos);
                 }
 
                 EnumSet<Heightmap.Types> enumSet = this.getStatus().heightmapsAfter();
@@ -270,11 +269,6 @@ public class ProtoChunk implements ChunkAccess {
 
     public LevelChunkSection[] getSections() {
         return this.sections;
-    }
-
-    @Nullable
-    public LevelLightEngine getLightEngine() {
-        return this.lightEngine;
     }
 
     public Collection<Map.Entry<Heightmap.Types, Heightmap>> getHeightmaps() {
@@ -451,12 +445,12 @@ public class ProtoChunk implements ChunkAccess {
         this.setUnsaved(true);
     }
 
-    public int getSectionsCount() {
-        return this.levelHeightAccessor.getSectionsCount();
+    public int getMinBuildHeight() {
+        return this.levelHeightAccessor.getMinBuildHeight();
     }
 
-    public int getMinSection() {
-        return this.levelHeightAccessor.getMinSection();
+    public int getHeight() {
+        return this.levelHeightAccessor.getHeight();
     }
 }
 

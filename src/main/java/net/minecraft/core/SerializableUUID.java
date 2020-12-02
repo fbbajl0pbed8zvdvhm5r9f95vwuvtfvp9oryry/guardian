@@ -3,6 +3,7 @@ package net.minecraft.core;
 import com.mojang.serialization.Codec;
 import java.util.Arrays;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import net.minecraft.Util;
 
 public final class SerializableUUID {
@@ -24,7 +25,7 @@ public final class SerializableUUID {
 
     static {
         CODEC = Codec.INT_STREAM.comapFlatMap((intStream) -> {
-            return Util.fixedSize(intStream, 4).map(SerializableUUID::uuidFromIntArray);
+            return Util.fixedSize((IntStream)intStream, 4).map(SerializableUUID::uuidFromIntArray);
         }, (uUID) -> {
             return Arrays.stream(uuidToIntArray(uUID));
         });

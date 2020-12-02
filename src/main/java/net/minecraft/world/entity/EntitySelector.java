@@ -11,7 +11,9 @@ import net.minecraft.world.scores.Team;
 
 public final class EntitySelector {
     public static final Predicate<Entity> ENTITY_STILL_ALIVE = Entity::isAlive;
-    public static final Predicate<LivingEntity> LIVING_ENTITY_STILL_ALIVE = LivingEntity::isAlive;
+    public static final Predicate<Entity> LIVING_ENTITY_STILL_ALIVE = (entity) -> {
+        return entity.isAlive() && entity instanceof LivingEntity;
+    };
     public static final Predicate<Entity> ENTITY_NOT_BEING_RIDDEN = (entity) -> {
         return entity.isAlive() && !entity.isVehicle() && !entity.isPassenger();
     };

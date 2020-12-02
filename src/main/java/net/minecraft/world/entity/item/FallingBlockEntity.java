@@ -1,8 +1,7 @@
 package net.minecraft.world.entity.item;
 
-import com.google.common.collect.Lists;
 import java.util.Iterator;
-import java.util.List;
+import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReportCategory;
@@ -21,6 +20,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.ItemStack;
@@ -49,7 +49,7 @@ public class FallingBlockEntity extends Entity {
     private boolean cancelDrop;
     private boolean hurtEntities;
     private int fallDamageMax;
-    private float fallDamageAmount;
+    private float fallDamagePerDistance;
     public CompoundTag blockData;
     protected static final EntityDataAccessor<BlockPos> DATA_START_POS;
 
@@ -58,7 +58,6 @@ public class FallingBlockEntity extends Entity {
         this.blockState = Blocks.SAND.defaultBlockState();
         this.dropItem = true;
         this.fallDamageMax = 40;
-        this.fallDamageAmount = 2.0F;
     }
 
     public FallingBlockEntity(Level level, double d, double e, double f, BlockState blockState) {
@@ -204,19 +203,29 @@ public class FallingBlockEntity extends Entity {
     }
 
     public boolean causeFallDamage(float f, float g) {
-        if (this.hurtEntities) {
+        if (!this.hurtEntities) {
+            return false;
+        } else {
             int i = Mth.ceil(f - 1.0F);
-            if (i > 0) {
-                List<Entity> list = Lists.newArrayList((Iterable)this.level.getEntities(this, this.getBoundingBox()));
-                boolean bl = this.blockState.is(BlockTags.ANVIL);
-                DamageSource damageSource = bl ? DamageSource.ANVIL : DamageSource.FALLING_BLOCK;
-                Iterator var7 = list.iterator();
-
-                while(var7.hasNext()) {
-                    Entity entity = (Entity)var7.next();
-                    entity.hurt(damageSource, (float)Math.min(Mth.floor((float)i * this.fallDamageAmount), this.fallDamageMax));
+            if (i < 0) {
+                return false;
+            } else {
+                Predicate predicate2;
+                DamageSource damageSource2;
+                if (this.blockState.getBlock() instanceof Fallable) {
+                    Fallable fallable = (Fallable)this.blockState.getBlock();
+                    predicate2 = fallable.getHurtsEntitySelector();
+                    damageSource2 = fallable.getFallDamageSource();
+                } else {
+                    predicate2 = EntitySelector.NO_SPECTATORS;
+                    damageSource2 = DamageSource.FALLING_BLOCK;
                 }
 
+                float h = (float)Math.min(Mth.floor((float)i * this.fallDamagePerDistance), this.fallDamageMax);
+                this.level.getEntities((Entity)this, this.getBoundingBox(), predicate2).forEach((entity) -> {
+                    entity.hurt(damageSource2, h);
+                });
+                boolean bl = this.blockState.is(BlockTags.ANVIL);
                 if (bl && (double)this.random.nextFloat() < 0.05000000074505806 + (double)i * 0.05) {
                     BlockState blockState = AnvilBlock.damage(this.blockState);
                     if (blockState == null) {
@@ -225,10 +234,10 @@ public class FallingBlockEntity extends Entity {
                         this.blockState = blockState;
                     }
                 }
+
+                return false;
             }
         }
-
-        return false;
     }
 
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
@@ -236,7 +245,7 @@ public class FallingBlockEntity extends Entity {
         compoundTag.putInt("Time", this.time);
         compoundTag.putBoolean("DropItem", this.dropItem);
         compoundTag.putBoolean("HurtEntities", this.hurtEntities);
-        compoundTag.putFloat("FallHurtAmount", this.fallDamageAmount);
+        compoundTag.putFloat("FallHurtAmount", this.fallDamagePerDistance);
         compoundTag.putInt("FallHurtMax", this.fallDamageMax);
         if (this.blockData != null) {
             compoundTag.put("TileEntityData", this.blockData);
@@ -249,7 +258,7 @@ public class FallingBlockEntity extends Entity {
         this.time = compoundTag.getInt("Time");
         if (compoundTag.contains("HurtEntities", 99)) {
             this.hurtEntities = compoundTag.getBoolean("HurtEntities");
-            this.fallDamageAmount = compoundTag.getFloat("FallHurtAmount");
+            this.fallDamagePerDistance = compoundTag.getFloat("FallHurtAmount");
             this.fallDamageMax = compoundTag.getInt("FallHurtMax");
         } else if (this.blockState.is(BlockTags.ANVIL)) {
             this.hurtEntities = true;
@@ -274,8 +283,10 @@ public class FallingBlockEntity extends Entity {
         return this.level;
     }
 
-    public void setHurtsEntities(boolean bl) {
-        this.hurtEntities = bl;
+    public void setHurtsEntities(float f, int i) {
+        this.hurtEntities = true;
+        this.fallDamagePerDistance = f;
+        this.fallDamageMax = i;
     }
 
     public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
@@ -300,10 +311,6 @@ public class FallingBlockEntity extends Entity {
         return new ClientboundAddEntityPacket(this, Block.getId(this.getBlockState()));
     }
 
-    static {
-        DATA_START_POS = SynchedEntityData.defineId(FallingBlockEntity.class, EntityDataSerializers.BLOCK_POS);
-    }
-
     @Environment(EnvType.CLIENT)
     public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
         super.recreateFromPacket(clientboundAddEntityPacket);
@@ -314,6 +321,10 @@ public class FallingBlockEntity extends Entity {
         double f = clientboundAddEntityPacket.getZ();
         this.setPos(d, e + (double)((1.0F - this.getBbHeight()) / 2.0F), f);
         this.setStartPos(this.blockPosition());
+    }
+
+    static {
+        DATA_START_POS = SynchedEntityData.defineId(FallingBlockEntity.class, EntityDataSerializers.BLOCK_POS);
     }
 }
 

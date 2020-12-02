@@ -5,8 +5,10 @@ import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
@@ -14,6 +16,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
@@ -75,6 +78,14 @@ public interface Tag<T> {
         public String toString() {
             return "#" + this.id + "?";
         }
+
+        public void visitOptionalDependencies(Consumer<ResourceLocation> consumer) {
+            consumer.accept(this.id);
+        }
+
+        public boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2) {
+            return true;
+        }
     }
 
     public static class TagEntry implements Entry {
@@ -101,6 +112,14 @@ public interface Tag<T> {
         public String toString() {
             return "#" + this.id;
         }
+
+        public boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2) {
+            return predicate2.test(this.id);
+        }
+
+        public void visitRequiredDependencies(Consumer<ResourceLocation> consumer) {
+            consumer.accept(this.id);
+        }
     }
 
     public static class OptionalElementEntry implements Entry {
@@ -124,6 +143,10 @@ public interface Tag<T> {
             jsonObject.addProperty("id", this.id.toString());
             jsonObject.addProperty("required", false);
             jsonArray.add((JsonElement)jsonObject);
+        }
+
+        public boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2) {
+            return true;
         }
 
         public String toString() {
@@ -152,6 +175,10 @@ public interface Tag<T> {
             jsonArray.add(this.id.toString());
         }
 
+        public boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2) {
+            return predicate.test(this.id);
+        }
+
         public String toString() {
             return this.id.toString();
         }
@@ -161,6 +188,14 @@ public interface Tag<T> {
         <T> boolean build(Function<ResourceLocation, Tag<T>> var1, Function<ResourceLocation, T> var2, Consumer<T> var3);
 
         void serializeTo(JsonArray var1);
+
+        default void visitRequiredDependencies(Consumer<ResourceLocation> consumer) {
+        }
+
+        default void visitOptionalDependencies(Consumer<ResourceLocation> consumer) {
+        }
+
+        boolean verifyIfPresent(Predicate<ResourceLocation> var1, Predicate<ResourceLocation> var2);
     }
 
     public static class Builder {
@@ -187,32 +222,36 @@ public interface Tag<T> {
             return this.add(new TagEntry(resourceLocation), string);
         }
 
-        public <T> Optional<Tag<T>> build(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2) {
+        public <T> Either<Collection<BuilderEntry>, Tag<T>> build(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2) {
             ImmutableSet.Builder<T> builder = ImmutableSet.builder();
-            Iterator var4 = this.entries.iterator();
+            List<BuilderEntry> list = Lists.newArrayList();
+            Iterator var5 = this.entries.iterator();
 
-            Entry var10000;
-            do {
-                if (!var4.hasNext()) {
-                    return Optional.of(Tag.fromSet(builder.build()));
-                }
-
-                BuilderEntry builderEntry = (BuilderEntry)var4.next();
-                var10000 = builderEntry.getEntry();
+            while(var5.hasNext()) {
+                BuilderEntry builderEntry = (BuilderEntry)var5.next();
+                Entry var10000 = builderEntry.getEntry();
                 builder.getClass();
-            } while(var10000.build(function, function2, builder::add));
+                if (!var10000.build(function, function2, builder::add)) {
+                    list.add(builderEntry);
+                }
+            }
 
-            return Optional.empty();
+            return list.isEmpty() ? Either.right(Tag.fromSet(builder.build())) : Either.left(list);
         }
 
         public Stream<BuilderEntry> getEntries() {
             return this.entries.stream();
         }
 
-        public <T> Stream<BuilderEntry> getUnresolvedEntries(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2) {
-            return this.getEntries().filter((builderEntry) -> {
-                return !builderEntry.getEntry().build(function, function2, (object) -> {
-                });
+        public void visitRequiredDependencies(Consumer<ResourceLocation> consumer) {
+            this.entries.forEach((builderEntry) -> {
+                builderEntry.entry.visitRequiredDependencies(consumer);
+            });
+        }
+
+        public void visitOptionalDependencies(Consumer<ResourceLocation> consumer) {
+            this.entries.forEach((builderEntry) -> {
+                builderEntry.entry.visitOptionalDependencies(consumer);
             });
         }
 

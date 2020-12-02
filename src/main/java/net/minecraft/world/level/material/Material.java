@@ -17,6 +17,7 @@ public final class Material {
     public static final Material FIRE;
     public static final Material DECORATION;
     public static final Material WEB;
+    public static final Material SCULK;
     public static final Material BUILDABLE_GLASS;
     public static final Material CLAY;
     public static final Material DIRT;
@@ -116,6 +117,7 @@ public final class Material {
         FIRE = (new Builder(MaterialColor.NONE)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().build();
         DECORATION = (new Builder(MaterialColor.NONE)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().build();
         WEB = (new Builder(MaterialColor.WOOL)).noCollider().notSolidBlocking().destroyOnPush().build();
+        SCULK = (new Builder(MaterialColor.COLOR_BLACK)).build();
         BUILDABLE_GLASS = (new Builder(MaterialColor.NONE)).build();
         CLAY = (new Builder(MaterialColor.CLAY)).build();
         DIRT = (new Builder(MaterialColor.DIRT)).build();

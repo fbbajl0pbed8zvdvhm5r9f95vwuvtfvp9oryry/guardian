@@ -3,8 +3,6 @@ package net.minecraft.world.level.levelgen;
 import java.util.Random;
 
 public class WorldgenRandom extends Random {
-    private int count;
-
     public WorldgenRandom() {
     }
 
@@ -17,11 +15,6 @@ public class WorldgenRandom extends Random {
             this.next(1);
         }
 
-    }
-
-    protected int next(int i) {
-        ++this.count;
-        return super.next(i);
     }
 
     public long setBaseChunkSeed(int i, int j) {

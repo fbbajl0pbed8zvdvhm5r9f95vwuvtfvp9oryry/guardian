@@ -40,12 +40,12 @@ public class DecorationContext implements LevelHeightAccessor {
         return this.level.getBlockState(blockPos);
     }
 
-    public int getSectionsCount() {
-        return this.level.getSectionsCount();
+    public int getMinBuildHeight() {
+        return this.level.getMinBuildHeight();
     }
 
-    public int getMinSection() {
-        return this.level.getMinSection();
+    public int getHeight() {
+        return this.level.getHeight();
     }
 }
 

@@ -8,10 +8,10 @@ import net.minecraft.util.Unit;
 
 public interface ReloadableResourceManager extends ResourceManager, AutoCloseable {
     default CompletableFuture<Unit> reload(Executor executor, Executor executor2, List<PackResources> list, CompletableFuture<Unit> completableFuture) {
-        return this.createFullReload(executor, executor2, completableFuture, list).done();
+        return this.createReload(executor, executor2, completableFuture, list).done();
     }
 
-    ReloadInstance createFullReload(Executor var1, Executor var2, CompletableFuture<Unit> var3, List<PackResources> var4);
+    ReloadInstance createReload(Executor var1, Executor var2, CompletableFuture<Unit> var3, List<PackResources> var4);
 
     void registerReloadListener(PreparableReloadListener var1);
 

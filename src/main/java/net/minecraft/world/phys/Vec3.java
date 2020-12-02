@@ -1,21 +1,25 @@
 package net.minecraft.world.phys;
 
 import com.mojang.math.Vector3f;
+import com.mojang.serialization.Codec;
 import java.util.EnumSet;
+import java.util.stream.DoubleStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.Vec3i;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 
 public class Vec3 implements Position {
-    public static final Vec3 ZERO = new Vec3(0.0, 0.0, 0.0);
+    public static final Codec<Vec3> CODEC;
+    public static final Vec3 ZERO;
     public final double x;
     public final double y;
     public final double z;
 
-    @Environment(EnvType.CLIENT)
     public static Vec3 fromRGB24(int i) {
         double d = (double)(i >> 16 & 255) / 255.0;
         double e = (double)(i >> 8 & 255) / 255.0;
@@ -111,13 +115,13 @@ public class Vec3 implements Position {
         return this.multiply(d, d, d);
     }
 
-    public Vec3 multiply(Vec3 vec3) {
-        return this.multiply(vec3.x, vec3.y, vec3.z);
-    }
-
     @Environment(EnvType.CLIENT)
     public Vec3 reverse() {
         return this.scale(-1.0);
+    }
+
+    public Vec3 multiply(Vec3 vec3) {
+        return this.multiply(vec3.x, vec3.y, vec3.z);
     }
 
     public Vec3 multiply(double d, double e, double f) {
@@ -172,6 +176,11 @@ public class Vec3 implements Position {
         return new Vec3(d, e, i);
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec3 lerp(Vec3 vec3, double d) {
+        return new Vec3(Mth.lerp(d, this.x, vec3.x), Mth.lerp(d, this.y, vec3.y), Mth.lerp(d, this.z, vec3.z));
+    }
+
     public Vec3 yRot(float f) {
         float g = Mth.cos(f);
         float h = Mth.sin(f);
@@ -179,6 +188,13 @@ public class Vec3 implements Position {
         double e = this.y;
         double i = this.z * (double)g - this.x * (double)h;
         return new Vec3(d, e, i);
+    }
+
+    public Vec3 align(EnumSet<Direction.Axis> enumSet) {
+        double d = enumSet.contains(Direction.Axis.X) ? (double)Mth.floor(this.x) : this.x;
+        double e = enumSet.contains(Direction.Axis.Y) ? (double)Mth.floor(this.y) : this.y;
+        double f = enumSet.contains(Direction.Axis.Z) ? (double)Mth.floor(this.z) : this.z;
+        return new Vec3(d, e, f);
     }
 
     @Environment(EnvType.CLIENT)
@@ -205,13 +221,6 @@ public class Vec3 implements Position {
         return new Vec3((double)(i * j), (double)k, (double)(h * j));
     }
 
-    public Vec3 align(EnumSet<Direction.Axis> enumSet) {
-        double d = enumSet.contains(Direction.Axis.X) ? (double)Mth.floor(this.x) : this.x;
-        double e = enumSet.contains(Direction.Axis.Y) ? (double)Mth.floor(this.y) : this.y;
-        double f = enumSet.contains(Direction.Axis.Z) ? (double)Mth.floor(this.z) : this.z;
-        return new Vec3(d, e, f);
-    }
-
     public double get(Direction.Axis axis) {
         return axis.choose(this.x, this.y, this.z);
     }
@@ -226,6 +235,17 @@ public class Vec3 implements Position {
 
     public final double z() {
         return this.z;
+    }
+
+    static {
+        CODEC = ExtraCodecs.DOUBLE_STREAM.comapFlatMap((doubleStream) -> {
+            return Util.fixedSize((DoubleStream)doubleStream, 3).map((ds) -> {
+                return new Vec3(ds[0], ds[1], ds[2]);
+            });
+        }, (vec3) -> {
+            return DoubleStream.of(new double[]{vec3.x, vec3.y, vec3.z});
+        }).stable();
+        ZERO = new Vec3(0.0, 0.0, 0.0);
     }
 }
 

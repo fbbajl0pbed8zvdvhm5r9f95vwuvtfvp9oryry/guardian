@@ -112,13 +112,12 @@ public class BundleItem extends Item {
 
     @Environment(EnvType.CLIENT)
     public boolean isBarVisible(ItemStack itemStack) {
-        int i = getContentWeight(itemStack);
-        return i > 0 && i < 64;
+        return getContentWeight(itemStack) > 0;
     }
 
     @Environment(EnvType.CLIENT)
     public int getBarWidth(ItemStack itemStack) {
-        return 13 * getContentWeight(itemStack) / 64 + 1;
+        return Math.min(13 * getContentWeight(itemStack) / 64, 13);
     }
 
     @Environment(EnvType.CLIENT)
@@ -209,10 +208,7 @@ public class BundleItem extends Item {
 
     @Environment(EnvType.CLIENT)
     public void appendHoverText(ItemStack itemStack, Level level, List<Component> list, TooltipFlag tooltipFlag) {
-        if (tooltipFlag.isAdvanced()) {
-            list.add((new TranslatableComponent("item.minecraft.bundle.fullness", new Object[]{getContentWeight(itemStack), 64})).withStyle(ChatFormatting.GRAY));
-        }
-
+        list.add((new TranslatableComponent("item.minecraft.bundle.fullness", new Object[]{getContentWeight(itemStack), 64})).withStyle(ChatFormatting.GRAY));
     }
 }
 

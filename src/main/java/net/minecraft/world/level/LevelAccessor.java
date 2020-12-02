@@ -8,9 +8,11 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.chunk.ChunkSource;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.LevelData;
 
@@ -48,12 +50,18 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
 
     void levelEvent(@Nullable Player var1, int var2, BlockPos var3, int var4);
 
-    default int getLogicalHeight() {
-        return this.dimensionType().logicalHeight();
-    }
-
     default void levelEvent(int i, BlockPos blockPos, int j) {
         this.levelEvent((Player)null, i, blockPos, j);
+    }
+
+    void gameEvent(@Nullable Entity var1, GameEvent var2, BlockPos var3);
+
+    default void gameEvent(GameEvent gameEvent, BlockPos blockPos) {
+        this.gameEvent((Entity)null, gameEvent, (BlockPos)blockPos);
+    }
+
+    default void gameEvent(@Nullable Entity entity, GameEvent gameEvent, Entity entity2) {
+        this.gameEvent(entity, gameEvent, entity2.blockPosition());
     }
 }
 

@@ -21,6 +21,7 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
+import java.util.BitSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -1046,7 +1047,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     private void playerLoadedChunk(ServerPlayer serverPlayer, Packet<?>[] packets, LevelChunk levelChunk) {
         if (packets[0] == null) {
             packets[0] = new ClientboundLevelChunkPacket(levelChunk);
-            packets[1] = new ClientboundLightUpdatePacket(levelChunk.getPos(), this.lightEngine, true);
+            packets[1] = new ClientboundLightUpdatePacket(levelChunk.getPos(), this.lightEngine, (BitSet)null, (BitSet)null, true);
         }
 
         serverPlayer.trackChunk(levelChunk.getPos(), packets[0], packets[1]);

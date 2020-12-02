@@ -58,6 +58,8 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gameevent.PositionSourceType;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
@@ -124,6 +126,8 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final ResourceKey<Registry<RecipeType<?>>> RECIPE_TYPE_REGISTRY;
     public static final ResourceKey<Registry<RecipeSerializer<?>>> RECIPE_SERIALIZER_REGISTRY;
     public static final ResourceKey<Registry<Attribute>> ATTRIBUTE_REGISTRY;
+    public static final ResourceKey<Registry<GameEvent>> GAME_EVENT_REGISTRY;
+    public static final ResourceKey<Registry<PositionSourceType<?>>> POSITION_SOURCE_TYPE_REGISTRY;
     public static final ResourceKey<Registry<StatType<?>>> STAT_TYPE_REGISTRY;
     public static final ResourceKey<Registry<VillagerType>> VILLAGER_TYPE_REGISTRY;
     public static final ResourceKey<Registry<VillagerProfession>> VILLAGER_PROFESSION_REGISTRY;
@@ -141,6 +145,7 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final ResourceKey<Registry<DimensionType>> DIMENSION_TYPE_REGISTRY;
     public static final ResourceKey<Registry<Level>> DIMENSION_REGISTRY;
     public static final ResourceKey<Registry<LevelStem>> LEVEL_STEM_REGISTRY;
+    public static final DefaultedRegistry<GameEvent> GAME_EVENT;
     public static final Registry<SoundEvent> SOUND_EVENT;
     public static final DefaultedRegistry<Fluid> FLUID;
     public static final Registry<MobEffect> MOB_EFFECT;
@@ -160,6 +165,7 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final Registry<RecipeType<?>> RECIPE_TYPE;
     public static final Registry<RecipeSerializer<?>> RECIPE_SERIALIZER;
     public static final Registry<Attribute> ATTRIBUTE;
+    public static final Registry<PositionSourceType<?>> POSITION_SOURCE_TYPE;
     public static final Registry<StatType<?>> STAT_TYPE;
     public static final DefaultedRegistry<VillagerType> VILLAGER_TYPE;
     public static final DefaultedRegistry<VillagerProfession> VILLAGER_PROFESSION;
@@ -344,7 +350,6 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         return StreamSupport.stream(this.spliterator(), false);
     }
 
-    @Environment(EnvType.CLIENT)
     public abstract boolean containsKey(ResourceLocation var1);
 
     public static <T> T register(Registry<? super T> registry, String string, T object) {
@@ -380,6 +385,8 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         RECIPE_TYPE_REGISTRY = createRegistryKey("recipe_type");
         RECIPE_SERIALIZER_REGISTRY = createRegistryKey("recipe_serializer");
         ATTRIBUTE_REGISTRY = createRegistryKey("attribute");
+        GAME_EVENT_REGISTRY = createRegistryKey("game_event");
+        POSITION_SOURCE_TYPE_REGISTRY = createRegistryKey("position_source_type");
         STAT_TYPE_REGISTRY = createRegistryKey("stat_type");
         VILLAGER_TYPE_REGISTRY = createRegistryKey("villager_type");
         VILLAGER_PROFESSION_REGISTRY = createRegistryKey("villager_profession");
@@ -397,6 +404,9 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         DIMENSION_TYPE_REGISTRY = createRegistryKey("dimension_type");
         DIMENSION_REGISTRY = createRegistryKey("dimension");
         LEVEL_STEM_REGISTRY = createRegistryKey("dimension");
+        GAME_EVENT = registerDefaulted(GAME_EVENT_REGISTRY, "step", () -> {
+            return GameEvent.STEP;
+        });
         SOUND_EVENT = registerSimple(SOUND_EVENT_REGISTRY, () -> {
             return SoundEvents.ITEM_PICKUP;
         });
@@ -453,6 +463,9 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         });
         ATTRIBUTE = registerSimple(ATTRIBUTE_REGISTRY, () -> {
             return Attributes.LUCK;
+        });
+        POSITION_SOURCE_TYPE = registerSimple(POSITION_SOURCE_TYPE_REGISTRY, () -> {
+            return PositionSourceType.BLOCK;
         });
         STAT_TYPE = registerSimple(STAT_TYPE_REGISTRY, () -> {
             return Stats.ITEM_USED;

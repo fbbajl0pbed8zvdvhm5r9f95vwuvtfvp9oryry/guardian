@@ -20,6 +20,7 @@ public class ParticleTypes {
     public static final SimpleParticleType DRIPPING_WATER;
     public static final SimpleParticleType FALLING_WATER;
     public static final ParticleType<DustParticleOptions> DUST;
+    public static final ParticleType<DustColorTransitionOptions> DUST_COLOR_TRANSITION;
     public static final SimpleParticleType EFFECT;
     public static final SimpleParticleType ELDER_GUARDIAN;
     public static final SimpleParticleType ENCHANTED_HIT;
@@ -40,6 +41,7 @@ public class ParticleTypes {
     public static final SimpleParticleType HEART;
     public static final SimpleParticleType INSTANT_EFFECT;
     public static final ParticleType<ItemParticleOption> ITEM;
+    public static final ParticleType<VibrationParticleOption> VIBRATION;
     public static final SimpleParticleType ITEM_SLIME;
     public static final SimpleParticleType ITEM_SNOWBALL;
     public static final SimpleParticleType LARGE_SMOKE;
@@ -112,6 +114,9 @@ public class ParticleTypes {
         DUST = register("dust", DustParticleOptions.DESERIALIZER, (particleType) -> {
             return DustParticleOptions.CODEC;
         });
+        DUST_COLOR_TRANSITION = register("dust_color_transition", DustColorTransitionOptions.DESERIALIZER, (particleType) -> {
+            return DustColorTransitionOptions.CODEC;
+        });
         EFFECT = register("effect", false);
         ELDER_GUARDIAN = register("elder_guardian", true);
         ENCHANTED_HIT = register("enchanted_hit", false);
@@ -132,6 +137,9 @@ public class ParticleTypes {
         HEART = register("heart", false);
         INSTANT_EFFECT = register("instant_effect", false);
         ITEM = register("item", ItemParticleOption.DESERIALIZER, ItemParticleOption::codec);
+        VIBRATION = register("vibration", VibrationParticleOption.DESERIALIZER, (particleType) -> {
+            return VibrationParticleOption.CODEC;
+        });
         ITEM_SLIME = register("item_slime", false);
         ITEM_SNOWBALL = register("item_snowball", false);
         LARGE_SMOKE = register("large_smoke", false);

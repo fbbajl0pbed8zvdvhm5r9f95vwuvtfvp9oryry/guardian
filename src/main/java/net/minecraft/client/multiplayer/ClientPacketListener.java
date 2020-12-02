@@ -14,6 +14,7 @@ import java.net.URISyntaxException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -78,6 +79,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.VibrationParticleOption;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
@@ -93,6 +95,7 @@ import net.minecraft.network.protocol.game.ClientboundAddExperienceOrbPacket;
 import net.minecraft.network.protocol.game.ClientboundAddMobPacket;
 import net.minecraft.network.protocol.game.ClientboundAddPaintingPacket;
 import net.minecraft.network.protocol.game.ClientboundAddPlayerPacket;
+import net.minecraft.network.protocol.game.ClientboundAddVibrationSignalPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundAwardStatsPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockBreakAckPacket;
@@ -255,6 +258,10 @@ import net.minecraft.world.level.chunk.ChunkBiomeContainer;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.level.gameevent.PositionSourceType;
+import net.minecraft.world.level.gameevent.vibrations.VibrationPath;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.pathfinder.Path;
@@ -393,6 +400,13 @@ public class ClientPacketListener implements ClientGamePacketListener {
         entity.xRot = 0.0F;
         entity.setId(clientboundAddExperienceOrbPacket.getId());
         this.level.putNonPlayerEntity(clientboundAddExperienceOrbPacket.getId(), entity);
+    }
+
+    public void handleAddVibrationSignal(ClientboundAddVibrationSignalPacket clientboundAddVibrationSignalPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundAddVibrationSignalPacket, this, (BlockableEventLoop)this.minecraft);
+        VibrationPath vibrationPath = clientboundAddVibrationSignalPacket.getVibrationPath();
+        BlockPos blockPos = vibrationPath.getOrigin();
+        this.level.addAlwaysVisibleParticle(new VibrationParticleOption(vibrationPath), true, (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);
     }
 
     public void handleAddPainting(ClientboundAddPaintingPacket clientboundAddPaintingPacket) {
@@ -589,7 +603,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         PacketUtils.ensureRunningOnSameThread(clientboundLevelChunkPacket, this, (BlockableEventLoop)this.minecraft);
         int i = clientboundLevelChunkPacket.getX();
         int j = clientboundLevelChunkPacket.getZ();
-        ChunkBiomeContainer chunkBiomeContainer = clientboundLevelChunkPacket.getBiomes() == null ? null : new ChunkBiomeContainer(this.registryAccess.registryOrThrow(Registry.BIOME_REGISTRY), clientboundLevelChunkPacket.getBiomes());
+        ChunkBiomeContainer chunkBiomeContainer = clientboundLevelChunkPacket.getBiomes() == null ? null : new ChunkBiomeContainer(this.registryAccess.registryOrThrow(Registry.BIOME_REGISTRY), this.level, clientboundLevelChunkPacket.getBiomes());
         LevelChunk levelChunk = this.level.getChunkSource().replaceWithPacketData(i, j, chunkBiomeContainer, clientboundLevelChunkPacket.getReadBuffer(), clientboundLevelChunkPacket.getHeightmaps(), clientboundLevelChunkPacket.getAvailableSections());
 
         for(int k = this.level.getMinSection(); k < this.level.getMaxSection(); ++k) {
@@ -1616,15 +1630,15 @@ public class ClientPacketListener implements ClientGamePacketListener {
                         this.minecraft.debugRenderer.caveRenderer.addTunnel(blockPos13, list, list5);
                     } else {
                         int x;
-                        int yb;
+                        int cc;
                         if (ClientboundCustomPayloadPacket.DEBUG_STRUCTURES_PACKET.equals(resourceLocation)) {
                             DimensionType dimensionType = (DimensionType)this.registryAccess.dimensionTypes().get(friendlyByteBuf.readResourceLocation());
                             BoundingBox boundingBox = new BoundingBox(friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt());
-                            yb = friendlyByteBuf.readInt();
+                            cc = friendlyByteBuf.readInt();
                             list5 = Lists.newArrayList();
                             List<Boolean> list4 = Lists.newArrayList();
 
-                            for(x = 0; x < yb; ++x) {
+                            for(x = 0; x < cc; ++x) {
                                 list5.add(new BoundingBox(friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt()));
                                 list4.add(friendlyByteBuf.readBoolean());
                             }
@@ -1641,7 +1655,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
                             ac = friendlyByteBuf.readInt();
 
-                            for(yb = 0; yb < ac; ++yb) {
+                            for(cc = 0; cc < ac; ++cc) {
                                 this.minecraft.debugRenderer.villageSectionsDebugRenderer.setNotVillageSection(friendlyByteBuf.readSectionPos());
                             }
                         } else {
@@ -1649,8 +1663,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
                             if (ClientboundCustomPayloadPacket.DEBUG_POI_ADDED_PACKET.equals(resourceLocation)) {
                                 blockPos13 = friendlyByteBuf.readBlockPos();
                                 string11 = friendlyByteBuf.readUtf();
-                                yb = friendlyByteBuf.readInt();
-                                BrainDebugRenderer.PoiInfo poiInfo = new BrainDebugRenderer.PoiInfo(blockPos13, string11, yb);
+                                cc = friendlyByteBuf.readInt();
+                                BrainDebugRenderer.PoiInfo poiInfo = new BrainDebugRenderer.PoiInfo(blockPos13, string11, cc);
                                 this.minecraft.debugRenderer.brainDebugRenderer.addPoi(poiInfo);
                             } else if (ClientboundCustomPayloadPacket.DEBUG_POI_REMOVED_PACKET.equals(resourceLocation)) {
                                 blockPos13 = friendlyByteBuf.readBlockPos();
@@ -1662,10 +1676,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
                             } else if (ClientboundCustomPayloadPacket.DEBUG_GOAL_SELECTOR.equals(resourceLocation)) {
                                 blockPos13 = friendlyByteBuf.readBlockPos();
                                 ac = friendlyByteBuf.readInt();
-                                yb = friendlyByteBuf.readInt();
+                                cc = friendlyByteBuf.readInt();
                                 list5 = Lists.newArrayList();
 
-                                for(w = 0; w < yb; ++w) {
+                                for(w = 0; w < cc; ++w) {
                                     x = friendlyByteBuf.readInt();
                                     boolean bl = friendlyByteBuf.readBoolean();
                                     String string2 = friendlyByteBuf.readUtf(255);
@@ -1677,7 +1691,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                 y = friendlyByteBuf.readInt();
                                 Collection<BlockPos> collection = Lists.newArrayList();
 
-                                for(yb = 0; yb < y; ++yb) {
+                                for(cc = 0; cc < y; ++cc) {
                                     collection.add(friendlyByteBuf.readBlockPos());
                                 }
 
@@ -1809,10 +1823,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                     if (ClientboundCustomPayloadPacket.DEBUG_HIVE.equals(resourceLocation)) {
                                         blockPos13 = friendlyByteBuf.readBlockPos();
                                         string11 = friendlyByteBuf.readUtf();
-                                        yb = friendlyByteBuf.readInt();
+                                        cc = friendlyByteBuf.readInt();
                                         bc = friendlyByteBuf.readInt();
                                         boolean bl7 = friendlyByteBuf.readBoolean();
-                                        BeeDebugRenderer.HiveInfo hiveInfo = new BeeDebugRenderer.HiveInfo(blockPos13, string11, yb, bc, bl7, this.level.getGameTime());
+                                        BeeDebugRenderer.HiveInfo hiveInfo = new BeeDebugRenderer.HiveInfo(blockPos13, string11, cc, bc, bl7, this.level.getGameTime());
                                         this.minecraft.debugRenderer.beeDebugRenderer.addOrUpdateHiveInfo(hiveInfo);
                                     } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_CLEAR.equals(resourceLocation)) {
                                         this.minecraft.debugRenderer.gameTestDebugRenderer.clear();
@@ -1822,6 +1836,17 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                         String string12 = friendlyByteBuf.readUtf();
                                         bc = friendlyByteBuf.readInt();
                                         this.minecraft.debugRenderer.gameTestDebugRenderer.addMarker(blockPos13, ac, string12, bc);
+                                    } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_EVENT.equals(resourceLocation)) {
+                                        GameEvent gameEvent = (GameEvent)Registry.GAME_EVENT.get(new ResourceLocation(friendlyByteBuf.readUtf()));
+                                        BlockPos blockPos14 = friendlyByteBuf.readBlockPos();
+                                        this.minecraft.debugRenderer.gameEventListenerRenderer.trackGameEvent(gameEvent, blockPos14);
+                                    } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_EVENT_LISTENER.equals(resourceLocation)) {
+                                        ResourceLocation resourceLocation2 = friendlyByteBuf.readResourceLocation();
+                                        PositionSource positionSource = ((PositionSourceType)Registry.POSITION_SOURCE_TYPE.getOptional(resourceLocation2).orElseThrow(() -> {
+                                            return new IllegalArgumentException("Unknown position source type " + resourceLocation2);
+                                        })).read(friendlyByteBuf);
+                                        cc = friendlyByteBuf.readVarInt();
+                                        this.minecraft.debugRenderer.gameEventListenerRenderer.trackListener(positionSource, cc);
                                     } else {
                                         LOGGER.warn((String)"Unknown custom packed identifier: {}", (Object)resourceLocation);
                                     }
@@ -2021,25 +2046,26 @@ public class ClientPacketListener implements ClientGamePacketListener {
         int i = clientboundLightUpdatePacket.getX();
         int j = clientboundLightUpdatePacket.getZ();
         LevelLightEngine levelLightEngine = this.level.getChunkSource().getLightEngine();
-        long l = clientboundLightUpdatePacket.getSkyYMask();
-        long m = clientboundLightUpdatePacket.getEmptySkyYMask();
+        BitSet bitSet = clientboundLightUpdatePacket.getSkyYMask();
+        BitSet bitSet2 = clientboundLightUpdatePacket.getEmptySkyYMask();
         Iterator<byte[]> iterator = clientboundLightUpdatePacket.getSkyUpdates().iterator();
-        this.readSectionList(i, j, levelLightEngine, LightLayer.SKY, l, m, iterator, clientboundLightUpdatePacket.getTrustEdges());
-        long n = clientboundLightUpdatePacket.getBlockYMask();
-        long o = clientboundLightUpdatePacket.getEmptyBlockYMask();
+        this.readSectionList(i, j, levelLightEngine, LightLayer.SKY, bitSet, bitSet2, iterator, clientboundLightUpdatePacket.getTrustEdges());
+        BitSet bitSet3 = clientboundLightUpdatePacket.getBlockYMask();
+        BitSet bitSet4 = clientboundLightUpdatePacket.getEmptyBlockYMask();
         Iterator<byte[]> iterator2 = clientboundLightUpdatePacket.getBlockUpdates().iterator();
-        this.readSectionList(i, j, levelLightEngine, LightLayer.BLOCK, n, o, iterator2, clientboundLightUpdatePacket.getTrustEdges());
+        this.readSectionList(i, j, levelLightEngine, LightLayer.BLOCK, bitSet3, bitSet4, iterator2, clientboundLightUpdatePacket.getTrustEdges());
     }
 
     public void handleMerchantOffers(ClientboundMerchantOffersPacket clientboundMerchantOffersPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundMerchantOffersPacket, this, (BlockableEventLoop)this.minecraft);
         AbstractContainerMenu abstractContainerMenu = this.minecraft.player.containerMenu;
         if (clientboundMerchantOffersPacket.getContainerId() == abstractContainerMenu.containerId && abstractContainerMenu instanceof MerchantMenu) {
-            ((MerchantMenu)abstractContainerMenu).setOffers(new MerchantOffers(clientboundMerchantOffersPacket.getOffers().createTag()));
-            ((MerchantMenu)abstractContainerMenu).setXp(clientboundMerchantOffersPacket.getVillagerXp());
-            ((MerchantMenu)abstractContainerMenu).setMerchantLevel(clientboundMerchantOffersPacket.getVillagerLevel());
-            ((MerchantMenu)abstractContainerMenu).setShowProgressBar(clientboundMerchantOffersPacket.showProgress());
-            ((MerchantMenu)abstractContainerMenu).setCanRestock(clientboundMerchantOffersPacket.canRestock());
+            MerchantMenu merchantMenu = (MerchantMenu)abstractContainerMenu;
+            merchantMenu.setOffers(new MerchantOffers(clientboundMerchantOffersPacket.getOffers().createTag()));
+            merchantMenu.setXp(clientboundMerchantOffersPacket.getVillagerXp());
+            merchantMenu.setMerchantLevel(clientboundMerchantOffersPacket.getVillagerLevel());
+            merchantMenu.setShowProgressBar(clientboundMerchantOffersPacket.showProgress());
+            merchantMenu.setCanRestock(clientboundMerchantOffersPacket.canRestock());
         }
 
     }
@@ -2060,14 +2086,14 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.minecraft.gameMode.handleBlockBreakAck(this.level, clientboundBlockBreakAckPacket.getPos(), clientboundBlockBreakAckPacket.getState(), clientboundBlockBreakAckPacket.action(), clientboundBlockBreakAckPacket.allGood());
     }
 
-    private void readSectionList(int i, int j, LevelLightEngine levelLightEngine, LightLayer lightLayer, long l, long m, Iterator<byte[]> iterator, boolean bl) {
+    private void readSectionList(int i, int j, LevelLightEngine levelLightEngine, LightLayer lightLayer, BitSet bitSet, BitSet bitSet2, Iterator<byte[]> iterator, boolean bl) {
         for(int k = 0; k < levelLightEngine.getLightSectionCount(); ++k) {
-            int n = levelLightEngine.getMinLightSection() + k;
-            boolean bl2 = (l & 1L << k) != 0L;
-            boolean bl3 = (m & 1L << k) != 0L;
+            int l = levelLightEngine.getMinLightSection() + k;
+            boolean bl2 = bitSet.get(k);
+            boolean bl3 = bitSet2.get(k);
             if (bl2 || bl3) {
-                levelLightEngine.queueSectionData(lightLayer, SectionPos.of(i, n, j), bl2 ? new DataLayer((byte[])((byte[])iterator.next()).clone()) : new DataLayer(), bl);
-                this.level.setSectionDirtyWithNeighbors(i, n, j);
+                levelLightEngine.queueSectionData(lightLayer, SectionPos.of(i, l, j), bl2 ? new DataLayer((byte[])((byte[])iterator.next()).clone()) : new DataLayer(), bl);
+                this.level.setSectionDirtyWithNeighbors(i, l, j);
             }
         }
 

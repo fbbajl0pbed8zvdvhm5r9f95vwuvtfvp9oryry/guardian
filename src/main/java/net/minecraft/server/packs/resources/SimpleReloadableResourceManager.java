@@ -29,7 +29,6 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     private static final Logger LOGGER = LogManager.getLogger();
     private final Map<String, FallbackResourceManager> namespacedPacks = Maps.newHashMap();
     private final List<PreparableReloadListener> listeners = Lists.newArrayList();
-    private final List<PreparableReloadListener> recentlyRegistered = Lists.newArrayList();
     private final Set<String> namespaces = Sets.newLinkedHashSet();
     private final List<PackResources> packs = Lists.newArrayList();
     private final PackType type;
@@ -110,26 +109,13 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
 
     public void registerReloadListener(PreparableReloadListener preparableReloadListener) {
         this.listeners.add(preparableReloadListener);
-        this.recentlyRegistered.add(preparableReloadListener);
     }
 
-    protected ReloadInstance createReload(Executor executor, Executor executor2, List<PreparableReloadListener> list, CompletableFuture<Unit> completableFuture) {
-        Object reloadInstance2;
-        if (LOGGER.isDebugEnabled()) {
-            reloadInstance2 = new ProfiledReloadInstance(this, Lists.newArrayList((Iterable)list), executor, executor2, completableFuture);
-        } else {
-            reloadInstance2 = SimpleReloadInstance.of(this, Lists.newArrayList((Iterable)list), executor, executor2, completableFuture);
-        }
-
-        this.recentlyRegistered.clear();
-        return (ReloadInstance)reloadInstance2;
-    }
-
-    public ReloadInstance createFullReload(Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture, List<PackResources> list) {
-        this.clear();
+    public ReloadInstance createReload(Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture, List<PackResources> list) {
         LOGGER.info("Reloading ResourceManager: {}", () -> {
             return (String)list.stream().map(PackResources::getName).collect(Collectors.joining(", "));
         });
+        this.clear();
         Iterator var5 = list.iterator();
 
         while(var5.hasNext()) {
@@ -143,7 +129,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
             }
         }
 
-        return this.createReload(executor, executor2, this.listeners, completableFuture);
+        return (ReloadInstance)(LOGGER.isDebugEnabled() ? new ProfiledReloadInstance(this, Lists.newArrayList((Iterable)this.listeners), executor, executor2, completableFuture) : SimpleReloadInstance.of(this, Lists.newArrayList((Iterable)this.listeners), executor, executor2, completableFuture));
     }
 
     @Environment(EnvType.CLIENT)

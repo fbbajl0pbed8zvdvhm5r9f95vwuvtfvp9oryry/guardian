@@ -1,8 +1,6 @@
 package net.minecraft.world.level.chunk;
 
-import java.util.Arrays;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.data.worldgen.biome.Biomes;
@@ -13,15 +11,12 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
 public class EmptyLevelChunk extends LevelChunk {
-    private static final Biome[] BIOMES;
-
     public EmptyLevelChunk(Level level, ChunkPos chunkPos) {
-        super(level, chunkPos, new ChunkBiomeContainer(level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), BIOMES));
+        super((Level)level, (ChunkPos)chunkPos, (ChunkBiomeContainer)(new EmptyChunkBiomeContainer(level)));
     }
 
     public BlockState getBlockState(BlockPos blockPos) {
@@ -35,11 +30,6 @@ public class EmptyLevelChunk extends LevelChunk {
 
     public FluidState getFluidState(BlockPos blockPos) {
         return Fluids.EMPTY.defaultFluidState();
-    }
-
-    @Nullable
-    public LevelLightEngine getLightEngine() {
-        return null;
     }
 
     public int getLightEmission(BlockPos blockPos) {
@@ -75,10 +65,20 @@ public class EmptyLevelChunk extends LevelChunk {
         return ChunkHolder.FullChunkStatus.BORDER;
     }
 
-    static {
-        BIOMES = (Biome[])Util.make(new Biome[ChunkBiomeContainer.BIOMES_SIZE], (biomes) -> {
-            Arrays.fill(biomes, Biomes.PLAINS);
-        });
+    static class EmptyChunkBiomeContainer extends ChunkBiomeContainer {
+        private static final Biome[] EMPTY_BIOMES = new Biome[0];
+
+        public EmptyChunkBiomeContainer(Level level) {
+            super(level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), level, (Biome[])EMPTY_BIOMES);
+        }
+
+        public int[] writeBiomes() {
+            throw new UnsupportedOperationException("Can not write biomes of an empty chunk");
+        }
+
+        public Biome getNoiseBiome(int i, int j, int k) {
+            return Biomes.PLAINS;
+        }
     }
 }
 

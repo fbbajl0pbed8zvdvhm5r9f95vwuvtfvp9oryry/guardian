@@ -69,6 +69,7 @@ import net.minecraft.world.level.entity.EntityTickList;
 import net.minecraft.world.level.entity.LevelCallback;
 import net.minecraft.world.level.entity.LevelEntityGetter;
 import net.minecraft.world.level.entity.TransientEntitySectionManager;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -686,6 +687,9 @@ public class ClientLevel extends Level {
 
     public ClientLevelData getLevelData() {
         return this.clientLevelData;
+    }
+
+    public void gameEvent(@Nullable Entity entity, GameEvent gameEvent, BlockPos blockPos) {
     }
 
     protected LevelEntityGetter<Entity> getEntities() {

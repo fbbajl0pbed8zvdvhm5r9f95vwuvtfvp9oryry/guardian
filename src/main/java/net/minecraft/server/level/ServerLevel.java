@@ -44,6 +44,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundAddVibrationSignalPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
@@ -120,6 +121,9 @@ import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.entity.LevelCallback;
 import net.minecraft.world.level.entity.LevelEntityGetter;
 import net.minecraft.world.level.entity.PersistentEntitySectionManager;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gameevent.GameEventListenerRegistrar;
+import net.minecraft.world.level.gameevent.vibrations.VibrationPath;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -828,6 +832,14 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.server.getPlayerList().broadcast(player, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), 64.0, this.dimension(), new ClientboundLevelEventPacket(i, blockPos, j, false));
     }
 
+    public int getLogicalHeight() {
+        return this.dimensionType().logicalHeight();
+    }
+
+    public void gameEvent(@Nullable Entity entity, GameEvent gameEvent, BlockPos blockPos) {
+        this.postGameEventInRadius(entity, gameEvent, blockPos, gameEvent.getNotificationRadius());
+    }
+
     public void sendBlockUpdated(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
         this.getChunkSource().blockChanged(blockPos);
         VoxelShape voxelShape = blockState.getCollisionShape(this, blockPos);
@@ -912,6 +924,14 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     public StructureManager getStructureManager() {
         return this.server.getStructureManager();
+    }
+
+    public void sendVibrationParticle(VibrationPath vibrationPath) {
+        BlockPos blockPos = vibrationPath.getOrigin();
+        ClientboundAddVibrationSignalPacket clientboundAddVibrationSignalPacket = new ClientboundAddVibrationSignalPacket(vibrationPath);
+        this.players.forEach((serverPlayer) -> {
+            this.sendParticles(serverPlayer, false, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), clientboundAddVibrationSignalPacket);
+        });
     }
 
     public <T extends ParticleOptions> int sendParticles(T particleOptions, double d, double e, double f, int i, double g, double h, double j, double k) {
@@ -1153,8 +1173,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var150) {
-                        var4.addSuppressed(var150);
+                    } catch (Throwable var152) {
+                        var4.addSuppressed(var152);
                     }
                 } else {
                     writer.close();
@@ -1178,8 +1198,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var169 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var153) {
-                        var169.addSuppressed(var153);
+                    } catch (Throwable var154) {
+                        var169.addSuppressed(var154);
                     }
                 } else {
                     writer2.close();
@@ -1202,8 +1222,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var172 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var149) {
-                        var172.addSuppressed(var149);
+                    } catch (Throwable var153) {
+                        var172.addSuppressed(var153);
                     }
                 } else {
                     writer3.close();
@@ -1226,8 +1246,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var175 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var154) {
-                        var175.addSuppressed(var154);
+                    } catch (Throwable var149) {
+                        var175.addSuppressed(var149);
                     }
                 } else {
                     writer4.close();
@@ -1274,8 +1294,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var9 != null) {
                     try {
                         writer6.close();
-                    } catch (Throwable var152) {
-                        var9.addSuppressed(var152);
+                    } catch (Throwable var150) {
+                        var9.addSuppressed(var150);
                     }
                 } else {
                     writer6.close();
@@ -1481,6 +1501,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
                     EnderDragonPart enderDragonPart = var6[var4];
                     ServerLevel.this.dragonParts.remove(enderDragonPart.getId());
                 }
+            }
+
+            GameEventListenerRegistrar gameEventListenerRegistrar = entity.getGameEventListenerRegistrar();
+            if (gameEventListenerRegistrar != null) {
+                gameEventListenerRegistrar.onListenerRemoved(entity.level);
             }
 
         }

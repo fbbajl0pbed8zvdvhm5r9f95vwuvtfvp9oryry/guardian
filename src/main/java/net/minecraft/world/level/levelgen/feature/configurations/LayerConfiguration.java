@@ -4,10 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.BiFunction;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.dimension.DimensionType;
 
 public class LayerConfiguration implements FeatureConfiguration {
     public static final Codec<LayerConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.intRange(0, 255).fieldOf("height").forGetter((layerConfiguration) -> {
+        return instance.group(Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y).fieldOf("height").forGetter((layerConfiguration) -> {
             return layerConfiguration.height;
         }), BlockState.CODEC.fieldOf("state").forGetter((layerConfiguration) -> {
             return layerConfiguration.state;

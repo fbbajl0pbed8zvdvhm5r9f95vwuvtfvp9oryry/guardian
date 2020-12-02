@@ -68,6 +68,7 @@ import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -361,6 +362,7 @@ public interface DispenseItemBehavior {
                     if (itemStack2.isEmpty()) {
                         return super.execute(blockSource, itemStack);
                     } else {
+                        levelAccessor.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, (BlockPos)blockPos);
                         Item item2 = itemStack2.getItem();
                         itemStack.shrink(1);
                         if (itemStack.isEmpty()) {
@@ -398,8 +400,11 @@ public interface DispenseItemBehavior {
                     level.setBlockAndUpdate(blockPos, (BlockState)blockState.setValue(BlockStateProperties.LIT, true));
                 }
 
-                if (this.isSuccess() && itemStack.hurt(1, level.random, (ServerPlayer)null)) {
-                    itemStack.setCount(0);
+                if (this.isSuccess()) {
+                    level.gameEvent((Entity)null, GameEvent.FLINT_AND_STEEL_USE, blockPos);
+                    if (itemStack.hurt(1, level.random, (ServerPlayer)null)) {
+                        itemStack.setCount(0);
+                    }
                 }
 
                 return itemStack;

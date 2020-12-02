@@ -14,7 +14,6 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     private final MobEffect effect;
     private int duration;
     private int amplifier;
-    private boolean splash;
     private boolean ambient;
     @Environment(EnvType.CLIENT)
     private boolean noCounter;
@@ -179,10 +178,6 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             string2 = this.getDescriptionId() + ", Duration: " + this.duration;
         }
 
-        if (this.splash) {
-            string2 = string2 + ", Splash: true";
-        }
-
         if (!this.visible) {
             string2 = string2 + ", Particles: false";
         }
@@ -201,7 +196,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             return false;
         } else {
             MobEffectInstance mobEffectInstance = (MobEffectInstance)object;
-            return this.duration == mobEffectInstance.duration && this.amplifier == mobEffectInstance.amplifier && this.splash == mobEffectInstance.splash && this.ambient == mobEffectInstance.ambient && this.effect.equals(mobEffectInstance.effect);
+            return this.duration == mobEffectInstance.duration && this.amplifier == mobEffectInstance.amplifier && this.ambient == mobEffectInstance.ambient && this.effect.equals(mobEffectInstance.effect);
         }
     }
 
@@ -209,7 +204,6 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         int i = this.effect.hashCode();
         i = 31 * i + this.duration;
         i = 31 * i + this.amplifier;
-        i = 31 * i + (this.splash ? 1 : 0);
         i = 31 * i + (this.ambient ? 1 : 0);
         return i;
     }
@@ -234,6 +228,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
 
     }
 
+    @Nullable
     public static MobEffectInstance load(CompoundTag compoundTag) {
         int i = compoundTag.getByte("Id");
         MobEffect mobEffect = MobEffect.byId(i);

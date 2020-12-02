@@ -139,7 +139,7 @@ public class SignEditScreen extends Screen {
         poseStack.pushPose();
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
-        Material material = Sheets.signTexture(this.woodType);
+        Material material = Sheets.getSignMaterial(this.woodType);
         SignRenderer.SignModel var10002 = this.signModel;
         var10002.getClass();
         VertexConsumer vertexConsumer = material.buffer(bufferSource, var10002::renderType);

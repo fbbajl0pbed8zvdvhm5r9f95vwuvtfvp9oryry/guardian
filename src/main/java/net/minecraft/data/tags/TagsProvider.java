@@ -13,7 +13,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.core.Registry;
@@ -21,7 +21,6 @@ import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.SetTag;
 import net.minecraft.tags.Tag;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -43,15 +42,15 @@ public abstract class TagsProvider<T> implements DataProvider {
     public void run(HashCache hashCache) {
         this.builders.clear();
         this.addTags();
-        Tag<T> tag = SetTag.empty();
-        Function<ResourceLocation, Tag<T>> function = (resourceLocation) -> {
-            return this.builders.containsKey(resourceLocation) ? tag : null;
-        };
-        Function<ResourceLocation, T> function2 = (resourceLocation) -> {
-            return this.registry.getOptional(resourceLocation).orElse((Object)null);
-        };
         this.builders.forEach((resourceLocation, builder) -> {
-            List<Tag.BuilderEntry> list = (List)builder.getUnresolvedEntries(function, function2).collect(Collectors.toList());
+            List<Tag.BuilderEntry> list = (List)builder.getEntries().filter((builderEntry) -> {
+                Tag.Entry var10000 = builderEntry.getEntry();
+                Registry var10001 = this.registry;
+                Predicate var2 = var10001::containsKey;
+                Map var10002 = this.builders;
+                var10002.getClass();
+                return !var10000.verifyIfPresent(var2, var10002::containsKey);
+            }).collect(Collectors.toList());
             if (!list.isEmpty()) {
                 throw new IllegalArgumentException(String.format("Couldn't define tag %s as it is missing following references: %s", resourceLocation, list.stream().map(Objects::toString).collect(Collectors.joining(","))));
             } else {
@@ -64,20 +63,20 @@ public abstract class TagsProvider<T> implements DataProvider {
                     if (!Objects.equals(hashCache.getHash(path), string2) || !Files.exists(path, new LinkOption[0])) {
                         Files.createDirectories(path.getParent());
                         BufferedWriter bufferedWriter = Files.newBufferedWriter(path);
-                        Throwable var12 = null;
+                        Throwable var10 = null;
 
                         try {
                             bufferedWriter.write(string);
-                        } catch (Throwable var22) {
-                            var12 = var22;
-                            throw var22;
+                        } catch (Throwable var20) {
+                            var10 = var20;
+                            throw var20;
                         } finally {
                             if (bufferedWriter != null) {
-                                if (var12 != null) {
+                                if (var10 != null) {
                                     try {
                                         bufferedWriter.close();
-                                    } catch (Throwable var21) {
-                                        var12.addSuppressed(var21);
+                                    } catch (Throwable var19) {
+                                        var10.addSuppressed(var19);
                                     }
                                 } else {
                                     bufferedWriter.close();
@@ -88,8 +87,8 @@ public abstract class TagsProvider<T> implements DataProvider {
                     }
 
                     hashCache.putNew(path, string2);
-                } catch (IOException var24) {
-                    LOGGER.error((String)"Couldn't save tags to {}", (Object)path, (Object)var24);
+                } catch (IOException var22) {
+                    LOGGER.error((String)"Couldn't save tags to {}", (Object)path, (Object)var22);
                 }
 
             }

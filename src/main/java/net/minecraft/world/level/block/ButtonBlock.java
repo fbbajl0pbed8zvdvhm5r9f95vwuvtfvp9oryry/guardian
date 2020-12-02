@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -94,6 +95,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
         } else {
             this.press(blockState, level, blockPos);
             this.playSound(player, level, blockPos, true);
+            level.gameEvent(player, GameEvent.BLOCK_PRESS, blockPos);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
     }
@@ -140,6 +142,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
                 serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(POWERED, false), 3);
                 this.updateNeighbours(blockState, serverLevel, blockPos);
                 this.playSound((Player)null, serverLevel, blockPos, false);
+                serverLevel.gameEvent(GameEvent.BLOCK_UNPRESS, blockPos);
             }
 
         }
@@ -159,6 +162,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
             level.setBlock(blockPos, (BlockState)blockState.setValue(POWERED, bl), 3);
             this.updateNeighbours(blockState, level, blockPos);
             this.playSound((Player)null, level, blockPos, bl);
+            level.gameEvent((Entity)list.stream().findFirst().orElse((Object)null), bl ? GameEvent.BLOCK_PRESS : GameEvent.BLOCK_UNPRESS, blockPos);
         }
 
         if (bl) {

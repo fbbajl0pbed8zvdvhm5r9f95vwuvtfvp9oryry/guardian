@@ -44,7 +44,7 @@ public final class ImprovedNoise {
         double t = Mth.smoothstep(q);
         double w;
         if (g != 0.0) {
-            double u = Math.min(h, p);
+            double u = h < 0.0 ? 0.0 : Math.min(h, p);
             w = (double)Mth.floor(u / g) * g;
         } else {
             w = 0.0;

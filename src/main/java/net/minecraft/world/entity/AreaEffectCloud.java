@@ -48,7 +48,9 @@ public class AreaEffectCloud extends Entity {
     private int durationOnUse;
     private float radiusOnUse;
     private float radiusPerTick;
+    @Nullable
     private LivingEntity owner;
+    @Nullable
     private UUID ownerUUID;
 
     public AreaEffectCloud(EntityType<? extends AreaEffectCloud> entityType, Level level) {
@@ -227,20 +229,14 @@ public class AreaEffectCloud extends Entity {
             }
 
             if (this.tickCount % 5 == 0) {
-                Iterator<Map.Entry<Entity, Integer>> iterator = this.victims.entrySet().iterator();
-
-                while(iterator.hasNext()) {
-                    Map.Entry<Entity, Integer> entry = (Map.Entry)iterator.next();
-                    if (this.tickCount >= (Integer)entry.getValue()) {
-                        iterator.remove();
-                    }
-                }
-
+                this.victims.entrySet().removeIf((entry) -> {
+                    return this.tickCount >= (Integer)entry.getValue();
+                });
                 List<MobEffectInstance> list = Lists.newArrayList();
-                Iterator var22 = this.potion.getEffects().iterator();
+                Iterator var20 = this.potion.getEffects().iterator();
 
-                while(var22.hasNext()) {
-                    MobEffectInstance mobEffectInstance = (MobEffectInstance)var22.next();
+                while(var20.hasNext()) {
+                    MobEffectInstance mobEffectInstance = (MobEffectInstance)var20.next();
                     list.add(new MobEffectInstance(mobEffectInstance.getEffect(), mobEffectInstance.getDuration() / 4, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()));
                 }
 
@@ -250,7 +246,7 @@ public class AreaEffectCloud extends Entity {
                 } else {
                     List<LivingEntity> list2 = this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox());
                     if (!list2.isEmpty()) {
-                        Iterator var25 = list2.iterator();
+                        Iterator var23 = list2.iterator();
 
                         while(true) {
                             LivingEntity livingEntity;
@@ -258,11 +254,11 @@ public class AreaEffectCloud extends Entity {
                             do {
                                 do {
                                     do {
-                                        if (!var25.hasNext()) {
+                                        if (!var23.hasNext()) {
                                             return;
                                         }
 
-                                        livingEntity = (LivingEntity)var25.next();
+                                        livingEntity = (LivingEntity)var23.next();
                                     } while(this.victims.containsKey(livingEntity));
                                 } while(!livingEntity.isAffectedByPotions());
 
@@ -398,7 +394,7 @@ public class AreaEffectCloud extends Entity {
             compoundTag.putInt("Color", this.getColor());
         }
 
-        if (this.potion != Potions.EMPTY && this.potion != null) {
+        if (this.potion != Potions.EMPTY) {
             compoundTag.putString("Potion", Registry.POTION.getKey(this.potion).toString());
         }
 

@@ -837,12 +837,14 @@ public class Gui extends GuiComponent {
             int fb;
             for(z = Mth.ceil((f + (float)p) / 2.0F) - 1; z >= 0; --z) {
                 ab = 16;
-                if (player.hasEffect(MobEffects.POISON)) {
-                    ab += 36;
-                } else if (player.hasEffect(MobEffects.WITHER)) {
-                    ab += 72;
-                } else if (player.isFullyFrozen()) {
-                    ab += 126;
+                if (u <= 0) {
+                    if (player.hasEffect(MobEffects.POISON)) {
+                        ab += 36;
+                    } else if (player.hasEffect(MobEffects.WITHER)) {
+                        ab += 72;
+                    } else if (player.isFullyFrozen()) {
+                        ab += 126;
+                    }
                 }
 
                 hb = 0;

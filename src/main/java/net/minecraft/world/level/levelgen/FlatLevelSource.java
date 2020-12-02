@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -52,7 +51,7 @@ public class FlatLevelSource extends ChunkGenerator {
             }
         }
 
-        return blockStates.length;
+        return this.settings.getMinBuildHeight() + blockStates.length;
     }
 
     public void fillFromNoise(LevelAccessor levelAccessor, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess) {
@@ -91,8 +90,8 @@ public class FlatLevelSource extends ChunkGenerator {
         return 0;
     }
 
-    public BlockGetter getBaseColumn(int i, int j) {
-        return new NoiseColumn((BlockState[])Arrays.stream(this.settings.getLayers()).map((blockState) -> {
+    public NoiseColumn getBaseColumn(int i, int j) {
+        return new NoiseColumn(0, (BlockState[])Arrays.stream(this.settings.getLayers()).map((blockState) -> {
             return blockState == null ? Blocks.AIR.defaultBlockState() : blockState;
         }).toArray((ix) -> {
             return new BlockState[ix];
