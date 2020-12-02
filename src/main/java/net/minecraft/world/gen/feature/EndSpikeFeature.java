@@ -23,6 +23,7 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
@@ -61,7 +62,7 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
         int i = spike.getRadius();
 
         for (BlockPos blockPos : BlockPos.iterate(
-            new BlockPos(spike.getCenterX() - i, world.getBottomHeightLimit(), spike.getCenterZ() - i),
+            new BlockPos(spike.getCenterX() - i, world.getSectionCount(), spike.getCenterZ() - i),
             new BlockPos(spike.getCenterX() + i, spike.getHeight() + 10, spike.getCenterZ() + i)
         )) {
             if (blockPos.getSquaredDistance(spike.getCenterX(), blockPos.getY(), spike.getCenterZ(), false) <= i * i + 1 && blockPos.getY() < spike.getHeight()
@@ -133,7 +134,9 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
             this.radius = radius;
             this.height = height;
             this.guarded = guarded;
-            this.boundingBox = new Box(centerX - radius, 0.0, centerZ - radius, centerX + radius, 256.0, centerZ + radius);
+            this.boundingBox = new Box(
+                centerX - radius, DimensionType.field_28136, centerZ - radius, centerX + radius, DimensionType.field_28135, centerZ + radius
+            );
         }
 
         public boolean isInChunk(BlockPos pos) {

@@ -180,7 +180,7 @@ public final class Biome {
             return false;
         }
 
-        if (pos.getY() >= world.getBottomHeightLimit() && pos.getY() < world.getTopHeightLimit() && world.getLightLevel(LightType.BLOCK, pos) < 10) {
+        if (pos.getY() >= world.getSectionCount() && pos.getY() < world.getTopHeightLimit() && world.getLightLevel(LightType.BLOCK, pos) < 10) {
             BlockState blockState = world.getBlockState(pos);
             FluidState fluidState = world.getFluidState(pos);
             if (fluidState.getFluid() == Fluids.WATER && blockState.getBlock() instanceof FluidBlock) {
@@ -203,9 +203,7 @@ public final class Biome {
             return false;
         }
 
-        if (blockPos.getY() >= world.getBottomHeightLimit()
-            && blockPos.getY() < world.getTopHeightLimit()
-            && world.getLightLevel(LightType.BLOCK, blockPos) < 10) {
+        if (blockPos.getY() >= world.getSectionCount() && blockPos.getY() < world.getTopHeightLimit() && world.getLightLevel(LightType.BLOCK, blockPos) < 10) {
             BlockState blockState = world.getBlockState(blockPos);
             if (blockState.isAir() && Blocks.SNOW.getDefaultState().canPlaceAt(world, blockPos)) {
                 return true;
@@ -236,6 +234,7 @@ public final class Biome {
                     int o = ChunkSectionPos.getBlockCoord(m);
 
                     try {
+                        int p = region.getSectionCount() + 1;
                         structureAccessor.getStructuresWithChildren(ChunkSectionPos.from(pos), structureFeature)
                             .forEach(
                                 structureStart -> structureStart.generateStructure(
@@ -243,7 +242,7 @@ public final class Biome {
                                     structureAccessor,
                                     chunkGenerator,
                                     random,
-                                    new BlockBox(n, region.getBottomHeightLimit() + 1, o, n + 15, region.getTopHeightLimit(), o + 15),
+                                    new BlockBox(n, p, o, n + 15, region.getTopHeightLimit(), o + 15),
                                     new ChunkPos(l, m)
                                 )
                             );

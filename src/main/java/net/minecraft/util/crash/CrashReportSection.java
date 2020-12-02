@@ -50,7 +50,7 @@ public class CrashReportSection {
             int p = j & 15;
             int q = k & 15;
             int r = ChunkSectionPos.getBlockCoord(l);
-            int s = heightLimitView.getBottomHeightLimit();
+            int s = heightLimitView.getSectionCount();
             int t = ChunkSectionPos.getBlockCoord(n);
             int u = ChunkSectionPos.getBlockCoord(l + 1) - 1;
             int v = heightLimitView.getTopHeightLimit() - 1;
@@ -72,7 +72,7 @@ public class CrashReportSection {
             int bb = (x + 1 << 5) - 1;
             int cb = (y + 1 << 5) - 1;
             int db = x << 9;
-            int eb = heightLimitView.getBottomHeightLimit();
+            int eb = heightLimitView.getSectionCount();
             int fb = y << 9;
             int gb = (x + 1 << 9) - 1;
             int hb = heightLimitView.getTopHeightLimit() - 1;

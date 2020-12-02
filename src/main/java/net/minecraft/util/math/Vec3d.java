@@ -1,19 +1,27 @@
 package net.minecraft.util.math;
 
+import com.mojang.serialization.Codec;
 import java.util.EnumSet;
+import java.util.stream.DoubleStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5699;
+import net.minecraft.util.Util;
 
 /**
  * An immutable vector composed of 3 doubles.
  */
 public class Vec3d implements Position {
+    public static final Codec<Vec3d> field_28243 = class_5699.field_28095
+        .<Vec3d>comapFlatMap(
+            doubleStream -> Util.method_33141(doubleStream, 3).map(ds -> new Vec3d(ds[0], ds[1], ds[2])), vec3d -> DoubleStream.of(vec3d.x, vec3d.y, vec3d.z)
+        )
+        .stable();
     public static final Vec3d ZERO = new Vec3d(0.0, 0.0, 0.0);
     public final double x;
     public final double y;
     public final double z;
 
-    @Environment(EnvType.CLIENT)
     public static Vec3d unpackRgb(int rgb) {
         double d = (rgb >> 16 & 0xFF) / 255.0;
         double e = (rgb >> 8 & 0xFF) / 255.0;
@@ -109,13 +117,13 @@ public class Vec3d implements Position {
         return this.multiply(mult, mult, mult);
     }
 
-    public Vec3d multiply(Vec3d mult) {
-        return this.multiply(mult.x, mult.y, mult.z);
-    }
-
     @Environment(EnvType.CLIENT)
     public Vec3d negate() {
         return this.multiply(-1.0);
+    }
+
+    public Vec3d multiply(Vec3d mult) {
+        return this.multiply(mult.x, mult.y, mult.z);
     }
 
     public Vec3d multiply(double multX, double multY, double multZ) {
@@ -170,6 +178,11 @@ public class Vec3d implements Position {
         return new Vec3d(d, e, h);
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec3d method_33068(Vec3d vec3d, double d) {
+        return new Vec3d(MathHelper.lerp(d, this.x, vec3d.x), MathHelper.lerp(d, this.y, vec3d.y), MathHelper.lerp(d, this.z, vec3d.z));
+    }
+
     public Vec3d rotateY(float angle) {
         float f = MathHelper.cos(angle);
         float g = MathHelper.sin(angle);
@@ -177,6 +190,13 @@ public class Vec3d implements Position {
         double e = this.y;
         double h = this.z * f - this.x * g;
         return new Vec3d(d, e, h);
+    }
+
+    public Vec3d floorAlongAxes(EnumSet<Direction.Axis> axes) {
+        double d = axes.contains(Direction.Axis.X) ? MathHelper.floor(this.x) : this.x;
+        double e = axes.contains(Direction.Axis.Y) ? MathHelper.floor(this.y) : this.y;
+        double f = axes.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
+        return new Vec3d(d, e, f);
     }
 
     @Environment(EnvType.CLIENT)
@@ -201,13 +221,6 @@ public class Vec3d implements Position {
         float h = -MathHelper.cos(-pitch * (float) (Math.PI / 180.0));
         float i = MathHelper.sin(-pitch * (float) (Math.PI / 180.0));
         return new Vec3d(g * h, i, f * h);
-    }
-
-    public Vec3d floorAlongAxes(EnumSet<Direction.Axis> axes) {
-        double d = axes.contains(Direction.Axis.X) ? MathHelper.floor(this.x) : this.x;
-        double e = axes.contains(Direction.Axis.Y) ? MathHelper.floor(this.y) : this.y;
-        double f = axes.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
-        return new Vec3d(d, e, f);
     }
 
     public double getComponentAlongAxis(Direction.Axis axis) {

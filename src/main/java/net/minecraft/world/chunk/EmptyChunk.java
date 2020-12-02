@@ -1,28 +1,20 @@
 package net.minecraft.world.chunk;
 
-import java.util.Arrays;
 import javax.annotation.Nullable;
+import net.minecraft.class_2812$class_5706;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.server.world.ChunkHolder;
-import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.BuiltinBiomes;
-import net.minecraft.world.biome.source.BiomeArray;
-import net.minecraft.world.chunk.light.LightingProvider;
 
 public class EmptyChunk extends WorldChunk {
-    private static final Biome[] BIOMES = Util.make(new Biome[BiomeArray.DEFAULT_LENGTH], biomes -> Arrays.fill(biomes, BuiltinBiomes.PLAINS));
-
     public EmptyChunk(World world, ChunkPos pos) {
-        super(world, pos, new BiomeArray(world.getRegistryManager().get(Registry.BIOME_KEY), BIOMES));
+        super(world, pos, new class_2812$class_5706(world));
     }
 
     @Override
@@ -39,12 +31,6 @@ public class EmptyChunk extends WorldChunk {
     @Override
     public FluidState getFluidState(BlockPos pos) {
         return Fluids.EMPTY.getDefaultState();
-    }
-
-    @Nullable
-    @Override
-    public LightingProvider getLightingProvider() {
-        return null;
     }
 
     @Override

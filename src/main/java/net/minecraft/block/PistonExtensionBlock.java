@@ -47,9 +47,9 @@ public class PistonExtensionBlock extends BlockWithEntity {
     }
 
     public static BlockEntity createBlockEntityPiston(
-        BlockPos blockPos, BlockState blockState, BlockState blockState2, Direction direction, boolean bl, boolean bl2
+        BlockPos pos, BlockState state, BlockState pushedBlock, Direction facing, boolean extending, boolean source
     ) {
-        return new PistonBlockEntity(blockPos, blockState, blockState2, direction, bl, bl2);
+        return new PistonBlockEntity(pos, state, pushedBlock, facing, extending, source);
     }
 
     @Nullable

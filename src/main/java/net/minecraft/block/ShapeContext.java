@@ -22,6 +22,6 @@ public interface ShapeContext {
 
     boolean isHolding(Item item);
 
-    boolean method_27866(FluidState state, FlowableFluid fluid);
+    boolean canWalkOnFluid(FluidState state, FlowableFluid fluid);
 }
 

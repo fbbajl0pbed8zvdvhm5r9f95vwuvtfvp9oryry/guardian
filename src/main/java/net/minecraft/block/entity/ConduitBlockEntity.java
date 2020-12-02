@@ -47,10 +47,10 @@ public class ConduitBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void fromTag(CompoundTag compoundTag) {
-        super.fromTag(compoundTag);
-        if (compoundTag.containsUuid("Target")) {
-            this.targetUuid = compoundTag.getUuid("Target");
+    public void fromTag(CompoundTag tag) {
+        super.fromTag(tag);
+        if (tag.containsUuid("Target")) {
+            this.targetUuid = tag.getUuid("Target");
         } else {
             this.targetUuid = null;
         }
@@ -171,7 +171,7 @@ public class ConduitBlockEntity extends BlockEntity {
         int k = blockPos.getX();
         int l = blockPos.getY();
         int m = blockPos.getZ();
-        Box box = new Box(k, l, m, k + 1, l + 1, m + 1).expand(j).stretch(0.0, world.getTopHeightLimit(), 0.0);
+        Box box = new Box(k, l, m, k + 1, l + 1, m + 1).expand(j).stretch(0.0, world.getBottomSectionLimit(), 0.0);
         List<PlayerEntity> list2 = world.getNonSpectatingEntities(PlayerEntity.class, box);
         if (!list2.isEmpty()) {
             for (PlayerEntity playerEntity : list2) {

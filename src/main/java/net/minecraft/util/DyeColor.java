@@ -34,8 +34,6 @@ public enum DyeColor implements StringIdentifiable {
     private final int id;
     private final String name;
     private final MapColor mapColor;
-    private final int color;
-    private final int colorSwapped;
     private final float[] colorComponents;
     private final int fireworkColor;
     private final int signColor;
@@ -43,13 +41,11 @@ public enum DyeColor implements StringIdentifiable {
     DyeColor(int woolId, String name, int color, MapColor mapColor, int fireworkColor, int signColor) {
         this.id = woolId;
         this.name = name;
-        this.color = color;
         this.mapColor = mapColor;
         this.signColor = signColor;
         int i = (color & 0xFF0000) >> 16;
         int j = (color & 0xFF00) >> 8;
         int k = (color & 0xFF) >> 0;
-        this.colorSwapped = k << 16 | j << 8 | i << 0;
         this.colorComponents = new float[]{i / 255.0F, j / 255.0F, k / 255.0F};
         this.fireworkColor = fireworkColor;
     }

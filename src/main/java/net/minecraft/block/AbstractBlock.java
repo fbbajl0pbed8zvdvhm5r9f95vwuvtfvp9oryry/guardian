@@ -194,6 +194,10 @@ public abstract class AbstractBlock {
         return AbstractBlock.OffsetType.NONE;
     }
 
+    public float getMaxModelOffset() {
+        return 0.25F;
+    }
+
     /**
      * Applies a block rotation to a block state.
      * 
@@ -235,14 +239,14 @@ public abstract class AbstractBlock {
     }
 
     @Deprecated
-    public VoxelShape getCullingShape(BlockState state, BlockView world, BlockPos pos) {
-        return state.getOutlineShape(world, pos);
-    }
-
-    @Deprecated
     @Environment(EnvType.CLIENT)
     public long getRenderingSeed(BlockState state, BlockPos pos) {
         return MathHelper.hashCode(pos);
+    }
+
+    @Deprecated
+    public VoxelShape getCullingShape(BlockState state, BlockView world, BlockPos pos) {
+        return state.getOutlineShape(world, pos);
     }
 
     @Deprecated
@@ -276,14 +280,14 @@ public abstract class AbstractBlock {
     }
 
     @Deprecated
-    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
-        return 0;
-    }
-
-    @Deprecated
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLightLevel(BlockState state, BlockView world, BlockPos pos) {
         return state.isFullCube(world, pos) ? 0.2F : 1.0F;
+    }
+
+    @Deprecated
+    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+        return 0;
     }
 
     @Deprecated
@@ -571,17 +575,18 @@ public abstract class AbstractBlock {
         }
 
         public Vec3d getModelOffset(BlockView world, BlockPos pos) {
-            AbstractBlock.OffsetType offsetType = this.getBlock().getOffsetType();
+            Block block = this.getBlock();
+            AbstractBlock.OffsetType offsetType = block.getOffsetType();
             if (offsetType == AbstractBlock.OffsetType.NONE) {
                 return Vec3d.ZERO;
             }
 
             long l = MathHelper.hashCode(pos.getX(), 0, pos.getZ());
-            return new Vec3d(
-                ((float)(l & 15L) / 15.0F - 0.5) * 0.5,
-                offsetType == AbstractBlock.OffsetType.XYZ ? ((float)(l >> 4 & 15L) / 15.0F - 1.0) * 0.2 : 0.0,
-                ((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5
-            );
+            float f = block.getMaxModelOffset();
+            double d = MathHelper.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+            double e = offsetType == AbstractBlock.OffsetType.XYZ ? ((float)(l >> 4 & 15L) / 15.0F - 1.0) * 0.2 : 0.0;
+            double g = MathHelper.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+            return new Vec3d(d, e, g);
         }
 
         public boolean onSyncedBlockEvent(World world, BlockPos pos, int type, int data) {
@@ -1036,8 +1041,8 @@ public abstract class AbstractBlock {
             return this;
         }
 
-        public AbstractBlock.Settings mapColor(MapColor mapColor) {
-            this.mapColorProvider = blockState -> mapColor;
+        public AbstractBlock.Settings mapColor(MapColor color) {
+            this.mapColorProvider = state -> color;
             return this;
         }
     }

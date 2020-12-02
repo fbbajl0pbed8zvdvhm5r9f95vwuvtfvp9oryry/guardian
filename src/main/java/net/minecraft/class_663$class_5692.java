@@ -26,7 +26,7 @@ class class_663$class_5692 extends BlockLeakParticle.ContinuousFalling {
             SoundEvent soundEvent = this.method_32791() == Fluids.LAVA
                 ? SoundEvents.BLOCK_POINTED_DRIPSTONE_DRIP_LAVA
                 : SoundEvents.BLOCK_POINTED_DRIPSTONE_DRIP_WATER;
-            float f = MathHelper.method_32750(this.random, 0.3F, 1.0F);
+            float f = MathHelper.nextBetween(this.random, 0.3F, 1.0F);
             this.world.playSound(this.x, this.y, this.z, soundEvent, SoundCategory.BLOCKS, f, 1.0F, false);
         }
     }

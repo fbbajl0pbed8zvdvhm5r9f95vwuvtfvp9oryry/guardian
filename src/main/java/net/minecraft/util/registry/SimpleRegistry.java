@@ -26,8 +26,6 @@ import java.util.Random;
 import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.dynamic.RegistryCodec;
@@ -157,8 +155,8 @@ public class SimpleRegistry<T> extends MutableRegistry<T> {
     }
 
     @Override
-    public Lifecycle getEntryLifecycle(T object) {
-        return this.entryToLifecycle.get(object);
+    public Lifecycle getEntryLifecycle(T entry) {
+        return this.entryToLifecycle.get(entry);
     }
 
     @Override
@@ -201,7 +199,6 @@ public class SimpleRegistry<T> extends MutableRegistry<T> {
         return Util.getRandom((T[])this.randomEntries, random);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean containsId(Identifier id) {
         return this.idToEntry.containsKey(id);

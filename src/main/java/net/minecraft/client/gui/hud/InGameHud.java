@@ -790,12 +790,14 @@ public class InGameHud extends DrawableHelper {
 
             for (int z = MathHelper.ceil((f + p) / 2.0F) - 1; z >= 0; z--) {
                 int ab = 16;
-                if (playerEntity.hasStatusEffect(StatusEffects.POISON)) {
-                    ab += 36;
-                } else if (playerEntity.hasStatusEffect(StatusEffects.WITHER)) {
-                    ab += 72;
-                } else if (playerEntity.isFreezing()) {
-                    ab += 126;
+                if (u <= 0) {
+                    if (playerEntity.hasStatusEffect(StatusEffects.POISON)) {
+                        ab += 36;
+                    } else if (playerEntity.hasStatusEffect(StatusEffects.WITHER)) {
+                        ab += 72;
+                    } else if (playerEntity.isFreezing()) {
+                        ab += 126;
+                    }
                 }
 
                 int bb = 0;

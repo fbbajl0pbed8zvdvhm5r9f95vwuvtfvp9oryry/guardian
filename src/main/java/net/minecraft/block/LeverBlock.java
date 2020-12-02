@@ -20,6 +20,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.event.GameEvent;
 
 public class LeverBlock extends WallMountedBlock {
     public static final BooleanProperty POWERED = Properties.POWERED;
@@ -85,6 +86,7 @@ public class LeverBlock extends WallMountedBlock {
             BlockState blockState2 = this.method_21846(state, world, pos);
             float f = blockState2.get(POWERED) ? 0.6F : 0.5F;
             world.playSound(null, pos, SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.BLOCKS, 0.3F, f);
+            world.emitGameEvent(player, blockState2.get(POWERED) ? GameEvent.BLOCK_SWITCH : GameEvent.BLOCK_UNSWITCH, pos);
             return ActionResult.CONSUME;
         }
     }
@@ -102,7 +104,7 @@ public class LeverBlock extends WallMountedBlock {
         double d = pos.getX() + 0.5 + 0.1 * direction.getOffsetX() + 0.2 * direction2.getOffsetX();
         double e = pos.getY() + 0.5 + 0.1 * direction.getOffsetY() + 0.2 * direction2.getOffsetY();
         double f = pos.getZ() + 0.5 + 0.1 * direction.getOffsetZ() + 0.2 * direction2.getOffsetZ();
-        world.addParticle(new DustParticleEffect(1.0F, 0.0F, 0.0F, alpha), d, e, f, 0.0, 0.0, 0.0);
+        world.addParticle(new DustParticleEffect(DustParticleEffect.RED, alpha), d, e, f, 0.0, 0.0, 0.0);
     }
 
     @Environment(EnvType.CLIENT)

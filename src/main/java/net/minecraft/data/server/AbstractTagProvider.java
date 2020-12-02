@@ -11,13 +11,11 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.data.DataCache;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.tag.SetTag;
 import net.minecraft.tag.Tag;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.Registry;
@@ -42,13 +40,12 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
     public void run(DataCache cache) {
         this.tagBuilders.clear();
         this.configure();
-        Tag<T> tag = SetTag.empty();
-        Function<Identifier, Tag<T>> function = identifier -> this.tagBuilders.containsKey(identifier) ? tag : null;
-        Function<Identifier, T> function2 = identifier -> this.registry.getOrEmpty(identifier).orElse(null);
         this.tagBuilders
             .forEach(
                 (identifier, builder) -> {
-                    List<Tag.TrackedEntry> list = builder.streamUnresolvedEntries(function, function2).collect(Collectors.toList());
+                    List<Tag.TrackedEntry> list = builder.streamEntries()
+                        .filter(trackedEntry -> !trackedEntry.getEntry().method_32832(this.registry::containsId, this.tagBuilders::containsKey))
+                        .collect(Collectors.toList());
                     if (!list.isEmpty()) {
                         throw new IllegalArgumentException(
                             String.format(
@@ -81,7 +78,7 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
             );
     }
 
-    protected abstract Path getOutput(Identifier identifier);
+    protected abstract Path getOutput(Identifier id);
 
     protected AbstractTagProvider.ObjectBuilder<T> getOrCreateTagBuilder(Tag.Identified<T> identified) {
         Tag.Builder builder = this.method_27169(identified);

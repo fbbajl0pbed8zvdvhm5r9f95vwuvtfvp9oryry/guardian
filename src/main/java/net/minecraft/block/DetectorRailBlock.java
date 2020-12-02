@@ -30,7 +30,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
 
     public DetectorRailBlock(AbstractBlock.Settings settings) {
         super(true, settings);
-        this.setDefaultState(this.stateManager.getDefaultState().with(POWERED, false).with(SHAPE, RailShape.NORTH_SOUTH).with(field_27096, false));
+        this.setDefaultState(this.stateManager.getDefaultState().with(POWERED, false).with(SHAPE, RailShape.NORTH_SOUTH).with(WATERLOGGED, false));
     }
 
     @Override
@@ -276,7 +276,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(SHAPE, POWERED, field_27096);
+        builder.add(SHAPE, POWERED, WATERLOGGED);
     }
 }
 

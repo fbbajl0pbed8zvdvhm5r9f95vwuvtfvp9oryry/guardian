@@ -72,7 +72,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                         BlockPos blockPos3 = blockPos.add(v, w, x);
                         BlockState blockState = structureWorldAccess.getBlockState(blockPos3);
                         if (v == k || w == -1 || x == p || v == l || w == 4 || x == q) {
-                            if (blockPos3.getY() >= structureWorldAccess.getBottomHeightLimit()
+                            if (blockPos3.getY() >= structureWorldAccess.getSectionCount()
                                 && !structureWorldAccess.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
                                 structureWorldAccess.setBlockState(blockPos3, AIR, 2);
                             } else if (blockState.getMaterial().isSolid() && !blockState.isOf(Blocks.CHEST)) {

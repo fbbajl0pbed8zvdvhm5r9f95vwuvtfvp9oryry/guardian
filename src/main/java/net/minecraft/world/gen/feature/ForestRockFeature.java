@@ -19,7 +19,7 @@ public class ForestRockFeature extends Feature<SingleStateFeatureConfig> {
         BlockPos blockPos,
         SingleStateFeatureConfig singleStateFeatureConfig
     ) {
-        while (blockPos.getY() > structureWorldAccess.getBottomHeightLimit() + 3) {
+        while (blockPos.getY() > structureWorldAccess.getSectionCount() + 3) {
             if (!structureWorldAccess.isAir(blockPos.down())) {
                 BlockState blockState = structureWorldAccess.getBlockState(blockPos.down());
                 if (isSoil(blockState) || isStone(blockState)) {
@@ -30,7 +30,7 @@ public class ForestRockFeature extends Feature<SingleStateFeatureConfig> {
             blockPos = blockPos.down();
         }
 
-        if (blockPos.getY() <= structureWorldAccess.getBottomHeightLimit() + 3) {
+        if (blockPos.getY() <= structureWorldAccess.getSectionCount() + 3) {
             return false;
         }
 

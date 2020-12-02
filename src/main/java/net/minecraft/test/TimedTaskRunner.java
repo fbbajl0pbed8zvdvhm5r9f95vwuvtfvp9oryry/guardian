@@ -11,15 +11,15 @@ public class TimedTaskRunner {
     public void runSilently(long tick) {
         try {
             this.runTasks(tick);
-        } catch (Exception var4) {
+        } catch (TimeMismatchException var4) {
         }
     }
 
     public void runReported(long tick) {
         try {
             this.runTasks(tick);
-        } catch (Exception exception) {
-            this.test.fail(exception);
+        } catch (TimeMismatchException timeMismatchException) {
+            this.test.fail(timeMismatchException);
         }
     }
 
