@@ -17,8 +17,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -36,66 +34,52 @@ public class TagLoader<T> {
     private static final int PATH_SUFFIX_LENGTH = ".json".length();
     private final Function<ResourceLocation, Optional<T>> idToValue;
     private final String directory;
-    private final String name;
 
-    public TagLoader(Function<ResourceLocation, Optional<T>> function, String string, String string2) {
+    public TagLoader(Function<ResourceLocation, Optional<T>> function, String string) {
         this.idToValue = function;
         this.directory = string;
-        this.name = string2;
     }
 
-    public CompletableFuture<Map<ResourceLocation, Tag.Builder>> prepare(ResourceManager resourceManager, Executor executor) {
-        return CompletableFuture.supplyAsync(
-            () -> {
-                Map<ResourceLocation, Tag.Builder> map = Maps.newHashMap();
+    public Map<ResourceLocation, Tag.Builder> load(ResourceManager resourceManager) {
+        Map<ResourceLocation, Tag.Builder> map = Maps.newHashMap();
 
-                for (ResourceLocation resourceLocation : resourceManager.listResources(this.directory, stringx -> stringx.endsWith(".json"))) {
-                    String string = resourceLocation.getPath();
-                    ResourceLocation resourceLocation2 = new ResourceLocation(
-                        resourceLocation.getNamespace(), string.substring(this.directory.length() + 1, string.length() - PATH_SUFFIX_LENGTH)
-                    );
+        for (ResourceLocation resourceLocation : resourceManager.listResources(this.directory, stringx -> stringx.endsWith(".json"))) {
+            String string = resourceLocation.getPath();
+            ResourceLocation resourceLocation2 = new ResourceLocation(
+                resourceLocation.getNamespace(), string.substring(this.directory.length() + 1, string.length() - PATH_SUFFIX_LENGTH)
+            );
 
-                    try {
-                        for (Resource resource : resourceManager.getResources(resourceLocation)) {
-                            try (
-                                InputStream inputStream = resource.getInputStream();
-                                Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                            ) {
-                                JsonObject jsonObject = GsonHelper.fromJson(GSON, reader, JsonObject.class);
-                                if (jsonObject == null) {
-                                    LOGGER.error(
-                                        "Couldn't load {} tag list {} from {} in data pack {} as it is empty or null",
-                                        this.name,
-                                        resourceLocation2,
-                                        resourceLocation,
-                                        resource.getSourceName()
-                                    );
-                                } else {
-                                    map.computeIfAbsent(resourceLocation2, resourceLocationx -> Tag.Builder.tag())
-                                        .addFromJson(jsonObject, resource.getSourceName());
-                                }
-                            } catch (IOException | RuntimeException exception) {
-                                LOGGER.error(
-                                    "Couldn't read {} tag list {} from {} in data pack {}",
-                                    this.name,
-                                    resourceLocation2,
-                                    resourceLocation,
-                                    resource.getSourceName(),
-                                    exception
-                                );
-                            } finally {
-                                IOUtils.closeQuietly(resource);
-                            }
+            try {
+                for (Resource resource : resourceManager.getResources(resourceLocation)) {
+                    try (
+                        InputStream inputStream = resource.getInputStream();
+                        Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+                    ) {
+                        JsonObject jsonObject = GsonHelper.fromJson(GSON, reader, JsonObject.class);
+                        if (jsonObject == null) {
+                            LOGGER.error(
+                                "Couldn't load tag list {} from {} in data pack {} as it is empty or null",
+                                resourceLocation2,
+                                resourceLocation,
+                                resource.getSourceName()
+                            );
+                        } else {
+                            map.computeIfAbsent(resourceLocation2, resourceLocationx -> Tag.Builder.tag()).addFromJson(jsonObject, resource.getSourceName());
                         }
-                    } catch (IOException iOException) {
-                        LOGGER.error("Couldn't read {} tag list {} from {}", this.name, resourceLocation2, resourceLocation, iOException);
+                    } catch (IOException | RuntimeException exception) {
+                        LOGGER.error(
+                            "Couldn't read tag list {} from {} in data pack {}", resourceLocation2, resourceLocation, resource.getSourceName(), exception
+                        );
+                    } finally {
+                        IOUtils.closeQuietly(resource);
                     }
                 }
+            } catch (IOException iOException) {
+                LOGGER.error("Couldn't read tag list {} from {}", resourceLocation2, resourceLocation, iOException);
+            }
+        }
 
-                return map;
-            },
-            executor
-        );
+        return map;
     }
 
     private static void visitDependenciesAndElement(
@@ -131,7 +115,7 @@ public class TagLoader<T> {
         }
     }
 
-    public TagCollection<T> load(Map<ResourceLocation, Tag.Builder> map) {
+    public TagCollection<T> build(Map<ResourceLocation, Tag.Builder> map) {
         Map<ResourceLocation, Tag<T>> map2 = Maps.newHashMap();
         Function<ResourceLocation, Tag<T>> function = map2::get;
         Function<ResourceLocation, T> function2 = resourceLocation -> this.idToValue.apply(resourceLocation).orElse(null);
@@ -157,8 +141,7 @@ public class TagLoader<T> {
                     (resourceLocationx, builder) -> builder.build(function, function2)
                         .ifLeft(
                             collection -> LOGGER.error(
-                                "Couldn't load {} tag {} as it is missing following references: {}",
-                                this.name,
+                                "Couldn't load tag {} as it is missing following references: {}",
                                 resourceLocationx,
                                 collection.stream().map(Objects::toString).collect(Collectors.joining(","))
                             )
@@ -169,6 +152,10 @@ public class TagLoader<T> {
                 )
             );
         return TagCollection.of(map2);
+    }
+
+    public TagCollection<T> loadAndBuild(ResourceManager resourceManager) {
+        return this.build(this.load(resourceManager));
     }
 }
 

@@ -319,7 +319,7 @@ public class Brain<E extends LivingEntity> {
         this.addActivityAndRemoveMemoriesWhenStopped(activity, immutableList, set, Sets.newHashSet());
     }
 
-    private void addActivityAndRemoveMemoriesWhenStopped(
+    public void addActivityAndRemoveMemoriesWhenStopped(
         Activity activity,
         ImmutableList<? extends Pair<Integer, ? extends Behavior<? super E>>> immutableList,
         Set<Pair<MemoryModuleType<?>, MemoryStatus>> set,

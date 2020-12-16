@@ -78,13 +78,23 @@ public class VibrationListener implements GameEventListener {
     private boolean isValidVibration(GameEvent gameEvent, @Nullable Entity entity) {
         if (this.receivingEvent.isPresent()) {
             return false;
-        } else if (!GameEventTags.VIBRATIONS.contains(gameEvent)) {
-            return false;
-        } else {
-            return entity != null && GameEventTags.IGNORE_VIBRATIONS_STEPPING_CAREFULLY.contains(gameEvent) && entity.isSteppingCarefully()
-                ? false
-                : entity == null || !entity.isSpectator();
         }
+
+        if (!GameEventTags.VIBRATIONS.contains(gameEvent)) {
+            return false;
+        }
+
+        if (entity != null) {
+            if (GameEventTags.IGNORE_VIBRATIONS_STEPPING_CAREFULLY.contains(gameEvent) && entity.isSteppingCarefully()) {
+                return false;
+            }
+
+            if (entity.occludesVibrations()) {
+                return false;
+            }
+        }
+
+        return entity == null || !entity.isSpectator();
     }
 
     private void sendSignal(Level level, GameEvent gameEvent, BlockPos blockPos, BlockPos blockPos2) {
