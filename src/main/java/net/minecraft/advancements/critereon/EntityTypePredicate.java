@@ -35,7 +35,9 @@ public abstract class EntityTypePredicate {
             ResourceLocation resourceLocation2;
             if (string.startsWith("#")) {
                 resourceLocation2 = new ResourceLocation(string.substring(1));
-                return new TagPredicate(SerializationTags.getInstance().getEntityTypes().getTagOrEmpty(resourceLocation2));
+                return new TagPredicate(SerializationTags.getInstance().getTagOrThrow(Registry.ENTITY_TYPE_REGISTRY, resourceLocation2, (resourceLocation) -> {
+                    return new JsonSyntaxException("Unknown entity tag '" + resourceLocation + "'");
+                }));
             } else {
                 resourceLocation2 = new ResourceLocation(string);
                 EntityType<?> entityType = (EntityType)Registry.ENTITY_TYPE.getOptional(resourceLocation2).orElseThrow(() -> {
@@ -68,7 +70,9 @@ public abstract class EntityTypePredicate {
         }
 
         public JsonElement serializeToJson() {
-            return new JsonPrimitive("#" + SerializationTags.getInstance().getEntityTypes().getIdOrThrow(this.tag));
+            return new JsonPrimitive("#" + SerializationTags.getInstance().getIdOrThrow(Registry.ENTITY_TYPE_REGISTRY, this.tag, () -> {
+                return new IllegalStateException("Unknown entity type tag");
+            }));
         }
     }
 

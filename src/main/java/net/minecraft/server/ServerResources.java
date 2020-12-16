@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
@@ -29,14 +30,14 @@ public class ServerResources implements AutoCloseable {
     private final ServerAdvancementManager advancements;
     private final ServerFunctionLibrary functionLibrary;
 
-    public ServerResources(Commands.CommandSelection commandSelection, int i) {
+    public ServerResources(RegistryAccess registryAccess, Commands.CommandSelection commandSelection, int i) {
         this.resources = new SimpleReloadableResourceManager(PackType.SERVER_DATA);
         this.recipes = new RecipeManager();
-        this.tagManager = new TagManager();
         this.predicateManager = new PredicateManager();
         this.lootTables = new LootTables(this.predicateManager);
         this.itemModifierManager = new ItemModifierManager(this.predicateManager, this.lootTables);
         this.advancements = new ServerAdvancementManager(this.predicateManager);
+        this.tagManager = new TagManager(registryAccess);
         this.commands = new Commands(commandSelection);
         this.functionLibrary = new ServerFunctionLibrary(i, this.commands.getDispatcher());
         this.resources.registerReloadListener(this.tagManager);
@@ -84,8 +85,8 @@ public class ServerResources implements AutoCloseable {
         return this.resources;
     }
 
-    public static CompletableFuture<ServerResources> loadResources(List<PackResources> list, Commands.CommandSelection commandSelection, int i, Executor executor, Executor executor2) {
-        ServerResources serverResources = new ServerResources(commandSelection, i);
+    public static CompletableFuture<ServerResources> loadResources(List<PackResources> list, RegistryAccess registryAccess, Commands.CommandSelection commandSelection, int i, Executor executor, Executor executor2) {
+        ServerResources serverResources = new ServerResources(registryAccess, commandSelection, i);
         CompletableFuture<Unit> completableFuture = serverResources.resources.reload(executor, executor2, list, DATA_RELOAD_INITIAL_TASK);
         return completableFuture.whenComplete((unit, throwable) -> {
             if (throwable != null) {

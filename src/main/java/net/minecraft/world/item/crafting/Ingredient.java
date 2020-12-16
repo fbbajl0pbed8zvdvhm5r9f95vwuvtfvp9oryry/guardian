@@ -199,12 +199,10 @@ public final class Ingredient implements Predicate<ItemStack> {
                 return new ItemValue(new ItemStack(item));
             } else if (jsonObject.has("tag")) {
                 resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-                Tag<Item> tag = SerializationTags.getInstance().getItems().getTag(resourceLocation2);
-                if (tag == null) {
-                    throw new JsonSyntaxException("Unknown item tag '" + resourceLocation2 + "'");
-                } else {
-                    return new TagValue(tag);
-                }
+                Tag<Item> tag = SerializationTags.getInstance().getTagOrThrow(Registry.ITEM_REGISTRY, resourceLocation2, (resourceLocation) -> {
+                    return new JsonSyntaxException("Unknown item tag '" + resourceLocation + "'");
+                });
+                return new TagValue(tag);
             } else {
                 throw new JsonParseException("An ingredient entry needs either a tag or an item");
             }
@@ -232,7 +230,9 @@ public final class Ingredient implements Predicate<ItemStack> {
 
         public JsonObject serialize() {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("tag", SerializationTags.getInstance().getItems().getIdOrThrow(this.tag).toString());
+            jsonObject.addProperty("tag", SerializationTags.getInstance().getIdOrThrow(Registry.ITEM_REGISTRY, this.tag, () -> {
+                return new IllegalStateException("Unknown item tag");
+            }).toString());
             return jsonObject;
         }
     }

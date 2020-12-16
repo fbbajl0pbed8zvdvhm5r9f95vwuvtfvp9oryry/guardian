@@ -83,6 +83,10 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<Boolean> ATE_RECENTLY;
     public static final MemoryModuleType<BlockPos> NEAREST_REPELLENT;
     public static final MemoryModuleType<Boolean> PACIFIED;
+    public static final MemoryModuleType<Integer> PLAY_DEAD_TICKS;
+    public static final MemoryModuleType<Player> TEMPTING_PLAYER;
+    public static final MemoryModuleType<Integer> TEMPTATION_COOLDOWN_TICKS;
+    public static final MemoryModuleType<Boolean> IS_TEMPTED;
     private final Optional<Codec<ExpirableValue<U>>> codec;
 
     private MemoryModuleType(Optional<Codec<U>> optional) {
@@ -165,6 +169,10 @@ public class MemoryModuleType<U> {
         ATE_RECENTLY = register("ate_recently");
         NEAREST_REPELLENT = register("nearest_repellent");
         PACIFIED = register("pacified");
+        PLAY_DEAD_TICKS = register("play_dead_ticks", Codec.INT);
+        TEMPTING_PLAYER = register("tempting_player");
+        TEMPTATION_COOLDOWN_TICKS = register("temptation_cooldown_ticks", Codec.INT);
+        IS_TEMPTED = register("is_tempted", Codec.BOOL);
     }
 }
 

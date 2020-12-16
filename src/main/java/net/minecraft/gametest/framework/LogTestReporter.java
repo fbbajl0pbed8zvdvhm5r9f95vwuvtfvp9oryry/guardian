@@ -15,5 +15,8 @@ public class LogTestReporter implements TestReporter {
         }
 
     }
+
+    public void onTestSuccess(GameTestInfo gameTestInfo) {
+    }
 }
 

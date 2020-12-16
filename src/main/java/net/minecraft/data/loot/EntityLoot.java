@@ -54,6 +54,7 @@ public class EntityLoot implements Consumer<BiConsumer<ResourceLocation, LootTab
 
     public void accept(BiConsumer<ResourceLocation, LootTable.Builder> biConsumer) {
         this.add(EntityType.ARMOR_STAND, LootTable.lootTable());
+        this.add(EntityType.AXOLOTL, LootTable.lootTable());
         this.add(EntityType.BAT, LootTable.lootTable());
         this.add(EntityType.BEE, LootTable.lootTable());
         this.add(EntityType.BLAZE, LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.BLAZE_ROD).apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 1.0F))).apply(LootingEnchantFunction.lootingMultiplier(UniformGenerator.between(0.0F, 1.0F)))).when(LootItemKilledByPlayerCondition.killedByPlayer())));

@@ -34,6 +34,9 @@ public class MultipleTestTracker {
             public void testStructureLoaded(GameTestInfo gameTestInfo) {
             }
 
+            public void testPassed(GameTestInfo gameTestInfo) {
+            }
+
             public void testFailed(GameTestInfo gameTestInfo) {
                 consumer.accept(gameTestInfo);
             }

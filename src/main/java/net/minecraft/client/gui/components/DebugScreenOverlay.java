@@ -383,7 +383,7 @@ public class DebugScreenOverlay extends GuiComponent {
                     list.add(this.getPropertyValueString(entry2));
                 }
 
-                var16 = this.minecraft.getConnection().getTags().getBlocks().getMatchingTags(blockState.getBlock()).iterator();
+                var16 = this.minecraft.getConnection().getTags().getOrEmpty(Registry.BLOCK_REGISTRY).getMatchingTags(blockState.getBlock()).iterator();
 
                 while(var16.hasNext()) {
                     resourceLocation2 = (ResourceLocation)var16.next();
@@ -404,7 +404,7 @@ public class DebugScreenOverlay extends GuiComponent {
                     list.add(this.getPropertyValueString(entry2));
                 }
 
-                var16 = this.minecraft.getConnection().getTags().getFluids().getMatchingTags(fluidState.getType()).iterator();
+                var16 = this.minecraft.getConnection().getTags().getOrEmpty(Registry.FLUID_REGISTRY).getMatchingTags(fluidState.getType()).iterator();
 
                 while(var16.hasNext()) {
                     resourceLocation2 = (ResourceLocation)var16.next();

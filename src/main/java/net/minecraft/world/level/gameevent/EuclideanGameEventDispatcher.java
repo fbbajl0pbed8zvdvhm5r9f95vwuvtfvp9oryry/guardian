@@ -1,6 +1,7 @@
 package net.minecraft.world.level.gameevent;
 
 import com.google.common.collect.Lists;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
@@ -31,9 +32,16 @@ public class EuclideanGameEventDispatcher implements GameEventDispatcher {
     }
 
     public void post(GameEvent gameEvent, @Nullable Entity entity, BlockPos blockPos) {
-        boolean bl = this.listeners.stream().filter((gameEventListener) -> {
-            return this.postToListener(this.level, gameEvent, entity, blockPos, gameEventListener);
-        }).count() > 0L;
+        boolean bl = false;
+        Iterator var5 = this.listeners.iterator();
+
+        while(var5.hasNext()) {
+            GameEventListener gameEventListener = (GameEventListener)var5.next();
+            if (this.postToListener(this.level, gameEvent, entity, blockPos, gameEventListener)) {
+                bl = true;
+            }
+        }
+
         if (bl) {
             DebugPackets.sendGameEventInfo(this.level, gameEvent, blockPos);
         }

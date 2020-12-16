@@ -1,6 +1,6 @@
 package net.minecraft.gametest.framework;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
@@ -21,8 +21,8 @@ public class GameTestBatchRunner {
     private final ServerLevel level;
     private final GameTestTicker testTicker;
     private final int testsPerRow;
-    private final List<GameTestInfo> allTestInfos = Lists.newArrayList();
-    private final List<Pair<GameTestBatch, Collection<GameTestInfo>>> batches = Lists.newArrayList();
+    private final List<GameTestInfo> allTestInfos;
+    private final List<Pair<GameTestBatch, Collection<GameTestInfo>>> batches;
     private final BlockPos.MutableBlockPos nextTestNorthWestCorner;
 
     public GameTestBatchRunner(Collection<GameTestBatch> collection, BlockPos blockPos, Rotation rotation, ServerLevel serverLevel, GameTestTicker gameTestTicker, int i) {
@@ -31,20 +31,15 @@ public class GameTestBatchRunner {
         this.level = serverLevel;
         this.testTicker = gameTestTicker;
         this.testsPerRow = i;
-        collection.forEach((gameTestBatch) -> {
-            Collection<GameTestInfo> collection = Lists.newArrayList();
-            Collection<TestFunction> collection2 = gameTestBatch.getTestFunctions();
-            Iterator var6 = collection2.iterator();
-
-            while(var6.hasNext()) {
-                TestFunction testFunction = (TestFunction)var6.next();
-                GameTestInfo gameTestInfo = new GameTestInfo(testFunction, rotation, serverLevel);
-                collection.add(gameTestInfo);
-                this.allTestInfos.add(gameTestInfo);
-            }
-
-            this.batches.add(Pair.of(gameTestBatch, collection));
-        });
+        this.batches = (List)collection.stream().map((gameTestBatch) -> {
+            Collection<GameTestInfo> collection = (Collection)gameTestBatch.getTestFunctions().stream().map((testFunction) -> {
+                return new GameTestInfo(testFunction, rotation, serverLevel);
+            }).collect(ImmutableList.toImmutableList());
+            return Pair.of(gameTestBatch, collection);
+        }).collect(ImmutableList.toImmutableList());
+        this.allTestInfos = (List)this.batches.stream().flatMap((pair) -> {
+            return ((Collection)pair.getSecond()).stream();
+        }).collect(ImmutableList.toImmutableList());
     }
 
     public List<GameTestInfo> getTestInfos() {
@@ -76,6 +71,10 @@ public class GameTestBatchRunner {
                 }
 
                 public void testStructureLoaded(GameTestInfo gameTestInfo) {
+                }
+
+                public void testPassed(GameTestInfo gameTestInfo) {
+                    this.testCompleted();
                 }
 
                 public void testFailed(GameTestInfo gameTestInfo) {

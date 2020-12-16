@@ -393,6 +393,10 @@ public class TestCommand {
         public void testStructureLoaded(GameTestInfo gameTestInfo) {
         }
 
+        public void testPassed(GameTestInfo gameTestInfo) {
+            TestCommand.showTestSummaryIfAllDone(this.level, this.tracker);
+        }
+
         public void testFailed(GameTestInfo gameTestInfo) {
             TestCommand.showTestSummaryIfAllDone(this.level, this.tracker);
         }

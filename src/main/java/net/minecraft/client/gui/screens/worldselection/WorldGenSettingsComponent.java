@@ -139,7 +139,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
                 ServerResources serverResources2;
                 try {
                     MinecraftServer.configurePackRepository(packRepository, createWorldScreen.dataPacks, false);
-                    CompletableFuture<ServerResources> completableFuture = ServerResources.loadResources(packRepository.openAllSelected(), Commands.CommandSelection.INTEGRATED, 2, Util.backgroundExecutor(), minecraft);
+                    CompletableFuture<ServerResources> completableFuture = ServerResources.loadResources(packRepository.openAllSelected(), registryHolder, Commands.CommandSelection.INTEGRATED, 2, Util.backgroundExecutor(), minecraft);
                     minecraft.managedBlock(completableFuture::isDone);
                     serverResources2 = (ServerResources)completableFuture.get();
                 } catch (ExecutionException | InterruptedException var24) {

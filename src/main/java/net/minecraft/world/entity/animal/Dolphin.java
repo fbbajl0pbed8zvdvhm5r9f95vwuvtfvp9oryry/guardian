@@ -41,8 +41,8 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.DolphinLookControl;
-import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
+import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.BreathAirGoal;
 import net.minecraft.world.entity.ai.goal.DolphinJumpGoal;
@@ -80,8 +80,8 @@ public class Dolphin extends WaterAnimal {
 
     public Dolphin(EntityType<? extends Dolphin> entityType, Level level) {
         super(entityType, level);
-        this.moveControl = new DolphinMoveControl(this);
-        this.lookControl = new DolphinLookControl(this, 10);
+        this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.02F, 0.1F, true);
+        this.lookControl = new SmoothSwimmingLookControl(this, 10);
         this.setCanPickUpLoot(true);
     }
 
@@ -561,55 +561,6 @@ public class Dolphin extends WaterAnimal {
                 float h = 0.02F * Dolphin.this.random.nextFloat();
                 itemEntity.setDeltaMovement((double)(0.3F * -Mth.sin(Dolphin.this.yRot * 0.017453292F) * Mth.cos(Dolphin.this.xRot * 0.017453292F) + Mth.cos(g) * h), (double)(0.3F * Mth.sin(Dolphin.this.xRot * 0.017453292F) * 1.5F), (double)(0.3F * Mth.cos(Dolphin.this.yRot * 0.017453292F) * Mth.cos(Dolphin.this.xRot * 0.017453292F) + Mth.sin(g) * h));
                 Dolphin.this.level.addFreshEntity(itemEntity);
-            }
-        }
-    }
-
-    static class DolphinMoveControl extends MoveControl {
-        private final Dolphin dolphin;
-
-        public DolphinMoveControl(Dolphin dolphin) {
-            super(dolphin);
-            this.dolphin = dolphin;
-        }
-
-        public void tick() {
-            if (this.dolphin.isInWater()) {
-                this.dolphin.setDeltaMovement(this.dolphin.getDeltaMovement().add(0.0, 0.005, 0.0));
-            }
-
-            if (this.operation == MoveControl.Operation.MOVE_TO && !this.dolphin.getNavigation().isDone()) {
-                double d = this.wantedX - this.dolphin.getX();
-                double e = this.wantedY - this.dolphin.getY();
-                double f = this.wantedZ - this.dolphin.getZ();
-                double g = d * d + e * e + f * f;
-                if (g < 2.500000277905201E-7) {
-                    this.mob.setZza(0.0F);
-                } else {
-                    float h = (float)(Mth.atan2(f, d) * 57.2957763671875) - 90.0F;
-                    this.dolphin.yRot = this.rotlerp(this.dolphin.yRot, h, 10.0F);
-                    this.dolphin.yBodyRot = this.dolphin.yRot;
-                    this.dolphin.yHeadRot = this.dolphin.yRot;
-                    float i = (float)(this.speedModifier * this.dolphin.getAttributeValue(Attributes.MOVEMENT_SPEED));
-                    if (this.dolphin.isInWater()) {
-                        this.dolphin.setSpeed(i * 0.02F);
-                        float j = -((float)(Mth.atan2(e, (double)Mth.sqrt(d * d + f * f)) * 57.2957763671875));
-                        j = Mth.clamp(Mth.wrapDegrees(j), -85.0F, 85.0F);
-                        this.dolphin.xRot = this.rotlerp(this.dolphin.xRot, j, 5.0F);
-                        float k = Mth.cos(this.dolphin.xRot * 0.017453292F);
-                        float l = Mth.sin(this.dolphin.xRot * 0.017453292F);
-                        this.dolphin.zza = k * i;
-                        this.dolphin.yya = -l * i;
-                    } else {
-                        this.dolphin.setSpeed(i * 0.1F);
-                    }
-
-                }
-            } else {
-                this.dolphin.setSpeed(0.0F);
-                this.dolphin.setXxa(0.0F);
-                this.dolphin.setYya(0.0F);
-                this.dolphin.setZza(0.0F);
             }
         }
     }

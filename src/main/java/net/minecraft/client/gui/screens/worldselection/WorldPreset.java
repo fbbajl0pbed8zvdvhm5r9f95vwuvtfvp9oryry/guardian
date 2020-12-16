@@ -144,7 +144,7 @@ public abstract class WorldPreset {
         Registry<Biome> registry = registryHolder.registryOrThrow(Registry.BIOME_REGISTRY);
         Registry<DimensionType> registry2 = registryHolder.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
         Registry<NoiseGeneratorSettings> registry3 = registryHolder.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
-        return new WorldGenSettings(l, bl, bl2, WorldGenSettings.withOverworld((Registry)registry2, (MappedRegistry)DimensionType.defaultDimensions(registry2, registry, registry3, l), this.generator(registry, registry3, l)));
+        return new WorldGenSettings(l, bl, bl2, WorldGenSettings.withOverworld(registry2, DimensionType.defaultDimensions(registry2, registry, registry3, l), this.generator(registry, registry3, l)));
     }
 
     protected abstract ChunkGenerator generator(Registry<Biome> var1, Registry<NoiseGeneratorSettings> var2, long var3);

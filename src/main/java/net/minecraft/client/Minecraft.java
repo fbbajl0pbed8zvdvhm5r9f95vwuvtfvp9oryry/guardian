@@ -1871,7 +1871,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         try {
             DataPackConfig dataPackConfig2 = MinecraftServer.configurePackRepository(packRepository, dataPackConfig, bl);
-            CompletableFuture<ServerResources> completableFuture = ServerResources.loadResources(packRepository.openAllSelected(), Commands.CommandSelection.INTEGRATED, 2, Util.backgroundExecutor(), this);
+            CompletableFuture<ServerResources> completableFuture = ServerResources.loadResources(packRepository.openAllSelected(), registryHolder, Commands.CommandSelection.INTEGRATED, 2, Util.backgroundExecutor(), this);
             this.managedBlock(completableFuture::isDone);
             ServerResources serverResources = (ServerResources)completableFuture.get();
             WorldData worldData = (WorldData)function4.apply(levelStorageAccess, registryHolder, serverResources.getResourceManager(), dataPackConfig2);

@@ -3,6 +3,7 @@ package net.minecraft.world.item;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,12 +11,14 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -207,6 +210,19 @@ public class BlockItem extends Item {
 
     public boolean canFitInsideContainerItems() {
         return !(this.block instanceof ShulkerBoxBlock);
+    }
+
+    public void onDestroyed(ItemEntity itemEntity) {
+        if (this.block instanceof ShulkerBoxBlock) {
+            CompoundTag compoundTag = itemEntity.getItem().getTag();
+            if (compoundTag != null) {
+                ListTag listTag = compoundTag.getCompound("BlockEntityTag").getList("Items", 10);
+                Stream var10001 = listTag.stream();
+                CompoundTag.class.getClass();
+                ItemUtils.onContainerDestroyed(itemEntity, var10001.map(CompoundTag.class::cast).map(ItemStack::of));
+            }
+        }
+
     }
 }
 

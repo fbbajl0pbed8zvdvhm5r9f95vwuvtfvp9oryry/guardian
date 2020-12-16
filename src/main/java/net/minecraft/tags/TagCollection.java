@@ -5,6 +5,9 @@ import com.google.common.collect.ImmutableBiMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
+import it.unimi.dsi.fastutil.ints.IntListIterator;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -12,7 +15,6 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -29,15 +31,6 @@ public interface TagCollection<T> {
 
     @Nullable
     ResourceLocation getId(Tag<T> var1);
-
-    default ResourceLocation getIdOrThrow(Tag<T> tag) {
-        ResourceLocation resourceLocation = this.getId(tag);
-        if (resourceLocation == null) {
-            throw new IllegalStateException("Unrecognized tag");
-        } else {
-            return resourceLocation;
-        }
-    }
 
     default Collection<ResourceLocation> getAvailableTags() {
         return this.getAllTags().keySet();
@@ -58,46 +51,43 @@ public interface TagCollection<T> {
         return list;
     }
 
-    default void serializeToNetwork(FriendlyByteBuf friendlyByteBuf, DefaultedRegistry<T> defaultedRegistry) {
+    default NetworkPayload serializeToNetwork(Registry<T> registry) {
         Map<ResourceLocation, Tag<T>> map = this.getAllTags();
-        friendlyByteBuf.writeVarInt(map.size());
-        Iterator var4 = map.entrySet().iterator();
-
-        while(var4.hasNext()) {
-            Map.Entry<ResourceLocation, Tag<T>> entry = (Map.Entry)var4.next();
-            friendlyByteBuf.writeResourceLocation((ResourceLocation)entry.getKey());
-            friendlyByteBuf.writeVarInt(((Tag)entry.getValue()).getValues().size());
-            Iterator var6 = ((Tag)entry.getValue()).getValues().iterator();
+        Map<ResourceLocation, IntList> map2 = Maps.newHashMapWithExpectedSize(map.size());
+        map.forEach((resourceLocation, tag) -> {
+            List<T> list = tag.getValues();
+            IntList intList = new IntArrayList(list.size());
+            Iterator var6 = list.iterator();
 
             while(var6.hasNext()) {
                 T object = var6.next();
-                friendlyByteBuf.writeVarInt(defaultedRegistry.getId(object));
-            }
-        }
-
-    }
-
-    static <T> TagCollection<T> loadFromNetwork(FriendlyByteBuf friendlyByteBuf, Registry<T> registry) {
-        Map<ResourceLocation, Tag<T>> map = Maps.newHashMap();
-        int i = friendlyByteBuf.readVarInt();
-
-        for(int j = 0; j < i; ++j) {
-            ResourceLocation resourceLocation = friendlyByteBuf.readResourceLocation();
-            int k = friendlyByteBuf.readVarInt();
-            ImmutableSet.Builder<T> builder = ImmutableSet.builder();
-
-            for(int l = 0; l < k; ++l) {
-                builder.add(registry.byId(friendlyByteBuf.readVarInt()));
+                intList.add(registry.getId(object));
             }
 
-            map.put(resourceLocation, Tag.fromSet(builder.build()));
-        }
-
-        return of(map);
+            map2.put(resourceLocation, intList);
+        });
+        return new NetworkPayload(map2);
     }
 
     static <T> TagCollection<T> empty() {
         return of(ImmutableBiMap.of());
+    }
+
+    @Environment(EnvType.CLIENT)
+    static <T> TagCollection<T> createFromNetwork(NetworkPayload networkPayload, Registry<? extends T> registry) {
+        Map<ResourceLocation, Tag<T>> map = Maps.newHashMapWithExpectedSize(networkPayload.tags.size());
+        networkPayload.tags.forEach((resourceLocation, intList) -> {
+            ImmutableSet.Builder<T> builder = ImmutableSet.builder();
+            IntListIterator var5 = intList.iterator();
+
+            while(var5.hasNext()) {
+                int i = (Integer)var5.next();
+                builder.add(registry.byId(i));
+            }
+
+            map.put(resourceLocation, Tag.fromSet(builder.build()));
+        });
+        return of(map);
     }
 
     static <T> TagCollection<T> of(Map<ResourceLocation, Tag<T>> map) {
@@ -118,6 +108,46 @@ public interface TagCollection<T> {
                 return biMap;
             }
         };
+    }
+
+    public static class NetworkPayload {
+        private final Map<ResourceLocation, IntList> tags;
+
+        private NetworkPayload(Map<ResourceLocation, IntList> map) {
+            this.tags = map;
+        }
+
+        public void write(FriendlyByteBuf friendlyByteBuf) {
+            friendlyByteBuf.writeVarInt(this.tags.size());
+            Iterator var2 = this.tags.entrySet().iterator();
+
+            while(var2.hasNext()) {
+                Map.Entry<ResourceLocation, IntList> entry = (Map.Entry)var2.next();
+                friendlyByteBuf.writeResourceLocation((ResourceLocation)entry.getKey());
+                friendlyByteBuf.writeVarInt(((IntList)entry.getValue()).size());
+                ((IntList)entry.getValue()).forEach(friendlyByteBuf::writeVarInt);
+            }
+
+        }
+
+        public static NetworkPayload read(FriendlyByteBuf friendlyByteBuf) {
+            Map<ResourceLocation, IntList> map = Maps.newHashMap();
+            int i = friendlyByteBuf.readVarInt();
+
+            for(int j = 0; j < i; ++j) {
+                ResourceLocation resourceLocation = friendlyByteBuf.readResourceLocation();
+                int k = friendlyByteBuf.readVarInt();
+                IntList intList = new IntArrayList(k);
+
+                for(int l = 0; l < k; ++l) {
+                    intList.add(friendlyByteBuf.readVarInt());
+                }
+
+                map.put(resourceLocation, intList);
+            }
+
+            return new NetworkPayload(map);
+        }
     }
 }
 

@@ -64,7 +64,7 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
     }
 
     protected <E> DataResult<Pair<Supplier<E>, T>> decodeElement(T object, ResourceKey<? extends Registry<E>> resourceKey, Codec<E> codec, boolean bl) {
-        Optional<WritableRegistry<E>> optional = this.registryHolder.registry(resourceKey);
+        Optional<WritableRegistry<E>> optional = this.registryHolder.ownedRegistry(resourceKey);
         if (!optional.isPresent()) {
             return DataResult.error("Unknown registry: " + resourceKey);
         } else {
@@ -163,7 +163,7 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
     }
 
     protected <E> DataResult<Registry<E>> registry(ResourceKey<? extends Registry<E>> resourceKey) {
-        return (DataResult)this.registryHolder.registry(resourceKey).map((writableRegistry) -> {
+        return (DataResult)this.registryHolder.ownedRegistry(resourceKey).map((writableRegistry) -> {
             return DataResult.success(writableRegistry, writableRegistry.elementsLifecycle());
         }).orElseGet(() -> {
             return DataResult.error("Unknown registry: " + resourceKey);

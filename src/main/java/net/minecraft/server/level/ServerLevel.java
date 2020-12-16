@@ -156,7 +156,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private final EntityTickList entityTickList = new EntityTickList();
     private final PersistentEntitySectionManager<Entity> entityManager;
     public boolean noSave;
-    private boolean allPlayersSleeping;
+    private float percentageSleepingPlayers;
     private int emptyTime;
     private final PortalForcer portalForcer;
     private final ServerTickList<Block> blockTicks;
@@ -239,15 +239,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.getWorldBorder().tick();
         profilerFiller.popPush("weather");
         boolean bl = this.isRaining();
+        int l;
         if (this.dimensionType().hasSkyLight()) {
             if (this.getGameRules().getBoolean(GameRules.RULE_WEATHER_CYCLE)) {
-                int i = this.serverLevelData.getClearWeatherTime();
+                l = this.serverLevelData.getClearWeatherTime();
                 int j = this.serverLevelData.getThunderTime();
                 int k = this.serverLevelData.getRainTime();
                 boolean bl2 = this.levelData.isThundering();
                 boolean bl3 = this.levelData.isRaining();
-                if (i > 0) {
-                    --i;
+                if (l > 0) {
+                    --l;
                     j = bl2 ? 0 : 1;
                     k = bl3 ? 0 : 1;
                     bl2 = false;
@@ -278,7 +279,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
                 this.serverLevelData.setThunderTime(j);
                 this.serverLevelData.setRainTime(k);
-                this.serverLevelData.setClearWeatherTime(i);
+                this.serverLevelData.setClearWeatherTime(l);
                 this.serverLevelData.setThundering(bl2);
                 this.serverLevelData.setRaining(bl3);
             }
@@ -320,13 +321,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
             this.server.getPlayerList().broadcastAll(new ClientboundGameEventPacket(ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, this.thunderLevel));
         }
 
-        if (this.allPlayersSleeping && this.players.stream().noneMatch((serverPlayer) -> {
-            return !serverPlayer.isSpectator() && !serverPlayer.isSleepingLongEnough();
-        })) {
-            this.allPlayersSleeping = false;
+        l = this.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE);
+        if (this.percentageSleepingPlayers > 0.0F && this.percentageSleepingPlayers >= (float)l && this.getPercentSleepingPlayers(true) >= (float)l) {
             if (this.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
-                long l = this.levelData.getDayTime() + 24000L;
-                this.setDayTime(l - l % 24000L);
+                long m = this.levelData.getDayTime() + 24000L;
+                this.setDayTime(m - m % 24000L);
             }
 
             this.wakeUpAllPlayers();
@@ -431,6 +430,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     private void wakeUpAllPlayers() {
+        this.percentageSleepingPlayers = 0.0F;
         ((List)this.players.stream().filter(LivingEntity::isSleeping).collect(Collectors.toList())).forEach((serverPlayer) -> {
             serverPlayer.stopSleepInBed(false, false);
         });
@@ -562,25 +562,88 @@ public class ServerLevel extends Level implements WorldGenLevel {
         return this.handlingTick;
     }
 
-    public void updateSleepingPlayerList() {
-        this.allPlayersSleeping = false;
-        if (!this.players.isEmpty()) {
-            int i = 0;
-            int j = 0;
-            Iterator var3 = this.players.iterator();
+    public boolean canSleepThroughNights() {
+        return this.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE) <= 100;
+    }
 
-            while(var3.hasNext()) {
-                ServerPlayer serverPlayer = (ServerPlayer)var3.next();
-                if (serverPlayer.isSpectator()) {
-                    ++i;
+    private void announceSleepStatus() {
+        if (this.canSleepThroughNights()) {
+            int i = this.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE);
+            TranslatableComponent component2;
+            if (this.percentageSleepingPlayers >= (float)i) {
+                component2 = new TranslatableComponent("sleep.skipping_night");
+            } else {
+                int j = 0;
+                int k = 0;
+                Iterator var5 = this.players.iterator();
+
+                while(var5.hasNext()) {
+                    ServerPlayer serverPlayer = (ServerPlayer)var5.next();
+                    if (!serverPlayer.isSpectator()) {
+                        ++k;
+                        if (serverPlayer.isSleeping()) {
+                            ++j;
+                        }
+                    }
+                }
+
+                k = Math.max(k * i / 100, 1);
+                component2 = new TranslatableComponent("sleep.players_sleeping", new Object[]{j, k});
+            }
+
+            Iterator var7 = this.players.iterator();
+
+            while(var7.hasNext()) {
+                ServerPlayer serverPlayer2 = (ServerPlayer)var7.next();
+                serverPlayer2.displayClientMessage(component2, true);
+            }
+
+        }
+    }
+
+    public void updateSleepingPlayerList() {
+        if (!this.players.isEmpty()) {
+            float f = this.percentageSleepingPlayers;
+            this.percentageSleepingPlayers = this.getPercentSleepingPlayers(false);
+            if (f != this.percentageSleepingPlayers) {
+                this.announceSleepStatus();
+            }
+        }
+
+    }
+
+    private float getPercentSleepingPlayers(boolean bl) {
+        int i = 0;
+        int j = 0;
+        Iterator var4 = this.players.iterator();
+
+        while(true) {
+            while(true) {
+                ServerPlayer serverPlayer;
+                do {
+                    if (!var4.hasNext()) {
+                        if (i == 0) {
+                            return 0.0F;
+                        }
+
+                        return 100.0F * (float)j / (float)i;
+                    }
+
+                    serverPlayer = (ServerPlayer)var4.next();
+                } while(serverPlayer.isSpectator());
+
+                ++i;
+                if (bl) {
+                    if (serverPlayer.isSleepingLongEnough()) {
+                        break;
+                    }
                 } else if (serverPlayer.isSleeping()) {
-                    ++j;
+                    break;
                 }
             }
 
-            this.allPlayersSleeping = j > 0 && j >= this.players.size() - i;
+            ++j;
         }
-
     }
 
     public ServerScoreboard getScoreboard() {
@@ -1173,8 +1236,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var152) {
-                        var4.addSuppressed(var152);
+                    } catch (Throwable var151) {
+                        var4.addSuppressed(var151);
                     }
                 } else {
                     writer.close();
@@ -1198,8 +1261,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var169 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var154) {
-                        var169.addSuppressed(var154);
+                    } catch (Throwable var149) {
+                        var169.addSuppressed(var149);
                     }
                 } else {
                     writer2.close();
@@ -1222,8 +1285,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var172 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var153) {
-                        var172.addSuppressed(var153);
+                    } catch (Throwable var150) {
+                        var172.addSuppressed(var150);
                     }
                 } else {
                     writer3.close();
@@ -1246,8 +1309,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var175 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var149) {
-                        var175.addSuppressed(var149);
+                    } catch (Throwable var154) {
+                        var175.addSuppressed(var154);
                     }
                 } else {
                     writer4.close();
@@ -1270,8 +1333,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var151) {
-                        var8.addSuppressed(var151);
+                    } catch (Throwable var153) {
+                        var8.addSuppressed(var153);
                     }
                 } else {
                     writer5.close();
@@ -1294,8 +1357,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var9 != null) {
                     try {
                         writer6.close();
-                    } catch (Throwable var150) {
-                        var9.addSuppressed(var150);
+                    } catch (Throwable var152) {
+                        var9.addSuppressed(var152);
                     }
                 } else {
                     writer6.close();

@@ -693,6 +693,7 @@ public class Items {
     public static final Item SALMON_BUCKET;
     public static final Item COD_BUCKET;
     public static final Item TROPICAL_FISH_BUCKET;
+    public static final Item AXOLOTL_BUCKET;
     public static final Item BRICK;
     public static final Item CLAY_BALL;
     public static final Item DRIED_KELP_BLOCK;
@@ -779,6 +780,7 @@ public class Items {
     public static final Item CAULDRON;
     public static final Item ENDER_EYE;
     public static final Item GLISTERING_MELON_SLICE;
+    public static final Item AXOLOTL_SPAWN_EGG;
     public static final Item BAT_SPAWN_EGG;
     public static final Item BEE_SPAWN_EGG;
     public static final Item BLAZE_SPAWN_EGG;
@@ -1759,10 +1761,11 @@ public class Items {
         OAK_BOAT = registerItem((String)"oak_boat", new BoatItem(Boat.Type.OAK, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_TRANSPORTATION)));
         LEATHER = registerItem("leather", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         MILK_BUCKET = registerItem((String)"milk_bucket", new MilkBucketItem((new Item.Properties()).craftRemainder(BUCKET).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
-        PUFFERFISH_BUCKET = registerItem((String)"pufferfish_bucket", new FishBucketItem(EntityType.PUFFERFISH, Fluids.WATER, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
-        SALMON_BUCKET = registerItem((String)"salmon_bucket", new FishBucketItem(EntityType.SALMON, Fluids.WATER, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
-        COD_BUCKET = registerItem((String)"cod_bucket", new FishBucketItem(EntityType.COD, Fluids.WATER, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
-        TROPICAL_FISH_BUCKET = registerItem((String)"tropical_fish_bucket", new FishBucketItem(EntityType.TROPICAL_FISH, Fluids.WATER, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
+        PUFFERFISH_BUCKET = registerItem((String)"pufferfish_bucket", new MobBucketItem(EntityType.PUFFERFISH, Fluids.WATER, SoundEvents.BUCKET_EMPTY_FISH, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
+        SALMON_BUCKET = registerItem((String)"salmon_bucket", new MobBucketItem(EntityType.SALMON, Fluids.WATER, SoundEvents.BUCKET_EMPTY_FISH, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
+        COD_BUCKET = registerItem((String)"cod_bucket", new MobBucketItem(EntityType.COD, Fluids.WATER, SoundEvents.BUCKET_EMPTY_FISH, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
+        TROPICAL_FISH_BUCKET = registerItem((String)"tropical_fish_bucket", new MobBucketItem(EntityType.TROPICAL_FISH, Fluids.WATER, SoundEvents.BUCKET_EMPTY_FISH, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
+        AXOLOTL_BUCKET = registerItem((String)"axolotl_bucket", new MobBucketItem(EntityType.AXOLOTL, Fluids.WATER, SoundEvents.BUCKET_EMPTY_AXOLOTL, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
         BRICK = registerItem("brick", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         CLAY_BALL = registerItem("clay_ball", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         DRIED_KELP_BLOCK = registerBlock(Blocks.DRIED_KELP_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1849,6 +1852,7 @@ public class Items {
         CAULDRON = registerBlock(Blocks.CAULDRON, CreativeModeTab.TAB_BREWING);
         ENDER_EYE = registerItem((String)"ender_eye", new EnderEyeItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         GLISTERING_MELON_SLICE = registerItem("glistering_melon_slice", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_BREWING)));
+        AXOLOTL_SPAWN_EGG = registerItem((String)"axolotl_spawn_egg", new SpawnEggItem(EntityType.AXOLOTL, 16499171, 10890612, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         BAT_SPAWN_EGG = registerItem((String)"bat_spawn_egg", new SpawnEggItem(EntityType.BAT, 4996656, 986895, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         BEE_SPAWN_EGG = registerItem((String)"bee_spawn_egg", new SpawnEggItem(EntityType.BEE, 15582019, 4400155, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         BLAZE_SPAWN_EGG = registerItem((String)"blaze_spawn_egg", new SpawnEggItem(EntityType.BLAZE, 16167425, 16775294, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));

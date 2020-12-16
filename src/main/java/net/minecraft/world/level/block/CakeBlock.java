@@ -43,9 +43,13 @@ public class CakeBlock extends Block {
     public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         Item item = itemStack.getItem();
-        if (!level.isClientSide && itemStack.is((Tag)ItemTags.CANDLES) && (Integer)blockState.getValue(BITES) == 0) {
+        if (itemStack.is((Tag)ItemTags.CANDLES) && (Integer)blockState.getValue(BITES) == 0) {
             Block block = Block.byItem(item);
             if (block instanceof CandleBlock) {
+                if (!player.isCreative()) {
+                    itemStack.shrink(1);
+                }
+
                 level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.CAKE_ADD_CANDLE, SoundSource.BLOCKS, 1.0F, 1.0F);
                 level.setBlockAndUpdate(blockPos, CandleCakeBlock.byCandle(block));
                 return InteractionResult.SUCCESS;

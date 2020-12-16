@@ -66,6 +66,7 @@ public class GameRules {
     public static final Key<BooleanValue> RULE_DO_TRADER_SPAWNING;
     public static final Key<BooleanValue> RULE_FORGIVE_DEAD_PLAYERS;
     public static final Key<BooleanValue> RULE_UNIVERSAL_ANGER;
+    public static final Key<IntegerValue> RULE_PLAYERS_SLEEPING_PERCENTAGE;
     private final Map<Key<?>, Value<?>> rules;
 
     private static <T extends Value<T>> Key<T> register(String string, Category category, Type<T> type) {
@@ -201,6 +202,7 @@ public class GameRules {
         RULE_DO_TRADER_SPAWNING = register("doTraderSpawning", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true));
         RULE_FORGIVE_DEAD_PLAYERS = register("forgiveDeadPlayers", GameRules.Category.MOBS, GameRules.BooleanValue.create(true));
         RULE_UNIVERSAL_ANGER = register("universalAnger", GameRules.Category.MOBS, GameRules.BooleanValue.create(false));
+        RULE_PLAYERS_SLEEPING_PERCENTAGE = register("playersSleepingPercentage", GameRules.Category.PLAYER, GameRules.IntegerValue.create(100));
     }
 
     public static class BooleanValue extends Value<BooleanValue> {

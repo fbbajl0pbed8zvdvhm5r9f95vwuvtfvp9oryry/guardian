@@ -16,6 +16,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -49,12 +50,10 @@ public class BlockPredicateArgument implements ArgumentType<Result> {
         } else {
             ResourceLocation resourceLocation = blockStateParser.getTag();
             return (tagContainer) -> {
-                Tag<Block> tag = tagContainer.getBlocks().getTag(resourceLocation);
-                if (tag == null) {
-                    throw ERROR_UNKNOWN_TAG.create(resourceLocation.toString());
-                } else {
-                    return new TagPredicate(tag, blockStateParser.getVagueProperties(), blockStateParser.getNbt());
-                }
+                Tag<Block> tag = tagContainer.getTagOrThrow(Registry.BLOCK_REGISTRY, resourceLocation, (resourceLocationx) -> {
+                    return ERROR_UNKNOWN_TAG.create(resourceLocationx.toString());
+                });
+                return new TagPredicate(tag, blockStateParser.getVagueProperties(), blockStateParser.getNbt());
             };
         }
     }

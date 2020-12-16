@@ -1302,8 +1302,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     public void handleUpdateTags(ClientboundUpdateTagsPacket clientboundUpdateTagsPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundUpdateTagsPacket, this, (BlockableEventLoop)this.minecraft);
-        TagContainer tagContainer = clientboundUpdateTagsPacket.getTags();
-        Multimap<ResourceLocation, ResourceLocation> multimap = StaticTags.getAllMissingTags(tagContainer);
+        TagContainer tagContainer = TagContainer.deserializeFromNetwork(this.registryAccess, clientboundUpdateTagsPacket.getTags());
+        Multimap<ResourceKey<? extends Registry<?>>, ResourceLocation> multimap = StaticTags.getAllMissingTags(tagContainer);
         if (!multimap.isEmpty()) {
             LOGGER.warn((String)"Incomplete server tags, disconnecting. Missing: {}", (Object)multimap);
             this.connection.disconnect(new TranslatableComponent("multiplayer.disconnect.missing_tags"));
@@ -1632,7 +1632,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                         int x;
                         int cc;
                         if (ClientboundCustomPayloadPacket.DEBUG_STRUCTURES_PACKET.equals(resourceLocation)) {
-                            DimensionType dimensionType = (DimensionType)this.registryAccess.dimensionTypes().get(friendlyByteBuf.readResourceLocation());
+                            DimensionType dimensionType = (DimensionType)this.registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY).get(friendlyByteBuf.readResourceLocation());
                             BoundingBox boundingBox = new BoundingBox(friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt());
                             cc = friendlyByteBuf.readInt();
                             list5 = Lists.newArrayList();
