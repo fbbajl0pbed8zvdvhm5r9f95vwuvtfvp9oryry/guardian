@@ -76,7 +76,7 @@ public class GateBehavior<E extends LivingEntity> extends Behavior<E> {
         return "(" + this.getClass().getSimpleName() + "): " + set;
     }
 
-    enum OrderPolicy {
+    public enum OrderPolicy {
         ORDERED(weightedList -> {}),
         SHUFFLED(WeightedList::shuffle);
 
@@ -91,7 +91,7 @@ public class GateBehavior<E extends LivingEntity> extends Behavior<E> {
         }
     }
 
-    enum RunningPolicy {
+    public enum RunningPolicy {
         RUN_ONE {
             @Override
             public <E extends LivingEntity> void apply(WeightedList<Behavior<? super E>> weightedList, ServerLevel serverLevel, E livingEntity, long l) {

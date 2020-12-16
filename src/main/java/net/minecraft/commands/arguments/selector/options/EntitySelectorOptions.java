@@ -310,7 +310,9 @@ public class EntitySelectorOptions {
                     if (entitySelectorParser.isTag()) {
                         ResourceLocation resourceLocation = ResourceLocation.read(entitySelectorParser.getReader());
                         entitySelectorParser.addPredicate(
-                            entity -> entity.getType().is(entity.getServer().getTags().getEntityTypes().getTagOrEmpty(resourceLocation)) != bl
+                            entity -> entity.getType()
+                                    .is(entity.getServer().getTags().getOrEmpty(Registry.ENTITY_TYPE_REGISTRY).getTagOrEmpty(resourceLocation))
+                                != bl
                         );
                     } else {
                         ResourceLocation resourceLocation2 = ResourceLocation.read(entitySelectorParser.getReader());

@@ -60,13 +60,19 @@ public class CandleCakeBlock extends AbstractCandleBlock {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         if (itemStack.is(Items.FLINT_AND_STEEL) || itemStack.is(Items.FIRE_CHARGE)) {
             return InteractionResult.PASS;
-        } else if (candleHit(blockHitResult) && player.getItemInHand(interactionHand).isEmpty() && blockState.getValue(LIT)) {
+        }
+
+        if (candleHit(blockHitResult) && player.getItemInHand(interactionHand).isEmpty() && blockState.getValue(LIT)) {
             extinguish(blockState, level, blockPos);
             return InteractionResult.sidedSuccess(level.isClientSide);
-        } else {
-            dropResources(blockState, level, blockPos);
-            return CakeBlock.eat(level, blockPos, Blocks.CAKE.defaultBlockState(), player);
         }
+
+        InteractionResult interactionResult = CakeBlock.eat(level, blockPos, Blocks.CAKE.defaultBlockState(), player);
+        if (interactionResult.consumesAction()) {
+            dropResources(blockState, level, blockPos);
+        }
+
+        return interactionResult;
     }
 
     private static boolean candleHit(BlockHitResult blockHitResult) {

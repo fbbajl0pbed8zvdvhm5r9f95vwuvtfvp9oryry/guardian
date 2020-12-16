@@ -167,22 +167,17 @@ public final class Ingredient implements Predicate<ItemStack> {
     private static Ingredient.Value valueFromJson(JsonObject jsonObject) {
         if (jsonObject.has("item") && jsonObject.has("tag")) {
             throw new JsonParseException("An ingredient entry is either a tag or an item, not both");
-        }
-
-        if (jsonObject.has("item")) {
+        } else if (jsonObject.has("item")) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "item"));
             Item item = Registry.ITEM.getOptional(resourceLocation).orElseThrow(() -> new JsonSyntaxException("Unknown item '" + resourceLocation + "'"));
             return new Ingredient.ItemValue(new ItemStack(item));
-        }
-
-        if (jsonObject.has("tag")) {
+        } else if (jsonObject.has("tag")) {
             ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-            Tag<Item> tag = SerializationTags.getInstance().getItems().getTag(resourceLocation2);
-            if (tag == null) {
-                throw new JsonSyntaxException("Unknown item tag '" + resourceLocation2 + "'");
-            } else {
-                return new Ingredient.TagValue(tag);
-            }
+            Tag<Item> tag = SerializationTags.getInstance()
+                .getTagOrThrow(
+                    Registry.ITEM_REGISTRY, resourceLocation2, resourceLocation -> new JsonSyntaxException("Unknown item tag '" + resourceLocation + "'")
+                );
+            return new Ingredient.TagValue(tag);
         } else {
             throw new JsonParseException("An ingredient entry needs either a tag or an item");
         }
@@ -229,7 +224,10 @@ public final class Ingredient implements Predicate<ItemStack> {
         @Override
         public JsonObject serialize() {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("tag", SerializationTags.getInstance().getItems().getIdOrThrow(this.tag).toString());
+            jsonObject.addProperty(
+                "tag",
+                SerializationTags.getInstance().getIdOrThrow(Registry.ITEM_REGISTRY, this.tag, () -> new IllegalStateException("Unknown item tag")).toString()
+            );
             return jsonObject;
         }
     }

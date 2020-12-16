@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -64,6 +65,11 @@ public class ItemEntity extends Entity {
         this.copyPosition(itemEntity);
         this.age = itemEntity.age;
         this.bobOffs = itemEntity.bobOffs;
+    }
+
+    @Override
+    public boolean occludesVibrations() {
+        return ItemTags.OCCLUDES_VIBRATION_SIGNALS.contains(this.getItem().getItem());
     }
 
     @Override
@@ -253,6 +259,7 @@ public class ItemEntity extends Entity {
         this.markHurt();
         this.health = (int)(this.health - f);
         if (this.health <= 0) {
+            this.getItem().onDestroyed(this);
             this.discard();
         }
 
@@ -375,13 +382,13 @@ public class ItemEntity extends Entity {
         this.thrower = uUID;
     }
 
-    public void setDefaultPickUpDelay() {
-        this.pickupDelay = 10;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getAge() {
         return this.age;
+    }
+
+    public void setDefaultPickUpDelay() {
+        this.pickupDelay = 10;
     }
 
     public void setNoPickUpDelay() {
@@ -409,24 +416,24 @@ public class ItemEntity extends Entity {
         this.age = 5999;
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getSpin(float f) {
-        return (this.getAge() + f) / 20.0F + this.bobOffs;
-    }
-
     @Override
     public Packet<?> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this);
     }
 
-    @Override
-    public SoundSource getSoundSource() {
-        return SoundSource.AMBIENT;
+    @Environment(EnvType.CLIENT)
+    public float getSpin(float f) {
+        return (this.getAge() + f) / 20.0F + this.bobOffs;
     }
 
     @Environment(EnvType.CLIENT)
     public ItemEntity copy() {
         return new ItemEntity(this);
+    }
+
+    @Override
+    public SoundSource getSoundSource() {
+        return SoundSource.AMBIENT;
     }
 }
 
