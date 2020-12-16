@@ -225,14 +225,14 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
                             for (int y = 0; y < 16; y++) {
                                 for (int z = 0; z < 16; z++) {
                                     long ab = BlockPos.asLong(
-                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackX(l), y),
+                                        ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackX(l), y),
                                         ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackY(l)),
-                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackZ(l), z)
+                                        ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackZ(l), z)
                                     );
                                     long bb = BlockPos.asLong(
-                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackX(l), y),
+                                        ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackX(l), y),
                                         ChunkSectionPos.getBlockCoord(ChunkSectionPos.unpackY(l)) - 1,
-                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackZ(l), z)
+                                        ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackZ(l), z)
                                     );
                                     lightProvider.updateLevel(ab, bb, lightProvider.getPropagatedLevel(ab, bb, 0), true);
                                 }
@@ -241,9 +241,9 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
                             for (int cb = 0; cb < 16; cb++) {
                                 for (int db = 0; db < 16; db++) {
                                     long eb = BlockPos.asLong(
-                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackX(l), cb),
-                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackY(l), 15),
-                                        ChunkSectionPos.method_32205(ChunkSectionPos.unpackZ(l), db)
+                                        ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackX(l), cb),
+                                        ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackY(l), 15),
+                                        ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackZ(l), db)
                                     );
                                     lightProvider.updateLevel(Long.MAX_VALUE, eb, 0, true);
                                 }
@@ -260,9 +260,9 @@ public class SkyLightStorage extends LightStorage<SkyLightStorage.Data> {
                         for (int gb = 0; gb < 16; gb++) {
                             for (int hb = 0; hb < 16; hb++) {
                                 long ib = BlockPos.asLong(
-                                    ChunkSectionPos.method_32205(ChunkSectionPos.unpackX(fb), gb),
-                                    ChunkSectionPos.method_32205(ChunkSectionPos.unpackY(fb), 15),
-                                    ChunkSectionPos.method_32205(ChunkSectionPos.unpackZ(fb), hb)
+                                    ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackX(fb), gb),
+                                    ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackY(fb), 15),
+                                    ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackZ(fb), hb)
                                 );
                                 lightProvider.updateLevel(Long.MAX_VALUE, ib, 15, false);
                             }

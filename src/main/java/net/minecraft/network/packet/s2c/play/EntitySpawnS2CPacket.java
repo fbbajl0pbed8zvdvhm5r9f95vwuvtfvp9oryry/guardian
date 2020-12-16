@@ -54,7 +54,7 @@ public class EntitySpawnS2CPacket implements Packet<ClientPlayPacketListener> {
 
     public EntitySpawnS2CPacket(Entity entity, int entityData) {
         this(
-            entity.getEntityId(),
+            entity.getId(),
             entity.getUuid(),
             entity.getX(),
             entity.getY(),
@@ -68,7 +68,7 @@ public class EntitySpawnS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     public EntitySpawnS2CPacket(Entity entity, EntityType<?> entityType, int data, BlockPos pos) {
-        this(entity.getEntityId(), entity.getUuid(), pos.getX(), pos.getY(), pos.getZ(), entity.pitch, entity.yaw, entityType, data, entity.getVelocity());
+        this(entity.getId(), entity.getUuid(), pos.getX(), pos.getY(), pos.getZ(), entity.pitch, entity.yaw, entityType, data, entity.getVelocity());
     }
 
     @Override

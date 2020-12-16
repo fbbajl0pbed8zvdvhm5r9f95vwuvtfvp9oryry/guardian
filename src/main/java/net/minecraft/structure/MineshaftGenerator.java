@@ -345,15 +345,15 @@ public class MineshaftGenerator {
 
         @Override
         public boolean generate(
-            StructureWorldAccess structureWorldAccess,
+            StructureWorldAccess world,
             StructureAccessor structureAccessor,
             ChunkGenerator chunkGenerator,
             Random random,
             BlockBox boundingBox,
             ChunkPos chunkPos,
-            BlockPos blockPos
+            BlockPos pos
         ) {
-            if (this.isTouchingLiquid(structureWorldAccess, boundingBox)) {
+            if (this.isTouchingLiquid(world, boundingBox)) {
                 return false;
             }
 
@@ -363,31 +363,29 @@ public class MineshaftGenerator {
             int l = 2;
             int m = this.length * 5 - 1;
             BlockState blockState = this.getPlanksType();
-            this.fillWithOutline(structureWorldAccess, boundingBox, 0, 0, 0, 2, 1, m, AIR, AIR, false);
-            this.fillWithOutlineUnderSeaLevel(structureWorldAccess, boundingBox, random, 0.8F, 0, 2, 0, 2, 2, m, AIR, AIR, false, false);
+            this.fillWithOutline(world, boundingBox, 0, 0, 0, 2, 1, m, AIR, AIR, false);
+            this.fillWithOutlineUnderSeaLevel(world, boundingBox, random, 0.8F, 0, 2, 0, 2, 2, m, AIR, AIR, false, false);
             if (this.hasCobwebs) {
-                this.fillWithOutlineUnderSeaLevel(
-                    structureWorldAccess, boundingBox, random, 0.6F, 0, 0, 0, 2, 1, m, Blocks.COBWEB.getDefaultState(), AIR, false, true
-                );
+                this.fillWithOutlineUnderSeaLevel(world, boundingBox, random, 0.6F, 0, 0, 0, 2, 1, m, Blocks.COBWEB.getDefaultState(), AIR, false, true);
             }
 
             for (int n = 0; n < this.length; n++) {
                 int o = 2 + n * 5;
-                this.generateSupports(structureWorldAccess, boundingBox, 0, 0, o, 2, 2, random);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.1F, 0, 2, o - 1);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.1F, 2, 2, o - 1);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.1F, 0, 2, o + 1);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.1F, 2, 2, o + 1);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.05F, 0, 2, o - 2);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.05F, 2, 2, o - 2);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.05F, 0, 2, o + 2);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.05F, 2, 2, o + 2);
+                this.generateSupports(world, boundingBox, 0, 0, o, 2, 2, random);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 0, 2, o - 1);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 2, 2, o - 1);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 0, 2, o + 1);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 2, 2, o + 1);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 0, 2, o - 2);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 2, 2, o - 2);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 0, 2, o + 2);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 2, 2, o + 2);
                 if (random.nextInt(100) == 0) {
-                    this.addChest(structureWorldAccess, boundingBox, random, 2, 0, o - 1, LootTables.ABANDONED_MINESHAFT_CHEST);
+                    this.addChest(world, boundingBox, random, 2, 0, o - 1, LootTables.ABANDONED_MINESHAFT_CHEST);
                 }
 
                 if (random.nextInt(100) == 0) {
-                    this.addChest(structureWorldAccess, boundingBox, random, 0, 0, o + 1, LootTables.ABANDONED_MINESHAFT_CHEST);
+                    this.addChest(world, boundingBox, random, 0, 0, o + 1, LootTables.ABANDONED_MINESHAFT_CHEST);
                 }
 
                 if (this.hasCobwebs && !this.hasSpawner) {
@@ -395,11 +393,11 @@ public class MineshaftGenerator {
                     int q = o - 1 + random.nextInt(3);
                     int r = this.applyXTransform(1, q);
                     int s = this.applyZTransform(1, q);
-                    BlockPos blockPos2 = new BlockPos(r, p, s);
-                    if (boundingBox.contains(blockPos2) && this.isUnderSeaLevel(structureWorldAccess, 1, 0, q, boundingBox)) {
+                    BlockPos blockPos = new BlockPos(r, p, s);
+                    if (boundingBox.contains(blockPos) && this.isUnderSeaLevel(world, 1, 0, q, boundingBox)) {
                         this.hasSpawner = true;
-                        structureWorldAccess.setBlockState(blockPos2, Blocks.SPAWNER.getDefaultState(), 2);
-                        BlockEntity blockEntity = structureWorldAccess.getBlockEntity(blockPos2);
+                        world.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), 2);
+                        BlockEntity blockEntity = world.getBlockEntity(blockPos);
                         if (blockEntity instanceof MobSpawnerBlockEntity) {
                             ((MobSpawnerBlockEntity)blockEntity).getLogic().setEntityId(EntityType.CAVE_SPIDER);
                         }
@@ -410,10 +408,10 @@ public class MineshaftGenerator {
             for (int t = 0; t <= 2; t++) {
                 for (int u = 0; u <= m; u++) {
                     int v = -1;
-                    BlockState blockState2 = this.getBlockAt(structureWorldAccess, t, -1, u, boundingBox);
-                    if (blockState2.isAir() && this.isUnderSeaLevel(structureWorldAccess, t, -1, u, boundingBox)) {
+                    BlockState blockState2 = this.getBlockAt(world, t, -1, u, boundingBox);
+                    if (blockState2.isAir() && this.isUnderSeaLevel(world, t, -1, u, boundingBox)) {
                         int w = -1;
-                        this.addBlock(structureWorldAccess, blockState, t, -1, u, boundingBox);
+                        this.addBlock(world, blockState, t, -1, u, boundingBox);
                     }
                 }
             }
@@ -422,13 +420,11 @@ public class MineshaftGenerator {
                 BlockState blockState3 = Blocks.RAIL.getDefaultState().with(RailBlock.SHAPE, RailShape.NORTH_SOUTH);
 
                 for (int x = 0; x <= m; x++) {
-                    BlockState blockState4 = this.getBlockAt(structureWorldAccess, 1, -1, x, boundingBox);
+                    BlockState blockState4 = this.getBlockAt(world, 1, -1, x, boundingBox);
                     if (!blockState4.isAir()
-                        && blockState4.isOpaqueFullCube(
-                            structureWorldAccess, new BlockPos(this.applyXTransform(1, x), this.applyYTransform(-1), this.applyZTransform(1, x))
-                        )) {
-                        float f = this.isUnderSeaLevel(structureWorldAccess, 1, 0, x, boundingBox) ? 0.7F : 0.9F;
-                        this.addBlockWithRandomThreshold(structureWorldAccess, boundingBox, random, f, 1, 0, x, blockState3);
+                        && blockState4.isOpaqueFullCube(world, new BlockPos(this.applyXTransform(1, x), this.applyYTransform(-1), this.applyZTransform(1, x)))) {
+                        float f = this.isUnderSeaLevel(world, 1, 0, x, boundingBox) ? 0.7F : 0.9F;
+                        this.addBlockWithRandomThreshold(world, boundingBox, random, f, 1, 0, x, blockState3);
                     }
                 }
             }
@@ -615,22 +611,22 @@ public class MineshaftGenerator {
 
         @Override
         public boolean generate(
-            StructureWorldAccess structureWorldAccess,
+            StructureWorldAccess world,
             StructureAccessor structureAccessor,
             ChunkGenerator chunkGenerator,
             Random random,
             BlockBox boundingBox,
             ChunkPos chunkPos,
-            BlockPos blockPos
+            BlockPos pos
         ) {
-            if (this.isTouchingLiquid(structureWorldAccess, boundingBox)) {
+            if (this.isTouchingLiquid(world, boundingBox)) {
                 return false;
             }
 
             BlockState blockState = this.getPlanksType();
             if (this.twoFloors) {
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX + 1,
                     this.boundingBox.minY,
@@ -643,7 +639,7 @@ public class MineshaftGenerator {
                     false
                 );
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX,
                     this.boundingBox.minY,
@@ -656,7 +652,7 @@ public class MineshaftGenerator {
                     false
                 );
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX + 1,
                     this.boundingBox.maxY - 2,
@@ -669,7 +665,7 @@ public class MineshaftGenerator {
                     false
                 );
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX,
                     this.boundingBox.maxY - 2,
@@ -682,7 +678,7 @@ public class MineshaftGenerator {
                     false
                 );
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX + 1,
                     this.boundingBox.minY + 3,
@@ -696,7 +692,7 @@ public class MineshaftGenerator {
                 );
             } else {
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX + 1,
                     this.boundingBox.minY,
@@ -709,7 +705,7 @@ public class MineshaftGenerator {
                     false
                 );
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX,
                     this.boundingBox.minY,
@@ -723,24 +719,16 @@ public class MineshaftGenerator {
                 );
             }
 
-            this.generateCrossingPilliar(
-                structureWorldAccess, boundingBox, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.minZ + 1, this.boundingBox.maxY
-            );
-            this.generateCrossingPilliar(
-                structureWorldAccess, boundingBox, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.maxZ - 1, this.boundingBox.maxY
-            );
-            this.generateCrossingPilliar(
-                structureWorldAccess, boundingBox, this.boundingBox.maxX - 1, this.boundingBox.minY, this.boundingBox.minZ + 1, this.boundingBox.maxY
-            );
-            this.generateCrossingPilliar(
-                structureWorldAccess, boundingBox, this.boundingBox.maxX - 1, this.boundingBox.minY, this.boundingBox.maxZ - 1, this.boundingBox.maxY
-            );
+            this.generateCrossingPillar(world, boundingBox, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.minZ + 1, this.boundingBox.maxY);
+            this.generateCrossingPillar(world, boundingBox, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.maxZ - 1, this.boundingBox.maxY);
+            this.generateCrossingPillar(world, boundingBox, this.boundingBox.maxX - 1, this.boundingBox.minY, this.boundingBox.minZ + 1, this.boundingBox.maxY);
+            this.generateCrossingPillar(world, boundingBox, this.boundingBox.maxX - 1, this.boundingBox.minY, this.boundingBox.maxZ - 1, this.boundingBox.maxY);
 
             for (int i = this.boundingBox.minX; i <= this.boundingBox.maxX; i++) {
                 for (int j = this.boundingBox.minZ; j <= this.boundingBox.maxZ; j++) {
-                    if (this.getBlockAt(structureWorldAccess, i, this.boundingBox.minY - 1, j, boundingBox).isAir()
-                        && this.isUnderSeaLevel(structureWorldAccess, i, this.boundingBox.minY - 1, j, boundingBox)) {
-                        this.addBlock(structureWorldAccess, blockState, i, this.boundingBox.minY - 1, j, boundingBox);
+                    if (this.getBlockAt(world, i, this.boundingBox.minY - 1, j, boundingBox).isAir()
+                        && this.isUnderSeaLevel(world, i, this.boundingBox.minY - 1, j, boundingBox)) {
+                        this.addBlock(world, blockState, i, this.boundingBox.minY - 1, j, boundingBox);
                     }
                 }
             }
@@ -748,7 +736,7 @@ public class MineshaftGenerator {
             return true;
         }
 
-        private void generateCrossingPilliar(StructureWorldAccess structureWorldAccess, BlockBox boundingBox, int x, int minY, int z, int maxY) {
+        private void generateCrossingPillar(StructureWorldAccess structureWorldAccess, BlockBox boundingBox, int x, int minY, int z, int maxY) {
             if (!this.getBlockAt(structureWorldAccess, x, maxY + 1, z, boundingBox).isAir()) {
                 this.fillWithOutline(structureWorldAccess, boundingBox, x, minY, z, x, maxY, z, this.getPlanksType(), AIR, false);
             }
@@ -941,20 +929,20 @@ public class MineshaftGenerator {
 
         @Override
         public boolean generate(
-            StructureWorldAccess structureWorldAccess,
+            StructureWorldAccess world,
             StructureAccessor structureAccessor,
             ChunkGenerator chunkGenerator,
             Random random,
             BlockBox boundingBox,
             ChunkPos chunkPos,
-            BlockPos blockPos
+            BlockPos pos
         ) {
-            if (this.isTouchingLiquid(structureWorldAccess, boundingBox)) {
+            if (this.isTouchingLiquid(world, boundingBox)) {
                 return false;
             }
 
             this.fillWithOutline(
-                structureWorldAccess,
+                world,
                 boundingBox,
                 this.boundingBox.minX,
                 this.boundingBox.minY,
@@ -967,7 +955,7 @@ public class MineshaftGenerator {
                 true
             );
             this.fillWithOutline(
-                structureWorldAccess,
+                world,
                 boundingBox,
                 this.boundingBox.minX,
                 this.boundingBox.minY + 1,
@@ -982,22 +970,12 @@ public class MineshaftGenerator {
 
             for (BlockBox blockBox : this.entrances) {
                 this.fillWithOutline(
-                    structureWorldAccess,
-                    boundingBox,
-                    blockBox.minX,
-                    blockBox.maxY - 2,
-                    blockBox.minZ,
-                    blockBox.maxX,
-                    blockBox.maxY,
-                    blockBox.maxZ,
-                    AIR,
-                    AIR,
-                    false
+                    world, boundingBox, blockBox.minX, blockBox.maxY - 2, blockBox.minZ, blockBox.maxX, blockBox.maxY, blockBox.maxZ, AIR, AIR, false
                 );
             }
 
             this.fillHalfEllipsoid(
-                structureWorldAccess,
+                world,
                 boundingBox,
                 this.boundingBox.minX,
                 this.boundingBox.minY + 4,
@@ -1100,23 +1078,23 @@ public class MineshaftGenerator {
 
         @Override
         public boolean generate(
-            StructureWorldAccess structureWorldAccess,
+            StructureWorldAccess world,
             StructureAccessor structureAccessor,
             ChunkGenerator chunkGenerator,
             Random random,
             BlockBox boundingBox,
             ChunkPos chunkPos,
-            BlockPos blockPos
+            BlockPos pos
         ) {
-            if (this.isTouchingLiquid(structureWorldAccess, boundingBox)) {
+            if (this.isTouchingLiquid(world, boundingBox)) {
                 return false;
             }
 
-            this.fillWithOutline(structureWorldAccess, boundingBox, 0, 5, 0, 2, 7, 1, AIR, AIR, false);
-            this.fillWithOutline(structureWorldAccess, boundingBox, 0, 0, 7, 2, 2, 8, AIR, AIR, false);
+            this.fillWithOutline(world, boundingBox, 0, 5, 0, 2, 7, 1, AIR, AIR, false);
+            this.fillWithOutline(world, boundingBox, 0, 0, 7, 2, 2, 8, AIR, AIR, false);
 
             for (int i = 0; i < 5; i++) {
-                this.fillWithOutline(structureWorldAccess, boundingBox, 0, 5 - i - (i < 4 ? 1 : 0), 2 + i, 2, 7 - i, 2 + i, AIR, AIR, false);
+                this.fillWithOutline(world, boundingBox, 0, 5 - i - (i < 4 ? 1 : 0), 2 + i, 2, 7 - i, 2 + i, AIR, AIR, false);
             }
 
             return true;

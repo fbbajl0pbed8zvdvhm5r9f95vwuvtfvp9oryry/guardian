@@ -45,7 +45,7 @@ public class OceanMonumentFeature extends StructureFeature<DefaultFeatureConfig>
         DefaultFeatureConfig defaultFeatureConfig
     ) {
         for (Biome biome2 : biomeSource.getBiomesInArea(
-            ChunkSectionPos.method_32205(i, 9), chunkGenerator.getSeaLevel(), ChunkSectionPos.method_32205(j, 9), 16
+            ChunkSectionPos.getOffsetPos(i, 9), chunkGenerator.getSeaLevel(), ChunkSectionPos.getOffsetPos(j, 9), 16
         )) {
             if (!biome2.getGenerationSettings().hasStructureFeature(this)) {
                 return false;
@@ -53,7 +53,7 @@ public class OceanMonumentFeature extends StructureFeature<DefaultFeatureConfig>
         }
 
         for (Biome biome3 : biomeSource.getBiomesInArea(
-            ChunkSectionPos.method_32205(i, 9), chunkGenerator.getSeaLevel(), ChunkSectionPos.method_32205(j, 9), 29
+            ChunkSectionPos.getOffsetPos(i, 9), chunkGenerator.getSeaLevel(), ChunkSectionPos.getOffsetPos(j, 9), 29
         )) {
             if (biome3.getCategory() != Biome.Category.OCEAN && biome3.getCategory() != Biome.Category.RIVER) {
                 return false;

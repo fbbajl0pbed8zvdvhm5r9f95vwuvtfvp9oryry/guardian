@@ -4,7 +4,7 @@ import java.util.Random;
 import net.minecraft.util.math.MathHelper;
 
 public class SimplexNoiseSampler {
-    protected static final int[][] gradients = new int[][]{
+    protected static final int[][] GRADIENTS = new int[][]{
         {1, 1, 0},
         {-1, 1, 0},
         {1, -1, 0},
@@ -56,17 +56,17 @@ public class SimplexNoiseSampler {
         return gArr[0] * x + gArr[1] * y + gArr[2] * z;
     }
 
-    private double grad(int hash, double x, double y, double z, double d) {
-        double e = d - x * x - y * y - z * z;
-        double f;
-        if (e < 0.0) {
-            f = 0.0;
+    private double grad(int hash, double x, double y, double z, double distance) {
+        double d = distance - x * x - y * y - z * z;
+        double e;
+        if (d < 0.0) {
+            e = 0.0;
         } else {
-            e *= e;
-            f = e * e * dot(gradients[hash], x, y, z);
+            d *= d;
+            e = d * d * dot(GRADIENTS[hash], x, y, z);
         }
 
-        return f;
+        return e;
     }
 
     public double sample(double x, double y) {
@@ -103,89 +103,89 @@ public class SimplexNoiseSampler {
         return 70.0 * (ab + bb + cb);
     }
 
-    public double method_22416(double d, double e, double f) {
-        double g = 0.3333333333333333;
-        double h = (d + e + f) * 0.3333333333333333;
-        int i = MathHelper.floor(d + h);
-        int j = MathHelper.floor(e + h);
-        int k = MathHelper.floor(f + h);
-        double l = 0.16666666666666666;
-        double m = (i + j + k) * 0.16666666666666666;
-        double n = i - m;
-        double o = j - m;
-        double p = k - m;
-        double q = d - n;
-        double r = e - o;
-        double s = f - p;
+    public double sample(double x, double y, double z) {
+        double d = 0.3333333333333333;
+        double e = (x + y + z) * 0.3333333333333333;
+        int i = MathHelper.floor(x + e);
+        int j = MathHelper.floor(y + e);
+        int k = MathHelper.floor(z + e);
+        double f = 0.16666666666666666;
+        double g = (i + j + k) * 0.16666666666666666;
+        double h = i - g;
+        double l = j - g;
+        double m = k - g;
+        double n = x - h;
+        double o = y - l;
+        double p = z - m;
+        int q;
+        int r;
+        int s;
         int t;
         int u;
         int v;
-        int w;
-        int x;
-        int y;
-        if (q >= r) {
-            if (r >= s) {
+        if (n >= o) {
+            if (o >= p) {
+                q = 1;
+                r = 0;
+                s = 0;
                 t = 1;
-                u = 0;
+                u = 1;
                 v = 0;
-                w = 1;
-                x = 1;
-                y = 0;
-            } else if (q >= s) {
+            } else if (n >= p) {
+                q = 1;
+                r = 0;
+                s = 0;
                 t = 1;
-                u = 0;
-                v = 0;
-                w = 1;
-                x = 0;
-                y = 1;
-            } else {
-                t = 0;
                 u = 0;
                 v = 1;
-                w = 1;
-                x = 0;
-                y = 1;
+            } else {
+                q = 0;
+                r = 0;
+                s = 1;
+                t = 1;
+                u = 0;
+                v = 1;
             }
-        } else if (r < s) {
+        } else if (o < p) {
+            q = 0;
+            r = 0;
+            s = 1;
             t = 0;
-            u = 0;
+            u = 1;
             v = 1;
-            w = 0;
-            x = 1;
-            y = 1;
-        } else if (q < s) {
+        } else if (n < p) {
+            q = 0;
+            r = 1;
+            s = 0;
             t = 0;
             u = 1;
-            v = 0;
-            w = 0;
-            x = 1;
-            y = 1;
+            v = 1;
         } else {
-            t = 0;
+            q = 0;
+            r = 1;
+            s = 0;
+            t = 1;
             u = 1;
             v = 0;
-            w = 1;
-            x = 1;
-            y = 0;
         }
 
-        double dc = q - t + 0.16666666666666666;
-        double ec = r - u + 0.16666666666666666;
-        double fc = s - v + 0.16666666666666666;
-        double gc = q - w + 0.3333333333333333;
-        double hc = r - x + 0.3333333333333333;
-        double ic = s - y + 0.3333333333333333;
-        double jc = q - 1.0 + 0.5;
-        double kc = r - 1.0 + 0.5;
-        double lc = s - 1.0 + 0.5;
+        double dc = n - q + 0.16666666666666666;
+        double ec = o - r + 0.16666666666666666;
+        double fc = p - s + 0.16666666666666666;
+        double gc = n - t + 0.3333333333333333;
+        double hc = o - u + 0.3333333333333333;
+        double ic = p - v + 0.3333333333333333;
+        double jc = n - 1.0 + 0.5;
+        double kc = o - 1.0 + 0.5;
+        double lc = p - 1.0 + 0.5;
         int mc = i & 0xFF;
         int nc = j & 0xFF;
         int oc = k & 0xFF;
         int pc = this.getGradient(mc + this.getGradient(nc + this.getGradient(oc))) % 12;
-        int qc = this.getGradient(mc + t + this.getGradient(nc + u + this.getGradient(oc + v))) % 12;
-        int rc = this.getGradient(mc + w + this.getGradient(nc + x + this.getGradient(oc + y))) % 12;
+        int qc = this.getGradient(mc + q + this.getGradient(nc + r + this.getGradient(oc + s))) % 12;
+        int rc = this.getGradient(mc + t + this.getGradient(nc + u + this.getGradient(oc + v))) % 12;
         int sc = this.getGradient(mc + 1 + this.getGradient(nc + 1 + this.getGradient(oc + 1))) % 12;
-        double tc = this.grad(pc, q, r, s, 0.6);
+        double tc = this.grad(pc, n, o, p, 0.6);
         double uc = this.grad(qc, dc, ec, fc, 0.6);
         double vc = this.grad(rc, gc, hc, ic, 0.6);
         double wc = this.grad(sc, jc, kc, lc, 0.6);

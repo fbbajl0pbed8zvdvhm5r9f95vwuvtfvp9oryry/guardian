@@ -1,82 +1,120 @@
 package net.minecraft.tag;
 
-import net.minecraft.block.Block;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Maps;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.class_5414$class_5748;
+import net.minecraft.class_5415$class_5749;
+import net.minecraft.class_5415$class_5750;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.EntityType;
-import net.minecraft.fluid.Fluid;
-import net.minecraft.item.Item;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.util.registry.Registry;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.util.registry.RegistryKey;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
-public interface TagManager {
-    TagManager EMPTY = create(TagGroup.createEmpty(), TagGroup.createEmpty(), TagGroup.createEmpty(), TagGroup.createEmpty(), TagGroup.createEmpty());
+public class TagManager {
+    private static final Logger LOGGER = LogManager.getLogger();
+    public static final TagManager EMPTY = new TagManager(ImmutableMap.of());
+    private final Map<RegistryKey<? extends Registry<?>>, TagGroup<?>> tagGroups;
 
-    TagGroup<Block> getBlocks();
+    private TagManager(Map<RegistryKey<? extends Registry<?>>, TagGroup<?>> tagGroups) {
+        this.tagGroups = tagGroups;
+    }
 
-    TagGroup<Item> getItems();
+    @Nullable
+    private <T> TagGroup<T> getTagGroup(RegistryKey<? extends Registry<T>> registryKey) {
+        return (TagGroup<T>)this.tagGroups.get(registryKey);
+    }
 
-    TagGroup<Fluid> getFluids();
+    public <T> TagGroup<T> getOrCreateTagGroup(RegistryKey<? extends Registry<T>> registryKey) {
+        return (TagGroup<T>)this.tagGroups.getOrDefault(registryKey, TagGroup.createEmpty());
+    }
 
-    TagGroup<EntityType<?>> getEntityTypes();
+    public <T, E extends Exception> Tag<T> getTag(RegistryKey<? extends Registry<T>> registryKey, Identifier id, Function<Identifier, E> function) throws E {
+        TagGroup<T> tagGroup = this.getTagGroup(registryKey);
+        if (tagGroup == null) {
+            throw function.apply(id);
+        } else {
+            Tag<T> tag = tagGroup.getTag(id);
+            if (tag == null) {
+                throw function.apply(id);
+            } else {
+                return tag;
+            }
+        }
+    }
 
-    TagGroup<GameEvent> getGameEvents();
+    public <T, E extends Exception> Identifier getTagId(RegistryKey<? extends Registry<T>> registryKey, Tag<T> tag, Supplier<E> supplier) throws E {
+        TagGroup<T> tagGroup = this.getTagGroup(registryKey);
+        if (tagGroup == null) {
+            throw supplier.get();
+        } else {
+            Identifier identifier = tagGroup.getUncheckedTagId(tag);
+            if (identifier == null) {
+                throw supplier.get();
+            } else {
+                return identifier;
+            }
+        }
+    }
 
-    default void apply() {
+    public void method_33161(class_5415$class_5750 lvt1) {
+        this.tagGroups.forEach((registryKey, tagGroup) -> method_33162(lvt1, (RegistryKey<? extends Registry<?>>)registryKey, (TagGroup<?>)tagGroup));
+    }
+
+    private static <T> void method_33162(class_5415$class_5750 lvt0, RegistryKey<? extends Registry<?>> registryKey, TagGroup<?> tagGroup) {
+        lvt0.method_33173(registryKey, tagGroup);
+    }
+
+    public void apply() {
         RequiredTagListRegistry.updateTagManager(this);
         Blocks.refreshShapeCache();
     }
 
-    default void toPacket(PacketByteBuf buf) {
-        this.getBlocks().toPacket(buf, Registry.BLOCK);
-        this.getItems().toPacket(buf, Registry.ITEM);
-        this.getFluids().toPacket(buf, Registry.FLUID);
-        this.getEntityTypes().toPacket(buf, Registry.ENTITY_TYPE);
-        this.getGameEvents().toPacket(buf, Registry.GAME_EVENT);
+    public Map<RegistryKey<? extends Registry<?>>, class_5414$class_5748> toPacket(final DynamicRegistryManager dynamicRegistryManager) {
+        final Map<RegistryKey<? extends Registry<?>>, class_5414$class_5748> map = Maps.newHashMap();
+        this.method_33161(new class_5415$class_5750() {
+            @Override
+            public <T> void method_33173(RegistryKey<? extends Registry<T>> registryKey, TagGroup<T> tagGroup) {
+                Optional<? extends Registry<T>> optional = dynamicRegistryManager.getOptional(registryKey);
+                if (optional.isPresent()) {
+                    map.put(registryKey, tagGroup.toPacket((Registry<T>)optional.get()));
+                } else {
+                    TagManager.LOGGER.error("Unknown registry {}", registryKey);
+                }
+            }
+        });
+        return map;
     }
 
-    static TagManager fromPacket(PacketByteBuf buf) {
-        TagGroup<Block> tagGroup = TagGroup.fromPacket(buf, Registry.BLOCK);
-        TagGroup<Item> tagGroup2 = TagGroup.fromPacket(buf, Registry.ITEM);
-        TagGroup<Fluid> tagGroup3 = TagGroup.fromPacket(buf, Registry.FLUID);
-        TagGroup<EntityType<?>> tagGroup4 = TagGroup.fromPacket(buf, Registry.ENTITY_TYPE);
-        TagGroup<GameEvent> tagGroup5 = TagGroup.fromPacket(buf, Registry.GAME_EVENT);
-        return create(tagGroup, tagGroup2, tagGroup3, tagGroup4, tagGroup5);
+    @Environment(EnvType.CLIENT)
+    public static TagManager fromPacket(DynamicRegistryManager dynamicRegistryManager, Map<RegistryKey<? extends Registry<?>>, class_5414$class_5748> map) {
+        class_5415$class_5749 lvt2 = new class_5415$class_5749();
+        map.forEach((registryKey, lvt3) -> method_33163(dynamicRegistryManager, lvt2, (RegistryKey<? extends Registry<?>>)registryKey, lvt3));
+        return lvt2.method_33171();
     }
 
-    static TagManager create(
-        final TagGroup<Block> blocks,
-        final TagGroup<Item> items,
-        final TagGroup<Fluid> fluids,
-        final TagGroup<EntityType<?>> entityTypes,
-        final TagGroup<GameEvent> tagGroup
+    @Environment(EnvType.CLIENT)
+    private static <T> void method_33163(
+        DynamicRegistryManager dynamicRegistryManager,
+        class_5415$class_5749 lvt1,
+        RegistryKey<? extends Registry<? extends T>> registryKey,
+        class_5414$class_5748 lvt3
     ) {
-        return new TagManager() {
-            @Override
-            public TagGroup<Block> getBlocks() {
-                return blocks;
-            }
-
-            @Override
-            public TagGroup<Item> getItems() {
-                return items;
-            }
-
-            @Override
-            public TagGroup<Fluid> getFluids() {
-                return fluids;
-            }
-
-            @Override
-            public TagGroup<EntityType<?>> getEntityTypes() {
-                return entityTypes;
-            }
-
-            @Override
-            public TagGroup<GameEvent> getGameEvents() {
-                return tagGroup;
-            }
-        };
+        Optional<? extends Registry<? extends T>> optional = dynamicRegistryManager.getOptional(registryKey);
+        if (optional.isPresent()) {
+            lvt1.method_33172(registryKey, TagGroup.method_33155(lvt3, (Registry<? extends T>)optional.get()));
+        } else {
+            LOGGER.error("Unknown registry {}", registryKey);
+        }
     }
 }
 

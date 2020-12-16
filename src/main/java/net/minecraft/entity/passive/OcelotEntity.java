@@ -176,7 +176,7 @@ public class OcelotEntity extends AnimalEntity {
             && !this.isTrusting()
             && this.isBreedingItem(itemStack)
             && player.squaredDistanceTo(this) < 9.0) {
-            this.eat(player, itemStack);
+            this.eat(player, hand, itemStack);
             if (!this.world.isClient) {
                 if (this.random.nextInt(3) == 0) {
                     this.setTrusting(true);

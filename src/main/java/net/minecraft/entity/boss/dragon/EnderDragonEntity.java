@@ -228,7 +228,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                         this.yaw = (float)(this.yaw + n / this.bodyTrackingIncrements);
                         this.pitch = (float)(this.pitch + (this.serverPitch - this.pitch) / this.bodyTrackingIncrements);
                         this.bodyTrackingIncrements--;
-                        this.updatePosition(d, e, m);
+                        this.setPosition(d, e, m);
                         this.setRotation(this.yaw, this.pitch);
                     }
 
@@ -375,7 +375,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     }
 
     private void movePart(EnderDragonPart enderDragonPart, double dx, double dy, double dz) {
-        enderDragonPart.updatePosition(this.getX() + dx, this.getY() + dy, this.getZ() + dz);
+        enderDragonPart.setPosition(this.getX() + dx, this.getY() + dy, this.getZ() + dz);
     }
 
     private float method_6820() {

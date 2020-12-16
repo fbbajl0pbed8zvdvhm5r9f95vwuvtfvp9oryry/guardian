@@ -165,22 +165,15 @@ public final class Ingredient implements Predicate<ItemStack> {
     private static Ingredient.Entry entryFromJson(JsonObject json) {
         if (json.has("item") && json.has("tag")) {
             throw new JsonParseException("An ingredient entry is either a tag or an item, not both");
-        }
-
-        if (json.has("item")) {
+        } else if (json.has("item")) {
             Identifier identifier = new Identifier(JsonHelper.getString(json, "item"));
             Item item = Registry.ITEM.getOrEmpty(identifier).orElseThrow(() -> new JsonSyntaxException("Unknown item '" + identifier + "'"));
             return new Ingredient.StackEntry(new ItemStack(item));
-        }
-
-        if (json.has("tag")) {
+        } else if (json.has("tag")) {
             Identifier identifier2 = new Identifier(JsonHelper.getString(json, "tag"));
-            Tag<Item> tag = ServerTagManagerHolder.getTagManager().getItems().getTag(identifier2);
-            if (tag == null) {
-                throw new JsonSyntaxException("Unknown item tag '" + identifier2 + "'");
-            } else {
-                return new Ingredient.TagEntry(tag);
-            }
+            Tag<Item> tag = ServerTagManagerHolder.getTagManager()
+                .getTag(Registry.ITEM_KEY, identifier2, identifier -> new JsonSyntaxException("Unknown item tag '" + identifier + "'"));
+            return new Ingredient.TagEntry(tag);
         } else {
             throw new JsonParseException("An ingredient entry needs either a tag or an item");
         }
@@ -233,7 +226,10 @@ public final class Ingredient implements Predicate<ItemStack> {
         @Override
         public JsonObject toJson() {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("tag", ServerTagManagerHolder.getTagManager().getItems().getTagId(this.tag).toString());
+            jsonObject.addProperty(
+                "tag",
+                ServerTagManagerHolder.getTagManager().getTagId(Registry.ITEM_KEY, this.tag, () -> new IllegalStateException("Unknown item tag")).toString()
+            );
             return jsonObject;
         }
     }

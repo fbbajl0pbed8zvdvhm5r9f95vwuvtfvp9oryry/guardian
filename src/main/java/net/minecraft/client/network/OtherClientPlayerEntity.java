@@ -40,7 +40,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     @Override
     public void tick() {
         super.tick();
-        this.method_29242(this, false);
+        this.updateLimbs(this, false);
     }
 
     @Override
@@ -52,7 +52,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
             this.yaw = (float)(this.yaw + MathHelper.wrapDegrees(this.serverYaw - this.yaw) / this.bodyTrackingIncrements);
             this.pitch = (float)(this.pitch + (this.serverPitch - this.pitch) / this.bodyTrackingIncrements);
             this.bodyTrackingIncrements--;
-            this.updatePosition(d, e, f);
+            this.setPosition(d, e, f);
             this.setRotation(this.yaw, this.pitch);
         }
 

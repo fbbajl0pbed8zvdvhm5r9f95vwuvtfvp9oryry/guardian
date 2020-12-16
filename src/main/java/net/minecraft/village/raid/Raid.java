@@ -502,7 +502,7 @@ public class Raid {
             raider.setAbleToJoinRaid(true);
             raider.setOutOfRaidCounter(0);
             if (!existing && pos != null) {
-                raider.updatePosition(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
+                raider.setPosition(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
                 raider.initialize(this.world, this.world.getLocalDifficulty(pos), SpawnReason.EVENT, null, null);
                 raider.addBonusForWave(wave, false);
                 raider.setOnGround(true);

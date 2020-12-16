@@ -341,21 +341,21 @@ public class EndCityGenerator {
         }
 
         @Override
-        protected void handleMetadata(String metadata, BlockPos pos, ServerWorldAccess serverWorldAccess, Random random, BlockBox boundingBox) {
+        protected void handleMetadata(String metadata, BlockPos pos, ServerWorldAccess world, Random random, BlockBox boundingBox) {
             if (metadata.startsWith("Chest")) {
                 BlockPos blockPos = pos.down();
                 if (boundingBox.contains(blockPos)) {
-                    LootableContainerBlockEntity.setLootTable(serverWorldAccess, random, blockPos, LootTables.END_CITY_TREASURE_CHEST);
+                    LootableContainerBlockEntity.setLootTable(world, random, blockPos, LootTables.END_CITY_TREASURE_CHEST);
                 }
             } else if (metadata.startsWith("Sentry")) {
-                ShulkerEntity shulkerEntity = EntityType.SHULKER.create(serverWorldAccess.toServerWorld());
-                shulkerEntity.updatePosition(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+                ShulkerEntity shulkerEntity = EntityType.SHULKER.create(world.toServerWorld());
+                shulkerEntity.setPosition(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
                 shulkerEntity.setAttachedBlock(pos);
-                serverWorldAccess.spawnEntity(shulkerEntity);
+                world.spawnEntity(shulkerEntity);
             } else if (metadata.startsWith("Elytra")) {
-                ItemFrameEntity itemFrameEntity = new ItemFrameEntity(serverWorldAccess.toServerWorld(), pos, this.rotation.rotate(Direction.SOUTH));
+                ItemFrameEntity itemFrameEntity = new ItemFrameEntity(world.toServerWorld(), pos, this.rotation.rotate(Direction.SOUTH));
                 itemFrameEntity.setHeldItemStack(new ItemStack(Items.ELYTRA), false);
-                serverWorldAccess.spawnEntity(itemFrameEntity);
+                world.spawnEntity(itemFrameEntity);
             }
         }
     }

@@ -8,19 +8,20 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.entity.EntityLike;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class class_5570<T extends class_5568> {
+public class class_5570<T extends EntityLike> {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Int2ObjectMap<T> entitiesById = new Int2ObjectLinkedOpenHashMap<>();
     private final Map<UUID, T> entitiesByUuid = Maps.newHashMap();
 
     public <U extends T> void method_31754(class_5575<T, U> lvt1, Consumer<U> consumer) {
-        for (T lvt4 : this.entitiesById.values()) {
-            U lvt5 = (U)lvt1.method_31796(lvt4);
-            if (lvt5 != null) {
-                consumer.accept(lvt5);
+        for (T entityLike : this.entitiesById.values()) {
+            U entityLike2 = (U)lvt1.method_31796(entityLike);
+            if (entityLike2 != null) {
+                consumer.accept(entityLike2);
             }
         }
     }
@@ -35,13 +36,13 @@ public class class_5570<T extends class_5568> {
             LOGGER.warn("Duplicate entity UUID {}: {}", uUID, entity);
         } else {
             this.entitiesByUuid.put(uUID, entity);
-            this.entitiesById.put(entity.getEntityId(), entity);
+            this.entitiesById.put(entity.getId(), entity);
         }
     }
 
     public void removeEntity(T entity) {
         this.entitiesByUuid.remove(entity.getUuid());
-        this.entitiesById.remove(entity.getEntityId());
+        this.entitiesById.remove(entity.getId());
     }
 
     @Nullable

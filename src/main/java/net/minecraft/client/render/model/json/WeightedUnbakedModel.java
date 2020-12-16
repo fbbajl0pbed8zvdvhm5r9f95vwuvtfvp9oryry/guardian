@@ -85,7 +85,7 @@ public class WeightedUnbakedModel implements UnbakedModel {
             builder.add(bakedModel, modelVariant.getWeight());
         }
 
-        return builder.getFirst();
+        return builder.build();
     }
 
     @Environment(EnvType.CLIENT)

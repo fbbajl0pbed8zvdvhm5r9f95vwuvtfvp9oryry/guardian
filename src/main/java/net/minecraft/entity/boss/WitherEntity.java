@@ -296,10 +296,10 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
                             if (livingEntity != this && livingEntity.isAlive() && this.canSee(livingEntity)) {
                                 if (livingEntity instanceof PlayerEntity) {
                                     if (!((PlayerEntity)livingEntity).getAbilities().invulnerable) {
-                                        this.setTrackedEntityId(j, livingEntity.getEntityId());
+                                        this.setTrackedEntityId(j, livingEntity.getId());
                                     }
                                 } else {
-                                    this.setTrackedEntityId(j, livingEntity.getEntityId());
+                                    this.setTrackedEntityId(j, livingEntity.getId());
                                 }
                                 break;
                             }
@@ -311,7 +311,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
             }
 
             if (this.getTarget() != null) {
-                this.setTrackedEntityId(0, this.getTarget().getEntityId());
+                this.setTrackedEntityId(0, this.getTarget().getId());
             } else {
                 this.setTrackedEntityId(0, 0);
             }

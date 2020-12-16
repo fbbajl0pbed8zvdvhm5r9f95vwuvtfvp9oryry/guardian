@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLike;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -13,7 +14,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class class_5582<T extends class_5568> {
+public class class_5582<T extends EntityLike> {
     private static final Logger field_27279 = LogManager.getLogger();
     private final EntityLoader<T> field_27280;
     private final class_5570<T> field_27281;
@@ -34,7 +35,7 @@ public class class_5582<T extends class_5568> {
         this.field_27282.method_31782(l).forEach(lvt1 -> {
             class_5584 enum_ = lvt1.method_31763(class_5584.TICKING);
             if (!enum_.shouldTick()) {
-                lvt1.method_31766().filter(lvt0 -> !lvt0.isPlayer()).forEach(this.field_27280::addEntity);
+                lvt1.method_31766().filter(entityLike -> !entityLike.isPlayer()).forEach(this.field_27280::addEntity);
             }
         });
     }
@@ -45,7 +46,7 @@ public class class_5582<T extends class_5568> {
         this.field_27282.method_31782(l).forEach(lvt1 -> {
             class_5584 enum_ = lvt1.method_31763(class_5584.TRACKED);
             if (enum_.shouldTick()) {
-                lvt1.method_31766().filter(lvt0 -> !lvt0.isPlayer()).forEach(this.field_27280::removeEntity);
+                lvt1.method_31766().filter(entityLike -> !entityLike.isPlayer()).forEach(this.field_27280::removeEntity);
             }
         });
     }
@@ -54,20 +55,20 @@ public class class_5582<T extends class_5568> {
         return this.field_27284;
     }
 
-    public void method_31870(T lvt1) {
-        this.field_27281.addEntity(lvt1);
-        long l = class_5573.method_31779(lvt1.getBlockPos());
+    public void addEntity(T entityLike) {
+        this.field_27281.addEntity(entityLike);
+        long l = class_5573.method_31779(entityLike.getBlockPos());
         class_5572<T> lvt4 = this.field_27282.method_31784(l);
-        lvt4.method_31764(lvt1);
-        lvt1.method_31744(new class_5582.class_5583(lvt1, l, lvt4));
-        this.field_27280.method_31802(lvt1);
-        this.field_27280.onLoadEntity(lvt1);
-        if (lvt1.isPlayer() || lvt4.method_31768().shouldTick()) {
-            this.field_27280.addEntity(lvt1);
+        lvt4.method_31764(entityLike);
+        entityLike.method_31744(new class_5582.class_5583(entityLike, l, lvt4));
+        this.field_27280.method_31802(entityLike);
+        this.field_27280.onLoadEntity(entityLike);
+        if (entityLike.isPlayer() || lvt4.method_31768().shouldTick()) {
+            this.field_27280.addEntity(entityLike);
         }
     }
 
-    public int method_31874() {
+    public int getRegularEntityCount() {
         return this.field_27281.getEntityCount();
     }
 

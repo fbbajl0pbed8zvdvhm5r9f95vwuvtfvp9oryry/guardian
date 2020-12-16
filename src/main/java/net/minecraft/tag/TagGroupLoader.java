@@ -17,8 +17,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -36,65 +34,50 @@ public class TagGroupLoader<T> {
     private static final int JSON_EXTENSION_LENGTH = ".json".length();
     private final Function<Identifier, Optional<T>> registryGetter;
     private final String dataType;
-    private final String entryType;
 
-    public TagGroupLoader(Function<Identifier, Optional<T>> registryGetter, String dataType, String entryType) {
+    public TagGroupLoader(Function<Identifier, Optional<T>> registryGetter, String dataType) {
         this.registryGetter = registryGetter;
         this.dataType = dataType;
-        this.entryType = entryType;
     }
 
-    public CompletableFuture<Map<Identifier, Tag.Builder>> prepareReload(ResourceManager manager, Executor prepareExecutor) {
-        return CompletableFuture.supplyAsync(
-            () -> {
-                Map<Identifier, Tag.Builder> map = Maps.newHashMap();
+    public Map<Identifier, Tag.Builder> method_33174(ResourceManager resourceManager) {
+        Map<Identifier, Tag.Builder> map = Maps.newHashMap();
 
-                for (Identifier identifier : manager.findResources(this.dataType, stringx -> stringx.endsWith(".json"))) {
-                    String string = identifier.getPath();
-                    Identifier identifier2 = new Identifier(
-                        identifier.getNamespace(), string.substring(this.dataType.length() + 1, string.length() - JSON_EXTENSION_LENGTH)
-                    );
+        for (Identifier identifier : resourceManager.findResources(this.dataType, stringx -> stringx.endsWith(".json"))) {
+            String string = identifier.getPath();
+            Identifier identifier2 = new Identifier(
+                identifier.getNamespace(), string.substring(this.dataType.length() + 1, string.length() - JSON_EXTENSION_LENGTH)
+            );
 
-                    try {
-                        for (Resource resource : manager.getAllResources(identifier)) {
-                            try (
-                                InputStream inputStream = resource.getInputStream();
-                                Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                            ) {
-                                JsonObject jsonObject = JsonHelper.deserialize(GSON, reader, JsonObject.class);
-                                if (jsonObject == null) {
-                                    LOGGER.error(
-                                        "Couldn't load {} tag list {} from {} in data pack {} as it is empty or null",
-                                        this.entryType,
-                                        identifier2,
-                                        identifier,
-                                        resource.getResourcePackName()
-                                    );
-                                } else {
-                                    map.computeIfAbsent(identifier2, identifierx -> Tag.Builder.create()).read(jsonObject, resource.getResourcePackName());
-                                }
-                            } catch (IOException | RuntimeException exception) {
-                                LOGGER.error(
-                                    "Couldn't read {} tag list {} from {} in data pack {}",
-                                    this.entryType,
-                                    identifier2,
-                                    identifier,
-                                    resource.getResourcePackName(),
-                                    exception
-                                );
-                            } finally {
-                                IOUtils.closeQuietly(resource);
-                            }
+            try {
+                for (Resource resource : resourceManager.getAllResources(identifier)) {
+                    try (
+                        InputStream inputStream = resource.getInputStream();
+                        Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+                    ) {
+                        JsonObject jsonObject = JsonHelper.deserialize(GSON, reader, JsonObject.class);
+                        if (jsonObject == null) {
+                            LOGGER.error(
+                                "Couldn't load tag list {} from {} in data pack {} as it is empty or null",
+                                identifier2,
+                                identifier,
+                                resource.getResourcePackName()
+                            );
+                        } else {
+                            map.computeIfAbsent(identifier2, identifierx -> Tag.Builder.create()).read(jsonObject, resource.getResourcePackName());
                         }
-                    } catch (IOException iOException) {
-                        LOGGER.error("Couldn't read {} tag list {} from {}", this.entryType, identifier2, identifier, iOException);
+                    } catch (IOException | RuntimeException exception) {
+                        LOGGER.error("Couldn't read tag list {} from {} in data pack {}", identifier2, identifier, resource.getResourcePackName(), exception);
+                    } finally {
+                        IOUtils.closeQuietly(resource);
                     }
                 }
+            } catch (IOException iOException) {
+                LOGGER.error("Couldn't read tag list {} from {}", identifier2, identifier, iOException);
+            }
+        }
 
-                return map;
-            },
-            prepareExecutor
-        );
+        return map;
     }
 
     private static void method_32839(
@@ -142,8 +125,7 @@ public class TagGroupLoader<T> {
                     (identifierx, builder) -> builder.build(function, function2)
                         .ifLeft(
                             collection -> LOGGER.error(
-                                "Couldn't load {} tag {} as it is missing following references: {}",
-                                this.entryType,
+                                "Couldn't load tag {} as it is missing following references: {}",
                                 identifierx,
                                 collection.stream().map(Objects::toString).collect(Collectors.joining(","))
                             )
@@ -154,6 +136,10 @@ public class TagGroupLoader<T> {
                 )
             );
         return TagGroup.create(map);
+    }
+
+    public TagGroup<T> method_33176(ResourceManager resourceManager) {
+        return this.applyReload(this.method_33174(resourceManager));
     }
 }
 

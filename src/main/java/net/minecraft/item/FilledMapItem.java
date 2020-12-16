@@ -180,7 +180,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                 }
 
                                 MapColor mapColor = Iterables.getFirst(Multisets.copyHighestCountFirst(multiset), MapColor.CLEAR);
-                                if (mapColor == MapColor.WATER) {
+                                if (mapColor == MapColor.WATER_BLUE) {
                                     f = w * 0.1 + (o + p & 1) * 0.2;
                                     cb = 1;
                                     if (f < 0.5) {

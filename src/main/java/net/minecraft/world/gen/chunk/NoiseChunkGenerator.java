@@ -255,7 +255,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
         double ob = generationShapeConfig.hasRandomDensityOffset() ? this.getRandomDensityAt(x, z) : 0.0;
         double pb = generationShapeConfig.getDensityFactor();
         double qb = generationShapeConfig.getDensityOffset();
-        int rb = MathHelper.floorDiv(generationShapeConfig.method_32993(), this.verticalNoiseResolution);
+        int rb = MathHelper.floorDiv(generationShapeConfig.getMinimumY(), this.verticalNoiseResolution);
 
         for (int sb = 0; sb <= this.noiseSizeY; sb++) {
             int tb = sb + rb;
@@ -305,7 +305,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
     public VerticalBlockSample getColumnSample(int x, int z) {
         BlockState[] blockStates = new BlockState[this.noiseSizeY * this.verticalNoiseResolution];
         this.sampleHeightmap(x, z, blockStates, null);
-        return new VerticalBlockSample(this.settings.get().getGenerationShapeConfig().method_32993(), blockStates);
+        return new VerticalBlockSample(this.settings.get().getGenerationShapeConfig().getMinimumY(), blockStates);
     }
 
     private int sampleHeightmap(int x, int z, @Nullable BlockState[] states, @Nullable Predicate<BlockState> predicate) {
@@ -333,7 +333,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                 double t = (double)s / this.verticalNoiseResolution;
                 double u = MathHelper.lerp3(t, d, e, f, o, h, q, g, p, n, r);
                 int v = m * this.verticalNoiseResolution + s;
-                int w = v + this.settings.get().getGenerationShapeConfig().method_32993();
+                int w = v + this.settings.get().getGenerationShapeConfig().getMinimumY();
                 BlockState blockState = this.getBlockState(u, w);
                 if (states != null) {
                     states[v] = blockState;
@@ -490,7 +490,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                     double t = ds[1][p + 1][q + 1];
 
                     for (int u = this.verticalNoiseResolution - 1; u >= 0; u--) {
-                        int v = q * this.verticalNoiseResolution + u + this.settings.get().getGenerationShapeConfig().method_32993();
+                        int v = q * this.verticalNoiseResolution + u + this.settings.get().getGenerationShapeConfig().getMinimumY();
                         int w = v & 15;
                         int x = protoChunk.getSectionIndex(v);
                         if (protoChunk.getSectionIndex(chunkSection.getYOffset()) != x) {

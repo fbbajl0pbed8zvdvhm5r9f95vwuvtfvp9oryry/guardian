@@ -265,7 +265,7 @@ public class ServerCommandSource implements CommandSource {
             return this;
         }
 
-        double d = DimensionType.method_31109(this.world.getDimension(), world.getDimension());
+        double d = DimensionType.getCoordinateScaleFactor(this.world.getDimension(), world.getDimension());
         Vec3d vec3d = new Vec3d(this.position.x * d, this.position.y, this.position.z * d);
         return new ServerCommandSource(
             this.output,

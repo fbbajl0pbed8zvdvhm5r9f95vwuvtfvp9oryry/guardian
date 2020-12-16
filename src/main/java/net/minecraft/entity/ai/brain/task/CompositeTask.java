@@ -65,7 +65,7 @@ public class CompositeTask<E extends LivingEntity> extends Task<E> {
         return "(" + this.getClass().getSimpleName() + "): " + set;
     }
 
-    enum Order {
+    public enum Order {
         ORDERED(weightedList -> {}),
         SHUFFLED(WeightedList::shuffle);
 
@@ -80,7 +80,7 @@ public class CompositeTask<E extends LivingEntity> extends Task<E> {
         }
     }
 
-    enum RunMode {
+    public enum RunMode {
         RUN_ONE {
             @Override
             public <E extends LivingEntity> void run(WeightedList<Task<? super E>> tasks, ServerWorld world, E entity, long time) {

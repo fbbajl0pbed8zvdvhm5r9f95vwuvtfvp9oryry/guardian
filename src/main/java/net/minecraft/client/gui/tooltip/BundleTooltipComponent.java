@@ -3,71 +3,103 @@ package net.minecraft.client.gui.tooltip;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5682$class_5771;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawableHelper;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.item.BundleTooltipData;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BundleTooltipComponent implements TooltipComponent {
+    public static final Identifier field_28359 = new Identifier("textures/gui/container/bundle.png");
     private final DefaultedList<ItemStack> inventory;
-    private final boolean hasSpace;
+    private final int field_28360;
 
     public BundleTooltipComponent(BundleTooltipData bundleTooltipData) {
         this.inventory = bundleTooltipData.getInventory();
-        this.hasSpace = bundleTooltipData.hasSpace();
+        this.field_28360 = bundleTooltipData.hasSpace();
     }
 
     @Override
     public int getHeight() {
-        return 18 * (1 + (this.getStackCount() - 1) / this.getDisplayColumns()) + 4;
+        return this.method_33290() * 20 + 2 + 4;
     }
 
     @Override
     public int getWidth(TextRenderer textRenderer) {
-        return this.getDisplayColumns() * 18;
-    }
-
-    private int getStackCount() {
-        return this.inventory.size() + (this.hasSpace ? 1 : 0);
+        return this.method_33289() * 18 + 2;
     }
 
     @Override
     public void drawItems(TextRenderer textRenderer, int x, int y, MatrixStack matrices, ItemRenderer itemRenderer, int z, TextureManager textureManager) {
-        int i = 0;
-        int j = 0;
-        int k = this.getDisplayColumns();
+        int i = this.method_33289();
+        int j = this.method_33290();
+        boolean bl = this.field_28360 >= 64;
+        int k = 0;
 
-        for (int l = 0; l < this.inventory.size(); l++) {
-            ItemStack itemStack = this.inventory.get(l);
-            this.drawSlot(matrices, i + x - 1, j + y - 1, z, textureManager, false);
-            itemRenderer.method_32797(itemStack, x + i, y + j, l);
-            itemRenderer.renderGuiItemOverlay(textRenderer, itemStack, x + i, y + j);
-            i += 18;
-            if (i >= 18 * k) {
-                i = 0;
-                j += 18;
+        for (int l = 0; l < j; l++) {
+            for (int m = 0; m < i; m++) {
+                int n = x + m * 18 + 1;
+                int o = y + l * 20 + 1;
+                this.method_33287(n, o, k++, bl, textRenderer, matrices, itemRenderer, z, textureManager);
             }
         }
 
-        if (this.hasSpace) {
-            this.drawSlot(matrices, i + x - 1, j + y - 1, z, textureManager, true);
+        this.method_33286(x, y, i, j, matrices, z, textureManager);
+    }
+
+    private void method_33287(
+        int i, int j, int k, boolean bl, TextRenderer textRenderer, MatrixStack matrixStack, ItemRenderer itemRenderer, int l, TextureManager textureManager
+    ) {
+        if (k >= this.inventory.size()) {
+            this.method_33288(matrixStack, i, j, l, textureManager, bl ? class_5682$class_5771.field_28362 : class_5682$class_5771.field_28361);
+        } else {
+            ItemStack itemStack = this.inventory.get(k);
+            this.method_33288(matrixStack, i, j, l, textureManager, class_5682$class_5771.field_28361);
+            itemRenderer.method_32797(itemStack, i + 1, j + 1, k);
+            itemRenderer.renderGuiItemOverlay(textRenderer, itemStack, i + 1, j + 1);
+            if (k == 0) {
+                HandledScreen.method_33285(matrixStack, i + 1, j + 1, l);
+            }
         }
     }
 
-    private void drawSlot(MatrixStack matrices, int x, int y, int z, TextureManager textureManager, boolean plusSlot) {
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        textureManager.bindTexture(DrawableHelper.STATS_ICON_TEXTURE);
-        DrawableHelper.drawTexture(matrices, x, y, z, 0.0F, plusSlot ? 36.0F : 0.0F, 18, 18, 128, 128);
+    private void method_33286(int i, int j, int k, int l, MatrixStack matrixStack, int m, TextureManager textureManager) {
+        this.method_33288(matrixStack, i, j, m, textureManager, class_5682$class_5771.field_28366);
+        this.method_33288(matrixStack, i + k * 18 + 1, j, m, textureManager, class_5682$class_5771.field_28366);
+
+        for (int n = 0; n < k; n++) {
+            this.method_33288(matrixStack, i + 1 + n * 18, j, m, textureManager, class_5682$class_5771.field_28364);
+            this.method_33288(matrixStack, i + 1 + n * 18, j + l * 20, m, textureManager, class_5682$class_5771.field_28365);
+        }
+
+        for (int o = 0; o < l; o++) {
+            this.method_33288(matrixStack, i, j + o * 20 + 1, m, textureManager, class_5682$class_5771.field_28363);
+            this.method_33288(matrixStack, i + k * 18 + 1, j + o * 20 + 1, m, textureManager, class_5682$class_5771.field_28363);
+        }
+
+        this.method_33288(matrixStack, i, j + l * 20, m, textureManager, class_5682$class_5771.field_28367);
+        this.method_33288(matrixStack, i + k * 18 + 1, j + l * 20, m, textureManager, class_5682$class_5771.field_28367);
     }
 
-    private int getDisplayColumns() {
-        return MathHelper.ceil(Math.sqrt(this.getStackCount()));
+    private void method_33288(MatrixStack matrixStack, int i, int j, int k, TextureManager textureManager, class_5682$class_5771 enum_) {
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        textureManager.bindTexture(field_28359);
+        DrawableHelper.drawTexture(matrixStack, i, j, k, enum_.field_28368, enum_.field_28369, enum_.field_28370, enum_.field_28371, 128, 128);
+    }
+
+    private int method_33289() {
+        return Math.max(2, (int)Math.ceil(Math.sqrt(this.inventory.size() + 1.0)));
+    }
+
+    private int method_33290() {
+        return (int)Math.ceil((this.inventory.size() + 1.0) / this.method_33289());
     }
 }
 

@@ -450,6 +450,8 @@
   "container.dropper": "Tuitteyder",
   "container.enchant": "Druiaghtaghey",
   "container.enchant.clue": "%s . . . ?",
+  "container.enchant.lapis.many": "%s Lapis Lazuli",
+  "container.enchant.lapis.one": "1 Lapis Lazuli",
   "container.enderchest": "Coyr y Jerree",
   "container.furnace": "Furnish",
   "container.hopper": "Crannag Nheeghyn",

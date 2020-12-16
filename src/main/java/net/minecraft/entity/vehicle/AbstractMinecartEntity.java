@@ -100,7 +100,7 @@ public abstract class AbstractMinecartEntity extends Entity {
 
     protected AbstractMinecartEntity(EntityType<?> type, World world, double x, double y, double z) {
         this(type, world);
-        this.updatePosition(x, y, z);
+        this.setPosition(x, y, z);
         this.prevX = x;
         this.prevY = y;
         this.prevZ = z;
@@ -216,7 +216,7 @@ public abstract class AbstractMinecartEntity extends Entity {
             return false;
         }
 
-        this.method_32875(source.getAttacker(), GameEvent.ENTITY_HIT);
+        this.emitGameEvent(source.getAttacker(), GameEvent.ENTITY_HIT);
         this.setDamageWobbleSide(-this.getDamageWobbleSide());
         this.setDamageWobbleTicks(10);
         this.scheduleVelocityUpdate();
@@ -284,7 +284,7 @@ public abstract class AbstractMinecartEntity extends Entity {
             this.setDamageWobbleStrength(this.getDamageWobbleStrength() - 1.0F);
         }
 
-        this.method_31473();
+        this.destroyInVoid();
         this.tickNetherPortal();
         if (this.world.isClient) {
             if (this.clientInterpolationSteps > 0) {
@@ -295,7 +295,7 @@ public abstract class AbstractMinecartEntity extends Entity {
                 this.yaw = (float)(this.yaw + g / this.clientInterpolationSteps);
                 this.pitch = (float)(this.pitch + (this.clientPitch - this.pitch) / this.clientInterpolationSteps);
                 this.clientInterpolationSteps--;
-                this.updatePosition(d, e, f);
+                this.setPosition(d, e, f);
                 this.setRotation(this.yaw, this.pitch);
             } else {
                 this.refreshPosition();
@@ -492,17 +492,17 @@ public abstract class AbstractMinecartEntity extends Entity {
 
         d = p + h * t;
         f = q + i * t;
-        this.updatePosition(d, e, f);
+        this.setPosition(d, e, f);
         double y = this.hasPassengers() ? 0.75 : 1.0;
         double z = this.getMaxOffRailSpeed();
         vec3d2 = this.getVelocity();
         this.move(MovementType.SELF, new Vec3d(MathHelper.clamp(y * vec3d2.x, -z, z), 0.0, MathHelper.clamp(y * vec3d2.z, -z, z)));
         if (vec3i.getY() != 0 && MathHelper.floor(this.getX()) - pos.getX() == vec3i.getX() && MathHelper.floor(this.getZ()) - pos.getZ() == vec3i.getZ()) {
-            this.updatePosition(this.getX(), this.getY() + vec3i.getY(), this.getZ());
+            this.setPosition(this.getX(), this.getY() + vec3i.getY(), this.getZ());
         } else if (vec3i2.getY() != 0
             && MathHelper.floor(this.getX()) - pos.getX() == vec3i2.getX()
             && MathHelper.floor(this.getZ()) - pos.getZ() == vec3i2.getZ()) {
-            this.updatePosition(this.getX(), this.getY() + vec3i2.getY(), this.getZ());
+            this.setPosition(this.getX(), this.getY() + vec3i2.getY(), this.getZ());
         }
 
         this.applySlowdown();
@@ -515,7 +515,7 @@ public abstract class AbstractMinecartEntity extends Entity {
                 this.setVelocity(vec3d5.multiply((bb + ab) / bb, 1.0, (bb + ab) / bb));
             }
 
-            this.updatePosition(this.getX(), vec3d4.y, this.getZ());
+            this.setPosition(this.getX(), vec3d4.y, this.getZ());
         }
 
         int cb = MathHelper.floor(this.getX());

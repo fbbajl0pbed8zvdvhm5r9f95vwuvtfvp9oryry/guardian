@@ -56,21 +56,21 @@ public class BufferRenderer {
             }
 
             int k = i * vertexFormat.getVertexSize();
-            GlStateManager.bindBuffers(34962, field_27364);
+            GlStateManager.bindBuffer(34962, field_27364);
             ((Buffer)buffer).position(0);
             ((Buffer)buffer).limit(k);
             GlStateManager.bufferData(34962, buffer, 35044);
             int l;
             if (bl) {
-                RenderSystem.class_5590 lvt9 = RenderSystem.getSequentialBuffer(drawMode, j);
-                GlStateManager.bindBuffers(34963, lvt9.method_31919());
-                l = lvt9.method_31924().field_27374;
+                RenderSystem.IndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(drawMode, j);
+                GlStateManager.bindBuffer(34963, indexBuffer.getId());
+                l = indexBuffer.getVertexFormat().field_27374;
             } else {
                 if (field_27365 == 0) {
                     field_27365 = GlStateManager.genBuffers();
                 }
 
-                GlStateManager.bindBuffers(34963, field_27365);
+                GlStateManager.bindBuffer(34963, field_27365);
                 ((Buffer)buffer).position(k);
                 ((Buffer)buffer).limit(k + j * intType.size);
                 GlStateManager.bufferData(34963, buffer, 35044);
@@ -78,11 +78,11 @@ public class BufferRenderer {
             }
 
             vertexFormat.startDrawing(0L);
-            GlStateManager.drawArrays(drawMode.mode, j, l, 0L);
+            GlStateManager.drawElements(drawMode.mode, j, l, 0L);
             vertexFormat.endDrawing();
             ((Buffer)buffer).position(0);
-            GlStateManager.bindBuffers(34963, 0);
-            GlStateManager.bindBuffers(34962, 0);
+            GlStateManager.bindBuffer(34963, 0);
+            GlStateManager.bindBuffer(34962, 0);
         }
     }
 }

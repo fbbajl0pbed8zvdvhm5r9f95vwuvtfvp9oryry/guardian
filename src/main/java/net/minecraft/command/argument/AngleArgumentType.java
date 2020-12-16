@@ -16,7 +16,7 @@ public class AngleArgumentType implements ArgumentType<AngleArgumentType.Angle> 
     public static final SimpleCommandExceptionType INCOMPLETE_ANGLE_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("argument.angle.incomplete")
     );
-    public static final SimpleCommandExceptionType field_27345 = new SimpleCommandExceptionType(new TranslatableText("argument.angle.invalid"));
+    public static final SimpleCommandExceptionType INVALID_ANGLE_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("argument.angle.invalid"));
 
     public static AngleArgumentType angle() {
         return new AngleArgumentType();
@@ -35,7 +35,7 @@ public class AngleArgumentType implements ArgumentType<AngleArgumentType.Angle> 
             if (!Float.isNaN(f) && !Float.isInfinite(f)) {
                 return new AngleArgumentType.Angle(f, bl);
             } else {
-                throw field_27345.createWithContext(stringReader);
+                throw INVALID_ANGLE_EXCEPTION.createWithContext(stringReader);
             }
         }
     }

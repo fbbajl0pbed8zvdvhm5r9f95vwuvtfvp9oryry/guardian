@@ -244,7 +244,7 @@ public class BlazeEntity extends HostileEntity {
                                     f,
                                     g + this.blaze.getRandom().nextGaussian() * h
                                 );
-                                smallFireballEntity.updatePosition(smallFireballEntity.getX(), this.blaze.getBodyY(0.5) + 0.5, smallFireballEntity.getZ());
+                                smallFireballEntity.setPosition(smallFireballEntity.getX(), this.blaze.getBodyY(0.5) + 0.5, smallFireballEntity.getZ());
                                 this.blaze.world.spawnEntity(smallFireballEntity);
                             }
                         }

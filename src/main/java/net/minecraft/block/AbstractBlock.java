@@ -321,7 +321,7 @@ public abstract class AbstractBlock {
             return 0.0F;
         }
 
-        int i = player.isUsingEffectiveTool(state) ? 30 : 100;
+        int i = player.canHarvest(state) ? 30 : 100;
         return player.getBlockBreakingSpeed(state) / f / i;
     }
 

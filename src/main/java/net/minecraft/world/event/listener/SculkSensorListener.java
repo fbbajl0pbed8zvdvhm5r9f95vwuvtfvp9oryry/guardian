@@ -19,23 +19,23 @@ import net.minecraft.world.event.PositionSource;
 public class SculkSensorListener implements GameEventListener {
     protected final PositionSource positionSource;
     protected final int range;
-    protected final SculkSensorListener.class_5719 field_28189;
+    protected final SculkSensorListener.Listener listener;
     protected Optional<GameEvent> event = Optional.empty();
-    protected int field_28191;
+    protected int distance;
     protected int cooldown = 0;
 
-    public SculkSensorListener(PositionSource positionSource, int range, SculkSensorListener.class_5719 lvt3) {
+    public SculkSensorListener(PositionSource positionSource, int range, SculkSensorListener.Listener listener) {
         this.positionSource = positionSource;
         this.range = range;
-        this.field_28189 = lvt3;
+        this.listener = listener;
     }
 
-    public void method_32964(World world) {
+    public void listen(World world) {
         if (this.event.isPresent()) {
             this.cooldown--;
             if (this.cooldown <= 0) {
                 this.cooldown = 0;
-                this.field_28189.listen(world, this, this.event.get(), this.field_28191);
+                this.listener.listen(world, this, this.event.get(), this.distance);
                 this.event = Optional.empty();
             }
         }
@@ -52,7 +52,7 @@ public class SculkSensorListener implements GameEventListener {
     }
 
     @Override
-    public boolean method_32947(World world, GameEvent event, @Nullable Entity entity, BlockPos pos) {
+    public boolean listen(World world, GameEvent event, @Nullable Entity entity, BlockPos pos) {
         if (!this.shouldActivate(event, entity)) {
             return false;
         }
@@ -63,7 +63,7 @@ public class SculkSensorListener implements GameEventListener {
         }
 
         BlockPos blockPos = optional.get();
-        if (!this.field_28189.shouldListen(world, this, pos, event, entity)) {
+        if (!this.listener.shouldListen(world, this, pos, event, entity)) {
             return false;
         }
 
@@ -71,28 +71,38 @@ public class SculkSensorListener implements GameEventListener {
             return false;
         }
 
-        this.method_32965(world, event, pos, blockPos);
+        this.listen(world, event, pos, blockPos);
         return true;
     }
 
     private boolean shouldActivate(GameEvent event, @Nullable Entity entity) {
         if (this.event.isPresent()) {
             return false;
-        } else if (!GameEventTags.VIBRATIONS.contains(event)) {
-            return false;
-        } else {
-            return entity != null && GameEventTags.IGNORE_VIBRATIONS_STEPPING_CAREFULLY.contains(event) && entity.bypassesSteppingEffects()
-                ? false
-                : entity == null || !entity.isSpectator();
         }
+
+        if (!GameEventTags.VIBRATIONS.contains(event)) {
+            return false;
+        }
+
+        if (entity != null) {
+            if (GameEventTags.IGNORE_VIBRATIONS_STEPPING_CAREFULLY.contains(event) && entity.bypassesSteppingEffects()) {
+                return false;
+            }
+
+            if (entity.occludeVibrationSignals()) {
+                return false;
+            }
+        }
+
+        return entity == null || !entity.isSpectator();
     }
 
-    private void method_32965(World world, GameEvent event, BlockPos pos, BlockPos sourcePos) {
+    private void listen(World world, GameEvent event, BlockPos pos, BlockPos sourcePos) {
         this.event = Optional.of(event);
         if (world instanceof ServerWorld) {
-            this.field_28191 = MathHelper.floor(MathHelper.sqrt(pos.getSquaredDistance(sourcePos, false)));
-            this.cooldown = this.field_28191;
-            ((ServerWorld)world).method_32817(new Vibration(pos, this.positionSource, this.cooldown));
+            this.distance = MathHelper.floor(MathHelper.sqrt(pos.getSquaredDistance(sourcePos, false)));
+            this.cooldown = this.distance;
+            ((ServerWorld)world).sendVibrationPacket(new Vibration(pos, this.positionSource, this.cooldown));
         }
     }
 
@@ -104,7 +114,7 @@ public class SculkSensorListener implements GameEventListener {
             == HitResult.Type.BLOCK;
     }
 
-    public interface class_5719 {
+    public interface Listener {
         boolean shouldListen(World world, GameEventListener listener, BlockPos pos, GameEvent event, @Nullable Entity entity);
 
         void listen(World world, GameEventListener listener, GameEvent event, int i);

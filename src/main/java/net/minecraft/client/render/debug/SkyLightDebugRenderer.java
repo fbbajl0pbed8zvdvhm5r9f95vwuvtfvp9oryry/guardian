@@ -40,9 +40,9 @@ public class SkyLightDebugRenderer implements DebugRenderer.Renderer {
             if (longSet.add(l)) {
                 DebugRenderer.drawString(
                     world.getChunkManager().getLightingProvider().displaySectionLevel(LightType.SKY, ChunkSectionPos.from(l)),
-                    ChunkSectionPos.method_32205(ChunkSectionPos.unpackX(l), 8),
-                    ChunkSectionPos.method_32205(ChunkSectionPos.unpackY(l), 8),
-                    ChunkSectionPos.method_32205(ChunkSectionPos.unpackZ(l), 8),
+                    ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackX(l), 8),
+                    ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackY(l), 8),
+                    ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackZ(l), 8),
                     16711680,
                     0.3F
                 );
