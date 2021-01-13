@@ -3786,6 +3786,8 @@
   "options.guiScale": "GUI-Gréisst",
   "options.guiScale.auto": "Auto",
   "options.hidden": "Verstoppt",
+  "options.hideMatchedNames": "No Numm filteren",
+  "options.hideMatchedNames.tooltip": "E puer Server vun Drëtt-Parteie schécke Chatnoriichten an engem net standardméissege Format.\nWann dës Optioun aktivéiert ass, ginn ausgeblent Spiller a Funktioun vum Ofsendernumm am Chat zougeuerdent.",
   "options.invertMouse": "Maus ëmkéieren",
   "options.key.hold": "Unhalen",
   "options.key.toggle": "Ëmschalten",

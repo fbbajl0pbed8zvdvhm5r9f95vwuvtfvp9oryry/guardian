@@ -3653,7 +3653,7 @@
   "multiplayer.status.cannot_connect": "Error al conectar",
   "multiplayer.status.cannot_resolve": "Error al resolver el nombre del host",
   "multiplayer.status.finished": "Conexión finalizada",
-  "multiplayer.status.incompatible": "¡Versión Incompatible!",
+  "multiplayer.status.incompatible": "¡Versión incompatible!",
   "multiplayer.status.no_connection": "(sin conexión)",
   "multiplayer.status.old": "Desactualizado",
   "multiplayer.status.ping": "%s ms",
@@ -3755,9 +3755,9 @@
   "options.fov": "Campo de visión",
   "options.fov.max": "Quake Pro",
   "options.fov.min": "Normal",
-  "options.fovEffectScale": "Efectos de c. de visión",
+  "options.fovEffectScale": "Efectos de FOV",
   "options.fovEffectScale.off": "NO",
-  "options.fovEffectScale.tooltip": "Modifica la intensidad del efecto que genera la velocidad en el campo de visión.",
+  "options.fovEffectScale.tooltip": "Modifica la intensidad del efecto que genera la velocidad en el campo de visión (FOV).",
   "options.framerate": "%s",
   "options.framerateLimit": "FPS máximos",
   "options.framerateLimit.max": "Sin límite",
@@ -4807,6 +4807,6 @@
   "tutorial.open_inventory.title": "¡Abrí tu inventario!",
   "tutorial.punch_tree.description": "Mantené %s.",
   "tutorial.punch_tree.title": "¡Destruí el árbol!",
-  "tutorial.socialInteractions.description": "Presiona %s para abrir",
+  "tutorial.socialInteractions.description": "Apretá %s para abrir",
   "tutorial.socialInteractions.title": "Interacciones sociales"
 }
