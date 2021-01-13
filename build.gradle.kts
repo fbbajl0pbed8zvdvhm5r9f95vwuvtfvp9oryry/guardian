@@ -32,7 +32,7 @@ val os_name = System.getProperty("os.name").lowercase().let {
 dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
     compileOnly("com.google.code.findbugs:jsr305:3.0.1")
-    implementation("com.mojang:patchy:1.1")
+    implementation("com.mojang:patchy:1.3.9")
     implementation("oshi-project:oshi-core:1.1")
     implementation("net.java.dev.jna:jna:4.4.0")
     implementation("net.java.dev.jna:platform:3.4.0")
@@ -49,7 +49,7 @@ dependencies {
     implementation("com.mojang:brigadier:1.0.17")
     implementation("com.mojang:datafixerupper:4.0.26")
     implementation("com.google.code.gson:gson:2.8.0")
-    implementation("com.mojang:authlib:2.0.27")
+    implementation("com.mojang:authlib:2.1.28")
     implementation("org.apache.commons:commons-compress:1.8.1")
     implementation("org.apache.httpcomponents:httpclient:4.3.3")
     implementation("commons-logging:commons-logging:1.1.3")

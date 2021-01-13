@@ -1,6 +1,6 @@
 # Minecraft
 
-- Minecraft version: `1.16.5-rc1-1`
+- Minecraft version: `1.16.5-rc1-2`
 - Asset index: `https://piston-meta.mojang.com/v1/packages/3a5d110a6ab102c7083bae4296d2de4b8fcf92eb/1.16.json`
 - Mapping type: `mojang`
 - Mapping version: `latest`
