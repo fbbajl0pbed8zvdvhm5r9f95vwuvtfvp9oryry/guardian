@@ -325,6 +325,10 @@ public enum Direction implements StringRepresentable {
             return (Direction)Util.getRandom((Object[])this.faces, random);
         }
 
+        public Axis getRandomAxis(Random random) {
+            return (Axis)Util.getRandom((Object[])this.axis, random);
+        }
+
         public boolean test(@Nullable Direction direction) {
             return direction != null && direction.getAxis().getPlane() == this;
         }
