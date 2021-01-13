@@ -2548,7 +2548,7 @@
   "disconnect.kicked": "Du blev utsparkad från spelet",
   "disconnect.loginFailed": "Misslyckades att logga in",
   "disconnect.loginFailedInfo": "Misslyckades att logga in: %s",
-  "disconnect.loginFailedInfo.insufficientPrivileges": "Flerspelarläget är inaktiverat. Kontrollera inställningarna för ditt Microsoft-konto.",
+  "disconnect.loginFailedInfo.insufficientPrivileges": "Flerspelarläget är inaktiverat. Vänligen kontrollera inställningarna för ditt Microsoft-konto.",
   "disconnect.loginFailedInfo.invalidSession": "Ogiltig session (Försök att starta om spelet och programstartaren)",
   "disconnect.loginFailedInfo.serversUnavailable": "Autentiseringsservrarna är just nu nere för underhåll.",
   "disconnect.lost": "Anslutningen avbröts",

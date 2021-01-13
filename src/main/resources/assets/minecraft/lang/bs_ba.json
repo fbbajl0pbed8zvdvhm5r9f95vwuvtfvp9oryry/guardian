@@ -3668,7 +3668,7 @@
   "multiplayer.title": "Igraj sa Drugima",
   "multiplayerWarning.check": "Ne prikazuj ponovo ovaj ekran",
   "multiplayerWarning.header": "Oprez: Third-Party Online igra",
-  "multiplayerWarning.message": "Oprez: Mrežnu igru nude strani poslužitelji koje Mojang Studios i Microsoft ne posjeduju, kontroliraju ili nadziru. Tijekom mrežne igre, možeš biti izložen nepregledanim porukama ili drugim korisničkim sadržajima koji možda nisu prikladni za sve.",
+  "multiplayerWarning.message": "Oprez: Mrežnu igru nude strani poslužitelji koje Mojang Studios i Microsoft ne posjeduju, kontroliraju ili nadziru. Tokom mrežne igre, možeš biti izložen nepregledanim porukama ili drugim korisničkim sadržajima koji možda nisu prikladni za sve.",
   "narration.suggestion": "Odabrani prijedlog %s od %s: %s",
   "narration.suggestion.tooltip": "Odabrani prijedlog %s od %s: %s (%s)",
   "narrator.button.accessibility": "Pristupačnost",
