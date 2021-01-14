@@ -1,0 +1,41 @@
+package net.minecraft.commands.synchronization.brigadier;
+
+import com.google.gson.JsonObject;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType.StringType;
+import net.minecraft.commands.synchronization.ArgumentSerializer;
+import net.minecraft.network.FriendlyByteBuf;
+
+public class StringArgumentSerializer implements ArgumentSerializer<StringArgumentType> {
+    public void serializeToNetwork(StringArgumentType argument, FriendlyByteBuf buffer) {
+        buffer.writeEnum(argument.getType());
+    }
+
+    public StringArgumentType deserializeFromNetwork(FriendlyByteBuf buffer) {
+        StringType stringType = buffer.readEnum(StringType.class);
+        switch (stringType) {
+            case SINGLE_WORD:
+                return StringArgumentType.word();
+            case QUOTABLE_PHRASE:
+                return StringArgumentType.string();
+            case GREEDY_PHRASE:
+            default:
+                return StringArgumentType.greedyString();
+        }
+    }
+
+    public void serializeToJson(StringArgumentType argument, JsonObject json) {
+        switch (argument.getType()) {
+            case SINGLE_WORD:
+                json.addProperty("type", "word");
+                break;
+            case QUOTABLE_PHRASE:
+                json.addProperty("type", "phrase");
+                break;
+            case GREEDY_PHRASE:
+            default:
+                json.addProperty("type", "greedy");
+        }
+    }
+}
+

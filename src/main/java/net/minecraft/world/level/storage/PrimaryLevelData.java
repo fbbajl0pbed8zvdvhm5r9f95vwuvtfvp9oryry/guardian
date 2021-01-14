@@ -1,0 +1,683 @@
+package net.minecraft.world.level.storage;
+
+import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Sets;
+import com.mojang.datafixers.DataFixer;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.Lifecycle;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.CrashReportCategory;
+import net.minecraft.SharedConstants;
+import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.SerializableUUID;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryWriteOps;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.DataPackConfig;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.timers.TimerCallbacks;
+import net.minecraft.world.level.timers.TimerQueue;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class PrimaryLevelData implements ServerLevelData, WorldData {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private LevelSettings settings;
+    private final WorldGenSettings worldGenSettings;
+    private final Lifecycle worldGenSettingsLifecycle;
+    private int xSpawn;
+    private int ySpawn;
+    private int zSpawn;
+    private float spawnAngle;
+    private long gameTime;
+    private long dayTime;
+    @Nullable
+    private final DataFixer fixerUpper;
+    private final int playerDataVersion;
+    private boolean upgradedPlayerTag;
+    @Nullable
+    private CompoundTag loadedPlayerTag;
+    private final int version;
+    private int clearWeatherTime;
+    private boolean raining;
+    private int rainTime;
+    private boolean thundering;
+    private int thunderTime;
+    private boolean initialized;
+    private boolean difficultyLocked;
+    private WorldBorder.Settings worldBorder;
+    private CompoundTag endDragonFightData;
+    @Nullable
+    private CompoundTag customBossEvents;
+    private int wanderingTraderSpawnDelay;
+    private int wanderingTraderSpawnChance;
+    @Nullable
+    private UUID wanderingTraderId;
+    private final Set<String> knownServerBrands;
+    private boolean wasModded;
+    private final TimerQueue<MinecraftServer> scheduledEvents;
+
+    private PrimaryLevelData(
+        @Nullable DataFixer dataFixer,
+        int i,
+        @Nullable CompoundTag compoundTag,
+        boolean bl,
+        int j,
+        int k,
+        int l,
+        float f,
+        long m,
+        long n,
+        int o,
+        int p,
+        int q,
+        boolean bl2,
+        int r,
+        boolean bl3,
+        boolean bl4,
+        boolean bl5,
+        WorldBorder.Settings settings,
+        int s,
+        int t,
+        @Nullable UUID uUID,
+        LinkedHashSet<String> linkedHashSet,
+        TimerQueue<MinecraftServer> timerQueue,
+        @Nullable CompoundTag compoundTag2,
+        CompoundTag compoundTag3,
+        LevelSettings levelSettings,
+        WorldGenSettings worldGenSettings,
+        Lifecycle lifecycle
+    ) {
+        this.fixerUpper = dataFixer;
+        this.wasModded = bl;
+        this.xSpawn = j;
+        this.ySpawn = k;
+        this.zSpawn = l;
+        this.spawnAngle = f;
+        this.gameTime = m;
+        this.dayTime = n;
+        this.version = o;
+        this.clearWeatherTime = p;
+        this.rainTime = q;
+        this.raining = bl2;
+        this.thunderTime = r;
+        this.thundering = bl3;
+        this.initialized = bl4;
+        this.difficultyLocked = bl5;
+        this.worldBorder = settings;
+        this.wanderingTraderSpawnDelay = s;
+        this.wanderingTraderSpawnChance = t;
+        this.wanderingTraderId = uUID;
+        this.knownServerBrands = linkedHashSet;
+        this.loadedPlayerTag = compoundTag;
+        this.playerDataVersion = i;
+        this.scheduledEvents = timerQueue;
+        this.customBossEvents = compoundTag2;
+        this.endDragonFightData = compoundTag3;
+        this.settings = levelSettings;
+        this.worldGenSettings = worldGenSettings;
+        this.worldGenSettingsLifecycle = lifecycle;
+    }
+
+    public PrimaryLevelData(LevelSettings levelSettings, WorldGenSettings worldGenSettings, Lifecycle lifecycle) {
+        this(
+            null,
+            SharedConstants.getCurrentVersion().getWorldVersion(),
+            null,
+            false,
+            0,
+            0,
+            0,
+            0.0F,
+            0L,
+            0L,
+            19133,
+            0,
+            0,
+            false,
+            0,
+            false,
+            false,
+            false,
+            WorldBorder.DEFAULT_SETTINGS,
+            0,
+            0,
+            null,
+            Sets.newLinkedHashSet(),
+            new TimerQueue<>(TimerCallbacks.SERVER_CALLBACKS),
+            null,
+            new CompoundTag(),
+            levelSettings.copy(),
+            worldGenSettings,
+            lifecycle
+        );
+    }
+
+    public static PrimaryLevelData parse(
+        Dynamic<Tag> dynamic,
+        DataFixer dataFixer,
+        int version,
+        @Nullable CompoundTag playerNBT,
+        LevelSettings levelSettings,
+        LevelVersion versionData,
+        WorldGenSettings generatorSettings,
+        Lifecycle lifecycle
+    ) {
+        long l = dynamic.get("Time").asLong(0L);
+        CompoundTag compoundTag = (CompoundTag)dynamic.get("DragonFight")
+            .result()
+            .map(Dynamic::getValue)
+            .orElseGet(() -> dynamic.get("DimensionData").get("1").get("DragonFight").orElseEmptyMap().getValue());
+        return new PrimaryLevelData(
+            dataFixer,
+            version,
+            playerNBT,
+            dynamic.get("WasModded").asBoolean(false),
+            dynamic.get("SpawnX").asInt(0),
+            dynamic.get("SpawnY").asInt(0),
+            dynamic.get("SpawnZ").asInt(0),
+            dynamic.get("SpawnAngle").asFloat(0.0F),
+            l,
+            dynamic.get("DayTime").asLong(l),
+            versionData.levelDataVersion(),
+            dynamic.get("clearWeatherTime").asInt(0),
+            dynamic.get("rainTime").asInt(0),
+            dynamic.get("raining").asBoolean(false),
+            dynamic.get("thunderTime").asInt(0),
+            dynamic.get("thundering").asBoolean(false),
+            dynamic.get("initialized").asBoolean(true),
+            dynamic.get("DifficultyLocked").asBoolean(false),
+            WorldBorder.Settings.read(dynamic, WorldBorder.DEFAULT_SETTINGS),
+            dynamic.get("WanderingTraderSpawnDelay").asInt(0),
+            dynamic.get("WanderingTraderSpawnChance").asInt(0),
+            dynamic.get("WanderingTraderId").read(SerializableUUID.CODEC).result().orElse(null),
+            dynamic.get("ServerBrands")
+                .asStream()
+                .flatMap(dynamicx -> Util.toStream(dynamicx.asString().result()))
+                .collect(Collectors.toCollection(Sets::newLinkedHashSet)),
+            new TimerQueue<>(TimerCallbacks.SERVER_CALLBACKS, dynamic.get("ScheduledEvents").asStream()),
+            (CompoundTag)dynamic.get("CustomBossEvents").orElseEmptyMap().getValue(),
+            compoundTag,
+            levelSettings,
+            generatorSettings,
+            lifecycle
+        );
+    }
+
+    @Override
+    public CompoundTag createTag(RegistryAccess registries, @Nullable CompoundTag hostPlayerNBT) {
+        this.updatePlayerTag();
+        if (hostPlayerNBT == null) {
+            hostPlayerNBT = this.loadedPlayerTag;
+        }
+
+        CompoundTag compoundTag = new CompoundTag();
+        this.setTagData(registries, compoundTag, hostPlayerNBT);
+        return compoundTag;
+    }
+
+    private void setTagData(RegistryAccess registry, CompoundTag nbt, @Nullable CompoundTag playerNBT) {
+        ListTag listTag = new ListTag();
+        this.knownServerBrands.stream().map(StringTag::valueOf).forEach(listTag::add);
+        nbt.put("ServerBrands", listTag);
+        nbt.putBoolean("WasModded", this.wasModded);
+        CompoundTag compoundTag = new CompoundTag();
+        compoundTag.putString("Name", SharedConstants.getCurrentVersion().getName());
+        compoundTag.putInt("Id", SharedConstants.getCurrentVersion().getWorldVersion());
+        compoundTag.putBoolean("Snapshot", !SharedConstants.getCurrentVersion().isStable());
+        nbt.put("Version", compoundTag);
+        nbt.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
+        RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, registry);
+        WorldGenSettings.CODEC
+            .encodeStart(registryWriteOps, this.worldGenSettings)
+            .resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error))
+            .ifPresent(tag -> nbt.put("WorldGenSettings", tag));
+        nbt.putInt("GameType", this.settings.gameType().getId());
+        nbt.putInt("SpawnX", this.xSpawn);
+        nbt.putInt("SpawnY", this.ySpawn);
+        nbt.putInt("SpawnZ", this.zSpawn);
+        nbt.putFloat("SpawnAngle", this.spawnAngle);
+        nbt.putLong("Time", this.gameTime);
+        nbt.putLong("DayTime", this.dayTime);
+        nbt.putLong("LastPlayed", Util.getEpochMillis());
+        nbt.putString("LevelName", this.settings.levelName());
+        nbt.putInt("version", 19133);
+        nbt.putInt("clearWeatherTime", this.clearWeatherTime);
+        nbt.putInt("rainTime", this.rainTime);
+        nbt.putBoolean("raining", this.raining);
+        nbt.putInt("thunderTime", this.thunderTime);
+        nbt.putBoolean("thundering", this.thundering);
+        nbt.putBoolean("hardcore", this.settings.hardcore());
+        nbt.putBoolean("allowCommands", this.settings.allowCommands());
+        nbt.putBoolean("initialized", this.initialized);
+        this.worldBorder.write(nbt);
+        nbt.putByte("Difficulty", (byte)this.settings.difficulty().getId());
+        nbt.putBoolean("DifficultyLocked", this.difficultyLocked);
+        nbt.put("GameRules", this.settings.gameRules().createTag());
+        nbt.put("DragonFight", this.endDragonFightData);
+        if (playerNBT != null) {
+            nbt.put("Player", playerNBT);
+        }
+
+        DataPackConfig.CODEC.encodeStart(NbtOps.INSTANCE, this.settings.getDataPackConfig()).result().ifPresent(tag -> nbt.put("DataPacks", tag));
+        if (this.customBossEvents != null) {
+            nbt.put("CustomBossEvents", this.customBossEvents);
+        }
+
+        nbt.put("ScheduledEvents", this.scheduledEvents.store());
+        nbt.putInt("WanderingTraderSpawnDelay", this.wanderingTraderSpawnDelay);
+        nbt.putInt("WanderingTraderSpawnChance", this.wanderingTraderSpawnChance);
+        if (this.wanderingTraderId != null) {
+            nbt.putUUID("WanderingTraderId", this.wanderingTraderId);
+        }
+    }
+
+    /**
+     * Returns the x spawn position
+     */
+    @Override
+    public int getXSpawn() {
+        return this.xSpawn;
+    }
+
+    /**
+     * Return the Y axis spawning point of the player.
+     */
+    @Override
+    public int getYSpawn() {
+        return this.ySpawn;
+    }
+
+    /**
+     * Returns the z spawn position
+     */
+    @Override
+    public int getZSpawn() {
+        return this.zSpawn;
+    }
+
+    @Override
+    public float getSpawnAngle() {
+        return this.spawnAngle;
+    }
+
+    @Override
+    public long getGameTime() {
+        return this.gameTime;
+    }
+
+    /**
+     * Get current world time
+     */
+    @Override
+    public long getDayTime() {
+        return this.dayTime;
+    }
+
+    private void updatePlayerTag() {
+        if (!this.upgradedPlayerTag && this.loadedPlayerTag != null) {
+            if (this.playerDataVersion < SharedConstants.getCurrentVersion().getWorldVersion()) {
+                if (this.fixerUpper == null) {
+                    throw (NullPointerException)Util.pauseInIde(
+                        new NullPointerException("Fixer Upper not set inside LevelData, and the player tag is not upgraded.")
+                    );
+                }
+
+                this.loadedPlayerTag = NbtUtils.update(this.fixerUpper, DataFixTypes.PLAYER, this.loadedPlayerTag, this.playerDataVersion);
+            }
+
+            this.upgradedPlayerTag = true;
+        }
+    }
+
+    @Override
+    public CompoundTag getLoadedPlayerTag() {
+        this.updatePlayerTag();
+        return this.loadedPlayerTag;
+    }
+
+    /**
+     * Set the x spawn position to the passed in value
+     */
+    @Override
+    public void setXSpawn(int x) {
+        this.xSpawn = x;
+    }
+
+    /**
+     * Sets the y spawn position
+     */
+    @Override
+    public void setYSpawn(int y) {
+        this.ySpawn = y;
+    }
+
+    /**
+     * Set the z spawn position to the passed in value
+     */
+    @Override
+    public void setZSpawn(int z) {
+        this.zSpawn = z;
+    }
+
+    @Override
+    public void setSpawnAngle(float angle) {
+        this.spawnAngle = angle;
+    }
+
+    @Override
+    public void setGameTime(long time) {
+        this.gameTime = time;
+    }
+
+    /**
+     * Set current world time
+     */
+    @Override
+    public void setDayTime(long time) {
+        this.dayTime = time;
+    }
+
+    @Override
+    public void setSpawn(BlockPos spawnPoint, float angle) {
+        this.xSpawn = spawnPoint.getX();
+        this.ySpawn = spawnPoint.getY();
+        this.zSpawn = spawnPoint.getZ();
+        this.spawnAngle = angle;
+    }
+
+    /**
+     * Get current world name
+     */
+    @Override
+    public String getLevelName() {
+        return this.settings.levelName();
+    }
+
+    @Override
+    public int getVersion() {
+        return this.version;
+    }
+
+    @Override
+    public int getClearWeatherTime() {
+        return this.clearWeatherTime;
+    }
+
+    @Override
+    public void setClearWeatherTime(int time) {
+        this.clearWeatherTime = time;
+    }
+
+    /**
+     * Returns true if it is thundering, false otherwise.
+     */
+    @Override
+    public boolean isThundering() {
+        return this.thundering;
+    }
+
+    /**
+     * Sets whether it is thundering or not.
+     */
+    @Override
+    public void setThundering(boolean thundering) {
+        this.thundering = thundering;
+    }
+
+    /**
+     * Returns the number of ticks until next thunderbolt.
+     */
+    @Override
+    public int getThunderTime() {
+        return this.thunderTime;
+    }
+
+    /**
+     * Defines the number of ticks until next thunderbolt.
+     */
+    @Override
+    public void setThunderTime(int time) {
+        this.thunderTime = time;
+    }
+
+    /**
+     * Returns true if it is raining, false otherwise.
+     */
+    @Override
+    public boolean isRaining() {
+        return this.raining;
+    }
+
+    /**
+     * Sets whether it is raining or not.
+     */
+    @Override
+    public void setRaining(boolean isRaining) {
+        this.raining = isRaining;
+    }
+
+    /**
+     * Return the number of ticks until rain.
+     */
+    @Override
+    public int getRainTime() {
+        return this.rainTime;
+    }
+
+    /**
+     * Sets the number of ticks until rain.
+     */
+    @Override
+    public void setRainTime(int time) {
+        this.rainTime = time;
+    }
+
+    /**
+     * Gets the GameType.
+     */
+    @Override
+    public GameType getGameType() {
+        return this.settings.gameType();
+    }
+
+    @Override
+    public void setGameType(GameType type) {
+        this.settings = this.settings.withGameType(type);
+    }
+
+    /**
+     * Returns true if hardcore mode is enabled, otherwise false
+     */
+    @Override
+    public boolean isHardcore() {
+        return this.settings.hardcore();
+    }
+
+    /**
+     * Returns true if commands are allowed on this World.
+     */
+    @Override
+    public boolean getAllowCommands() {
+        return this.settings.allowCommands();
+    }
+
+    /**
+     * Returns true if the World is initialized.
+     */
+    @Override
+    public boolean isInitialized() {
+        return this.initialized;
+    }
+
+    /**
+     * Sets the initialization status of the World.
+     */
+    @Override
+    public void setInitialized(boolean initialized) {
+        this.initialized = initialized;
+    }
+
+    /**
+     * Gets the GameRules class Instance.
+     */
+    @Override
+    public GameRules getGameRules() {
+        return this.settings.gameRules();
+    }
+
+    @Override
+    public WorldBorder.Settings getWorldBorder() {
+        return this.worldBorder;
+    }
+
+    @Override
+    public void setWorldBorder(WorldBorder.Settings serializer) {
+        this.worldBorder = serializer;
+    }
+
+    @Override
+    public Difficulty getDifficulty() {
+        return this.settings.difficulty();
+    }
+
+    @Override
+    public void setDifficulty(Difficulty difficulty) {
+        this.settings = this.settings.withDifficulty(difficulty);
+    }
+
+    @Override
+    public boolean isDifficultyLocked() {
+        return this.difficultyLocked;
+    }
+
+    @Override
+    public void setDifficultyLocked(boolean locked) {
+        this.difficultyLocked = locked;
+    }
+
+    @Override
+    public TimerQueue<MinecraftServer> getScheduledEvents() {
+        return this.scheduledEvents;
+    }
+
+    @Override
+    public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
+        ServerLevelData.super.fillCrashReportCategory(crashReportCategory);
+        WorldData.super.fillCrashReportCategory(crashReportCategory);
+    }
+
+    @Override
+    public WorldGenSettings worldGenSettings() {
+        return this.worldGenSettings;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Lifecycle worldGenSettingsLifecycle() {
+        return this.worldGenSettingsLifecycle;
+    }
+
+    @Override
+    public CompoundTag endDragonFightData() {
+        return this.endDragonFightData;
+    }
+
+    @Override
+    public void setEndDragonFightData(CompoundTag nbt) {
+        this.endDragonFightData = nbt;
+    }
+
+    @Override
+    public DataPackConfig getDataPackConfig() {
+        return this.settings.getDataPackConfig();
+    }
+
+    @Override
+    public void setDataPackConfig(DataPackConfig codec) {
+        this.settings = this.settings.withDataPackConfig(codec);
+    }
+
+    @Nullable
+    @Override
+    public CompoundTag getCustomBossEvents() {
+        return this.customBossEvents;
+    }
+
+    @Override
+    public void setCustomBossEvents(@Nullable CompoundTag nbt) {
+        this.customBossEvents = nbt;
+    }
+
+    @Override
+    public int getWanderingTraderSpawnDelay() {
+        return this.wanderingTraderSpawnDelay;
+    }
+
+    @Override
+    public void setWanderingTraderSpawnDelay(int delay) {
+        this.wanderingTraderSpawnDelay = delay;
+    }
+
+    @Override
+    public int getWanderingTraderSpawnChance() {
+        return this.wanderingTraderSpawnChance;
+    }
+
+    @Override
+    public void setWanderingTraderSpawnChance(int chance) {
+        this.wanderingTraderSpawnChance = chance;
+    }
+
+    @Override
+    public void setWanderingTraderId(UUID id) {
+        this.wanderingTraderId = id;
+    }
+
+    @Override
+    public void setModdedInfo(String name, boolean isModded) {
+        this.knownServerBrands.add(name);
+        this.wasModded |= isModded;
+    }
+
+    @Override
+    public boolean wasModded() {
+        return this.wasModded;
+    }
+
+    @Override
+    public Set<String> getKnownServerBrands() {
+        return ImmutableSet.copyOf(this.knownServerBrands);
+    }
+
+    @Override
+    public ServerLevelData overworldData() {
+        return this;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public LevelSettings getLevelSettings() {
+        return this.settings.copy();
+    }
+}
+

@@ -1,0 +1,531 @@
+package net.minecraft.network.chat;
+
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+import com.google.gson.JsonSyntaxException;
+import java.lang.reflect.Type;
+import java.util.Objects;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
+import net.minecraft.ResourceLocationException;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
+
+/**
+ * A Style for {@link Component}.
+ * Stores color, text formatting (bold, etc.) as well as possible HoverEvent/ClickEvent.
+ */
+public class Style {
+    public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null);
+    public static final ResourceLocation DEFAULT_FONT = new ResourceLocation("minecraft", "default");
+    @Nullable
+    private final TextColor color;
+    @Nullable
+    private final Boolean bold;
+    @Nullable
+    private final Boolean italic;
+    @Nullable
+    private final Boolean underlined;
+    @Nullable
+    private final Boolean strikethrough;
+    @Nullable
+    private final Boolean obfuscated;
+    @Nullable
+    private final ClickEvent clickEvent;
+    @Nullable
+    private final HoverEvent hoverEvent;
+    @Nullable
+    private final String insertion;
+    @Nullable
+    private final ResourceLocation font;
+
+    private Style(
+        @Nullable TextColor color,
+        @Nullable Boolean bold,
+        @Nullable Boolean italic,
+        @Nullable Boolean underlined,
+        @Nullable Boolean strikethrough,
+        @Nullable Boolean obfuscated,
+        @Nullable ClickEvent clickEvent,
+        @Nullable HoverEvent hoverEvent,
+        @Nullable String insertion,
+        @Nullable ResourceLocation font
+    ) {
+        this.color = color;
+        this.bold = bold;
+        this.italic = italic;
+        this.underlined = underlined;
+        this.strikethrough = strikethrough;
+        this.obfuscated = obfuscated;
+        this.clickEvent = clickEvent;
+        this.hoverEvent = hoverEvent;
+        this.insertion = insertion;
+        this.font = font;
+    }
+
+    @Nullable
+    public TextColor getColor() {
+        return this.color;
+    }
+
+    /**
+     * Whether or not text of this ChatStyle should be in bold.
+     */
+    public boolean isBold() {
+        return this.bold == Boolean.TRUE;
+    }
+
+    /**
+     * Whether or not text of this ChatStyle should be italicized.
+     */
+    public boolean isItalic() {
+        return this.italic == Boolean.TRUE;
+    }
+
+    /**
+     * Whether or not to format text of this ChatStyle using strikethrough.
+     */
+    public boolean isStrikethrough() {
+        return this.strikethrough == Boolean.TRUE;
+    }
+
+    /**
+     * Whether or not text of this ChatStyle should be underlined.
+     */
+    public boolean isUnderlined() {
+        return this.underlined == Boolean.TRUE;
+    }
+
+    /**
+     * Whether or not text of this ChatStyle should be obfuscated.
+     */
+    public boolean isObfuscated() {
+        return this.obfuscated == Boolean.TRUE;
+    }
+
+    /**
+     * Whether or not this style is empty (inherits everything from the parent).
+     */
+    public boolean isEmpty() {
+        return this == EMPTY;
+    }
+
+    /**
+     * The effective chat click event.
+     */
+    @Nullable
+    public ClickEvent getClickEvent() {
+        return this.clickEvent;
+    }
+
+    /**
+     * The effective chat hover event.
+     */
+    @Nullable
+    public HoverEvent getHoverEvent() {
+        return this.hoverEvent;
+    }
+
+    /**
+     * Get the text to be inserted into Chat when the component is shift-clicked
+     */
+    @Nullable
+    public String getInsertion() {
+        return this.insertion;
+    }
+
+    /**
+     * The font to use for this Style
+     */
+    public ResourceLocation getFont() {
+        return this.font != null ? this.font : DEFAULT_FONT;
+    }
+
+    public Style withColor(@Nullable TextColor color) {
+        return new Style(
+            color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
+        );
+    }
+
+    public Style withColor(@Nullable ChatFormatting formatting) {
+        return this.withColor(formatting != null ? TextColor.fromLegacyFormat(formatting) : null);
+    }
+
+    public Style withBold(@Nullable Boolean bold) {
+        return new Style(
+            this.color, bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
+        );
+    }
+
+    public Style withItalic(@Nullable Boolean italic) {
+        return new Style(
+            this.color, this.bold, italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
+        );
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Style withUnderlined(@Nullable Boolean underlined) {
+        return new Style(
+            this.color, this.bold, this.italic, underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, this.font
+        );
+    }
+
+    public Style withClickEvent(@Nullable ClickEvent clickEvent) {
+        return new Style(
+            this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, clickEvent, this.hoverEvent, this.insertion, this.font
+        );
+    }
+
+    public Style withHoverEvent(@Nullable HoverEvent hoverEvent) {
+        return new Style(
+            this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, hoverEvent, this.insertion, this.font
+        );
+    }
+
+    public Style withInsertion(@Nullable String insertion) {
+        return new Style(
+            this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, insertion, this.font
+        );
+    }
+
+    public Style applyFormat(ChatFormatting formatting) {
+        TextColor textColor = this.color;
+        Boolean boolean_ = this.bold;
+        Boolean boolean_2 = this.italic;
+        Boolean boolean_3 = this.strikethrough;
+        Boolean boolean_4 = this.underlined;
+        Boolean boolean_5 = this.obfuscated;
+        switch (formatting) {
+            case OBFUSCATED:
+                boolean_5 = true;
+                break;
+            case BOLD:
+                boolean_ = true;
+                break;
+            case STRIKETHROUGH:
+                boolean_3 = true;
+                break;
+            case UNDERLINE:
+                boolean_4 = true;
+                break;
+            case ITALIC:
+                boolean_2 = true;
+                break;
+            case RESET:
+                return EMPTY;
+            default:
+                textColor = TextColor.fromLegacyFormat(formatting);
+        }
+
+        return new Style(textColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Style withFont(@Nullable ResourceLocation fontId) {
+        return new Style(
+            this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion, fontId
+        );
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Style applyLegacyFormat(ChatFormatting formatting) {
+        TextColor textColor = this.color;
+        Boolean boolean_ = this.bold;
+        Boolean boolean_2 = this.italic;
+        Boolean boolean_3 = this.strikethrough;
+        Boolean boolean_4 = this.underlined;
+        Boolean boolean_5 = this.obfuscated;
+        switch (formatting) {
+            case OBFUSCATED:
+                boolean_5 = true;
+                break;
+            case BOLD:
+                boolean_ = true;
+                break;
+            case STRIKETHROUGH:
+                boolean_3 = true;
+                break;
+            case UNDERLINE:
+                boolean_4 = true;
+                break;
+            case ITALIC:
+                boolean_2 = true;
+                break;
+            case RESET:
+                return EMPTY;
+            default:
+                boolean_5 = false;
+                boolean_ = false;
+                boolean_3 = false;
+                boolean_4 = false;
+                boolean_2 = false;
+                textColor = TextColor.fromLegacyFormat(formatting);
+        }
+
+        return new Style(textColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font);
+    }
+
+    public Style applyFormats(ChatFormatting... formats) {
+        TextColor textColor = this.color;
+        Boolean boolean_ = this.bold;
+        Boolean boolean_2 = this.italic;
+        Boolean boolean_3 = this.strikethrough;
+        Boolean boolean_4 = this.underlined;
+        Boolean boolean_5 = this.obfuscated;
+
+        for (ChatFormatting chatFormatting : formats) {
+            switch (chatFormatting) {
+                case OBFUSCATED:
+                    boolean_5 = true;
+                    break;
+                case BOLD:
+                    boolean_ = true;
+                    break;
+                case STRIKETHROUGH:
+                    boolean_3 = true;
+                    break;
+                case UNDERLINE:
+                    boolean_4 = true;
+                    break;
+                case ITALIC:
+                    boolean_2 = true;
+                    break;
+                case RESET:
+                    return EMPTY;
+                default:
+                    textColor = TextColor.fromLegacyFormat(chatFormatting);
+            }
+        }
+
+        return new Style(textColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font);
+    }
+
+    /**
+     * Merges the style with another one. If either styles are empty the other will be returned. If a value already exists on the current style it will not be overriden.
+     */
+    public Style applyTo(Style style) {
+        if (this == EMPTY) {
+            return style;
+        } else {
+            return style == EMPTY
+                ? this
+                : new Style(
+                    this.color != null ? this.color : style.color,
+                    this.bold != null ? this.bold : style.bold,
+                    this.italic != null ? this.italic : style.italic,
+                    this.underlined != null ? this.underlined : style.underlined,
+                    this.strikethrough != null ? this.strikethrough : style.strikethrough,
+                    this.obfuscated != null ? this.obfuscated : style.obfuscated,
+                    this.clickEvent != null ? this.clickEvent : style.clickEvent,
+                    this.hoverEvent != null ? this.hoverEvent : style.hoverEvent,
+                    this.insertion != null ? this.insertion : style.insertion,
+                    this.font != null ? this.font : style.font
+                );
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "Style{ color="
+            + this.color
+            + ", bold="
+            + this.bold
+            + ", italic="
+            + this.italic
+            + ", underlined="
+            + this.underlined
+            + ", strikethrough="
+            + this.strikethrough
+            + ", obfuscated="
+            + this.obfuscated
+            + ", clickEvent="
+            + this.getClickEvent()
+            + ", hoverEvent="
+            + this.getHoverEvent()
+            + ", insertion="
+            + this.getInsertion()
+            + ", font="
+            + this.getFont()
+            + '}';
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        }
+
+        if (!(object instanceof Style)) {
+            return false;
+        }
+
+        Style style = (Style)object;
+        return this.isBold() == style.isBold()
+            && Objects.equals(this.getColor(), style.getColor())
+            && this.isItalic() == style.isItalic()
+            && this.isObfuscated() == style.isObfuscated()
+            && this.isStrikethrough() == style.isStrikethrough()
+            && this.isUnderlined() == style.isUnderlined()
+            && Objects.equals(this.getClickEvent(), style.getClickEvent())
+            && Objects.equals(this.getHoverEvent(), style.getHoverEvent())
+            && Objects.equals(this.getInsertion(), style.getInsertion())
+            && Objects.equals(this.getFont(), style.getFont());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(
+            this.color, this.bold, this.italic, this.underlined, this.strikethrough, this.obfuscated, this.clickEvent, this.hoverEvent, this.insertion
+        );
+    }
+
+    public static class Serializer implements JsonDeserializer<Style>, JsonSerializer<Style> {
+        @Nullable
+        public Style deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            if (jsonElement.isJsonObject()) {
+                JsonObject jsonObject = jsonElement.getAsJsonObject();
+                if (jsonObject == null) {
+                    return null;
+                }
+
+                Boolean boolean_ = getOptionalFlag(jsonObject, "bold");
+                Boolean boolean_2 = getOptionalFlag(jsonObject, "italic");
+                Boolean boolean_3 = getOptionalFlag(jsonObject, "underlined");
+                Boolean boolean_4 = getOptionalFlag(jsonObject, "strikethrough");
+                Boolean boolean_5 = getOptionalFlag(jsonObject, "obfuscated");
+                TextColor textColor = getTextColor(jsonObject);
+                String string = getInsertion(jsonObject);
+                ClickEvent clickEvent = getClickEvent(jsonObject);
+                HoverEvent hoverEvent = getHoverEvent(jsonObject);
+                ResourceLocation resourceLocation = getFont(jsonObject);
+                return new Style(textColor, boolean_, boolean_2, boolean_3, boolean_4, boolean_5, clickEvent, hoverEvent, string, resourceLocation);
+            } else {
+                return null;
+            }
+        }
+
+        @Nullable
+        private static ResourceLocation getFont(JsonObject json) {
+            if (json.has("font")) {
+                String string = GsonHelper.getAsString(json, "font");
+
+                try {
+                    return new ResourceLocation(string);
+                } catch (ResourceLocationException resourceLocationException) {
+                    throw new JsonSyntaxException("Invalid font name: " + string);
+                }
+            } else {
+                return null;
+            }
+        }
+
+        @Nullable
+        private static HoverEvent getHoverEvent(JsonObject json) {
+            if (json.has("hoverEvent")) {
+                JsonObject jsonObject = GsonHelper.getAsJsonObject(json, "hoverEvent");
+                HoverEvent hoverEvent = HoverEvent.deserialize(jsonObject);
+                if (hoverEvent != null && hoverEvent.getAction().isAllowedFromServer()) {
+                    return hoverEvent;
+                }
+            }
+
+            return null;
+        }
+
+        @Nullable
+        private static ClickEvent getClickEvent(JsonObject json) {
+            if (json.has("clickEvent")) {
+                JsonObject jsonObject = GsonHelper.getAsJsonObject(json, "clickEvent");
+                String string = GsonHelper.getAsString(jsonObject, "action", null);
+                ClickEvent.Action action = string == null ? null : ClickEvent.Action.getByName(string);
+                String string2 = GsonHelper.getAsString(jsonObject, "value", null);
+                if (action != null && string2 != null && action.isAllowedFromServer()) {
+                    return new ClickEvent(action, string2);
+                }
+            }
+
+            return null;
+        }
+
+        @Nullable
+        private static String getInsertion(JsonObject json) {
+            return GsonHelper.getAsString(json, "insertion", null);
+        }
+
+        @Nullable
+        private static TextColor getTextColor(JsonObject json) {
+            if (json.has("color")) {
+                String string = GsonHelper.getAsString(json, "color");
+                return TextColor.parseColor(string);
+            } else {
+                return null;
+            }
+        }
+
+        @Nullable
+        private static Boolean getOptionalFlag(JsonObject json, String memberName) {
+            return json.has(memberName) ? json.get(memberName).getAsBoolean() : null;
+        }
+
+        @Nullable
+        public JsonElement serialize(Style style, Type type, JsonSerializationContext jsonSerializationContext) {
+            if (style.isEmpty()) {
+                return null;
+            }
+
+            JsonObject jsonObject = new JsonObject();
+            if (style.bold != null) {
+                jsonObject.addProperty("bold", style.bold);
+            }
+
+            if (style.italic != null) {
+                jsonObject.addProperty("italic", style.italic);
+            }
+
+            if (style.underlined != null) {
+                jsonObject.addProperty("underlined", style.underlined);
+            }
+
+            if (style.strikethrough != null) {
+                jsonObject.addProperty("strikethrough", style.strikethrough);
+            }
+
+            if (style.obfuscated != null) {
+                jsonObject.addProperty("obfuscated", style.obfuscated);
+            }
+
+            if (style.color != null) {
+                jsonObject.addProperty("color", style.color.serialize());
+            }
+
+            if (style.insertion != null) {
+                jsonObject.add("insertion", jsonSerializationContext.serialize(style.insertion));
+            }
+
+            if (style.clickEvent != null) {
+                JsonObject jsonObject2 = new JsonObject();
+                jsonObject2.addProperty("action", style.clickEvent.getAction().getName());
+                jsonObject2.addProperty("value", style.clickEvent.getValue());
+                jsonObject.add("clickEvent", jsonObject2);
+            }
+
+            if (style.hoverEvent != null) {
+                jsonObject.add("hoverEvent", style.hoverEvent.serialize());
+            }
+
+            if (style.font != null) {
+                jsonObject.addProperty("font", style.font.toString());
+            }
+
+            return jsonObject;
+        }
+    }
+}
+

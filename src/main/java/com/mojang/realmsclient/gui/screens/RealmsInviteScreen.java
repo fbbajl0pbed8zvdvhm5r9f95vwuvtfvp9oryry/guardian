@@ -1,0 +1,109 @@
+package com.mojang.realmsclient.gui.screens;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.realmsclient.client.RealmsClient;
+import com.mojang.realmsclient.dto.RealmsServer;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.realms.NarrationHelper;
+import net.minecraft.realms.RealmsScreen;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+@Environment(EnvType.CLIENT)
+public class RealmsInviteScreen extends RealmsScreen {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Component NAME_LABEL = new TranslatableComponent("mco.configure.world.invite.profile.name");
+    private static final Component NO_SUCH_PLAYER_ERROR_TEXT = new TranslatableComponent("mco.configure.world.players.error");
+    private EditBox profileName;
+    private final RealmsServer serverData;
+    private final RealmsConfigureWorldScreen configureScreen;
+    private final Screen lastScreen;
+    @Nullable
+    private Component errorMsg;
+
+    public RealmsInviteScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, Screen screen, RealmsServer realmsServer) {
+        this.configureScreen = realmsConfigureWorldScreen;
+        this.lastScreen = screen;
+        this.serverData = realmsServer;
+    }
+
+    @Override
+    public void tick() {
+        this.profileName.tick();
+    }
+
+    @Override
+    public void init() {
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
+        this.profileName = new EditBox(
+            this.minecraft.font, this.width / 2 - 100, row(2), 200, 20, null, new TranslatableComponent("mco.configure.world.invite.profile.name")
+        );
+        this.addWidget(this.profileName);
+        this.setInitialFocus(this.profileName);
+        this.addButton(
+            new Button(this.width / 2 - 100, row(10), 200, 20, new TranslatableComponent("mco.configure.world.buttons.invite"), button -> this.onInvite())
+        );
+        this.addButton(new Button(this.width / 2 - 100, row(12), 200, 20, CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(this.lastScreen)));
+    }
+
+    @Override
+    public void removed() {
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
+    }
+
+    private void onInvite() {
+        RealmsClient realmsClient = RealmsClient.create();
+        if (this.profileName.getValue() != null && !this.profileName.getValue().isEmpty()) {
+            try {
+                RealmsServer realmsServer = realmsClient.invite(this.serverData.id, this.profileName.getValue().trim());
+                if (realmsServer != null) {
+                    this.serverData.players = realmsServer.players;
+                    this.minecraft.setScreen(new RealmsPlayerScreen(this.configureScreen, this.serverData));
+                } else {
+                    this.showError(NO_SUCH_PLAYER_ERROR_TEXT);
+                }
+            } catch (Exception exception) {
+                LOGGER.error("Couldn't invite user");
+                this.showError(NO_SUCH_PLAYER_ERROR_TEXT);
+            }
+        } else {
+            this.showError(NO_SUCH_PLAYER_ERROR_TEXT);
+        }
+    }
+
+    private void showError(Component component) {
+        this.errorMsg = component;
+        NarrationHelper.now(component.getString());
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == 256) {
+            this.minecraft.setScreen(this.lastScreen);
+            return true;
+        } else {
+            return super.keyPressed(keyCode, scanCode, modifiers);
+        }
+    }
+
+    @Override
+    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+        this.renderBackground(matrixStack);
+        this.font.draw(matrixStack, NAME_LABEL, this.width / 2 - 100, row(1), 10526880);
+        if (this.errorMsg != null) {
+            drawCenteredString(matrixStack, this.font, this.errorMsg, this.width / 2, row(5), 16711680);
+        }
+
+        this.profileName.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    }
+}
+

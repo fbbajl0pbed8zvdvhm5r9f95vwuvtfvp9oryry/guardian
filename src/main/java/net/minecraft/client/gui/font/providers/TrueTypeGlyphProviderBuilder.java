@@ -1,0 +1,110 @@
+package net.minecraft.client.gui.font.providers;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.mojang.blaze3d.font.GlyphProvider;
+import com.mojang.blaze3d.font.TrueTypeGlyphProvider;
+import com.mojang.blaze3d.platform.TextureUtil;
+import java.io.IOException;
+import java.nio.Buffer;
+import java.nio.ByteBuffer;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.GsonHelper;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.lwjgl.stb.STBTTFontinfo;
+import org.lwjgl.stb.STBTruetype;
+import org.lwjgl.system.MemoryUtil;
+
+@Environment(EnvType.CLIENT)
+public class TrueTypeGlyphProviderBuilder implements GlyphProviderBuilder {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private final ResourceLocation location;
+    private final float size;
+    private final float oversample;
+    private final float shiftX;
+    private final float shiftY;
+    private final String skip;
+
+    public TrueTypeGlyphProviderBuilder(ResourceLocation location, float size, float oversample, float shiftX, float shiftY, String skip) {
+        this.location = location;
+        this.size = size;
+        this.oversample = oversample;
+        this.shiftX = shiftX;
+        this.shiftY = shiftY;
+        this.skip = skip;
+    }
+
+    public static GlyphProviderBuilder fromJson(JsonObject json) {
+        float f = 0.0F;
+        float g = 0.0F;
+        if (json.has("shift")) {
+            JsonArray jsonArray = json.getAsJsonArray("shift");
+            if (jsonArray.size() != 2) {
+                throw new JsonParseException("Expected 2 elements in 'shift', found " + jsonArray.size());
+            }
+
+            f = GsonHelper.convertToFloat(jsonArray.get(0), "shift[0]");
+            g = GsonHelper.convertToFloat(jsonArray.get(1), "shift[1]");
+        }
+
+        StringBuilder stringBuilder = new StringBuilder();
+        if (json.has("skip")) {
+            JsonElement jsonElement = json.get("skip");
+            if (jsonElement.isJsonArray()) {
+                JsonArray jsonArray2 = GsonHelper.convertToJsonArray(jsonElement, "skip");
+
+                for (int i = 0; i < jsonArray2.size(); i++) {
+                    stringBuilder.append(GsonHelper.convertToString(jsonArray2.get(i), "skip[" + i + "]"));
+                }
+            } else {
+                stringBuilder.append(GsonHelper.convertToString(jsonElement, "skip"));
+            }
+        }
+
+        return new TrueTypeGlyphProviderBuilder(
+            new ResourceLocation(GsonHelper.getAsString(json, "file")),
+            GsonHelper.getAsFloat(json, "size", 11.0F),
+            GsonHelper.getAsFloat(json, "oversample", 1.0F),
+            f,
+            g,
+            stringBuilder.toString()
+        );
+    }
+
+    @Nullable
+    @Override
+    public GlyphProvider create(ResourceManager resourceManager) {
+        STBTTFontinfo sTBTTFontinfo = null;
+        ByteBuffer byteBuffer = null;
+
+        try (Resource resource = resourceManager.getResource(new ResourceLocation(this.location.getNamespace(), "font/" + this.location.getPath()))) {
+            LOGGER.debug("Loading font {}", this.location);
+            sTBTTFontinfo = STBTTFontinfo.malloc();
+            byteBuffer = TextureUtil.readResource(resource.getInputStream());
+            ((Buffer)byteBuffer).flip();
+            LOGGER.debug("Reading font {}", this.location);
+            if (!STBTruetype.stbtt_InitFont(sTBTTFontinfo, byteBuffer)) {
+                throw new IOException("Invalid ttf");
+            } else {
+                return new TrueTypeGlyphProvider(byteBuffer, sTBTTFontinfo, this.size, this.oversample, this.shiftX, this.shiftY, this.skip);
+            }
+        } catch (Exception exception) {
+            LOGGER.error("Couldn't load truetype font {}", this.location, exception);
+            if (sTBTTFontinfo != null) {
+                sTBTTFontinfo.free();
+            }
+
+            MemoryUtil.memFree(byteBuffer);
+            return null;
+        }
+    }
+}
+

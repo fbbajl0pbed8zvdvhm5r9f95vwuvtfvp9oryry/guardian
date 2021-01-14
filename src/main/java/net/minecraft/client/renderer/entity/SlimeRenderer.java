@@ -1,0 +1,44 @@
+package net.minecraft.client.renderer.entity;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.model.SlimeModel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.layers.SlimeOuterLayer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.monster.Slime;
+
+@Environment(EnvType.CLIENT)
+public class SlimeRenderer extends MobRenderer<Slime, SlimeModel<Slime>> {
+    private static final ResourceLocation SLIME_LOCATION = new ResourceLocation("textures/entity/slime/slime.png");
+
+    public SlimeRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new SlimeModel<>(16), 0.25F);
+        this.addLayer(new SlimeOuterLayer<>(this));
+    }
+
+    public void render(Slime entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+        this.shadowRadius = 0.25F * entity.getSize();
+        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
+    }
+
+    protected void scale(Slime livingEntity, PoseStack matrixStack, float partialTickTime) {
+        float f = 0.999F;
+        matrixStack.scale(0.999F, 0.999F, 0.999F);
+        matrixStack.translate(0.0, 0.001F, 0.0);
+        float g = livingEntity.getSize();
+        float h = Mth.lerp(partialTickTime, livingEntity.oSquish, livingEntity.squish) / (g * 0.5F + 1.0F);
+        float i = 1.0F / (h + 1.0F);
+        matrixStack.scale(i * g, 1.0F / i * g, i * g);
+    }
+
+    /**
+     * Returns the location of an entity's texture.
+     */
+    public ResourceLocation getTextureLocation(Slime entity) {
+        return SLIME_LOCATION;
+    }
+}
+

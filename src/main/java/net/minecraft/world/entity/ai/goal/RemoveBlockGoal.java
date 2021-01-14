@@ -1,0 +1,169 @@
+package net.minecraft.world.entity.ai.goal;
+
+import java.util.Random;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.phys.Vec3;
+
+public class RemoveBlockGoal extends MoveToBlockGoal {
+    private final Block blockToRemove;
+    private final Mob removerMob;
+    private int ticksSinceReachedGoal;
+
+    public RemoveBlockGoal(Block block, PathfinderMob pathfinderMob, double d, int i) {
+        super(pathfinderMob, d, 24, i);
+        this.blockToRemove = block;
+        this.removerMob = pathfinderMob;
+    }
+
+    /**
+     * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
+     */
+    @Override
+    public boolean canUse() {
+        if (!this.removerMob.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            return false;
+        } else if (this.nextStartTick > 0) {
+            this.nextStartTick--;
+            return false;
+        } else if (this.tryFindBlock()) {
+            this.nextStartTick = 20;
+            return true;
+        } else {
+            this.nextStartTick = this.nextStartTick(this.mob);
+            return false;
+        }
+    }
+
+    private boolean tryFindBlock() {
+        return this.blockPos != null && this.isValidTarget(this.mob.level, this.blockPos) ? true : this.findNearestBlock();
+    }
+
+    /**
+     * Reset the task's internal state. Called when this task is interrupted by another one
+     */
+    @Override
+    public void stop() {
+        super.stop();
+        this.removerMob.fallDistance = 1.0F;
+    }
+
+    /**
+     * Execute a one shot task or start executing a continuous task
+     */
+    @Override
+    public void start() {
+        super.start();
+        this.ticksSinceReachedGoal = 0;
+    }
+
+    public void playDestroyProgressSound(LevelAccessor level, BlockPos pos) {
+    }
+
+    public void playBreakSound(Level level, BlockPos pos) {
+    }
+
+    /**
+     * Keep ticking a continuous task that has already been started
+     */
+    @Override
+    public void tick() {
+        super.tick();
+        Level level = this.removerMob.level;
+        BlockPos blockPos = this.removerMob.blockPosition();
+        BlockPos blockPos2 = this.getPosWithBlock(blockPos, level);
+        Random random = this.removerMob.getRandom();
+        if (this.isReachedTarget() && blockPos2 != null) {
+            if (this.ticksSinceReachedGoal > 0) {
+                Vec3 vec3 = this.removerMob.getDeltaMovement();
+                this.removerMob.setDeltaMovement(vec3.x, 0.3, vec3.z);
+                if (!level.isClientSide) {
+                    double d = 0.08;
+                    ((ServerLevel)level)
+                        .sendParticles(
+                            new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.EGG)),
+                            blockPos2.getX() + 0.5,
+                            blockPos2.getY() + 0.7,
+                            blockPos2.getZ() + 0.5,
+                            3,
+                            (random.nextFloat() - 0.5) * 0.08,
+                            (random.nextFloat() - 0.5) * 0.08,
+                            (random.nextFloat() - 0.5) * 0.08,
+                            0.15F
+                        );
+                }
+            }
+
+            if (this.ticksSinceReachedGoal % 2 == 0) {
+                Vec3 vec32 = this.removerMob.getDeltaMovement();
+                this.removerMob.setDeltaMovement(vec32.x, -0.3, vec32.z);
+                if (this.ticksSinceReachedGoal % 6 == 0) {
+                    this.playDestroyProgressSound(level, this.blockPos);
+                }
+            }
+
+            if (this.ticksSinceReachedGoal > 60) {
+                level.removeBlock(blockPos2, false);
+                if (!level.isClientSide) {
+                    for (int i = 0; i < 20; i++) {
+                        double e = random.nextGaussian() * 0.02;
+                        double f = random.nextGaussian() * 0.02;
+                        double g = random.nextGaussian() * 0.02;
+                        ((ServerLevel)level)
+                            .sendParticles(ParticleTypes.POOF, blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5, 1, e, f, g, 0.15F);
+                    }
+
+                    this.playBreakSound(level, blockPos2);
+                }
+            }
+
+            this.ticksSinceReachedGoal++;
+        }
+    }
+
+    @Nullable
+    private BlockPos getPosWithBlock(BlockPos pos, BlockGetter level) {
+        if (level.getBlockState(pos).is(this.blockToRemove)) {
+            return pos;
+        }
+
+        BlockPos[] blockPoss = new BlockPos[]{pos.below(), pos.west(), pos.east(), pos.north(), pos.south(), pos.below().below()};
+
+        for (BlockPos blockPos : blockPoss) {
+            if (level.getBlockState(blockPos).is(this.blockToRemove)) {
+                return blockPos;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Return true to set given position as destination
+     */
+    @Override
+    protected boolean isValidTarget(LevelReader level, BlockPos pos) {
+        ChunkAccess chunkAccess = level.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.FULL, false);
+        return chunkAccess == null
+            ? false
+            : chunkAccess.getBlockState(pos).is(this.blockToRemove)
+                && chunkAccess.getBlockState(pos.above()).isAir()
+                && chunkAccess.getBlockState(pos.above(2)).isAir();
+    }
+}
+

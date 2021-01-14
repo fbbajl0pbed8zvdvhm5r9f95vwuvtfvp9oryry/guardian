@@ -1,0 +1,145 @@
+package net.minecraft.world.level.block;
+
+import java.util.Random;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class CocoaBlock extends HorizontalDirectionalBlock implements BonemealableBlock {
+    public static final IntegerProperty AGE = BlockStateProperties.AGE_2;
+    protected static final VoxelShape[] EAST_AABB = new VoxelShape[]{
+        Block.box(11.0, 7.0, 6.0, 15.0, 12.0, 10.0), Block.box(9.0, 5.0, 5.0, 15.0, 12.0, 11.0), Block.box(7.0, 3.0, 4.0, 15.0, 12.0, 12.0)
+    };
+    protected static final VoxelShape[] WEST_AABB = new VoxelShape[]{
+        Block.box(1.0, 7.0, 6.0, 5.0, 12.0, 10.0), Block.box(1.0, 5.0, 5.0, 7.0, 12.0, 11.0), Block.box(1.0, 3.0, 4.0, 9.0, 12.0, 12.0)
+    };
+    protected static final VoxelShape[] NORTH_AABB = new VoxelShape[]{
+        Block.box(6.0, 7.0, 1.0, 10.0, 12.0, 5.0), Block.box(5.0, 5.0, 1.0, 11.0, 12.0, 7.0), Block.box(4.0, 3.0, 1.0, 12.0, 12.0, 9.0)
+    };
+    protected static final VoxelShape[] SOUTH_AABB = new VoxelShape[]{
+        Block.box(6.0, 7.0, 11.0, 10.0, 12.0, 15.0), Block.box(5.0, 5.0, 9.0, 11.0, 12.0, 15.0), Block.box(4.0, 3.0, 7.0, 12.0, 12.0, 15.0)
+    };
+
+    public CocoaBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(AGE, 0));
+    }
+
+    /**
+     * Returns whether or not this block is of a type that needs random ticking. Called for ref-counting purposes by ExtendedBlockStorage in order to broadly cull a chunk from the random chunk update list for efficiency's sake.
+     */
+    @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return state.getValue(AGE) < 2;
+    }
+
+    /**
+     * Performs a random tick on a block.
+     */
+    @Override
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+        if (level.random.nextInt(5) == 0) {
+            int i = state.getValue(AGE);
+            if (i < 2) {
+                level.setBlock(pos, state.setValue(AGE, i + 1), 2);
+            }
+        }
+    }
+
+    @Override
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        Block block = level.getBlockState(pos.relative(state.getValue(FACING))).getBlock();
+        return block.is(BlockTags.JUNGLE_LOGS);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        int i = state.getValue(AGE);
+        switch ((Direction)state.getValue(FACING)) {
+            case SOUTH:
+                return SOUTH_AABB[i];
+            case NORTH:
+            default:
+                return NORTH_AABB[i];
+            case WEST:
+                return WEST_AABB[i];
+            case EAST:
+                return EAST_AABB[i];
+        }
+    }
+
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState blockState = this.defaultBlockState();
+        LevelReader levelReader = context.getLevel();
+        BlockPos blockPos = context.getClickedPos();
+
+        for (Direction direction : context.getNearestLookingDirections()) {
+            if (direction.getAxis().isHorizontal()) {
+                blockState = blockState.setValue(FACING, direction);
+                if (blockState.canSurvive(levelReader, blockPos)) {
+                    return blockState;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific face passed in.
+     */
+    @Override
+    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+        return facing == state.getValue(FACING) && !state.canSurvive(level, currentPos)
+            ? Blocks.AIR.defaultBlockState()
+            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    }
+
+    /**
+     * Whether this IGrowable can grow
+     */
+    @Override
+    public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {
+        return state.getValue(AGE) < 2;
+    }
+
+    @Override
+    public boolean isBonemealSuccess(Level level, Random rand, BlockPos pos, BlockState state) {
+        return true;
+    }
+
+    @Override
+    public void performBonemeal(ServerLevel level, Random rand, BlockPos pos, BlockState state) {
+        level.setBlock(pos, state.setValue(AGE, state.getValue(AGE) + 1), 2);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, AGE);
+    }
+
+    @Override
+    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
+        return false;
+    }
+}
+

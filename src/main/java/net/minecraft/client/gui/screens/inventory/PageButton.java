@@ -1,0 +1,49 @@
+package net.minecraft.client.gui.screens.inventory;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.sounds.SoundEvents;
+
+@Environment(EnvType.CLIENT)
+public class PageButton extends Button {
+    private final boolean isForward;
+    private final boolean playTurnSound;
+
+    public PageButton(int x, int y, boolean isForward, Button.OnPress onPress, boolean playTurnSound) {
+        super(x, y, 23, 13, TextComponent.EMPTY, onPress);
+        this.isForward = isForward;
+        this.playTurnSound = playTurnSound;
+    }
+
+    @Override
+    public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        Minecraft.getInstance().getTextureManager().bind(BookViewScreen.BOOK_LOCATION);
+        int i = 0;
+        int j = 192;
+        if (this.isHovered()) {
+            i += 23;
+        }
+
+        if (!this.isForward) {
+            j += 13;
+        }
+
+        this.blit(matrixStack, this.x, this.y, i, j, 23, 13);
+    }
+
+    @Override
+    public void playDownSound(SoundManager handler) {
+        if (this.playTurnSound) {
+            handler.play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+        }
+    }
+}
+

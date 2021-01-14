@@ -1,0 +1,98 @@
+package net.minecraft.world.inventory;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+public class LecternMenu extends AbstractContainerMenu {
+    private final Container lectern;
+    private final ContainerData lecternData;
+
+    public LecternMenu(int containerId) {
+        this(containerId, new SimpleContainer(1), new SimpleContainerData(1));
+    }
+
+    public LecternMenu(int containerId, Container lectern, ContainerData lecternData) {
+        super(MenuType.LECTERN, containerId);
+        checkContainerSize(lectern, 1);
+        checkContainerDataCount(lecternData, 1);
+        this.lectern = lectern;
+        this.lecternData = lecternData;
+        this.addSlot(new Slot(lectern, 0, 0, 0) {
+            /**
+             * Called when the stack in a Slot changes
+             */
+            @Override
+            public void setChanged() {
+                super.setChanged();
+                LecternMenu.this.slotsChanged(this.container);
+            }
+        });
+        this.addDataSlots(lecternData);
+    }
+
+    /**
+     * Handles the given Button-click on the server, currently only used by enchanting. Name is for legacy.
+     */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id >= 100) {
+            int i = id - 100;
+            this.setData(0, i);
+            return true;
+        }
+
+        switch (id) {
+            case 1:
+                int k = this.lecternData.get(0);
+                this.setData(0, k - 1);
+                return true;
+            case 2:
+                int j = this.lecternData.get(0);
+                this.setData(0, j + 1);
+                return true;
+            case 3:
+                if (!player.mayBuild()) {
+                    return false;
+                }
+
+                ItemStack itemStack = this.lectern.removeItemNoUpdate(0);
+                this.lectern.setChanged();
+                if (!player.inventory.add(itemStack)) {
+                    player.drop(itemStack, false);
+                }
+
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    @Override
+    public void setData(int id, int data) {
+        super.setData(id, data);
+        this.broadcastChanges();
+    }
+
+    /**
+     * Determines whether supplied player can use this container
+     */
+    @Override
+    public boolean stillValid(Player player) {
+        return this.lectern.stillValid(player);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getBook() {
+        return this.lectern.getItem(0);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getPage() {
+        return this.lecternData.get(0);
+    }
+}
+

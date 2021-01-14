@@ -1,0 +1,33 @@
+package net.minecraft.client.renderer.entity;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.model.GhastModel;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.monster.Ghast;
+
+@Environment(EnvType.CLIENT)
+public class GhastRenderer extends MobRenderer<Ghast, GhastModel<Ghast>> {
+    private static final ResourceLocation GHAST_LOCATION = new ResourceLocation("textures/entity/ghast/ghast.png");
+    private static final ResourceLocation GHAST_SHOOTING_LOCATION = new ResourceLocation("textures/entity/ghast/ghast_shooting.png");
+
+    public GhastRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new GhastModel<>(), 1.5F);
+    }
+
+    /**
+     * Returns the location of an entity's texture.
+     */
+    public ResourceLocation getTextureLocation(Ghast entity) {
+        return entity.isCharging() ? GHAST_SHOOTING_LOCATION : GHAST_LOCATION;
+    }
+
+    protected void scale(Ghast livingEntity, PoseStack matrixStack, float partialTickTime) {
+        float f = 1.0F;
+        float g = 4.5F;
+        float h = 4.5F;
+        matrixStack.scale(4.5F, 4.5F, 4.5F);
+    }
+}
+

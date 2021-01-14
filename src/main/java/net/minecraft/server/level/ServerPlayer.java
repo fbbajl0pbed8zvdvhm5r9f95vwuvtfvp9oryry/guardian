@@ -1,0 +1,1607 @@
+package net.minecraft.server.level;
+
+import com.google.common.collect.Lists;
+import com.mojang.authlib.GameProfile;
+import com.mojang.datafixers.util.Either;
+import java.util.Collection;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.Random;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.BlockUtil;
+import net.minecraft.ChatFormatting;
+import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
+import net.minecraft.ReportedException;
+import net.minecraft.Util;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.SectionPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundAddPlayerPacket;
+import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
+import net.minecraft.network.protocol.game.ClientboundChatPacket;
+import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
+import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
+import net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket;
+import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
+import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
+import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
+import net.minecraft.network.protocol.game.ClientboundHorseScreenOpenPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
+import net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket;
+import net.minecraft.network.protocol.game.ClientboundOpenBookPacket;
+import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
+import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
+import net.minecraft.network.protocol.game.ClientboundResourcePackPacket;
+import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
+import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
+import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
+import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
+import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.PlayerAdvancements;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.network.TextFilter;
+import net.minecraft.server.players.PlayerList;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.ServerRecipeBook;
+import net.minecraft.stats.ServerStatsCounter;
+import net.minecraft.stats.Stat;
+import net.minecraft.stats.Stats;
+import net.minecraft.util.Mth;
+import net.minecraft.util.Unit;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.EntityDamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.ChatVisiblity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerListener;
+import net.minecraft.world.inventory.HorseInventoryMenu;
+import net.minecraft.world.inventory.ResultSlot;
+import net.minecraft.world.item.ComplexItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemCooldowns;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ServerItemCooldowns;
+import net.minecraft.world.item.WrittenBookItem;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.NetherPortalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.CommandBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Score;
+import net.minecraft.world.scores.Team;
+import net.minecraft.world.scores.criteria.ObjectiveCriteria;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class ServerPlayer extends Player implements ContainerListener {
+    private static final Logger LOGGER = LogManager.getLogger();
+    public ServerGamePacketListenerImpl connection;
+    public final MinecraftServer server;
+    public final ServerPlayerGameMode gameMode;
+    private final List<Integer> entitiesToRemove = Lists.newLinkedList();
+    private final PlayerAdvancements advancements;
+    private final ServerStatsCounter stats;
+    /**
+     * the total health of the player, includes actual health and absorption health. Updated every tick.
+     */
+    private float lastRecordedHealthAndAbsorption = Float.MIN_VALUE;
+    private int lastRecordedFoodLevel = Integer.MIN_VALUE;
+    private int lastRecordedAirLevel = Integer.MIN_VALUE;
+    private int lastRecordedArmor = Integer.MIN_VALUE;
+    private int lastRecordedLevel = Integer.MIN_VALUE;
+    private int lastRecordedExperience = Integer.MIN_VALUE;
+    private float lastSentHealth = -1.0E8F;
+    private int lastSentFood = -99999999;
+    private boolean lastFoodSaturationZero = true;
+    private int lastSentExp = -99999999;
+    private int spawnInvulnerableTime = 60;
+    private ChatVisiblity chatVisibility;
+    private boolean canChatColor = true;
+    private long lastActionTime = Util.getMillis();
+    /**
+     * The entity the player is currently spectating through.
+     */
+    private Entity camera;
+    private boolean isChangingDimension;
+    private boolean seenCredits;
+    private final ServerRecipeBook recipeBook = new ServerRecipeBook();
+    private Vec3 levitationStartPos;
+    private int levitationStartTime;
+    private boolean disconnected;
+    @Nullable
+    private Vec3 enteredNetherPosition;
+    /**
+     * Player section position as last updated by TicketManager, used by ChunkManager
+     */
+    private SectionPos lastSectionPos = SectionPos.of(0, 0, 0);
+    private ResourceKey<Level> respawnDimension = Level.OVERWORLD;
+    @Nullable
+    private BlockPos respawnPosition;
+    private boolean respawnForced;
+    private float respawnAngle;
+    @Nullable
+    private final TextFilter textFilter;
+    private int containerCounter;
+    public boolean ignoreSlotUpdateHack;
+    public int latency;
+    public boolean wonGame;
+
+    public ServerPlayer(MinecraftServer minecraftServer, ServerLevel serverLevel, GameProfile gameProfile, ServerPlayerGameMode serverPlayerGameMode) {
+        super(serverLevel, serverLevel.getSharedSpawnPos(), serverLevel.getSharedSpawnAngle(), gameProfile);
+        serverPlayerGameMode.player = this;
+        this.gameMode = serverPlayerGameMode;
+        this.server = minecraftServer;
+        this.stats = minecraftServer.getPlayerList().getPlayerStats(this);
+        this.advancements = minecraftServer.getPlayerList().getPlayerAdvancements(this);
+        this.maxUpStep = 1.0F;
+        this.fudgeSpawnLocation(serverLevel);
+        this.textFilter = minecraftServer.createTextFilterForPlayer(this);
+    }
+
+    private void fudgeSpawnLocation(ServerLevel serverLevel) {
+        BlockPos blockPos = serverLevel.getSharedSpawnPos();
+        if (serverLevel.dimensionType().hasSkyLight() && serverLevel.getServer().getWorldData().getGameType() != GameType.ADVENTURE) {
+            int i = Math.max(0, this.server.getSpawnRadius(serverLevel));
+            int j = Mth.floor(serverLevel.getWorldBorder().getDistanceToBorder(blockPos.getX(), blockPos.getZ()));
+            if (j < i) {
+                i = j;
+            }
+
+            if (j <= 1) {
+                i = 1;
+            }
+
+            long l = i * 2 + 1;
+            long m = l * l;
+            int k = m > 2147483647L ? Integer.MAX_VALUE : (int)m;
+            int n = this.getCoprime(k);
+            int o = new Random().nextInt(k);
+
+            for (int p = 0; p < k; p++) {
+                int q = (o + n * p) % k;
+                int r = q % (i * 2 + 1);
+                int s = q / (i * 2 + 1);
+                BlockPos blockPos2 = PlayerRespawnLogic.getOverworldRespawnPos(serverLevel, blockPos.getX() + r - i, blockPos.getZ() + s - i, false);
+                if (blockPos2 != null) {
+                    this.moveTo(blockPos2, 0.0F, 0.0F);
+                    if (serverLevel.noCollision(this)) {
+                        break;
+                    }
+                }
+            }
+        } else {
+            this.moveTo(blockPos, 0.0F, 0.0F);
+
+            while (!serverLevel.noCollision(this) && this.getY() < 255.0) {
+                this.setPos(this.getX(), this.getY() + 1.0, this.getZ());
+            }
+        }
+    }
+
+    private int getCoprime(int i) {
+        return i <= 16 ? i - 1 : 17;
+    }
+
+    /**
+     * (abstract) Protected helper method to read subclass entity data from NBT.
+     */
+    @Override
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        if (compound.contains("playerGameType", 99)) {
+            if (this.getServer().getForceGameType()) {
+                this.gameMode.setGameModeForPlayer(this.getServer().getDefaultGameType(), GameType.NOT_SET);
+            } else {
+                this.gameMode
+                    .setGameModeForPlayer(
+                        GameType.byId(compound.getInt("playerGameType")),
+                        compound.contains("previousPlayerGameType", 3) ? GameType.byId(compound.getInt("previousPlayerGameType")) : GameType.NOT_SET
+                    );
+            }
+        }
+
+        if (compound.contains("enteredNetherPosition", 10)) {
+            CompoundTag compoundTag = compound.getCompound("enteredNetherPosition");
+            this.enteredNetherPosition = new Vec3(compoundTag.getDouble("x"), compoundTag.getDouble("y"), compoundTag.getDouble("z"));
+        }
+
+        this.seenCredits = compound.getBoolean("seenCredits");
+        if (compound.contains("recipeBook", 10)) {
+            this.recipeBook.fromNbt(compound.getCompound("recipeBook"), this.server.getRecipeManager());
+        }
+
+        if (this.isSleeping()) {
+            this.stopSleeping();
+        }
+
+        if (compound.contains("SpawnX", 99) && compound.contains("SpawnY", 99) && compound.contains("SpawnZ", 99)) {
+            this.respawnPosition = new BlockPos(compound.getInt("SpawnX"), compound.getInt("SpawnY"), compound.getInt("SpawnZ"));
+            this.respawnForced = compound.getBoolean("SpawnForced");
+            this.respawnAngle = compound.getFloat("SpawnAngle");
+            if (compound.contains("SpawnDimension")) {
+                this.respawnDimension = Level.RESOURCE_KEY_CODEC
+                    .parse(NbtOps.INSTANCE, compound.get("SpawnDimension"))
+                    .resultOrPartial(LOGGER::error)
+                    .orElse(Level.OVERWORLD);
+            }
+        }
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putInt("playerGameType", this.gameMode.getGameModeForPlayer().getId());
+        compound.putInt("previousPlayerGameType", this.gameMode.getPreviousGameModeForPlayer().getId());
+        compound.putBoolean("seenCredits", this.seenCredits);
+        if (this.enteredNetherPosition != null) {
+            CompoundTag compoundTag = new CompoundTag();
+            compoundTag.putDouble("x", this.enteredNetherPosition.x);
+            compoundTag.putDouble("y", this.enteredNetherPosition.y);
+            compoundTag.putDouble("z", this.enteredNetherPosition.z);
+            compound.put("enteredNetherPosition", compoundTag);
+        }
+
+        Entity entity = this.getRootVehicle();
+        Entity entity2 = this.getVehicle();
+        if (entity2 != null && entity != this && entity.hasOnePlayerPassenger()) {
+            CompoundTag compoundTag2 = new CompoundTag();
+            CompoundTag compoundTag3 = new CompoundTag();
+            entity.save(compoundTag3);
+            compoundTag2.putUUID("Attach", entity2.getUUID());
+            compoundTag2.put("Entity", compoundTag3);
+            compound.put("RootVehicle", compoundTag2);
+        }
+
+        compound.put("recipeBook", this.recipeBook.toNbt());
+        compound.putString("Dimension", this.level.dimension().location().toString());
+        if (this.respawnPosition != null) {
+            compound.putInt("SpawnX", this.respawnPosition.getX());
+            compound.putInt("SpawnY", this.respawnPosition.getY());
+            compound.putInt("SpawnZ", this.respawnPosition.getZ());
+            compound.putBoolean("SpawnForced", this.respawnForced);
+            compound.putFloat("SpawnAngle", this.respawnAngle);
+            ResourceLocation.CODEC
+                .encodeStart(NbtOps.INSTANCE, this.respawnDimension.location())
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(tag -> compound.put("SpawnDimension", tag));
+        }
+    }
+
+    public void setExperiencePoints(int i) {
+        float f = this.getXpNeededForNextLevel();
+        float g = (f - 1.0F) / f;
+        this.experienceProgress = Mth.clamp(i / f, 0.0F, g);
+        this.lastSentExp = -1;
+    }
+
+    public void setExperienceLevels(int level) {
+        this.experienceLevel = level;
+        this.lastSentExp = -1;
+    }
+
+    /**
+     * Add experience levels to this player.
+     */
+    @Override
+    public void giveExperienceLevels(int levels) {
+        super.giveExperienceLevels(levels);
+        this.lastSentExp = -1;
+    }
+
+    @Override
+    public void onEnchantmentPerformed(ItemStack enchantedItem, int cost) {
+        super.onEnchantmentPerformed(enchantedItem, cost);
+        this.lastSentExp = -1;
+    }
+
+    public void initMenu() {
+        this.containerMenu.addSlotListener(this);
+    }
+
+    /**
+     * Sends an ENTER_COMBAT packet to the client
+     */
+    @Override
+    public void onEnterCombat() {
+        super.onEnterCombat();
+        this.connection.send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTER_COMBAT));
+    }
+
+    /**
+     * Sends an END_COMBAT packet to the client
+     */
+    @Override
+    public void onLeaveCombat() {
+        super.onLeaveCombat();
+        this.connection.send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.END_COMBAT));
+    }
+
+    @Override
+    protected void onInsideBlock(BlockState state) {
+        CriteriaTriggers.ENTER_BLOCK.trigger(this, state);
+    }
+
+    @Override
+    protected ItemCooldowns createItemCooldowns() {
+        return new ServerItemCooldowns(this);
+    }
+
+    /**
+     * Called to update the entity's position/logic.
+     */
+    @Override
+    public void tick() {
+        this.gameMode.tick();
+        this.spawnInvulnerableTime--;
+        if (this.invulnerableTime > 0) {
+            this.invulnerableTime--;
+        }
+
+        this.containerMenu.broadcastChanges();
+        if (!this.level.isClientSide && !this.containerMenu.stillValid(this)) {
+            this.closeContainer();
+            this.containerMenu = this.inventoryMenu;
+        }
+
+        while (!this.entitiesToRemove.isEmpty()) {
+            int i = Math.min(this.entitiesToRemove.size(), Integer.MAX_VALUE);
+            int[] is = new int[i];
+            Iterator<Integer> iterator = this.entitiesToRemove.iterator();
+            int j = 0;
+
+            while (iterator.hasNext() && j < i) {
+                is[j++] = iterator.next();
+                iterator.remove();
+            }
+
+            this.connection.send(new ClientboundRemoveEntitiesPacket(is));
+        }
+
+        Entity entity = this.getCamera();
+        if (entity != this) {
+            if (entity.isAlive()) {
+                this.absMoveTo(entity.getX(), entity.getY(), entity.getZ(), entity.yRot, entity.xRot);
+                this.getLevel().getChunkSource().move(this);
+                if (this.wantsToStopRiding()) {
+                    this.setCamera(this);
+                }
+            } else {
+                this.setCamera(this);
+            }
+        }
+
+        CriteriaTriggers.TICK.trigger(this);
+        if (this.levitationStartPos != null) {
+            CriteriaTriggers.LEVITATION.trigger(this, this.levitationStartPos, this.tickCount - this.levitationStartTime);
+        }
+
+        this.advancements.flushDirty(this);
+    }
+
+    public void doTick() {
+        try {
+            if (!this.isSpectator() || this.level.hasChunkAt(this.blockPosition())) {
+                super.tick();
+            }
+
+            for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+                ItemStack itemStack = this.inventory.getItem(i);
+                if (itemStack.getItem().isComplex()) {
+                    Packet<?> packet = ((ComplexItem)itemStack.getItem()).getUpdatePacket(itemStack, this.level, this);
+                    if (packet != null) {
+                        this.connection.send(packet);
+                    }
+                }
+            }
+
+            if (this.getHealth() != this.lastSentHealth
+                || this.lastSentFood != this.foodData.getFoodLevel()
+                || this.foodData.getSaturationLevel() == 0.0F != this.lastFoodSaturationZero) {
+                this.connection.send(new ClientboundSetHealthPacket(this.getHealth(), this.foodData.getFoodLevel(), this.foodData.getSaturationLevel()));
+                this.lastSentHealth = this.getHealth();
+                this.lastSentFood = this.foodData.getFoodLevel();
+                this.lastFoodSaturationZero = this.foodData.getSaturationLevel() == 0.0F;
+            }
+
+            if (this.getHealth() + this.getAbsorptionAmount() != this.lastRecordedHealthAndAbsorption) {
+                this.lastRecordedHealthAndAbsorption = this.getHealth() + this.getAbsorptionAmount();
+                this.updateScoreForCriteria(ObjectiveCriteria.HEALTH, Mth.ceil(this.lastRecordedHealthAndAbsorption));
+            }
+
+            if (this.foodData.getFoodLevel() != this.lastRecordedFoodLevel) {
+                this.lastRecordedFoodLevel = this.foodData.getFoodLevel();
+                this.updateScoreForCriteria(ObjectiveCriteria.FOOD, Mth.ceil(this.lastRecordedFoodLevel));
+            }
+
+            if (this.getAirSupply() != this.lastRecordedAirLevel) {
+                this.lastRecordedAirLevel = this.getAirSupply();
+                this.updateScoreForCriteria(ObjectiveCriteria.AIR, Mth.ceil(this.lastRecordedAirLevel));
+            }
+
+            if (this.getArmorValue() != this.lastRecordedArmor) {
+                this.lastRecordedArmor = this.getArmorValue();
+                this.updateScoreForCriteria(ObjectiveCriteria.ARMOR, Mth.ceil(this.lastRecordedArmor));
+            }
+
+            if (this.totalExperience != this.lastRecordedExperience) {
+                this.lastRecordedExperience = this.totalExperience;
+                this.updateScoreForCriteria(ObjectiveCriteria.EXPERIENCE, Mth.ceil(this.lastRecordedExperience));
+            }
+
+            if (this.experienceLevel != this.lastRecordedLevel) {
+                this.lastRecordedLevel = this.experienceLevel;
+                this.updateScoreForCriteria(ObjectiveCriteria.LEVEL, Mth.ceil(this.lastRecordedLevel));
+            }
+
+            if (this.totalExperience != this.lastSentExp) {
+                this.lastSentExp = this.totalExperience;
+                this.connection.send(new ClientboundSetExperiencePacket(this.experienceProgress, this.totalExperience, this.experienceLevel));
+            }
+
+            if (this.tickCount % 20 == 0) {
+                CriteriaTriggers.LOCATION.trigger(this);
+            }
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.forThrowable(throwable, "Ticking player");
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Player being ticked");
+            this.fillCrashReportCategory(crashReportCategory);
+            throw new ReportedException(crashReport);
+        }
+    }
+
+    private void updateScoreForCriteria(ObjectiveCriteria criteria, int points) {
+        this.getScoreboard().forAllObjectives(criteria, this.getScoreboardName(), score -> score.setScore(points));
+    }
+
+    /**
+     * Called when the mob's health reaches 0.
+     */
+    @Override
+    public void die(DamageSource cause) {
+        boolean bl = this.level.getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES);
+        if (bl) {
+            Component component = this.getCombatTracker().getDeathMessage();
+            this.connection
+                .send(
+                    new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED, component),
+                    future -> {
+                        if (!future.isSuccess()) {
+                            int i = 256;
+                            String string = component.getString(256);
+                            Component component2 = new TranslatableComponent(
+                                "death.attack.message_too_long", new TextComponent(string).withStyle(ChatFormatting.YELLOW)
+                            );
+                            Component component3 = new TranslatableComponent("death.attack.even_more_magic", this.getDisplayName())
+                                .withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component2)));
+                            this.connection
+                                .send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED, component3));
+                        }
+                    }
+                );
+            Team team = this.getTeam();
+            if (team == null || team.getDeathMessageVisibility() == Team.Visibility.ALWAYS) {
+                this.server.getPlayerList().broadcastMessage(component, ChatType.SYSTEM, Util.NIL_UUID);
+            } else if (team.getDeathMessageVisibility() == Team.Visibility.HIDE_FOR_OTHER_TEAMS) {
+                this.server.getPlayerList().broadcastToTeam(this, component);
+            } else if (team.getDeathMessageVisibility() == Team.Visibility.HIDE_FOR_OWN_TEAM) {
+                this.server.getPlayerList().broadcastToAllExceptTeam(this, component);
+            }
+        } else {
+            this.connection.send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED));
+        }
+
+        this.removeEntitiesOnShoulder();
+        if (this.level.getGameRules().getBoolean(GameRules.RULE_FORGIVE_DEAD_PLAYERS)) {
+            this.tellNeutralMobsThatIDied();
+        }
+
+        if (!this.isSpectator()) {
+            this.dropAllDeathLoot(cause);
+        }
+
+        this.getScoreboard().forAllObjectives(ObjectiveCriteria.DEATH_COUNT, this.getScoreboardName(), Score::increment);
+        LivingEntity livingEntity = this.getKillCredit();
+        if (livingEntity != null) {
+            this.awardStat(Stats.ENTITY_KILLED_BY.get(livingEntity.getType()));
+            livingEntity.awardKillScore(this, this.deathScore, cause);
+            this.createWitherRose(livingEntity);
+        }
+
+        this.level.broadcastEntityEvent(this, (byte)3);
+        this.awardStat(Stats.DEATHS);
+        this.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_DEATH));
+        this.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
+        this.clearFire();
+        this.setSharedFlag(0, false);
+        this.getCombatTracker().recheckStatus();
+    }
+
+    private void tellNeutralMobsThatIDied() {
+        AABB aABB = new AABB(this.blockPosition()).inflate(32.0, 10.0, 32.0);
+        this.level
+            .getLoadedEntitiesOfClass(Mob.class, aABB)
+            .stream()
+            .filter(mob -> mob instanceof NeutralMob)
+            .forEach(mob -> ((NeutralMob)mob).playerDied(this));
+    }
+
+    @Override
+    public void awardKillScore(Entity killed, int scoreValue, DamageSource damageSource) {
+        if (killed != this) {
+            super.awardKillScore(killed, scoreValue, damageSource);
+            this.increaseScore(scoreValue);
+            String string = this.getScoreboardName();
+            String string2 = killed.getScoreboardName();
+            this.getScoreboard().forAllObjectives(ObjectiveCriteria.KILL_COUNT_ALL, string, Score::increment);
+            if (killed instanceof Player) {
+                this.awardStat(Stats.PLAYER_KILLS);
+                this.getScoreboard().forAllObjectives(ObjectiveCriteria.KILL_COUNT_PLAYERS, string, Score::increment);
+            } else {
+                this.awardStat(Stats.MOB_KILLS);
+            }
+
+            this.handleTeamKill(string, string2, ObjectiveCriteria.TEAM_KILL);
+            this.handleTeamKill(string2, string, ObjectiveCriteria.KILLED_BY_TEAM);
+            CriteriaTriggers.PLAYER_KILLED_ENTITY.trigger(this, killed, damageSource);
+        }
+    }
+
+    private void handleTeamKill(String string, String string2, ObjectiveCriteria[] objectiveCriterias) {
+        PlayerTeam playerTeam = this.getScoreboard().getPlayersTeam(string2);
+        if (playerTeam != null) {
+            int i = playerTeam.getColor().getId();
+            if (i >= 0 && i < objectiveCriterias.length) {
+                this.getScoreboard().forAllObjectives(objectiveCriterias[i], string, Score::increment);
+            }
+        }
+    }
+
+    /**
+     * Called when the entity is attacked.
+     */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (this.isInvulnerableTo(source)) {
+            return false;
+        }
+
+        boolean bl = this.server.isDedicatedServer() && this.isPvpAllowed() && "fall".equals(source.msgId);
+        if (!bl && this.spawnInvulnerableTime > 0 && source != DamageSource.OUT_OF_WORLD) {
+            return false;
+        }
+
+        if (source instanceof EntityDamageSource) {
+            Entity entity = source.getEntity();
+            if (entity instanceof Player && !this.canHarmPlayer((Player)entity)) {
+                return false;
+            }
+
+            if (entity instanceof AbstractArrow) {
+                AbstractArrow abstractArrow = (AbstractArrow)entity;
+                Entity entity2 = abstractArrow.getOwner();
+                if (entity2 instanceof Player && !this.canHarmPlayer((Player)entity2)) {
+                    return false;
+                }
+            }
+        }
+
+        return super.hurt(source, amount);
+    }
+
+    @Override
+    public boolean canHarmPlayer(Player other) {
+        return !this.isPvpAllowed() ? false : super.canHarmPlayer(other);
+    }
+
+    /**
+     * Returns if other players can attack this player
+     */
+    private boolean isPvpAllowed() {
+        return this.server.isPvpAllowed();
+    }
+
+    @Nullable
+    @Override
+    protected PortalInfo findDimensionEntryPoint(ServerLevel destination) {
+        PortalInfo portalInfo = super.findDimensionEntryPoint(destination);
+        if (portalInfo != null && this.level.dimension() == Level.OVERWORLD && destination.dimension() == Level.END) {
+            Vec3 vec3 = portalInfo.pos.add(0.0, -1.0, 0.0);
+            return new PortalInfo(vec3, Vec3.ZERO, 90.0F, 0.0F);
+        } else {
+            return portalInfo;
+        }
+    }
+
+    @Nullable
+    @Override
+    public Entity changeDimension(ServerLevel server) {
+        this.isChangingDimension = true;
+        ServerLevel serverLevel = this.getLevel();
+        ResourceKey<Level> resourceKey = serverLevel.dimension();
+        if (resourceKey == Level.END && server.dimension() == Level.OVERWORLD) {
+            this.unRide();
+            this.getLevel().removePlayerImmediately(this);
+            if (!this.wonGame) {
+                this.wonGame = true;
+                this.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.WIN_GAME, this.seenCredits ? 0.0F : 1.0F));
+                this.seenCredits = true;
+            }
+
+            return this;
+        } else {
+            LevelData levelData = server.getLevelData();
+            this.connection
+                .send(
+                    new ClientboundRespawnPacket(
+                        server.dimensionType(),
+                        server.dimension(),
+                        BiomeManager.obfuscateSeed(server.getSeed()),
+                        this.gameMode.getGameModeForPlayer(),
+                        this.gameMode.getPreviousGameModeForPlayer(),
+                        server.isDebug(),
+                        server.isFlat(),
+                        true
+                    )
+                );
+            this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
+            PlayerList playerList = this.server.getPlayerList();
+            playerList.sendPlayerPermissionLevel(this);
+            serverLevel.removePlayerImmediately(this);
+            this.removed = false;
+            PortalInfo portalInfo = this.findDimensionEntryPoint(server);
+            if (portalInfo != null) {
+                serverLevel.getProfiler().push("moving");
+                if (resourceKey == Level.OVERWORLD && server.dimension() == Level.NETHER) {
+                    this.enteredNetherPosition = this.position();
+                } else if (server.dimension() == Level.END) {
+                    this.createEndPlatform(server, new BlockPos(portalInfo.pos));
+                }
+
+                serverLevel.getProfiler().pop();
+                serverLevel.getProfiler().push("placing");
+                this.setLevel(server);
+                server.addDuringPortalTeleport(this);
+                this.setRot(portalInfo.yRot, portalInfo.xRot);
+                this.moveTo(portalInfo.pos.x, portalInfo.pos.y, portalInfo.pos.z);
+                serverLevel.getProfiler().pop();
+                this.triggerDimensionChangeTriggers(serverLevel);
+                this.gameMode.setLevel(server);
+                this.connection.send(new ClientboundPlayerAbilitiesPacket(this.abilities));
+                playerList.sendLevelInfo(this, server);
+                playerList.sendAllPlayerInfo(this);
+
+                for (MobEffectInstance mobEffectInstance : this.getActiveEffects()) {
+                    this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), mobEffectInstance));
+                }
+
+                this.connection.send(new ClientboundLevelEventPacket(1032, BlockPos.ZERO, 0, false));
+                this.lastSentExp = -1;
+                this.lastSentHealth = -1.0F;
+                this.lastSentFood = -1;
+            }
+
+            return this;
+        }
+    }
+
+    private void createEndPlatform(ServerLevel serverLevel, BlockPos blockPos) {
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+
+        for (int i = -2; i <= 2; i++) {
+            for (int j = -2; j <= 2; j++) {
+                for (int k = -1; k < 3; k++) {
+                    BlockState blockState = k == -1 ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.AIR.defaultBlockState();
+                    serverLevel.setBlockAndUpdate(mutableBlockPos.set(blockPos).move(j, k, i), blockState);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param findFrom Position where searching starts from
+     */
+    @Override
+    protected Optional<BlockUtil.FoundRectangle> getExitPortal(ServerLevel destination, BlockPos findFrom, boolean isToNether) {
+        Optional<BlockUtil.FoundRectangle> optional = super.getExitPortal(destination, findFrom, isToNether);
+        if (optional.isPresent()) {
+            return optional;
+        }
+
+        Direction.Axis axis = this.level.getBlockState(this.portalEntrancePos).getOptionalValue(NetherPortalBlock.AXIS).orElse(Direction.Axis.X);
+        Optional<BlockUtil.FoundRectangle> optional2 = destination.getPortalForcer().createPortal(findFrom, axis);
+        if (!optional2.isPresent()) {
+            LOGGER.error("Unable to create a portal, likely target out of worldborder");
+        }
+
+        return optional2;
+    }
+
+    private void triggerDimensionChangeTriggers(ServerLevel serverLevel) {
+        ResourceKey<Level> resourceKey = serverLevel.dimension();
+        ResourceKey<Level> resourceKey2 = this.level.dimension();
+        CriteriaTriggers.CHANGED_DIMENSION.trigger(this, resourceKey, resourceKey2);
+        if (resourceKey == Level.NETHER && resourceKey2 == Level.OVERWORLD && this.enteredNetherPosition != null) {
+            CriteriaTriggers.NETHER_TRAVEL.trigger(this, this.enteredNetherPosition);
+        }
+
+        if (resourceKey2 != Level.NETHER) {
+            this.enteredNetherPosition = null;
+        }
+    }
+
+    @Override
+    public boolean broadcastToPlayer(ServerPlayer player) {
+        if (player.isSpectator()) {
+            return this.getCamera() == this;
+        } else {
+            return this.isSpectator() ? false : super.broadcastToPlayer(player);
+        }
+    }
+
+    private void broadcast(BlockEntity blockEntity) {
+        if (blockEntity != null) {
+            ClientboundBlockEntityDataPacket clientboundBlockEntityDataPacket = blockEntity.getUpdatePacket();
+            if (clientboundBlockEntityDataPacket != null) {
+                this.connection.send(clientboundBlockEntityDataPacket);
+            }
+        }
+    }
+
+    /**
+     * Called when the entity picks up an item.
+     */
+    @Override
+    public void take(Entity entity, int quantity) {
+        super.take(entity, quantity);
+        this.containerMenu.broadcastChanges();
+    }
+
+    @Override
+    public Either<Player.BedSleepingProblem, Unit> startSleepInBed(BlockPos at) {
+        Direction direction = this.level.getBlockState(at).getValue(HorizontalDirectionalBlock.FACING);
+        if (this.isSleeping() || !this.isAlive()) {
+            return Either.left(Player.BedSleepingProblem.OTHER_PROBLEM);
+        }
+
+        if (!this.level.dimensionType().natural()) {
+            return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_HERE);
+        }
+
+        if (!this.bedInRange(at, direction)) {
+            return Either.left(Player.BedSleepingProblem.TOO_FAR_AWAY);
+        }
+
+        if (this.bedBlocked(at, direction)) {
+            return Either.left(Player.BedSleepingProblem.OBSTRUCTED);
+        }
+
+        this.setRespawnPosition(this.level.dimension(), at, this.yRot, false, true);
+        if (this.level.isDay()) {
+            return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
+        }
+
+        if (!this.isCreative()) {
+            double d = 8.0;
+            double e = 5.0;
+            Vec3 vec3 = Vec3.atBottomCenterOf(at);
+            List<Monster> list = this.level
+                .getEntitiesOfClass(
+                    Monster.class,
+                    new AABB(vec3.x() - 8.0, vec3.y() - 5.0, vec3.z() - 8.0, vec3.x() + 8.0, vec3.y() + 5.0, vec3.z() + 8.0),
+                    monster -> monster.isPreventingPlayerRest(this)
+                );
+            if (!list.isEmpty()) {
+                return Either.left(Player.BedSleepingProblem.NOT_SAFE);
+            }
+        }
+
+        Either<Player.BedSleepingProblem, Unit> either = super.startSleepInBed(at).ifRight(unit -> {
+            this.awardStat(Stats.SLEEP_IN_BED);
+            CriteriaTriggers.SLEPT_IN_BED.trigger(this);
+        });
+        ((ServerLevel)this.level).updateSleepingPlayerList();
+        return either;
+    }
+
+    @Override
+    public void startSleeping(BlockPos pos) {
+        this.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
+        super.startSleeping(pos);
+    }
+
+    private boolean bedInRange(BlockPos blockPos, Direction direction) {
+        return this.isReachableBedBlock(blockPos) || this.isReachableBedBlock(blockPos.relative(direction.getOpposite()));
+    }
+
+    private boolean isReachableBedBlock(BlockPos blockPos) {
+        Vec3 vec3 = Vec3.atBottomCenterOf(blockPos);
+        return Math.abs(this.getX() - vec3.x()) <= 3.0 && Math.abs(this.getY() - vec3.y()) <= 2.0 && Math.abs(this.getZ() - vec3.z()) <= 3.0;
+    }
+
+    private boolean bedBlocked(BlockPos blockPos, Direction direction) {
+        BlockPos blockPos2 = blockPos.above();
+        return !this.freeAt(blockPos2) || !this.freeAt(blockPos2.relative(direction.getOpposite()));
+    }
+
+    @Override
+    public void stopSleepInBed(boolean wakeImmediatly, boolean updateLevelForSleepingPlayers) {
+        if (this.isSleeping()) {
+            this.getLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(this, 2));
+        }
+
+        super.stopSleepInBed(wakeImmediatly, updateLevelForSleepingPlayers);
+        if (this.connection != null) {
+            this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
+        }
+    }
+
+    @Override
+    public boolean startRiding(Entity entity, boolean force) {
+        Entity entity2 = this.getVehicle();
+        if (!super.startRiding(entity, force)) {
+            return false;
+        }
+
+        Entity entity3 = this.getVehicle();
+        if (entity3 != entity2 && this.connection != null) {
+            this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
+        }
+
+        return true;
+    }
+
+    /**
+     * Dismounts this entity from the entity it is riding.
+     */
+    @Override
+    public void stopRiding() {
+        Entity entity = this.getVehicle();
+        super.stopRiding();
+        Entity entity2 = this.getVehicle();
+        if (entity2 != entity && this.connection != null) {
+            this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
+        }
+    }
+
+    /**
+     * Returns whether this Entity is invulnerable to the given DamageSource.
+     */
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return super.isInvulnerableTo(source) || this.isChangingDimension() || this.abilities.invulnerable && source == DamageSource.WITHER;
+    }
+
+    @Override
+    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+    }
+
+    @Override
+    protected void onChangedBlock(BlockPos pos) {
+        if (!this.isSpectator()) {
+            super.onChangedBlock(pos);
+        }
+    }
+
+    /**
+     * process player falling based on movement packet
+     */
+    public void doCheckFallDamage(double y, boolean onGround) {
+        BlockPos blockPos = this.getOnPos();
+        if (this.level.hasChunkAt(blockPos)) {
+            super.checkFallDamage(y, onGround, this.level.getBlockState(blockPos), blockPos);
+        }
+    }
+
+    @Override
+    public void openTextEdit(SignBlockEntity signTile) {
+        signTile.setAllowedPlayerEditor(this);
+        this.connection.send(new ClientboundOpenSignEditorPacket(signTile.getBlockPos()));
+    }
+
+    /**
+     * get the next window id to use
+     */
+    private void nextContainerCounter() {
+        this.containerCounter = this.containerCounter % 100 + 1;
+    }
+
+    @Override
+    public OptionalInt openMenu(@Nullable MenuProvider menu) {
+        if (menu == null) {
+            return OptionalInt.empty();
+        }
+
+        if (this.containerMenu != this.inventoryMenu) {
+            this.closeContainer();
+        }
+
+        this.nextContainerCounter();
+        AbstractContainerMenu abstractContainerMenu = menu.createMenu(this.containerCounter, this.inventory, this);
+        if (abstractContainerMenu == null) {
+            if (this.isSpectator()) {
+                this.displayClientMessage(new TranslatableComponent("container.spectatorCantOpen").withStyle(ChatFormatting.RED), true);
+            }
+
+            return OptionalInt.empty();
+        } else {
+            this.connection.send(new ClientboundOpenScreenPacket(abstractContainerMenu.containerId, abstractContainerMenu.getType(), menu.getDisplayName()));
+            abstractContainerMenu.addSlotListener(this);
+            this.containerMenu = abstractContainerMenu;
+            return OptionalInt.of(this.containerCounter);
+        }
+    }
+
+    @Override
+    public void sendMerchantOffers(int containerId, MerchantOffers offers, int level, int xp, boolean showProgress, boolean canRestock) {
+        this.connection.send(new ClientboundMerchantOffersPacket(containerId, offers, level, xp, showProgress, canRestock));
+    }
+
+    @Override
+    public void openHorseInventory(AbstractHorse horse, Container inventory) {
+        if (this.containerMenu != this.inventoryMenu) {
+            this.closeContainer();
+        }
+
+        this.nextContainerCounter();
+        this.connection.send(new ClientboundHorseScreenOpenPacket(this.containerCounter, inventory.getContainerSize(), horse.getId()));
+        this.containerMenu = new HorseInventoryMenu(this.containerCounter, this.inventory, inventory, horse);
+        this.containerMenu.addSlotListener(this);
+    }
+
+    @Override
+    public void openItemGui(ItemStack stack, InteractionHand hand) {
+        Item item = stack.getItem();
+        if (item == Items.WRITTEN_BOOK) {
+            if (WrittenBookItem.resolveBookComponents(stack, this.createCommandSourceStack(), this)) {
+                this.containerMenu.broadcastChanges();
+            }
+
+            this.connection.send(new ClientboundOpenBookPacket(hand));
+        }
+    }
+
+    @Override
+    public void openCommandBlock(CommandBlockEntity commandBlock) {
+        commandBlock.setSendToClient(true);
+        this.broadcast(commandBlock);
+    }
+
+    /**
+     * Sends the contents of an inventory slot to the client-side Container. This doesn't have to match the actual contents of that slot.
+     */
+    @Override
+    public void slotChanged(AbstractContainerMenu containerToSend, int slotInd, ItemStack stack) {
+        if (!(containerToSend.getSlot(slotInd) instanceof ResultSlot)) {
+            if (containerToSend == this.inventoryMenu) {
+                CriteriaTriggers.INVENTORY_CHANGED.trigger(this, this.inventory, stack);
+            }
+
+            if (!this.ignoreSlotUpdateHack) {
+                this.connection.send(new ClientboundContainerSetSlotPacket(containerToSend.containerId, slotInd, stack));
+            }
+        }
+    }
+
+    public void refreshContainer(AbstractContainerMenu abstractContainerMenu) {
+        this.refreshContainer(abstractContainerMenu, abstractContainerMenu.getItems());
+    }
+
+    @Override
+    public void refreshContainer(AbstractContainerMenu containerToSend, NonNullList<ItemStack> itemsList) {
+        this.connection.send(new ClientboundContainerSetContentPacket(containerToSend.containerId, itemsList));
+        this.connection.send(new ClientboundContainerSetSlotPacket(-1, -1, this.inventory.getCarried()));
+    }
+
+    @Override
+    public void setContainerData(AbstractContainerMenu container, int varToUpdate, int newValue) {
+        this.connection.send(new ClientboundContainerSetDataPacket(container.containerId, varToUpdate, newValue));
+    }
+
+    /**
+     * set current crafting inventory back to the 2x2 square
+     */
+    @Override
+    public void closeContainer() {
+        this.connection.send(new ClientboundContainerClosePacket(this.containerMenu.containerId));
+        this.doCloseContainer();
+    }
+
+    public void broadcastCarriedItem() {
+        if (!this.ignoreSlotUpdateHack) {
+            this.connection.send(new ClientboundContainerSetSlotPacket(-1, -1, this.inventory.getCarried()));
+        }
+    }
+
+    /**
+     * Closes the container the player currently has open.
+     */
+    public void doCloseContainer() {
+        this.containerMenu.removed(this);
+        this.containerMenu = this.inventoryMenu;
+    }
+
+    public void setPlayerInput(float strafe, float forward, boolean jumping, boolean sneaking) {
+        if (this.isPassenger()) {
+            if (strafe >= -1.0F && strafe <= 1.0F) {
+                this.xxa = strafe;
+            }
+
+            if (forward >= -1.0F && forward <= 1.0F) {
+                this.zza = forward;
+            }
+
+            this.jumping = jumping;
+            this.setShiftKeyDown(sneaking);
+        }
+    }
+
+    /**
+     * Adds a value to a statistic field.
+     */
+    @Override
+    public void awardStat(Stat<?> stat, int amount) {
+        this.stats.increment(this, stat, amount);
+        this.getScoreboard().forAllObjectives(stat, this.getScoreboardName(), score -> score.add(amount));
+    }
+
+    @Override
+    public void resetStat(Stat<?> stat) {
+        this.stats.setValue(this, stat, 0);
+        this.getScoreboard().forAllObjectives(stat, this.getScoreboardName(), Score::reset);
+    }
+
+    @Override
+    public int awardRecipes(Collection<Recipe<?>> recipes) {
+        return this.recipeBook.addRecipes(recipes, this);
+    }
+
+    @Override
+    public void awardRecipesByKey(ResourceLocation[] recipesKeys) {
+        List<Recipe<?>> list = Lists.newArrayList();
+
+        for (ResourceLocation resourceLocation : recipesKeys) {
+            this.server.getRecipeManager().byKey(resourceLocation).ifPresent(list::add);
+        }
+
+        this.awardRecipes(list);
+    }
+
+    @Override
+    public int resetRecipes(Collection<Recipe<?>> recipes) {
+        return this.recipeBook.removeRecipes(recipes, this);
+    }
+
+    @Override
+    public void giveExperiencePoints(int xpPoints) {
+        super.giveExperiencePoints(xpPoints);
+        this.lastSentExp = -1;
+    }
+
+    public void disconnect() {
+        this.disconnected = true;
+        this.ejectPassengers();
+        if (this.isSleeping()) {
+            this.stopSleepInBed(true, false);
+        }
+    }
+
+    public boolean hasDisconnected() {
+        return this.disconnected;
+    }
+
+    /**
+     * this function is called when a players inventory is sent to him, lastHealth is updated on any dimension transitions, then reset.
+     */
+    public void resetSentInfo() {
+        this.lastSentHealth = -1.0E8F;
+    }
+
+    @Override
+    public void displayClientMessage(Component chatComponent, boolean actionBar) {
+        this.connection.send(new ClientboundChatPacket(chatComponent, actionBar ? ChatType.GAME_INFO : ChatType.CHAT, Util.NIL_UUID));
+    }
+
+    /**
+     * Used for when item use count runs out, ie: eating completed
+     */
+    @Override
+    protected void completeUsingItem() {
+        if (!this.useItem.isEmpty() && this.isUsingItem()) {
+            this.connection.send(new ClientboundEntityEventPacket(this, (byte)9));
+            super.completeUsingItem();
+        }
+    }
+
+    @Override
+    public void lookAt(EntityAnchorArgument.Anchor anchor, Vec3 target) {
+        super.lookAt(anchor, target);
+        this.connection.send(new ClientboundPlayerLookAtPacket(anchor, target.x, target.y, target.z));
+    }
+
+    public void lookAt(EntityAnchorArgument.Anchor anchor, Entity entity, EntityAnchorArgument.Anchor anchor2) {
+        Vec3 vec3 = anchor2.apply(entity);
+        super.lookAt(anchor, vec3);
+        this.connection.send(new ClientboundPlayerLookAtPacket(anchor, entity, anchor2));
+    }
+
+    public void restoreFrom(ServerPlayer that, boolean keepEverything) {
+        if (keepEverything) {
+            this.inventory.replaceWith(that.inventory);
+            this.setHealth(that.getHealth());
+            this.foodData = that.foodData;
+            this.experienceLevel = that.experienceLevel;
+            this.totalExperience = that.totalExperience;
+            this.experienceProgress = that.experienceProgress;
+            this.setScore(that.getScore());
+            this.portalEntrancePos = that.portalEntrancePos;
+        } else if (this.level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || that.isSpectator()) {
+            this.inventory.replaceWith(that.inventory);
+            this.experienceLevel = that.experienceLevel;
+            this.totalExperience = that.totalExperience;
+            this.experienceProgress = that.experienceProgress;
+            this.setScore(that.getScore());
+        }
+
+        this.enchantmentSeed = that.enchantmentSeed;
+        this.enderChestInventory = that.enderChestInventory;
+        this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, that.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION));
+        this.lastSentExp = -1;
+        this.lastSentHealth = -1.0F;
+        this.lastSentFood = -1;
+        this.recipeBook.copyOverData(that.recipeBook);
+        this.entitiesToRemove.addAll(that.entitiesToRemove);
+        this.seenCredits = that.seenCredits;
+        this.enteredNetherPosition = that.enteredNetherPosition;
+        this.setShoulderEntityLeft(that.getShoulderEntityLeft());
+        this.setShoulderEntityRight(that.getShoulderEntityRight());
+    }
+
+    @Override
+    protected void onEffectAdded(MobEffectInstance effectInstancee) {
+        super.onEffectAdded(effectInstancee);
+        this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), effectInstancee));
+        if (effectInstancee.getEffect() == MobEffects.LEVITATION) {
+            this.levitationStartTime = this.tickCount;
+            this.levitationStartPos = this.position();
+        }
+
+        CriteriaTriggers.EFFECTS_CHANGED.trigger(this);
+    }
+
+    @Override
+    protected void onEffectUpdated(MobEffectInstance effectInstance, boolean resetAttributes) {
+        super.onEffectUpdated(effectInstance, resetAttributes);
+        this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), effectInstance));
+        CriteriaTriggers.EFFECTS_CHANGED.trigger(this);
+    }
+
+    @Override
+    protected void onEffectRemoved(MobEffectInstance effect) {
+        super.onEffectRemoved(effect);
+        this.connection.send(new ClientboundRemoveMobEffectPacket(this.getId(), effect.getEffect()));
+        if (effect.getEffect() == MobEffects.LEVITATION) {
+            this.levitationStartPos = null;
+        }
+
+        CriteriaTriggers.EFFECTS_CHANGED.trigger(this);
+    }
+
+    /**
+     * Sets the position of the entity and updates the 'last' variables
+     */
+    @Override
+    public void teleportTo(double x, double y, double z) {
+        this.connection.teleport(x, y, z, this.yRot, this.xRot);
+    }
+
+    @Override
+    public void moveTo(double x, double y, double z) {
+        this.teleportTo(x, y, z);
+        this.connection.resetPosition();
+    }
+
+    /**
+     * Called when the entity is dealt a critical hit.
+     */
+    @Override
+    public void crit(Entity entityHit) {
+        this.getLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(entityHit, 4));
+    }
+
+    @Override
+    public void magicCrit(Entity entityHit) {
+        this.getLevel().getChunkSource().broadcastAndSend(this, new ClientboundAnimatePacket(entityHit, 5));
+    }
+
+    /**
+     * Sends the player's abilities to the server (if there is one).
+     */
+    @Override
+    public void onUpdateAbilities() {
+        if (this.connection != null) {
+            this.connection.send(new ClientboundPlayerAbilitiesPacket(this.abilities));
+            this.updateInvisibilityStatus();
+        }
+    }
+
+    public ServerLevel getLevel() {
+        return (ServerLevel)this.level;
+    }
+
+    @Override
+    public void setGameMode(GameType gameType) {
+        this.gameMode.setGameModeForPlayer(gameType);
+        this.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.CHANGE_GAME_MODE, gameType.getId()));
+        if (gameType == GameType.SPECTATOR) {
+            this.removeEntitiesOnShoulder();
+            this.stopRiding();
+        } else {
+            this.setCamera(this);
+        }
+
+        this.onUpdateAbilities();
+        this.updateEffectVisibility();
+    }
+
+    /**
+     * Returns true if the player is in spectator mode.
+     */
+    @Override
+    public boolean isSpectator() {
+        return this.gameMode.getGameModeForPlayer() == GameType.SPECTATOR;
+    }
+
+    @Override
+    public boolean isCreative() {
+        return this.gameMode.getGameModeForPlayer() == GameType.CREATIVE;
+    }
+
+    /**
+     * Send a chat message to the CommandSender
+     */
+    @Override
+    public void sendMessage(Component component, UUID senderUUID) {
+        this.sendMessage(component, ChatType.SYSTEM, senderUUID);
+    }
+
+    public void sendMessage(Component component, ChatType chatType, UUID uUID) {
+        this.connection
+            .send(
+                new ClientboundChatPacket(component, chatType, uUID),
+                future -> {
+                    if (!future.isSuccess() && (chatType == ChatType.GAME_INFO || chatType == ChatType.SYSTEM)) {
+                        int i = 256;
+                        String string = component.getString(256);
+                        Component component2 = new TextComponent(string).withStyle(ChatFormatting.YELLOW);
+                        this.connection
+                            .send(
+                                new ClientboundChatPacket(
+                                    new TranslatableComponent("multiplayer.message_not_delivered", component2).withStyle(ChatFormatting.RED),
+                                    ChatType.SYSTEM,
+                                    uUID
+                                )
+                            );
+                    }
+                }
+            );
+    }
+
+    /**
+     * Gets the player's IP address. Used in /banip.
+     */
+    public String getIpAddress() {
+        String string = this.connection.connection.getRemoteAddress().toString();
+        string = string.substring(string.indexOf("/") + 1);
+        return string.substring(0, string.indexOf(":"));
+    }
+
+    public void updateOptions(ServerboundClientInformationPacket packet) {
+        this.chatVisibility = packet.getChatVisibility();
+        this.canChatColor = packet.getChatColors();
+        this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte)packet.getModelCustomisation());
+        this.getEntityData().set(DATA_PLAYER_MAIN_HAND, (byte)(packet.getMainHand() == HumanoidArm.LEFT ? 0 : 1));
+    }
+
+    public ChatVisiblity getChatVisibility() {
+        return this.chatVisibility;
+    }
+
+    public void sendTexturePack(String string, String string2) {
+        this.connection.send(new ClientboundResourcePackPacket(string, string2));
+    }
+
+    @Override
+    protected int getPermissionLevel() {
+        return this.server.getProfilePermissions(this.getGameProfile());
+    }
+
+    public void resetLastActionTime() {
+        this.lastActionTime = Util.getMillis();
+    }
+
+    public ServerStatsCounter getStats() {
+        return this.stats;
+    }
+
+    public ServerRecipeBook getRecipeBook() {
+        return this.recipeBook;
+    }
+
+    public void sendRemoveEntity(Entity entity) {
+        if (entity instanceof Player) {
+            this.connection.send(new ClientboundRemoveEntitiesPacket(entity.getId()));
+        } else {
+            this.entitiesToRemove.add(entity.getId());
+        }
+    }
+
+    public void cancelRemoveEntity(Entity entity) {
+        this.entitiesToRemove.remove(Integer.valueOf(entity.getId()));
+    }
+
+    /**
+     * Clears potion metadata values if the entity has no potion effects. Otherwise, updates potion effect color, ambience, and invisibility metadata values
+     */
+    @Override
+    protected void updateInvisibilityStatus() {
+        if (this.isSpectator()) {
+            this.removeEffectParticles();
+            this.setInvisible(true);
+        } else {
+            super.updateInvisibilityStatus();
+        }
+    }
+
+    public Entity getCamera() {
+        return this.camera == null ? this : this.camera;
+    }
+
+    public void setCamera(Entity entityToSpectate) {
+        Entity entity = this.getCamera();
+        this.camera = entityToSpectate == null ? this : entityToSpectate;
+        if (entity != this.camera) {
+            this.connection.send(new ClientboundSetCameraPacket(this.camera));
+            this.teleportTo(this.camera.getX(), this.camera.getY(), this.camera.getZ());
+        }
+    }
+
+    /**
+     * Decrements the counter for the remaining time until the entity may use a portal again.
+     */
+    @Override
+    protected void processPortalCooldown() {
+        if (!this.isChangingDimension) {
+            super.processPortalCooldown();
+        }
+    }
+
+    /**
+     * Attacks for the player the targeted entity with the currently equipped item.  The equipped item has hitEntity called on it. Args: targetEntity
+     */
+    @Override
+    public void attack(Entity targetEntity) {
+        if (this.gameMode.getGameModeForPlayer() == GameType.SPECTATOR) {
+            this.setCamera(targetEntity);
+        } else {
+            super.attack(targetEntity);
+        }
+    }
+
+    public long getLastActionTime() {
+        return this.lastActionTime;
+    }
+
+    /**
+     * Returns null which indicates the tab list should just display the player's name, return a different value to display the specified text instead of the player's name
+     */
+    @Nullable
+    public Component getTabListDisplayName() {
+        return null;
+    }
+
+    @Override
+    public void swing(InteractionHand hand) {
+        super.swing(hand);
+        this.resetAttackStrengthTicker();
+    }
+
+    public boolean isChangingDimension() {
+        return this.isChangingDimension;
+    }
+
+    public void hasChangedDimension() {
+        this.isChangingDimension = false;
+    }
+
+    public PlayerAdvancements getAdvancements() {
+        return this.advancements;
+    }
+
+    public void teleportTo(ServerLevel newLevel, double x, double y, double z, float yaw, float pitch) {
+        this.setCamera(this);
+        this.stopRiding();
+        if (newLevel == this.level) {
+            this.connection.teleport(x, y, z, yaw, pitch);
+        } else {
+            ServerLevel serverLevel = this.getLevel();
+            LevelData levelData = newLevel.getLevelData();
+            this.connection
+                .send(
+                    new ClientboundRespawnPacket(
+                        newLevel.dimensionType(),
+                        newLevel.dimension(),
+                        BiomeManager.obfuscateSeed(newLevel.getSeed()),
+                        this.gameMode.getGameModeForPlayer(),
+                        this.gameMode.getPreviousGameModeForPlayer(),
+                        newLevel.isDebug(),
+                        newLevel.isFlat(),
+                        true
+                    )
+                );
+            this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
+            this.server.getPlayerList().sendPlayerPermissionLevel(this);
+            serverLevel.removePlayerImmediately(this);
+            this.removed = false;
+            this.moveTo(x, y, z, yaw, pitch);
+            this.setLevel(newLevel);
+            newLevel.addDuringCommandTeleport(this);
+            this.triggerDimensionChangeTriggers(serverLevel);
+            this.connection.teleport(x, y, z, yaw, pitch);
+            this.gameMode.setLevel(newLevel);
+            this.server.getPlayerList().sendLevelInfo(this, newLevel);
+            this.server.getPlayerList().sendAllPlayerInfo(this);
+        }
+    }
+
+    @Nullable
+    public BlockPos getRespawnPosition() {
+        return this.respawnPosition;
+    }
+
+    public float getRespawnAngle() {
+        return this.respawnAngle;
+    }
+
+    public ResourceKey<Level> getRespawnDimension() {
+        return this.respawnDimension;
+    }
+
+    public boolean isRespawnForced() {
+        return this.respawnForced;
+    }
+
+    public void setRespawnPosition(ResourceKey<Level> resourceKey, @Nullable BlockPos blockPos, float f, boolean bl, boolean bl2) {
+        if (blockPos != null) {
+            boolean bl3 = blockPos.equals(this.respawnPosition) && resourceKey.equals(this.respawnDimension);
+            if (bl2 && !bl3) {
+                this.sendMessage(new TranslatableComponent("block.minecraft.set_spawn"), Util.NIL_UUID);
+            }
+
+            this.respawnPosition = blockPos;
+            this.respawnDimension = resourceKey;
+            this.respawnAngle = f;
+            this.respawnForced = bl;
+        } else {
+            this.respawnPosition = null;
+            this.respawnDimension = Level.OVERWORLD;
+            this.respawnAngle = 0.0F;
+            this.respawnForced = false;
+        }
+    }
+
+    public void trackChunk(ChunkPos chunkPos, Packet<?> packet, Packet<?> packet2) {
+        this.connection.send(packet2);
+        this.connection.send(packet);
+    }
+
+    public void untrackChunk(ChunkPos chunkPos) {
+        if (this.isAlive()) {
+            this.connection.send(new ClientboundForgetLevelChunkPacket(chunkPos.x, chunkPos.z));
+        }
+    }
+
+    public SectionPos getLastSectionPos() {
+        return this.lastSectionPos;
+    }
+
+    public void setLastSectionPos(SectionPos sectionPos) {
+        this.lastSectionPos = sectionPos;
+    }
+
+    @Override
+    public void playNotifySound(SoundEvent sound, SoundSource source, float volume, float pitch) {
+        this.connection.send(new ClientboundSoundPacket(sound, source, this.getX(), this.getY(), this.getZ(), volume, pitch));
+    }
+
+    @Override
+    public Packet<?> getAddEntityPacket() {
+        return new ClientboundAddPlayerPacket(this);
+    }
+
+    /**
+     * Creates and drops the provided item. Depending on the dropAround, it will drop teh item around the player, instead of dropping the item from where the player is pointing at. Likewise, if traceItem is true, the dropped item entity will have the thrower set as the player.
+     */
+    @Override
+    public ItemEntity drop(ItemStack droppedItem, boolean dropAround, boolean traceItem) {
+        ItemEntity itemEntity = super.drop(droppedItem, dropAround, traceItem);
+        if (itemEntity == null) {
+            return null;
+        }
+
+        this.level.addFreshEntity(itemEntity);
+        ItemStack itemStack = itemEntity.getItem();
+        if (traceItem) {
+            if (!itemStack.isEmpty()) {
+                this.awardStat(Stats.ITEM_DROPPED.get(itemStack.getItem()), droppedItem.getCount());
+            }
+
+            this.awardStat(Stats.DROP);
+        }
+
+        return itemEntity;
+    }
+
+    @Nullable
+    public TextFilter getTextFilter() {
+        return this.textFilter;
+    }
+}
+

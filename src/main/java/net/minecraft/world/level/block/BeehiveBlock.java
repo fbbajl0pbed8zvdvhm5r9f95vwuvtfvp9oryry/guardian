@@ -1,0 +1,340 @@
+package net.minecraft.world.level.block;
+
+import java.util.List;
+import java.util.Random;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.Util;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.WitherSkull;
+import net.minecraft.world.entity.vehicle.MinecartTNT;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class BeehiveBlock extends BaseEntityBlock {
+    private static final Direction[] SPAWN_DIRECTIONS = new Direction[]{Direction.WEST, Direction.EAST, Direction.SOUTH};
+    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final IntegerProperty HONEY_LEVEL = BlockStateProperties.LEVEL_HONEY;
+
+    public BeehiveBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(HONEY_LEVEL, 0).setValue(FACING, Direction.NORTH));
+    }
+
+    /**
+     * @deprecated call via {@link IBlockState#hasComparatorInputOverride()} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    /**
+     * @deprecated call via {@link IBlockState#getComparatorInputOverride(World,BlockPos)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
+        return blockState.getValue(HONEY_LEVEL);
+    }
+
+    /**
+     * Spawns the block's drops in the world. By the time this is called the Block has possibly been set to air via Block.removedByPlayer
+     */
+    @Override
+    public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
+        super.playerDestroy(level, player, pos, state, te, stack);
+        if (!level.isClientSide && te instanceof BeehiveBlockEntity) {
+            BeehiveBlockEntity beehiveBlockEntity = (BeehiveBlockEntity)te;
+            if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, stack) == 0) {
+                beehiveBlockEntity.emptyAllLivingFromHive(player, state, BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
+                level.updateNeighbourForOutputSignal(pos, this);
+                this.angerNearbyBees(level, pos);
+            }
+
+            CriteriaTriggers.BEE_NEST_DESTROYED.trigger((ServerPlayer)player, state.getBlock(), stack, beehiveBlockEntity.getOccupantCount());
+        }
+    }
+
+    private void angerNearbyBees(Level level, BlockPos pos) {
+        List<Bee> list = level.getEntitiesOfClass(Bee.class, new AABB(pos).inflate(8.0, 6.0, 8.0));
+        if (!list.isEmpty()) {
+            List<Player> list2 = level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(8.0, 6.0, 8.0));
+            int i = list2.size();
+
+            for (Bee bee : list) {
+                if (bee.getTarget() == null) {
+                    bee.setTarget(list2.get(level.random.nextInt(i)));
+                }
+            }
+        }
+    }
+
+    public static void dropHoneycomb(Level level, BlockPos pos) {
+        popResource(level, pos, new ItemStack(Items.HONEYCOMB, 3));
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        ItemStack itemStack = player.getItemInHand(hand);
+        int i = state.getValue(HONEY_LEVEL);
+        boolean bl = false;
+        if (i >= 5) {
+            if (itemStack.getItem() == Items.SHEARS) {
+                level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                dropHoneycomb(level, pos);
+                itemStack.hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(hand));
+                bl = true;
+            } else if (itemStack.getItem() == Items.GLASS_BOTTLE) {
+                itemStack.shrink(1);
+                level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                if (itemStack.isEmpty()) {
+                    player.setItemInHand(hand, new ItemStack(Items.HONEY_BOTTLE));
+                } else if (!player.inventory.add(new ItemStack(Items.HONEY_BOTTLE))) {
+                    player.drop(new ItemStack(Items.HONEY_BOTTLE), false);
+                }
+
+                bl = true;
+            }
+        }
+
+        if (bl) {
+            if (!CampfireBlock.isSmokeyPos(level, pos)) {
+                if (this.hiveContainsBees(level, pos)) {
+                    this.angerNearbyBees(level, pos);
+                }
+
+                this.releaseBeesAndResetHoneyLevel(level, state, pos, player, BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
+            } else {
+                this.resetHoneyLevel(level, state, pos);
+            }
+
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        } else {
+            return super.use(state, level, pos, player, hand, hit);
+        }
+    }
+
+    private boolean hiveContainsBees(Level level, BlockPos pos) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof BeehiveBlockEntity) {
+            BeehiveBlockEntity beehiveBlockEntity = (BeehiveBlockEntity)blockEntity;
+            return !beehiveBlockEntity.isEmpty();
+        } else {
+            return false;
+        }
+    }
+
+    public void releaseBeesAndResetHoneyLevel(
+        Level level, BlockState state, BlockPos pos, @Nullable Player player, BeehiveBlockEntity.BeeReleaseStatus beeReleaseStatus
+    ) {
+        this.resetHoneyLevel(level, state, pos);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof BeehiveBlockEntity) {
+            BeehiveBlockEntity beehiveBlockEntity = (BeehiveBlockEntity)blockEntity;
+            beehiveBlockEntity.emptyAllLivingFromHive(player, state, beeReleaseStatus);
+        }
+    }
+
+    public void resetHoneyLevel(Level level, BlockState state, BlockPos pos) {
+        level.setBlock(pos, state.setValue(HONEY_LEVEL, 0), 3);
+    }
+
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     */
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
+        if (state.getValue(HONEY_LEVEL) >= 5) {
+            for (int i = 0; i < rand.nextInt(1) + 1; i++) {
+                this.trySpawnDripParticles(level, pos, state);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private void trySpawnDripParticles(Level level, BlockPos pos, BlockState state) {
+        if (state.getFluidState().isEmpty() && !(level.random.nextFloat() < 0.3F)) {
+            VoxelShape voxelShape = state.getCollisionShape(level, pos);
+            double d = voxelShape.max(Direction.Axis.Y);
+            if (d >= 1.0 && !state.is(BlockTags.IMPERMEABLE)) {
+                double e = voxelShape.min(Direction.Axis.Y);
+                if (e > 0.0) {
+                    this.spawnParticle(level, pos, voxelShape, pos.getY() + e - 0.05);
+                } else {
+                    BlockPos blockPos = pos.below();
+                    BlockState blockState = level.getBlockState(blockPos);
+                    VoxelShape voxelShape2 = blockState.getCollisionShape(level, blockPos);
+                    double f = voxelShape2.max(Direction.Axis.Y);
+                    if ((f < 1.0 || !blockState.isCollisionShapeFullBlock(level, blockPos)) && blockState.getFluidState().isEmpty()) {
+                        this.spawnParticle(level, pos, voxelShape, pos.getY() - 0.05);
+                    }
+                }
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private void spawnParticle(Level level, BlockPos pos, VoxelShape shape, double y) {
+        this.spawnFluidParticle(
+            level,
+            pos.getX() + shape.min(Direction.Axis.X),
+            pos.getX() + shape.max(Direction.Axis.X),
+            pos.getZ() + shape.min(Direction.Axis.Z),
+            pos.getZ() + shape.max(Direction.Axis.Z),
+            y
+        );
+    }
+
+    @Environment(EnvType.CLIENT)
+    private void spawnFluidParticle(Level particleData, double x1, double x2, double z1, double z2, double y) {
+        particleData.addParticle(
+            ParticleTypes.DRIPPING_HONEY,
+            Mth.lerp(particleData.random.nextDouble(), x1, x2),
+            y,
+            Mth.lerp(particleData.random.nextDouble(), z1, z2),
+            0.0,
+            0.0,
+            0.0
+        );
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(HONEY_LEVEL, FACING);
+    }
+
+    /**
+     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
+     * @deprecated call via {@link IBlockState#getRenderType()} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    @Nullable
+    @Override
+    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
+        return new BeehiveBlockEntity();
+    }
+
+    /**
+     * Called before the Block is set to air in the world. Called regardless of if the player's tool can actually collect this block
+     */
+    @Override
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide && player.isCreative() && level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof BeehiveBlockEntity) {
+                BeehiveBlockEntity beehiveBlockEntity = (BeehiveBlockEntity)blockEntity;
+                ItemStack itemStack = new ItemStack(this);
+                int i = state.getValue(HONEY_LEVEL);
+                boolean bl = !beehiveBlockEntity.isEmpty();
+                if (!bl && i == 0) {
+                    return;
+                }
+
+                if (bl) {
+                    CompoundTag compoundTag = new CompoundTag();
+                    compoundTag.put("Bees", beehiveBlockEntity.writeBees());
+                    itemStack.addTagElement("BlockEntityTag", compoundTag);
+                }
+
+                CompoundTag compoundTag2 = new CompoundTag();
+                compoundTag2.putInt("honey_level", i);
+                itemStack.addTagElement("BlockStateTag", compoundTag2);
+                ItemEntity itemEntity = new ItemEntity(level, pos.getX(), pos.getY(), pos.getZ(), itemStack);
+                itemEntity.setDefaultPickUpDelay();
+                level.addFreshEntity(itemEntity);
+            }
+        }
+
+        super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
+        Entity entity = builder.getOptionalParameter(LootContextParams.THIS_ENTITY);
+        if (entity instanceof PrimedTnt
+            || entity instanceof Creeper
+            || entity instanceof WitherSkull
+            || entity instanceof WitherBoss
+            || entity instanceof MinecartTNT) {
+            BlockEntity blockEntity = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
+            if (blockEntity instanceof BeehiveBlockEntity) {
+                BeehiveBlockEntity beehiveBlockEntity = (BeehiveBlockEntity)blockEntity;
+                beehiveBlockEntity.emptyAllLivingFromHive(null, state, BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
+            }
+        }
+
+        return super.getDrops(state, builder);
+    }
+
+    /**
+     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific face passed in.
+     */
+    @Override
+    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+        if (level.getBlockState(facingPos).getBlock() instanceof FireBlock) {
+            BlockEntity blockEntity = level.getBlockEntity(currentPos);
+            if (blockEntity instanceof BeehiveBlockEntity) {
+                BeehiveBlockEntity beehiveBlockEntity = (BeehiveBlockEntity)blockEntity;
+                beehiveBlockEntity.emptyAllLivingFromHive(null, state, BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
+            }
+        }
+
+        return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    }
+
+    public static Direction getRandomOffset(Random random) {
+        return Util.getRandom(SPAWN_DIRECTIONS, random);
+    }
+}
+

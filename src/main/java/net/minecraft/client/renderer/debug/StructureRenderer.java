@@ -1,0 +1,138 @@
+package net.minecraft.client.renderer.debug;
+
+import com.google.common.collect.Maps;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
+@Environment(EnvType.CLIENT)
+public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
+    private final Minecraft minecraft;
+    private final Map<DimensionType, Map<String, BoundingBox>> postMainBoxes = Maps.newIdentityHashMap();
+    private final Map<DimensionType, Map<String, BoundingBox>> postPiecesBoxes = Maps.newIdentityHashMap();
+    private final Map<DimensionType, Map<String, Boolean>> startPiecesMap = Maps.newIdentityHashMap();
+
+    public StructureRenderer(Minecraft minecraft) {
+        this.minecraft = minecraft;
+    }
+
+    @Override
+    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+        Camera camera = this.minecraft.gameRenderer.getMainCamera();
+        LevelAccessor levelAccessor = this.minecraft.level;
+        DimensionType dimensionType = levelAccessor.dimensionType();
+        BlockPos blockPos = new BlockPos(camera.getPosition().x, 0.0, camera.getPosition().z);
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lines());
+        if (this.postMainBoxes.containsKey(dimensionType)) {
+            for (BoundingBox boundingBox : this.postMainBoxes.get(dimensionType).values()) {
+                if (blockPos.closerThan(boundingBox.getCenter(), 500.0)) {
+                    LevelRenderer.renderLineBox(
+                        matrixStack,
+                        vertexConsumer,
+                        boundingBox.x0 - camX,
+                        boundingBox.y0 - camY,
+                        boundingBox.z0 - camZ,
+                        boundingBox.x1 + 1 - camX,
+                        boundingBox.y1 + 1 - camY,
+                        boundingBox.z1 + 1 - camZ,
+                        1.0F,
+                        1.0F,
+                        1.0F,
+                        1.0F,
+                        1.0F,
+                        1.0F,
+                        1.0F
+                    );
+                }
+            }
+        }
+
+        if (this.postPiecesBoxes.containsKey(dimensionType)) {
+            for (Entry<String, BoundingBox> entry : this.postPiecesBoxes.get(dimensionType).entrySet()) {
+                String string = entry.getKey();
+                BoundingBox boundingBox2 = entry.getValue();
+                Boolean boolean_ = this.startPiecesMap.get(dimensionType).get(string);
+                if (blockPos.closerThan(boundingBox2.getCenter(), 500.0)) {
+                    if (boolean_) {
+                        LevelRenderer.renderLineBox(
+                            matrixStack,
+                            vertexConsumer,
+                            boundingBox2.x0 - camX,
+                            boundingBox2.y0 - camY,
+                            boundingBox2.z0 - camZ,
+                            boundingBox2.x1 + 1 - camX,
+                            boundingBox2.y1 + 1 - camY,
+                            boundingBox2.z1 + 1 - camZ,
+                            0.0F,
+                            1.0F,
+                            0.0F,
+                            1.0F,
+                            0.0F,
+                            1.0F,
+                            0.0F
+                        );
+                    } else {
+                        LevelRenderer.renderLineBox(
+                            matrixStack,
+                            vertexConsumer,
+                            boundingBox2.x0 - camX,
+                            boundingBox2.y0 - camY,
+                            boundingBox2.z0 - camZ,
+                            boundingBox2.x1 + 1 - camX,
+                            boundingBox2.y1 + 1 - camY,
+                            boundingBox2.z1 + 1 - camZ,
+                            0.0F,
+                            0.0F,
+                            1.0F,
+                            1.0F,
+                            0.0F,
+                            0.0F,
+                            1.0F
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    public void addBoundingBox(BoundingBox boundingBox, List<BoundingBox> list, List<Boolean> list2, DimensionType dimensionType) {
+        if (!this.postMainBoxes.containsKey(dimensionType)) {
+            this.postMainBoxes.put(dimensionType, Maps.newHashMap());
+        }
+
+        if (!this.postPiecesBoxes.containsKey(dimensionType)) {
+            this.postPiecesBoxes.put(dimensionType, Maps.newHashMap());
+            this.startPiecesMap.put(dimensionType, Maps.newHashMap());
+        }
+
+        this.postMainBoxes.get(dimensionType).put(boundingBox.toString(), boundingBox);
+
+        for (int i = 0; i < list.size(); i++) {
+            BoundingBox boundingBox2 = list.get(i);
+            Boolean boolean_ = list2.get(i);
+            this.postPiecesBoxes.get(dimensionType).put(boundingBox2.toString(), boundingBox2);
+            this.startPiecesMap.get(dimensionType).put(boundingBox2.toString(), boolean_);
+        }
+    }
+
+    @Override
+    public void clear() {
+        this.postMainBoxes.clear();
+        this.postPiecesBoxes.clear();
+        this.startPiecesMap.clear();
+    }
+}
+

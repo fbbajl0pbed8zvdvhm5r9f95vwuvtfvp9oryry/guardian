@@ -1,0 +1,144 @@
+package net.minecraft.world.level.block.state.properties;
+
+import com.google.common.base.MoreObjects;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import java.util.Collection;
+import java.util.Optional;
+import java.util.stream.Stream;
+import net.minecraft.world.level.block.state.StateHolder;
+
+public abstract class Property<T extends Comparable<T>> {
+    private final Class<T> clazz;
+    private final String name;
+    private Integer hashCode;
+    private final Codec<T> codec = Codec.STRING
+        .comapFlatMap(
+            string -> this.getValue(string)
+                .map(DataResult::success)
+                .orElseGet(() -> DataResult.error("Unable to read property: " + this + " with value: " + string)),
+            this::getName
+        );
+    private final Codec<Property.Value<T>> valueCodec = this.codec.xmap(this::value, Property.Value::value);
+
+    protected Property(String name, Class<T> clazz) {
+        this.clazz = clazz;
+        this.name = name;
+    }
+
+    public Property.Value<T> value(T value) {
+        return new Property.Value<>(this, value);
+    }
+
+    public Property.Value<T> value(StateHolder<?, ?> holder) {
+        return new Property.Value<>(this, holder.getValue(this));
+    }
+
+    public Stream<Property.Value<T>> getAllValues() {
+        return this.getPossibleValues().stream().map(this::value);
+    }
+
+    public Codec<Property.Value<T>> valueCodec() {
+        return this.valueCodec;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    /**
+     * @return the class of the values of this property
+     */
+    public Class<T> getValueClass() {
+        return this.clazz;
+    }
+
+    public abstract Collection<T> getPossibleValues();
+
+    /**
+     * @return the name for the given value.
+     */
+    public abstract String getName(T value);
+
+    public abstract Optional<T> getValue(String value);
+
+    @Override
+    public String toString() {
+        return MoreObjects.toStringHelper(this).add("name", this.name).add("clazz", this.clazz).add("values", this.getPossibleValues()).toString();
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+
+        if (!(other instanceof Property)) {
+            return false;
+        }
+
+        Property<?> property = (Property<?>)other;
+        return this.clazz.equals(property.clazz) && this.name.equals(property.name);
+    }
+
+    @Override
+    public final int hashCode() {
+        if (this.hashCode == null) {
+            this.hashCode = this.generateHashCode();
+        }
+
+        return this.hashCode;
+    }
+
+    public int generateHashCode() {
+        return 31 * this.clazz.hashCode() + this.name.hashCode();
+    }
+
+    public static final class Value<T extends Comparable<T>> {
+        private final Property<T> property;
+        private final T value;
+
+        private Value(Property<T> property, T value) {
+            if (!property.getPossibleValues().contains(value)) {
+                throw new IllegalArgumentException("Value " + value + " does not belong to property " + property);
+            }
+
+            this.property = property;
+            this.value = value;
+        }
+
+        public Property<T> getProperty() {
+            return this.property;
+        }
+
+        public T value() {
+            return this.value;
+        }
+
+        @Override
+        public String toString() {
+            return this.property.getName() + "=" + this.property.getName(this.value);
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+
+            if (!(other instanceof Property.Value)) {
+                return false;
+            }
+
+            Property.Value<?> value = (Property.Value<?>)other;
+            return this.property == value.property && this.value.equals(value.value);
+        }
+
+        @Override
+        public int hashCode() {
+            int i = this.property.hashCode();
+            return 31 * i + this.value.hashCode();
+        }
+    }
+}
+

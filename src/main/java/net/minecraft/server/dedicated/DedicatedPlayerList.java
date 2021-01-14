@@ -1,0 +1,132 @@
+package net.minecraft.server.dedicated;
+
+import com.mojang.authlib.GameProfile;
+import java.io.IOException;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.server.players.PlayerList;
+import net.minecraft.world.level.storage.PlayerDataStorage;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class DedicatedPlayerList extends PlayerList {
+    private static final Logger LOGGER = LogManager.getLogger();
+
+    public DedicatedPlayerList(DedicatedServer dedicatedServer, RegistryAccess.RegistryHolder registryHolder, PlayerDataStorage playerDataStorage) {
+        super(dedicatedServer, registryHolder, playerDataStorage, dedicatedServer.getProperties().maxPlayers);
+        DedicatedServerProperties dedicatedServerProperties = dedicatedServer.getProperties();
+        this.setViewDistance(dedicatedServerProperties.viewDistance);
+        super.setUsingWhiteList(dedicatedServerProperties.whiteList.get());
+        this.loadUserBanList();
+        this.saveUserBanList();
+        this.loadIpBanList();
+        this.saveIpBanList();
+        this.loadOps();
+        this.loadWhiteList();
+        this.saveOps();
+        if (!this.getWhiteList().getFile().exists()) {
+            this.saveWhiteList();
+        }
+    }
+
+    @Override
+    public void setUsingWhiteList(boolean whitelistEnabled) {
+        super.setUsingWhiteList(whitelistEnabled);
+        this.getServer().storeUsingWhiteList(whitelistEnabled);
+    }
+
+    @Override
+    public void op(GameProfile profile) {
+        super.op(profile);
+        this.saveOps();
+    }
+
+    @Override
+    public void deop(GameProfile profile) {
+        super.deop(profile);
+        this.saveOps();
+    }
+
+    @Override
+    public void reloadWhiteList() {
+        this.loadWhiteList();
+    }
+
+    private void saveIpBanList() {
+        try {
+            this.getIpBans().save();
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to save ip banlist: ", iOException);
+        }
+    }
+
+    private void saveUserBanList() {
+        try {
+            this.getBans().save();
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to save user banlist: ", iOException);
+        }
+    }
+
+    private void loadIpBanList() {
+        try {
+            this.getIpBans().load();
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to load ip banlist: ", iOException);
+        }
+    }
+
+    private void loadUserBanList() {
+        try {
+            this.getBans().load();
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to load user banlist: ", iOException);
+        }
+    }
+
+    private void loadOps() {
+        try {
+            this.getOps().load();
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to load operators list: ", exception);
+        }
+    }
+
+    private void saveOps() {
+        try {
+            this.getOps().save();
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to save operators list: ", exception);
+        }
+    }
+
+    private void loadWhiteList() {
+        try {
+            this.getWhiteList().load();
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to load white-list: ", exception);
+        }
+    }
+
+    private void saveWhiteList() {
+        try {
+            this.getWhiteList().save();
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to save white-list: ", exception);
+        }
+    }
+
+    @Override
+    public boolean isWhiteListed(GameProfile profile) {
+        return !this.isUsingWhitelist() || this.isOp(profile) || this.getWhiteList().isWhiteListed(profile);
+    }
+
+    public DedicatedServer getServer() {
+        return (DedicatedServer)super.getServer();
+    }
+
+    @Override
+    public boolean canBypassPlayerLimit(GameProfile profile) {
+        return this.getOps().canBypassPlayerLimit(profile);
+    }
+}
+

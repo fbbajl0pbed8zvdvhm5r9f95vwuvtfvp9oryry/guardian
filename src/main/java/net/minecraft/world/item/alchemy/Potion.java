@@ -1,0 +1,73 @@
+package net.minecraft.world.item.alchemy;
+
+import com.google.common.collect.ImmutableList;
+import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffectInstance;
+
+/**
+ * Defines a type of potion in the game. These are used to associate one or more effects with items such as the bottled potion or the tipped arrows.
+ */
+public class Potion {
+    /**
+     * The base name for the potion type.
+     */
+    private final String name;
+    private final ImmutableList<MobEffectInstance> effects;
+
+    /**
+     * Attempts to find a Potion using a name. The name will be parsed as a namespaced identifier which will be used to lookup the potion in the potion registry.
+     * @return The potion that was found in the registry.
+     * 
+     * @param name The name of the potion to search for. This name will be parsed as a namespaced identifier.
+     */
+    public static Potion byName(String name) {
+        return Registry.POTION.get(ResourceLocation.tryParse(name));
+    }
+
+    public Potion(MobEffectInstance... effects) {
+        this(null, effects);
+    }
+
+    public Potion(@Nullable String name, MobEffectInstance... effects) {
+        this.name = name;
+        this.effects = ImmutableList.copyOf(effects);
+    }
+
+    /**
+     * Gets the prefixed potion name. This is often used to create a localization key for items like the tipped arrows or bottled potion.
+     * @return The prefixed potion name.
+     * 
+     * @param prefix The prefix to add on to the base name.
+     */
+    public String getName(String prefix) {
+        return prefix + (this.name == null ? Registry.POTION.getKey(this).getPath() : this.name);
+    }
+
+    /**
+     * Gets the base effects applied by the potion.
+     * @return The effects applied by the potion.
+     */
+    public List<MobEffectInstance> getEffects() {
+        return this.effects;
+    }
+
+    /**
+     * Checks if the potion contains any instant effects such as instant health or instant damage.
+     * @return Whether or not the potion contained an instant effect.
+     */
+    public boolean hasInstantEffects() {
+        if (!this.effects.isEmpty()) {
+            for (MobEffectInstance mobEffectInstance : this.effects) {
+                if (mobEffectInstance.getEffect().isInstantenous()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+}
+

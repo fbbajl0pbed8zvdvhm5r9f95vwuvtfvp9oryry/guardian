@@ -1,0 +1,111 @@
+package net.minecraft.world.entity.ai.behavior;
+
+import com.google.common.collect.ImmutableMap;
+import java.util.Optional;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
+
+public class JumpOnBed extends Behavior<Mob> {
+    private final float speedModifier;
+    @Nullable
+    private BlockPos targetBed;
+    private int remainingTimeToReachBed;
+    private int remainingJumps;
+    private int remainingCooldownUntilNextJump;
+
+    public JumpOnBed(float f) {
+        super(ImmutableMap.of(MemoryModuleType.NEAREST_BED, MemoryStatus.VALUE_PRESENT, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT));
+        this.speedModifier = f;
+    }
+
+    protected boolean checkExtraStartConditions(ServerLevel level, Mob owner) {
+        return owner.isBaby() && this.nearBed(level, owner);
+    }
+
+    protected void start(ServerLevel level, Mob entity, long gameTime) {
+        super.start(level, entity, gameTime);
+        this.getNearestBed(entity).ifPresent(blockPos -> {
+            this.targetBed = blockPos;
+            this.remainingTimeToReachBed = 100;
+            this.remainingJumps = 3 + level.random.nextInt(4);
+            this.remainingCooldownUntilNextJump = 0;
+            this.startWalkingTowardsBed(entity, blockPos);
+        });
+    }
+
+    protected void stop(ServerLevel level, Mob entity, long gameTime) {
+        super.stop(level, entity, gameTime);
+        this.targetBed = null;
+        this.remainingTimeToReachBed = 0;
+        this.remainingJumps = 0;
+        this.remainingCooldownUntilNextJump = 0;
+    }
+
+    protected boolean canStillUse(ServerLevel level, Mob entity, long gameTime) {
+        return entity.isBaby()
+            && this.targetBed != null
+            && this.isBed(level, this.targetBed)
+            && !this.tiredOfWalking(level, entity)
+            && !this.tiredOfJumping(level, entity);
+    }
+
+    @Override
+    protected boolean timedOut(long gameTime) {
+        return false;
+    }
+
+    protected void tick(ServerLevel level, Mob owner, long gameTime) {
+        if (!this.onOrOverBed(level, owner)) {
+            this.remainingTimeToReachBed--;
+        } else if (this.remainingCooldownUntilNextJump > 0) {
+            this.remainingCooldownUntilNextJump--;
+        } else {
+            if (this.onBedSurface(level, owner)) {
+                owner.getJumpControl().jump();
+                this.remainingJumps--;
+                this.remainingCooldownUntilNextJump = 5;
+            }
+        }
+    }
+
+    private void startWalkingTowardsBed(Mob mob, BlockPos pos) {
+        mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(pos, this.speedModifier, 0));
+    }
+
+    private boolean nearBed(ServerLevel serverLevel, Mob mob) {
+        return this.onOrOverBed(serverLevel, mob) || this.getNearestBed(mob).isPresent();
+    }
+
+    private boolean onOrOverBed(ServerLevel serverLevel, Mob mob) {
+        BlockPos blockPos = mob.blockPosition();
+        BlockPos blockPos2 = blockPos.below();
+        return this.isBed(serverLevel, blockPos) || this.isBed(serverLevel, blockPos2);
+    }
+
+    private boolean onBedSurface(ServerLevel serverLevel, Mob mob) {
+        return this.isBed(serverLevel, mob.blockPosition());
+    }
+
+    private boolean isBed(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).is(BlockTags.BEDS);
+    }
+
+    private Optional<BlockPos> getNearestBed(Mob mob) {
+        return mob.getBrain().getMemory(MemoryModuleType.NEAREST_BED);
+    }
+
+    private boolean tiredOfWalking(ServerLevel serverLevel, Mob mob) {
+        return !this.onOrOverBed(serverLevel, mob) && this.remainingTimeToReachBed <= 0;
+    }
+
+    private boolean tiredOfJumping(ServerLevel serverLevel, Mob mob) {
+        return this.onOrOverBed(serverLevel, mob) && this.remainingJumps <= 0;
+    }
+}
+

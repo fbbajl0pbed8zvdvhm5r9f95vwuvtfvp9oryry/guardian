@@ -1,0 +1,105 @@
+package net.minecraft.client.gui.components;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.resources.ResourceLocation;
+
+@Environment(EnvType.CLIENT)
+public class ImageButton extends Button {
+    private final ResourceLocation resourceLocation;
+    private final int xTexStart;
+    private final int yTexStart;
+    private final int yDiffTex;
+    private final int textureWidth;
+    private final int textureHeight;
+
+    public ImageButton(
+        int x, int y, int width, int height, int xTexStart, int yTexStart, int yDiffTex, ResourceLocation resourceLocation, Button.OnPress onPress
+    ) {
+        this(x, y, width, height, xTexStart, yTexStart, yDiffTex, resourceLocation, 256, 256, onPress);
+    }
+
+    public ImageButton(
+        int x,
+        int y,
+        int width,
+        int height,
+        int xTexStart,
+        int yTexStart,
+        int yDiffTex,
+        ResourceLocation resourceLocation,
+        int textureWidth,
+        int textureHeight,
+        Button.OnPress onPress
+    ) {
+        this(x, y, width, height, xTexStart, yTexStart, yDiffTex, resourceLocation, textureWidth, textureHeight, onPress, TextComponent.EMPTY);
+    }
+
+    public ImageButton(
+        int x,
+        int y,
+        int width,
+        int height,
+        int xTexStart,
+        int yTexStart,
+        int yDiffTex,
+        ResourceLocation resourceLocation,
+        int textureWidth,
+        int textureHeight,
+        Button.OnPress onPress,
+        Component message
+    ) {
+        this(x, y, width, height, xTexStart, yTexStart, yDiffTex, resourceLocation, textureWidth, textureHeight, onPress, NO_TOOLTIP, message);
+    }
+
+    public ImageButton(
+        int x,
+        int y,
+        int width,
+        int height,
+        int xTexStart,
+        int yTexStart,
+        int yDiffTex,
+        ResourceLocation resourceLocation,
+        int textureWidth,
+        int textureHeight,
+        Button.OnPress onPress,
+        Button.OnTooltip onTooltip,
+        Component message
+    ) {
+        super(x, y, width, height, message, onPress, onTooltip);
+        this.textureWidth = textureWidth;
+        this.textureHeight = textureHeight;
+        this.xTexStart = xTexStart;
+        this.yTexStart = yTexStart;
+        this.yDiffTex = yDiffTex;
+        this.resourceLocation = resourceLocation;
+    }
+
+    public void setPosition(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    @Override
+    public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.getTextureManager().bind(this.resourceLocation);
+        int i = this.yTexStart;
+        if (this.isHovered()) {
+            i += this.yDiffTex;
+        }
+
+        RenderSystem.enableDepthTest();
+        blit(matrixStack, this.x, this.y, this.xTexStart, i, this.width, this.height, this.textureWidth, this.textureHeight);
+        if (this.isHovered()) {
+            this.renderToolTip(matrixStack, mouseX, mouseY);
+        }
+    }
+}
+

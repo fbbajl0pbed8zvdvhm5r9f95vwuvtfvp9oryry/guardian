@@ -1,0 +1,26 @@
+package net.minecraft.world.item;
+
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+public class SignItem extends StandingAndWallBlockItem {
+    public SignItem(Item.Properties properties, Block standingBlock, Block wallBlock) {
+        super(standingBlock, wallBlock, properties);
+    }
+
+    @Override
+    protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, @Nullable Player player, ItemStack stack, BlockState state) {
+        boolean bl = super.updateCustomBlockEntityTag(pos, level, player, stack, state);
+        if (!level.isClientSide && !bl && player != null) {
+            player.openTextEdit((SignBlockEntity)level.getBlockEntity(pos));
+        }
+
+        return bl;
+    }
+}
+

@@ -1,0 +1,165 @@
+package net.minecraft.world.level.block;
+
+import java.util.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public abstract class BasePressurePlateBlock extends Block {
+    protected static final VoxelShape PRESSED_AABB = Block.box(1.0, 0.0, 1.0, 15.0, 0.5, 15.0);
+    protected static final VoxelShape AABB = Block.box(1.0, 0.0, 1.0, 15.0, 1.0, 15.0);
+    protected static final AABB TOUCH_AABB = new AABB(0.125, 0.0, 0.125, 0.875, 0.25, 0.875);
+
+    protected BasePressurePlateBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return this.getSignalForState(state) > 0 ? PRESSED_AABB : AABB;
+    }
+
+    protected int getPressedTime() {
+        return 20;
+    }
+
+    /**
+     * Return true if an entity can be spawned inside the block (used to get the player's bed spawn location)
+     */
+    @Override
+    public boolean isPossibleToRespawnInThis() {
+        return true;
+    }
+
+    /**
+     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific face passed in.
+     */
+    @Override
+    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+        return facing == Direction.DOWN && !state.canSurvive(level, currentPos)
+            ? Blocks.AIR.defaultBlockState()
+            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    }
+
+    @Override
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        BlockPos blockPos = pos.below();
+        return canSupportRigidBlock(level, blockPos) || canSupportCenter(level, blockPos, Direction.UP);
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+        int i = this.getSignalForState(state);
+        if (i > 0) {
+            this.checkPressed(level, pos, state, i);
+        }
+    }
+
+    @Override
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (!level.isClientSide) {
+            int i = this.getSignalForState(state);
+            if (i == 0) {
+                this.checkPressed(level, pos, state, i);
+            }
+        }
+    }
+
+    protected void checkPressed(Level level, BlockPos blockPos, BlockState blockState, int i) {
+        int j = this.getSignalStrength(level, blockPos);
+        boolean bl = i > 0;
+        boolean bl2 = j > 0;
+        if (i != j) {
+            BlockState blockState2 = this.setSignalForState(blockState, j);
+            level.setBlock(blockPos, blockState2, 2);
+            this.updateNeighbours(level, blockPos);
+            level.setBlocksDirty(blockPos, blockState, blockState2);
+        }
+
+        if (!bl2 && bl) {
+            this.playOffSound(level, blockPos);
+        } else if (bl2 && !bl) {
+            this.playOnSound(level, blockPos);
+        }
+
+        if (bl2) {
+            level.getBlockTicks().scheduleTick(new BlockPos(blockPos), this, this.getPressedTime());
+        }
+    }
+
+    protected abstract void playOnSound(LevelAccessor level, BlockPos pos);
+
+    protected abstract void playOffSound(LevelAccessor level, BlockPos pos);
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!isMoving && !state.is(newState.getBlock())) {
+            if (this.getSignalForState(state) > 0) {
+                this.updateNeighbours(level, pos);
+            }
+
+            super.onRemove(state, level, pos, newState, isMoving);
+        }
+    }
+
+    /**
+     * Notify block and block below of changes
+     */
+    protected void updateNeighbours(Level level, BlockPos pos) {
+        level.updateNeighborsAt(pos, this);
+        level.updateNeighborsAt(pos.below(), this);
+    }
+
+    /**
+     * @deprecated call via {@link IBlockState#getWeakPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
+        return this.getSignalForState(blockState);
+    }
+
+    /**
+     * @deprecated call via {@link IBlockState#getStrongPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
+        return side == Direction.UP ? this.getSignalForState(blockState) : 0;
+    }
+
+    /**
+     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * @deprecated call via {@link IBlockState#canProvidePower()} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public boolean isSignalSource(BlockState state) {
+        return true;
+    }
+
+    /**
+     * @deprecated call via {@link IBlockState#getMobilityFlag()} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public PushReaction getPistonPushReaction(BlockState state) {
+        return PushReaction.DESTROY;
+    }
+
+    protected abstract int getSignalStrength(Level level, BlockPos pos);
+
+    protected abstract int getSignalForState(BlockState state);
+
+    protected abstract BlockState setSignalForState(BlockState state, int strength);
+}
+

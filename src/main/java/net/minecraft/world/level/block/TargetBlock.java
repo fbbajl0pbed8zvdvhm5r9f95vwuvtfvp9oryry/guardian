@@ -1,0 +1,115 @@
+package net.minecraft.world.level.block;
+
+import java.util.Random;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+public class TargetBlock extends Block {
+    private static final IntegerProperty OUTPUT_POWER = BlockStateProperties.POWER;
+
+    public TargetBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(OUTPUT_POWER, 0));
+    }
+
+    @Override
+    public void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
+        int i = updateRedstoneOutput(level, state, hit, projectile);
+        Entity entity = projectile.getOwner();
+        if (entity instanceof ServerPlayer) {
+            ServerPlayer serverPlayer = (ServerPlayer)entity;
+            serverPlayer.awardStat(Stats.TARGET_HIT);
+            CriteriaTriggers.TARGET_BLOCK_HIT.trigger(serverPlayer, projectile, hit.getLocation(), i);
+        }
+    }
+
+    private static int updateRedstoneOutput(LevelAccessor level, BlockState state, BlockHitResult hit, Entity projectile) {
+        int i = getRedstoneStrength(hit, hit.getLocation());
+        int j = projectile instanceof AbstractArrow ? 20 : 8;
+        if (!level.getBlockTicks().hasScheduledTick(hit.getBlockPos(), state.getBlock())) {
+            setOutputPower(level, state, i, hit.getBlockPos(), j);
+        }
+
+        return i;
+    }
+
+    private static int getRedstoneStrength(BlockHitResult hit, Vec3 hitLocation) {
+        Direction direction = hit.getDirection();
+        double d = Math.abs(Mth.frac(hitLocation.x) - 0.5);
+        double e = Math.abs(Mth.frac(hitLocation.y) - 0.5);
+        double f = Math.abs(Mth.frac(hitLocation.z) - 0.5);
+        Direction.Axis axis = direction.getAxis();
+        double g;
+        if (axis == Direction.Axis.Y) {
+            g = Math.max(d, f);
+        } else if (axis == Direction.Axis.Z) {
+            g = Math.max(d, e);
+        } else {
+            g = Math.max(e, f);
+        }
+
+        return Math.max(1, Mth.ceil(15.0 * Mth.clamp((0.5 - g) / 0.5, 0.0, 1.0)));
+    }
+
+    private static void setOutputPower(LevelAccessor level, BlockState state, int power, BlockPos pos, int waitTime) {
+        level.setBlock(pos, state.setValue(OUTPUT_POWER, power), 3);
+        level.getBlockTicks().scheduleTick(pos, state.getBlock(), waitTime);
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+        if (state.getValue(OUTPUT_POWER) != 0) {
+            level.setBlock(pos, state.setValue(OUTPUT_POWER, 0), 3);
+        }
+    }
+
+    /**
+     * @deprecated call via {@link IBlockState#getWeakPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
+        return blockState.getValue(OUTPUT_POWER);
+    }
+
+    /**
+     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * @deprecated call via {@link IBlockState#canProvidePower()} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public boolean isSignalSource(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(OUTPUT_POWER);
+    }
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+        if (!level.isClientSide() && !state.is(oldState.getBlock())) {
+            if (state.getValue(OUTPUT_POWER) > 0 && !level.getBlockTicks().hasScheduledTick(pos, this)) {
+                level.setBlock(pos, state.setValue(OUTPUT_POWER, 0), 18);
+            }
+        }
+    }
+}
+

@@ -1,0 +1,72 @@
+package net.minecraft.client;
+
+import com.mojang.authlib.GameProfile;
+import com.mojang.util.UUIDTypeAdapter;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+@Environment(EnvType.CLIENT)
+public class User {
+    private final String name;
+    private final String uuid;
+    private final String accessToken;
+    private final User.Type type;
+
+    public User(String name, String uuid, String accessToken, String typeName) {
+        this.name = name;
+        this.uuid = uuid;
+        this.accessToken = accessToken;
+        this.type = User.Type.byName(typeName);
+    }
+
+    public String getSessionId() {
+        return "token:" + this.accessToken + ":" + this.uuid;
+    }
+
+    public String getUuid() {
+        return this.uuid;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public String getAccessToken() {
+        return this.accessToken;
+    }
+
+    public GameProfile getGameProfile() {
+        try {
+            UUID uUID = UUIDTypeAdapter.fromString(this.getUuid());
+            return new GameProfile(uUID, this.getName());
+        } catch (IllegalArgumentException illegalArgumentException) {
+            return new GameProfile(null, this.getName());
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Type {
+        LEGACY("legacy"),
+        MOJANG("mojang");
+
+        private static final Map<String, User.Type> BY_NAME = Arrays.stream(values()).collect(Collectors.toMap(type -> type.name, Function.identity()));
+        private final String name;
+
+        Type(String name) {
+            this.name = name;
+        }
+
+        @Nullable
+        public static User.Type byName(String typeName) {
+            return BY_NAME.get(typeName.toLowerCase(Locale.ROOT));
+        }
+    }
+}
+

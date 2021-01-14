@@ -1,0 +1,128 @@
+package com.mojang.realmsclient.gui.screens;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.realmsclient.dto.Backup;
+import java.util.Locale;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.realms.RealmsScreen;
+
+@Environment(EnvType.CLIENT)
+public class RealmsBackupInfoScreen extends RealmsScreen {
+    private final Screen lastScreen;
+    private final Backup backup;
+    private RealmsBackupInfoScreen.BackupInfoList backupInfoList;
+
+    public RealmsBackupInfoScreen(Screen screen, Backup backup) {
+        this.lastScreen = screen;
+        this.backup = backup;
+    }
+
+    @Override
+    public void tick() {
+    }
+
+    @Override
+    public void init() {
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
+        this.addButton(
+            new Button(
+                this.width / 2 - 100, this.height / 4 + 120 + 24, 200, 20, CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen)
+            )
+        );
+        this.backupInfoList = new RealmsBackupInfoScreen.BackupInfoList(this.minecraft);
+        this.addWidget(this.backupInfoList);
+        this.magicalSpecialHackyFocus(this.backupInfoList);
+    }
+
+    @Override
+    public void removed() {
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == 256) {
+            this.minecraft.setScreen(this.lastScreen);
+            return true;
+        } else {
+            return super.keyPressed(keyCode, scanCode, modifiers);
+        }
+    }
+
+    @Override
+    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+        this.renderBackground(matrixStack);
+        drawCenteredString(matrixStack, this.font, "Changes from last backup", this.width / 2, 10, 16777215);
+        this.backupInfoList.render(matrixStack, mouseX, mouseY, partialTicks);
+        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    }
+
+    private Component checkForSpecificMetadata(String string, String string2) {
+        String string3 = string.toLowerCase(Locale.ROOT);
+        if (string3.contains("game") && string3.contains("mode")) {
+            return this.gameModeMetadata(string2);
+        } else {
+            return string3.contains("game") && string3.contains("difficulty") ? this.gameDifficultyMetadata(string2) : new TextComponent(string2);
+        }
+    }
+
+    private Component gameDifficultyMetadata(String string) {
+        try {
+            return RealmsSlotOptionsScreen.DIFFICULTIES[Integer.parseInt(string)];
+        } catch (Exception exception) {
+            return new TextComponent("UNKNOWN");
+        }
+    }
+
+    private Component gameModeMetadata(String string) {
+        try {
+            return RealmsSlotOptionsScreen.GAME_MODES[Integer.parseInt(string)];
+        } catch (Exception exception) {
+            return new TextComponent("UNKNOWN");
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class BackupInfoList extends ObjectSelectionList<RealmsBackupInfoScreen.BackupInfoListEntry> {
+        public BackupInfoList(Minecraft minecraft) {
+            super(minecraft, RealmsBackupInfoScreen.this.width, RealmsBackupInfoScreen.this.height, 32, RealmsBackupInfoScreen.this.height - 64, 36);
+            this.setRenderSelection(false);
+            if (RealmsBackupInfoScreen.this.backup.changeList != null) {
+                RealmsBackupInfoScreen.this.backup
+                    .changeList
+                    .forEach((string, string2) -> this.addEntry(RealmsBackupInfoScreen.this.new BackupInfoListEntry(string, string2)));
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class BackupInfoListEntry extends ObjectSelectionList.Entry<RealmsBackupInfoScreen.BackupInfoListEntry> {
+        private final String key;
+        private final String value;
+
+        public BackupInfoListEntry(String string, String string2) {
+            this.key = string;
+            this.value = string2;
+        }
+
+        @Override
+        public void render(
+            PoseStack matrixStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTicks
+        ) {
+            Font font = RealmsBackupInfoScreen.this.minecraft.font;
+            GuiComponent.drawString(matrixStack, font, this.key, left, top, 10526880);
+            GuiComponent.drawString(matrixStack, font, RealmsBackupInfoScreen.this.checkForSpecificMetadata(this.key, this.value), left, top + 12, 16777215);
+        }
+    }
+}
+

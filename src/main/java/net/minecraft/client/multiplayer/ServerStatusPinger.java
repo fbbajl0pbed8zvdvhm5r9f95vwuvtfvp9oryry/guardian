@@ -1,0 +1,284 @@
+package net.minecraft.client.multiplayer;
+
+import com.google.common.base.Splitter;
+import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
+import com.mojang.authlib.GameProfile;
+import io.netty.bootstrap.Bootstrap;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelException;
+import io.netty.channel.ChannelFutureListener;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInitializer;
+import io.netty.channel.ChannelOption;
+import io.netty.channel.SimpleChannelInboundHandler;
+import io.netty.channel.socket.nio.NioSocketChannel;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
+import net.minecraft.network.Connection;
+import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
+import net.minecraft.network.protocol.status.ClientStatusPacketListener;
+import net.minecraft.network.protocol.status.ClientboundPongResponsePacket;
+import net.minecraft.network.protocol.status.ClientboundStatusResponsePacket;
+import net.minecraft.network.protocol.status.ServerStatus;
+import net.minecraft.network.protocol.status.ServerboundPingRequestPacket;
+import net.minecraft.network.protocol.status.ServerboundStatusRequestPacket;
+import net.minecraft.util.Mth;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+@Environment(EnvType.CLIENT)
+public class ServerStatusPinger {
+    private static final Splitter SPLITTER = Splitter.on('\u0000').limit(6);
+    private static final Logger LOGGER = LogManager.getLogger();
+    /**
+     * A list of NetworkManagers that have pending pings
+     */
+    private final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
+
+    public void pingServer(final ServerData server, final Runnable runnable) throws UnknownHostException {
+        ServerAddress serverAddress = ServerAddress.parseString(server.ip);
+        final Connection connection = Connection.connectToServer(InetAddress.getByName(serverAddress.getHost()), serverAddress.getPort(), false);
+        this.connections.add(connection);
+        server.motd = new TranslatableComponent("multiplayer.status.pinging");
+        server.ping = -1L;
+        server.playerList = null;
+        connection.setListener(
+            new ClientStatusPacketListener() {
+                private boolean success;
+                private boolean receivedPing;
+                private long pingStart;
+
+                @Override
+                public void handleStatusResponse(ClientboundStatusResponsePacket packet) {
+                    if (this.receivedPing) {
+                        connection.disconnect(new TranslatableComponent("multiplayer.status.unrequested"));
+                    } else {
+                        this.receivedPing = true;
+                        ServerStatus serverStatus = packet.getStatus();
+                        if (serverStatus.getDescription() != null) {
+                            server.motd = serverStatus.getDescription();
+                        } else {
+                            server.motd = TextComponent.EMPTY;
+                        }
+
+                        if (serverStatus.getVersion() != null) {
+                            server.version = new TextComponent(serverStatus.getVersion().getName());
+                            server.protocol = serverStatus.getVersion().getProtocol();
+                        } else {
+                            server.version = new TranslatableComponent("multiplayer.status.old");
+                            server.protocol = 0;
+                        }
+
+                        if (serverStatus.getPlayers() != null) {
+                            server.status = ServerStatusPinger.formatPlayerCount(
+                                serverStatus.getPlayers().getNumPlayers(), serverStatus.getPlayers().getMaxPlayers()
+                            );
+                            List<Component> list = Lists.newArrayList();
+                            if (ArrayUtils.isNotEmpty(serverStatus.getPlayers().getSample())) {
+                                for (GameProfile gameProfile : serverStatus.getPlayers().getSample()) {
+                                    list.add(new TextComponent(gameProfile.getName()));
+                                }
+
+                                if (serverStatus.getPlayers().getSample().length < serverStatus.getPlayers().getNumPlayers()) {
+                                    list.add(
+                                        new TranslatableComponent(
+                                            "multiplayer.status.and_more",
+                                            serverStatus.getPlayers().getNumPlayers() - serverStatus.getPlayers().getSample().length
+                                        )
+                                    );
+                                }
+
+                                server.playerList = list;
+                            }
+                        } else {
+                            server.status = new TranslatableComponent("multiplayer.status.unknown").withStyle(ChatFormatting.DARK_GRAY);
+                        }
+
+                        String string = null;
+                        if (serverStatus.getFavicon() != null) {
+                            String string2 = serverStatus.getFavicon();
+                            if (string2.startsWith("data:image/png;base64,")) {
+                                string = string2.substring("data:image/png;base64,".length());
+                            } else {
+                                ServerStatusPinger.LOGGER.error("Invalid server icon (unknown format)");
+                            }
+                        }
+
+                        if (!Objects.equals(string, server.getIconB64())) {
+                            server.setIconB64(string);
+                            runnable.run();
+                        }
+
+                        this.pingStart = Util.getMillis();
+                        connection.send(new ServerboundPingRequestPacket(this.pingStart));
+                        this.success = true;
+                    }
+                }
+
+                @Override
+                public void handlePongResponse(ClientboundPongResponsePacket packet) {
+                    long l = this.pingStart;
+                    long m = Util.getMillis();
+                    server.ping = m - l;
+                    connection.disconnect(new TranslatableComponent("multiplayer.status.finished"));
+                }
+
+                /**
+                 * Invoked when disconnecting, the parameter is a ChatComponent describing the reason for termination
+                 */
+                @Override
+                public void onDisconnect(Component reason) {
+                    if (!this.success) {
+                        ServerStatusPinger.LOGGER.error("Can't ping {}: {}", server.ip, reason.getString());
+                        server.motd = new TranslatableComponent("multiplayer.status.cannot_connect").withStyle(ChatFormatting.DARK_RED);
+                        server.status = TextComponent.EMPTY;
+                        ServerStatusPinger.this.pingLegacyServer(server);
+                    }
+                }
+
+                /**
+                 * Returns this the NetworkManager instance registered with this NetworkHandlerPlayClient
+                 */
+                @Override
+                public Connection getConnection() {
+                    return connection;
+                }
+            }
+        );
+
+        try {
+            connection.send(new ClientIntentionPacket(serverAddress.getHost(), serverAddress.getPort(), ConnectionProtocol.STATUS));
+            connection.send(new ServerboundStatusRequestPacket());
+        } catch (Throwable throwable) {
+            LOGGER.error(throwable);
+        }
+    }
+
+    private void pingLegacyServer(final ServerData serverData) {
+        final ServerAddress serverAddress = ServerAddress.parseString(serverData.ip);
+        new Bootstrap().group(Connection.NETWORK_WORKER_GROUP.get()).handler(new ChannelInitializer<Channel>() {
+            @Override
+            protected void initChannel(Channel channel) throws Exception {
+                try {
+                    channel.config().setOption(ChannelOption.TCP_NODELAY, true);
+                } catch (ChannelException var3) {
+                }
+
+                channel.pipeline().addLast(new SimpleChannelInboundHandler<ByteBuf>() {
+                    @Override
+                    public void channelActive(ChannelHandlerContext channelHandlerContext) throws Exception {
+                        super.channelActive(channelHandlerContext);
+                        ByteBuf byteBuf = Unpooled.buffer();
+
+                        try {
+                            byteBuf.writeByte(254);
+                            byteBuf.writeByte(1);
+                            byteBuf.writeByte(250);
+                            char[] cs = "MC|PingHost".toCharArray();
+                            byteBuf.writeShort(cs.length);
+
+                            for (char c : cs) {
+                                byteBuf.writeChar(c);
+                            }
+
+                            byteBuf.writeShort(7 + 2 * serverAddress.getHost().length());
+                            byteBuf.writeByte(127);
+                            cs = serverAddress.getHost().toCharArray();
+                            byteBuf.writeShort(cs.length);
+
+                            for (char d : cs) {
+                                byteBuf.writeChar(d);
+                            }
+
+                            byteBuf.writeInt(serverAddress.getPort());
+                            channelHandlerContext.channel().writeAndFlush(byteBuf).addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
+                        } finally {
+                            byteBuf.release();
+                        }
+                    }
+
+                    protected void channelRead0(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf) throws Exception {
+                        short s = byteBuf.readUnsignedByte();
+                        if (s == 255) {
+                            String string = new String(byteBuf.readBytes(byteBuf.readShort() * 2).array(), StandardCharsets.UTF_16BE);
+                            String[] strings = Iterables.toArray(ServerStatusPinger.SPLITTER.split(string), String.class);
+                            if ("§1".equals(strings[0])) {
+                                int i = Mth.getInt(strings[1], 0);
+                                String string2 = strings[2];
+                                String string3 = strings[3];
+                                int j = Mth.getInt(strings[4], -1);
+                                int k = Mth.getInt(strings[5], -1);
+                                serverData.protocol = -1;
+                                serverData.version = new TextComponent(string2);
+                                serverData.motd = new TextComponent(string3);
+                                serverData.status = ServerStatusPinger.formatPlayerCount(j, k);
+                            }
+                        }
+
+                        channelHandlerContext.close();
+                    }
+
+                    @Override
+                    public void exceptionCaught(ChannelHandlerContext channelHandlerContext, Throwable throwable) throws Exception {
+                        channelHandlerContext.close();
+                    }
+                });
+            }
+        }).channel(NioSocketChannel.class).connect(serverAddress.getHost(), serverAddress.getPort());
+    }
+
+    private static Component formatPlayerCount(int i, int j) {
+        return new TextComponent(Integer.toString(i))
+            .append(new TextComponent("/").withStyle(ChatFormatting.DARK_GRAY))
+            .append(Integer.toString(j))
+            .withStyle(ChatFormatting.GRAY);
+    }
+
+    public void tick() {
+        synchronized (this.connections) {
+            Iterator<Connection> iterator = this.connections.iterator();
+
+            while (iterator.hasNext()) {
+                Connection connection = iterator.next();
+                if (connection.isConnected()) {
+                    connection.tick();
+                } else {
+                    iterator.remove();
+                    connection.handleDisconnection();
+                }
+            }
+        }
+    }
+
+    public void removeAll() {
+        synchronized (this.connections) {
+            Iterator<Connection> iterator = this.connections.iterator();
+
+            while (iterator.hasNext()) {
+                Connection connection = iterator.next();
+                if (connection.isConnected()) {
+                    iterator.remove();
+                    connection.disconnect(new TranslatableComponent("multiplayer.status.cancelled"));
+                }
+            }
+        }
+    }
+}
+

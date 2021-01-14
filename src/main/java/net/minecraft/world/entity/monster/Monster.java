@@ -1,0 +1,165 @@
+package net.minecraft.world.entity.monster;
+
+import java.util.Random;
+import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.ServerLevelAccessor;
+
+public abstract class Monster extends PathfinderMob implements Enemy {
+    protected Monster(EntityType<? extends Monster> entityType, Level level) {
+        super(entityType, level);
+        this.xpReward = 5;
+    }
+
+    @Override
+    public SoundSource getSoundSource() {
+        return SoundSource.HOSTILE;
+    }
+
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
+    @Override
+    public void aiStep() {
+        this.updateSwingTime();
+        this.updateNoActionTime();
+        super.aiStep();
+    }
+
+    protected void updateNoActionTime() {
+        float f = this.getBrightness();
+        if (f > 0.5F) {
+            this.noActionTime += 2;
+        }
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return true;
+    }
+
+    @Override
+    protected SoundEvent getSwimSound() {
+        return SoundEvents.HOSTILE_SWIM;
+    }
+
+    @Override
+    protected SoundEvent getSwimSplashSound() {
+        return SoundEvents.HOSTILE_SPLASH;
+    }
+
+    /**
+     * Called when the entity is attacked.
+     */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        return this.isInvulnerableTo(source) ? false : super.hurt(source, amount);
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        return SoundEvents.HOSTILE_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.HOSTILE_DEATH;
+    }
+
+    @Override
+    protected SoundEvent getFallDamageSound(int height) {
+        return height > 4 ? SoundEvents.HOSTILE_BIG_FALL : SoundEvents.HOSTILE_SMALL_FALL;
+    }
+
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return 0.5F - level.getBrightness(pos);
+    }
+
+    /**
+     * Static predicate for determining if the current light level and environmental conditions allow for a monster to spawn.
+     */
+    public static boolean isDarkEnoughToSpawn(ServerLevelAccessor level, BlockPos pos, Random random) {
+        if (level.getBrightness(LightLayer.SKY, pos) > random.nextInt(32)) {
+            return false;
+        }
+
+        int i = level.getLevel().isThundering() ? level.getMaxLocalRawBrightness(pos, 10) : level.getMaxLocalRawBrightness(pos);
+        return i <= random.nextInt(8);
+    }
+
+    /**
+     * Static predicate for determining whether or not a monster can spawn at the provided location, incorporating a check of the current light level at the location.
+     */
+    public static boolean checkMonsterSpawnRules(
+        EntityType<? extends Monster> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random
+    ) {
+        return level.getDifficulty() != Difficulty.PEACEFUL
+            && isDarkEnoughToSpawn(level, pos, random)
+            && checkMobSpawnRules(type, level, spawnType, pos, random);
+    }
+
+    /**
+     * Static predicate for determining whether or not a monster can spawn at the provided location.
+     */
+    public static boolean checkAnyLightMonsterSpawnRules(
+        EntityType<? extends Monster> type, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random
+    ) {
+        return level.getDifficulty() != Difficulty.PEACEFUL && checkMobSpawnRules(type, level, spawnType, pos, random);
+    }
+
+    public static AttributeSupplier.Builder createMonsterAttributes() {
+        return Mob.createMobAttributes().add(Attributes.ATTACK_DAMAGE);
+    }
+
+    /**
+     * Entity won't drop items or experience points if this returns false
+     */
+    @Override
+    protected boolean shouldDropExperience() {
+        return true;
+    }
+
+    /**
+     * Entity won't drop items if this returns false
+     */
+    @Override
+    protected boolean shouldDropLoot() {
+        return true;
+    }
+
+    public boolean isPreventingPlayerRest(Player player) {
+        return true;
+    }
+
+    @Override
+    public ItemStack getProjectile(ItemStack shootable) {
+        if (shootable.getItem() instanceof ProjectileWeaponItem) {
+            Predicate<ItemStack> predicate = ((ProjectileWeaponItem)shootable.getItem()).getSupportedHeldProjectiles();
+            ItemStack itemStack = ProjectileWeaponItem.getHeldProjectile(this, predicate);
+            return itemStack.isEmpty() ? new ItemStack(Items.ARROW) : itemStack;
+        } else {
+            return ItemStack.EMPTY;
+        }
+    }
+}
+

@@ -1,0 +1,67 @@
+package net.minecraft.client.renderer.debug;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.AABB;
+
+@Environment(EnvType.CLIENT)
+public class WaterDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
+    private final Minecraft minecraft;
+
+    public WaterDebugRenderer(Minecraft minecraft) {
+        this.minecraft = minecraft;
+    }
+
+    @Override
+    public void render(PoseStack matrixStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+        BlockPos blockPos = this.minecraft.player.blockPosition();
+        LevelReader levelReader = this.minecraft.player.level;
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.color4f(0.0F, 1.0F, 0.0F, 0.75F);
+        RenderSystem.disableTexture();
+        RenderSystem.lineWidth(6.0F);
+
+        for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-10, -10, -10), blockPos.offset(10, 10, 10))) {
+            FluidState fluidState = levelReader.getFluidState(blockPos2);
+            if (fluidState.is(FluidTags.WATER)) {
+                double d = blockPos2.getY() + fluidState.getHeight(levelReader, blockPos2);
+                DebugRenderer.renderFilledBox(
+                    new AABB(
+                            blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, d, blockPos2.getZ() + 0.99F
+                        )
+                        .move(-camX, -camY, -camZ),
+                    1.0F,
+                    1.0F,
+                    1.0F,
+                    0.2F
+                );
+            }
+        }
+
+        for (BlockPos blockPos3 : BlockPos.betweenClosed(blockPos.offset(-10, -10, -10), blockPos.offset(10, 10, 10))) {
+            FluidState fluidState2 = levelReader.getFluidState(blockPos3);
+            if (fluidState2.is(FluidTags.WATER)) {
+                DebugRenderer.renderFloatingText(
+                    String.valueOf(fluidState2.getAmount()),
+                    blockPos3.getX() + 0.5,
+                    blockPos3.getY() + fluidState2.getHeight(levelReader, blockPos3),
+                    blockPos3.getZ() + 0.5,
+                    -16777216
+                );
+            }
+        }
+
+        RenderSystem.enableTexture();
+        RenderSystem.disableBlend();
+    }
+}
+

@@ -1,0 +1,204 @@
+package net.minecraft.world.level.block;
+
+import java.util.Optional;
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.portal.PortalShape;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public abstract class BaseFireBlock extends Block {
+    private final float fireDamage;
+    protected static final VoxelShape DOWN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
+
+    public BaseFireBlock(BlockBehaviour.Properties properties, float fireDamage) {
+        super(properties);
+        this.fireDamage = fireDamage;
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return getState(context.getLevel(), context.getClickedPos());
+    }
+
+    public static BlockState getState(BlockGetter reader, BlockPos pos) {
+        BlockPos blockPos = pos.below();
+        BlockState blockState = reader.getBlockState(blockPos);
+        return SoulFireBlock.canSurviveOnBlock(blockState.getBlock())
+            ? Blocks.SOUL_FIRE.defaultBlockState()
+            : ((FireBlock)Blocks.FIRE).getStateForPlacement(reader, pos);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return DOWN_AABB;
+    }
+
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     */
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
+        if (random.nextInt(24) == 0) {
+            level.playLocalSound(
+                pos.getX() + 0.5,
+                pos.getY() + 0.5,
+                pos.getZ() + 0.5,
+                SoundEvents.FIRE_AMBIENT,
+                SoundSource.BLOCKS,
+                1.0F + random.nextFloat(),
+                random.nextFloat() * 0.7F + 0.3F,
+                false
+            );
+        }
+
+        BlockPos blockPos = pos.below();
+        BlockState blockState = level.getBlockState(blockPos);
+        if (!this.canBurn(blockState) && !blockState.isFaceSturdy(level, blockPos, Direction.UP)) {
+            if (this.canBurn(level.getBlockState(pos.west()))) {
+                for (int j = 0; j < 2; j++) {
+                    double g = pos.getX() + random.nextDouble() * 0.1F;
+                    double h = pos.getY() + random.nextDouble();
+                    double k = pos.getZ() + random.nextDouble();
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, g, h, k, 0.0, 0.0, 0.0);
+                }
+            }
+
+            if (this.canBurn(level.getBlockState(pos.east()))) {
+                for (int l = 0; l < 2; l++) {
+                    double m = pos.getX() + 1 - random.nextDouble() * 0.1F;
+                    double n = pos.getY() + random.nextDouble();
+                    double o = pos.getZ() + random.nextDouble();
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, m, n, o, 0.0, 0.0, 0.0);
+                }
+            }
+
+            if (this.canBurn(level.getBlockState(pos.north()))) {
+                for (int p = 0; p < 2; p++) {
+                    double q = pos.getX() + random.nextDouble();
+                    double r = pos.getY() + random.nextDouble();
+                    double s = pos.getZ() + random.nextDouble() * 0.1F;
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, q, r, s, 0.0, 0.0, 0.0);
+                }
+            }
+
+            if (this.canBurn(level.getBlockState(pos.south()))) {
+                for (int t = 0; t < 2; t++) {
+                    double u = pos.getX() + random.nextDouble();
+                    double v = pos.getY() + random.nextDouble();
+                    double w = pos.getZ() + 1 - random.nextDouble() * 0.1F;
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, u, v, w, 0.0, 0.0, 0.0);
+                }
+            }
+
+            if (this.canBurn(level.getBlockState(pos.above()))) {
+                for (int x = 0; x < 2; x++) {
+                    double y = pos.getX() + random.nextDouble();
+                    double z = pos.getY() + 1 - random.nextDouble() * 0.1F;
+                    double ab = pos.getZ() + random.nextDouble();
+                    level.addParticle(ParticleTypes.LARGE_SMOKE, y, z, ab, 0.0, 0.0, 0.0);
+                }
+            }
+        } else {
+            for (int i = 0; i < 3; i++) {
+                double d = pos.getX() + random.nextDouble();
+                double e = pos.getY() + random.nextDouble() * 0.5 + 0.5;
+                double f = pos.getZ() + random.nextDouble();
+                level.addParticle(ParticleTypes.LARGE_SMOKE, d, e, f, 0.0, 0.0, 0.0);
+            }
+        }
+    }
+
+    protected abstract boolean canBurn(BlockState state);
+
+    @Override
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (!entity.fireImmune()) {
+            entity.setRemainingFireTicks(entity.getRemainingFireTicks() + 1);
+            if (entity.getRemainingFireTicks() == 0) {
+                entity.setSecondsOnFire(8);
+            }
+
+            entity.hurt(DamageSource.IN_FIRE, this.fireDamage);
+        }
+
+        super.entityInside(state, level, pos, entity);
+    }
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+        if (!oldState.is(state.getBlock())) {
+            if (inPortalDimension(level)) {
+                Optional<PortalShape> optional = PortalShape.findEmptyPortalShape(level, pos, Direction.Axis.X);
+                if (optional.isPresent()) {
+                    optional.get().createPortalBlocks();
+                    return;
+                }
+            }
+
+            if (!state.canSurvive(level, pos)) {
+                level.removeBlock(pos, false);
+            }
+        }
+    }
+
+    private static boolean inPortalDimension(Level level) {
+        return level.dimension() == Level.OVERWORLD || level.dimension() == Level.NETHER;
+    }
+
+    /**
+     * Called before the Block is set to air in the world. Called regardless of if the player's tool can actually collect this block
+     */
+    @Override
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (!level.isClientSide()) {
+            level.levelEvent(null, 1009, pos, 0);
+        }
+    }
+
+    public static boolean canBePlacedAt(Level level, BlockPos pos, Direction direction) {
+        BlockState blockState = level.getBlockState(pos);
+        return !blockState.isAir() ? false : getState(level, pos).canSurvive(level, pos) || isPortal(level, pos, direction);
+    }
+
+    private static boolean isPortal(Level level, BlockPos pos, Direction direction) {
+        if (!inPortalDimension(level)) {
+            return false;
+        }
+
+        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
+        boolean bl = false;
+
+        for (Direction direction2 : Direction.values()) {
+            if (level.getBlockState(mutableBlockPos.set(pos).move(direction2)).is(Blocks.OBSIDIAN)) {
+                bl = true;
+                break;
+            }
+        }
+
+        if (!bl) {
+            return false;
+        }
+
+        Direction.Axis axis = direction.getAxis().isHorizontal()
+            ? direction.getCounterClockWise().getAxis()
+            : Direction.Plane.HORIZONTAL.getRandomAxis(level.random);
+        return PortalShape.findEmptyPortalShape(level, pos, axis).isPresent();
+    }
+}
+

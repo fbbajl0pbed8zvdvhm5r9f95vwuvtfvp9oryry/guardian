@@ -1,0 +1,31 @@
+package net.minecraft.client.renderer.entity;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.monster.Zombie;
+
+@Environment(EnvType.CLIENT)
+public class HuskRenderer extends ZombieRenderer {
+    private static final ResourceLocation HUSK_LOCATION = new ResourceLocation("textures/entity/zombie/husk.png");
+
+    public HuskRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
+    }
+
+    protected void scale(Zombie livingEntity, PoseStack matrixStack, float partialTickTime) {
+        float f = 1.0625F;
+        matrixStack.scale(1.0625F, 1.0625F, 1.0625F);
+        super.scale(livingEntity, matrixStack, partialTickTime);
+    }
+
+    /**
+     * Returns the location of an entity's texture.
+     */
+    @Override
+    public ResourceLocation getTextureLocation(Zombie entity) {
+        return HUSK_LOCATION;
+    }
+}
+

@@ -1,0 +1,795 @@
+package net.minecraft.client.renderer;
+
+import com.google.gson.JsonSyntaxException;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.math.Matrix4f;
+import com.mojang.math.Vector3f;
+import java.io.IOException;
+import java.util.Locale;
+import java.util.Random;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
+import net.minecraft.ReportedException;
+import net.minecraft.Util;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.MapRenderer;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+@Environment(EnvType.CLIENT)
+public class GameRenderer implements ResourceManagerReloadListener, AutoCloseable {
+    private static final ResourceLocation NAUSEA_LOCATION = new ResourceLocation("textures/misc/nausea.png");
+    private static final Logger LOGGER = LogManager.getLogger();
+    private final Minecraft minecraft;
+    private final ResourceManager resourceManager;
+    private final Random random = new Random();
+    private float renderDistance;
+    public final ItemInHandRenderer itemInHandRenderer;
+    private final MapRenderer mapRenderer;
+    private final RenderBuffers renderBuffers;
+    private int tick;
+    private float fov;
+    private float oldFov;
+    private float darkenWorldAmount;
+    private float darkenWorldAmountO;
+    private boolean renderHand = true;
+    private boolean renderBlockOutline = true;
+    private long lastScreenshotAttempt;
+    private long lastActiveTime = Util.getMillis();
+    private final LightTexture lightTexture;
+    private final OverlayTexture overlayTexture = new OverlayTexture();
+    private boolean panoramicMode;
+    private float zoom = 1.0F;
+    private float zoomX;
+    private float zoomY;
+    @Nullable
+    private ItemStack itemActivationItem;
+    private int itemActivationTicks;
+    private float itemActivationOffX;
+    private float itemActivationOffY;
+    @Nullable
+    private PostChain postEffect;
+    private static final ResourceLocation[] EFFECTS = new ResourceLocation[]{
+        new ResourceLocation("shaders/post/notch.json"),
+        new ResourceLocation("shaders/post/fxaa.json"),
+        new ResourceLocation("shaders/post/art.json"),
+        new ResourceLocation("shaders/post/bumpy.json"),
+        new ResourceLocation("shaders/post/blobs2.json"),
+        new ResourceLocation("shaders/post/pencil.json"),
+        new ResourceLocation("shaders/post/color_convolve.json"),
+        new ResourceLocation("shaders/post/deconverge.json"),
+        new ResourceLocation("shaders/post/flip.json"),
+        new ResourceLocation("shaders/post/invert.json"),
+        new ResourceLocation("shaders/post/ntsc.json"),
+        new ResourceLocation("shaders/post/outline.json"),
+        new ResourceLocation("shaders/post/phosphor.json"),
+        new ResourceLocation("shaders/post/scan_pincushion.json"),
+        new ResourceLocation("shaders/post/sobel.json"),
+        new ResourceLocation("shaders/post/bits.json"),
+        new ResourceLocation("shaders/post/desaturate.json"),
+        new ResourceLocation("shaders/post/green.json"),
+        new ResourceLocation("shaders/post/blur.json"),
+        new ResourceLocation("shaders/post/wobble.json"),
+        new ResourceLocation("shaders/post/blobs.json"),
+        new ResourceLocation("shaders/post/antialias.json"),
+        new ResourceLocation("shaders/post/creeper.json"),
+        new ResourceLocation("shaders/post/spider.json")
+    };
+    public static final int EFFECT_NONE = EFFECTS.length;
+    private int effectIndex = EFFECT_NONE;
+    private boolean effectActive;
+    private final Camera mainCamera = new Camera();
+
+    public GameRenderer(Minecraft minecraft, ResourceManager resourceManager, RenderBuffers renderBuffers) {
+        this.minecraft = minecraft;
+        this.resourceManager = resourceManager;
+        this.itemInHandRenderer = minecraft.getItemInHandRenderer();
+        this.mapRenderer = new MapRenderer(minecraft.getTextureManager());
+        this.lightTexture = new LightTexture(this, minecraft);
+        this.renderBuffers = renderBuffers;
+        this.postEffect = null;
+    }
+
+    @Override
+    public void close() {
+        this.lightTexture.close();
+        this.mapRenderer.close();
+        this.overlayTexture.close();
+        this.shutdownEffect();
+    }
+
+    public void shutdownEffect() {
+        if (this.postEffect != null) {
+            this.postEffect.close();
+        }
+
+        this.postEffect = null;
+        this.effectIndex = EFFECT_NONE;
+    }
+
+    public void togglePostEffect() {
+        this.effectActive = !this.effectActive;
+    }
+
+    /**
+     * What shader to use when spectating this entity
+     */
+    public void checkEntityPostEffect(@Nullable Entity entity) {
+        if (this.postEffect != null) {
+            this.postEffect.close();
+        }
+
+        this.postEffect = null;
+        if (entity instanceof Creeper) {
+            this.loadEffect(new ResourceLocation("shaders/post/creeper.json"));
+        } else if (entity instanceof Spider) {
+            this.loadEffect(new ResourceLocation("shaders/post/spider.json"));
+        } else if (entity instanceof EnderMan) {
+            this.loadEffect(new ResourceLocation("shaders/post/invert.json"));
+        }
+    }
+
+    private void loadEffect(ResourceLocation resourceLocation) {
+        if (this.postEffect != null) {
+            this.postEffect.close();
+        }
+
+        try {
+            this.postEffect = new PostChain(this.minecraft.getTextureManager(), this.resourceManager, this.minecraft.getMainRenderTarget(), resourceLocation);
+            this.postEffect.resize(this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
+            this.effectActive = true;
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to load shader: {}", resourceLocation, iOException);
+            this.effectIndex = EFFECT_NONE;
+            this.effectActive = false;
+        } catch (JsonSyntaxException jsonSyntaxException) {
+            LOGGER.warn("Failed to parse shader: {}", resourceLocation, jsonSyntaxException);
+            this.effectIndex = EFFECT_NONE;
+            this.effectActive = false;
+        }
+    }
+
+    @Override
+    public void onResourceManagerReload(ResourceManager resourceManager) {
+        if (this.postEffect != null) {
+            this.postEffect.close();
+        }
+
+        this.postEffect = null;
+        if (this.effectIndex == EFFECT_NONE) {
+            this.checkEntityPostEffect(this.minecraft.getCameraEntity());
+        } else {
+            this.loadEffect(EFFECTS[this.effectIndex]);
+        }
+    }
+
+    /**
+     * Updates the entity renderer
+     */
+    public void tick() {
+        this.tickFov();
+        this.lightTexture.tick();
+        if (this.minecraft.getCameraEntity() == null) {
+            this.minecraft.setCameraEntity(this.minecraft.player);
+        }
+
+        this.mainCamera.tick();
+        this.tick++;
+        this.itemInHandRenderer.tick();
+        this.minecraft.levelRenderer.tickRain(this.mainCamera);
+        this.darkenWorldAmountO = this.darkenWorldAmount;
+        if (this.minecraft.gui.getBossOverlay().shouldDarkenScreen()) {
+            this.darkenWorldAmount += 0.05F;
+            if (this.darkenWorldAmount > 1.0F) {
+                this.darkenWorldAmount = 1.0F;
+            }
+        } else if (this.darkenWorldAmount > 0.0F) {
+            this.darkenWorldAmount -= 0.0125F;
+        }
+
+        if (this.itemActivationTicks > 0) {
+            this.itemActivationTicks--;
+            if (this.itemActivationTicks == 0) {
+                this.itemActivationItem = null;
+            }
+        }
+    }
+
+    @Nullable
+    public PostChain currentEffect() {
+        return this.postEffect;
+    }
+
+    public void resize(int width, int height) {
+        if (this.postEffect != null) {
+            this.postEffect.resize(width, height);
+        }
+
+        this.minecraft.levelRenderer.resize(width, height);
+    }
+
+    /**
+     * Gets the block or object that is being moused over.
+     */
+    public void pick(float partialTicks) {
+        Entity entity = this.minecraft.getCameraEntity();
+        if (entity != null) {
+            if (this.minecraft.level != null) {
+                this.minecraft.getProfiler().push("pick");
+                this.minecraft.crosshairPickEntity = null;
+                double d = this.minecraft.gameMode.getPickRange();
+                this.minecraft.hitResult = entity.pick(d, partialTicks, false);
+                Vec3 vec3 = entity.getEyePosition(partialTicks);
+                boolean bl = false;
+                int i = 3;
+                double e = d;
+                if (this.minecraft.gameMode.hasFarPickRange()) {
+                    e = 6.0;
+                    d = e;
+                } else {
+                    if (e > 3.0) {
+                        bl = true;
+                    }
+
+                    d = e;
+                }
+
+                e *= e;
+                if (this.minecraft.hitResult != null) {
+                    e = this.minecraft.hitResult.getLocation().distanceToSqr(vec3);
+                }
+
+                Vec3 vec32 = entity.getViewVector(1.0F);
+                Vec3 vec33 = vec3.add(vec32.x * d, vec32.y * d, vec32.z * d);
+                float f = 1.0F;
+                AABB aABB = entity.getBoundingBox().expandTowards(vec32.scale(d)).inflate(1.0, 1.0, 1.0);
+                EntityHitResult entityHitResult = ProjectileUtil.getEntityHitResult(
+                    entity, vec3, vec33, aABB, entityx -> !entityx.isSpectator() && entityx.isPickable(), e
+                );
+                if (entityHitResult != null) {
+                    Entity entity2 = entityHitResult.getEntity();
+                    Vec3 vec34 = entityHitResult.getLocation();
+                    double g = vec3.distanceToSqr(vec34);
+                    if (bl && g > 9.0) {
+                        this.minecraft.hitResult = BlockHitResult.miss(vec34, Direction.getNearest(vec32.x, vec32.y, vec32.z), new BlockPos(vec34));
+                    } else if (g < e || this.minecraft.hitResult == null) {
+                        this.minecraft.hitResult = entityHitResult;
+                        if (entity2 instanceof LivingEntity || entity2 instanceof ItemFrame) {
+                            this.minecraft.crosshairPickEntity = entity2;
+                        }
+                    }
+                }
+
+                this.minecraft.getProfiler().pop();
+            }
+        }
+    }
+
+    /**
+     * Update FOV modifier hand
+     */
+    private void tickFov() {
+        float f = 1.0F;
+        if (this.minecraft.getCameraEntity() instanceof AbstractClientPlayer) {
+            AbstractClientPlayer abstractClientPlayer = (AbstractClientPlayer)this.minecraft.getCameraEntity();
+            f = abstractClientPlayer.getFieldOfViewModifier();
+        }
+
+        this.oldFov = this.fov;
+        this.fov = this.fov + (f - this.fov) * 0.5F;
+        if (this.fov > 1.5F) {
+            this.fov = 1.5F;
+        }
+
+        if (this.fov < 0.1F) {
+            this.fov = 0.1F;
+        }
+    }
+
+    private double getFov(Camera activeRenderInfo, float partialTicks, boolean useFOVSetting) {
+        if (this.panoramicMode) {
+            return 90.0;
+        }
+
+        double d = 70.0;
+        if (useFOVSetting) {
+            d = this.minecraft.options.fov;
+            d *= Mth.lerp(partialTicks, this.oldFov, this.fov);
+        }
+
+        if (activeRenderInfo.getEntity() instanceof LivingEntity && ((LivingEntity)activeRenderInfo.getEntity()).isDeadOrDying()) {
+            float f = Math.min(((LivingEntity)activeRenderInfo.getEntity()).deathTime + partialTicks, 20.0F);
+            d /= (1.0F - 500.0F / (f + 500.0F)) * 2.0F + 1.0F;
+        }
+
+        FluidState fluidState = activeRenderInfo.getFluidInCamera();
+        if (!fluidState.isEmpty()) {
+            d = d * 60.0 / 70.0;
+        }
+
+        return d;
+    }
+
+    private void bobHurt(PoseStack matrixStack, float partialTicks) {
+        if (this.minecraft.getCameraEntity() instanceof LivingEntity) {
+            LivingEntity livingEntity = (LivingEntity)this.minecraft.getCameraEntity();
+            float f = livingEntity.hurtTime - partialTicks;
+            if (livingEntity.isDeadOrDying()) {
+                float g = Math.min(livingEntity.deathTime + partialTicks, 20.0F);
+                matrixStack.mulPose(Vector3f.ZP.rotationDegrees(40.0F - 8000.0F / (g + 200.0F)));
+            }
+
+            if (f < 0.0F) {
+                return;
+            }
+
+            f /= livingEntity.hurtDuration;
+            f = Mth.sin(f * f * f * f * (float) Math.PI);
+            float h = livingEntity.hurtDir;
+            matrixStack.mulPose(Vector3f.YP.rotationDegrees(-h));
+            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(-f * 14.0F));
+            matrixStack.mulPose(Vector3f.YP.rotationDegrees(h));
+        }
+    }
+
+    private void bobView(PoseStack matrixStack, float partialTicks) {
+        if (this.minecraft.getCameraEntity() instanceof Player) {
+            Player player = (Player)this.minecraft.getCameraEntity();
+            float f = player.walkDist - player.walkDistO;
+            float g = -(player.walkDist + f * partialTicks);
+            float h = Mth.lerp(partialTicks, player.oBob, player.bob);
+            matrixStack.translate(Mth.sin(g * (float) Math.PI) * h * 0.5F, -Math.abs(Mth.cos(g * (float) Math.PI) * h), 0.0);
+            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(Mth.sin(g * (float) Math.PI) * h * 3.0F));
+            matrixStack.mulPose(Vector3f.XP.rotationDegrees(Math.abs(Mth.cos(g * (float) Math.PI - 0.2F) * h) * 5.0F));
+        }
+    }
+
+    private void renderItemInHand(PoseStack matrixStack, Camera activeRenderInfo, float partialTicks) {
+        if (!this.panoramicMode) {
+            this.resetProjectionMatrix(this.getProjectionMatrix(activeRenderInfo, partialTicks, false));
+            PoseStack.Pose pose = matrixStack.last();
+            pose.pose().setIdentity();
+            pose.normal().setIdentity();
+            matrixStack.pushPose();
+            this.bobHurt(matrixStack, partialTicks);
+            if (this.minecraft.options.bobView) {
+                this.bobView(matrixStack, partialTicks);
+            }
+
+            boolean bl = this.minecraft.getCameraEntity() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCameraEntity()).isSleeping();
+            if (this.minecraft.options.getCameraType().isFirstPerson()
+                && !bl
+                && !this.minecraft.options.hideGui
+                && this.minecraft.gameMode.getPlayerMode() != GameType.SPECTATOR) {
+                this.lightTexture.turnOnLightLayer();
+                this.itemInHandRenderer
+                    .renderHandsWithItems(
+                        partialTicks,
+                        matrixStack,
+                        this.renderBuffers.bufferSource(),
+                        this.minecraft.player,
+                        this.minecraft.getEntityRenderDispatcher().getPackedLightCoords(this.minecraft.player, partialTicks)
+                    );
+                this.lightTexture.turnOffLightLayer();
+            }
+
+            matrixStack.popPose();
+            if (this.minecraft.options.getCameraType().isFirstPerson() && !bl) {
+                ScreenEffectRenderer.renderScreenEffect(this.minecraft, matrixStack);
+                this.bobHurt(matrixStack, partialTicks);
+            }
+
+            if (this.minecraft.options.bobView) {
+                this.bobView(matrixStack, partialTicks);
+            }
+        }
+    }
+
+    public void resetProjectionMatrix(Matrix4f matrix) {
+        RenderSystem.matrixMode(5889);
+        RenderSystem.loadIdentity();
+        RenderSystem.multMatrix(matrix);
+        RenderSystem.matrixMode(5888);
+    }
+
+    public Matrix4f getProjectionMatrix(Camera camera, float f, boolean bl) {
+        PoseStack poseStack = new PoseStack();
+        poseStack.last().pose().setIdentity();
+        if (this.zoom != 1.0F) {
+            poseStack.translate(this.zoomX, -this.zoomY, 0.0);
+            poseStack.scale(this.zoom, this.zoom, 1.0F);
+        }
+
+        poseStack.last()
+            .pose()
+            .multiply(
+                Matrix4f.perspective(
+                    this.getFov(camera, f, bl),
+                    (float)this.minecraft.getWindow().getWidth() / this.minecraft.getWindow().getHeight(),
+                    0.05F,
+                    this.renderDistance * 4.0F
+                )
+            );
+        return poseStack.last().pose();
+    }
+
+    public static float getNightVisionScale(LivingEntity livingEntity, float nanoTime) {
+        int i = livingEntity.getEffect(MobEffects.NIGHT_VISION).getDuration();
+        return i > 200 ? 1.0F : 0.7F + Mth.sin((i - nanoTime) * (float) Math.PI * 0.2F) * 0.3F;
+    }
+
+    public void render(float partialTicks, long nanoTime, boolean renderLevel) {
+        if (!this.minecraft.isWindowActive()
+            && this.minecraft.options.pauseOnLostFocus
+            && (!this.minecraft.options.touchscreen || !this.minecraft.mouseHandler.isRightPressed())) {
+            if (Util.getMillis() - this.lastActiveTime > 500L) {
+                this.minecraft.pauseGame(false);
+            }
+        } else {
+            this.lastActiveTime = Util.getMillis();
+        }
+
+        if (!this.minecraft.noRender) {
+            int i = (int)(this.minecraft.mouseHandler.xpos() * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth());
+            int j = (int)(this.minecraft.mouseHandler.ypos() * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight());
+            RenderSystem.viewport(0, 0, this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
+            if (renderLevel && this.minecraft.level != null) {
+                this.minecraft.getProfiler().push("level");
+                this.renderLevel(partialTicks, nanoTime, new PoseStack());
+                if (this.minecraft.hasSingleplayerServer() && this.lastScreenshotAttempt < Util.getMillis() - 1000L) {
+                    this.lastScreenshotAttempt = Util.getMillis();
+                    if (!this.minecraft.getSingleplayerServer().hasWorldScreenshot()) {
+                        this.takeAutoScreenshot();
+                    }
+                }
+
+                this.minecraft.levelRenderer.doEntityOutline();
+                if (this.postEffect != null && this.effectActive) {
+                    RenderSystem.disableBlend();
+                    RenderSystem.disableDepthTest();
+                    RenderSystem.disableAlphaTest();
+                    RenderSystem.enableTexture();
+                    RenderSystem.matrixMode(5890);
+                    RenderSystem.pushMatrix();
+                    RenderSystem.loadIdentity();
+                    this.postEffect.process(partialTicks);
+                    RenderSystem.popMatrix();
+                }
+
+                this.minecraft.getMainRenderTarget().bindWrite(true);
+            }
+
+            Window window = this.minecraft.getWindow();
+            RenderSystem.clear(256, Minecraft.ON_OSX);
+            RenderSystem.matrixMode(5889);
+            RenderSystem.loadIdentity();
+            RenderSystem.ortho(0.0, window.getWidth() / window.getGuiScale(), window.getHeight() / window.getGuiScale(), 0.0, 1000.0, 3000.0);
+            RenderSystem.matrixMode(5888);
+            RenderSystem.loadIdentity();
+            RenderSystem.translatef(0.0F, 0.0F, -2000.0F);
+            Lighting.setupFor3DItems();
+            PoseStack poseStack = new PoseStack();
+            if (renderLevel && this.minecraft.level != null) {
+                this.minecraft.getProfiler().popPush("gui");
+                if (this.minecraft.player != null) {
+                    float f = Mth.lerp(partialTicks, this.minecraft.player.oPortalTime, this.minecraft.player.portalTime);
+                    if (f > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONFUSION) && this.minecraft.options.screenEffectScale < 1.0F) {
+                        this.renderConfusionOverlay(f * (1.0F - this.minecraft.options.screenEffectScale));
+                    }
+                }
+
+                if (!this.minecraft.options.hideGui || this.minecraft.screen != null) {
+                    RenderSystem.defaultAlphaFunc();
+                    this.renderItemActivationAnimation(
+                        this.minecraft.getWindow().getGuiScaledWidth(), this.minecraft.getWindow().getGuiScaledHeight(), partialTicks
+                    );
+                    this.minecraft.gui.render(poseStack, partialTicks);
+                    RenderSystem.clear(256, Minecraft.ON_OSX);
+                }
+
+                this.minecraft.getProfiler().pop();
+            }
+
+            if (this.minecraft.overlay != null) {
+                try {
+                    this.minecraft.overlay.render(poseStack, i, j, this.minecraft.getDeltaFrameTime());
+                } catch (Throwable throwable) {
+                    CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering overlay");
+                    CrashReportCategory crashReportCategory = crashReport.addCategory("Overlay render details");
+                    crashReportCategory.setDetail("Overlay name", () -> this.minecraft.overlay.getClass().getCanonicalName());
+                    throw new ReportedException(crashReport);
+                }
+            } else if (this.minecraft.screen != null) {
+                try {
+                    this.minecraft.screen.render(poseStack, i, j, this.minecraft.getDeltaFrameTime());
+                } catch (Throwable throwable2) {
+                    CrashReport crashReport2 = CrashReport.forThrowable(throwable2, "Rendering screen");
+                    CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Screen render details");
+                    crashReportCategory2.setDetail("Screen name", () -> this.minecraft.screen.getClass().getCanonicalName());
+                    crashReportCategory2.setDetail(
+                        "Mouse location",
+                        () -> String.format(
+                            Locale.ROOT, "Scaled: (%d, %d). Absolute: (%f, %f)", i, j, this.minecraft.mouseHandler.xpos(), this.minecraft.mouseHandler.ypos()
+                        )
+                    );
+                    crashReportCategory2.setDetail(
+                        "Screen size",
+                        () -> String.format(
+                            Locale.ROOT,
+                            "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %f",
+                            this.minecraft.getWindow().getGuiScaledWidth(),
+                            this.minecraft.getWindow().getGuiScaledHeight(),
+                            this.minecraft.getWindow().getWidth(),
+                            this.minecraft.getWindow().getHeight(),
+                            this.minecraft.getWindow().getGuiScale()
+                        )
+                    );
+                    throw new ReportedException(crashReport2);
+                }
+            }
+        }
+    }
+
+    private void takeAutoScreenshot() {
+        if (this.minecraft.levelRenderer.countRenderedChunks() > 10
+            && this.minecraft.levelRenderer.hasRenderedAllChunks()
+            && !this.minecraft.getSingleplayerServer().hasWorldScreenshot()) {
+            NativeImage nativeImage = Screenshot.takeScreenshot(
+                this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight(), this.minecraft.getMainRenderTarget()
+            );
+            Util.ioPool().execute(() -> {
+                int i = nativeImage.getWidth();
+                int j = nativeImage.getHeight();
+                int k = 0;
+                int l = 0;
+                if (i > j) {
+                    k = (i - j) / 2;
+                    i = j;
+                } else {
+                    l = (j - i) / 2;
+                    j = i;
+                }
+
+                try (NativeImage nativeImage2 = new NativeImage(64, 64, false)) {
+                    nativeImage.resizeSubRectTo(k, l, i, j, nativeImage2);
+                    nativeImage2.writeToFile(this.minecraft.getSingleplayerServer().getWorldScreenshotFile());
+                } catch (IOException iOException) {
+                    LOGGER.warn("Couldn't save auto screenshot", iOException);
+                } finally {
+                    nativeImage.close();
+                }
+            });
+        }
+    }
+
+    private boolean shouldRenderBlockOutline() {
+        if (!this.renderBlockOutline) {
+            return false;
+        }
+
+        Entity entity = this.minecraft.getCameraEntity();
+        boolean bl = entity instanceof Player && !this.minecraft.options.hideGui;
+        if (bl && !((Player)entity).abilities.mayBuild) {
+            ItemStack itemStack = ((LivingEntity)entity).getMainHandItem();
+            HitResult hitResult = this.minecraft.hitResult;
+            if (hitResult != null && hitResult.getType() == HitResult.Type.BLOCK) {
+                BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
+                BlockState blockState = this.minecraft.level.getBlockState(blockPos);
+                if (this.minecraft.gameMode.getPlayerMode() == GameType.SPECTATOR) {
+                    bl = blockState.getMenuProvider(this.minecraft.level, blockPos) != null;
+                } else {
+                    BlockInWorld blockInWorld = new BlockInWorld(this.minecraft.level, blockPos, false);
+                    bl = !itemStack.isEmpty()
+                        && (
+                            itemStack.hasAdventureModeBreakTagForBlock(this.minecraft.level.getTagManager(), blockInWorld)
+                                || itemStack.hasAdventureModePlaceTagForBlock(this.minecraft.level.getTagManager(), blockInWorld)
+                        );
+                }
+            }
+        }
+
+        return bl;
+    }
+
+    public void renderLevel(float partialTicks, long finishTimeNano, PoseStack matrixStack) {
+        this.lightTexture.updateLightTexture(partialTicks);
+        if (this.minecraft.getCameraEntity() == null) {
+            this.minecraft.setCameraEntity(this.minecraft.player);
+        }
+
+        this.pick(partialTicks);
+        this.minecraft.getProfiler().push("center");
+        boolean bl = this.shouldRenderBlockOutline();
+        this.minecraft.getProfiler().popPush("camera");
+        Camera camera = this.mainCamera;
+        this.renderDistance = this.minecraft.options.renderDistance * 16;
+        PoseStack poseStack = new PoseStack();
+        poseStack.last().pose().multiply(this.getProjectionMatrix(camera, partialTicks, true));
+        this.bobHurt(poseStack, partialTicks);
+        if (this.minecraft.options.bobView) {
+            this.bobView(poseStack, partialTicks);
+        }
+
+        float f = Mth.lerp(partialTicks, this.minecraft.player.oPortalTime, this.minecraft.player.portalTime)
+            * (this.minecraft.options.screenEffectScale * this.minecraft.options.screenEffectScale);
+        if (f > 0.0F) {
+            int i = this.minecraft.player.hasEffect(MobEffects.CONFUSION) ? 7 : 20;
+            float g = 5.0F / (f * f + 5.0F) - f * 0.04F;
+            g *= g;
+            Vector3f vector3f = new Vector3f(0.0F, Mth.SQRT_OF_TWO / 2.0F, Mth.SQRT_OF_TWO / 2.0F);
+            poseStack.mulPose(vector3f.rotationDegrees((this.tick + partialTicks) * i));
+            poseStack.scale(1.0F / g, 1.0F, 1.0F);
+            float h = -(this.tick + partialTicks) * i;
+            poseStack.mulPose(vector3f.rotationDegrees(h));
+        }
+
+        Matrix4f matrix4f = poseStack.last().pose();
+        this.resetProjectionMatrix(matrix4f);
+        camera.setup(
+            this.minecraft.level,
+            this.minecraft.getCameraEntity() == null ? this.minecraft.player : this.minecraft.getCameraEntity(),
+            !this.minecraft.options.getCameraType().isFirstPerson(),
+            this.minecraft.options.getCameraType().isMirrored(),
+            partialTicks
+        );
+        matrixStack.mulPose(Vector3f.XP.rotationDegrees(camera.getXRot()));
+        matrixStack.mulPose(Vector3f.YP.rotationDegrees(camera.getYRot() + 180.0F));
+        this.minecraft.levelRenderer.renderLevel(matrixStack, partialTicks, finishTimeNano, bl, camera, this, this.lightTexture, matrix4f);
+        this.minecraft.getProfiler().popPush("hand");
+        if (this.renderHand) {
+            RenderSystem.clear(256, Minecraft.ON_OSX);
+            this.renderItemInHand(matrixStack, camera, partialTicks);
+        }
+
+        this.minecraft.getProfiler().pop();
+    }
+
+    public void resetData() {
+        this.itemActivationItem = null;
+        this.mapRenderer.resetData();
+        this.mainCamera.reset();
+    }
+
+    public MapRenderer getMapRenderer() {
+        return this.mapRenderer;
+    }
+
+    public void displayItemActivation(ItemStack stack) {
+        this.itemActivationItem = stack;
+        this.itemActivationTicks = 40;
+        this.itemActivationOffX = this.random.nextFloat() * 2.0F - 1.0F;
+        this.itemActivationOffY = this.random.nextFloat() * 2.0F - 1.0F;
+    }
+
+    private void renderItemActivationAnimation(int widthsp, int heightScaled, float partialTicks) {
+        if (this.itemActivationItem != null && this.itemActivationTicks > 0) {
+            int i = 40 - this.itemActivationTicks;
+            float f = (i + partialTicks) / 40.0F;
+            float g = f * f;
+            float h = f * g;
+            float j = 10.25F * h * g - 24.95F * g * g + 25.5F * h - 13.8F * g + 4.0F * f;
+            float k = j * (float) Math.PI;
+            float l = this.itemActivationOffX * (widthsp / 4);
+            float m = this.itemActivationOffY * (heightScaled / 4);
+            RenderSystem.enableAlphaTest();
+            RenderSystem.pushMatrix();
+            RenderSystem.pushLightingAttributes();
+            RenderSystem.enableDepthTest();
+            RenderSystem.disableCull();
+            PoseStack poseStack = new PoseStack();
+            poseStack.pushPose();
+            poseStack.translate(widthsp / 2 + l * Mth.abs(Mth.sin(k * 2.0F)), heightScaled / 2 + m * Mth.abs(Mth.sin(k * 2.0F)), -50.0);
+            float n = 50.0F + 175.0F * Mth.sin(k);
+            poseStack.scale(n, -n, n);
+            poseStack.mulPose(Vector3f.YP.rotationDegrees(900.0F * Mth.abs(Mth.sin(k))));
+            poseStack.mulPose(Vector3f.XP.rotationDegrees(6.0F * Mth.cos(f * 8.0F)));
+            poseStack.mulPose(Vector3f.ZP.rotationDegrees(6.0F * Mth.cos(f * 8.0F)));
+            MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
+            this.minecraft
+                .getItemRenderer()
+                .renderStatic(this.itemActivationItem, ItemTransforms.TransformType.FIXED, 15728880, OverlayTexture.NO_OVERLAY, poseStack, bufferSource);
+            poseStack.popPose();
+            bufferSource.endBatch();
+            RenderSystem.popAttributes();
+            RenderSystem.popMatrix();
+            RenderSystem.enableCull();
+            RenderSystem.disableDepthTest();
+        }
+    }
+
+    private void renderConfusionOverlay(float f) {
+        int i = this.minecraft.getWindow().getGuiScaledWidth();
+        int j = this.minecraft.getWindow().getGuiScaledHeight();
+        double d = Mth.lerp(f, 2.0, 1.0);
+        float g = 0.2F * f;
+        float h = 0.4F * f;
+        float k = 0.2F * f;
+        double e = i * d;
+        double l = j * d;
+        double m = (i - e) / 2.0;
+        double n = (j - l) / 2.0;
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.enableBlend();
+        RenderSystem.blendFuncSeparate(
+            GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE
+        );
+        RenderSystem.color4f(g, h, k, 1.0F);
+        this.minecraft.getTextureManager().bind(NAUSEA_LOCATION);
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuilder();
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
+        bufferBuilder.vertex(m, n + l, -90.0).uv(0.0F, 1.0F).endVertex();
+        bufferBuilder.vertex(m + e, n + l, -90.0).uv(1.0F, 1.0F).endVertex();
+        bufferBuilder.vertex(m + e, n, -90.0).uv(1.0F, 0.0F).endVertex();
+        bufferBuilder.vertex(m, n, -90.0).uv(0.0F, 0.0F).endVertex();
+        tesselator.end();
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
+    }
+
+    public float getDarkenWorldAmount(float partialTicks) {
+        return Mth.lerp(partialTicks, this.darkenWorldAmountO, this.darkenWorldAmount);
+    }
+
+    public float getRenderDistance() {
+        return this.renderDistance;
+    }
+
+    public Camera getMainCamera() {
+        return this.mainCamera;
+    }
+
+    public LightTexture lightTexture() {
+        return this.lightTexture;
+    }
+
+    public OverlayTexture overlayTexture() {
+        return this.overlayTexture;
+    }
+}
+

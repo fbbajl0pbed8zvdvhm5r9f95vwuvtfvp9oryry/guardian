@@ -1,0 +1,236 @@
+package net.minecraft.core;
+
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableMap.Builder;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.Lifecycle;
+import com.mojang.serialization.codecs.UnboundedMapCodec;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Map.Entry;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
+import net.minecraft.Util;
+import net.minecraft.data.BuiltinRegistries;
+import net.minecraft.resources.RegistryReadOps;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
+import net.minecraft.world.level.levelgen.feature.structures.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+import net.minecraft.world.level.levelgen.surfacebuilders.ConfiguredSurfaceBuilder;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public abstract class RegistryAccess {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Map<ResourceKey<? extends Registry<?>>, RegistryAccess.RegistryData<?>> REGISTRIES = Util.make(() -> {
+        Builder<ResourceKey<? extends Registry<?>>, RegistryAccess.RegistryData<?>> builder = ImmutableMap.builder();
+        put(builder, Registry.DIMENSION_TYPE_REGISTRY, DimensionType.DIRECT_CODEC, DimensionType.DIRECT_CODEC);
+        put(builder, Registry.BIOME_REGISTRY, Biome.DIRECT_CODEC, Biome.NETWORK_CODEC);
+        put(builder, Registry.CONFIGURED_SURFACE_BUILDER_REGISTRY, ConfiguredSurfaceBuilder.DIRECT_CODEC);
+        put(builder, Registry.CONFIGURED_CARVER_REGISTRY, ConfiguredWorldCarver.DIRECT_CODEC);
+        put(builder, Registry.CONFIGURED_FEATURE_REGISTRY, ConfiguredFeature.DIRECT_CODEC);
+        put(builder, Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, ConfiguredStructureFeature.DIRECT_CODEC);
+        put(builder, Registry.PROCESSOR_LIST_REGISTRY, StructureProcessorType.DIRECT_CODEC);
+        put(builder, Registry.TEMPLATE_POOL_REGISTRY, StructureTemplatePool.DIRECT_CODEC);
+        put(builder, Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, NoiseGeneratorSettings.DIRECT_CODEC);
+        return builder.build();
+    });
+    private static final RegistryAccess.RegistryHolder BUILTIN = Util.make(
+        () -> {
+            RegistryAccess.RegistryHolder registryHolder = new RegistryAccess.RegistryHolder();
+            DimensionType.registerBuiltin(registryHolder);
+            REGISTRIES.keySet()
+                .stream()
+                .filter(resourceKey -> !resourceKey.equals(Registry.DIMENSION_TYPE_REGISTRY))
+                .forEach(resourceKey -> copyBuiltin(registryHolder, (ResourceKey<? extends Registry<?>>)resourceKey));
+            return registryHolder;
+        }
+    );
+
+    public abstract <E> Optional<WritableRegistry<E>> registry(ResourceKey<? extends Registry<E>> resourceKey);
+
+    public <E> WritableRegistry<E> registryOrThrow(ResourceKey<? extends Registry<E>> resourceKey) {
+        return this.registry(resourceKey).orElseThrow(() -> new IllegalStateException("Missing registry: " + resourceKey));
+    }
+
+    public Registry<DimensionType> dimensionTypes() {
+        return this.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
+    }
+
+    private static <E> void put(
+        Builder<ResourceKey<? extends Registry<?>>, RegistryAccess.RegistryData<?>> codecHolder, ResourceKey<? extends Registry<E>> registryKey, Codec<E> codec
+    ) {
+        codecHolder.put(registryKey, new RegistryAccess.RegistryData<>(registryKey, codec, null));
+    }
+
+    private static <E> void put(
+        Builder<ResourceKey<? extends Registry<?>>, RegistryAccess.RegistryData<?>> codecHolder,
+        ResourceKey<? extends Registry<E>> registryKey,
+        Codec<E> codec,
+        Codec<E> codec2
+    ) {
+        codecHolder.put(registryKey, new RegistryAccess.RegistryData<>(registryKey, codec, codec2));
+    }
+
+    public static RegistryAccess.RegistryHolder builtin() {
+        RegistryAccess.RegistryHolder registryHolder = new RegistryAccess.RegistryHolder();
+        RegistryReadOps.ResourceAccess.MemoryMap memoryMap = new RegistryReadOps.ResourceAccess.MemoryMap();
+
+        for (RegistryAccess.RegistryData<?> registryData : REGISTRIES.values()) {
+            addBuiltinElements(registryHolder, memoryMap, registryData);
+        }
+
+        RegistryReadOps.create(JsonOps.INSTANCE, memoryMap, registryHolder);
+        return registryHolder;
+    }
+
+    private static <E> void addBuiltinElements(
+        RegistryAccess.RegistryHolder registryHolder, RegistryReadOps.ResourceAccess.MemoryMap registryAccess, RegistryAccess.RegistryData<E> codecHolder
+    ) {
+        ResourceKey<? extends Registry<E>> resourceKey = codecHolder.key();
+        boolean bl = !resourceKey.equals(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY) && !resourceKey.equals(Registry.DIMENSION_TYPE_REGISTRY);
+        Registry<E> registry = BUILTIN.registryOrThrow(resourceKey);
+        WritableRegistry<E> writableRegistry = registryHolder.registryOrThrow(resourceKey);
+
+        for (Entry<ResourceKey<E>, E> entry : registry.entrySet()) {
+            E object = entry.getValue();
+            if (bl) {
+                registryAccess.add(BUILTIN, entry.getKey(), codecHolder.codec(), registry.getId(object), object, registry.lifecycle(object));
+            } else {
+                writableRegistry.registerMapping(registry.getId(object), entry.getKey(), object, registry.lifecycle(object));
+            }
+        }
+    }
+
+    private static <R extends Registry<?>> void copyBuiltin(RegistryAccess.RegistryHolder registryHolder, ResourceKey<R> key) {
+        Registry<R> registry = (Registry<R>)BuiltinRegistries.REGISTRY;
+        Registry<?> registry2 = registry.get(key);
+        if (registry2 == null) {
+            throw new IllegalStateException("Missing builtin registry: " + key);
+        }
+
+        copy(registryHolder, registry2);
+    }
+
+    private static <E> void copy(RegistryAccess.RegistryHolder registryHolder, Registry<E> registry) {
+        WritableRegistry<E> writableRegistry = registryHolder.registry(registry.key())
+            .orElseThrow(() -> new IllegalStateException("Missing registry: " + registry.key()));
+
+        for (Entry<ResourceKey<E>, E> entry : registry.entrySet()) {
+            E object = entry.getValue();
+            writableRegistry.registerMapping(registry.getId(object), entry.getKey(), object, registry.lifecycle(object));
+        }
+    }
+
+    public static void load(RegistryAccess.RegistryHolder registryHolder, RegistryReadOps<?> registryReadOps) {
+        for (RegistryAccess.RegistryData<?> registryData : REGISTRIES.values()) {
+            readRegistry(registryReadOps, registryHolder, registryData);
+        }
+    }
+
+    private static <E> void readRegistry(
+        RegistryReadOps<?> registryReadOps, RegistryAccess.RegistryHolder registryHolder, RegistryAccess.RegistryData<E> registryData
+    ) {
+        ResourceKey<? extends Registry<E>> resourceKey = registryData.key();
+        MappedRegistry<E> mappedRegistry = Optional.ofNullable(registryHolder.registries.get(resourceKey))
+            .map(mappedRegistryx -> mappedRegistryx)
+            .orElseThrow(() -> new IllegalStateException("Missing registry: " + resourceKey));
+        DataResult<MappedRegistry<E>> dataResult = registryReadOps.decodeElements(mappedRegistry, registryData.key(), registryData.codec());
+        dataResult.error().ifPresent(partialResult -> LOGGER.error("Error loading registry data: {}", partialResult.message()));
+    }
+
+    static final class RegistryData<E> {
+        private final ResourceKey<? extends Registry<E>> key;
+        private final Codec<E> codec;
+        @Nullable
+        private final Codec<E> networkCodec;
+
+        public RegistryData(ResourceKey<? extends Registry<E>> key, Codec<E> codec, @Nullable Codec<E> networkCodec) {
+            this.key = key;
+            this.codec = codec;
+            this.networkCodec = networkCodec;
+        }
+
+        public ResourceKey<? extends Registry<E>> key() {
+            return this.key;
+        }
+
+        public Codec<E> codec() {
+            return this.codec;
+        }
+
+        @Nullable
+        public Codec<E> networkCodec() {
+            return this.networkCodec;
+        }
+
+        public boolean sendToClient() {
+            return this.networkCodec != null;
+        }
+    }
+
+    public static final class RegistryHolder extends RegistryAccess {
+        public static final Codec<RegistryAccess.RegistryHolder> NETWORK_CODEC = makeNetworkCodec();
+        private final Map<? extends ResourceKey<? extends Registry<?>>, ? extends MappedRegistry<?>> registries;
+
+        private static <E> Codec<RegistryAccess.RegistryHolder> makeNetworkCodec() {
+            Codec<ResourceKey<? extends Registry<E>>> codec = ResourceLocation.CODEC.xmap(ResourceKey::createRegistryKey, ResourceKey::location);
+            Codec<MappedRegistry<E>> codec2 = codec.partialDispatch(
+                "type",
+                mappedRegistry -> DataResult.success(mappedRegistry.key()),
+                resourceKey -> getNetworkCodec((ResourceKey<? extends Registry<E>>)resourceKey)
+                    .map(codecx -> MappedRegistry.networkCodec((ResourceKey<? extends Registry<E>>)resourceKey, Lifecycle.experimental(), codecx))
+            );
+            UnboundedMapCodec<? extends ResourceKey<? extends Registry<?>>, ? extends MappedRegistry<?>> unboundedMapCodec = Codec.unboundedMap(codec, codec2);
+            return captureMap(unboundedMapCodec);
+        }
+
+        private static <K extends ResourceKey<? extends Registry<?>>, V extends MappedRegistry<?>> Codec<RegistryAccess.RegistryHolder> captureMap(
+            UnboundedMapCodec<K, V> unboundedMapCodec
+        ) {
+            return unboundedMapCodec.xmap(
+                RegistryAccess.RegistryHolder::new,
+                registryHolder -> registryHolder.registries
+                    .entrySet()
+                    .stream()
+                    .filter(entry -> RegistryAccess.REGISTRIES.get(entry.getKey()).sendToClient())
+                    .collect(ImmutableMap.toImmutableMap(Entry::getKey, Entry::getValue))
+            );
+        }
+
+        private static <E> DataResult<? extends Codec<E>> getNetworkCodec(ResourceKey<? extends Registry<E>> registryKey) {
+            return Optional.ofNullable(RegistryAccess.REGISTRIES.get(registryKey))
+                .map(registryData -> registryData.networkCodec())
+                .map(DataResult::success)
+                .orElseGet(() -> DataResult.error("Unknown or not serializable registry: " + registryKey));
+        }
+
+        public RegistryHolder() {
+            this(RegistryAccess.REGISTRIES.keySet().stream().collect(Collectors.toMap(Function.identity(), RegistryAccess.RegistryHolder::createRegistry)));
+        }
+
+        private RegistryHolder(Map<? extends ResourceKey<? extends Registry<?>>, ? extends MappedRegistry<?>> map) {
+            this.registries = map;
+        }
+
+        private static <E> MappedRegistry<?> createRegistry(ResourceKey<? extends Registry<?>> registryKey) {
+            return new MappedRegistry<>(registryKey, Lifecycle.stable());
+        }
+
+        @Override
+        public <E> Optional<WritableRegistry<E>> registry(ResourceKey<? extends Registry<E>> resourceKey) {
+            return Optional.ofNullable(this.registries.get(resourceKey)).map(mappedRegistry -> (WritableRegistry<E>)mappedRegistry);
+        }
+    }
+}
+

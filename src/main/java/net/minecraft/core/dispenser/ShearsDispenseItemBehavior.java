@@ -1,0 +1,68 @@
+package net.minecraft.core.dispenser;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockSource;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Shearable;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BeehiveBlock;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+
+public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
+    /**
+     * Dispense the specified stack, play the dispense sound and spawn particles.
+     */
+    @Override
+    protected ItemStack execute(BlockSource source, ItemStack stack) {
+        Level level = source.getLevel();
+        if (!level.isClientSide()) {
+            BlockPos blockPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
+            this.setSuccess(tryShearBeehive((ServerLevel)level, blockPos) || tryShearLivingEntity((ServerLevel)level, blockPos));
+            if (this.isSuccess() && stack.hurt(1, level.getRandom(), null)) {
+                stack.setCount(0);
+            }
+        }
+
+        return stack;
+    }
+
+    private static boolean tryShearBeehive(ServerLevel level, BlockPos pos) {
+        BlockState blockState = level.getBlockState(pos);
+        if (blockState.is(BlockTags.BEEHIVES)) {
+            int i = blockState.getValue(BeehiveBlock.HONEY_LEVEL);
+            if (i >= 5) {
+                level.playSound(null, pos, SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
+                BeehiveBlock.dropHoneycomb(level, pos);
+                ((BeehiveBlock)blockState.getBlock())
+                    .releaseBeesAndResetHoneyLevel(level, blockState, pos, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static boolean tryShearLivingEntity(ServerLevel level, BlockPos pos) {
+        for (LivingEntity livingEntity : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos), EntitySelector.NO_SPECTATORS)) {
+            if (livingEntity instanceof Shearable) {
+                Shearable shearable = (Shearable)livingEntity;
+                if (shearable.readyForShearing()) {
+                    shearable.shear(SoundSource.BLOCKS);
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+}
+

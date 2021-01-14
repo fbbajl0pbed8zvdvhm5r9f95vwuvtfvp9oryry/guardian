@@ -1,0 +1,356 @@
+package net.minecraft.world.entity.projectile;
+
+import com.google.common.collect.Lists;
+import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+public class ShulkerBullet extends Projectile {
+    private Entity finalTarget;
+    @Nullable
+    private Direction currentMoveDirection;
+    private int flightSteps;
+    private double targetDeltaX;
+    private double targetDeltaY;
+    private double targetDeltaZ;
+    @Nullable
+    private UUID targetId;
+
+    public ShulkerBullet(EntityType<? extends ShulkerBullet> entityType, Level level) {
+        super(entityType, level);
+        this.noPhysics = true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ShulkerBullet(Level level, double x, double y, double z, double speedX, double speedY, double speedZ) {
+        this(EntityType.SHULKER_BULLET, level);
+        this.moveTo(x, y, z, this.yRot, this.xRot);
+        this.setDeltaMovement(speedX, speedY, speedZ);
+    }
+
+    public ShulkerBullet(Level level, LivingEntity shooter, Entity finalTarget, Direction.Axis axis) {
+        this(EntityType.SHULKER_BULLET, level);
+        this.setOwner(shooter);
+        BlockPos blockPos = shooter.blockPosition();
+        double d = blockPos.getX() + 0.5;
+        double e = blockPos.getY() + 0.5;
+        double f = blockPos.getZ() + 0.5;
+        this.moveTo(d, e, f, this.yRot, this.xRot);
+        this.finalTarget = finalTarget;
+        this.currentMoveDirection = Direction.UP;
+        this.selectNextMoveDirection(axis);
+    }
+
+    @Override
+    public SoundSource getSoundSource() {
+        return SoundSource.HOSTILE;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        if (this.finalTarget != null) {
+            compound.putUUID("Target", this.finalTarget.getUUID());
+        }
+
+        if (this.currentMoveDirection != null) {
+            compound.putInt("Dir", this.currentMoveDirection.get3DDataValue());
+        }
+
+        compound.putInt("Steps", this.flightSteps);
+        compound.putDouble("TXD", this.targetDeltaX);
+        compound.putDouble("TYD", this.targetDeltaY);
+        compound.putDouble("TZD", this.targetDeltaZ);
+    }
+
+    /**
+     * (abstract) Protected helper method to read subclass entity data from NBT.
+     */
+    @Override
+    protected void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        this.flightSteps = compound.getInt("Steps");
+        this.targetDeltaX = compound.getDouble("TXD");
+        this.targetDeltaY = compound.getDouble("TYD");
+        this.targetDeltaZ = compound.getDouble("TZD");
+        if (compound.contains("Dir", 99)) {
+            this.currentMoveDirection = Direction.from3DDataValue(compound.getInt("Dir"));
+        }
+
+        if (compound.hasUUID("Target")) {
+            this.targetId = compound.getUUID("Target");
+        }
+    }
+
+    @Override
+    protected void defineSynchedData() {
+    }
+
+    private void setMoveDirection(@Nullable Direction direction) {
+        this.currentMoveDirection = direction;
+    }
+
+    private void selectNextMoveDirection(@Nullable Direction.Axis axis) {
+        double d = 0.5;
+        BlockPos blockPos;
+        if (this.finalTarget == null) {
+            blockPos = this.blockPosition().below();
+        } else {
+            d = this.finalTarget.getBbHeight() * 0.5;
+            blockPos = new BlockPos(this.finalTarget.getX(), this.finalTarget.getY() + d, this.finalTarget.getZ());
+        }
+
+        double e = blockPos.getX() + 0.5;
+        double f = blockPos.getY() + d;
+        double g = blockPos.getZ() + 0.5;
+        Direction direction = null;
+        if (!blockPos.closerThan(this.position(), 2.0)) {
+            BlockPos blockPos3 = this.blockPosition();
+            List<Direction> list = Lists.newArrayList();
+            if (axis != Direction.Axis.X) {
+                if (blockPos3.getX() < blockPos.getX() && this.level.isEmptyBlock(blockPos3.east())) {
+                    list.add(Direction.EAST);
+                } else if (blockPos3.getX() > blockPos.getX() && this.level.isEmptyBlock(blockPos3.west())) {
+                    list.add(Direction.WEST);
+                }
+            }
+
+            if (axis != Direction.Axis.Y) {
+                if (blockPos3.getY() < blockPos.getY() && this.level.isEmptyBlock(blockPos3.above())) {
+                    list.add(Direction.UP);
+                } else if (blockPos3.getY() > blockPos.getY() && this.level.isEmptyBlock(blockPos3.below())) {
+                    list.add(Direction.DOWN);
+                }
+            }
+
+            if (axis != Direction.Axis.Z) {
+                if (blockPos3.getZ() < blockPos.getZ() && this.level.isEmptyBlock(blockPos3.south())) {
+                    list.add(Direction.SOUTH);
+                } else if (blockPos3.getZ() > blockPos.getZ() && this.level.isEmptyBlock(blockPos3.north())) {
+                    list.add(Direction.NORTH);
+                }
+            }
+
+            direction = Direction.getRandom(this.random);
+            if (list.isEmpty()) {
+                for (int i = 5; !this.level.isEmptyBlock(blockPos3.relative(direction)) && i > 0; i--) {
+                    direction = Direction.getRandom(this.random);
+                }
+            } else {
+                direction = list.get(this.random.nextInt(list.size()));
+            }
+
+            e = this.getX() + direction.getStepX();
+            f = this.getY() + direction.getStepY();
+            g = this.getZ() + direction.getStepZ();
+        }
+
+        this.setMoveDirection(direction);
+        double h = e - this.getX();
+        double j = f - this.getY();
+        double k = g - this.getZ();
+        double l = Mth.sqrt(h * h + j * j + k * k);
+        if (l == 0.0) {
+            this.targetDeltaX = 0.0;
+            this.targetDeltaY = 0.0;
+            this.targetDeltaZ = 0.0;
+        } else {
+            this.targetDeltaX = h / l * 0.15;
+            this.targetDeltaY = j / l * 0.15;
+            this.targetDeltaZ = k / l * 0.15;
+        }
+
+        this.hasImpulse = true;
+        this.flightSteps = 10 + this.random.nextInt(5) * 10;
+    }
+
+    /**
+     * Makes the entity despawn if requirements are reached
+     */
+    @Override
+    public void checkDespawn() {
+        if (this.level.getDifficulty() == Difficulty.PEACEFUL) {
+            this.remove();
+        }
+    }
+
+    /**
+     * Called to update the entity's position/logic.
+     */
+    @Override
+    public void tick() {
+        super.tick();
+        if (!this.level.isClientSide) {
+            if (this.finalTarget == null && this.targetId != null) {
+                this.finalTarget = ((ServerLevel)this.level).getEntity(this.targetId);
+                if (this.finalTarget == null) {
+                    this.targetId = null;
+                }
+            }
+
+            if (this.finalTarget == null || !this.finalTarget.isAlive() || this.finalTarget instanceof Player && ((Player)this.finalTarget).isSpectator()) {
+                if (!this.isNoGravity()) {
+                    this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.04, 0.0));
+                }
+            } else {
+                this.targetDeltaX = Mth.clamp(this.targetDeltaX * 1.025, -1.0, 1.0);
+                this.targetDeltaY = Mth.clamp(this.targetDeltaY * 1.025, -1.0, 1.0);
+                this.targetDeltaZ = Mth.clamp(this.targetDeltaZ * 1.025, -1.0, 1.0);
+                Vec3 vec3 = this.getDeltaMovement();
+                this.setDeltaMovement(vec3.add((this.targetDeltaX - vec3.x) * 0.2, (this.targetDeltaY - vec3.y) * 0.2, (this.targetDeltaZ - vec3.z) * 0.2));
+            }
+
+            HitResult hitResult = ProjectileUtil.getHitResult(this, this::canHitEntity);
+            if (hitResult.getType() != HitResult.Type.MISS) {
+                this.onHit(hitResult);
+            }
+        }
+
+        this.checkInsideBlocks();
+        Vec3 vec32 = this.getDeltaMovement();
+        this.setPos(this.getX() + vec32.x, this.getY() + vec32.y, this.getZ() + vec32.z);
+        ProjectileUtil.rotateTowardsMovement(this, 0.5F);
+        if (this.level.isClientSide) {
+            this.level.addParticle(ParticleTypes.END_ROD, this.getX() - vec32.x, this.getY() - vec32.y + 0.15, this.getZ() - vec32.z, 0.0, 0.0, 0.0);
+        } else if (this.finalTarget != null && !this.finalTarget.removed) {
+            if (this.flightSteps > 0) {
+                this.flightSteps--;
+                if (this.flightSteps == 0) {
+                    this.selectNextMoveDirection(this.currentMoveDirection == null ? null : this.currentMoveDirection.getAxis());
+                }
+            }
+
+            if (this.currentMoveDirection != null) {
+                BlockPos blockPos = this.blockPosition();
+                Direction.Axis axis = this.currentMoveDirection.getAxis();
+                if (this.level.loadedAndEntityCanStandOn(blockPos.relative(this.currentMoveDirection), this)) {
+                    this.selectNextMoveDirection(axis);
+                } else {
+                    BlockPos blockPos2 = this.finalTarget.blockPosition();
+                    if (axis == Direction.Axis.X && blockPos.getX() == blockPos2.getX()
+                        || axis == Direction.Axis.Z && blockPos.getZ() == blockPos2.getZ()
+                        || axis == Direction.Axis.Y && blockPos.getY() == blockPos2.getY()) {
+                        this.selectNextMoveDirection(axis);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
+    protected boolean canHitEntity(Entity target) {
+        return super.canHitEntity(target) && !target.noPhysics;
+    }
+
+    /**
+     * Returns true if the entity is on fire. Used by render to add the fire effect on rendering.
+     */
+    @Override
+    public boolean isOnFire() {
+        return false;
+    }
+
+    /**
+     * Gets how bright this entity is.
+     */
+    @Override
+    public float getBrightness() {
+        return 1.0F;
+    }
+
+    /**
+     * Checks if the entity is in range to render.
+     */
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return distance < 16384.0;
+    }
+
+    /**
+     * Called when the arrow hits an entity
+     */
+    @Override
+    protected void onHitEntity(EntityHitResult result) {
+        super.onHitEntity(result);
+        Entity entity = result.getEntity();
+        Entity entity2 = this.getOwner();
+        LivingEntity livingEntity = entity2 instanceof LivingEntity ? (LivingEntity)entity2 : null;
+        boolean bl = entity.hurt(DamageSource.indirectMobAttack(this, livingEntity).setProjectile(), 4.0F);
+        if (bl) {
+            this.doEnchantDamageEffects(livingEntity, entity);
+            if (entity instanceof LivingEntity) {
+                ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.LEVITATION, 200));
+            }
+        }
+    }
+
+    @Override
+    protected void onHitBlock(BlockHitResult result) {
+        super.onHitBlock(result);
+        ((ServerLevel)this.level).sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY(), this.getZ(), 2, 0.2, 0.2, 0.2, 0.0);
+        this.playSound(SoundEvents.SHULKER_BULLET_HIT, 1.0F, 1.0F);
+    }
+
+    /**
+     * Called when this EntityFireball hits a block or entity.
+     */
+    @Override
+    protected void onHit(HitResult result) {
+        super.onHit(result);
+        this.remove();
+    }
+
+    /**
+     * Returns true if other Entities should be prevented from moving through this Entity.
+     */
+    @Override
+    public boolean isPickable() {
+        return true;
+    }
+
+    /**
+     * Called when the entity is attacked.
+     */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (!this.level.isClientSide) {
+            this.playSound(SoundEvents.SHULKER_BULLET_HURT, 1.0F, 1.0F);
+            ((ServerLevel)this.level).sendParticles(ParticleTypes.CRIT, this.getX(), this.getY(), this.getZ(), 15, 0.2, 0.2, 0.2, 0.0);
+            this.remove();
+        }
+
+        return true;
+    }
+
+    @Override
+    public Packet<?> getAddEntityPacket() {
+        return new ClientboundAddEntityPacket(this);
+    }
+}
+

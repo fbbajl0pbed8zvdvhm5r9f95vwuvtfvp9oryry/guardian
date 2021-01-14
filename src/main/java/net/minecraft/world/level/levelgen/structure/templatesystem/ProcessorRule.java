@@ -1,0 +1,61 @@
+package net.minecraft.world.level.levelgen.structure.templatesystem;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import java.util.Random;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.state.BlockState;
+
+public class ProcessorRule {
+    public static final Codec<ProcessorRule> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                RuleTest.CODEC.fieldOf("input_predicate").forGetter(processorRule -> processorRule.inputPredicate),
+                RuleTest.CODEC.fieldOf("location_predicate").forGetter(processorRule -> processorRule.locPredicate),
+                PosRuleTest.CODEC.optionalFieldOf("position_predicate", PosAlwaysTrueTest.INSTANCE).forGetter(processorRule -> processorRule.posPredicate),
+                BlockState.CODEC.fieldOf("output_state").forGetter(processorRule -> processorRule.outputState),
+                CompoundTag.CODEC.optionalFieldOf("output_nbt").forGetter(processorRule -> Optional.ofNullable(processorRule.outputTag))
+            )
+            .apply(instance, ProcessorRule::new)
+    );
+    private final RuleTest inputPredicate;
+    private final RuleTest locPredicate;
+    private final PosRuleTest posPredicate;
+    private final BlockState outputState;
+    @Nullable
+    private final CompoundTag outputTag;
+
+    public ProcessorRule(RuleTest inputPredicate, RuleTest locPredicate, BlockState outputState) {
+        this(inputPredicate, locPredicate, PosAlwaysTrueTest.INSTANCE, outputState, Optional.empty());
+    }
+
+    public ProcessorRule(RuleTest inputPredicate, RuleTest locPredicate, PosRuleTest posPredicate, BlockState outputState) {
+        this(inputPredicate, locPredicate, posPredicate, outputState, Optional.empty());
+    }
+
+    public ProcessorRule(RuleTest inputPredicate, RuleTest locPredicate, PosRuleTest posPredicate, BlockState outputState, Optional<CompoundTag> outputTag) {
+        this.inputPredicate = inputPredicate;
+        this.locPredicate = locPredicate;
+        this.posPredicate = posPredicate;
+        this.outputState = outputState;
+        this.outputTag = outputTag.orElse(null);
+    }
+
+    public boolean test(BlockState blockState, BlockState blockState2, BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, Random random) {
+        return this.inputPredicate.test(blockState, random)
+            && this.locPredicate.test(blockState2, random)
+            && this.posPredicate.test(blockPos, blockPos2, blockPos3, random);
+    }
+
+    public BlockState getOutputState() {
+        return this.outputState;
+    }
+
+    @Nullable
+    public CompoundTag getOutputTag() {
+        return this.outputTag;
+    }
+}
+

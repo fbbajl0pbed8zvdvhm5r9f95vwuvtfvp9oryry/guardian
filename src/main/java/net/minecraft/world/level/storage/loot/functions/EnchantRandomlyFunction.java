@@ -1,0 +1,148 @@
+package net.minecraft.world.level.storage.loot.functions;
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSyntaxException;
+import java.util.Collection;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+/**
+ * LootItemFunction that applies a random enchantment to the stack. If an empty list is given, chooses from all enchantments.
+ */
+public class EnchantRandomlyFunction extends LootItemConditionalFunction {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private final List<Enchantment> enchantments;
+
+    private EnchantRandomlyFunction(LootItemCondition[] conditions, Collection<Enchantment> possibleEnchantments) {
+        super(conditions);
+        this.enchantments = ImmutableList.copyOf(possibleEnchantments);
+    }
+
+    @Override
+    public LootItemFunctionType getType() {
+        return LootItemFunctions.ENCHANT_RANDOMLY;
+    }
+
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
+    @Override
+    public ItemStack run(ItemStack stack, LootContext context) {
+        Random random = context.getRandom();
+        Enchantment enchantment;
+        if (this.enchantments.isEmpty()) {
+            boolean bl = stack.getItem() == Items.BOOK;
+            List<Enchantment> list = Registry.ENCHANTMENT
+                .stream()
+                .filter(Enchantment::isDiscoverable)
+                .filter(enchantmentx -> bl || enchantmentx.canEnchant(stack))
+                .collect(Collectors.toList());
+            if (list.isEmpty()) {
+                LOGGER.warn("Couldn't find a compatible enchantment for {}", stack);
+                return stack;
+            }
+
+            enchantment = list.get(random.nextInt(list.size()));
+        } else {
+            enchantment = this.enchantments.get(random.nextInt(this.enchantments.size()));
+        }
+
+        return enchantItem(stack, enchantment, random);
+    }
+
+    private static ItemStack enchantItem(ItemStack stack, Enchantment enchantment, Random random) {
+        int i = Mth.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
+        if (stack.getItem() == Items.BOOK) {
+            stack = new ItemStack(Items.ENCHANTED_BOOK);
+            EnchantedBookItem.addEnchantment(stack, new EnchantmentInstance(enchantment, i));
+        } else {
+            stack.enchant(enchantment, i);
+        }
+
+        return stack;
+    }
+
+    public static LootItemConditionalFunction.Builder<?> randomApplicableEnchantment() {
+        return simpleBuilder(lootItemConditions -> new EnchantRandomlyFunction(lootItemConditions, ImmutableList.of()));
+    }
+
+    public static class Builder extends LootItemConditionalFunction.Builder<EnchantRandomlyFunction.Builder> {
+        private final Set<Enchantment> enchantments = Sets.newHashSet();
+
+        protected EnchantRandomlyFunction.Builder getThis() {
+            return this;
+        }
+
+        public EnchantRandomlyFunction.Builder withEnchantment(Enchantment enchantment) {
+            this.enchantments.add(enchantment);
+            return this;
+        }
+
+        @Override
+        public LootItemFunction build() {
+            return new EnchantRandomlyFunction(this.getConditions(), this.enchantments);
+        }
+    }
+
+    public static class Serializer extends LootItemConditionalFunction.Serializer<EnchantRandomlyFunction> {
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, EnchantRandomlyFunction value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            if (!value.enchantments.isEmpty()) {
+                JsonArray jsonArray = new JsonArray();
+
+                for (Enchantment enchantment : value.enchantments) {
+                    ResourceLocation resourceLocation = Registry.ENCHANTMENT.getKey(enchantment);
+                    if (resourceLocation == null) {
+                        throw new IllegalArgumentException("Don't know how to serialize enchantment " + enchantment);
+                    }
+
+                    jsonArray.add(new JsonPrimitive(resourceLocation.toString()));
+                }
+
+                json.add("enchantments", jsonArray);
+            }
+        }
+
+        public EnchantRandomlyFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
+            List<Enchantment> list = Lists.newArrayList();
+            if (object.has("enchantments")) {
+                for (JsonElement jsonElement : GsonHelper.getAsJsonArray(object, "enchantments")) {
+                    String string = GsonHelper.convertToString(jsonElement, "enchantment");
+                    Enchantment enchantment = Registry.ENCHANTMENT
+                        .getOptional(new ResourceLocation(string))
+                        .orElseThrow(() -> new JsonSyntaxException("Unknown enchantment '" + string + "'"));
+                    list.add(enchantment);
+                }
+            }
+
+            return new EnchantRandomlyFunction(conditions, list);
+        }
+    }
+}
+

@@ -1,0 +1,334 @@
+package net.minecraft.client;
+
+import com.mojang.blaze3d.Blaze3D;
+import com.mojang.blaze3d.platform.InputConstants;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.util.Mth;
+import net.minecraft.util.SmoothDouble;
+import org.lwjgl.glfw.GLFWDropCallback;
+
+@Environment(EnvType.CLIENT)
+public class MouseHandler {
+    private final Minecraft minecraft;
+    private boolean isLeftPressed;
+    private boolean isMiddlePressed;
+    private boolean isRightPressed;
+    private double xpos;
+    private double ypos;
+    private int fakeRightMouse;
+    private int activeButton = -1;
+    private boolean ignoreFirstMove = true;
+    private int clickDepth;
+    private double mousePressedTime;
+    private final SmoothDouble smoothTurnX = new SmoothDouble();
+    private final SmoothDouble smoothTurnY = new SmoothDouble();
+    private double accumulatedDX;
+    private double accumulatedDY;
+    private double accumulatedScroll;
+    private double lastMouseEventTime = Double.MIN_VALUE;
+    private boolean mouseGrabbed;
+
+    public MouseHandler(Minecraft minecraft) {
+        this.minecraft = minecraft;
+    }
+
+    /**
+     * Will be called when a mouse button is pressed or released.
+     * 
+     * @see GLFWMouseButtonCallbackI
+     */
+    private void onPress(long handle, int button, int action, int mods) {
+        if (handle == this.minecraft.getWindow().getWindow()) {
+            boolean bl = action == 1;
+            if (Minecraft.ON_OSX && button == 0) {
+                if (bl) {
+                    if ((mods & 2) == 2) {
+                        button = 1;
+                        this.fakeRightMouse++;
+                    }
+                } else if (this.fakeRightMouse > 0) {
+                    button = 1;
+                    this.fakeRightMouse--;
+                }
+            }
+
+            int i = button;
+            if (bl) {
+                if (this.minecraft.options.touchscreen && this.clickDepth++ > 0) {
+                    return;
+                }
+
+                this.activeButton = i;
+                this.mousePressedTime = Blaze3D.getTime();
+            } else if (this.activeButton != -1) {
+                if (this.minecraft.options.touchscreen && --this.clickDepth > 0) {
+                    return;
+                }
+
+                this.activeButton = -1;
+            }
+
+            boolean[] bls = new boolean[]{false};
+            if (this.minecraft.overlay == null) {
+                if (this.minecraft.screen == null) {
+                    if (!this.mouseGrabbed && bl) {
+                        this.grabMouse();
+                    }
+                } else {
+                    double d = this.xpos * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
+                    double e = this.ypos * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
+                    if (bl) {
+                        Screen.wrapScreenError(
+                            () -> bls[0] = this.minecraft.screen.mouseClicked(d, e, i),
+                            "mouseClicked event handler",
+                            this.minecraft.screen.getClass().getCanonicalName()
+                        );
+                    } else {
+                        Screen.wrapScreenError(
+                            () -> bls[0] = this.minecraft.screen.mouseReleased(d, e, i),
+                            "mouseReleased event handler",
+                            this.minecraft.screen.getClass().getCanonicalName()
+                        );
+                    }
+                }
+            }
+
+            if (!bls[0] && (this.minecraft.screen == null || this.minecraft.screen.passEvents) && this.minecraft.overlay == null) {
+                if (i == 0) {
+                    this.isLeftPressed = bl;
+                } else if (i == 2) {
+                    this.isMiddlePressed = bl;
+                } else if (i == 1) {
+                    this.isRightPressed = bl;
+                }
+
+                KeyMapping.set(InputConstants.Type.MOUSE.getOrCreate(i), bl);
+                if (bl) {
+                    if (this.minecraft.player.isSpectator() && i == 2) {
+                        this.minecraft.gui.getSpectatorGui().onMouseMiddleClick();
+                    } else {
+                        KeyMapping.click(InputConstants.Type.MOUSE.getOrCreate(i));
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Will be called when a scrolling device is used, such as a mouse wheel or scrolling area of a touchpad.
+     * 
+     * @see GLFWScrollCallbackI
+     */
+    private void onScroll(long handle, double xoffset, double yoffset) {
+        if (handle == Minecraft.getInstance().getWindow().getWindow()) {
+            double d = (this.minecraft.options.discreteMouseScroll ? Math.signum(yoffset) : yoffset) * this.minecraft.options.mouseWheelSensitivity;
+            if (this.minecraft.overlay == null) {
+                if (this.minecraft.screen != null) {
+                    double e = this.xpos * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
+                    double f = this.ypos * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
+                    this.minecraft.screen.mouseScrolled(e, f, d);
+                } else if (this.minecraft.player != null) {
+                    if (this.accumulatedScroll != 0.0 && Math.signum(d) != Math.signum(this.accumulatedScroll)) {
+                        this.accumulatedScroll = 0.0;
+                    }
+
+                    this.accumulatedScroll += d;
+                    float g = (int)this.accumulatedScroll;
+                    if (g == 0.0F) {
+                        return;
+                    }
+
+                    this.accumulatedScroll -= g;
+                    if (this.minecraft.player.isSpectator()) {
+                        if (this.minecraft.gui.getSpectatorGui().isMenuActive()) {
+                            this.minecraft.gui.getSpectatorGui().onMouseScrolled(-g);
+                        } else {
+                            float h = Mth.clamp(this.minecraft.player.abilities.getFlyingSpeed() + g * 0.005F, 0.0F, 0.2F);
+                            this.minecraft.player.abilities.setFlyingSpeed(h);
+                        }
+                    } else {
+                        this.minecraft.player.inventory.swapPaint(g);
+                    }
+                }
+            }
+        }
+    }
+
+    private void onDrop(long window, List<Path> paths) {
+        if (this.minecraft.screen != null) {
+            this.minecraft.screen.onFilesDrop(paths);
+        }
+    }
+
+    public void setup(long handle) {
+        InputConstants.setupMouseCallbacks(
+            handle,
+            (l, d, e) -> this.minecraft.execute(() -> this.onMove(l, d, e)),
+            (l, i, j, k) -> this.minecraft.execute(() -> this.onPress(l, i, j, k)),
+            (l, d, e) -> this.minecraft.execute(() -> this.onScroll(l, d, e)),
+            (l, i, m) -> {
+                Path[] paths = new Path[i];
+
+                for (int j = 0; j < i; j++) {
+                    paths[j] = Paths.get(GLFWDropCallback.getName(m, j));
+                }
+
+                this.minecraft.execute(() -> this.onDrop(l, Arrays.asList(paths)));
+            }
+        );
+    }
+
+    /**
+     * Will be called when the cursor is moved.
+     * 
+     * <p>The callback function receives the cursor position, measured in screen coordinates but relative to the top-left corner of the window client area. On platforms that provide it, the full sub-pixel cursor position is passed on.</p>
+     * 
+     * @see GLFWCursorPosCallbackI
+     */
+    private void onMove(long handle, double xpos, double ypos) {
+        if (handle == Minecraft.getInstance().getWindow().getWindow()) {
+            if (this.ignoreFirstMove) {
+                this.xpos = xpos;
+                this.ypos = ypos;
+                this.ignoreFirstMove = false;
+            }
+
+            GuiEventListener guiEventListener = this.minecraft.screen;
+            if (guiEventListener != null && this.minecraft.overlay == null) {
+                double d = xpos * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
+                double e = ypos * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
+                Screen.wrapScreenError(() -> guiEventListener.mouseMoved(d, e), "mouseMoved event handler", guiEventListener.getClass().getCanonicalName());
+                if (this.activeButton != -1 && this.mousePressedTime > 0.0) {
+                    double f = (xpos - this.xpos) * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
+                    double g = (ypos - this.ypos) * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
+                    Screen.wrapScreenError(
+                        () -> guiEventListener.mouseDragged(d, e, this.activeButton, f, g),
+                        "mouseDragged event handler",
+                        guiEventListener.getClass().getCanonicalName()
+                    );
+                }
+            }
+
+            this.minecraft.getProfiler().push("mouse");
+            if (this.isMouseGrabbed() && this.minecraft.isWindowActive()) {
+                this.accumulatedDX = this.accumulatedDX + (xpos - this.xpos);
+                this.accumulatedDY = this.accumulatedDY + (ypos - this.ypos);
+            }
+
+            this.turnPlayer();
+            this.xpos = xpos;
+            this.ypos = ypos;
+            this.minecraft.getProfiler().pop();
+        }
+    }
+
+    public void turnPlayer() {
+        double d = Blaze3D.getTime();
+        double e = d - this.lastMouseEventTime;
+        this.lastMouseEventTime = d;
+        if (this.isMouseGrabbed() && this.minecraft.isWindowActive()) {
+            double f = this.minecraft.options.sensitivity * 0.6F + 0.2F;
+            double g = f * f * f * 8.0;
+            double j;
+            double k;
+            if (this.minecraft.options.smoothCamera) {
+                double h = this.smoothTurnX.getNewDeltaValue(this.accumulatedDX * g, e * g);
+                double i = this.smoothTurnY.getNewDeltaValue(this.accumulatedDY * g, e * g);
+                j = h;
+                k = i;
+            } else {
+                this.smoothTurnX.reset();
+                this.smoothTurnY.reset();
+                j = this.accumulatedDX * g;
+                k = this.accumulatedDY * g;
+            }
+
+            this.accumulatedDX = 0.0;
+            this.accumulatedDY = 0.0;
+            int n = 1;
+            if (this.minecraft.options.invertYMouse) {
+                n = -1;
+            }
+
+            this.minecraft.getTutorial().onMouse(j, k);
+            if (this.minecraft.player != null) {
+                this.minecraft.player.turn(j, k * n);
+            }
+        } else {
+            this.accumulatedDX = 0.0;
+            this.accumulatedDY = 0.0;
+        }
+    }
+
+    public boolean isLeftPressed() {
+        return this.isLeftPressed;
+    }
+
+    public boolean isRightPressed() {
+        return this.isRightPressed;
+    }
+
+    public double xpos() {
+        return this.xpos;
+    }
+
+    public double ypos() {
+        return this.ypos;
+    }
+
+    public void setIgnoreFirstMove() {
+        this.ignoreFirstMove = true;
+    }
+
+    /**
+     * Returns true if the mouse is grabbed.
+     */
+    public boolean isMouseGrabbed() {
+        return this.mouseGrabbed;
+    }
+
+    /**
+     * Will set the focus to ingame if the Minecraft window is the active with focus. Also clears any GUI screen currently displayed
+     */
+    public void grabMouse() {
+        if (this.minecraft.isWindowActive()) {
+            if (!this.mouseGrabbed) {
+                if (!Minecraft.ON_OSX) {
+                    KeyMapping.setAll();
+                }
+
+                this.mouseGrabbed = true;
+                this.xpos = this.minecraft.getWindow().getScreenWidth() / 2;
+                this.ypos = this.minecraft.getWindow().getScreenHeight() / 2;
+                InputConstants.grabOrReleaseMouse(this.minecraft.getWindow().getWindow(), 212995, this.xpos, this.ypos);
+                this.minecraft.setScreen(null);
+                this.minecraft.missTime = 10000;
+                this.ignoreFirstMove = true;
+            }
+        }
+    }
+
+    /**
+     * Resets the player keystate, disables the ingame focus, and ungrabs the mouse cursor.
+     */
+    public void releaseMouse() {
+        if (this.mouseGrabbed) {
+            this.mouseGrabbed = false;
+            this.xpos = this.minecraft.getWindow().getScreenWidth() / 2;
+            this.ypos = this.minecraft.getWindow().getScreenHeight() / 2;
+            InputConstants.grabOrReleaseMouse(this.minecraft.getWindow().getWindow(), 212993, this.xpos, this.ypos);
+        }
+    }
+
+    public void cursorEntered() {
+        this.ignoreFirstMove = true;
+    }
+}
+

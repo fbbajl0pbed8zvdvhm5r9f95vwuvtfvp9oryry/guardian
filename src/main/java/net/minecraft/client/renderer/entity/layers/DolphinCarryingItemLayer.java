@@ -1,0 +1,52 @@
+package net.minecraft.client.renderer.entity.layers;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.DolphinModel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.block.model.ItemTransforms;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.animal.Dolphin;
+import net.minecraft.world.item.ItemStack;
+
+@Environment(EnvType.CLIENT)
+public class DolphinCarryingItemLayer extends RenderLayer<Dolphin, DolphinModel<Dolphin>> {
+    public DolphinCarryingItemLayer(RenderLayerParent<Dolphin, DolphinModel<Dolphin>> renderLayerParent) {
+        super(renderLayerParent);
+    }
+
+    public void render(
+        PoseStack matrixStack,
+        MultiBufferSource buffer,
+        int packedLight,
+        Dolphin livingEntity,
+        float limbSwing,
+        float limbSwingAmount,
+        float partialTicks,
+        float ageInTicks,
+        float netHeadYaw,
+        float headPitch
+    ) {
+        boolean bl = livingEntity.getMainArm() == HumanoidArm.RIGHT;
+        matrixStack.pushPose();
+        float f = 1.0F;
+        float g = -1.0F;
+        float h = Mth.abs(livingEntity.xRot) / 60.0F;
+        if (livingEntity.xRot < 0.0F) {
+            matrixStack.translate(0.0, 1.0F - h * 0.5F, -1.0F + h * 0.5F);
+        } else {
+            matrixStack.translate(0.0, 1.0F + h * 0.8F, -1.0F + h * 0.2F);
+        }
+
+        ItemStack itemStack = bl ? livingEntity.getMainHandItem() : livingEntity.getOffhandItem();
+        Minecraft.getInstance()
+            .getItemInHandRenderer()
+            .renderItem(livingEntity, itemStack, ItemTransforms.TransformType.GROUND, false, matrixStack, buffer, packedLight);
+        matrixStack.popPose();
+    }
+}
+

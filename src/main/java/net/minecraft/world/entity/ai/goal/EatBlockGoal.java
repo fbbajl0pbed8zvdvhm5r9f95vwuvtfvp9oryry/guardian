@@ -1,0 +1,109 @@
+package net.minecraft.world.entity.ai.goal;
+
+import java.util.EnumSet;
+import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
+
+public class EatBlockGoal extends Goal {
+    private static final Predicate<BlockState> IS_TALL_GRASS = BlockStatePredicate.forBlock(Blocks.GRASS);
+    /**
+     * The entity owner of this AITask
+     */
+    private final Mob mob;
+    /**
+     * The world the grass eater entity is eating from
+     */
+    private final Level level;
+    /**
+     * Number of ticks since the entity started to eat grass
+     */
+    private int eatAnimationTick;
+
+    public EatBlockGoal(Mob mob) {
+        this.mob = mob;
+        this.level = mob.level;
+        this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+    }
+
+    /**
+     * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
+     */
+    @Override
+    public boolean canUse() {
+        if (this.mob.getRandom().nextInt(this.mob.isBaby() ? 50 : 1000) != 0) {
+            return false;
+        }
+
+        BlockPos blockPos = this.mob.blockPosition();
+        return IS_TALL_GRASS.test(this.level.getBlockState(blockPos)) ? true : this.level.getBlockState(blockPos.below()).is(Blocks.GRASS_BLOCK);
+    }
+
+    /**
+     * Execute a one shot task or start executing a continuous task
+     */
+    @Override
+    public void start() {
+        this.eatAnimationTick = 40;
+        this.level.broadcastEntityEvent(this.mob, (byte)10);
+        this.mob.getNavigation().stop();
+    }
+
+    /**
+     * Reset the task's internal state. Called when this task is interrupted by another one
+     */
+    @Override
+    public void stop() {
+        this.eatAnimationTick = 0;
+    }
+
+    /**
+     * Returns whether an in-progress EntityAIBase should continue executing
+     */
+    @Override
+    public boolean canContinueToUse() {
+        return this.eatAnimationTick > 0;
+    }
+
+    /**
+     * Number of ticks since the entity started to eat grass
+     */
+    public int getEatAnimationTick() {
+        return this.eatAnimationTick;
+    }
+
+    /**
+     * Keep ticking a continuous task that has already been started
+     */
+    @Override
+    public void tick() {
+        this.eatAnimationTick = Math.max(0, this.eatAnimationTick - 1);
+        if (this.eatAnimationTick == 4) {
+            BlockPos blockPos = this.mob.blockPosition();
+            if (IS_TALL_GRASS.test(this.level.getBlockState(blockPos))) {
+                if (this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                    this.level.destroyBlock(blockPos, false);
+                }
+
+                this.mob.ate();
+            } else {
+                BlockPos blockPos2 = blockPos.below();
+                if (this.level.getBlockState(blockPos2).is(Blocks.GRASS_BLOCK)) {
+                    if (this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                        this.level.levelEvent(2001, blockPos2, Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
+                        this.level.setBlock(blockPos2, Blocks.DIRT.defaultBlockState(), 2);
+                    }
+
+                    this.mob.ate();
+                }
+            }
+        }
+    }
+}
+

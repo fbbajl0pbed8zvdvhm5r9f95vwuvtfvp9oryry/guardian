@@ -1,0 +1,110 @@
+package net.minecraft.world.level.storage.loot.functions;
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonSerializationContext;
+import java.util.Arrays;
+import java.util.List;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.GsonHelper;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.ValidationContext;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+
+/**
+ * LootItemFunction that sets the contents of a container such as a chest by setting the {@code BlocKEntityTag} of the stacks.
+ * The contents are based on a list of loot pools.
+ */
+public class SetContainerContents extends LootItemConditionalFunction {
+    private final List<LootPoolEntryContainer> entries;
+
+    private SetContainerContents(LootItemCondition[] conditions, List<LootPoolEntryContainer> list) {
+        super(conditions);
+        this.entries = ImmutableList.copyOf(list);
+    }
+
+    @Override
+    public LootItemFunctionType getType() {
+        return LootItemFunctions.SET_CONTENTS;
+    }
+
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
+    @Override
+    public ItemStack run(ItemStack stack, LootContext context) {
+        if (stack.isEmpty()) {
+            return stack;
+        }
+
+        NonNullList<ItemStack> nonNullList = NonNullList.create();
+        this.entries
+            .forEach(
+                lootPoolEntryContainer -> lootPoolEntryContainer.expand(
+                    context, lootPoolEntry -> lootPoolEntry.createItemStack(LootTable.createStackSplitter(nonNullList::add), context)
+                )
+            );
+        CompoundTag compoundTag = new CompoundTag();
+        ContainerHelper.saveAllItems(compoundTag, nonNullList);
+        CompoundTag compoundTag2 = stack.getOrCreateTag();
+        compoundTag2.put("BlockEntityTag", compoundTag.merge(compoundTag2.getCompound("BlockEntityTag")));
+        return stack;
+    }
+
+    /**
+     * Validate that this object is used correctly according to the given ValidationContext.
+     */
+    @Override
+    public void validate(ValidationContext context) {
+        super.validate(context);
+
+        for (int i = 0; i < this.entries.size(); i++) {
+            this.entries.get(i).validate(context.forChild(".entry[" + i + "]"));
+        }
+    }
+
+    public static SetContainerContents.Builder setContents() {
+        return new SetContainerContents.Builder();
+    }
+
+    public static class Builder extends LootItemConditionalFunction.Builder<SetContainerContents.Builder> {
+        private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
+
+        protected SetContainerContents.Builder getThis() {
+            return this;
+        }
+
+        public SetContainerContents.Builder withEntry(LootPoolEntryContainer.Builder<?> lootEntryBuilder) {
+            this.entries.add(lootEntryBuilder.build());
+            return this;
+        }
+
+        @Override
+        public LootItemFunction build() {
+            return new SetContainerContents(this.getConditions(), this.entries);
+        }
+    }
+
+    public static class Serializer extends LootItemConditionalFunction.Serializer<SetContainerContents> {
+        /**
+         * Serialize the value by putting its data into the JsonObject.
+         */
+        public void serialize(JsonObject json, SetContainerContents value, JsonSerializationContext serializationContext) {
+            super.serialize(json, value, serializationContext);
+            json.add("entries", serializationContext.serialize(value.entries));
+        }
+
+        public SetContainerContents deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
+            LootPoolEntryContainer[] lootPoolEntryContainers = GsonHelper.getAsObject(object, "entries", deserializationContext, LootPoolEntryContainer[].class);
+            return new SetContainerContents(conditions, Arrays.asList(lootPoolEntryContainers));
+        }
+    }
+}
+

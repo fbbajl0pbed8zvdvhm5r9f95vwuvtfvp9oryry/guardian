@@ -1,0 +1,220 @@
+package net.minecraft.world.inventory;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.world.item.alchemy.PotionUtils;
+
+public class BrewingStandMenu extends AbstractContainerMenu {
+    private final Container brewingStand;
+    private final ContainerData brewingStandData;
+    private final Slot ingredientSlot;
+
+    public BrewingStandMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, new SimpleContainer(5), new SimpleContainerData(2));
+    }
+
+    public BrewingStandMenu(int containerId, Inventory playerInventory, Container brewingStandContainer, ContainerData brewingStandData) {
+        super(MenuType.BREWING_STAND, containerId);
+        checkContainerSize(brewingStandContainer, 5);
+        checkContainerDataCount(brewingStandData, 2);
+        this.brewingStand = brewingStandContainer;
+        this.brewingStandData = brewingStandData;
+        this.addSlot(new BrewingStandMenu.PotionSlot(brewingStandContainer, 0, 56, 51));
+        this.addSlot(new BrewingStandMenu.PotionSlot(brewingStandContainer, 1, 79, 58));
+        this.addSlot(new BrewingStandMenu.PotionSlot(brewingStandContainer, 2, 102, 51));
+        this.ingredientSlot = this.addSlot(new BrewingStandMenu.IngredientsSlot(brewingStandContainer, 3, 79, 17));
+        this.addSlot(new BrewingStandMenu.FuelSlot(brewingStandContainer, 4, 17, 17));
+        this.addDataSlots(brewingStandData);
+
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+            }
+        }
+
+        for (int k = 0; k < 9; k++) {
+            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
+        }
+    }
+
+    /**
+     * Determines whether supplied player can use this container
+     */
+    @Override
+    public boolean stillValid(Player player) {
+        return this.brewingStand.stillValid(player);
+    }
+
+    /**
+     * Handle when the stack in slot {@code index} is shift-clicked. Normally this moves the stack between the player inventory and the other inventory(s).
+     */
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        ItemStack itemStack = ItemStack.EMPTY;
+        Slot slot = this.slots.get(index);
+        if (slot != null && slot.hasItem()) {
+            ItemStack itemStack2 = slot.getItem();
+            itemStack = itemStack2.copy();
+            if ((index < 0 || index > 2) && index != 3 && index != 4) {
+                if (BrewingStandMenu.FuelSlot.mayPlaceItem(itemStack)) {
+                    if (this.moveItemStackTo(itemStack2, 4, 5, false)
+                        || this.ingredientSlot.mayPlace(itemStack2) && !this.moveItemStackTo(itemStack2, 3, 4, false)) {
+                        return ItemStack.EMPTY;
+                    }
+                } else if (this.ingredientSlot.mayPlace(itemStack2)) {
+                    if (!this.moveItemStackTo(itemStack2, 3, 4, false)) {
+                        return ItemStack.EMPTY;
+                    }
+                } else if (BrewingStandMenu.PotionSlot.mayPlaceItem(itemStack) && itemStack.getCount() == 1) {
+                    if (!this.moveItemStackTo(itemStack2, 0, 3, false)) {
+                        return ItemStack.EMPTY;
+                    }
+                } else if (index >= 5 && index < 32) {
+                    if (!this.moveItemStackTo(itemStack2, 32, 41, false)) {
+                        return ItemStack.EMPTY;
+                    }
+                } else if (index >= 32 && index < 41) {
+                    if (!this.moveItemStackTo(itemStack2, 5, 32, false)) {
+                        return ItemStack.EMPTY;
+                    }
+                } else if (!this.moveItemStackTo(itemStack2, 5, 41, false)) {
+                    return ItemStack.EMPTY;
+                }
+            } else {
+                if (!this.moveItemStackTo(itemStack2, 5, 41, true)) {
+                    return ItemStack.EMPTY;
+                }
+
+                slot.onQuickCraft(itemStack2, itemStack);
+            }
+
+            if (itemStack2.isEmpty()) {
+                slot.set(ItemStack.EMPTY);
+            } else {
+                slot.setChanged();
+            }
+
+            if (itemStack2.getCount() == itemStack.getCount()) {
+                return ItemStack.EMPTY;
+            }
+
+            slot.onTake(player, itemStack2);
+        }
+
+        return itemStack;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getFuel() {
+        return this.brewingStandData.get(1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getBrewingTicks() {
+        return this.brewingStandData.get(0);
+    }
+
+    static class FuelSlot extends Slot {
+        public FuelSlot(Container container, int i, int j, int k) {
+            super(container, i, j, k);
+        }
+
+        /**
+         * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
+         */
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return mayPlaceItem(stack);
+        }
+
+        /**
+         * Returns true if the given ItemStack is usable as a fuel in the brewing stand.
+         */
+        public static boolean mayPlaceItem(ItemStack itemStack) {
+            return itemStack.getItem() == Items.BLAZE_POWDER;
+        }
+
+        /**
+         * Returns the maximum stack size for a given slot (usually the same as getInventoryStackLimit(), but 1 in the case of armor slots)
+         */
+        @Override
+        public int getMaxStackSize() {
+            return 64;
+        }
+    }
+
+    static class IngredientsSlot extends Slot {
+        public IngredientsSlot(Container container, int i, int j, int k) {
+            super(container, i, j, k);
+        }
+
+        /**
+         * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
+         */
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return PotionBrewing.isIngredient(stack);
+        }
+
+        /**
+         * Returns the maximum stack size for a given slot (usually the same as getInventoryStackLimit(), but 1 in the case of armor slots)
+         */
+        @Override
+        public int getMaxStackSize() {
+            return 64;
+        }
+    }
+
+    static class PotionSlot extends Slot {
+        public PotionSlot(Container container, int i, int j, int k) {
+            super(container, i, j, k);
+        }
+
+        /**
+         * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
+         */
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return mayPlaceItem(stack);
+        }
+
+        /**
+         * Returns the maximum stack size for a given slot (usually the same as getInventoryStackLimit(), but 1 in the case of armor slots)
+         */
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
+
+        @Override
+        public ItemStack onTake(Player player, ItemStack stack) {
+            Potion potion = PotionUtils.getPotion(stack);
+            if (player instanceof ServerPlayer) {
+                CriteriaTriggers.BREWED_POTION.trigger((ServerPlayer)player, potion);
+            }
+
+            super.onTake(player, stack);
+            return stack;
+        }
+
+        /**
+         * Returns true if this itemstack can be filled with a potion
+         */
+        public static boolean mayPlaceItem(ItemStack stack) {
+            Item item = stack.getItem();
+            return item == Items.POTION || item == Items.SPLASH_POTION || item == Items.LINGERING_POTION || item == Items.GLASS_BOTTLE;
+        }
+    }
+}
+

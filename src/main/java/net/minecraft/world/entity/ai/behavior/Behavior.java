@@ -1,0 +1,103 @@
+package net.minecraft.world.entity.ai.behavior;
+
+import java.util.Map;
+import java.util.Map.Entry;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.MemoryStatus;
+
+public abstract class Behavior<E extends LivingEntity> {
+    protected final Map<MemoryModuleType<?>, MemoryStatus> entryCondition;
+    private Behavior.Status status = Behavior.Status.STOPPED;
+    private long endTimestamp;
+    private final int minDuration;
+    private final int maxDuration;
+
+    public Behavior(Map<MemoryModuleType<?>, MemoryStatus> map) {
+        this(map, 60);
+    }
+
+    public Behavior(Map<MemoryModuleType<?>, MemoryStatus> map, int i) {
+        this(map, i, i);
+    }
+
+    public Behavior(Map<MemoryModuleType<?>, MemoryStatus> map, int i, int j) {
+        this.minDuration = i;
+        this.maxDuration = j;
+        this.entryCondition = map;
+    }
+
+    public Behavior.Status getStatus() {
+        return this.status;
+    }
+
+    public final boolean tryStart(ServerLevel level, E owner, long gameTime) {
+        if (this.hasRequiredMemories(owner) && this.checkExtraStartConditions(level, owner)) {
+            this.status = Behavior.Status.RUNNING;
+            int i = this.minDuration + level.getRandom().nextInt(this.maxDuration + 1 - this.minDuration);
+            this.endTimestamp = gameTime + i;
+            this.start(level, owner, gameTime);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    protected void start(ServerLevel level, E entity, long gameTime) {
+    }
+
+    public final void tickOrStop(ServerLevel level, E entity, long gameTime) {
+        if (!this.timedOut(gameTime) && this.canStillUse(level, entity, gameTime)) {
+            this.tick(level, entity, gameTime);
+        } else {
+            this.doStop(level, entity, gameTime);
+        }
+    }
+
+    protected void tick(ServerLevel level, E owner, long gameTime) {
+    }
+
+    public final void doStop(ServerLevel level, E entity, long gameTime) {
+        this.status = Behavior.Status.STOPPED;
+        this.stop(level, entity, gameTime);
+    }
+
+    protected void stop(ServerLevel level, E entity, long gameTime) {
+    }
+
+    protected boolean canStillUse(ServerLevel level, E entity, long gameTime) {
+        return false;
+    }
+
+    protected boolean timedOut(long gameTime) {
+        return gameTime > this.endTimestamp;
+    }
+
+    protected boolean checkExtraStartConditions(ServerLevel level, E owner) {
+        return true;
+    }
+
+    @Override
+    public String toString() {
+        return this.getClass().getSimpleName();
+    }
+
+    private boolean hasRequiredMemories(E owner) {
+        for (Entry<MemoryModuleType<?>, MemoryStatus> entry : this.entryCondition.entrySet()) {
+            MemoryModuleType<?> memoryModuleType = entry.getKey();
+            MemoryStatus memoryStatus = entry.getValue();
+            if (!owner.getBrain().checkMemory(memoryModuleType, memoryStatus)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public enum Status {
+        STOPPED,
+        RUNNING;
+    }
+}
+

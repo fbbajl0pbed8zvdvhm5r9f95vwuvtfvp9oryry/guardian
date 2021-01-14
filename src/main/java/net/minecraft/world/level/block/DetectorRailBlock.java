@@ -1,0 +1,308 @@
+package net.minecraft.world.level.block;
+
+import java.util.List;
+import java.util.Random;
+import java.util.function.Predicate;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.phys.AABB;
+
+public class DetectorRailBlock extends BaseRailBlock {
+    public static final EnumProperty<RailShape> SHAPE = BlockStateProperties.RAIL_SHAPE_STRAIGHT;
+    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+
+    public DetectorRailBlock(BlockBehaviour.Properties properties) {
+        super(true, properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(POWERED, false).setValue(SHAPE, RailShape.NORTH_SOUTH));
+    }
+
+    /**
+     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * @deprecated call via {@link IBlockState#canProvidePower()} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public boolean isSignalSource(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (!level.isClientSide) {
+            if (!state.getValue(POWERED)) {
+                this.checkPressed(level, pos, state);
+            }
+        }
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+        if (state.getValue(POWERED)) {
+            this.checkPressed(level, pos, state);
+        }
+    }
+
+    /**
+     * @deprecated call via {@link IBlockState#getWeakPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
+        return blockState.getValue(POWERED) ? 15 : 0;
+    }
+
+    /**
+     * @deprecated call via {@link IBlockState#getStrongPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
+        if (!blockState.getValue(POWERED)) {
+            return 0;
+        } else {
+            return side == Direction.UP ? 15 : 0;
+        }
+    }
+
+    private void checkPressed(Level level, BlockPos pos, BlockState state) {
+        if (this.canSurvive(state, level, pos)) {
+            boolean bl = state.getValue(POWERED);
+            boolean bl2 = false;
+            List<AbstractMinecart> list = this.getInteractingMinecartOfType(level, pos, AbstractMinecart.class, null);
+            if (!list.isEmpty()) {
+                bl2 = true;
+            }
+
+            if (bl2 && !bl) {
+                BlockState blockState = state.setValue(POWERED, true);
+                level.setBlock(pos, blockState, 3);
+                this.updatePowerToConnected(level, pos, blockState, true);
+                level.updateNeighborsAt(pos, this);
+                level.updateNeighborsAt(pos.below(), this);
+                level.setBlocksDirty(pos, state, blockState);
+            }
+
+            if (!bl2 && bl) {
+                BlockState blockState2 = state.setValue(POWERED, false);
+                level.setBlock(pos, blockState2, 3);
+                this.updatePowerToConnected(level, pos, blockState2, false);
+                level.updateNeighborsAt(pos, this);
+                level.updateNeighborsAt(pos.below(), this);
+                level.setBlocksDirty(pos, state, blockState2);
+            }
+
+            if (bl2) {
+                level.getBlockTicks().scheduleTick(pos, this, 20);
+            }
+
+            level.updateNeighbourForOutputSignal(pos, this);
+        }
+    }
+
+    protected void updatePowerToConnected(Level level, BlockPos pos, BlockState state, boolean powered) {
+        RailState railState = new RailState(level, pos, state);
+
+        for (BlockPos blockPos : railState.getConnections()) {
+            BlockState blockState = level.getBlockState(blockPos);
+            blockState.neighborChanged(level, blockPos, blockState.getBlock(), pos, false);
+        }
+    }
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+        if (!oldState.is(state.getBlock())) {
+            this.checkPressed(level, pos, this.updateState(state, level, pos, isMoving));
+        }
+    }
+
+    @Override
+    public Property<RailShape> getShapeProperty() {
+        return SHAPE;
+    }
+
+    /**
+     * @deprecated call via {@link IBlockState#hasComparatorInputOverride()} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    /**
+     * @deprecated call via {@link IBlockState#getComparatorInputOverride(World,BlockPos)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
+        if (blockState.getValue(POWERED)) {
+            List<MinecartCommandBlock> list = this.getInteractingMinecartOfType(level, pos, MinecartCommandBlock.class, null);
+            if (!list.isEmpty()) {
+                return list.get(0).getCommandBlock().getSuccessCount();
+            }
+
+            List<AbstractMinecart> list2 = this.getInteractingMinecartOfType(level, pos, AbstractMinecart.class, EntitySelector.CONTAINER_ENTITY_SELECTOR);
+            if (!list2.isEmpty()) {
+                return AbstractContainerMenu.getRedstoneSignalFromContainer((Container)list2.get(0));
+            }
+        }
+
+        return 0;
+    }
+
+    protected <T extends AbstractMinecart> List<T> getInteractingMinecartOfType(
+        Level level, BlockPos pos, Class<T> cartType, @Nullable Predicate<Entity> filter
+    ) {
+        return level.getEntitiesOfClass(cartType, this.getSearchBB(pos), filter);
+    }
+
+    private AABB getSearchBB(BlockPos pos) {
+        double d = 0.2;
+        return new AABB(pos.getX() + 0.2, pos.getY(), pos.getZ() + 0.2, pos.getX() + 1 - 0.2, pos.getY() + 1 - 0.2, pos.getZ() + 1 - 0.2);
+    }
+
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        switch (rotation) {
+            case CLOCKWISE_180:
+                switch ((RailShape)state.getValue(SHAPE)) {
+                    case ASCENDING_EAST:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_WEST);
+                    case ASCENDING_WEST:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_EAST);
+                    case ASCENDING_NORTH:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_SOUTH);
+                    case ASCENDING_SOUTH:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_NORTH);
+                    case SOUTH_EAST:
+                        return state.setValue(SHAPE, RailShape.NORTH_WEST);
+                    case SOUTH_WEST:
+                        return state.setValue(SHAPE, RailShape.NORTH_EAST);
+                    case NORTH_WEST:
+                        return state.setValue(SHAPE, RailShape.SOUTH_EAST);
+                    case NORTH_EAST:
+                        return state.setValue(SHAPE, RailShape.SOUTH_WEST);
+                }
+            case COUNTERCLOCKWISE_90:
+                switch ((RailShape)state.getValue(SHAPE)) {
+                    case ASCENDING_EAST:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_NORTH);
+                    case ASCENDING_WEST:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_SOUTH);
+                    case ASCENDING_NORTH:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_WEST);
+                    case ASCENDING_SOUTH:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_EAST);
+                    case SOUTH_EAST:
+                        return state.setValue(SHAPE, RailShape.NORTH_EAST);
+                    case SOUTH_WEST:
+                        return state.setValue(SHAPE, RailShape.SOUTH_EAST);
+                    case NORTH_WEST:
+                        return state.setValue(SHAPE, RailShape.SOUTH_WEST);
+                    case NORTH_EAST:
+                        return state.setValue(SHAPE, RailShape.NORTH_WEST);
+                    case NORTH_SOUTH:
+                        return state.setValue(SHAPE, RailShape.EAST_WEST);
+                    case EAST_WEST:
+                        return state.setValue(SHAPE, RailShape.NORTH_SOUTH);
+                }
+            case CLOCKWISE_90:
+                switch ((RailShape)state.getValue(SHAPE)) {
+                    case ASCENDING_EAST:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_SOUTH);
+                    case ASCENDING_WEST:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_NORTH);
+                    case ASCENDING_NORTH:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_EAST);
+                    case ASCENDING_SOUTH:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_WEST);
+                    case SOUTH_EAST:
+                        return state.setValue(SHAPE, RailShape.SOUTH_WEST);
+                    case SOUTH_WEST:
+                        return state.setValue(SHAPE, RailShape.NORTH_WEST);
+                    case NORTH_WEST:
+                        return state.setValue(SHAPE, RailShape.NORTH_EAST);
+                    case NORTH_EAST:
+                        return state.setValue(SHAPE, RailShape.SOUTH_EAST);
+                    case NORTH_SOUTH:
+                        return state.setValue(SHAPE, RailShape.EAST_WEST);
+                    case EAST_WEST:
+                        return state.setValue(SHAPE, RailShape.NORTH_SOUTH);
+                }
+            default:
+                return state;
+        }
+    }
+
+    /**
+     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
+     * @deprecated call via {@link IBlockState#withMirror(Mirror)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        RailShape railShape = state.getValue(SHAPE);
+        switch (mirror) {
+            case LEFT_RIGHT:
+                switch (railShape) {
+                    case ASCENDING_NORTH:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_SOUTH);
+                    case ASCENDING_SOUTH:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_NORTH);
+                    case SOUTH_EAST:
+                        return state.setValue(SHAPE, RailShape.NORTH_EAST);
+                    case SOUTH_WEST:
+                        return state.setValue(SHAPE, RailShape.NORTH_WEST);
+                    case NORTH_WEST:
+                        return state.setValue(SHAPE, RailShape.SOUTH_WEST);
+                    case NORTH_EAST:
+                        return state.setValue(SHAPE, RailShape.SOUTH_EAST);
+                    default:
+                        return super.mirror(state, mirror);
+                }
+            case FRONT_BACK:
+                switch (railShape) {
+                    case ASCENDING_EAST:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_WEST);
+                    case ASCENDING_WEST:
+                        return state.setValue(SHAPE, RailShape.ASCENDING_EAST);
+                    case ASCENDING_NORTH:
+                    case ASCENDING_SOUTH:
+                    default:
+                        break;
+                    case SOUTH_EAST:
+                        return state.setValue(SHAPE, RailShape.SOUTH_WEST);
+                    case SOUTH_WEST:
+                        return state.setValue(SHAPE, RailShape.SOUTH_EAST);
+                    case NORTH_WEST:
+                        return state.setValue(SHAPE, RailShape.NORTH_EAST);
+                    case NORTH_EAST:
+                        return state.setValue(SHAPE, RailShape.NORTH_WEST);
+                }
+        }
+
+        return super.mirror(state, mirror);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(SHAPE, POWERED);
+    }
+}
+

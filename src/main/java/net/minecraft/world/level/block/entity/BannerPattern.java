@@ -1,0 +1,128 @@
+package net.minecraft.world.level.block.entity;
+
+import com.google.common.collect.Lists;
+import java.util.Arrays;
+import java.util.List;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeColor;
+import org.apache.commons.lang3.tuple.Pair;
+
+public enum BannerPattern {
+    BASE("base", "b", false),
+    SQUARE_BOTTOM_LEFT("square_bottom_left", "bl"),
+    SQUARE_BOTTOM_RIGHT("square_bottom_right", "br"),
+    SQUARE_TOP_LEFT("square_top_left", "tl"),
+    SQUARE_TOP_RIGHT("square_top_right", "tr"),
+    STRIPE_BOTTOM("stripe_bottom", "bs"),
+    STRIPE_TOP("stripe_top", "ts"),
+    STRIPE_LEFT("stripe_left", "ls"),
+    STRIPE_RIGHT("stripe_right", "rs"),
+    STRIPE_CENTER("stripe_center", "cs"),
+    STRIPE_MIDDLE("stripe_middle", "ms"),
+    STRIPE_DOWNRIGHT("stripe_downright", "drs"),
+    STRIPE_DOWNLEFT("stripe_downleft", "dls"),
+    STRIPE_SMALL("small_stripes", "ss"),
+    CROSS("cross", "cr"),
+    STRAIGHT_CROSS("straight_cross", "sc"),
+    TRIANGLE_BOTTOM("triangle_bottom", "bt"),
+    TRIANGLE_TOP("triangle_top", "tt"),
+    TRIANGLES_BOTTOM("triangles_bottom", "bts"),
+    TRIANGLES_TOP("triangles_top", "tts"),
+    DIAGONAL_LEFT("diagonal_left", "ld"),
+    DIAGONAL_RIGHT("diagonal_up_right", "rd"),
+    DIAGONAL_LEFT_MIRROR("diagonal_up_left", "lud"),
+    DIAGONAL_RIGHT_MIRROR("diagonal_right", "rud"),
+    CIRCLE_MIDDLE("circle", "mc"),
+    RHOMBUS_MIDDLE("rhombus", "mr"),
+    HALF_VERTICAL("half_vertical", "vh"),
+    HALF_HORIZONTAL("half_horizontal", "hh"),
+    HALF_VERTICAL_MIRROR("half_vertical_right", "vhr"),
+    HALF_HORIZONTAL_MIRROR("half_horizontal_bottom", "hhb"),
+    BORDER("border", "bo"),
+    CURLY_BORDER("curly_border", "cbo"),
+    GRADIENT("gradient", "gra"),
+    GRADIENT_UP("gradient_up", "gru"),
+    BRICKS("bricks", "bri"),
+    GLOBE("globe", "glb", true),
+    CREEPER("creeper", "cre", true),
+    SKULL("skull", "sku", true),
+    FLOWER("flower", "flo", true),
+    MOJANG("mojang", "moj", true),
+    PIGLIN("piglin", "pig", true);
+
+    private static final BannerPattern[] VALUES = values();
+    public static final int COUNT = VALUES.length;
+    public static final int PATTERN_ITEM_COUNT = (int)Arrays.stream(VALUES).filter(pattern -> pattern.hasPatternItem).count();
+    public static final int AVAILABLE_PATTERNS = COUNT - PATTERN_ITEM_COUNT - 1;
+    private final boolean hasPatternItem;
+    private final String filename;
+    private final String hashname;
+
+    BannerPattern(String filename, String hashname) {
+        this(filename, hashname, false);
+    }
+
+    BannerPattern(String filename, String hashname, boolean hasPatternItem) {
+        this.filename = filename;
+        this.hashname = hashname;
+        this.hasPatternItem = hasPatternItem;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ResourceLocation location(boolean isBanner) {
+        String string = isBanner ? "banner" : "shield";
+        return new ResourceLocation("entity/" + string + "/" + this.getFilename());
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getFilename() {
+        return this.filename;
+    }
+
+    public String getHashname() {
+        return this.hashname;
+    }
+
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public static BannerPattern byHash(String hash) {
+        for (BannerPattern bannerPattern : values()) {
+            if (bannerPattern.hashname.equals(hash)) {
+                return bannerPattern;
+            }
+        }
+
+        return null;
+    }
+
+    public static class Builder {
+        private final List<Pair<BannerPattern, DyeColor>> patterns = Lists.newArrayList();
+
+        public BannerPattern.Builder addPattern(BannerPattern pattern, DyeColor color) {
+            this.patterns.add(Pair.of(pattern, color));
+            return this;
+        }
+
+        /**
+         * Creates the NBT data for the patterns.
+         */
+        public ListTag toListTag() {
+            ListTag listTag = new ListTag();
+
+            for (Pair<BannerPattern, DyeColor> pair : this.patterns) {
+                CompoundTag compoundTag = new CompoundTag();
+                compoundTag.putString("Pattern", pair.getLeft().hashname);
+                compoundTag.putInt("Color", pair.getRight().getId());
+                listTag.add(compoundTag);
+            }
+
+            return listTag;
+        }
+    }
+}
+

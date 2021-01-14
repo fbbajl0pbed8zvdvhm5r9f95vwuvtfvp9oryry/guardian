@@ -1,0 +1,175 @@
+package net.minecraft.world.level.block;
+
+import java.util.List;
+import java.util.Random;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.TickPriority;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.ComparatorMode;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+
+public class ComparatorBlock extends DiodeBlock implements EntityBlock {
+    public static final EnumProperty<ComparatorMode> MODE = BlockStateProperties.MODE_COMPARATOR;
+
+    public ComparatorBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false).setValue(MODE, ComparatorMode.COMPARE));
+    }
+
+    @Override
+    protected int getDelay(BlockState state) {
+        return 2;
+    }
+
+    @Override
+    protected int getOutputSignal(BlockGetter level, BlockPos pos, BlockState state) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        return blockEntity instanceof ComparatorBlockEntity ? ((ComparatorBlockEntity)blockEntity).getOutputSignal() : 0;
+    }
+
+    private int calculateOutputSignal(Level level, BlockPos pos, BlockState state) {
+        return state.getValue(MODE) == ComparatorMode.SUBTRACT
+            ? Math.max(this.getInputSignal(level, pos, state) - this.getAlternateSignal(level, pos, state), 0)
+            : this.getInputSignal(level, pos, state);
+    }
+
+    @Override
+    protected boolean shouldTurnOn(Level level, BlockPos pos, BlockState state) {
+        int i = this.getInputSignal(level, pos, state);
+        if (i == 0) {
+            return false;
+        }
+
+        int j = this.getAlternateSignal(level, pos, state);
+        return i > j ? true : i == j && state.getValue(MODE) == ComparatorMode.COMPARE;
+    }
+
+    @Override
+    protected int getInputSignal(Level level, BlockPos pos, BlockState state) {
+        int i = super.getInputSignal(level, pos, state);
+        Direction direction = state.getValue(FACING);
+        BlockPos blockPos = pos.relative(direction);
+        BlockState blockState = level.getBlockState(blockPos);
+        if (blockState.hasAnalogOutputSignal()) {
+            i = blockState.getAnalogOutputSignal(level, blockPos);
+        } else if (i < 15 && blockState.isRedstoneConductor(level, blockPos)) {
+            blockPos = blockPos.relative(direction);
+            blockState = level.getBlockState(blockPos);
+            ItemFrame itemFrame = this.getItemFrame(level, direction, blockPos);
+            int j = Math.max(
+                itemFrame == null ? Integer.MIN_VALUE : itemFrame.getAnalogOutput(),
+                blockState.hasAnalogOutputSignal() ? blockState.getAnalogOutputSignal(level, blockPos) : Integer.MIN_VALUE
+            );
+            if (j != Integer.MIN_VALUE) {
+                i = j;
+            }
+        }
+
+        return i;
+    }
+
+    @Nullable
+    private ItemFrame getItemFrame(Level level, Direction facing, BlockPos pos) {
+        List<ItemFrame> list = level.getEntitiesOfClass(
+            ItemFrame.class,
+            new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1),
+            itemFrame -> itemFrame != null && itemFrame.getDirection() == facing
+        );
+        return list.size() == 1 ? list.get(0) : null;
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!player.abilities.mayBuild) {
+            return InteractionResult.PASS;
+        }
+
+        state = state.cycle(MODE);
+        float f = state.getValue(MODE) == ComparatorMode.SUBTRACT ? 0.55F : 0.5F;
+        level.playSound(player, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.3F, f);
+        level.setBlock(pos, state, 2);
+        this.refreshOutputState(level, pos, state);
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void checkTickOnNeighbor(Level level, BlockPos pos, BlockState state) {
+        if (!level.getBlockTicks().willTickThisTick(pos, this)) {
+            int i = this.calculateOutputSignal(level, pos, state);
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            int j = blockEntity instanceof ComparatorBlockEntity ? ((ComparatorBlockEntity)blockEntity).getOutputSignal() : 0;
+            if (i != j || state.getValue(POWERED) != this.shouldTurnOn(level, pos, state)) {
+                TickPriority tickPriority = this.shouldPrioritize(level, pos, state) ? TickPriority.HIGH : TickPriority.NORMAL;
+                level.getBlockTicks().scheduleTick(pos, this, 2, tickPriority);
+            }
+        }
+    }
+
+    private void refreshOutputState(Level level, BlockPos pos, BlockState state) {
+        int i = this.calculateOutputSignal(level, pos, state);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        int j = 0;
+        if (blockEntity instanceof ComparatorBlockEntity) {
+            ComparatorBlockEntity comparatorBlockEntity = (ComparatorBlockEntity)blockEntity;
+            j = comparatorBlockEntity.getOutputSignal();
+            comparatorBlockEntity.setOutputSignal(i);
+        }
+
+        if (j != i || state.getValue(MODE) == ComparatorMode.COMPARE) {
+            boolean bl = this.shouldTurnOn(level, pos, state);
+            boolean bl2 = state.getValue(POWERED);
+            if (bl2 && !bl) {
+                level.setBlock(pos, state.setValue(POWERED, false), 2);
+            } else if (!bl2 && bl) {
+                level.setBlock(pos, state.setValue(POWERED, true), 2);
+            }
+
+            this.updateNeighborsInFront(level, pos, state);
+        }
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+        this.refreshOutputState(level, pos, state);
+    }
+
+    /**
+     * Called on server when World#addBlockEvent is called. If server returns true, then also called on the client. On the Server, this may perform additional changes to the world, like pistons replacing the block with an extended base. On the client, the update may involve replacing tile entities or effects such as sounds or particles
+     * @deprecated call via {@link IBlockState#onBlockEventReceived(World,BlockPos,int,int)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+        super.triggerEvent(state, level, pos, id, param);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        return blockEntity != null && blockEntity.triggerEvent(id, param);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
+        return new ComparatorBlockEntity();
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, MODE, POWERED);
+    }
+}
+

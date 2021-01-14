@@ -1,0 +1,209 @@
+package net.minecraft.world.level.block;
+
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import java.util.Map;
+import java.util.Random;
+import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockSource;
+import net.minecraft.core.BlockSourceImpl;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
+import net.minecraft.core.PositionImpl;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.entity.DropperBlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+public class DispenserBlock extends BaseEntityBlock {
+    public static final DirectionProperty FACING = DirectionalBlock.FACING;
+    public static final BooleanProperty TRIGGERED = BlockStateProperties.TRIGGERED;
+    /**
+     * Registry for all dispense behaviors.
+     */
+    private static final Map<Item, DispenseItemBehavior> DISPENSER_REGISTRY = Util.make(
+        new Object2ObjectOpenHashMap<>(), map -> map.defaultReturnValue(new DefaultDispenseItemBehavior())
+    );
+
+    public static void registerBehavior(ItemLike item, DispenseItemBehavior behavior) {
+        DISPENSER_REGISTRY.put(item.asItem(), behavior);
+    }
+
+    protected DispenserBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TRIGGERED, false));
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof DispenserBlockEntity) {
+            player.openMenu((DispenserBlockEntity)blockEntity);
+            if (blockEntity instanceof DropperBlockEntity) {
+                player.awardStat(Stats.INSPECT_DROPPER);
+            } else {
+                player.awardStat(Stats.INSPECT_DISPENSER);
+            }
+        }
+
+        return InteractionResult.CONSUME;
+    }
+
+    protected void dispenseFrom(ServerLevel level, BlockPos pos) {
+        BlockSourceImpl blockSourceImpl = new BlockSourceImpl(level, pos);
+        DispenserBlockEntity dispenserBlockEntity = blockSourceImpl.getEntity();
+        int i = dispenserBlockEntity.getRandomSlot();
+        if (i < 0) {
+            level.levelEvent(1001, pos, 0);
+        } else {
+            ItemStack itemStack = dispenserBlockEntity.getItem(i);
+            DispenseItemBehavior dispenseItemBehavior = this.getDispenseMethod(itemStack);
+            if (dispenseItemBehavior != DispenseItemBehavior.NOOP) {
+                dispenserBlockEntity.setItem(i, dispenseItemBehavior.dispense(blockSourceImpl, itemStack));
+            }
+        }
+    }
+
+    protected DispenseItemBehavior getDispenseMethod(ItemStack stack) {
+        return DISPENSER_REGISTRY.get(stack.getItem());
+    }
+
+    @Override
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+        boolean bl = level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above());
+        boolean bl2 = state.getValue(TRIGGERED);
+        if (bl && !bl2) {
+            level.getBlockTicks().scheduleTick(pos, this, 4);
+            level.setBlock(pos, state.setValue(TRIGGERED, true), 4);
+        } else if (!bl && bl2) {
+            level.setBlock(pos, state.setValue(TRIGGERED, false), 4);
+        }
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+        this.dispenseFrom(level, pos);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
+        return new DispenserBlockEntity();
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getNearestLookingDirection().getOpposite());
+    }
+
+    /**
+     * Called by ItemBlocks after a block is set in the world, to allow post-place logic
+     */
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        if (stack.hasCustomHoverName()) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof DispenserBlockEntity) {
+                ((DispenserBlockEntity)blockEntity).setCustomName(stack.getHoverName());
+            }
+        }
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock())) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof DispenserBlockEntity) {
+                Containers.dropContents(level, pos, (DispenserBlockEntity)blockEntity);
+                level.updateNeighbourForOutputSignal(pos, this);
+            }
+
+            super.onRemove(state, level, pos, newState, isMoving);
+        }
+    }
+
+    /**
+     * @return the position where the dispenser at the given position should dispense to.
+     */
+    public static Position getDispensePosition(BlockSource blockSource) {
+        Direction direction = blockSource.getBlockState().getValue(FACING);
+        double d = blockSource.x() + 0.7 * direction.getStepX();
+        double e = blockSource.y() + 0.7 * direction.getStepY();
+        double f = blockSource.z() + 0.7 * direction.getStepZ();
+        return new PositionImpl(d, e, f);
+    }
+
+    /**
+     * @deprecated call via {@link IBlockState#hasComparatorInputOverride()} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    /**
+     * @deprecated call via {@link IBlockState#getComparatorInputOverride(World,BlockPos)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
+        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
+    }
+
+    /**
+     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
+     * @deprecated call via {@link IBlockState#getRenderType()} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    /**
+     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
+     * @deprecated call via {@link IBlockState#withMirror(Mirror)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, TRIGGERED);
+    }
+}
+

@@ -1,0 +1,40 @@
+package net.minecraft.world.level.block;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+
+public class SoulFireBlock extends BaseFireBlock {
+    public SoulFireBlock(BlockBehaviour.Properties properties) {
+        super(properties, 2.0F);
+    }
+
+    /**
+     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific face passed in.
+     */
+    @Override
+    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+        return this.canSurvive(state, level, currentPos) ? this.defaultBlockState() : Blocks.AIR.defaultBlockState();
+    }
+
+    @Override
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        return canSurviveOnBlock(level.getBlockState(pos.below()).getBlock());
+    }
+
+    public static boolean canSurviveOnBlock(Block block) {
+        return block.is(BlockTags.SOUL_FIRE_BASE_BLOCKS);
+    }
+
+    @Override
+    protected boolean canBurn(BlockState state) {
+        return true;
+    }
+}
+

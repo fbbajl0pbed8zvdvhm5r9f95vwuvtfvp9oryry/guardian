@@ -1,0 +1,100 @@
+package net.minecraft.client.multiplayer;
+
+import com.google.common.collect.Maps;
+import java.util.Map;
+import java.util.Map.Entry;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementList;
+import net.minecraft.advancements.AdvancementProgress;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.AdvancementToast;
+import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
+import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
+import net.minecraft.resources.ResourceLocation;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+@Environment(EnvType.CLIENT)
+public class ClientAdvancements {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private final Minecraft minecraft;
+    private final AdvancementList advancements = new AdvancementList();
+    private final Map<Advancement, AdvancementProgress> progress = Maps.newHashMap();
+    @Nullable
+    private ClientAdvancements.Listener listener;
+    @Nullable
+    private Advancement selectedTab;
+
+    public ClientAdvancements(Minecraft minecraft) {
+        this.minecraft = minecraft;
+    }
+
+    public void update(ClientboundUpdateAdvancementsPacket packet) {
+        if (packet.shouldReset()) {
+            this.advancements.clear();
+            this.progress.clear();
+        }
+
+        this.advancements.remove(packet.getRemoved());
+        this.advancements.add(packet.getAdded());
+
+        for (Entry<ResourceLocation, AdvancementProgress> entry : packet.getProgress().entrySet()) {
+            Advancement advancement = this.advancements.get(entry.getKey());
+            if (advancement != null) {
+                AdvancementProgress advancementProgress = entry.getValue();
+                advancementProgress.update(advancement.getCriteria(), advancement.getRequirements());
+                this.progress.put(advancement, advancementProgress);
+                if (this.listener != null) {
+                    this.listener.onUpdateAdvancementProgress(advancement, advancementProgress);
+                }
+
+                if (!packet.shouldReset() && advancementProgress.isDone() && advancement.getDisplay() != null && advancement.getDisplay().shouldShowToast()) {
+                    this.minecraft.getToasts().addToast(new AdvancementToast(advancement));
+                }
+            } else {
+                LOGGER.warn("Server informed client about progress for unknown advancement {}", entry.getKey());
+            }
+        }
+    }
+
+    public AdvancementList getAdvancements() {
+        return this.advancements;
+    }
+
+    public void setSelectedTab(@Nullable Advancement advancement, boolean tellServer) {
+        ClientPacketListener clientPacketListener = this.minecraft.getConnection();
+        if (clientPacketListener != null && advancement != null && tellServer) {
+            clientPacketListener.send(ServerboundSeenAdvancementsPacket.openedTab(advancement));
+        }
+
+        if (this.selectedTab != advancement) {
+            this.selectedTab = advancement;
+            if (this.listener != null) {
+                this.listener.onSelectedTabChanged(advancement);
+            }
+        }
+    }
+
+    public void setListener(@Nullable ClientAdvancements.Listener listener) {
+        this.listener = listener;
+        this.advancements.setListener(listener);
+        if (listener != null) {
+            for (Entry<Advancement, AdvancementProgress> entry : this.progress.entrySet()) {
+                listener.onUpdateAdvancementProgress(entry.getKey(), entry.getValue());
+            }
+
+            listener.onSelectedTabChanged(this.selectedTab);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface Listener extends AdvancementList.Listener {
+        void onUpdateAdvancementProgress(Advancement advancement, AdvancementProgress progress);
+
+        void onSelectedTabChanged(@Nullable Advancement advancement);
+    }
+}
+

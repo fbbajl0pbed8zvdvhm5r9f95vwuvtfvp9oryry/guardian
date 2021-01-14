@@ -1,0 +1,69 @@
+package net.minecraft.client.renderer.entity;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Vector3f;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.model.ArmorStandArmorModel;
+import net.minecraft.client.model.ArmorStandModel;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
+import net.minecraft.client.renderer.entity.layers.ElytraLayer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.decoration.ArmorStand;
+
+@Environment(EnvType.CLIENT)
+public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorStandArmorModel> {
+    /**
+     * A constant instance of the armor stand texture, wrapped inside a ResourceLocation wrapper.
+     */
+    public static final ResourceLocation DEFAULT_SKIN_LOCATION = new ResourceLocation("textures/entity/armorstand/wood.png");
+
+    public ArmorStandRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new ArmorStandModel(), 0.0F);
+        this.addLayer(new HumanoidArmorLayer<>(this, new ArmorStandArmorModel(0.5F), new ArmorStandArmorModel(1.0F)));
+        this.addLayer(new ItemInHandLayer<>(this));
+        this.addLayer(new ElytraLayer<>(this));
+        this.addLayer(new CustomHeadLayer<>(this));
+    }
+
+    /**
+     * Returns the location of an entity's texture.
+     */
+    public ResourceLocation getTextureLocation(ArmorStand entity) {
+        return DEFAULT_SKIN_LOCATION;
+    }
+
+    protected void setupRotations(ArmorStand entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
+        matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - rotationYaw));
+        float f = (float)(entityLiving.level.getGameTime() - entityLiving.lastHit) + partialTicks;
+        if (f < 5.0F) {
+            matrixStack.mulPose(Vector3f.YP.rotationDegrees(Mth.sin(f / 1.5F * (float) Math.PI) * 3.0F));
+        }
+    }
+
+    protected boolean shouldShowName(ArmorStand entity) {
+        double d = this.entityRenderDispatcher.distanceToSqr(entity);
+        float f = entity.isCrouching() ? 32.0F : 64.0F;
+        return d >= f * f ? false : entity.isCustomNameVisible();
+    }
+
+    @Nullable
+    protected RenderType getRenderType(ArmorStand armorStand, boolean bl, boolean bl2, boolean bl3) {
+        if (!armorStand.isMarker()) {
+            return super.getRenderType(armorStand, bl, bl2, bl3);
+        } else {
+            ResourceLocation resourceLocation = this.getTextureLocation(armorStand);
+            if (bl2) {
+                return RenderType.entityTranslucent(resourceLocation, false);
+            } else {
+                return bl ? RenderType.entityCutoutNoCull(resourceLocation, false) : null;
+            }
+        }
+    }
+}
+

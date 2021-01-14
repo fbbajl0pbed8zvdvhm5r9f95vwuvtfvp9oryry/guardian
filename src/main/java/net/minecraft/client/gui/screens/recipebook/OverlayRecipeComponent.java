@@ -1,0 +1,277 @@
+package net.minecraft.client.gui.screens.recipebook;
+
+import com.google.common.collect.Lists;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Widget;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.recipebook.PlaceRecipe;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.inventory.AbstractFurnaceMenu;
+import net.minecraft.world.inventory.RecipeBookMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+
+@Environment(EnvType.CLIENT)
+public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiEventListener {
+    private static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
+    private final List<OverlayRecipeComponent.OverlayRecipeButton> recipeButtons = Lists.newArrayList();
+    private boolean isVisible;
+    private int x;
+    private int y;
+    private Minecraft minecraft;
+    private RecipeCollection collection;
+    private Recipe<?> lastRecipeClicked;
+    private float time;
+    private boolean isFurnaceMenu;
+
+    public void init(Minecraft minecraft, RecipeCollection recipeCollection, int i, int j, int k, int l, float f) {
+        this.minecraft = minecraft;
+        this.collection = recipeCollection;
+        if (minecraft.player.containerMenu instanceof AbstractFurnaceMenu) {
+            this.isFurnaceMenu = true;
+        }
+
+        boolean bl = minecraft.player.getRecipeBook().isFiltering((RecipeBookMenu<?>)minecraft.player.containerMenu);
+        List<Recipe<?>> list = recipeCollection.getDisplayRecipes(true);
+        List<Recipe<?>> list2 = bl ? Collections.emptyList() : recipeCollection.getDisplayRecipes(false);
+        int m = list.size();
+        int n = m + list2.size();
+        int o = n <= 16 ? 4 : 5;
+        int p = (int)Math.ceil((float)n / o);
+        this.x = i;
+        this.y = j;
+        int q = 25;
+        float g = this.x + Math.min(n, o) * 25;
+        float h = k + 50;
+        if (g > h) {
+            this.x = (int)(this.x - f * (int)((g - h) / f));
+        }
+
+        float r = this.y + p * 25;
+        float s = l + 50;
+        if (r > s) {
+            this.y = (int)(this.y - f * Mth.ceil((r - s) / f));
+        }
+
+        float t = this.y;
+        float u = l - 100;
+        if (t < u) {
+            this.y = (int)(this.y - f * Mth.ceil((t - u) / f));
+        }
+
+        this.isVisible = true;
+        this.recipeButtons.clear();
+
+        for (int v = 0; v < n; v++) {
+            boolean bl2 = v < m;
+            Recipe<?> recipe = bl2 ? list.get(v) : list2.get(v - m);
+            int w = this.x + 4 + 25 * (v % o);
+            int x = this.y + 5 + 25 * (v / o);
+            if (this.isFurnaceMenu) {
+                this.recipeButtons.add(new OverlayRecipeComponent.OverlaySmeltingRecipeButton(w, x, recipe, bl2));
+            } else {
+                this.recipeButtons.add(new OverlayRecipeComponent.OverlayRecipeButton(w, x, recipe, bl2));
+            }
+        }
+
+        this.lastRecipeClicked = null;
+    }
+
+    @Override
+    public boolean changeFocus(boolean focus) {
+        return false;
+    }
+
+    public RecipeCollection getRecipeCollection() {
+        return this.collection;
+    }
+
+    public Recipe<?> getLastRecipeClicked() {
+        return this.lastRecipeClicked;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) {
+            return false;
+        }
+
+        for (OverlayRecipeComponent.OverlayRecipeButton overlayRecipeButton : this.recipeButtons) {
+            if (overlayRecipeButton.mouseClicked(mouseX, mouseY, button)) {
+                this.lastRecipeClicked = overlayRecipeButton.recipe;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean isMouseOver(double mouseX, double mouseY) {
+        return false;
+    }
+
+    @Override
+    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+        if (this.isVisible) {
+            this.time += partialTicks;
+            RenderSystem.enableBlend();
+            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            this.minecraft.getTextureManager().bind(RECIPE_BOOK_LOCATION);
+            RenderSystem.pushMatrix();
+            RenderSystem.translatef(0.0F, 0.0F, 170.0F);
+            int i = this.recipeButtons.size() <= 16 ? 4 : 5;
+            int j = Math.min(this.recipeButtons.size(), i);
+            int k = Mth.ceil((float)this.recipeButtons.size() / i);
+            int l = 24;
+            int m = 4;
+            int n = 82;
+            int o = 208;
+            this.nineInchSprite(matrixStack, j, k, 24, 4, 82, 208);
+            RenderSystem.disableBlend();
+
+            for (OverlayRecipeComponent.OverlayRecipeButton overlayRecipeButton : this.recipeButtons) {
+                overlayRecipeButton.render(matrixStack, mouseX, mouseY, partialTicks);
+            }
+
+            RenderSystem.popMatrix();
+        }
+    }
+
+    private void nineInchSprite(PoseStack poseStack, int i, int j, int k, int l, int m, int n) {
+        this.blit(poseStack, this.x, this.y, m, n, l, l);
+        this.blit(poseStack, this.x + l * 2 + i * k, this.y, m + k + l, n, l, l);
+        this.blit(poseStack, this.x, this.y + l * 2 + j * k, m, n + k + l, l, l);
+        this.blit(poseStack, this.x + l * 2 + i * k, this.y + l * 2 + j * k, m + k + l, n + k + l, l, l);
+
+        for (int o = 0; o < i; o++) {
+            this.blit(poseStack, this.x + l + o * k, this.y, m + l, n, k, l);
+            this.blit(poseStack, this.x + l + (o + 1) * k, this.y, m + l, n, l, l);
+
+            for (int p = 0; p < j; p++) {
+                if (o == 0) {
+                    this.blit(poseStack, this.x, this.y + l + p * k, m, n + l, l, k);
+                    this.blit(poseStack, this.x, this.y + l + (p + 1) * k, m, n + l, l, l);
+                }
+
+                this.blit(poseStack, this.x + l + o * k, this.y + l + p * k, m + l, n + l, k, k);
+                this.blit(poseStack, this.x + l + (o + 1) * k, this.y + l + p * k, m + l, n + l, l, k);
+                this.blit(poseStack, this.x + l + o * k, this.y + l + (p + 1) * k, m + l, n + l, k, l);
+                this.blit(poseStack, this.x + l + (o + 1) * k - 1, this.y + l + (p + 1) * k - 1, m + l, n + l, l + 1, l + 1);
+                if (o == i - 1) {
+                    this.blit(poseStack, this.x + l * 2 + i * k, this.y + l + p * k, m + k + l, n + l, l, k);
+                    this.blit(poseStack, this.x + l * 2 + i * k, this.y + l + (p + 1) * k, m + k + l, n + l, l, l);
+                }
+            }
+
+            this.blit(poseStack, this.x + l + o * k, this.y + l * 2 + j * k, m + l, n + k + l, k, l);
+            this.blit(poseStack, this.x + l + (o + 1) * k, this.y + l * 2 + j * k, m + l, n + k + l, l, l);
+        }
+    }
+
+    public void setVisible(boolean bl) {
+        this.isVisible = bl;
+    }
+
+    public boolean isVisible() {
+        return this.isVisible;
+    }
+
+    @Environment(EnvType.CLIENT)
+    class OverlayRecipeButton extends AbstractWidget implements PlaceRecipe<Ingredient> {
+        private final Recipe<?> recipe;
+        private final boolean isCraftable;
+        protected final List<OverlayRecipeComponent.OverlayRecipeButton.Pos> ingredientPos = Lists.newArrayList();
+
+        public OverlayRecipeButton(int i, int j, Recipe<?> recipe, boolean bl) {
+            super(i, j, 200, 20, TextComponent.EMPTY);
+            this.width = 24;
+            this.height = 24;
+            this.recipe = recipe;
+            this.isCraftable = bl;
+            this.calculateIngredientsPositions(recipe);
+        }
+
+        protected void calculateIngredientsPositions(Recipe<?> recipe) {
+            this.placeRecipe(3, 3, -1, recipe, recipe.getIngredients().iterator(), 0);
+        }
+
+        @Override
+        public void addItemToSlot(Iterator<Ingredient> ingredients, int slot, int maxAmount, int y, int x) {
+            ItemStack[] itemStacks = ingredients.next().getItems();
+            if (itemStacks.length != 0) {
+                this.ingredientPos.add(new OverlayRecipeComponent.OverlayRecipeButton.Pos(3 + x * 7, 3 + y * 7, itemStacks));
+            }
+        }
+
+        @Override
+        public void renderButton(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+            RenderSystem.enableAlphaTest();
+            OverlayRecipeComponent.this.minecraft.getTextureManager().bind(OverlayRecipeComponent.RECIPE_BOOK_LOCATION);
+            int i = 152;
+            if (!this.isCraftable) {
+                i += 26;
+            }
+
+            int j = OverlayRecipeComponent.this.isFurnaceMenu ? 130 : 78;
+            if (this.isHovered()) {
+                j += 26;
+            }
+
+            this.blit(matrixStack, this.x, this.y, i, j, this.width, this.height);
+
+            for (OverlayRecipeComponent.OverlayRecipeButton.Pos pos : this.ingredientPos) {
+                RenderSystem.pushMatrix();
+                float f = 0.42F;
+                int k = (int)((this.x + pos.x) / 0.42F - 3.0F);
+                int l = (int)((this.y + pos.y) / 0.42F - 3.0F);
+                RenderSystem.scalef(0.42F, 0.42F, 1.0F);
+                OverlayRecipeComponent.this.minecraft
+                    .getItemRenderer()
+                    .renderAndDecorateItem(pos.ingredients[Mth.floor(OverlayRecipeComponent.this.time / 30.0F) % pos.ingredients.length], k, l);
+                RenderSystem.popMatrix();
+            }
+
+            RenderSystem.disableAlphaTest();
+        }
+
+        @Environment(EnvType.CLIENT)
+        public class Pos {
+            public final ItemStack[] ingredients;
+            public final int x;
+            public final int y;
+
+            public Pos(int i, int j, ItemStack[] itemStacks) {
+                this.x = i;
+                this.y = j;
+                this.ingredients = itemStacks;
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class OverlaySmeltingRecipeButton extends OverlayRecipeComponent.OverlayRecipeButton {
+        public OverlaySmeltingRecipeButton(int i, int j, Recipe<?> recipe, boolean bl) {
+            super(i, j, recipe, bl);
+        }
+
+        @Override
+        protected void calculateIngredientsPositions(Recipe<?> recipe) {
+            ItemStack[] itemStacks = recipe.getIngredients().get(0).getItems();
+            this.ingredientPos.add(new OverlayRecipeComponent.OverlayRecipeButton.Pos(10, 10, itemStacks));
+        }
+    }
+}
+

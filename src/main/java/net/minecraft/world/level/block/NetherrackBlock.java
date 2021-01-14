@@ -1,0 +1,69 @@
+package net.minecraft.world.level.block;
+
+import java.util.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+
+public class NetherrackBlock extends Block implements BonemealableBlock {
+    public NetherrackBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+    }
+
+    /**
+     * Whether this IGrowable can grow
+     */
+    @Override
+    public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {
+        if (!level.getBlockState(pos.above()).propagatesSkylightDown(level, pos)) {
+            return false;
+        }
+
+        for (BlockPos blockPos : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+            if (level.getBlockState(blockPos).is(BlockTags.NYLIUM)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Override
+    public boolean isBonemealSuccess(Level level, Random random, BlockPos pos, BlockState state) {
+        return true;
+    }
+
+    @Override
+    public void performBonemeal(ServerLevel level, Random random, BlockPos pos, BlockState state) {
+        boolean bl = false;
+        boolean bl2 = false;
+
+        for (BlockPos blockPos : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+            BlockState blockState = level.getBlockState(blockPos);
+            if (blockState.is(Blocks.WARPED_NYLIUM)) {
+                bl2 = true;
+            }
+
+            if (blockState.is(Blocks.CRIMSON_NYLIUM)) {
+                bl = true;
+            }
+
+            if (bl2 && bl) {
+                break;
+            }
+        }
+
+        if (bl2 && bl) {
+            level.setBlock(pos, random.nextBoolean() ? Blocks.WARPED_NYLIUM.defaultBlockState() : Blocks.CRIMSON_NYLIUM.defaultBlockState(), 3);
+        } else if (bl2) {
+            level.setBlock(pos, Blocks.WARPED_NYLIUM.defaultBlockState(), 3);
+        } else if (bl) {
+            level.setBlock(pos, Blocks.CRIMSON_NYLIUM.defaultBlockState(), 3);
+        }
+    }
+}
+

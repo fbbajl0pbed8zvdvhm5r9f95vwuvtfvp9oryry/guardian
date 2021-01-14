@@ -1,0 +1,294 @@
+package net.minecraft.data.models.model;
+
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+
+public class TextureMapping {
+    private final Map<TextureSlot, ResourceLocation> slots = Maps.newHashMap();
+    private final Set<TextureSlot> forcedSlots = Sets.newHashSet();
+
+    public TextureMapping put(TextureSlot textureSlot, ResourceLocation textureLocation) {
+        this.slots.put(textureSlot, textureLocation);
+        return this;
+    }
+
+    public Stream<TextureSlot> getForced() {
+        return this.forcedSlots.stream();
+    }
+
+    public TextureMapping copyForced(TextureSlot sourceSlot, TextureSlot targetSlot) {
+        this.slots.put(targetSlot, this.slots.get(sourceSlot));
+        this.forcedSlots.add(targetSlot);
+        return this;
+    }
+
+    public ResourceLocation get(TextureSlot textureSlot) {
+        for (TextureSlot textureSlot2 = textureSlot; textureSlot2 != null; textureSlot2 = textureSlot2.getParent()) {
+            ResourceLocation resourceLocation = this.slots.get(textureSlot2);
+            if (resourceLocation != null) {
+                return resourceLocation;
+            }
+        }
+
+        throw new IllegalStateException("Can't find texture for slot " + textureSlot);
+    }
+
+    public TextureMapping copyAndUpdate(TextureSlot textureSlot, ResourceLocation textureLocation) {
+        TextureMapping textureMapping = new TextureMapping();
+        textureMapping.slots.putAll(this.slots);
+        textureMapping.forcedSlots.addAll(this.forcedSlots);
+        textureMapping.put(textureSlot, textureLocation);
+        return textureMapping;
+    }
+
+    public static TextureMapping cube(Block block) {
+        ResourceLocation resourceLocation = getBlockTexture(block);
+        return cube(resourceLocation);
+    }
+
+    public static TextureMapping defaultTexture(Block block) {
+        ResourceLocation resourceLocation = getBlockTexture(block);
+        return defaultTexture(resourceLocation);
+    }
+
+    public static TextureMapping defaultTexture(ResourceLocation textureLocation) {
+        return new TextureMapping().put(TextureSlot.TEXTURE, textureLocation);
+    }
+
+    public static TextureMapping cube(ResourceLocation allTextureLocation) {
+        return new TextureMapping().put(TextureSlot.ALL, allTextureLocation);
+    }
+
+    public static TextureMapping cross(Block block) {
+        return singleSlot(TextureSlot.CROSS, getBlockTexture(block));
+    }
+
+    public static TextureMapping cross(ResourceLocation crossTextureLocation) {
+        return singleSlot(TextureSlot.CROSS, crossTextureLocation);
+    }
+
+    public static TextureMapping plant(Block plantBlock) {
+        return singleSlot(TextureSlot.PLANT, getBlockTexture(plantBlock));
+    }
+
+    public static TextureMapping plant(ResourceLocation plantTextureLocation) {
+        return singleSlot(TextureSlot.PLANT, plantTextureLocation);
+    }
+
+    public static TextureMapping rail(Block railBlock) {
+        return singleSlot(TextureSlot.RAIL, getBlockTexture(railBlock));
+    }
+
+    public static TextureMapping rail(ResourceLocation railTextureLocation) {
+        return singleSlot(TextureSlot.RAIL, railTextureLocation);
+    }
+
+    public static TextureMapping wool(Block woolBlock) {
+        return singleSlot(TextureSlot.WOOL, getBlockTexture(woolBlock));
+    }
+
+    public static TextureMapping stem(Block stemBlock) {
+        return singleSlot(TextureSlot.STEM, getBlockTexture(stemBlock));
+    }
+
+    public static TextureMapping attachedStem(Block unattachedStemBlock, Block attachedStemBlock) {
+        return new TextureMapping().put(TextureSlot.STEM, getBlockTexture(unattachedStemBlock)).put(TextureSlot.UPPER_STEM, getBlockTexture(attachedStemBlock));
+    }
+
+    public static TextureMapping pattern(Block patternBlock) {
+        return singleSlot(TextureSlot.PATTERN, getBlockTexture(patternBlock));
+    }
+
+    public static TextureMapping fan(Block fanBlock) {
+        return singleSlot(TextureSlot.FAN, getBlockTexture(fanBlock));
+    }
+
+    public static TextureMapping crop(ResourceLocation cropTextureLocation) {
+        return singleSlot(TextureSlot.CROP, cropTextureLocation);
+    }
+
+    public static TextureMapping pane(Block glassBlock, Block paneBlock) {
+        return new TextureMapping().put(TextureSlot.PANE, getBlockTexture(glassBlock)).put(TextureSlot.EDGE, getBlockTexture(paneBlock, "_top"));
+    }
+
+    public static TextureMapping singleSlot(TextureSlot textureSlot, ResourceLocation textureLocation) {
+        return new TextureMapping().put(textureSlot, textureLocation);
+    }
+
+    public static TextureMapping column(Block columnBlock) {
+        return new TextureMapping().put(TextureSlot.SIDE, getBlockTexture(columnBlock, "_side")).put(TextureSlot.END, getBlockTexture(columnBlock, "_top"));
+    }
+
+    public static TextureMapping cubeTop(Block block) {
+        return new TextureMapping().put(TextureSlot.SIDE, getBlockTexture(block, "_side")).put(TextureSlot.TOP, getBlockTexture(block, "_top"));
+    }
+
+    public static TextureMapping logColumn(Block logBlock) {
+        return new TextureMapping().put(TextureSlot.SIDE, getBlockTexture(logBlock)).put(TextureSlot.END, getBlockTexture(logBlock, "_top"));
+    }
+
+    public static TextureMapping column(ResourceLocation sideTextureLocation, ResourceLocation endTextureLocation) {
+        return new TextureMapping().put(TextureSlot.SIDE, sideTextureLocation).put(TextureSlot.END, endTextureLocation);
+    }
+
+    public static TextureMapping cubeBottomTop(Block block) {
+        return new TextureMapping()
+            .put(TextureSlot.SIDE, getBlockTexture(block, "_side"))
+            .put(TextureSlot.TOP, getBlockTexture(block, "_top"))
+            .put(TextureSlot.BOTTOM, getBlockTexture(block, "_bottom"));
+    }
+
+    public static TextureMapping cubeBottomTopWithWall(Block block) {
+        ResourceLocation resourceLocation = getBlockTexture(block);
+        return new TextureMapping()
+            .put(TextureSlot.WALL, resourceLocation)
+            .put(TextureSlot.SIDE, resourceLocation)
+            .put(TextureSlot.TOP, getBlockTexture(block, "_top"))
+            .put(TextureSlot.BOTTOM, getBlockTexture(block, "_bottom"));
+    }
+
+    public static TextureMapping columnWithWall(Block columnBlock) {
+        ResourceLocation resourceLocation = getBlockTexture(columnBlock);
+        return new TextureMapping()
+            .put(TextureSlot.WALL, resourceLocation)
+            .put(TextureSlot.SIDE, resourceLocation)
+            .put(TextureSlot.END, getBlockTexture(columnBlock, "_top"));
+    }
+
+    public static TextureMapping door(Block doorBlock) {
+        return new TextureMapping().put(TextureSlot.TOP, getBlockTexture(doorBlock, "_top")).put(TextureSlot.BOTTOM, getBlockTexture(doorBlock, "_bottom"));
+    }
+
+    public static TextureMapping particle(Block particleBlock) {
+        return new TextureMapping().put(TextureSlot.PARTICLE, getBlockTexture(particleBlock));
+    }
+
+    public static TextureMapping particle(ResourceLocation textureLocation) {
+        return new TextureMapping().put(TextureSlot.PARTICLE, textureLocation);
+    }
+
+    public static TextureMapping fire0(Block fireBlock) {
+        return new TextureMapping().put(TextureSlot.FIRE, getBlockTexture(fireBlock, "_0"));
+    }
+
+    public static TextureMapping fire1(Block fireBlock) {
+        return new TextureMapping().put(TextureSlot.FIRE, getBlockTexture(fireBlock, "_1"));
+    }
+
+    public static TextureMapping lantern(Block lanternBlock) {
+        return new TextureMapping().put(TextureSlot.LANTERN, getBlockTexture(lanternBlock));
+    }
+
+    public static TextureMapping torch(Block torchBlock) {
+        return new TextureMapping().put(TextureSlot.TORCH, getBlockTexture(torchBlock));
+    }
+
+    public static TextureMapping torch(ResourceLocation torchTextureLocation) {
+        return new TextureMapping().put(TextureSlot.TORCH, torchTextureLocation);
+    }
+
+    public static TextureMapping particleFromItem(Item particleItem) {
+        return new TextureMapping().put(TextureSlot.PARTICLE, getItemTexture(particleItem));
+    }
+
+    public static TextureMapping commandBlock(Block commandBlock) {
+        return new TextureMapping()
+            .put(TextureSlot.SIDE, getBlockTexture(commandBlock, "_side"))
+            .put(TextureSlot.FRONT, getBlockTexture(commandBlock, "_front"))
+            .put(TextureSlot.BACK, getBlockTexture(commandBlock, "_back"));
+    }
+
+    public static TextureMapping orientableCube(Block block) {
+        return new TextureMapping()
+            .put(TextureSlot.SIDE, getBlockTexture(block, "_side"))
+            .put(TextureSlot.FRONT, getBlockTexture(block, "_front"))
+            .put(TextureSlot.TOP, getBlockTexture(block, "_top"))
+            .put(TextureSlot.BOTTOM, getBlockTexture(block, "_bottom"));
+    }
+
+    public static TextureMapping orientableCubeOnlyTop(Block block) {
+        return new TextureMapping()
+            .put(TextureSlot.SIDE, getBlockTexture(block, "_side"))
+            .put(TextureSlot.FRONT, getBlockTexture(block, "_front"))
+            .put(TextureSlot.TOP, getBlockTexture(block, "_top"));
+    }
+
+    public static TextureMapping orientableCubeSameEnds(Block block) {
+        return new TextureMapping()
+            .put(TextureSlot.SIDE, getBlockTexture(block, "_side"))
+            .put(TextureSlot.FRONT, getBlockTexture(block, "_front"))
+            .put(TextureSlot.END, getBlockTexture(block, "_end"));
+    }
+
+    public static TextureMapping top(Block block) {
+        return new TextureMapping().put(TextureSlot.TOP, getBlockTexture(block, "_top"));
+    }
+
+    public static TextureMapping craftingTable(Block craftingTableBlock, Block craftingTableMaterialBlock) {
+        return new TextureMapping()
+            .put(TextureSlot.PARTICLE, getBlockTexture(craftingTableBlock, "_front"))
+            .put(TextureSlot.DOWN, getBlockTexture(craftingTableMaterialBlock))
+            .put(TextureSlot.UP, getBlockTexture(craftingTableBlock, "_top"))
+            .put(TextureSlot.NORTH, getBlockTexture(craftingTableBlock, "_front"))
+            .put(TextureSlot.EAST, getBlockTexture(craftingTableBlock, "_side"))
+            .put(TextureSlot.SOUTH, getBlockTexture(craftingTableBlock, "_side"))
+            .put(TextureSlot.WEST, getBlockTexture(craftingTableBlock, "_front"));
+    }
+
+    public static TextureMapping fletchingTable(Block fletchingTableBlock, Block fletchingTableMaterialBlock) {
+        return new TextureMapping()
+            .put(TextureSlot.PARTICLE, getBlockTexture(fletchingTableBlock, "_front"))
+            .put(TextureSlot.DOWN, getBlockTexture(fletchingTableMaterialBlock))
+            .put(TextureSlot.UP, getBlockTexture(fletchingTableBlock, "_top"))
+            .put(TextureSlot.NORTH, getBlockTexture(fletchingTableBlock, "_front"))
+            .put(TextureSlot.SOUTH, getBlockTexture(fletchingTableBlock, "_front"))
+            .put(TextureSlot.EAST, getBlockTexture(fletchingTableBlock, "_side"))
+            .put(TextureSlot.WEST, getBlockTexture(fletchingTableBlock, "_side"));
+    }
+
+    public static TextureMapping campfire(Block campfireBlock) {
+        return new TextureMapping()
+            .put(TextureSlot.LIT_LOG, getBlockTexture(campfireBlock, "_log_lit"))
+            .put(TextureSlot.FIRE, getBlockTexture(campfireBlock, "_fire"));
+    }
+
+    public static TextureMapping layer0(Item layerZeroItem) {
+        return new TextureMapping().put(TextureSlot.LAYER0, getItemTexture(layerZeroItem));
+    }
+
+    public static TextureMapping layer0(Block layerZeroBlock) {
+        return new TextureMapping().put(TextureSlot.LAYER0, getBlockTexture(layerZeroBlock));
+    }
+
+    public static TextureMapping layer0(ResourceLocation layerZeroTextureLocation) {
+        return new TextureMapping().put(TextureSlot.LAYER0, layerZeroTextureLocation);
+    }
+
+    public static ResourceLocation getBlockTexture(Block block) {
+        ResourceLocation resourceLocation = Registry.BLOCK.getKey(block);
+        return new ResourceLocation(resourceLocation.getNamespace(), "block/" + resourceLocation.getPath());
+    }
+
+    public static ResourceLocation getBlockTexture(Block block, String textureSuffix) {
+        ResourceLocation resourceLocation = Registry.BLOCK.getKey(block);
+        return new ResourceLocation(resourceLocation.getNamespace(), "block/" + resourceLocation.getPath() + textureSuffix);
+    }
+
+    public static ResourceLocation getItemTexture(Item item) {
+        ResourceLocation resourceLocation = Registry.ITEM.getKey(item);
+        return new ResourceLocation(resourceLocation.getNamespace(), "item/" + resourceLocation.getPath());
+    }
+
+    public static ResourceLocation getItemTexture(Item item, String textureSuffix) {
+        ResourceLocation resourceLocation = Registry.ITEM.getKey(item);
+        return new ResourceLocation(resourceLocation.getNamespace(), "item/" + resourceLocation.getPath() + textureSuffix);
+    }
+}
+

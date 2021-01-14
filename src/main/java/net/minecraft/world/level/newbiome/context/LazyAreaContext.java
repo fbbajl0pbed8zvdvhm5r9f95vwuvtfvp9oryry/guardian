@@ -1,0 +1,70 @@
+package net.minecraft.world.level.newbiome.context;
+
+import it.unimi.dsi.fastutil.longs.Long2IntLinkedOpenHashMap;
+import java.util.Random;
+import net.minecraft.util.LinearCongruentialGenerator;
+import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
+import net.minecraft.world.level.newbiome.area.LazyArea;
+import net.minecraft.world.level.newbiome.layer.traits.PixelTransformer;
+
+public class LazyAreaContext implements BigContext<LazyArea> {
+    private final Long2IntLinkedOpenHashMap cache;
+    private final int maxCache;
+    private final ImprovedNoise biomeNoise;
+    private final long seed;
+    private long rval;
+
+    public LazyAreaContext(int i, long l, long m) {
+        this.seed = mixSeed(l, m);
+        this.biomeNoise = new ImprovedNoise(new Random(l));
+        this.cache = new Long2IntLinkedOpenHashMap(16, 0.25F);
+        this.cache.defaultReturnValue(Integer.MIN_VALUE);
+        this.maxCache = i;
+    }
+
+    public LazyArea createResult(PixelTransformer pixelTransformer) {
+        return new LazyArea(this.cache, this.maxCache, pixelTransformer);
+    }
+
+    public LazyArea createResult(PixelTransformer pixelTransformer, LazyArea area) {
+        return new LazyArea(this.cache, Math.min(1024, area.getMaxCache() * 4), pixelTransformer);
+    }
+
+    public LazyArea createResult(PixelTransformer pixelTransformer, LazyArea firstArea, LazyArea secondArea) {
+        return new LazyArea(this.cache, Math.min(1024, Math.max(firstArea.getMaxCache(), secondArea.getMaxCache()) * 4), pixelTransformer);
+    }
+
+    @Override
+    public void initRandom(long x, long z) {
+        long l = this.seed;
+        l = LinearCongruentialGenerator.next(l, x);
+        l = LinearCongruentialGenerator.next(l, z);
+        l = LinearCongruentialGenerator.next(l, x);
+        l = LinearCongruentialGenerator.next(l, z);
+        this.rval = l;
+    }
+
+    @Override
+    public int nextRandom(int bound) {
+        int i = (int)Math.floorMod((long)(this.rval >> 24), (long)bound);
+        this.rval = LinearCongruentialGenerator.next(this.rval, this.seed);
+        return i;
+    }
+
+    @Override
+    public ImprovedNoise getBiomeNoise() {
+        return this.biomeNoise;
+    }
+
+    private static long mixSeed(long left, long right) {
+        long l = right;
+        l = LinearCongruentialGenerator.next(l, right);
+        l = LinearCongruentialGenerator.next(l, right);
+        l = LinearCongruentialGenerator.next(l, right);
+        long m = left;
+        m = LinearCongruentialGenerator.next(m, l);
+        m = LinearCongruentialGenerator.next(m, l);
+        return LinearCongruentialGenerator.next(m, l);
+    }
+}
+

@@ -1,0 +1,49 @@
+package net.minecraft.client.renderer.entity;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.model.IllagerModel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.monster.Vindicator;
+
+@Environment(EnvType.CLIENT)
+public class VindicatorRenderer extends IllagerRenderer<Vindicator> {
+    private static final ResourceLocation VINDICATOR = new ResourceLocation("textures/entity/illager/vindicator.png");
+
+    public VindicatorRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new IllagerModel<>(0.0F, 0.0F, 64, 64), 0.5F);
+        this.addLayer(
+            new ItemInHandLayer<Vindicator, IllagerModel<Vindicator>>(this) {
+                public void render(
+                    PoseStack matrixStack,
+                    MultiBufferSource buffer,
+                    int packedLight,
+                    Vindicator livingEntity,
+                    float limbSwing,
+                    float limbSwingAmount,
+                    float partialTicks,
+                    float ageInTicks,
+                    float netHeadYaw,
+                    float headPitch
+                ) {
+                    if (livingEntity.isAggressive()) {
+                        super.render(
+                            matrixStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch
+                        );
+                    }
+                }
+            }
+        );
+    }
+
+    /**
+     * Returns the location of an entity's texture.
+     */
+    public ResourceLocation getTextureLocation(Vindicator entity) {
+        return VINDICATOR;
+    }
+}
+

@@ -1,0 +1,590 @@
+package net.minecraft.world.entity.monster;
+
+import java.util.EnumSet;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Random;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.phys.Vec3;
+
+public class Slime extends Mob implements Enemy {
+    private static final EntityDataAccessor<Integer> ID_SIZE = SynchedEntityData.defineId(Slime.class, EntityDataSerializers.INT);
+    public float targetSquish;
+    public float squish;
+    public float oSquish;
+    private boolean wasOnGround;
+
+    public Slime(EntityType<? extends Slime> entityType, Level level) {
+        super(entityType, level);
+        this.moveControl = new Slime.SlimeMoveControl(this);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(1, new Slime.SlimeFloatGoal(this));
+        this.goalSelector.addGoal(2, new Slime.SlimeAttackGoal(this));
+        this.goalSelector.addGoal(3, new Slime.SlimeRandomDirectionGoal(this));
+        this.goalSelector.addGoal(5, new Slime.SlimeKeepOnJumpingGoal(this));
+        this.targetSelector
+            .addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, entity -> Math.abs(entity.getY() - this.getY()) <= 4.0));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(ID_SIZE, 1);
+    }
+
+    protected void setSize(int size, boolean resetHealth) {
+        this.entityData.set(ID_SIZE, size);
+        this.reapplyPosition();
+        this.refreshDimensions();
+        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(size * size);
+        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.2F + 0.1F * size);
+        this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(size);
+        if (resetHealth) {
+            this.setHealth(this.getMaxHealth());
+        }
+
+        this.xpReward = size;
+    }
+
+    /**
+     * Returns the size of the slime.
+     */
+    public int getSize() {
+        return this.entityData.get(ID_SIZE);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putInt("Size", this.getSize() - 1);
+        compound.putBoolean("wasOnGround", this.wasOnGround);
+    }
+
+    /**
+     * (abstract) Protected helper method to read subclass entity data from NBT.
+     */
+    @Override
+    public void readAdditionalSaveData(CompoundTag compound) {
+        int i = compound.getInt("Size");
+        if (i < 0) {
+            i = 0;
+        }
+
+        this.setSize(i + 1, false);
+        super.readAdditionalSaveData(compound);
+        this.wasOnGround = compound.getBoolean("wasOnGround");
+    }
+
+    public boolean isTiny() {
+        return this.getSize() <= 1;
+    }
+
+    protected ParticleOptions getParticleType() {
+        return ParticleTypes.ITEM_SLIME;
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return this.getSize() > 0;
+    }
+
+    /**
+     * Called to update the entity's position/logic.
+     */
+    @Override
+    public void tick() {
+        this.squish = this.squish + (this.targetSquish - this.squish) * 0.5F;
+        this.oSquish = this.squish;
+        super.tick();
+        if (this.onGround && !this.wasOnGround) {
+            int i = this.getSize();
+
+            for (int j = 0; j < i * 8; j++) {
+                float f = this.random.nextFloat() * (float) (Math.PI * 2);
+                float g = this.random.nextFloat() * 0.5F + 0.5F;
+                float h = Mth.sin(f) * i * 0.5F * g;
+                float k = Mth.cos(f) * i * 0.5F * g;
+                this.level.addParticle(this.getParticleType(), this.getX() + h, this.getY(), this.getZ() + k, 0.0, 0.0, 0.0);
+            }
+
+            this.playSound(this.getSquishSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
+            this.targetSquish = -0.5F;
+        } else if (!this.onGround && this.wasOnGround) {
+            this.targetSquish = 1.0F;
+        }
+
+        this.wasOnGround = this.onGround;
+        this.decreaseSquish();
+    }
+
+    protected void decreaseSquish() {
+        this.targetSquish *= 0.6F;
+    }
+
+    /**
+     * Gets the amount of time the slime needs to wait between jumps.
+     */
+    protected int getJumpDelay() {
+        return this.random.nextInt(20) + 10;
+    }
+
+    @Override
+    public void refreshDimensions() {
+        double d = this.getX();
+        double e = this.getY();
+        double f = this.getZ();
+        super.refreshDimensions();
+        this.setPos(d, e, f);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        if (ID_SIZE.equals(key)) {
+            this.refreshDimensions();
+            this.yRot = this.yHeadRot;
+            this.yBodyRot = this.yHeadRot;
+            if (this.isInWater() && this.random.nextInt(20) == 0) {
+                this.doWaterSplashEffect();
+            }
+        }
+
+        super.onSyncedDataUpdated(key);
+    }
+
+    @Override
+    public EntityType<? extends Slime> getType() {
+        return (EntityType<? extends Slime>)super.getType();
+    }
+
+    @Override
+    public void remove() {
+        int i = this.getSize();
+        if (!this.level.isClientSide && i > 1 && this.isDeadOrDying()) {
+            Component component = this.getCustomName();
+            boolean bl = this.isNoAi();
+            float f = i / 4.0F;
+            int j = i / 2;
+            int k = 2 + this.random.nextInt(3);
+
+            for (int l = 0; l < k; l++) {
+                float g = (l % 2 - 0.5F) * f;
+                float h = (l / 2 - 0.5F) * f;
+                Slime slime = this.getType().create(this.level);
+                if (this.isPersistenceRequired()) {
+                    slime.setPersistenceRequired();
+                }
+
+                slime.setCustomName(component);
+                slime.setNoAi(bl);
+                slime.setInvulnerable(this.isInvulnerable());
+                slime.setSize(j, true);
+                slime.moveTo(this.getX() + g, this.getY() + 0.5, this.getZ() + h, this.random.nextFloat() * 360.0F, 0.0F);
+                this.level.addFreshEntity(slime);
+            }
+        }
+
+        super.remove();
+    }
+
+    /**
+     * Applies a velocity to the entities, to push them away from eachother.
+     */
+    @Override
+    public void push(Entity entity) {
+        super.push(entity);
+        if (entity instanceof IronGolem && this.isDealsDamage()) {
+            this.dealDamage((LivingEntity)entity);
+        }
+    }
+
+    /**
+     * Called by a player entity when they collide with an entity
+     */
+    @Override
+    public void playerTouch(Player entity) {
+        if (this.isDealsDamage()) {
+            this.dealDamage(entity);
+        }
+    }
+
+    protected void dealDamage(LivingEntity livingEntity) {
+        if (this.isAlive()) {
+            int i = this.getSize();
+            if (this.distanceToSqr(livingEntity) < 0.6 * i * (0.6 * i)
+                && this.canSee(livingEntity)
+                && livingEntity.hurt(DamageSource.mobAttack(this), this.getAttackDamage())) {
+                this.playSound(SoundEvents.SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.doEnchantDamageEffects(this, livingEntity);
+            }
+        }
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
+        return 0.625F * size.height;
+    }
+
+    /**
+     * Indicates weather the slime is able to damage the player (based upon the slime's size)
+     */
+    protected boolean isDealsDamage() {
+        return !this.isTiny() && this.isEffectiveAi();
+    }
+
+    protected float getAttackDamage() {
+        return (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        return this.isTiny() ? SoundEvents.SLIME_HURT_SMALL : SoundEvents.SLIME_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return this.isTiny() ? SoundEvents.SLIME_DEATH_SMALL : SoundEvents.SLIME_DEATH;
+    }
+
+    protected SoundEvent getSquishSound() {
+        return this.isTiny() ? SoundEvents.SLIME_SQUISH_SMALL : SoundEvents.SLIME_SQUISH;
+    }
+
+    @Override
+    protected ResourceLocation getDefaultLootTable() {
+        return this.getSize() == 1 ? this.getType().getDefaultLootTable() : BuiltInLootTables.EMPTY;
+    }
+
+    public static boolean checkSlimeSpawnRules(EntityType<Slime> slime, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        if (level.getDifficulty() != Difficulty.PEACEFUL) {
+            if (Objects.equals(level.getBiomeName(pos), Optional.of(Biomes.SWAMP))
+                && pos.getY() > 50
+                && pos.getY() < 70
+                && random.nextFloat() < 0.5F
+                && random.nextFloat() < level.getMoonBrightness()
+                && level.getMaxLocalRawBrightness(pos) <= random.nextInt(8)) {
+                return checkMobSpawnRules(slime, level, spawnType, pos, random);
+            }
+
+            if (!(level instanceof WorldGenLevel)) {
+                return false;
+            }
+
+            ChunkPos chunkPos = new ChunkPos(pos);
+            boolean bl = WorldgenRandom.seedSlimeChunk(chunkPos.x, chunkPos.z, ((WorldGenLevel)level).getSeed(), 987234911L).nextInt(10) == 0;
+            if (random.nextInt(10) == 0 && bl && pos.getY() < 40) {
+                return checkMobSpawnRules(slime, level, spawnType, pos, random);
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns the volume for the sounds this mob makes.
+     */
+    @Override
+    protected float getSoundVolume() {
+        return 0.4F * this.getSize();
+    }
+
+    /**
+     * The speed it takes to move the entityliving's rotationPitch through the faceEntity method. This is only currently use in wolves.
+     */
+    @Override
+    public int getMaxHeadXRot() {
+        return 0;
+    }
+
+    /**
+     * Returns true if the slime makes a sound when it jumps (based upon the slime's size)
+     */
+    protected boolean doPlayJumpSound() {
+        return this.getSize() > 0;
+    }
+
+    /**
+     * Causes this entity to do an upwards motion (jumping).
+     */
+    @Override
+    protected void jumpFromGround() {
+        Vec3 vec3 = this.getDeltaMovement();
+        this.setDeltaMovement(vec3.x, this.getJumpPower(), vec3.z);
+        this.hasImpulse = true;
+    }
+
+    @Nullable
+    @Override
+    public SpawnGroupData finalizeSpawn(
+        ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
+    ) {
+        int i = this.random.nextInt(3);
+        if (i < 2 && this.random.nextFloat() < 0.5F * difficulty.getSpecialMultiplier()) {
+            i++;
+        }
+
+        int j = 1 << i;
+        this.setSize(j, true);
+        return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+    }
+
+    private float getSoundPitch() {
+        float f = this.isTiny() ? 1.4F : 0.8F;
+        return ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * f;
+    }
+
+    protected SoundEvent getJumpSound() {
+        return this.isTiny() ? SoundEvents.SLIME_JUMP_SMALL : SoundEvents.SLIME_JUMP;
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return super.getDimensions(pose).scale(0.255F * this.getSize());
+    }
+
+    static class SlimeAttackGoal extends Goal {
+        private final Slime slime;
+        private int growTiredTimer;
+
+        public SlimeAttackGoal(Slime slime) {
+            this.slime = slime;
+            this.setFlags(EnumSet.of(Goal.Flag.LOOK));
+        }
+
+        /**
+         * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
+         */
+        @Override
+        public boolean canUse() {
+            LivingEntity livingEntity = this.slime.getTarget();
+            if (livingEntity == null) {
+                return false;
+            } else if (!livingEntity.isAlive()) {
+                return false;
+            } else {
+                return livingEntity instanceof Player && ((Player)livingEntity).abilities.invulnerable
+                    ? false
+                    : this.slime.getMoveControl() instanceof Slime.SlimeMoveControl;
+            }
+        }
+
+        /**
+         * Execute a one shot task or start executing a continuous task
+         */
+        @Override
+        public void start() {
+            this.growTiredTimer = 300;
+            super.start();
+        }
+
+        /**
+         * Returns whether an in-progress EntityAIBase should continue executing
+         */
+        @Override
+        public boolean canContinueToUse() {
+            LivingEntity livingEntity = this.slime.getTarget();
+            if (livingEntity == null) {
+                return false;
+            } else if (!livingEntity.isAlive()) {
+                return false;
+            } else {
+                return livingEntity instanceof Player && ((Player)livingEntity).abilities.invulnerable ? false : --this.growTiredTimer > 0;
+            }
+        }
+
+        /**
+         * Keep ticking a continuous task that has already been started
+         */
+        @Override
+        public void tick() {
+            this.slime.lookAt(this.slime.getTarget(), 10.0F, 10.0F);
+            ((Slime.SlimeMoveControl)this.slime.getMoveControl()).setDirection(this.slime.yRot, this.slime.isDealsDamage());
+        }
+    }
+
+    static class SlimeFloatGoal extends Goal {
+        private final Slime slime;
+
+        public SlimeFloatGoal(Slime slime) {
+            this.slime = slime;
+            this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
+            slime.getNavigation().setCanFloat(true);
+        }
+
+        /**
+         * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
+         */
+        @Override
+        public boolean canUse() {
+            return (this.slime.isInWater() || this.slime.isInLava()) && this.slime.getMoveControl() instanceof Slime.SlimeMoveControl;
+        }
+
+        /**
+         * Keep ticking a continuous task that has already been started
+         */
+        @Override
+        public void tick() {
+            if (this.slime.getRandom().nextFloat() < 0.8F) {
+                this.slime.getJumpControl().jump();
+            }
+
+            ((Slime.SlimeMoveControl)this.slime.getMoveControl()).setWantedMovement(1.2);
+        }
+    }
+
+    static class SlimeKeepOnJumpingGoal extends Goal {
+        private final Slime slime;
+
+        public SlimeKeepOnJumpingGoal(Slime slime) {
+            this.slime = slime;
+            this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
+        }
+
+        /**
+         * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
+         */
+        @Override
+        public boolean canUse() {
+            return !this.slime.isPassenger();
+        }
+
+        /**
+         * Keep ticking a continuous task that has already been started
+         */
+        @Override
+        public void tick() {
+            ((Slime.SlimeMoveControl)this.slime.getMoveControl()).setWantedMovement(1.0);
+        }
+    }
+
+    static class SlimeMoveControl extends MoveControl {
+        private float yRot;
+        private int jumpDelay;
+        private final Slime slime;
+        private boolean isAggressive;
+
+        public SlimeMoveControl(Slime slime) {
+            super(slime);
+            this.slime = slime;
+            this.yRot = 180.0F * slime.yRot / (float) Math.PI;
+        }
+
+        public void setDirection(float yRot, boolean aggressive) {
+            this.yRot = yRot;
+            this.isAggressive = aggressive;
+        }
+
+        public void setWantedMovement(double speed) {
+            this.speedModifier = speed;
+            this.operation = MoveControl.Operation.MOVE_TO;
+        }
+
+        @Override
+        public void tick() {
+            this.mob.yRot = this.rotlerp(this.mob.yRot, this.yRot, 90.0F);
+            this.mob.yHeadRot = this.mob.yRot;
+            this.mob.yBodyRot = this.mob.yRot;
+            if (this.operation != MoveControl.Operation.MOVE_TO) {
+                this.mob.setZza(0.0F);
+            } else {
+                this.operation = MoveControl.Operation.WAIT;
+                if (this.mob.isOnGround()) {
+                    this.mob.setSpeed((float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)));
+                    if (this.jumpDelay-- <= 0) {
+                        this.jumpDelay = this.slime.getJumpDelay();
+                        if (this.isAggressive) {
+                            this.jumpDelay /= 3;
+                        }
+
+                        this.slime.getJumpControl().jump();
+                        if (this.slime.doPlayJumpSound()) {
+                            this.slime.playSound(this.slime.getJumpSound(), this.slime.getSoundVolume(), this.slime.getSoundPitch());
+                        }
+                    } else {
+                        this.slime.xxa = 0.0F;
+                        this.slime.zza = 0.0F;
+                        this.mob.setSpeed(0.0F);
+                    }
+                } else {
+                    this.mob.setSpeed((float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)));
+                }
+            }
+        }
+    }
+
+    static class SlimeRandomDirectionGoal extends Goal {
+        private final Slime slime;
+        private float chosenDegrees;
+        private int nextRandomizeTime;
+
+        public SlimeRandomDirectionGoal(Slime slime) {
+            this.slime = slime;
+            this.setFlags(EnumSet.of(Goal.Flag.LOOK));
+        }
+
+        /**
+         * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
+         */
+        @Override
+        public boolean canUse() {
+            return this.slime.getTarget() == null
+                && (this.slime.onGround || this.slime.isInWater() || this.slime.isInLava() || this.slime.hasEffect(MobEffects.LEVITATION))
+                && this.slime.getMoveControl() instanceof Slime.SlimeMoveControl;
+        }
+
+        /**
+         * Keep ticking a continuous task that has already been started
+         */
+        @Override
+        public void tick() {
+            if (--this.nextRandomizeTime <= 0) {
+                this.nextRandomizeTime = 40 + this.slime.getRandom().nextInt(60);
+                this.chosenDegrees = this.slime.getRandom().nextInt(360);
+            }
+
+            ((Slime.SlimeMoveControl)this.slime.getMoveControl()).setDirection(this.chosenDegrees, false);
+        }
+    }
+}
+

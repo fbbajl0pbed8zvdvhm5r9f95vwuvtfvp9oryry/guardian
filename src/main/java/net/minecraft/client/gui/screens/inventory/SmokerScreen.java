@@ -1,0 +1,19 @@
+package net.minecraft.client.gui.screens.inventory;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screens.recipebook.SmokingRecipeBookComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.SmokerMenu;
+
+@Environment(EnvType.CLIENT)
+public class SmokerScreen extends AbstractFurnaceScreen<SmokerMenu> {
+    private static final ResourceLocation TEXTURE = new ResourceLocation("textures/gui/container/smoker.png");
+
+    public SmokerScreen(SmokerMenu smokerMenu, Inventory playerInventory, Component title) {
+        super(smokerMenu, new SmokingRecipeBookComponent(), playerInventory, title, TEXTURE);
+    }
+}
+

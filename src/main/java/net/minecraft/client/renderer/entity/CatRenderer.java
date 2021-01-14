@@ -1,0 +1,52 @@
+package net.minecraft.client.renderer.entity;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Vector3f;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.model.CatModel;
+import net.minecraft.client.renderer.entity.layers.CatCollarLayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+
+@Environment(EnvType.CLIENT)
+public class CatRenderer extends MobRenderer<Cat, CatModel<Cat>> {
+    public CatRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new CatModel<>(0.0F), 0.4F);
+        this.addLayer(new CatCollarLayer(this));
+    }
+
+    /**
+     * Returns the location of an entity's texture.
+     */
+    public ResourceLocation getTextureLocation(Cat entity) {
+        return entity.getResourceLocation();
+    }
+
+    protected void scale(Cat livingEntity, PoseStack matrixStack, float partialTickTime) {
+        super.scale(livingEntity, matrixStack, partialTickTime);
+        matrixStack.scale(0.8F, 0.8F, 0.8F);
+    }
+
+    protected void setupRotations(Cat entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
+        super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
+        float f = entityLiving.getLieDownAmount(partialTicks);
+        if (f > 0.0F) {
+            matrixStack.translate(0.4F * f, 0.15F * f, 0.1F * f);
+            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(Mth.rotLerp(f, 0.0F, 90.0F)));
+            BlockPos blockPos = entityLiving.blockPosition();
+
+            for (Player player : entityLiving.level.getEntitiesOfClass(Player.class, new AABB(blockPos).inflate(2.0, 2.0, 2.0))) {
+                if (player.isSleeping()) {
+                    matrixStack.translate(0.15F * f, 0.0, 0.0);
+                    break;
+                }
+            }
+        }
+    }
+}
+

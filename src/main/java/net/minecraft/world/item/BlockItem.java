@@ -1,0 +1,223 @@
+package net.minecraft.world.item;
+
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.shapes.CollisionContext;
+
+public class BlockItem extends Item {
+    @Deprecated
+    private final Block block;
+
+    public BlockItem(Block block, Item.Properties properties) {
+        super(properties);
+        this.block = block;
+    }
+
+    /**
+     * Called when this item is used when targetting a Block
+     */
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        InteractionResult interactionResult = this.place(new BlockPlaceContext(context));
+        return !interactionResult.consumesAction() && this.isEdible()
+            ? this.use(context.getLevel(), context.getPlayer(), context.getHand()).getResult()
+            : interactionResult;
+    }
+
+    public InteractionResult place(BlockPlaceContext context) {
+        if (!context.canPlace()) {
+            return InteractionResult.FAIL;
+        }
+
+        BlockPlaceContext blockPlaceContext = this.updatePlacementContext(context);
+        if (blockPlaceContext == null) {
+            return InteractionResult.FAIL;
+        }
+
+        BlockState blockState = this.getPlacementState(blockPlaceContext);
+        if (blockState == null) {
+            return InteractionResult.FAIL;
+        }
+
+        if (!this.placeBlock(blockPlaceContext, blockState)) {
+            return InteractionResult.FAIL;
+        }
+
+        BlockPos blockPos = blockPlaceContext.getClickedPos();
+        Level level = blockPlaceContext.getLevel();
+        Player player = blockPlaceContext.getPlayer();
+        ItemStack itemStack = blockPlaceContext.getItemInHand();
+        BlockState blockState2 = level.getBlockState(blockPos);
+        Block block = blockState2.getBlock();
+        if (block == blockState.getBlock()) {
+            blockState2 = this.updateBlockStateFromTag(blockPos, level, itemStack, blockState2);
+            this.updateCustomBlockEntityTag(blockPos, level, player, itemStack, blockState2);
+            block.setPlacedBy(level, blockPos, blockState2, player, itemStack);
+            if (player instanceof ServerPlayer) {
+                CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, blockPos, itemStack);
+            }
+        }
+
+        SoundType soundType = blockState2.getSoundType();
+        level.playSound(
+            player, blockPos, this.getPlaceSound(blockState2), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F
+        );
+        if (player == null || !player.abilities.instabuild) {
+            itemStack.shrink(1);
+        }
+
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    protected SoundEvent getPlaceSound(BlockState state) {
+        return state.getSoundType().getPlaceSound();
+    }
+
+    @Nullable
+    public BlockPlaceContext updatePlacementContext(BlockPlaceContext context) {
+        return context;
+    }
+
+    protected boolean updateCustomBlockEntityTag(BlockPos pos, Level level, @Nullable Player player, ItemStack stack, BlockState state) {
+        return updateCustomBlockEntityTag(level, player, pos, stack);
+    }
+
+    @Nullable
+    protected BlockState getPlacementState(BlockPlaceContext context) {
+        BlockState blockState = this.getBlock().getStateForPlacement(context);
+        return blockState != null && this.canPlace(context, blockState) ? blockState : null;
+    }
+
+    private BlockState updateBlockStateFromTag(BlockPos pos, Level level, ItemStack stack, BlockState state) {
+        BlockState blockState = state;
+        CompoundTag compoundTag = stack.getTag();
+        if (compoundTag != null) {
+            CompoundTag compoundTag2 = compoundTag.getCompound("BlockStateTag");
+            StateDefinition<Block, BlockState> stateDefinition = blockState.getBlock().getStateDefinition();
+
+            for (String string : compoundTag2.getAllKeys()) {
+                Property<?> property = stateDefinition.getProperty(string);
+                if (property != null) {
+                    String string2 = compoundTag2.get(string).getAsString();
+                    blockState = updateState(blockState, property, string2);
+                }
+            }
+        }
+
+        if (blockState != state) {
+            level.setBlock(pos, blockState, 2);
+        }
+
+        return blockState;
+    }
+
+    private static <T extends Comparable<T>> BlockState updateState(BlockState state, Property<T> property, String valueIdentifier) {
+        return property.getValue(valueIdentifier).map(comparable -> state.setValue(property, comparable)).orElse(state);
+    }
+
+    protected boolean canPlace(BlockPlaceContext context, BlockState state) {
+        Player player = context.getPlayer();
+        CollisionContext collisionContext = player == null ? CollisionContext.empty() : CollisionContext.of(player);
+        return (!this.mustSurvive() || state.canSurvive(context.getLevel(), context.getClickedPos()))
+            && context.getLevel().isUnobstructed(state, context.getClickedPos(), collisionContext);
+    }
+
+    protected boolean mustSurvive() {
+        return true;
+    }
+
+    protected boolean placeBlock(BlockPlaceContext context, BlockState state) {
+        return context.getLevel().setBlock(context.getClickedPos(), state, 11);
+    }
+
+    public static boolean updateCustomBlockEntityTag(Level level, @Nullable Player player, BlockPos pos, ItemStack stack) {
+        MinecraftServer minecraftServer = level.getServer();
+        if (minecraftServer == null) {
+            return false;
+        }
+
+        CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
+        if (compoundTag != null) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (blockEntity != null) {
+                if (!level.isClientSide && blockEntity.onlyOpCanSetNbt() && (player == null || !player.canUseGameMasterBlocks())) {
+                    return false;
+                }
+
+                CompoundTag compoundTag2 = blockEntity.save(new CompoundTag());
+                CompoundTag compoundTag3 = compoundTag2.copy();
+                compoundTag2.merge(compoundTag);
+                compoundTag2.putInt("x", pos.getX());
+                compoundTag2.putInt("y", pos.getY());
+                compoundTag2.putInt("z", pos.getZ());
+                if (!compoundTag2.equals(compoundTag3)) {
+                    blockEntity.load(level.getBlockState(pos), compoundTag2);
+                    blockEntity.setChanged();
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Returns the unlocalized name of this item.
+     */
+    @Override
+    public String getDescriptionId() {
+        return this.getBlock().getDescriptionId();
+    }
+
+    /**
+     * returns a list of items with the same ID, but different meta (eg: dye returns 16 items)
+     */
+    @Override
+    public void fillItemCategory(CreativeModeTab group, NonNullList<ItemStack> items) {
+        if (this.allowdedIn(group)) {
+            this.getBlock().fillItemCategory(group, items);
+        }
+    }
+
+    /**
+     * allows items to add custom lines of information to the mouseover description
+     */
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, level, tooltip, flag);
+        this.getBlock().appendHoverText(stack, level, tooltip, flag);
+    }
+
+    public Block getBlock() {
+        return this.block;
+    }
+
+    public void registerBlocks(Map<Block, Item> blockToItemMap, Item item) {
+        blockToItemMap.put(this.getBlock(), item);
+    }
+}
+

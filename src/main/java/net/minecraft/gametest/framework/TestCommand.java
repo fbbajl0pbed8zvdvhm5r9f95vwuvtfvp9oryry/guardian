@@ -1,0 +1,519 @@
+package net.minecraft.gametest.framework;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
+import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.blocks.BlockInput;
+import net.minecraft.core.BlockPos;
+import net.minecraft.data.structures.NbtToSnbt;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.StructureBlockEntity;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import org.apache.commons.io.IOUtils;
+
+public class TestCommand {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
+            Commands.literal("test")
+                .then(Commands.literal("runthis").executes(commandContext -> runNearbyTest(commandContext.getSource())))
+                .then(Commands.literal("runthese").executes(commandContext -> runAllNearbyTests(commandContext.getSource())))
+                .then(
+                    Commands.literal("runfailed")
+                        .executes(commandContext -> runLastFailedTests(commandContext.getSource(), false, 0, 8))
+                        .then(
+                            Commands.argument("onlyRequiredTests", BoolArgumentType.bool())
+                                .executes(
+                                    commandContext -> runLastFailedTests(
+                                        commandContext.getSource(), BoolArgumentType.getBool(commandContext, "onlyRequiredTests"), 0, 8
+                                    )
+                                )
+                                .then(
+                                    Commands.argument("rotationSteps", IntegerArgumentType.integer())
+                                        .executes(
+                                            commandContext -> runLastFailedTests(
+                                                commandContext.getSource(),
+                                                BoolArgumentType.getBool(commandContext, "onlyRequiredTests"),
+                                                IntegerArgumentType.getInteger(commandContext, "rotationSteps"),
+                                                8
+                                            )
+                                        )
+                                        .then(
+                                            Commands.argument("testsPerRow", IntegerArgumentType.integer())
+                                                .executes(
+                                                    commandContext -> runLastFailedTests(
+                                                        commandContext.getSource(),
+                                                        BoolArgumentType.getBool(commandContext, "onlyRequiredTests"),
+                                                        IntegerArgumentType.getInteger(commandContext, "rotationSteps"),
+                                                        IntegerArgumentType.getInteger(commandContext, "testsPerRow")
+                                                    )
+                                                )
+                                        )
+                                )
+                        )
+                )
+                .then(
+                    Commands.literal("run")
+                        .then(
+                            Commands.argument("testName", TestFunctionArgument.testFunctionArgument())
+                                .executes(
+                                    commandContext -> runTest(commandContext.getSource(), TestFunctionArgument.getTestFunction(commandContext, "testName"), 0)
+                                )
+                                .then(
+                                    Commands.argument("rotationSteps", IntegerArgumentType.integer())
+                                        .executes(
+                                            commandContext -> runTest(
+                                                commandContext.getSource(),
+                                                TestFunctionArgument.getTestFunction(commandContext, "testName"),
+                                                IntegerArgumentType.getInteger(commandContext, "rotationSteps")
+                                            )
+                                        )
+                                )
+                        )
+                )
+                .then(
+                    Commands.literal("runall")
+                        .executes(commandContext -> runAllTests(commandContext.getSource(), 0, 8))
+                        .then(
+                            Commands.argument("testClassName", TestClassNameArgument.testClassName())
+                                .executes(
+                                    commandContext -> runAllTestsInClass(
+                                        commandContext.getSource(), TestClassNameArgument.getTestClassName(commandContext, "testClassName"), 0, 8
+                                    )
+                                )
+                                .then(
+                                    Commands.argument("rotationSteps", IntegerArgumentType.integer())
+                                        .executes(
+                                            commandContext -> runAllTestsInClass(
+                                                commandContext.getSource(),
+                                                TestClassNameArgument.getTestClassName(commandContext, "testClassName"),
+                                                IntegerArgumentType.getInteger(commandContext, "rotationSteps"),
+                                                8
+                                            )
+                                        )
+                                        .then(
+                                            Commands.argument("testsPerRow", IntegerArgumentType.integer())
+                                                .executes(
+                                                    commandContext -> runAllTestsInClass(
+                                                        commandContext.getSource(),
+                                                        TestClassNameArgument.getTestClassName(commandContext, "testClassName"),
+                                                        IntegerArgumentType.getInteger(commandContext, "rotationSteps"),
+                                                        IntegerArgumentType.getInteger(commandContext, "testsPerRow")
+                                                    )
+                                                )
+                                        )
+                                )
+                        )
+                        .then(
+                            Commands.argument("rotationSteps", IntegerArgumentType.integer())
+                                .executes(
+                                    commandContext -> runAllTests(
+                                        commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "rotationSteps"), 8
+                                    )
+                                )
+                                .then(
+                                    Commands.argument("testsPerRow", IntegerArgumentType.integer())
+                                        .executes(
+                                            commandContext -> runAllTests(
+                                                commandContext.getSource(),
+                                                IntegerArgumentType.getInteger(commandContext, "rotationSteps"),
+                                                IntegerArgumentType.getInteger(commandContext, "testsPerRow")
+                                            )
+                                        )
+                                )
+                        )
+                )
+                .then(
+                    Commands.literal("export")
+                        .then(
+                            Commands.argument("testName", StringArgumentType.word())
+                                .executes(
+                                    commandContext -> exportTestStructure(commandContext.getSource(), StringArgumentType.getString(commandContext, "testName"))
+                                )
+                        )
+                )
+                .then(Commands.literal("exportthis").executes(commandContext -> exportNearestTestStructure(commandContext.getSource())))
+                .then(
+                    Commands.literal("import")
+                        .then(
+                            Commands.argument("testName", StringArgumentType.word())
+                                .executes(
+                                    commandContext -> importTestStructure(commandContext.getSource(), StringArgumentType.getString(commandContext, "testName"))
+                                )
+                        )
+                )
+                .then(
+                    Commands.literal("pos")
+                        .executes(commandContext -> showPos(commandContext.getSource(), "pos"))
+                        .then(
+                            Commands.argument("var", StringArgumentType.word())
+                                .executes(commandContext -> showPos(commandContext.getSource(), StringArgumentType.getString(commandContext, "var")))
+                        )
+                )
+                .then(
+                    Commands.literal("create")
+                        .then(
+                            Commands.argument("testName", StringArgumentType.word())
+                                .executes(
+                                    commandContext -> createNewStructure(
+                                        commandContext.getSource(), StringArgumentType.getString(commandContext, "testName"), 5, 5, 5
+                                    )
+                                )
+                                .then(
+                                    Commands.argument("width", IntegerArgumentType.integer())
+                                        .executes(
+                                            commandContext -> createNewStructure(
+                                                commandContext.getSource(),
+                                                StringArgumentType.getString(commandContext, "testName"),
+                                                IntegerArgumentType.getInteger(commandContext, "width"),
+                                                IntegerArgumentType.getInteger(commandContext, "width"),
+                                                IntegerArgumentType.getInteger(commandContext, "width")
+                                            )
+                                        )
+                                        .then(
+                                            Commands.argument("height", IntegerArgumentType.integer())
+                                                .then(
+                                                    Commands.argument("depth", IntegerArgumentType.integer())
+                                                        .executes(
+                                                            commandContext -> createNewStructure(
+                                                                commandContext.getSource(),
+                                                                StringArgumentType.getString(commandContext, "testName"),
+                                                                IntegerArgumentType.getInteger(commandContext, "width"),
+                                                                IntegerArgumentType.getInteger(commandContext, "height"),
+                                                                IntegerArgumentType.getInteger(commandContext, "depth")
+                                                            )
+                                                        )
+                                                )
+                                        )
+                                )
+                        )
+                )
+                .then(
+                    Commands.literal("clearall")
+                        .executes(commandContext -> clearAllTests(commandContext.getSource(), 200))
+                        .then(
+                            Commands.argument("radius", IntegerArgumentType.integer())
+                                .executes(commandContext -> clearAllTests(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "radius")))
+                        )
+                )
+        );
+    }
+
+    private static int createNewStructure(CommandSourceStack source, String structureName, int x, int y, int z) {
+        if (x <= 48 && y <= 48 && z <= 48) {
+            ServerLevel serverLevel = source.getLevel();
+            BlockPos blockPos = new BlockPos(source.getPosition());
+            BlockPos blockPos2 = new BlockPos(
+                blockPos.getX(), source.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY(), blockPos.getZ() + 3
+            );
+            StructureUtils.createNewEmptyStructureBlock(structureName.toLowerCase(), blockPos2, new BlockPos(x, y, z), Rotation.NONE, serverLevel);
+
+            for (int i = 0; i < x; i++) {
+                for (int j = 0; j < z; j++) {
+                    BlockPos blockPos3 = new BlockPos(blockPos2.getX() + i, blockPos2.getY() + 1, blockPos2.getZ() + j);
+                    Block block = Blocks.POLISHED_ANDESITE;
+                    BlockInput blockInput = new BlockInput(block.defaultBlockState(), Collections.EMPTY_SET, null);
+                    blockInput.place(serverLevel, blockPos3, 2);
+                }
+            }
+
+            StructureUtils.addCommandBlockAndButtonToStartTest(blockPos2, new BlockPos(1, 0, -1), Rotation.NONE, serverLevel);
+            return 0;
+        } else {
+            throw new IllegalArgumentException("The structure must be less than 48 blocks big in each axis");
+        }
+    }
+
+    private static int showPos(CommandSourceStack source, String string) throws CommandSyntaxException {
+        BlockHitResult blockHitResult = (BlockHitResult)source.getPlayerOrException().pick(10.0, 1.0F, false);
+        BlockPos blockPos = blockHitResult.getBlockPos();
+        ServerLevel serverLevel = source.getLevel();
+        Optional<BlockPos> optional = StructureUtils.findStructureBlockContainingPos(blockPos, 15, serverLevel);
+        if (!optional.isPresent()) {
+            optional = StructureUtils.findStructureBlockContainingPos(blockPos, 200, serverLevel);
+        }
+
+        if (!optional.isPresent()) {
+            source.sendFailure(new TextComponent("Can't find a structure block that contains the targeted pos " + blockPos));
+            return 0;
+        } else {
+            StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(optional.get());
+            BlockPos blockPos2 = blockPos.subtract(optional.get());
+            String string2 = blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ();
+            String string3 = structureBlockEntity.getStructurePath();
+            Component component = new TextComponent(string2)
+                .setStyle(
+                    Style.EMPTY
+                        .withBold(true)
+                        .withColor(ChatFormatting.GREEN)
+                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent("Click to copy to clipboard")))
+                        .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, "final BlockPos " + string + " = new BlockPos(" + string2 + ");"))
+                );
+            source.sendSuccess(new TextComponent("Position relative to " + string3 + ": ").append(component), false);
+            DebugPackets.sendGameTestAddMarker(serverLevel, new BlockPos(blockPos), string2, -2147418368, 10000);
+            return 1;
+        }
+    }
+
+    private static int runNearbyTest(CommandSourceStack source) {
+        BlockPos blockPos = new BlockPos(source.getPosition());
+        ServerLevel serverLevel = source.getLevel();
+        BlockPos blockPos2 = StructureUtils.findNearestStructureBlock(blockPos, 15, serverLevel);
+        if (blockPos2 == null) {
+            say(serverLevel, "Couldn't find any structure block within 15 radius", ChatFormatting.RED);
+            return 0;
+        } else {
+            GameTestRunner.clearMarkers(serverLevel);
+            runTest(serverLevel, blockPos2, null);
+            return 1;
+        }
+    }
+
+    private static int runAllNearbyTests(CommandSourceStack source) {
+        BlockPos blockPos = new BlockPos(source.getPosition());
+        ServerLevel serverLevel = source.getLevel();
+        Collection<BlockPos> collection = StructureUtils.findStructureBlocks(blockPos, 200, serverLevel);
+        if (collection.isEmpty()) {
+            say(serverLevel, "Couldn't find any structure blocks within 200 block radius", ChatFormatting.RED);
+            return 1;
+        } else {
+            GameTestRunner.clearMarkers(serverLevel);
+            say(source, "Running " + collection.size() + " tests...");
+            MultipleTestTracker multipleTestTracker = new MultipleTestTracker();
+            collection.forEach(pos -> runTest(serverLevel, pos, multipleTestTracker));
+            return 1;
+        }
+    }
+
+    private static void runTest(ServerLevel serverLevel, BlockPos pos, @Nullable MultipleTestTracker tracker) {
+        StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(pos);
+        String string = structureBlockEntity.getStructurePath();
+        TestFunction testFunction = GameTestRegistry.getTestFunction(string);
+        GameTestInfo gameTestInfo = new GameTestInfo(testFunction, structureBlockEntity.getRotation(), serverLevel);
+        if (tracker != null) {
+            tracker.addTestToTrack(gameTestInfo);
+            gameTestInfo.addListener(new TestCommand.TestSummaryDisplayer(serverLevel, tracker));
+        }
+
+        runTestPreparation(testFunction, serverLevel);
+        AABB aABB = StructureUtils.getStructureBounds(structureBlockEntity);
+        BlockPos blockPos = new BlockPos(aABB.minX, aABB.minY, aABB.minZ);
+        GameTestRunner.runTest(gameTestInfo, blockPos, GameTestTicker.singleton);
+    }
+
+    private static void showTestSummaryIfAllDone(ServerLevel serverLevel, MultipleTestTracker tracker) {
+        if (tracker.isDone()) {
+            say(serverLevel, "GameTest done! " + tracker.getTotalCount() + " tests were run", ChatFormatting.WHITE);
+            if (tracker.hasFailedRequired()) {
+                say(serverLevel, "" + tracker.getFailedRequiredCount() + " required tests failed :(", ChatFormatting.RED);
+            } else {
+                say(serverLevel, "All required tests passed :)", ChatFormatting.GREEN);
+            }
+
+            if (tracker.hasFailedOptional()) {
+                say(serverLevel, "" + tracker.getFailedOptionalCount() + " optional tests failed", ChatFormatting.GRAY);
+            }
+        }
+    }
+
+    private static int clearAllTests(CommandSourceStack source, int radius) {
+        ServerLevel serverLevel = source.getLevel();
+        GameTestRunner.clearMarkers(serverLevel);
+        BlockPos blockPos = new BlockPos(
+            source.getPosition().x,
+            source.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, new BlockPos(source.getPosition())).getY(),
+            source.getPosition().z
+        );
+        GameTestRunner.clearAllTests(serverLevel, blockPos, GameTestTicker.singleton, Mth.clamp(radius, 0, 1024));
+        return 1;
+    }
+
+    private static int runTest(CommandSourceStack source, TestFunction function, int rotationSteps) {
+        ServerLevel serverLevel = source.getLevel();
+        BlockPos blockPos = new BlockPos(source.getPosition());
+        int i = source.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY();
+        BlockPos blockPos2 = new BlockPos(blockPos.getX(), i, blockPos.getZ() + 3);
+        GameTestRunner.clearMarkers(serverLevel);
+        runTestPreparation(function, serverLevel);
+        Rotation rotation = StructureUtils.getRotationForRotationSteps(rotationSteps);
+        GameTestInfo gameTestInfo = new GameTestInfo(function, rotation, serverLevel);
+        GameTestRunner.runTest(gameTestInfo, blockPos2, GameTestTicker.singleton);
+        return 1;
+    }
+
+    private static void runTestPreparation(TestFunction function, ServerLevel serverLevel) {
+        Consumer<ServerLevel> consumer = GameTestRegistry.getBeforeBatchFunction(function.getBatchName());
+        if (consumer != null) {
+            consumer.accept(serverLevel);
+        }
+    }
+
+    private static int runAllTests(CommandSourceStack source, int rotationSteps, int testsPerRow) {
+        GameTestRunner.clearMarkers(source.getLevel());
+        Collection<TestFunction> collection = GameTestRegistry.getAllTestFunctions();
+        say(source, "Running all " + collection.size() + " tests...");
+        GameTestRegistry.forgetFailedTests();
+        runTests(source, collection, rotationSteps, testsPerRow);
+        return 1;
+    }
+
+    private static int runAllTestsInClass(CommandSourceStack source, String testClassName, int rotationSteps, int testsPerRow) {
+        Collection<TestFunction> collection = GameTestRegistry.getTestFunctionsForClassName(testClassName);
+        GameTestRunner.clearMarkers(source.getLevel());
+        say(source, "Running " + collection.size() + " tests from " + testClassName + "...");
+        GameTestRegistry.forgetFailedTests();
+        runTests(source, collection, rotationSteps, testsPerRow);
+        return 1;
+    }
+
+    private static int runLastFailedTests(CommandSourceStack source, boolean runOnlyRequired, int rotationSteps, int testsPerRow) {
+        Collection<TestFunction> collection;
+        if (runOnlyRequired) {
+            collection = GameTestRegistry.getLastFailedTests().stream().filter(TestFunction::isRequired).collect(Collectors.toList());
+        } else {
+            collection = GameTestRegistry.getLastFailedTests();
+        }
+
+        if (collection.isEmpty()) {
+            say(source, "No failed tests to rerun");
+            return 0;
+        } else {
+            GameTestRunner.clearMarkers(source.getLevel());
+            say(source, "Rerunning " + collection.size() + " failed tests (" + (runOnlyRequired ? "only required tests" : "including optional tests") + ")");
+            runTests(source, collection, rotationSteps, testsPerRow);
+            return 1;
+        }
+    }
+
+    private static void runTests(CommandSourceStack source, Collection<TestFunction> collection, int rotationSteps, int testsPerRow) {
+        BlockPos blockPos = new BlockPos(source.getPosition());
+        BlockPos blockPos2 = new BlockPos(
+            blockPos.getX(), source.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY(), blockPos.getZ() + 3
+        );
+        ServerLevel serverLevel = source.getLevel();
+        Rotation rotation = StructureUtils.getRotationForRotationSteps(rotationSteps);
+        Collection<GameTestInfo> collection2 = GameTestRunner.runTests(collection, blockPos2, rotation, serverLevel, GameTestTicker.singleton, testsPerRow);
+        MultipleTestTracker multipleTestTracker = new MultipleTestTracker(collection2);
+        multipleTestTracker.addListener(new TestCommand.TestSummaryDisplayer(serverLevel, multipleTestTracker));
+        multipleTestTracker.addFailureListener(testInfo -> GameTestRegistry.rememberFailedTest(testInfo.getTestFunction()));
+    }
+
+    private static void say(CommandSourceStack source, String message) {
+        source.sendSuccess(new TextComponent(message), false);
+    }
+
+    private static int exportNearestTestStructure(CommandSourceStack source) {
+        BlockPos blockPos = new BlockPos(source.getPosition());
+        ServerLevel serverLevel = source.getLevel();
+        BlockPos blockPos2 = StructureUtils.findNearestStructureBlock(blockPos, 15, serverLevel);
+        if (blockPos2 == null) {
+            say(serverLevel, "Couldn't find any structure block within 15 radius", ChatFormatting.RED);
+            return 0;
+        } else {
+            StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(blockPos2);
+            String string = structureBlockEntity.getStructurePath();
+            return exportTestStructure(source, string);
+        }
+    }
+
+    private static int exportTestStructure(CommandSourceStack source, String structurePath) {
+        Path path = Paths.get(StructureUtils.testStructuresDir);
+        ResourceLocation resourceLocation = new ResourceLocation("minecraft", structurePath);
+        Path path2 = source.getLevel().getStructureManager().createPathToStructure(resourceLocation, ".nbt");
+        Path path3 = NbtToSnbt.convertStructure(path2, structurePath, path);
+        if (path3 == null) {
+            say(source, "Failed to export " + path2);
+            return 1;
+        }
+
+        try {
+            Files.createDirectories(path3.getParent());
+        } catch (IOException iOException) {
+            say(source, "Could not create folder " + path3.getParent());
+            iOException.printStackTrace();
+            return 1;
+        }
+
+        say(source, "Exported " + structurePath + " to " + path3.toAbsolutePath());
+        return 0;
+    }
+
+    private static int importTestStructure(CommandSourceStack source, String structurePath) {
+        Path path = Paths.get(StructureUtils.testStructuresDir, structurePath + ".snbt");
+        ResourceLocation resourceLocation = new ResourceLocation("minecraft", structurePath);
+        Path path2 = source.getLevel().getStructureManager().createPathToStructure(resourceLocation, ".nbt");
+
+        try {
+            BufferedReader bufferedReader = Files.newBufferedReader(path);
+            String string = IOUtils.toString(bufferedReader);
+            Files.createDirectories(path2.getParent());
+
+            try (OutputStream outputStream = Files.newOutputStream(path2)) {
+                NbtIo.writeCompressed(TagParser.parseTag(string), outputStream);
+            }
+
+            say(source, "Imported to " + path2.toAbsolutePath());
+            return 0;
+        } catch (IOException | CommandSyntaxException exception) {
+            System.err.println("Failed to load structure " + structurePath);
+            exception.printStackTrace();
+            return 1;
+        }
+    }
+
+    private static void say(ServerLevel serverLevel, String message, ChatFormatting formatting) {
+        serverLevel.getPlayers(player -> true).forEach(player -> player.sendMessage(new TextComponent(formatting + message), Util.NIL_UUID));
+    }
+
+    static class TestSummaryDisplayer implements GameTestListener {
+        private final ServerLevel level;
+        private final MultipleTestTracker tracker;
+
+        public TestSummaryDisplayer(ServerLevel serverLevel, MultipleTestTracker tracker) {
+            this.level = serverLevel;
+            this.tracker = tracker;
+        }
+
+        @Override
+        public void testStructureLoaded(GameTestInfo testInfo) {
+        }
+
+        @Override
+        public void testFailed(GameTestInfo testInfo) {
+            TestCommand.showTestSummaryIfAllDone(this.level, this.tracker);
+        }
+    }
+}
+

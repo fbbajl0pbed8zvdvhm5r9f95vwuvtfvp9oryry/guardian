@@ -1,0 +1,73 @@
+package net.minecraft.world.entity.boss;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+
+public class EnderDragonPart extends Entity {
+    public final EnderDragon parentMob;
+    public final String name;
+    private final EntityDimensions size;
+
+    public EnderDragonPart(EnderDragon parentMob, String name, float width, float height) {
+        super(parentMob.getType(), parentMob.level);
+        this.size = EntityDimensions.scalable(width, height);
+        this.refreshDimensions();
+        this.parentMob = parentMob;
+        this.name = name;
+    }
+
+    @Override
+    protected void defineSynchedData() {
+    }
+
+    /**
+     * (abstract) Protected helper method to read subclass entity data from NBT.
+     */
+    @Override
+    protected void readAdditionalSaveData(CompoundTag compound) {
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag compound) {
+    }
+
+    /**
+     * Returns true if other Entities should be prevented from moving through this Entity.
+     */
+    @Override
+    public boolean isPickable() {
+        return true;
+    }
+
+    /**
+     * Called when the entity is attacked.
+     */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        return this.isInvulnerableTo(source) ? false : this.parentMob.hurt(this, source, amount);
+    }
+
+    /**
+     * Returns true if Entity argument is equal to this Entity
+     */
+    @Override
+    public boolean is(Entity entity) {
+        return this == entity || this.parentMob == entity;
+    }
+
+    @Override
+    public Packet<?> getAddEntityPacket() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return this.size;
+    }
+}
+

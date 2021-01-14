@@ -1,0 +1,69 @@
+package net.minecraft.network.protocol.game;
+
+import java.io.IOException;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.core.NonNullList;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.world.item.ItemStack;
+
+public class ClientboundContainerSetContentPacket implements Packet<ClientGamePacketListener> {
+    private int containerId;
+    private List<ItemStack> items;
+
+    public ClientboundContainerSetContentPacket() {
+    }
+
+    public ClientboundContainerSetContentPacket(int i, NonNullList<ItemStack> nonNullList) {
+        this.containerId = i;
+        this.items = NonNullList.withSize(nonNullList.size(), ItemStack.EMPTY);
+
+        for (int j = 0; j < this.items.size(); j++) {
+            this.items.set(j, nonNullList.get(j).copy());
+        }
+    }
+
+    @Override
+    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+        this.containerId = friendlyByteBuf.readUnsignedByte();
+        int i = friendlyByteBuf.readShort();
+        this.items = NonNullList.withSize(i, ItemStack.EMPTY);
+
+        for (int j = 0; j < i; j++) {
+            this.items.set(j, friendlyByteBuf.readItem());
+        }
+    }
+
+    /**
+     * Writes the raw packet data to the data stream.
+     */
+    @Override
+    public void write(FriendlyByteBuf buffer) throws IOException {
+        buffer.writeByte(this.containerId);
+        buffer.writeShort(this.items.size());
+
+        for (ItemStack itemStack : this.items) {
+            buffer.writeItem(itemStack);
+        }
+    }
+
+    /**
+     * Passes this Packet on to the NetHandler for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handleContainerContent(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getContainerId() {
+        return this.containerId;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public List<ItemStack> getItems() {
+        return this.items;
+    }
+}
+

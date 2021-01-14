@@ -1,0 +1,98 @@
+package net.minecraft.world.inventory;
+
+import net.minecraft.core.NonNullList;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+
+public class ResultSlot extends Slot {
+    private final CraftingContainer craftSlots;
+    private final Player player;
+    private int removeCount;
+
+    public ResultSlot(Player player, CraftingContainer craftSlots, Container container, int slot, int xPosition, int yPosition) {
+        super(container, slot, xPosition, yPosition);
+        this.player = player;
+        this.craftSlots = craftSlots;
+    }
+
+    /**
+     * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
+     */
+    @Override
+    public boolean mayPlace(ItemStack stack) {
+        return false;
+    }
+
+    /**
+     * Decrease the size of the stack in slot (first int arg) by the amount of the second int arg. Returns the new stack.
+     */
+    @Override
+    public ItemStack remove(int amount) {
+        if (this.hasItem()) {
+            this.removeCount = this.removeCount + Math.min(amount, this.getItem().getCount());
+        }
+
+        return super.remove(amount);
+    }
+
+    /**
+     * the itemStack passed in is the output - ie, iron ingots, and pickaxes, not ore and wood. Typically increases an internal count then calls onCrafting(item).
+     */
+    @Override
+    protected void onQuickCraft(ItemStack stack, int amount) {
+        this.removeCount += amount;
+        this.checkTakeAchievements(stack);
+    }
+
+    @Override
+    protected void onSwapCraft(int numItemsCrafted) {
+        this.removeCount += numItemsCrafted;
+    }
+
+    /**
+     * the itemStack passed in is the output - ie, iron ingots, and pickaxes, not ore and wood.
+     */
+    @Override
+    protected void checkTakeAchievements(ItemStack stack) {
+        if (this.removeCount > 0) {
+            stack.onCraftedBy(this.player.level, this.player, this.removeCount);
+        }
+
+        if (this.container instanceof RecipeHolder) {
+            ((RecipeHolder)this.container).awardUsedRecipes(this.player);
+        }
+
+        this.removeCount = 0;
+    }
+
+    @Override
+    public ItemStack onTake(Player player, ItemStack stack) {
+        this.checkTakeAchievements(stack);
+        NonNullList<ItemStack> nonNullList = player.level.getRecipeManager().getRemainingItemsFor(RecipeType.CRAFTING, this.craftSlots, player.level);
+
+        for (int i = 0; i < nonNullList.size(); i++) {
+            ItemStack itemStack = this.craftSlots.getItem(i);
+            ItemStack itemStack2 = nonNullList.get(i);
+            if (!itemStack.isEmpty()) {
+                this.craftSlots.removeItem(i, 1);
+                itemStack = this.craftSlots.getItem(i);
+            }
+
+            if (!itemStack2.isEmpty()) {
+                if (itemStack.isEmpty()) {
+                    this.craftSlots.setItem(i, itemStack2);
+                } else if (ItemStack.isSame(itemStack, itemStack2) && ItemStack.tagMatches(itemStack, itemStack2)) {
+                    itemStack2.grow(itemStack.getCount());
+                    this.craftSlots.setItem(i, itemStack2);
+                } else if (!this.player.inventory.add(itemStack2)) {
+                    this.player.drop(itemStack2, false);
+                }
+            }
+        }
+
+        return stack;
+    }
+}
+

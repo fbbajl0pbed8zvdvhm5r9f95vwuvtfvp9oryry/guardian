@@ -1,0 +1,330 @@
+package net.minecraft.world.level.block;
+
+import java.util.Optional;
+import java.util.Random;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.crafting.CampfireCookingRecipe;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
+    protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 7.0, 16.0);
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    public static final BooleanProperty SIGNAL_FIRE = BlockStateProperties.SIGNAL_FIRE;
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    private static final VoxelShape VIRTUAL_FENCE_POST = Block.box(6.0, 0.0, 6.0, 10.0, 16.0, 10.0);
+    private final boolean spawnParticles;
+    private final int fireDamage;
+
+    public CampfireBlock(boolean spawnParticles, int fireDamage, BlockBehaviour.Properties properties) {
+        super(properties);
+        this.spawnParticles = spawnParticles;
+        this.fireDamage = fireDamage;
+        this.registerDefaultState(
+            this.stateDefinition.any().setValue(LIT, true).setValue(SIGNAL_FIRE, false).setValue(WATERLOGGED, false).setValue(FACING, Direction.NORTH)
+        );
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof CampfireBlockEntity) {
+            CampfireBlockEntity campfireBlockEntity = (CampfireBlockEntity)blockEntity;
+            ItemStack itemStack = player.getItemInHand(hand);
+            Optional<CampfireCookingRecipe> optional = campfireBlockEntity.getCookableRecipe(itemStack);
+            if (optional.isPresent()) {
+                if (!level.isClientSide
+                    && campfireBlockEntity.placeFood(player.abilities.instabuild ? itemStack.copy() : itemStack, optional.get().getCookingTime())) {
+                    player.awardStat(Stats.INTERACT_WITH_CAMPFIRE);
+                    return InteractionResult.SUCCESS;
+                }
+
+                return InteractionResult.CONSUME;
+            }
+        }
+
+        return InteractionResult.PASS;
+    }
+
+    @Override
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (!entity.fireImmune() && state.getValue(LIT) && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity)entity)) {
+            entity.hurt(DamageSource.IN_FIRE, this.fireDamage);
+        }
+
+        super.entityInside(state, level, pos, entity);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        if (!state.is(newState.getBlock())) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof CampfireBlockEntity) {
+                Containers.dropContents(level, pos, ((CampfireBlockEntity)blockEntity).getItems());
+            }
+
+            super.onRemove(state, level, pos, newState, isMoving);
+        }
+    }
+
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        LevelAccessor levelAccessor = context.getLevel();
+        BlockPos blockPos = context.getClickedPos();
+        boolean bl = levelAccessor.getFluidState(blockPos).getType() == Fluids.WATER;
+        return this.defaultBlockState()
+            .setValue(WATERLOGGED, bl)
+            .setValue(SIGNAL_FIRE, this.isSmokeSource(levelAccessor.getBlockState(blockPos.below())))
+            .setValue(LIT, !bl)
+            .setValue(FACING, context.getHorizontalDirection());
+    }
+
+    /**
+     * Update the provided state given the provided neighbor facing and neighbor state, returning a new state.
+     * For example, fences make their connections to the passed in state if possible, and wet concrete powder immediately returns its solidified counterpart.
+     * Note that this method should ideally consider only the specific face passed in.
+     */
+    @Override
+    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
+        if (state.getValue(WATERLOGGED)) {
+            level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        }
+
+        return facing == Direction.DOWN
+            ? state.setValue(SIGNAL_FIRE, this.isSmokeSource(facingState))
+            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+    }
+
+    /**
+     * @return whether the given block state produces the thicker signal fire smoke when put below a campfire.
+     */
+    private boolean isSmokeSource(BlockState state) {
+        return state.is(Blocks.HAY_BLOCK);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    /**
+     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
+     * @deprecated call via {@link IBlockState#getRenderType()} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     */
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
+        if (state.getValue(LIT)) {
+            if (rand.nextInt(10) == 0) {
+                level.playLocalSound(
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.5,
+                    pos.getZ() + 0.5,
+                    SoundEvents.CAMPFIRE_CRACKLE,
+                    SoundSource.BLOCKS,
+                    0.5F + rand.nextFloat(),
+                    rand.nextFloat() * 0.7F + 0.6F,
+                    false
+                );
+            }
+
+            if (this.spawnParticles && rand.nextInt(5) == 0) {
+                for (int i = 0; i < rand.nextInt(1) + 1; i++) {
+                    level.addParticle(
+                        ParticleTypes.LAVA, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, rand.nextFloat() / 2.0F, 5.0E-5, rand.nextFloat() / 2.0F
+                    );
+                }
+            }
+        }
+    }
+
+    public static void dowse(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+        if (levelAccessor.isClientSide()) {
+            for (int i = 0; i < 20; i++) {
+                makeParticles((Level)levelAccessor, blockPos, blockState.getValue(SIGNAL_FIRE), true);
+            }
+        }
+
+        BlockEntity blockEntity = levelAccessor.getBlockEntity(blockPos);
+        if (blockEntity instanceof CampfireBlockEntity) {
+            ((CampfireBlockEntity)blockEntity).dowse();
+        }
+    }
+
+    @Override
+    public boolean placeLiquid(LevelAccessor level, BlockPos pos, BlockState state, FluidState fluidState) {
+        if (!state.getValue(BlockStateProperties.WATERLOGGED) && fluidState.getType() == Fluids.WATER) {
+            boolean bl = state.getValue(LIT);
+            if (bl) {
+                if (!level.isClientSide()) {
+                    level.playSound(null, pos, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                }
+
+                dowse(level, pos, state);
+            }
+
+            level.setBlock(pos, state.setValue(WATERLOGGED, true).setValue(LIT, false), 3);
+            level.getLiquidTicks().scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
+        if (!level.isClientSide && projectile.isOnFire()) {
+            Entity entity = projectile.getOwner();
+            boolean bl = entity == null || entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+            if (bl && !state.getValue(LIT) && !state.getValue(WATERLOGGED)) {
+                BlockPos blockPos = hit.getBlockPos();
+                level.setBlock(blockPos, state.setValue(BlockStateProperties.LIT, true), 11);
+            }
+        }
+    }
+
+    public static void makeParticles(Level level, BlockPos pos, boolean isSignalFire, boolean spawnExtraSmoke) {
+        Random random = level.getRandom();
+        SimpleParticleType simpleParticleType = isSignalFire ? ParticleTypes.CAMPFIRE_SIGNAL_SMOKE : ParticleTypes.CAMPFIRE_COSY_SMOKE;
+        level.addAlwaysVisibleParticle(
+            simpleParticleType,
+            true,
+            pos.getX() + 0.5 + random.nextDouble() / 3.0 * (random.nextBoolean() ? 1 : -1),
+            pos.getY() + random.nextDouble() + random.nextDouble(),
+            pos.getZ() + 0.5 + random.nextDouble() / 3.0 * (random.nextBoolean() ? 1 : -1),
+            0.0,
+            0.07,
+            0.0
+        );
+        if (spawnExtraSmoke) {
+            level.addParticle(
+                ParticleTypes.SMOKE,
+                pos.getX() + 0.25 + random.nextDouble() / 2.0 * (random.nextBoolean() ? 1 : -1),
+                pos.getY() + 0.4,
+                pos.getZ() + 0.25 + random.nextDouble() / 2.0 * (random.nextBoolean() ? 1 : -1),
+                0.0,
+                0.005,
+                0.0
+            );
+        }
+    }
+
+    public static boolean isSmokeyPos(Level level, BlockPos pos) {
+        for (int i = 1; i <= 5; i++) {
+            BlockPos blockPos = pos.below(i);
+            BlockState blockState = level.getBlockState(blockPos);
+            if (isLitCampfire(blockState)) {
+                return true;
+            }
+
+            boolean bl = Shapes.joinIsNotEmpty(VIRTUAL_FENCE_POST, blockState.getCollisionShape(level, pos, CollisionContext.empty()), BooleanOp.AND);
+            if (bl) {
+                BlockState blockState2 = level.getBlockState(blockPos.below());
+                return isLitCampfire(blockState2);
+            }
+        }
+
+        return false;
+    }
+
+    public static boolean isLitCampfire(BlockState state) {
+        return state.hasProperty(LIT) && state.is(BlockTags.CAMPFIRES) && state.getValue(LIT);
+    }
+
+    @Override
+    public FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+    }
+
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     * @deprecated call via {@link IBlockState#withRotation(Rotation)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public BlockState rotate(BlockState state, Rotation rot) {
+        return state.setValue(FACING, rot.rotate(state.getValue(FACING)));
+    }
+
+    /**
+     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
+     * @deprecated call via {@link IBlockState#withMirror(Mirror)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(LIT, SIGNAL_FIRE, WATERLOGGED, FACING);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
+        return new CampfireBlockEntity();
+    }
+
+    @Override
+    public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
+        return false;
+    }
+
+    public static boolean canLight(BlockState state) {
+        return state.is(
+                BlockTags.CAMPFIRES,
+                blockStateBase -> blockStateBase.hasProperty(BlockStateProperties.WATERLOGGED) && blockStateBase.hasProperty(BlockStateProperties.LIT)
+            )
+            && !state.getValue(BlockStateProperties.WATERLOGGED)
+            && !state.getValue(BlockStateProperties.LIT);
+    }
+}
+

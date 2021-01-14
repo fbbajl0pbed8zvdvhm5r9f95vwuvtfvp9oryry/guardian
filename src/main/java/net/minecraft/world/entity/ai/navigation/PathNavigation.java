@@ -1,0 +1,424 @@
+package net.minecraft.world.entity.ai.navigation;
+
+import com.google.common.collect.ImmutableSet;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
+import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.PathNavigationRegion;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.Node;
+import net.minecraft.world.level.pathfinder.NodeEvaluator;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.phys.Vec3;
+
+public abstract class PathNavigation {
+    protected final Mob mob;
+    protected final Level level;
+    @Nullable
+    protected Path path;
+    protected double speedModifier;
+    protected int tick;
+    protected int lastStuckCheck;
+    protected Vec3 lastStuckCheckPos = Vec3.ZERO;
+    protected Vec3i timeoutCachedNode = Vec3i.ZERO;
+    protected long timeoutTimer;
+    protected long lastTimeoutCheck;
+    protected double timeoutLimit;
+    protected float maxDistanceToWaypoint = 0.5F;
+    protected boolean hasDelayedRecomputation;
+    protected long timeLastRecompute;
+    protected NodeEvaluator nodeEvaluator;
+    private BlockPos targetPos;
+    /**
+     * Distance in which a path point counts as target-reaching
+     */
+    private int reachRange;
+    private float maxVisitedNodesMultiplier = 1.0F;
+    private final PathFinder pathFinder;
+    private boolean isStuck;
+
+    public PathNavigation(Mob mob, Level level) {
+        this.mob = mob;
+        this.level = level;
+        int i = Mth.floor(mob.getAttributeValue(Attributes.FOLLOW_RANGE) * 16.0);
+        this.pathFinder = this.createPathFinder(i);
+    }
+
+    public void resetMaxVisitedNodesMultiplier() {
+        this.maxVisitedNodesMultiplier = 1.0F;
+    }
+
+    public void setMaxVisitedNodesMultiplier(float multiplier) {
+        this.maxVisitedNodesMultiplier = multiplier;
+    }
+
+    public BlockPos getTargetPos() {
+        return this.targetPos;
+    }
+
+    protected abstract PathFinder createPathFinder(int maxVisitedNodes);
+
+    /**
+     * Sets the speed
+     */
+    public void setSpeedModifier(double speed) {
+        this.speedModifier = speed;
+    }
+
+    /**
+     * Returns true if path can be changed by {@link net.minecraft.pathfinding.PathNavigate#onUpdateNavigation() onUpdateNavigation()}
+     */
+    public boolean hasDelayedRecomputation() {
+        return this.hasDelayedRecomputation;
+    }
+
+    public void recomputePath() {
+        if (this.level.getGameTime() - this.timeLastRecompute > 20L) {
+            if (this.targetPos != null) {
+                this.path = null;
+                this.path = this.createPath(this.targetPos, this.reachRange);
+                this.timeLastRecompute = this.level.getGameTime();
+                this.hasDelayedRecomputation = false;
+            }
+        } else {
+            this.hasDelayedRecomputation = true;
+        }
+    }
+
+    /**
+     * Returns path to given BlockPos
+     */
+    @Nullable
+    public final Path createPath(double x, double y, double z, int accuracy) {
+        return this.createPath(new BlockPos(x, y, z), accuracy);
+    }
+
+    /**
+     * Returns a path to one of the elements of the stream or null
+     */
+    @Nullable
+    public Path createPath(Stream<BlockPos> targets, int accuracy) {
+        return this.createPath(targets.collect(Collectors.toSet()), 8, false, accuracy);
+    }
+
+    @Nullable
+    public Path createPath(Set<BlockPos> positions, int distance) {
+        return this.createPath(positions, 8, false, distance);
+    }
+
+    /**
+     * Returns path to given BlockPos
+     */
+    @Nullable
+    public Path createPath(BlockPos pos, int accuracy) {
+        return this.createPath(ImmutableSet.of(pos), 8, false, accuracy);
+    }
+
+    /**
+     * Returns a path to the given entity or null
+     */
+    @Nullable
+    public Path createPath(Entity entity, int i) {
+        return this.createPath(ImmutableSet.of(entity.blockPosition()), 16, true, i);
+    }
+
+    /**
+     * Returns a path to one of the given targets or null
+     */
+    @Nullable
+    protected Path createPath(Set<BlockPos> targets, int regionOffset, boolean offsetUpward, int accuracy) {
+        if (targets.isEmpty()) {
+            return null;
+        }
+
+        if (this.mob.getY() < 0.0) {
+            return null;
+        }
+
+        if (!this.canUpdatePath()) {
+            return null;
+        }
+
+        if (this.path != null && !this.path.isDone() && targets.contains(this.targetPos)) {
+            return this.path;
+        }
+
+        this.level.getProfiler().push("pathfind");
+        float f = (float)this.mob.getAttributeValue(Attributes.FOLLOW_RANGE);
+        BlockPos blockPos = offsetUpward ? this.mob.blockPosition().above() : this.mob.blockPosition();
+        int i = (int)(f + regionOffset);
+        PathNavigationRegion pathNavigationRegion = new PathNavigationRegion(this.level, blockPos.offset(-i, -i, -i), blockPos.offset(i, i, i));
+        Path path = this.pathFinder.findPath(pathNavigationRegion, this.mob, targets, f, accuracy, this.maxVisitedNodesMultiplier);
+        this.level.getProfiler().pop();
+        if (path != null && path.getTarget() != null) {
+            this.targetPos = path.getTarget();
+            this.reachRange = accuracy;
+            this.resetStuckTimeout();
+        }
+
+        return path;
+    }
+
+    /**
+     * Try to find and set a path to XYZ. Returns true if successful. Args : x, y, z, speed
+     */
+    public boolean moveTo(double x, double y, double z, double speed) {
+        return this.moveTo(this.createPath(x, y, z, 1), speed);
+    }
+
+    /**
+     * Try to find and set a path to EntityLiving. Returns true if successful. Args : entity, speed
+     */
+    public boolean moveTo(Entity entity, double speed) {
+        Path path = this.createPath(entity, 1);
+        return path != null && this.moveTo(path, speed);
+    }
+
+    /**
+     * Sets a new path. If it's diferent from the old path. Checks to adjust path for sun avoiding, and stores start coords. Args : path, speed
+     */
+    public boolean moveTo(@Nullable Path pathentity, double speed) {
+        if (pathentity == null) {
+            this.path = null;
+            return false;
+        }
+
+        if (!pathentity.sameAs(this.path)) {
+            this.path = pathentity;
+        }
+
+        if (this.isDone()) {
+            return false;
+        }
+
+        this.trimPath();
+        if (this.path.getNodeCount() <= 0) {
+            return false;
+        }
+
+        this.speedModifier = speed;
+        Vec3 vec3 = this.getTempMobPos();
+        this.lastStuckCheck = this.tick;
+        this.lastStuckCheckPos = vec3;
+        return true;
+    }
+
+    /**
+     * gets the actively used PathEntity
+     */
+    @Nullable
+    public Path getPath() {
+        return this.path;
+    }
+
+    public void tick() {
+        this.tick++;
+        if (this.hasDelayedRecomputation) {
+            this.recomputePath();
+        }
+
+        if (!this.isDone()) {
+            if (this.canUpdatePath()) {
+                this.followThePath();
+            } else if (this.path != null && !this.path.isDone()) {
+                Vec3 vec3 = this.getTempMobPos();
+                Vec3 vec32 = this.path.getNextEntityPos(this.mob);
+                if (vec3.y > vec32.y && !this.mob.isOnGround() && Mth.floor(vec3.x) == Mth.floor(vec32.x) && Mth.floor(vec3.z) == Mth.floor(vec32.z)) {
+                    this.path.advance();
+                }
+            }
+
+            DebugPackets.sendPathFindingPacket(this.level, this.mob, this.path, this.maxDistanceToWaypoint);
+            if (!this.isDone()) {
+                Vec3 vec33 = this.path.getNextEntityPos(this.mob);
+                BlockPos blockPos = new BlockPos(vec33);
+                this.mob
+                    .getMoveControl()
+                    .setWantedPosition(
+                        vec33.x,
+                        this.level.getBlockState(blockPos.below()).isAir() ? vec33.y : WalkNodeEvaluator.getFloorLevel(this.level, blockPos),
+                        vec33.z,
+                        this.speedModifier
+                    );
+            }
+        }
+    }
+
+    protected void followThePath() {
+        Vec3 vec3 = this.getTempMobPos();
+        this.maxDistanceToWaypoint = this.mob.getBbWidth() > 0.75F ? this.mob.getBbWidth() / 2.0F : 0.75F - this.mob.getBbWidth() / 2.0F;
+        Vec3i vec3i = this.path.getNextNodePos();
+        double d = Math.abs(this.mob.getX() - (vec3i.getX() + 0.5));
+        double e = Math.abs(this.mob.getY() - vec3i.getY());
+        double f = Math.abs(this.mob.getZ() - (vec3i.getZ() + 0.5));
+        boolean bl = d < this.maxDistanceToWaypoint && f < this.maxDistanceToWaypoint && e < 1.0;
+        if (bl || this.mob.canCutCorner(this.path.getNextNode().type) && this.shouldTargetNextNodeInDirection(vec3)) {
+            this.path.advance();
+        }
+
+        this.doStuckDetection(vec3);
+    }
+
+    private boolean shouldTargetNextNodeInDirection(Vec3 vec3) {
+        if (this.path.getNextNodeIndex() + 1 >= this.path.getNodeCount()) {
+            return false;
+        }
+
+        Vec3 vec32 = Vec3.atBottomCenterOf(this.path.getNextNodePos());
+        if (!vec3.closerThan(vec32, 2.0)) {
+            return false;
+        }
+
+        Vec3 vec33 = Vec3.atBottomCenterOf(this.path.getNodePos(this.path.getNextNodeIndex() + 1));
+        Vec3 vec34 = vec33.subtract(vec32);
+        Vec3 vec35 = vec3.subtract(vec32);
+        return vec34.dot(vec35) > 0.0;
+    }
+
+    /**
+     * Checks if entity haven't been moved when last checked and if so, clears current {@link net.minecraft.pathfinding.PathEntity}
+     */
+    protected void doStuckDetection(Vec3 positionVec3) {
+        if (this.tick - this.lastStuckCheck > 100) {
+            if (positionVec3.distanceToSqr(this.lastStuckCheckPos) < 2.25) {
+                this.isStuck = true;
+                this.stop();
+            } else {
+                this.isStuck = false;
+            }
+
+            this.lastStuckCheck = this.tick;
+            this.lastStuckCheckPos = positionVec3;
+        }
+
+        if (this.path != null && !this.path.isDone()) {
+            Vec3i vec3i = this.path.getNextNodePos();
+            if (vec3i.equals(this.timeoutCachedNode)) {
+                this.timeoutTimer = this.timeoutTimer + (Util.getMillis() - this.lastTimeoutCheck);
+            } else {
+                this.timeoutCachedNode = vec3i;
+                double d = positionVec3.distanceTo(Vec3.atBottomCenterOf(this.timeoutCachedNode));
+                this.timeoutLimit = this.mob.getSpeed() > 0.0F ? d / this.mob.getSpeed() * 1000.0 : 0.0;
+            }
+
+            if (this.timeoutLimit > 0.0 && this.timeoutTimer > this.timeoutLimit * 3.0) {
+                this.timeoutPath();
+            }
+
+            this.lastTimeoutCheck = Util.getMillis();
+        }
+    }
+
+    private void timeoutPath() {
+        this.resetStuckTimeout();
+        this.stop();
+    }
+
+    private void resetStuckTimeout() {
+        this.timeoutCachedNode = Vec3i.ZERO;
+        this.timeoutTimer = 0L;
+        this.timeoutLimit = 0.0;
+        this.isStuck = false;
+    }
+
+    /**
+     * If null path or reached the end
+     */
+    public boolean isDone() {
+        return this.path == null || this.path.isDone();
+    }
+
+    public boolean isInProgress() {
+        return !this.isDone();
+    }
+
+    /**
+     * sets active PathEntity to null
+     */
+    public void stop() {
+        this.path = null;
+    }
+
+    protected abstract Vec3 getTempMobPos();
+
+    /**
+     * If on ground or swimming and can swim
+     */
+    protected abstract boolean canUpdatePath();
+
+    /**
+     * Returns true if the entity is in water or lava, false otherwise
+     */
+    protected boolean isInLiquid() {
+        return this.mob.isInWaterOrBubble() || this.mob.isInLava();
+    }
+
+    /**
+     * Trims path data from the end to the first sun covered block
+     */
+    protected void trimPath() {
+        if (this.path != null) {
+            for (int i = 0; i < this.path.getNodeCount(); i++) {
+                Node node = this.path.getNode(i);
+                Node node2 = i + 1 < this.path.getNodeCount() ? this.path.getNode(i + 1) : null;
+                BlockState blockState = this.level.getBlockState(new BlockPos(node.x, node.y, node.z));
+                if (blockState.is(Blocks.CAULDRON)) {
+                    this.path.replaceNode(i, node.cloneAndMove(node.x, node.y + 1, node.z));
+                    if (node2 != null && node.y >= node2.y) {
+                        this.path.replaceNode(i + 1, node.cloneAndMove(node2.x, node.y + 1, node2.z));
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Checks if the specified entity can safely walk to the specified location.
+     */
+    protected abstract boolean canMoveDirectly(Vec3 posVec31, Vec3 posVec32, int sizeX, int sizeY, int sizeZ);
+
+    public boolean isStableDestination(BlockPos pos) {
+        BlockPos blockPos = pos.below();
+        return this.level.getBlockState(blockPos).isSolidRender(this.level, blockPos);
+    }
+
+    public NodeEvaluator getNodeEvaluator() {
+        return this.nodeEvaluator;
+    }
+
+    public void setCanFloat(boolean canSwim) {
+        this.nodeEvaluator.setCanFloat(canSwim);
+    }
+
+    public boolean canFloat() {
+        return this.nodeEvaluator.canFloat();
+    }
+
+    public void recomputePath(BlockPos pos) {
+        if (this.path != null && !this.path.isDone() && this.path.getNodeCount() != 0) {
+            Node node = this.path.getEndNode();
+            Vec3 vec3 = new Vec3((node.x + this.mob.getX()) / 2.0, (node.y + this.mob.getY()) / 2.0, (node.z + this.mob.getZ()) / 2.0);
+            if (pos.closerThan(vec3, this.path.getNodeCount() - this.path.getNextNodeIndex())) {
+                this.recomputePath();
+            }
+        }
+    }
+
+    public boolean isStuck() {
+        return this.isStuck;
+    }
+}
+

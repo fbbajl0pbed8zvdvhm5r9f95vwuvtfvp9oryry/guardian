@@ -1,0 +1,116 @@
+package net.minecraft.world.level.block;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.DaylightDetectorBlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class DaylightDetectorBlock extends BaseEntityBlock {
+    public static final IntegerProperty POWER = BlockStateProperties.POWER;
+    public static final BooleanProperty INVERTED = BlockStateProperties.INVERTED;
+    protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 6.0, 16.0);
+
+    public DaylightDetectorBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(POWER, 0).setValue(INVERTED, false));
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    @Override
+    public boolean useShapeForLightOcclusion(BlockState state) {
+        return true;
+    }
+
+    /**
+     * @deprecated call via {@link IBlockState#getWeakPower(IBlockAccess,BlockPos,EnumFacing)} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
+        return blockState.getValue(POWER);
+    }
+
+    public static void updateSignalStrength(BlockState state, Level level, BlockPos pos) {
+        if (level.dimensionType().hasSkyLight()) {
+            int i = level.getBrightness(LightLayer.SKY, pos) - level.getSkyDarken();
+            float f = level.getSunAngle(1.0F);
+            boolean bl = state.getValue(INVERTED);
+            if (bl) {
+                i = 15 - i;
+            } else if (i > 0) {
+                float g = f < (float) Math.PI ? 0.0F : (float) (Math.PI * 2);
+                f += (g - f) * 0.2F;
+                i = Math.round(i * Mth.cos(f));
+            }
+
+            i = Mth.clamp(i, 0, 15);
+            if (state.getValue(POWER) != i) {
+                level.setBlock(pos, state.setValue(POWER, i), 3);
+            }
+        }
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (player.mayBuild()) {
+            if (level.isClientSide) {
+                return InteractionResult.SUCCESS;
+            }
+
+            BlockState blockState = state.cycle(INVERTED);
+            level.setBlock(pos, blockState, 4);
+            updateSignalStrength(blockState, level, pos);
+            return InteractionResult.CONSUME;
+        } else {
+            return super.use(state, level, pos, player, hand, hit);
+        }
+    }
+
+    /**
+     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
+     * @deprecated call via {@link IBlockState#getRenderType()} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
+    }
+
+    /**
+     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * @deprecated call via {@link IBlockState#canProvidePower()} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public boolean isSignalSource(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockGetter blockGetter) {
+        return new DaylightDetectorBlockEntity();
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(POWER, INVERTED);
+    }
+}
+

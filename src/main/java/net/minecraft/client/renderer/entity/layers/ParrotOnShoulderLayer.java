@@ -1,0 +1,77 @@
+package net.minecraft.client.renderer.entity.layers;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.model.ParrotModel;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.ParrotRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+
+@Environment(EnvType.CLIENT)
+public class ParrotOnShoulderLayer<T extends Player> extends RenderLayer<T, PlayerModel<T>> {
+    private final ParrotModel model = new ParrotModel();
+
+    public ParrotOnShoulderLayer(RenderLayerParent<T, PlayerModel<T>> renderLayerParent) {
+        super(renderLayerParent);
+    }
+
+    public void render(
+        PoseStack matrixStack,
+        MultiBufferSource buffer,
+        int packedLight,
+        T livingEntity,
+        float limbSwing,
+        float limbSwingAmount,
+        float partialTicks,
+        float ageInTicks,
+        float netHeadYaw,
+        float headPitch
+    ) {
+        this.render(matrixStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, netHeadYaw, headPitch, true);
+        this.render(matrixStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, netHeadYaw, headPitch, false);
+    }
+
+    private void render(
+        PoseStack matrixStack,
+        MultiBufferSource buffer,
+        int packedLight,
+        T livingEntity,
+        float limbSwing,
+        float limbSwingAmount,
+        float netHeadYaw,
+        float headPitch,
+        boolean leftShoulder
+    ) {
+        CompoundTag compoundTag = leftShoulder ? livingEntity.getShoulderEntityLeft() : livingEntity.getShoulderEntityRight();
+        EntityType.byString(compoundTag.getString("id"))
+            .filter(entityType -> entityType == EntityType.PARROT)
+            .ifPresent(
+                entityType -> {
+                    matrixStack.pushPose();
+                    matrixStack.translate(leftShoulder ? 0.4F : -0.4F, livingEntity.isCrouching() ? -1.3F : -1.5, 0.0);
+                    VertexConsumer vertexConsumer = buffer.getBuffer(this.model.renderType(ParrotRenderer.PARROT_LOCATIONS[compoundTag.getInt("Variant")]));
+                    this.model
+                        .renderOnShoulder(
+                            matrixStack,
+                            vertexConsumer,
+                            packedLight,
+                            OverlayTexture.NO_OVERLAY,
+                            limbSwing,
+                            limbSwingAmount,
+                            netHeadYaw,
+                            headPitch,
+                            livingEntity.tickCount
+                        );
+                    matrixStack.popPose();
+                }
+            );
+    }
+}
+

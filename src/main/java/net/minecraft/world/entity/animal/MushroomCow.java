@@ -1,0 +1,298 @@
+package net.minecraft.world.entity.animal;
+
+import java.util.Optional;
+import java.util.Random;
+import java.util.UUID;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.AgableMob;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Shearable;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SuspiciousStewItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import org.apache.commons.lang3.tuple.Pair;
+
+public class MushroomCow extends Cow implements Shearable {
+    private static final EntityDataAccessor<String> DATA_TYPE = SynchedEntityData.defineId(MushroomCow.class, EntityDataSerializers.STRING);
+    private MobEffect effect;
+    private int effectDuration;
+    /**
+     * Stores the UUID of the most recent lightning bolt to strike
+     */
+    private UUID lastLightningBoltUUID;
+
+    public MushroomCow(EntityType<? extends MushroomCow> entityType, Level level) {
+        super(entityType, level);
+    }
+
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return level.getBlockState(pos.below()).is(Blocks.MYCELIUM) ? 10.0F : level.getBrightness(pos) - 0.5F;
+    }
+
+    public static boolean checkMushroomSpawnRules(EntityType<MushroomCow> mushroomCow, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        return level.getBlockState(pos.below()).is(Blocks.MYCELIUM) && level.getRawBrightness(pos, 0) > 8;
+    }
+
+    @Override
+    public void thunderHit(ServerLevel level, LightningBolt lightning) {
+        UUID uUID = lightning.getUUID();
+        if (!uUID.equals(this.lastLightningBoltUUID)) {
+            this.setMushroomType(this.getMushroomType() == MushroomCow.MushroomType.RED ? MushroomCow.MushroomType.BROWN : MushroomCow.MushroomType.RED);
+            this.lastLightningBoltUUID = uUID;
+            this.playSound(SoundEvents.MOOSHROOM_CONVERT, 2.0F, 1.0F);
+        }
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_TYPE, MushroomCow.MushroomType.RED.type);
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
+        if (itemStack.getItem() == Items.BOWL && !this.isBaby()) {
+            boolean bl = false;
+            ItemStack itemStack2;
+            if (this.effect != null) {
+                bl = true;
+                itemStack2 = new ItemStack(Items.SUSPICIOUS_STEW);
+                SuspiciousStewItem.saveMobEffect(itemStack2, this.effect, this.effectDuration);
+                this.effect = null;
+                this.effectDuration = 0;
+            } else {
+                itemStack2 = new ItemStack(Items.MUSHROOM_STEW);
+            }
+
+            ItemStack itemStack4 = ItemUtils.createFilledResult(itemStack, player, itemStack2, false);
+            player.setItemInHand(hand, itemStack4);
+            SoundEvent soundEvent;
+            if (bl) {
+                soundEvent = SoundEvents.MOOSHROOM_MILK_SUSPICIOUSLY;
+            } else {
+                soundEvent = SoundEvents.MOOSHROOM_MILK;
+            }
+
+            this.playSound(soundEvent, 1.0F, 1.0F);
+            return InteractionResult.sidedSuccess(this.level.isClientSide);
+        } else if (itemStack.getItem() == Items.SHEARS && this.readyForShearing()) {
+            this.shear(SoundSource.PLAYERS);
+            if (!this.level.isClientSide) {
+                itemStack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
+            }
+
+            return InteractionResult.sidedSuccess(this.level.isClientSide);
+        } else if (this.getMushroomType() == MushroomCow.MushroomType.BROWN && itemStack.getItem().is(ItemTags.SMALL_FLOWERS)) {
+            if (this.effect != null) {
+                for (int i = 0; i < 2; i++) {
+                    this.level
+                        .addParticle(
+                            ParticleTypes.SMOKE,
+                            this.getX() + this.random.nextDouble() / 2.0,
+                            this.getY(0.5),
+                            this.getZ() + this.random.nextDouble() / 2.0,
+                            0.0,
+                            this.random.nextDouble() / 5.0,
+                            0.0
+                        );
+                }
+            } else {
+                Optional<Pair<MobEffect, Integer>> optional = this.getEffectFromItemStack(itemStack);
+                if (!optional.isPresent()) {
+                    return InteractionResult.PASS;
+                }
+
+                Pair<MobEffect, Integer> pair = optional.get();
+                if (!player.abilities.instabuild) {
+                    itemStack.shrink(1);
+                }
+
+                for (int j = 0; j < 4; j++) {
+                    this.level
+                        .addParticle(
+                            ParticleTypes.EFFECT,
+                            this.getX() + this.random.nextDouble() / 2.0,
+                            this.getY(0.5),
+                            this.getZ() + this.random.nextDouble() / 2.0,
+                            0.0,
+                            this.random.nextDouble() / 5.0,
+                            0.0
+                        );
+                }
+
+                this.effect = pair.getLeft();
+                this.effectDuration = pair.getRight();
+                this.playSound(SoundEvents.MOOSHROOM_EAT, 2.0F, 1.0F);
+            }
+
+            return InteractionResult.sidedSuccess(this.level.isClientSide);
+        } else {
+            return super.mobInteract(player, hand);
+        }
+    }
+
+    @Override
+    public void shear(SoundSource category) {
+        this.level.playSound(null, this, SoundEvents.MOOSHROOM_SHEAR, category, 1.0F, 1.0F);
+        if (!this.level.isClientSide()) {
+            ((ServerLevel)this.level).sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY(0.5), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+            this.remove();
+            Cow cow = EntityType.COW.create(this.level);
+            cow.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
+            cow.setHealth(this.getHealth());
+            cow.yBodyRot = this.yBodyRot;
+            if (this.hasCustomName()) {
+                cow.setCustomName(this.getCustomName());
+                cow.setCustomNameVisible(this.isCustomNameVisible());
+            }
+
+            if (this.isPersistenceRequired()) {
+                cow.setPersistenceRequired();
+            }
+
+            cow.setInvulnerable(this.isInvulnerable());
+            this.level.addFreshEntity(cow);
+
+            for (int i = 0; i < 5; i++) {
+                this.level
+                    .addFreshEntity(
+                        new ItemEntity(this.level, this.getX(), this.getY(1.0), this.getZ(), new ItemStack(this.getMushroomType().blockState.getBlock()))
+                    );
+            }
+        }
+    }
+
+    @Override
+    public boolean readyForShearing() {
+        return this.isAlive() && !this.isBaby();
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putString("Type", this.getMushroomType().type);
+        if (this.effect != null) {
+            compound.putByte("EffectId", (byte)MobEffect.getId(this.effect));
+            compound.putInt("EffectDuration", this.effectDuration);
+        }
+    }
+
+    /**
+     * (abstract) Protected helper method to read subclass entity data from NBT.
+     */
+    @Override
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        this.setMushroomType(MushroomCow.MushroomType.byType(compound.getString("Type")));
+        if (compound.contains("EffectId", 1)) {
+            this.effect = MobEffect.byId(compound.getByte("EffectId"));
+        }
+
+        if (compound.contains("EffectDuration", 3)) {
+            this.effectDuration = compound.getInt("EffectDuration");
+        }
+    }
+
+    private Optional<Pair<MobEffect, Integer>> getEffectFromItemStack(ItemStack stack) {
+        Item item = stack.getItem();
+        if (item instanceof BlockItem) {
+            Block block = ((BlockItem)item).getBlock();
+            if (block instanceof FlowerBlock) {
+                FlowerBlock flowerBlock = (FlowerBlock)block;
+                return Optional.of(Pair.of(flowerBlock.getSuspiciousStewEffect(), flowerBlock.getEffectDuration()));
+            }
+        }
+
+        return Optional.empty();
+    }
+
+    private void setMushroomType(MushroomCow.MushroomType type) {
+        this.entityData.set(DATA_TYPE, type.type);
+    }
+
+    public MushroomCow.MushroomType getMushroomType() {
+        return MushroomCow.MushroomType.byType(this.entityData.get(DATA_TYPE));
+    }
+
+    public MushroomCow getBreedOffspring(ServerLevel serverLevel, AgableMob mate) {
+        MushroomCow mushroomCow = EntityType.MOOSHROOM.create(serverLevel);
+        mushroomCow.setMushroomType(this.getOffspringType((MushroomCow)mate));
+        return mushroomCow;
+    }
+
+    private MushroomCow.MushroomType getOffspringType(MushroomCow mate) {
+        MushroomCow.MushroomType mushroomType = this.getMushroomType();
+        MushroomCow.MushroomType mushroomType2 = mate.getMushroomType();
+        MushroomCow.MushroomType mushroomType3;
+        if (mushroomType == mushroomType2 && this.random.nextInt(1024) == 0) {
+            mushroomType3 = mushroomType == MushroomCow.MushroomType.BROWN ? MushroomCow.MushroomType.RED : MushroomCow.MushroomType.BROWN;
+        } else {
+            mushroomType3 = this.random.nextBoolean() ? mushroomType : mushroomType2;
+        }
+
+        return mushroomType3;
+    }
+
+    public enum MushroomType {
+        RED("red", Blocks.RED_MUSHROOM.defaultBlockState()),
+        BROWN("brown", Blocks.BROWN_MUSHROOM.defaultBlockState());
+
+        private final String type;
+        private final BlockState blockState;
+
+        MushroomType(String type, BlockState blockState) {
+            this.type = type;
+            this.blockState = blockState;
+        }
+
+        /**
+         * A block state that is rendered on the back of the mooshroom.
+         */
+        @Environment(EnvType.CLIENT)
+        public BlockState getBlockState() {
+            return this.blockState;
+        }
+
+        private static MushroomCow.MushroomType byType(String name) {
+            for (MushroomCow.MushroomType mushroomType : values()) {
+                if (mushroomType.type.equals(name)) {
+                    return mushroomType;
+                }
+            }
+
+            return RED;
+        }
+    }
+}
+

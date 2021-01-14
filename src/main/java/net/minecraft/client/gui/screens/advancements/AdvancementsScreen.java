@@ -1,0 +1,233 @@
+package net.minecraft.client.gui.screens.advancements;
+
+import com.google.common.collect.Maps;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Map;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementProgress;
+import net.minecraft.client.gui.chat.NarratorChatListener;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientAdvancements;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
+import net.minecraft.resources.ResourceLocation;
+
+@Environment(EnvType.CLIENT)
+public class AdvancementsScreen extends Screen implements ClientAdvancements.Listener {
+    private static final ResourceLocation WINDOW_LOCATION = new ResourceLocation("textures/gui/advancements/window.png");
+    private static final ResourceLocation TABS_LOCATION = new ResourceLocation("textures/gui/advancements/tabs.png");
+    private static final Component VERY_SAD_LABEL = new TranslatableComponent("advancements.sad_label");
+    private static final Component NO_ADVANCEMENTS_LABEL = new TranslatableComponent("advancements.empty");
+    private static final Component TITLE = new TranslatableComponent("gui.advancements");
+    private final ClientAdvancements advancements;
+    private final Map<Advancement, AdvancementTab> tabs = Maps.newLinkedHashMap();
+    private AdvancementTab selectedTab;
+    private boolean isScrolling;
+
+    public AdvancementsScreen(ClientAdvancements clientAdvancements) {
+        super(NarratorChatListener.NO_TITLE);
+        this.advancements = clientAdvancements;
+    }
+
+    @Override
+    protected void init() {
+        this.tabs.clear();
+        this.selectedTab = null;
+        this.advancements.setListener(this);
+        if (this.selectedTab == null && !this.tabs.isEmpty()) {
+            this.advancements.setSelectedTab(this.tabs.values().iterator().next().getAdvancement(), true);
+        } else {
+            this.advancements.setSelectedTab(this.selectedTab == null ? null : this.selectedTab.getAdvancement(), true);
+        }
+    }
+
+    @Override
+    public void removed() {
+        this.advancements.setListener(null);
+        ClientPacketListener clientPacketListener = this.minecraft.getConnection();
+        if (clientPacketListener != null) {
+            clientPacketListener.send(ServerboundSeenAdvancementsPacket.closedScreen());
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            int i = (this.width - 252) / 2;
+            int j = (this.height - 140) / 2;
+
+            for (AdvancementTab advancementTab : this.tabs.values()) {
+                if (advancementTab.isMouseOver(i, j, mouseX, mouseY)) {
+                    this.advancements.setSelectedTab(advancementTab.getAdvancement(), true);
+                    break;
+                }
+            }
+        }
+
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (this.minecraft.options.keyAdvancements.matches(keyCode, scanCode)) {
+            this.minecraft.setScreen(null);
+            this.minecraft.mouseHandler.grabMouse();
+            return true;
+        } else {
+            return super.keyPressed(keyCode, scanCode, modifiers);
+        }
+    }
+
+    @Override
+    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+        int i = (this.width - 252) / 2;
+        int j = (this.height - 140) / 2;
+        this.renderBackground(matrixStack);
+        this.renderInside(matrixStack, mouseX, mouseY, i, j);
+        this.renderWindow(matrixStack, i, j);
+        this.renderTooltips(matrixStack, mouseX, mouseY, i, j);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (button != 0) {
+            this.isScrolling = false;
+            return false;
+        }
+
+        if (!this.isScrolling) {
+            this.isScrolling = true;
+        } else if (this.selectedTab != null) {
+            this.selectedTab.scroll(dragX, dragY);
+        }
+
+        return true;
+    }
+
+    private void renderInside(PoseStack matrixStack, int mouseX, int mouseY, int offsetX, int offsetY) {
+        AdvancementTab advancementTab = this.selectedTab;
+        if (advancementTab == null) {
+            fill(matrixStack, offsetX + 9, offsetY + 18, offsetX + 9 + 234, offsetY + 18 + 113, -16777216);
+            int i = offsetX + 9 + 117;
+            drawCenteredString(matrixStack, this.font, NO_ADVANCEMENTS_LABEL, i, offsetY + 18 + 56 - 9 / 2, -1);
+            drawCenteredString(matrixStack, this.font, VERY_SAD_LABEL, i, offsetY + 18 + 113 - 9, -1);
+        } else {
+            RenderSystem.pushMatrix();
+            RenderSystem.translatef(offsetX + 9, offsetY + 18, 0.0F);
+            advancementTab.drawContents(matrixStack);
+            RenderSystem.popMatrix();
+            RenderSystem.depthFunc(515);
+            RenderSystem.disableDepthTest();
+        }
+    }
+
+    public void renderWindow(PoseStack matrixStack, int offsetX, int offsetY) {
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.enableBlend();
+        this.minecraft.getTextureManager().bind(WINDOW_LOCATION);
+        this.blit(matrixStack, offsetX, offsetY, 0, 0, 252, 140);
+        if (this.tabs.size() > 1) {
+            this.minecraft.getTextureManager().bind(TABS_LOCATION);
+
+            for (AdvancementTab advancementTab : this.tabs.values()) {
+                advancementTab.drawTab(matrixStack, offsetX, offsetY, advancementTab == this.selectedTab);
+            }
+
+            RenderSystem.enableRescaleNormal();
+            RenderSystem.defaultBlendFunc();
+
+            for (AdvancementTab advancementTab2 : this.tabs.values()) {
+                advancementTab2.drawIcon(offsetX, offsetY, this.itemRenderer);
+            }
+
+            RenderSystem.disableBlend();
+        }
+
+        this.font.draw(matrixStack, TITLE, offsetX + 8, offsetY + 6, 4210752);
+    }
+
+    private void renderTooltips(PoseStack matrixStack, int mouseX, int mouseY, int offsetX, int offsetY) {
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        if (this.selectedTab != null) {
+            RenderSystem.pushMatrix();
+            RenderSystem.enableDepthTest();
+            RenderSystem.translatef(offsetX + 9, offsetY + 18, 400.0F);
+            this.selectedTab.drawTooltips(matrixStack, mouseX - offsetX - 9, mouseY - offsetY - 18, offsetX, offsetY);
+            RenderSystem.disableDepthTest();
+            RenderSystem.popMatrix();
+        }
+
+        if (this.tabs.size() > 1) {
+            for (AdvancementTab advancementTab : this.tabs.values()) {
+                if (advancementTab.isMouseOver(offsetX, offsetY, mouseX, mouseY)) {
+                    this.renderTooltip(matrixStack, advancementTab.getTitle(), mouseX, mouseY);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void onAddAdvancementRoot(Advancement advancement) {
+        AdvancementTab advancementTab = AdvancementTab.create(this.minecraft, this, this.tabs.size(), advancement);
+        if (advancementTab != null) {
+            this.tabs.put(advancement, advancementTab);
+        }
+    }
+
+    @Override
+    public void onRemoveAdvancementRoot(Advancement advancement) {
+    }
+
+    @Override
+    public void onAddAdvancementTask(Advancement advancement) {
+        AdvancementTab advancementTab = this.getTab(advancement);
+        if (advancementTab != null) {
+            advancementTab.addAdvancement(advancement);
+        }
+    }
+
+    @Override
+    public void onRemoveAdvancementTask(Advancement advancement) {
+    }
+
+    @Override
+    public void onUpdateAdvancementProgress(Advancement advancement, AdvancementProgress progress) {
+        AdvancementWidget advancementWidget = this.getAdvancementWidget(advancement);
+        if (advancementWidget != null) {
+            advancementWidget.setProgress(progress);
+        }
+    }
+
+    @Override
+    public void onSelectedTabChanged(@Nullable Advancement advancement) {
+        this.selectedTab = this.tabs.get(advancement);
+    }
+
+    @Override
+    public void onAdvancementsCleared() {
+        this.tabs.clear();
+        this.selectedTab = null;
+    }
+
+    @Nullable
+    public AdvancementWidget getAdvancementWidget(Advancement advancement) {
+        AdvancementTab advancementTab = this.getTab(advancement);
+        return advancementTab == null ? null : advancementTab.getWidget(advancement);
+    }
+
+    @Nullable
+    private AdvancementTab getTab(Advancement advancement) {
+        while (advancement.getParent() != null) {
+            advancement = advancement.getParent();
+        }
+
+        return this.tabs.get(advancement);
+    }
+}
+

@@ -1,0 +1,36 @@
+package net.minecraft.world.level.levelgen.structure.templatesystem;
+
+import com.mojang.serialization.Codec;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+
+public class LavaSubmergedBlockProcessor extends StructureProcessor {
+    public static final Codec<LavaSubmergedBlockProcessor> CODEC = Codec.unit(() -> LavaSubmergedBlockProcessor.INSTANCE);
+    public static final LavaSubmergedBlockProcessor INSTANCE = new LavaSubmergedBlockProcessor();
+
+    @Nullable
+    @Override
+    public StructureTemplate.StructureBlockInfo processBlock(
+        LevelReader level,
+        BlockPos blockPos,
+        BlockPos blockPos2,
+        StructureTemplate.StructureBlockInfo structureBlockInfo,
+        StructureTemplate.StructureBlockInfo structureBlockInfo2,
+        StructurePlaceSettings settings
+    ) {
+        BlockPos blockPos3 = structureBlockInfo2.pos;
+        boolean bl = level.getBlockState(blockPos3).is(Blocks.LAVA);
+        return bl && !Block.isShapeFullBlock(structureBlockInfo2.state.getShape(level, blockPos3))
+            ? new StructureTemplate.StructureBlockInfo(blockPos3, Blocks.LAVA.defaultBlockState(), structureBlockInfo2.nbt)
+            : structureBlockInfo2;
+    }
+
+    @Override
+    protected StructureProcessorType<?> getType() {
+        return StructureProcessorType.LAVA_SUBMERGED_BLOCK;
+    }
+}
+

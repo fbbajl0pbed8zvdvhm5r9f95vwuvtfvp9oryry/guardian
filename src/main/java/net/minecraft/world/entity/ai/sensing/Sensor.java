@@ -1,0 +1,47 @@
+package net.minecraft.world.entity.ai.sensing;
+
+import java.util.Random;
+import java.util.Set;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+
+public abstract class Sensor<E extends LivingEntity> {
+    private static final Random RANDOM = new Random();
+    private static final TargetingConditions TARGET_CONDITIONS = new TargetingConditions().range(16.0).allowSameTeam().allowNonAttackable();
+    private static final TargetingConditions TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING = new TargetingConditions()
+        .range(16.0)
+        .allowSameTeam()
+        .allowNonAttackable()
+        .ignoreInvisibilityTesting();
+    private final int scanRate;
+    private long timeToTick;
+
+    public Sensor(int i) {
+        this.scanRate = i;
+        this.timeToTick = RANDOM.nextInt(i);
+    }
+
+    public Sensor() {
+        this(20);
+    }
+
+    public final void tick(ServerLevel level, E entity) {
+        if (--this.timeToTick <= 0L) {
+            this.timeToTick = this.scanRate;
+            this.doTick(level, entity);
+        }
+    }
+
+    protected abstract void doTick(ServerLevel level, E entity);
+
+    public abstract Set<MemoryModuleType<?>> requires();
+
+    protected static boolean isEntityTargetable(LivingEntity livingEntity, LivingEntity target) {
+        return livingEntity.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, target)
+            ? TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.test(livingEntity, target)
+            : TARGET_CONDITIONS.test(livingEntity, target);
+    }
+}
+

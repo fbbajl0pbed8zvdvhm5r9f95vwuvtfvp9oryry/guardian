@@ -1,0 +1,756 @@
+package net.minecraft.client.gui.screens.inventory;
+
+import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.ListIterator;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
+import net.minecraft.Util;
+import net.minecraft.client.StringSplitter;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.chat.NarratorChatListener;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.font.TextFieldHelper;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.apache.commons.lang3.mutable.MutableInt;
+
+@Environment(EnvType.CLIENT)
+public class BookEditScreen extends Screen {
+    private static final Component EDIT_TITLE_LABEL = new TranslatableComponent("book.editTitle");
+    private static final Component FINALIZE_WARNING_LABEL = new TranslatableComponent("book.finalizeWarning");
+    private static final FormattedCharSequence BLACK_CURSOR = FormattedCharSequence.forward("_", Style.EMPTY.withColor(ChatFormatting.BLACK));
+    private static final FormattedCharSequence GRAY_CURSOR = FormattedCharSequence.forward("_", Style.EMPTY.withColor(ChatFormatting.GRAY));
+    private final Player owner;
+    private final ItemStack book;
+    /**
+     * Whether the book's title or contents has been modified since being opened
+     */
+    private boolean isModified;
+    /**
+     * Determines if the signing screen is open
+     */
+    private boolean isSigning;
+    /**
+     * Update ticks since the gui was opened
+     */
+    private int frameTick;
+    private int currentPage;
+    private final List<String> pages = Lists.newArrayList();
+    private String title = "";
+    private final TextFieldHelper pageEdit = new TextFieldHelper(
+        this::getCurrentPageText,
+        this::setCurrentPageText,
+        this::getClipboard,
+        this::setClipboard,
+        string -> string.length() < 1024 && this.font.wordWrapHeight(string, 114) <= 128
+    );
+    private final TextFieldHelper titleEdit = new TextFieldHelper(
+        () -> this.title, string -> this.title = string, this::getClipboard, this::setClipboard, string -> string.length() < 16
+    );
+    /**
+     * In milliseconds
+     */
+    private long lastClickTime;
+    private int lastIndex = -1;
+    private PageButton forwardButton;
+    private PageButton backButton;
+    private Button doneButton;
+    private Button signButton;
+    private Button finalizeButton;
+    private Button cancelButton;
+    private final InteractionHand hand;
+    @Nullable
+    private BookEditScreen.DisplayCache displayCache = BookEditScreen.DisplayCache.EMPTY;
+    private Component pageMsg = TextComponent.EMPTY;
+    private final Component ownerText;
+
+    public BookEditScreen(Player player, ItemStack book, InteractionHand hand) {
+        super(NarratorChatListener.NO_TITLE);
+        this.owner = player;
+        this.book = book;
+        this.hand = hand;
+        CompoundTag compoundTag = book.getTag();
+        if (compoundTag != null) {
+            ListTag listTag = compoundTag.getList("pages", 8).copy();
+
+            for (int i = 0; i < listTag.size(); i++) {
+                this.pages.add(listTag.getString(i));
+            }
+        }
+
+        if (this.pages.isEmpty()) {
+            this.pages.add("");
+        }
+
+        this.ownerText = new TranslatableComponent("book.byAuthor", player.getName()).withStyle(ChatFormatting.DARK_GRAY);
+    }
+
+    private void setClipboard(String clipboardValue) {
+        if (this.minecraft != null) {
+            TextFieldHelper.setClipboardContents(this.minecraft, clipboardValue);
+        }
+    }
+
+    private String getClipboard() {
+        return this.minecraft != null ? TextFieldHelper.getClipboardContents(this.minecraft) : "";
+    }
+
+    /**
+     * Returns the number of pages in the book
+     */
+    private int getNumPages() {
+        return this.pages.size();
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        this.frameTick++;
+    }
+
+    @Override
+    protected void init() {
+        this.clearDisplayCache();
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
+        this.signButton = this.addButton(new Button(this.width / 2 - 100, 196, 98, 20, new TranslatableComponent("book.signButton"), button -> {
+            this.isSigning = true;
+            this.updateButtonVisibility();
+        }));
+        this.doneButton = this.addButton(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_DONE, button -> {
+            this.minecraft.setScreen(null);
+            this.saveChanges(false);
+        }));
+        this.finalizeButton = this.addButton(new Button(this.width / 2 - 100, 196, 98, 20, new TranslatableComponent("book.finalizeButton"), button -> {
+            if (this.isSigning) {
+                this.saveChanges(true);
+                this.minecraft.setScreen(null);
+            }
+        }));
+        this.cancelButton = this.addButton(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_CANCEL, button -> {
+            if (this.isSigning) {
+                this.isSigning = false;
+            }
+
+            this.updateButtonVisibility();
+        }));
+        int i = (this.width - 192) / 2;
+        int j = 2;
+        this.forwardButton = this.addButton(new PageButton(i + 116, 159, true, button -> this.pageForward(), true));
+        this.backButton = this.addButton(new PageButton(i + 43, 159, false, button -> this.pageBack(), true));
+        this.updateButtonVisibility();
+    }
+
+    /**
+     * Displays the previous page
+     */
+    private void pageBack() {
+        if (this.currentPage > 0) {
+            this.currentPage--;
+        }
+
+        this.updateButtonVisibility();
+        this.clearDisplayCacheAfterPageChange();
+    }
+
+    /**
+     * Displays the next page (creating it if necessary)
+     */
+    private void pageForward() {
+        if (this.currentPage < this.getNumPages() - 1) {
+            this.currentPage++;
+        } else {
+            this.appendPageToBook();
+            if (this.currentPage < this.getNumPages() - 1) {
+                this.currentPage++;
+            }
+        }
+
+        this.updateButtonVisibility();
+        this.clearDisplayCacheAfterPageChange();
+    }
+
+    @Override
+    public void removed() {
+        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
+    }
+
+    /**
+     * Sets visibility for book buttons
+     */
+    private void updateButtonVisibility() {
+        this.backButton.visible = !this.isSigning && this.currentPage > 0;
+        this.forwardButton.visible = !this.isSigning;
+        this.doneButton.visible = !this.isSigning;
+        this.signButton.visible = !this.isSigning;
+        this.cancelButton.visible = this.isSigning;
+        this.finalizeButton.visible = this.isSigning;
+        this.finalizeButton.active = !this.title.trim().isEmpty();
+    }
+
+    private void eraseEmptyTrailingPages() {
+        ListIterator<String> listIterator = this.pages.listIterator(this.pages.size());
+
+        while (listIterator.hasPrevious() && listIterator.previous().isEmpty()) {
+            listIterator.remove();
+        }
+    }
+
+    private void saveChanges(boolean publish) {
+        if (this.isModified) {
+            this.eraseEmptyTrailingPages();
+            ListTag listTag = new ListTag();
+            this.pages.stream().map(StringTag::valueOf).forEach(listTag::add);
+            if (!this.pages.isEmpty()) {
+                this.book.addTagElement("pages", listTag);
+            }
+
+            if (publish) {
+                this.book.addTagElement("author", StringTag.valueOf(this.owner.getGameProfile().getName()));
+                this.book.addTagElement("title", StringTag.valueOf(this.title.trim()));
+            }
+
+            int i = this.hand == InteractionHand.MAIN_HAND ? this.owner.inventory.selected : 40;
+            this.minecraft.getConnection().send(new ServerboundEditBookPacket(this.book, publish, i));
+        }
+    }
+
+    /**
+     * Adds a new page to the book (capped at 100 pages)
+     */
+    private void appendPageToBook() {
+        if (this.getNumPages() < 100) {
+            this.pages.add("");
+            this.isModified = true;
+        }
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+            return true;
+        } else if (this.isSigning) {
+            return this.titleKeyPressed(keyCode, scanCode, modifiers);
+        } else {
+            boolean bl = this.bookKeyPressed(keyCode, scanCode, modifiers);
+            if (bl) {
+                this.clearDisplayCache();
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
+
+    @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        if (super.charTyped(codePoint, modifiers)) {
+            return true;
+        }
+
+        if (this.isSigning) {
+            boolean bl = this.titleEdit.charTyped(codePoint);
+            if (bl) {
+                this.updateButtonVisibility();
+                this.isModified = true;
+                return true;
+            } else {
+                return false;
+            }
+        } else if (SharedConstants.isAllowedChatCharacter(codePoint)) {
+            this.pageEdit.insertText(Character.toString(codePoint));
+            this.clearDisplayCache();
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    /**
+     * Handles keypresses, clipboard functions, and page turning
+     */
+    private boolean bookKeyPressed(int keyCode, int scanCode, int modifiers) {
+        if (Screen.isSelectAll(keyCode)) {
+            this.pageEdit.selectAll();
+            return true;
+        }
+
+        if (Screen.isCopy(keyCode)) {
+            this.pageEdit.copy();
+            return true;
+        }
+
+        if (Screen.isPaste(keyCode)) {
+            this.pageEdit.paste();
+            return true;
+        }
+
+        if (Screen.isCut(keyCode)) {
+            this.pageEdit.cut();
+            return true;
+        }
+
+        switch (keyCode) {
+            case 257:
+            case 335:
+                this.pageEdit.insertText("\n");
+                return true;
+            case 259:
+                this.pageEdit.removeCharsFromCursor(-1);
+                return true;
+            case 261:
+                this.pageEdit.removeCharsFromCursor(1);
+                return true;
+            case 262:
+                this.pageEdit.moveByChars(1, Screen.hasShiftDown());
+                return true;
+            case 263:
+                this.pageEdit.moveByChars(-1, Screen.hasShiftDown());
+                return true;
+            case 264:
+                this.keyDown();
+                return true;
+            case 265:
+                this.keyUp();
+                return true;
+            case 266:
+                this.backButton.onPress();
+                return true;
+            case 267:
+                this.forwardButton.onPress();
+                return true;
+            case 268:
+                this.keyHome();
+                return true;
+            case 269:
+                this.keyEnd();
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void keyUp() {
+        this.changeLine(-1);
+    }
+
+    private void keyDown() {
+        this.changeLine(1);
+    }
+
+    private void changeLine(int yChange) {
+        int i = this.pageEdit.getCursorPos();
+        int j = this.getDisplayCache().changeLine(i, yChange);
+        this.pageEdit.setCursorPos(j, Screen.hasShiftDown());
+    }
+
+    private void keyHome() {
+        int i = this.pageEdit.getCursorPos();
+        int j = this.getDisplayCache().findLineStart(i);
+        this.pageEdit.setCursorPos(j, Screen.hasShiftDown());
+    }
+
+    private void keyEnd() {
+        BookEditScreen.DisplayCache displayCache = this.getDisplayCache();
+        int i = this.pageEdit.getCursorPos();
+        int j = displayCache.findLineEnd(i);
+        this.pageEdit.setCursorPos(j, Screen.hasShiftDown());
+    }
+
+    /**
+     * Handles special keys pressed while editing the book's title
+     */
+    private boolean titleKeyPressed(int keyCode, int scanCode, int modifiers) {
+        switch (keyCode) {
+            case 257:
+            case 335:
+                if (!this.title.isEmpty()) {
+                    this.saveChanges(true);
+                    this.minecraft.setScreen(null);
+                }
+
+                return true;
+            case 259:
+                this.titleEdit.removeCharsFromCursor(-1);
+                this.updateButtonVisibility();
+                this.isModified = true;
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /**
+     * Returns the contents of the current page as a string (or an empty string if the currPage isn't a valid page index)
+     */
+    private String getCurrentPageText() {
+        return this.currentPage >= 0 && this.currentPage < this.pages.size() ? this.pages.get(this.currentPage) : "";
+    }
+
+    private void setCurrentPageText(String text) {
+        if (this.currentPage >= 0 && this.currentPage < this.pages.size()) {
+            this.pages.set(this.currentPage, text);
+            this.isModified = true;
+            this.clearDisplayCache();
+        }
+    }
+
+    @Override
+    public void render(PoseStack matrixStack, int mouseX, int mouseY, float partialTicks) {
+        this.renderBackground(matrixStack);
+        this.setFocused(null);
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+        this.minecraft.getTextureManager().bind(BookViewScreen.BOOK_LOCATION);
+        int i = (this.width - 192) / 2;
+        int j = 2;
+        this.blit(matrixStack, i, 2, 0, 0, 192, 192);
+        if (this.isSigning) {
+            boolean bl = this.frameTick / 6 % 2 == 0;
+            FormattedCharSequence formattedCharSequence = FormattedCharSequence.composite(
+                FormattedCharSequence.forward(this.title, Style.EMPTY), bl ? BLACK_CURSOR : GRAY_CURSOR
+            );
+            int k = this.font.width(EDIT_TITLE_LABEL);
+            this.font.draw(matrixStack, EDIT_TITLE_LABEL, i + 36 + (114 - k) / 2, 34.0F, 0);
+            int l = this.font.width(formattedCharSequence);
+            this.font.draw(matrixStack, formattedCharSequence, i + 36 + (114 - l) / 2, 50.0F, 0);
+            int m = this.font.width(this.ownerText);
+            this.font.draw(matrixStack, this.ownerText, i + 36 + (114 - m) / 2, 60.0F, 0);
+            this.font.drawWordWrap(FINALIZE_WARNING_LABEL, i + 36, 82, 114, 0);
+        } else {
+            int n = this.font.width(this.pageMsg);
+            this.font.draw(matrixStack, this.pageMsg, i - n + 192 - 44, 18.0F, 0);
+            BookEditScreen.DisplayCache displayCache = this.getDisplayCache();
+
+            for (BookEditScreen.LineInfo lineInfo : displayCache.lines) {
+                this.font.draw(matrixStack, lineInfo.asComponent, lineInfo.x, lineInfo.y, -16777216);
+            }
+
+            this.renderHighlight(displayCache.selection);
+            this.renderCursor(matrixStack, displayCache.cursor, displayCache.cursorAtEnd);
+        }
+
+        super.render(matrixStack, mouseX, mouseY, partialTicks);
+    }
+
+    private void renderCursor(PoseStack poseStack, BookEditScreen.Pos2i cursorPos, boolean isEndOfText) {
+        if (this.frameTick / 6 % 2 == 0) {
+            cursorPos = this.convertLocalToScreen(cursorPos);
+            if (!isEndOfText) {
+                GuiComponent.fill(poseStack, cursorPos.x, cursorPos.y - 1, cursorPos.x + 1, cursorPos.y + 9, -16777216);
+            } else {
+                this.font.draw(poseStack, "_", cursorPos.x, cursorPos.y, 0);
+            }
+        }
+    }
+
+    private void renderHighlight(Rect2i[] selected) {
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuilder();
+        RenderSystem.color4f(0.0F, 0.0F, 255.0F, 255.0F);
+        RenderSystem.disableTexture();
+        RenderSystem.enableColorLogicOp();
+        RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+
+        for (Rect2i rect2i : selected) {
+            int i = rect2i.getX();
+            int j = rect2i.getY();
+            int k = i + rect2i.getWidth();
+            int l = j + rect2i.getHeight();
+            bufferBuilder.vertex(i, l, 0.0).endVertex();
+            bufferBuilder.vertex(k, l, 0.0).endVertex();
+            bufferBuilder.vertex(k, j, 0.0).endVertex();
+            bufferBuilder.vertex(i, j, 0.0).endVertex();
+        }
+
+        tesselator.end();
+        RenderSystem.disableColorLogicOp();
+        RenderSystem.enableTexture();
+    }
+
+    private BookEditScreen.Pos2i convertScreenToLocal(BookEditScreen.Pos2i screenPos) {
+        return new BookEditScreen.Pos2i(screenPos.x - (this.width - 192) / 2 - 36, screenPos.y - 32);
+    }
+
+    private BookEditScreen.Pos2i convertLocalToScreen(BookEditScreen.Pos2i localScreenPos) {
+        return new BookEditScreen.Pos2i(localScreenPos.x + (this.width - 192) / 2 + 36, localScreenPos.y + 32);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (super.mouseClicked(mouseX, mouseY, button)) {
+            return true;
+        }
+
+        if (button == 0) {
+            long l = Util.getMillis();
+            BookEditScreen.DisplayCache displayCache = this.getDisplayCache();
+            int i = displayCache.getIndexAtPosition(this.font, this.convertScreenToLocal(new BookEditScreen.Pos2i((int)mouseX, (int)mouseY)));
+            if (i >= 0) {
+                if (i != this.lastIndex || l - this.lastClickTime >= 250L) {
+                    this.pageEdit.setCursorPos(i, Screen.hasShiftDown());
+                } else if (!this.pageEdit.isSelecting()) {
+                    this.selectWord(i);
+                } else {
+                    this.pageEdit.selectAll();
+                }
+
+                this.clearDisplayCache();
+            }
+
+            this.lastIndex = i;
+            this.lastClickTime = l;
+        }
+
+        return true;
+    }
+
+    private void selectWord(int index) {
+        String string = this.getCurrentPageText();
+        this.pageEdit.setSelectionRange(StringSplitter.getWordPosition(string, -1, index, false), StringSplitter.getWordPosition(string, 1, index, false));
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (super.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
+            return true;
+        }
+
+        if (button == 0) {
+            BookEditScreen.DisplayCache displayCache = this.getDisplayCache();
+            int i = displayCache.getIndexAtPosition(this.font, this.convertScreenToLocal(new BookEditScreen.Pos2i((int)mouseX, (int)mouseY)));
+            this.pageEdit.setCursorPos(i, true);
+            this.clearDisplayCache();
+        }
+
+        return true;
+    }
+
+    private BookEditScreen.DisplayCache getDisplayCache() {
+        if (this.displayCache == null) {
+            this.displayCache = this.rebuildDisplayCache();
+            this.pageMsg = new TranslatableComponent("book.pageIndicator", this.currentPage + 1, this.getNumPages());
+        }
+
+        return this.displayCache;
+    }
+
+    private void clearDisplayCache() {
+        this.displayCache = null;
+    }
+
+    private void clearDisplayCacheAfterPageChange() {
+        this.pageEdit.setCursorToEnd();
+        this.clearDisplayCache();
+    }
+
+    private BookEditScreen.DisplayCache rebuildDisplayCache() {
+        String string = this.getCurrentPageText();
+        if (string.isEmpty()) {
+            return BookEditScreen.DisplayCache.EMPTY;
+        }
+
+        int i = this.pageEdit.getCursorPos();
+        int j = this.pageEdit.getSelectionPos();
+        IntList intList = new IntArrayList();
+        List<BookEditScreen.LineInfo> list = Lists.newArrayList();
+        MutableInt mutableInt = new MutableInt();
+        MutableBoolean mutableBoolean = new MutableBoolean();
+        StringSplitter stringSplitter = this.font.getSplitter();
+        stringSplitter.splitLines(string, 114, Style.EMPTY, true, (style, ix, jx) -> {
+            int k = mutableInt.getAndIncrement();
+            String string2x = string.substring(ix, jx);
+            mutableBoolean.setValue(string2x.endsWith("\n"));
+            String string3 = StringUtils.stripEnd(string2x, " \n");
+            int l = k * 9;
+            BookEditScreen.Pos2i pos2i = this.convertLocalToScreen(new BookEditScreen.Pos2i(0, l));
+            intList.add(ix);
+            list.add(new BookEditScreen.LineInfo(style, string3, pos2i.x, pos2i.y));
+        });
+        int[] is = intList.toIntArray();
+        boolean bl = i == string.length();
+        BookEditScreen.Pos2i pos2i;
+        if (bl && mutableBoolean.isTrue()) {
+            pos2i = new BookEditScreen.Pos2i(0, list.size() * 9);
+        } else {
+            int k = findLineFromPos(is, i);
+            int l = this.font.width(string.substring(is[k], i));
+            pos2i = new BookEditScreen.Pos2i(l, k * 9);
+        }
+
+        List<Rect2i> list2 = Lists.newArrayList();
+        if (i != j) {
+            int m = Math.min(i, j);
+            int n = Math.max(i, j);
+            int o = findLineFromPos(is, m);
+            int p = findLineFromPos(is, n);
+            if (o == p) {
+                int q = o * 9;
+                int r = is[o];
+                list2.add(this.createPartialLineSelection(string, stringSplitter, m, n, q, r));
+            } else {
+                int s = o + 1 > is.length ? string.length() : is[o + 1];
+                list2.add(this.createPartialLineSelection(string, stringSplitter, m, s, o * 9, is[o]));
+
+                for (int t = o + 1; t < p; t++) {
+                    int u = t * 9;
+                    String string2 = string.substring(is[t], is[t + 1]);
+                    int v = (int)stringSplitter.stringWidth(string2);
+                    list2.add(this.createSelection(new BookEditScreen.Pos2i(0, u), new BookEditScreen.Pos2i(v, u + 9)));
+                }
+
+                list2.add(this.createPartialLineSelection(string, stringSplitter, is[p], n, p * 9, is[p]));
+            }
+        }
+
+        return new BookEditScreen.DisplayCache(string, pos2i, bl, is, list.toArray(new BookEditScreen.LineInfo[0]), list2.toArray(new Rect2i[0]));
+    }
+
+    private static int findLineFromPos(int[] is, int i) {
+        int j = Arrays.binarySearch(is, i);
+        return j < 0 ? -(j + 2) : j;
+    }
+
+    private Rect2i createPartialLineSelection(String string, StringSplitter stringSplitter, int i, int j, int k, int l) {
+        String string2 = string.substring(l, i);
+        String string3 = string.substring(l, j);
+        BookEditScreen.Pos2i pos2i = new BookEditScreen.Pos2i((int)stringSplitter.stringWidth(string2), k);
+        BookEditScreen.Pos2i pos2i2 = new BookEditScreen.Pos2i((int)stringSplitter.stringWidth(string3), k + 9);
+        return this.createSelection(pos2i, pos2i2);
+    }
+
+    private Rect2i createSelection(BookEditScreen.Pos2i pos2i, BookEditScreen.Pos2i pos2i2) {
+        BookEditScreen.Pos2i pos2i3 = this.convertLocalToScreen(pos2i);
+        BookEditScreen.Pos2i pos2i4 = this.convertLocalToScreen(pos2i2);
+        int i = Math.min(pos2i3.x, pos2i4.x);
+        int j = Math.max(pos2i3.x, pos2i4.x);
+        int k = Math.min(pos2i3.y, pos2i4.y);
+        int l = Math.max(pos2i3.y, pos2i4.y);
+        return new Rect2i(i, k, j - i, l - k);
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class DisplayCache {
+        private static final BookEditScreen.DisplayCache EMPTY = new BookEditScreen.DisplayCache(
+            "",
+            new BookEditScreen.Pos2i(0, 0),
+            true,
+            new int[]{0},
+            new BookEditScreen.LineInfo[]{new BookEditScreen.LineInfo(Style.EMPTY, "", 0, 0)},
+            new Rect2i[0]
+        );
+        private final String fullText;
+        private final BookEditScreen.Pos2i cursor;
+        private final boolean cursorAtEnd;
+        private final int[] lineStarts;
+        private final BookEditScreen.LineInfo[] lines;
+        private final Rect2i[] selection;
+
+        public DisplayCache(
+            String fullText, BookEditScreen.Pos2i cursor, boolean isCursorAtEnd, int[] lineStarts, BookEditScreen.LineInfo[] lines, Rect2i[] selection
+        ) {
+            this.fullText = fullText;
+            this.cursor = cursor;
+            this.cursorAtEnd = isCursorAtEnd;
+            this.lineStarts = lineStarts;
+            this.lines = lines;
+            this.selection = selection;
+        }
+
+        public int getIndexAtPosition(Font font, BookEditScreen.Pos2i cursorPosition) {
+            int i = cursorPosition.y / 9;
+            if (i < 0) {
+                return 0;
+            }
+
+            if (i >= this.lines.length) {
+                return this.fullText.length();
+            }
+
+            BookEditScreen.LineInfo lineInfo = this.lines[i];
+            return this.lineStarts[i] + font.getSplitter().plainIndexAtWidth(lineInfo.contents, cursorPosition.x, lineInfo.style);
+        }
+
+        public int changeLine(int i, int j) {
+            int k = BookEditScreen.findLineFromPos(this.lineStarts, i);
+            int l = k + j;
+            int o;
+            if (0 <= l && l < this.lineStarts.length) {
+                int m = i - this.lineStarts[k];
+                int n = this.lines[l].contents.length();
+                o = this.lineStarts[l] + Math.min(m, n);
+            } else {
+                o = i;
+            }
+
+            return o;
+        }
+
+        public int findLineStart(int i) {
+            int j = BookEditScreen.findLineFromPos(this.lineStarts, i);
+            return this.lineStarts[j];
+        }
+
+        public int findLineEnd(int i) {
+            int j = BookEditScreen.findLineFromPos(this.lineStarts, i);
+            return this.lineStarts[j] + this.lines[j].contents.length();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class LineInfo {
+        private final Style style;
+        private final String contents;
+        private final Component asComponent;
+        private final int x;
+        private final int y;
+
+        public LineInfo(Style style, String contents, int x, int y) {
+            this.style = style;
+            this.contents = contents;
+            this.x = x;
+            this.y = y;
+            this.asComponent = new TextComponent(contents).setStyle(style);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Pos2i {
+        public final int x;
+        public final int y;
+
+        Pos2i(int x, int y) {
+            this.x = x;
+            this.y = y;
+        }
+    }
+}
+
