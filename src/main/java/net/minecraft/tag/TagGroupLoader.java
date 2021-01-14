@@ -93,7 +93,7 @@ public class TagGroupLoader<T> {
         );
     }
 
-    public TagGroup<T> applyReload(Map<Identifier, Tag.Builder> tags) {
+    public TagGroup<T> buildGroup(Map<Identifier, Tag.Builder> tags) {
         Map<Identifier, Tag<T>> map = Maps.newHashMap();
         Function<Identifier, Tag<T>> function = map::get;
         Function<Identifier, T> function2 = identifier -> this.registryGetter.apply(identifier).orElse(null);

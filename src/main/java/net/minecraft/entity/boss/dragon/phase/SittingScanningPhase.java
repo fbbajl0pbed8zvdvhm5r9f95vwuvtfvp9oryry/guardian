@@ -36,8 +36,8 @@ public class SittingScanningPhase extends AbstractSittingPhase {
                 float f = (float)vec3d2.dotProduct(vec3d);
                 float g = (float)(Math.acos(f) * 180.0F / (float)Math.PI) + 0.5F;
                 if (g < 0.0F || g > 10.0F) {
-                    double d = livingEntity.getX() - this.dragon.partHead.getX();
-                    double e = livingEntity.getZ() - this.dragon.partHead.getZ();
+                    double d = livingEntity.getX() - this.dragon.head.getX();
+                    double e = livingEntity.getZ() - this.dragon.head.getZ();
                     double h = MathHelper.clamp(
                         MathHelper.wrapDegrees(180.0 - MathHelper.atan2(d, e) * 180.0F / (float)Math.PI - this.dragon.yaw), -100.0, 100.0
                     );
@@ -62,7 +62,7 @@ public class SittingScanningPhase extends AbstractSittingPhase {
                 this.dragon
                     .getPhaseManager()
                     .create(PhaseType.CHARGING_PLAYER)
-                    .setTarget(new Vec3d(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ()));
+                    .setPathTarget(new Vec3d(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ()));
             }
         }
     }

@@ -15,8 +15,8 @@ import net.minecraft.block.enums.RailShape;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.loot.LootTables;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
@@ -80,16 +80,16 @@ public class MineshaftGenerator {
         private boolean hasSpawner;
         private final int length;
 
-        public MineshaftCorridor(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.MINESHAFT_CORRIDOR, compoundTag);
-            this.hasRails = compoundTag.getBoolean("hr");
-            this.hasCobwebs = compoundTag.getBoolean("sc");
-            this.hasSpawner = compoundTag.getBoolean("hps");
-            this.length = compoundTag.getInt("Num");
+        public MineshaftCorridor(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(StructurePieceType.MINESHAFT_CORRIDOR, nbtCompound);
+            this.hasRails = nbtCompound.getBoolean("hr");
+            this.hasCobwebs = nbtCompound.getBoolean("sc");
+            this.hasSpawner = nbtCompound.getBoolean("hps");
+            this.length = nbtCompound.getInt("Num");
         }
 
         @Override
-        protected void toNbt(CompoundTag tag) {
+        protected void toNbt(NbtCompound tag) {
             super.toNbt(tag);
             tag.putBoolean("hr", this.hasRails);
             tag.putBoolean("sc", this.hasCobwebs);
@@ -325,18 +325,16 @@ public class MineshaftGenerator {
         }
 
         @Override
-        protected boolean addChest(StructureWorldAccess structureWorldAccess, BlockBox boundingBox, Random random, int x, int y, int z, Identifier lootTableId) {
+        protected boolean addChest(StructureWorldAccess world, BlockBox boundingBox, Random random, int x, int y, int z, Identifier lootTableId) {
             BlockPos blockPos = new BlockPos(this.applyXTransform(x, z), this.applyYTransform(y), this.applyZTransform(x, z));
-            if (boundingBox.contains(blockPos)
-                && structureWorldAccess.getBlockState(blockPos).isAir()
-                && !structureWorldAccess.getBlockState(blockPos.down()).isAir()) {
+            if (boundingBox.contains(blockPos) && world.getBlockState(blockPos).isAir() && !world.getBlockState(blockPos.down()).isAir()) {
                 BlockState blockState = Blocks.RAIL.getDefaultState().with(RailBlock.SHAPE, random.nextBoolean() ? RailShape.NORTH_SOUTH : RailShape.EAST_WEST);
-                this.addBlock(structureWorldAccess, blockState, x, y, z, boundingBox);
+                this.addBlock(world, blockState, x, y, z, boundingBox);
                 ChestMinecartEntity chestMinecartEntity = new ChestMinecartEntity(
-                    structureWorldAccess.toServerWorld(), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5
+                    world.toServerWorld(), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5
                 );
                 chestMinecartEntity.setLootTable(lootTableId, random.nextLong());
-                structureWorldAccess.spawnEntity(chestMinecartEntity);
+                world.spawnEntity(chestMinecartEntity);
                 return true;
             } else {
                 return false;
@@ -345,15 +343,15 @@ public class MineshaftGenerator {
 
         @Override
         public boolean generate(
-            StructureWorldAccess structureWorldAccess,
+            StructureWorldAccess world,
             StructureAccessor structureAccessor,
             ChunkGenerator chunkGenerator,
             Random random,
             BlockBox boundingBox,
             ChunkPos chunkPos,
-            BlockPos blockPos
+            BlockPos pos
         ) {
-            if (this.isTouchingLiquid(structureWorldAccess, boundingBox)) {
+            if (this.isTouchingLiquid(world, boundingBox)) {
                 return false;
             }
 
@@ -363,31 +361,29 @@ public class MineshaftGenerator {
             int l = 2;
             int m = this.length * 5 - 1;
             BlockState blockState = this.getPlanksType();
-            this.fillWithOutline(structureWorldAccess, boundingBox, 0, 0, 0, 2, 1, m, AIR, AIR, false);
-            this.fillWithOutlineUnderSeaLevel(structureWorldAccess, boundingBox, random, 0.8F, 0, 2, 0, 2, 2, m, AIR, AIR, false, false);
+            this.fillWithOutline(world, boundingBox, 0, 0, 0, 2, 1, m, AIR, AIR, false);
+            this.fillWithOutlineUnderSeaLevel(world, boundingBox, random, 0.8F, 0, 2, 0, 2, 2, m, AIR, AIR, false, false);
             if (this.hasCobwebs) {
-                this.fillWithOutlineUnderSeaLevel(
-                    structureWorldAccess, boundingBox, random, 0.6F, 0, 0, 0, 2, 1, m, Blocks.COBWEB.getDefaultState(), AIR, false, true
-                );
+                this.fillWithOutlineUnderSeaLevel(world, boundingBox, random, 0.6F, 0, 0, 0, 2, 1, m, Blocks.COBWEB.getDefaultState(), AIR, false, true);
             }
 
             for (int n = 0; n < this.length; n++) {
                 int o = 2 + n * 5;
-                this.generateSupports(structureWorldAccess, boundingBox, 0, 0, o, 2, 2, random);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.1F, 0, 2, o - 1);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.1F, 2, 2, o - 1);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.1F, 0, 2, o + 1);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.1F, 2, 2, o + 1);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.05F, 0, 2, o - 2);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.05F, 2, 2, o - 2);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.05F, 0, 2, o + 2);
-                this.addCobwebsUnderground(structureWorldAccess, boundingBox, random, 0.05F, 2, 2, o + 2);
+                this.generateSupports(world, boundingBox, 0, 0, o, 2, 2, random);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 0, 2, o - 1);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 2, 2, o - 1);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 0, 2, o + 1);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.1F, 2, 2, o + 1);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 0, 2, o - 2);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 2, 2, o - 2);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 0, 2, o + 2);
+                this.addCobwebsUnderground(world, boundingBox, random, 0.05F, 2, 2, o + 2);
                 if (random.nextInt(100) == 0) {
-                    this.addChest(structureWorldAccess, boundingBox, random, 2, 0, o - 1, LootTables.ABANDONED_MINESHAFT_CHEST);
+                    this.addChest(world, boundingBox, random, 2, 0, o - 1, LootTables.ABANDONED_MINESHAFT_CHEST);
                 }
 
                 if (random.nextInt(100) == 0) {
-                    this.addChest(structureWorldAccess, boundingBox, random, 0, 0, o + 1, LootTables.ABANDONED_MINESHAFT_CHEST);
+                    this.addChest(world, boundingBox, random, 0, 0, o + 1, LootTables.ABANDONED_MINESHAFT_CHEST);
                 }
 
                 if (this.hasCobwebs && !this.hasSpawner) {
@@ -395,11 +391,11 @@ public class MineshaftGenerator {
                     int q = o - 1 + random.nextInt(3);
                     int r = this.applyXTransform(1, q);
                     int s = this.applyZTransform(1, q);
-                    BlockPos blockPos2 = new BlockPos(r, p, s);
-                    if (boundingBox.contains(blockPos2) && this.isUnderSeaLevel(structureWorldAccess, 1, 0, q, boundingBox)) {
+                    BlockPos blockPos = new BlockPos(r, p, s);
+                    if (boundingBox.contains(blockPos) && this.isUnderSeaLevel(world, 1, 0, q, boundingBox)) {
                         this.hasSpawner = true;
-                        structureWorldAccess.setBlockState(blockPos2, Blocks.SPAWNER.getDefaultState(), 2);
-                        BlockEntity blockEntity = structureWorldAccess.getBlockEntity(blockPos2);
+                        world.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), 2);
+                        BlockEntity blockEntity = world.getBlockEntity(blockPos);
                         if (blockEntity instanceof MobSpawnerBlockEntity) {
                             ((MobSpawnerBlockEntity)blockEntity).getLogic().setEntityId(EntityType.CAVE_SPIDER);
                         }
@@ -410,10 +406,10 @@ public class MineshaftGenerator {
             for (int t = 0; t <= 2; t++) {
                 for (int u = 0; u <= m; u++) {
                     int v = -1;
-                    BlockState blockState2 = this.getBlockAt(structureWorldAccess, t, -1, u, boundingBox);
-                    if (blockState2.isAir() && this.isUnderSeaLevel(structureWorldAccess, t, -1, u, boundingBox)) {
+                    BlockState blockState2 = this.getBlockAt(world, t, -1, u, boundingBox);
+                    if (blockState2.isAir() && this.isUnderSeaLevel(world, t, -1, u, boundingBox)) {
                         int w = -1;
-                        this.addBlock(structureWorldAccess, blockState, t, -1, u, boundingBox);
+                        this.addBlock(world, blockState, t, -1, u, boundingBox);
                     }
                 }
             }
@@ -422,13 +418,11 @@ public class MineshaftGenerator {
                 BlockState blockState3 = Blocks.RAIL.getDefaultState().with(RailBlock.SHAPE, RailShape.NORTH_SOUTH);
 
                 for (int x = 0; x <= m; x++) {
-                    BlockState blockState4 = this.getBlockAt(structureWorldAccess, 1, -1, x, boundingBox);
+                    BlockState blockState4 = this.getBlockAt(world, 1, -1, x, boundingBox);
                     if (!blockState4.isAir()
-                        && blockState4.isOpaqueFullCube(
-                            structureWorldAccess, new BlockPos(this.applyXTransform(1, x), this.applyYTransform(-1), this.applyZTransform(1, x))
-                        )) {
-                        float f = this.isUnderSeaLevel(structureWorldAccess, 1, 0, x, boundingBox) ? 0.7F : 0.9F;
-                        this.addBlockWithRandomThreshold(structureWorldAccess, boundingBox, random, f, 1, 0, x, blockState3);
+                        && blockState4.isOpaqueFullCube(world, new BlockPos(this.applyXTransform(1, x), this.applyYTransform(-1), this.applyZTransform(1, x)))) {
+                        float f = this.isUnderSeaLevel(world, 1, 0, x, boundingBox) ? 0.7F : 0.9F;
+                        this.addBlockWithRandomThreshold(world, boundingBox, random, f, 1, 0, x, blockState3);
                     }
                 }
             }
@@ -484,14 +478,14 @@ public class MineshaftGenerator {
         private final Direction direction;
         private final boolean twoFloors;
 
-        public MineshaftCrossing(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.MINESHAFT_CROSSING, compoundTag);
-            this.twoFloors = compoundTag.getBoolean("tf");
-            this.direction = Direction.fromHorizontal(compoundTag.getInt("D"));
+        public MineshaftCrossing(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(StructurePieceType.MINESHAFT_CROSSING, nbtCompound);
+            this.twoFloors = nbtCompound.getBoolean("tf");
+            this.direction = Direction.fromHorizontal(nbtCompound.getInt("D"));
         }
 
         @Override
-        protected void toNbt(CompoundTag tag) {
+        protected void toNbt(NbtCompound tag) {
             super.toNbt(tag);
             tag.putBoolean("tf", this.twoFloors);
             tag.putInt("D", this.direction.getHorizontal());
@@ -615,22 +609,22 @@ public class MineshaftGenerator {
 
         @Override
         public boolean generate(
-            StructureWorldAccess structureWorldAccess,
+            StructureWorldAccess world,
             StructureAccessor structureAccessor,
             ChunkGenerator chunkGenerator,
             Random random,
             BlockBox boundingBox,
             ChunkPos chunkPos,
-            BlockPos blockPos
+            BlockPos pos
         ) {
-            if (this.isTouchingLiquid(structureWorldAccess, boundingBox)) {
+            if (this.isTouchingLiquid(world, boundingBox)) {
                 return false;
             }
 
             BlockState blockState = this.getPlanksType();
             if (this.twoFloors) {
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX + 1,
                     this.boundingBox.minY,
@@ -643,7 +637,7 @@ public class MineshaftGenerator {
                     false
                 );
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX,
                     this.boundingBox.minY,
@@ -656,7 +650,7 @@ public class MineshaftGenerator {
                     false
                 );
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX + 1,
                     this.boundingBox.maxY - 2,
@@ -669,7 +663,7 @@ public class MineshaftGenerator {
                     false
                 );
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX,
                     this.boundingBox.maxY - 2,
@@ -682,7 +676,7 @@ public class MineshaftGenerator {
                     false
                 );
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX + 1,
                     this.boundingBox.minY + 3,
@@ -696,7 +690,7 @@ public class MineshaftGenerator {
                 );
             } else {
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX + 1,
                     this.boundingBox.minY,
@@ -709,7 +703,7 @@ public class MineshaftGenerator {
                     false
                 );
                 this.fillWithOutline(
-                    structureWorldAccess,
+                    world,
                     boundingBox,
                     this.boundingBox.minX,
                     this.boundingBox.minY,
@@ -723,24 +717,16 @@ public class MineshaftGenerator {
                 );
             }
 
-            this.generateCrossingPilliar(
-                structureWorldAccess, boundingBox, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.minZ + 1, this.boundingBox.maxY
-            );
-            this.generateCrossingPilliar(
-                structureWorldAccess, boundingBox, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.maxZ - 1, this.boundingBox.maxY
-            );
-            this.generateCrossingPilliar(
-                structureWorldAccess, boundingBox, this.boundingBox.maxX - 1, this.boundingBox.minY, this.boundingBox.minZ + 1, this.boundingBox.maxY
-            );
-            this.generateCrossingPilliar(
-                structureWorldAccess, boundingBox, this.boundingBox.maxX - 1, this.boundingBox.minY, this.boundingBox.maxZ - 1, this.boundingBox.maxY
-            );
+            this.generateCrossingPilliar(world, boundingBox, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.minZ + 1, this.boundingBox.maxY);
+            this.generateCrossingPilliar(world, boundingBox, this.boundingBox.minX + 1, this.boundingBox.minY, this.boundingBox.maxZ - 1, this.boundingBox.maxY);
+            this.generateCrossingPilliar(world, boundingBox, this.boundingBox.maxX - 1, this.boundingBox.minY, this.boundingBox.minZ + 1, this.boundingBox.maxY);
+            this.generateCrossingPilliar(world, boundingBox, this.boundingBox.maxX - 1, this.boundingBox.minY, this.boundingBox.maxZ - 1, this.boundingBox.maxY);
 
             for (int i = this.boundingBox.minX; i <= this.boundingBox.maxX; i++) {
                 for (int j = this.boundingBox.minZ; j <= this.boundingBox.maxZ; j++) {
-                    if (this.getBlockAt(structureWorldAccess, i, this.boundingBox.minY - 1, j, boundingBox).isAir()
-                        && this.isUnderSeaLevel(structureWorldAccess, i, this.boundingBox.minY - 1, j, boundingBox)) {
-                        this.addBlock(structureWorldAccess, blockState, i, this.boundingBox.minY - 1, j, boundingBox);
+                    if (this.getBlockAt(world, i, this.boundingBox.minY - 1, j, boundingBox).isAir()
+                        && this.isUnderSeaLevel(world, i, this.boundingBox.minY - 1, j, boundingBox)) {
+                        this.addBlock(world, blockState, i, this.boundingBox.minY - 1, j, boundingBox);
                     }
                 }
             }
@@ -763,13 +749,13 @@ public class MineshaftGenerator {
             this.mineshaftType = type;
         }
 
-        public MineshaftPart(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-            super(structurePieceType, compoundTag);
-            this.mineshaftType = MineshaftFeature.Type.byIndex(compoundTag.getInt("MST"));
+        public MineshaftPart(StructurePieceType structurePieceType, NbtCompound nbtCompound) {
+            super(structurePieceType, nbtCompound);
+            this.mineshaftType = MineshaftFeature.Type.byIndex(nbtCompound.getInt("MST"));
         }
 
         @Override
-        protected void toNbt(CompoundTag tag) {
+        protected void toNbt(NbtCompound tag) {
             tag.putInt("MST", this.mineshaftType.ordinal());
         }
 
@@ -813,12 +799,12 @@ public class MineshaftGenerator {
             this.boundingBox = new BlockBox(x, 50, z, x + 7 + random.nextInt(6), 54 + random.nextInt(6), z + 7 + random.nextInt(6));
         }
 
-        public MineshaftRoom(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.MINESHAFT_ROOM, compoundTag);
-            ListTag listTag = compoundTag.getList("Entrances", 11);
+        public MineshaftRoom(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(StructurePieceType.MINESHAFT_ROOM, nbtCompound);
+            NbtList nbtList = nbtCompound.getList("Entrances", 11);
 
-            for (int i = 0; i < listTag.size(); i++) {
-                this.entrances.add(new BlockBox(listTag.getIntArray(i)));
+            for (int i = 0; i < nbtList.size(); i++) {
+                this.entrances.add(new BlockBox(nbtList.getIntArray(i)));
             }
         }
 
@@ -941,20 +927,20 @@ public class MineshaftGenerator {
 
         @Override
         public boolean generate(
-            StructureWorldAccess structureWorldAccess,
+            StructureWorldAccess world,
             StructureAccessor structureAccessor,
             ChunkGenerator chunkGenerator,
             Random random,
             BlockBox boundingBox,
             ChunkPos chunkPos,
-            BlockPos blockPos
+            BlockPos pos
         ) {
-            if (this.isTouchingLiquid(structureWorldAccess, boundingBox)) {
+            if (this.isTouchingLiquid(world, boundingBox)) {
                 return false;
             }
 
             this.fillWithOutline(
-                structureWorldAccess,
+                world,
                 boundingBox,
                 this.boundingBox.minX,
                 this.boundingBox.minY,
@@ -967,7 +953,7 @@ public class MineshaftGenerator {
                 true
             );
             this.fillWithOutline(
-                structureWorldAccess,
+                world,
                 boundingBox,
                 this.boundingBox.minX,
                 this.boundingBox.minY + 1,
@@ -982,22 +968,12 @@ public class MineshaftGenerator {
 
             for (BlockBox blockBox : this.entrances) {
                 this.fillWithOutline(
-                    structureWorldAccess,
-                    boundingBox,
-                    blockBox.minX,
-                    blockBox.maxY - 2,
-                    blockBox.minZ,
-                    blockBox.maxX,
-                    blockBox.maxY,
-                    blockBox.maxZ,
-                    AIR,
-                    AIR,
-                    false
+                    world, boundingBox, blockBox.minX, blockBox.maxY - 2, blockBox.minZ, blockBox.maxX, blockBox.maxY, blockBox.maxZ, AIR, AIR, false
                 );
             }
 
             this.fillHalfEllipsoid(
-                structureWorldAccess,
+                world,
                 boundingBox,
                 this.boundingBox.minX,
                 this.boundingBox.minY + 4,
@@ -1021,15 +997,15 @@ public class MineshaftGenerator {
         }
 
         @Override
-        protected void toNbt(CompoundTag tag) {
+        protected void toNbt(NbtCompound tag) {
             super.toNbt(tag);
-            ListTag listTag = new ListTag();
+            NbtList nbtList = new NbtList();
 
             for (BlockBox blockBox : this.entrances) {
-                listTag.add(blockBox.toNbt());
+                nbtList.add(blockBox.toNbt());
             }
 
-            tag.put("Entrances", listTag);
+            tag.put("Entrances", nbtList);
         }
     }
 
@@ -1040,8 +1016,8 @@ public class MineshaftGenerator {
             this.boundingBox = boundingBox;
         }
 
-        public MineshaftStairs(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.MINESHAFT_STAIRS, compoundTag);
+        public MineshaftStairs(StructureManager structureManager, NbtCompound nbtCompound) {
+            super(StructurePieceType.MINESHAFT_STAIRS, nbtCompound);
         }
 
         public static BlockBox getBoundingBox(List<StructurePiece> pieces, Random random, int x, int y, int z, Direction orientation) {
@@ -1100,23 +1076,23 @@ public class MineshaftGenerator {
 
         @Override
         public boolean generate(
-            StructureWorldAccess structureWorldAccess,
+            StructureWorldAccess world,
             StructureAccessor structureAccessor,
             ChunkGenerator chunkGenerator,
             Random random,
             BlockBox boundingBox,
             ChunkPos chunkPos,
-            BlockPos blockPos
+            BlockPos pos
         ) {
-            if (this.isTouchingLiquid(structureWorldAccess, boundingBox)) {
+            if (this.isTouchingLiquid(world, boundingBox)) {
                 return false;
             }
 
-            this.fillWithOutline(structureWorldAccess, boundingBox, 0, 5, 0, 2, 7, 1, AIR, AIR, false);
-            this.fillWithOutline(structureWorldAccess, boundingBox, 0, 0, 7, 2, 2, 8, AIR, AIR, false);
+            this.fillWithOutline(world, boundingBox, 0, 5, 0, 2, 7, 1, AIR, AIR, false);
+            this.fillWithOutline(world, boundingBox, 0, 0, 7, 2, 2, 8, AIR, AIR, false);
 
             for (int i = 0; i < 5; i++) {
-                this.fillWithOutline(structureWorldAccess, boundingBox, 0, 5 - i - (i < 4 ? 1 : 0), 2 + i, 2, 7 - i, 2 + i, AIR, AIR, false);
+                this.fillWithOutline(world, boundingBox, 0, 5 - i - (i < 4 ? 1 : 0), 2 + i, 2, 7 - i, 2 + i, AIR, AIR, false);
             }
 
             return true;

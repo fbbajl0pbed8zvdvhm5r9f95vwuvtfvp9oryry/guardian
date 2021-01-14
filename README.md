@@ -1,9 +1,9 @@
 # Minecraft
 
-- Minecraft version: `1.16.4`
-- Asset index: `https://piston-meta.mojang.com/v1/packages/6aeb80664ca8c3c1e114f9ee428bb0bd7d29b1ab/1.16.json`
+- Minecraft version: `1.16.5`
+- Asset index: `https://piston-meta.mojang.com/v1/packages/3a5d110a6ab102c7083bae4296d2de4b8fcf92eb/1.16.json`
 - Mapping type: `yarn`
-- Mapping version: `1.16.4+build.9`
+- Mapping version: `1.16.5+build.10`
 - Decompiler: `org.vineflower:vineflower:1.13.0-a712f4c930`
 
 **DO NOT REDISTRIBUTE**

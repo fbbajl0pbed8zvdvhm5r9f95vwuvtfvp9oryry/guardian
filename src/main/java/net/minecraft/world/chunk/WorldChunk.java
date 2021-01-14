@@ -32,7 +32,7 @@ import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.world.ChunkHolder;
 import net.minecraft.server.world.ServerWorld;
@@ -64,7 +64,7 @@ public class WorldChunk implements Chunk {
     public static final ChunkSection EMPTY_SECTION = null;
     private final ChunkSection[] sections = new ChunkSection[16];
     private BiomeArray biomeArray;
-    private final Map<BlockPos, CompoundTag> pendingBlockEntityTags = Maps.newHashMap();
+    private final Map<BlockPos, NbtCompound> pendingBlockEntityNbts = Maps.newHashMap();
     private boolean loadedToWorld;
     private final World world;
     private final Map<Heightmap.Type, Heightmap> heightmaps = Maps.newEnumMap(Heightmap.Type.class);
@@ -144,8 +144,8 @@ public class WorldChunk implements Chunk {
             null
         );
 
-        for (CompoundTag compoundTag : protoChunk.getEntities()) {
-            EntityType.loadEntityWithPassengers(compoundTag, world, entity -> {
+        for (NbtCompound nbtCompound : protoChunk.getEntities()) {
+            EntityType.loadEntityWithPassengers(nbtCompound, world, entity -> {
                 this.addEntity(entity);
                 return entity;
             });
@@ -155,7 +155,7 @@ public class WorldChunk implements Chunk {
             this.addBlockEntity(blockEntity);
         }
 
-        this.pendingBlockEntityTags.putAll(protoChunk.getBlockEntityTags());
+        this.pendingBlockEntityNbts.putAll(protoChunk.getBlockEntityNbts());
 
         for (int i = 0; i < protoChunk.getPostProcessingLists().length; i++) {
             this.postProcessingLists[i] = protoChunk.getPostProcessingLists()[i];
@@ -181,7 +181,7 @@ public class WorldChunk implements Chunk {
 
     @Override
     public Set<BlockPos> getBlockEntityPositions() {
-        Set<BlockPos> set = Sets.newHashSet(this.pendingBlockEntityTags.keySet());
+        Set<BlockPos> set = Sets.newHashSet(this.pendingBlockEntityNbts.keySet());
         set.addAll(this.blockEntities.keySet());
         return set;
     }
@@ -391,9 +391,9 @@ public class WorldChunk implements Chunk {
     public BlockEntity getBlockEntity(BlockPos pos, WorldChunk.CreationType creationType) {
         BlockEntity blockEntity = this.blockEntities.get(pos);
         if (blockEntity == null) {
-            CompoundTag compoundTag = this.pendingBlockEntityTags.remove(pos);
-            if (compoundTag != null) {
-                BlockEntity blockEntity2 = this.loadBlockEntity(pos, compoundTag);
+            NbtCompound nbtCompound = this.pendingBlockEntityNbts.remove(pos);
+            if (nbtCompound != null) {
+                BlockEntity blockEntity2 = this.loadBlockEntity(pos, nbtCompound);
                 if (blockEntity2 != null) {
                     return blockEntity2;
                 }
@@ -433,27 +433,27 @@ public class WorldChunk implements Chunk {
     }
 
     @Override
-    public void addPendingBlockEntityTag(CompoundTag tag) {
-        this.pendingBlockEntityTags.put(new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z")), tag);
+    public void addPendingBlockEntityNbt(NbtCompound nbt) {
+        this.pendingBlockEntityNbts.put(new BlockPos(nbt.getInt("x"), nbt.getInt("y"), nbt.getInt("z")), nbt);
     }
 
     @Nullable
     @Override
-    public CompoundTag getPackedBlockEntityTag(BlockPos pos) {
+    public NbtCompound getPackedBlockEntityNbt(BlockPos pos) {
         BlockEntity blockEntity = this.getBlockEntity(pos);
         if (blockEntity != null && !blockEntity.isRemoved()) {
-            CompoundTag compoundTag = blockEntity.toTag(new CompoundTag());
-            compoundTag.putBoolean("keepPacked", false);
-            return compoundTag;
+            NbtCompound nbtCompound = blockEntity.writeNbt(new NbtCompound());
+            nbtCompound.putBoolean("keepPacked", false);
+            return nbtCompound;
         }
 
-        CompoundTag compoundTag2 = this.pendingBlockEntityTags.get(pos);
-        if (compoundTag2 != null) {
-            compoundTag2 = compoundTag2.copy();
-            compoundTag2.putBoolean("keepPacked", true);
+        NbtCompound nbtCompound2 = this.pendingBlockEntityNbts.get(pos);
+        if (nbtCompound2 != null) {
+            nbtCompound2 = nbtCompound2.copy();
+            nbtCompound2.putBoolean("keepPacked", true);
         }
 
-        return compoundTag2;
+        return nbtCompound2;
     }
 
     @Override
@@ -573,7 +573,7 @@ public class WorldChunk implements Chunk {
     }
 
     @Environment(EnvType.CLIENT)
-    public void loadFromPacket(@Nullable BiomeArray biomes, PacketByteBuf buf, CompoundTag tag, int verticalStripBitmask) {
+    public void loadFromPacket(@Nullable BiomeArray biomes, PacketByteBuf buf, NbtCompound tag, int verticalStripBitmask) {
         boolean bl = biomes != null;
         Predicate<BlockPos> predicate = bl ? pos -> true : pos -> (verticalStripBitmask & 1 << (pos.getY() >> 4)) != 0;
         Sets.newHashSet(this.blockEntities.keySet()).stream().filter(predicate).forEach(this.world::removeBlockEntity);
@@ -637,8 +637,8 @@ public class WorldChunk implements Chunk {
     }
 
     @Override
-    public CompoundTag getBlockEntityTag(BlockPos pos) {
-        return this.pendingBlockEntityTags.get(pos);
+    public NbtCompound getBlockEntityNbt(BlockPos pos) {
+        return this.pendingBlockEntityNbts.get(pos);
     }
 
     @Override
@@ -749,19 +749,19 @@ public class WorldChunk implements Chunk {
 
         this.disableTickSchedulers();
 
-        for (BlockPos blockPos2 : Sets.newHashSet(this.pendingBlockEntityTags.keySet())) {
+        for (BlockPos blockPos2 : Sets.newHashSet(this.pendingBlockEntityNbts.keySet())) {
             this.getBlockEntity(blockPos2);
         }
 
-        this.pendingBlockEntityTags.clear();
+        this.pendingBlockEntityNbts.clear();
         this.upgradeData.upgrade(this);
     }
 
     @Nullable
-    private BlockEntity loadBlockEntity(BlockPos pos, CompoundTag tag) {
+    private BlockEntity loadBlockEntity(BlockPos pos, NbtCompound nbt) {
         BlockState blockState = this.getBlockState(pos);
         BlockEntity blockEntity;
-        if ("DUMMY".equals(tag.getString("id"))) {
+        if ("DUMMY".equals(nbt.getString("id"))) {
             Block block = blockState.getBlock();
             if (block instanceof BlockEntityProvider) {
                 blockEntity = ((BlockEntityProvider)block).createBlockEntity(this.world);
@@ -770,7 +770,7 @@ public class WorldChunk implements Chunk {
                 LOGGER.warn("Tried to load a DUMMY block entity @ {} but found not block entity block {} at location", pos, blockState);
             }
         } else {
-            blockEntity = BlockEntity.createFromTag(blockState, tag);
+            blockEntity = BlockEntity.createFromTag(blockState, nbt);
         }
 
         if (blockEntity != null) {

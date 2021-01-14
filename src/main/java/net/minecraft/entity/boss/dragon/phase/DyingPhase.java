@@ -57,7 +57,7 @@ public class DyingPhase extends AbstractPhase {
 
     @Nullable
     @Override
-    public Vec3d getTarget() {
+    public Vec3d getPathTarget() {
         return this.target;
     }
 

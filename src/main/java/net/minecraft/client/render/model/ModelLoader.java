@@ -51,7 +51,6 @@ import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.client.util.SpriteIdentifier;
-import net.minecraft.client.util.math.AffineTransformation;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.screen.PlayerScreenHandler;
@@ -60,6 +59,7 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.registry.Registry;
 import org.apache.commons.io.IOUtils;
@@ -118,8 +118,8 @@ public class ModelLoader {
         TexturedRenderLayers.addDefaultTextures(hashSet::add);
     });
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final ModelIdentifier MISSING = new ModelIdentifier("builtin/missing", "missing");
-    private static final String field_21773 = MISSING.toString();
+    public static final ModelIdentifier MISSING_ID = new ModelIdentifier("builtin/missing", "missing");
+    private static final String field_21773 = MISSING_ID.toString();
     @VisibleForTesting
     public static final String MISSING_DEFINITION = ("{    'textures': {       'particle': '"
             + MissingSprite.getMissingSpriteId().getPath()
@@ -165,8 +165,8 @@ public class ModelLoader {
         profiler.push("missing_model");
 
         try {
-            this.unbakedModels.put(MISSING, this.loadModelFromJson(MISSING));
-            this.addModel(MISSING);
+            this.unbakedModels.put(MISSING_ID, this.loadModelFromJson(MISSING_ID));
+            this.addModel(MISSING_ID);
         } catch (IOException iOException) {
             LOGGER.error("Error loading missing model, should never happen :(", iOException);
             throw new RuntimeException(iOException);
@@ -300,7 +300,7 @@ public class ModelLoader {
         }
 
         this.modelsToLoad.add(id);
-        UnbakedModel unbakedModel = this.unbakedModels.get(MISSING);
+        UnbakedModel unbakedModel = this.unbakedModels.get(MISSING_ID);
 
         while (!this.modelsToLoad.isEmpty()) {
             Identifier identifier = this.modelsToLoad.iterator().next();
@@ -346,7 +346,7 @@ public class ModelLoader {
                 });
                 Map<BlockState, Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>>> map2 = Maps.newHashMap();
                 Identifier identifier3 = new Identifier(id.getNamespace(), "blockstates/" + id.getPath() + ".json");
-                UnbakedModel unbakedModel = this.unbakedModels.get(MISSING);
+                UnbakedModel unbakedModel = this.unbakedModels.get(MISSING_ID);
                 ModelLoader.ModelDefinition modelDefinition = new ModelLoader.ModelDefinition(ImmutableList.of(unbakedModel), ImmutableList.of());
                 Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>> pair = Pair.of(unbakedModel, () -> modelDefinition);
 
@@ -361,7 +361,7 @@ public class ModelLoader {
                                     try (InputStream inputStream = resource.getInputStream()) {
                                         return Pair.of(
                                             resource.getResourcePackName(),
-                                            ModelVariantMap.deserialize(
+                                            ModelVariantMap.fromJson(
                                                 this.variantMapDeserializationContext, new InputStreamReader(inputStream, StandardCharsets.UTF_8)
                                             )
                                         );
@@ -503,8 +503,8 @@ public class ModelLoader {
     }
 
     @Nullable
-    public BakedModel bake(Identifier identifier, ModelBakeSettings settings) {
-        Triple<Identifier, AffineTransformation, Boolean> triple = Triple.of(identifier, settings.getRotation(), settings.isShaded());
+    public BakedModel bake(Identifier id, ModelBakeSettings settings) {
+        Triple<Identifier, AffineTransformation, Boolean> triple = Triple.of(id, settings.getRotation(), settings.isUvLocked());
         if (this.bakedModelCache.containsKey(triple)) {
             return this.bakedModelCache.get(triple);
         }
@@ -513,16 +513,16 @@ public class ModelLoader {
             throw new IllegalStateException("bake called too early");
         }
 
-        UnbakedModel unbakedModel = this.getOrLoadModel(identifier);
+        UnbakedModel unbakedModel = this.getOrLoadModel(id);
         if (unbakedModel instanceof JsonUnbakedModel) {
             JsonUnbakedModel jsonUnbakedModel = (JsonUnbakedModel)unbakedModel;
             if (jsonUnbakedModel.getRootModel() == GENERATION_MARKER) {
                 return ITEM_MODEL_GENERATOR.create(this.spriteAtlasManager::getSprite, jsonUnbakedModel)
-                    .bake(this, jsonUnbakedModel, this.spriteAtlasManager::getSprite, settings, identifier, false);
+                    .bake(this, jsonUnbakedModel, this.spriteAtlasManager::getSprite, settings, id, false);
             }
         }
 
-        BakedModel bakedModel = unbakedModel.bake(this, this.spriteAtlasManager::getSprite, settings, identifier);
+        BakedModel bakedModel = unbakedModel.bake(this, this.spriteAtlasManager::getSprite, settings, id);
         this.bakedModelCache.put(triple, bakedModel);
         return bakedModel;
     }

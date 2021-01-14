@@ -13,10 +13,10 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
-import net.minecraft.recipe.RecipeFinder;
+import net.minecraft.recipe.RecipeMatcher;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.tag.Tag;
 import net.minecraft.text.Text;
@@ -94,11 +94,11 @@ public class PlayerInventory implements Inventory, Nameable {
         }
     }
 
-    public void swapSlotWithHotbar(int hotbarSlot) {
+    public void swapSlotWithHotbar(int slot) {
         this.selectedSlot = this.getSwappableHotbarSlot();
         ItemStack itemStack = this.main.get(this.selectedSlot);
-        this.main.set(this.selectedSlot, this.main.get(hotbarSlot));
-        this.main.set(hotbarSlot, itemStack);
+        this.main.set(this.selectedSlot, this.main.get(slot));
+        this.main.set(slot, itemStack);
     }
 
     public static boolean isValidHotbarIndex(int slot) {
@@ -398,46 +398,46 @@ public class PlayerInventory implements Inventory, Nameable {
         return this.main.get(this.selectedSlot).getMiningSpeedMultiplier(block);
     }
 
-    public ListTag serialize(ListTag tag) {
+    public NbtList writeNbt(NbtList nbtList) {
         for (int i = 0; i < this.main.size(); i++) {
             if (!this.main.get(i).isEmpty()) {
-                CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putByte("Slot", (byte)i);
-                this.main.get(i).toTag(compoundTag);
-                tag.add(compoundTag);
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putByte("Slot", (byte)i);
+                this.main.get(i).writeNbt(nbtCompound);
+                nbtList.add(nbtCompound);
             }
         }
 
         for (int j = 0; j < this.armor.size(); j++) {
             if (!this.armor.get(j).isEmpty()) {
-                CompoundTag compoundTag2 = new CompoundTag();
-                compoundTag2.putByte("Slot", (byte)(j + 100));
-                this.armor.get(j).toTag(compoundTag2);
-                tag.add(compoundTag2);
+                NbtCompound nbtCompound2 = new NbtCompound();
+                nbtCompound2.putByte("Slot", (byte)(j + 100));
+                this.armor.get(j).writeNbt(nbtCompound2);
+                nbtList.add(nbtCompound2);
             }
         }
 
         for (int k = 0; k < this.offHand.size(); k++) {
             if (!this.offHand.get(k).isEmpty()) {
-                CompoundTag compoundTag3 = new CompoundTag();
-                compoundTag3.putByte("Slot", (byte)(k + 150));
-                this.offHand.get(k).toTag(compoundTag3);
-                tag.add(compoundTag3);
+                NbtCompound nbtCompound3 = new NbtCompound();
+                nbtCompound3.putByte("Slot", (byte)(k + 150));
+                this.offHand.get(k).writeNbt(nbtCompound3);
+                nbtList.add(nbtCompound3);
             }
         }
 
-        return tag;
+        return nbtList;
     }
 
-    public void deserialize(ListTag tag) {
+    public void readNbt(NbtList nbtList) {
         this.main.clear();
         this.armor.clear();
         this.offHand.clear();
 
-        for (int i = 0; i < tag.size(); i++) {
-            CompoundTag compoundTag = tag.getCompound(i);
-            int j = compoundTag.getByte("Slot") & 255;
-            ItemStack itemStack = ItemStack.fromTag(compoundTag);
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound = nbtList.getCompound(i);
+            int j = nbtCompound.getByte("Slot") & 255;
+            ItemStack itemStack = ItemStack.fromNbt(nbtCompound);
             if (!itemStack.isEmpty()) {
                 if (j >= 0 && j < this.main.size()) {
                     this.main.set(j, itemStack);
@@ -598,9 +598,9 @@ public class PlayerInventory implements Inventory, Nameable {
         }
     }
 
-    public void populateRecipeFinder(RecipeFinder finder) {
+    public void populateRecipeFinder(RecipeMatcher finder) {
         for (ItemStack itemStack : this.main) {
-            finder.addNormalItem(itemStack);
+            finder.addUnenchantedInput(itemStack);
         }
     }
 }

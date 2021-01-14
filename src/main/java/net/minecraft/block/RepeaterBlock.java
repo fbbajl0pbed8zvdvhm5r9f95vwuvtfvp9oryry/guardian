@@ -50,15 +50,17 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState newState, WorldAccess world, BlockPos pos, BlockPos posFrom) {
+    public BlockState getStateForNeighborUpdate(
+        BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos
+    ) {
         return !world.isClient() && direction.getAxis() != state.get(FACING).getAxis()
             ? state.with(LOCKED, this.isLocked(world, pos, state))
-            : super.getStateForNeighborUpdate(state, direction, newState, world, pos, posFrom);
+            : super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
     }
 
     @Override
-    public boolean isLocked(WorldView worldView, BlockPos pos, BlockState state) {
-        return this.getMaxInputLevelSides(worldView, pos, state) > 0;
+    public boolean isLocked(WorldView world, BlockPos pos, BlockState state) {
+        return this.getMaxInputLevelSides(world, pos, state) > 0;
     }
 
     @Override
@@ -82,7 +84,7 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
             g /= 16.0F;
             double h = g * direction.getOffsetX();
             double i = g * direction.getOffsetZ();
-            world.addParticle(DustParticleEffect.RED, d + h, e, f + i, 0.0, 0.0, 0.0);
+            world.addParticle(DustParticleEffect.DEFAULT, d + h, e, f + i, 0.0, 0.0, 0.0);
         }
     }
 

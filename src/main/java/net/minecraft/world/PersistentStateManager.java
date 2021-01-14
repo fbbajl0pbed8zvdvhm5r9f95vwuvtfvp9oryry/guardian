@@ -12,7 +12,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.datafixer.DataFixTypes;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
 import org.apache.logging.log4j.LogManager;
@@ -61,8 +61,8 @@ public class PersistentStateManager {
             File file = this.getFile(id);
             if (file.exists()) {
                 T persistentState = (T)factory.get();
-                CompoundTag compoundTag = this.readTag(id, SharedConstants.getGameVersion().getWorldVersion());
-                persistentState.fromTag(compoundTag.getCompound("data"));
+                NbtCompound nbtCompound = this.readNbt(id, SharedConstants.getGameVersion().getWorldVersion());
+                persistentState.fromTag(nbtCompound.getCompound("data"));
                 return persistentState;
             }
         } catch (Exception exception) {
@@ -76,24 +76,24 @@ public class PersistentStateManager {
         this.loadedStates.put(state.getId(), state);
     }
 
-    public CompoundTag readTag(String id, int dataVersion) throws IOException {
+    public NbtCompound readNbt(String id, int dataVersion) throws IOException {
         File file = this.getFile(id);
 
         try (
             FileInputStream fileInputStream = new FileInputStream(file);
             PushbackInputStream pushbackInputStream = new PushbackInputStream(fileInputStream, 2);
         ) {
-            CompoundTag compoundTag;
+            NbtCompound nbtCompound;
             if (this.isCompressed(pushbackInputStream)) {
-                compoundTag = NbtIo.readCompressed(pushbackInputStream);
+                nbtCompound = NbtIo.readCompressed(pushbackInputStream);
             } else {
                 try (DataInputStream dataInputStream = new DataInputStream(pushbackInputStream)) {
-                    compoundTag = NbtIo.read(dataInputStream);
+                    nbtCompound = NbtIo.read(dataInputStream);
                 }
             }
 
-            int i = compoundTag.contains("DataVersion", 99) ? compoundTag.getInt("DataVersion") : 1343;
-            return NbtHelper.update(this.dataFixer, DataFixTypes.SAVED_DATA, compoundTag, i, dataVersion);
+            int i = nbtCompound.contains("DataVersion", 99) ? nbtCompound.getInt("DataVersion") : 1343;
+            return NbtHelper.update(this.dataFixer, DataFixTypes.SAVED_DATA, nbtCompound, i, dataVersion);
         }
     }
 

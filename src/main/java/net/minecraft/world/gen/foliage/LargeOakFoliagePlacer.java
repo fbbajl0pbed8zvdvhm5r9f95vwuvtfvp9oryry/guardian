@@ -45,8 +45,8 @@ public class LargeOakFoliagePlacer extends BlobFoliagePlacer {
     }
 
     @Override
-    protected boolean isInvalidForLeaves(Random random, int baseHeight, int dx, int y, int dz, boolean giantTrunk) {
-        return MathHelper.square(baseHeight + 0.5F) + MathHelper.square(y + 0.5F) > dz * dz;
+    protected boolean isInvalidForLeaves(Random random, int dx, int y, int dz, int radius, boolean giantTrunk) {
+        return MathHelper.square(dx + 0.5F) + MathHelper.square(dz + 0.5F) > radius * radius;
     }
 }
 

@@ -58,7 +58,7 @@ import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractBlock {
-    protected static final Direction[] FACINGS = new Direction[]{
+    protected static final Direction[] DIRECTIONS = new Direction[]{
         Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP
     };
     protected final Material material;
@@ -106,8 +106,22 @@ public abstract class AbstractBlock {
         }
     }
 
+    /**
+     * Gets the possibly updated block state of this block when a neighboring block is updated.
+     * 
+     * @return the new state of this block
+     * 
+     * @param state the state of this block
+     * @param direction the direction from this block to the neighbor
+     * @param neighborState the state of the updated neighbor block
+     * @param world the world
+     * @param pos the position of this block
+     * @param neighborPos the position of the neighbor block
+     */
     @Deprecated
-    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState newState, WorldAccess world, BlockPos pos, BlockPos posFrom) {
+    public BlockState getStateForNeighborUpdate(
+        BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos
+    ) {
         return state;
     }
 
@@ -294,7 +308,7 @@ public abstract class AbstractBlock {
     }
 
     @Deprecated
-    public VoxelShape getVisualShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+    public VoxelShape getCameraCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return this.getCollisionShape(state, world, pos, context);
     }
 
@@ -314,7 +328,7 @@ public abstract class AbstractBlock {
             return 0.0F;
         }
 
-        int i = player.isUsingEffectiveTool(state) ? 30 : 100;
+        int i = player.canHarvest(state) ? 30 : 100;
         return player.getBlockBreakingSpeed(state) / f / i;
     }
 
@@ -361,7 +375,7 @@ public abstract class AbstractBlock {
 
     protected abstract Block asBlock();
 
-    public MaterialColor getDefaultMaterialColor() {
+    public MapColor getDefaultMapColor() {
         return this.settings.materialColorFactory.apply(this.asBlock().getDefaultState());
     }
 
@@ -370,7 +384,7 @@ public abstract class AbstractBlock {
         private final boolean hasSidedTransparency;
         private final boolean isAir;
         private final Material material;
-        private final MaterialColor materialColor;
+        private final MapColor materialColor;
         private final float hardness;
         private final boolean toolRequired;
         private final boolean opaque;
@@ -455,7 +469,7 @@ public abstract class AbstractBlock {
             return this.isAir;
         }
 
-        public MaterialColor getTopMaterialColor(BlockView world, BlockPos pos) {
+        public MapColor getTopMaterialColor(BlockView world, BlockPos pos) {
             return this.materialColor;
         }
 
@@ -556,7 +570,7 @@ public abstract class AbstractBlock {
         }
 
         public VoxelShape getVisualShape(BlockView world, BlockPos pos, ShapeContext context) {
-            return this.getBlock().getVisualShape(this.asBlockState(), world, pos, context);
+            return this.getBlock().getCameraCollisionShape(this.asBlockState(), world, pos, context);
         }
 
         public VoxelShape getRaycastShape(BlockView world, BlockPos pos) {
@@ -601,7 +615,7 @@ public abstract class AbstractBlock {
             this.getBlock();
             BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-            for (Direction direction : AbstractBlock.FACINGS) {
+            for (Direction direction : AbstractBlock.DIRECTIONS) {
                 mutable.set(pos, direction);
                 BlockState blockState = world.getBlockState(mutable);
                 BlockState blockState2 = blockState.getStateForNeighborUpdate(direction.getOpposite(), this.asBlockState(), world, mutable, pos);
@@ -809,7 +823,7 @@ public abstract class AbstractBlock {
 
     public static class Settings {
         private Material material;
-        private Function<BlockState, MaterialColor> materialColorFactory;
+        private Function<BlockState, MapColor> materialColorFactory;
         private boolean collidable = true;
         private BlockSoundGroup soundGroup = BlockSoundGroup.STONE;
         private ToIntFunction<BlockState> luminance = state -> 0;
@@ -834,11 +848,11 @@ public abstract class AbstractBlock {
         private AbstractBlock.ContextPredicate emissiveLightingPredicate = (state, world, pos) -> false;
         private boolean dynamicBounds;
 
-        private Settings(Material material, MaterialColor materialColorFactory) {
+        private Settings(Material material, MapColor materialColorFactory) {
             this(material, state -> materialColorFactory);
         }
 
-        private Settings(Material material, Function<BlockState, MaterialColor> materialColorFactory) {
+        private Settings(Material material, Function<BlockState, MapColor> materialColorFactory) {
             this.material = material;
             this.materialColorFactory = materialColorFactory;
         }
@@ -848,14 +862,14 @@ public abstract class AbstractBlock {
         }
 
         public static AbstractBlock.Settings of(Material material, DyeColor color) {
-            return of(material, color.getMaterialColor());
+            return of(material, color.getMapColor());
         }
 
-        public static AbstractBlock.Settings of(Material material, MaterialColor color) {
+        public static AbstractBlock.Settings of(Material material, MapColor color) {
             return new AbstractBlock.Settings(material, color);
         }
 
-        public static AbstractBlock.Settings of(Material material, Function<BlockState, MaterialColor> materialColor) {
+        public static AbstractBlock.Settings of(Material material, Function<BlockState, MapColor> materialColor) {
             return new AbstractBlock.Settings(material, materialColor);
         }
 

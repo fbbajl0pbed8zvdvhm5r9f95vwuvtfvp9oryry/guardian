@@ -3,7 +3,6 @@ package net.minecraft.world.dimension;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.class_5459;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -16,6 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.PortalUtil;
 import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.WorldAccess;
 
@@ -44,13 +44,13 @@ public class AreaHelper {
         return Optional.of(new AreaHelper(worldAccess, blockPos, axis2)).filter(predicate);
     }
 
-    public AreaHelper(WorldAccess world, BlockPos blockPos, Direction.Axis axis) {
+    public AreaHelper(WorldAccess world, BlockPos pos, Direction.Axis axis) {
         this.world = world;
         this.axis = axis;
         this.negativeDir = axis == Direction.Axis.X ? Direction.WEST : Direction.SOUTH;
-        this.lowerCorner = this.method_30492(blockPos);
+        this.lowerCorner = this.method_30492(pos);
         if (this.lowerCorner == null) {
-            this.lowerCorner = blockPos;
+            this.lowerCorner = pos;
             this.width = 1;
             this.height = 1;
         } else {
@@ -146,8 +146,8 @@ public class AreaHelper {
         return 21;
     }
 
-    private static boolean validStateInsidePortal(BlockState blockState) {
-        return blockState.isAir() || blockState.isIn(BlockTags.FIRE) || blockState.isOf(Blocks.NETHER_PORTAL);
+    private static boolean validStateInsidePortal(BlockState state) {
+        return state.isAir() || state.isIn(BlockTags.FIRE) || state.isOf(Blocks.NETHER_PORTAL);
     }
 
     public boolean isValid() {
@@ -164,10 +164,10 @@ public class AreaHelper {
         return this.isValid() && this.foundPortalBlocks == this.width * this.height;
     }
 
-    public static Vec3d method_30494(class_5459.class_5460 lvt0, Direction.Axis axis, Vec3d vec3d, EntityDimensions entityDimensions) {
-        double d = (double)lvt0.field_25937 - entityDimensions.width;
-        double e = (double)lvt0.field_25938 - entityDimensions.height;
-        BlockPos blockPos = lvt0.field_25936;
+    public static Vec3d method_30494(PortalUtil.Rectangle rectangle, Direction.Axis axis, Vec3d vec3d, EntityDimensions entityDimensions) {
+        double d = (double)rectangle.width - entityDimensions.width;
+        double e = (double)rectangle.height - entityDimensions.height;
+        BlockPos blockPos = rectangle.lowerLeft;
         double g;
         if (d > 0.0) {
             float f = blockPos.getComponentAlongAxis(axis) + entityDimensions.width / 2.0F;
@@ -191,7 +191,7 @@ public class AreaHelper {
 
     public static TeleportTarget method_30484(
         ServerWorld serverWorld,
-        class_5459.class_5460 lvt1,
+        PortalUtil.Rectangle rectangle,
         Direction.Axis axis,
         Vec3d vec3d,
         EntityDimensions entityDimensions,
@@ -199,11 +199,11 @@ public class AreaHelper {
         float f,
         float g
     ) {
-        BlockPos blockPos = lvt1.field_25936;
+        BlockPos blockPos = rectangle.lowerLeft;
         BlockState blockState = serverWorld.getBlockState(blockPos);
         Direction.Axis axis2 = blockState.get(Properties.HORIZONTAL_AXIS);
-        double d = lvt1.field_25937;
-        double e = lvt1.field_25938;
+        double d = rectangle.width;
+        double e = rectangle.height;
         int i = axis == axis2 ? 0 : 90;
         Vec3d vec3d3 = axis == axis2 ? vec3d2 : new Vec3d(vec3d2.z, vec3d2.y, -vec3d2.x);
         double h = entityDimensions.width / 2.0 + (d - entityDimensions.width) * vec3d.getX();

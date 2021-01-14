@@ -15,6 +15,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import net.minecraft.SharedConstants;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -49,9 +50,9 @@ public class PointOfInterestSet {
         this(updateListener, true, ImmutableList.of());
     }
 
-    private PointOfInterestSet(Runnable updateListener, boolean bl, List<PointOfInterest> list) {
+    private PointOfInterestSet(Runnable updateListener, boolean valid, List<PointOfInterest> list) {
         this.updateListener = updateListener;
-        this.valid = bl;
+        this.valid = valid;
         list.forEach(this::add);
     }
 
@@ -79,14 +80,19 @@ public class PointOfInterestSet {
         if (pointOfInterest != null) {
             if (pointOfInterestType.equals(pointOfInterest.getType())) {
                 return false;
-            } else {
-                throw (IllegalStateException)Util.throwOrPause(new IllegalStateException("POI data mismatch: already registered at " + blockPos));
             }
-        } else {
-            this.pointsOfInterestByPos.put(s, poi);
-            this.pointsOfInterestByType.computeIfAbsent(pointOfInterestType, pointOfInterestTypex -> Sets.newHashSet()).add(poi);
-            return true;
+
+            String string = "POI data mismatch: already registered at " + blockPos;
+            if (SharedConstants.isDevelopment) {
+                throw (IllegalStateException)Util.throwOrPause(new IllegalStateException(string));
+            }
+
+            LOGGER.error(string);
         }
+
+        this.pointsOfInterestByPos.put(s, poi);
+        this.pointsOfInterestByType.computeIfAbsent(pointOfInterestType, pointOfInterestTypex -> Sets.newHashSet()).add(poi);
+        return true;
     }
 
     public void remove(BlockPos pos) {

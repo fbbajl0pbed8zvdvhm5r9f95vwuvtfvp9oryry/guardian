@@ -16,7 +16,7 @@ import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtil;
 import net.minecraft.predicate.NbtPredicate;
@@ -102,7 +102,7 @@ public class ItemPredicate {
         }
 
         if (this.enchantments.length > 0) {
-            Map<Enchantment, Integer> map = EnchantmentHelper.fromTag(stack.getEnchantments());
+            Map<Enchantment, Integer> map = EnchantmentHelper.fromNbt(stack.getEnchantments());
 
             for (EnchantmentPredicate enchantmentPredicate : this.enchantments) {
                 if (!enchantmentPredicate.test(map)) {
@@ -112,7 +112,7 @@ public class ItemPredicate {
         }
 
         if (this.storedEnchantments.length > 0) {
-            Map<Enchantment, Integer> map2 = EnchantmentHelper.fromTag(EnchantedBookItem.getEnchantmentTag(stack));
+            Map<Enchantment, Integer> map2 = EnchantmentHelper.fromNbt(EnchantedBookItem.getEnchantmentNbt(stack));
 
             for (EnchantmentPredicate enchantmentPredicate2 : this.storedEnchantments) {
                 if (!enchantmentPredicate2.test(map2)) {
@@ -253,7 +253,7 @@ public class ItemPredicate {
             return this;
         }
 
-        public ItemPredicate.Builder nbt(CompoundTag nbt) {
+        public ItemPredicate.Builder nbt(NbtCompound nbt) {
             this.nbt = new NbtPredicate(nbt);
             return this;
         }

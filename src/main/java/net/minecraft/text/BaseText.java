@@ -66,16 +66,16 @@ public abstract class BaseText implements MutableText {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
 
-        if (!(obj instanceof BaseText)) {
+        if (!(o instanceof BaseText)) {
             return false;
         }
 
-        BaseText baseText = (BaseText)obj;
+        BaseText baseText = (BaseText)o;
         return this.siblings.equals(baseText.siblings) && Objects.equals(this.getStyle(), baseText.getStyle());
     }
 

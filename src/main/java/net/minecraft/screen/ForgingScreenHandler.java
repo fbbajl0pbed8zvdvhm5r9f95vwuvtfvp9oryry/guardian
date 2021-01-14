@@ -81,7 +81,7 @@ public abstract class ForgingScreenHandler extends ScreenHandler {
     @Override
     public boolean canUse(PlayerEntity player) {
         return this.context
-            .run(
+            .get(
                 (world, blockPos) -> !this.canUse(world.getBlockState(blockPos))
                     ? false
                     : player.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
@@ -105,7 +105,7 @@ public abstract class ForgingScreenHandler extends ScreenHandler {
                     return ItemStack.EMPTY;
                 }
 
-                slot.onStackChanged(itemStack2, itemStack);
+                slot.onQuickTransfer(itemStack2, itemStack);
             } else if (index != 0 && index != 1) {
                 if (index >= 3 && index < 39) {
                     int i = this.method_30025(itemStack) ? 1 : 0;

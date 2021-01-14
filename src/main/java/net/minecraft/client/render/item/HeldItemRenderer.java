@@ -14,7 +14,6 @@ import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.FilledMapItem;
@@ -26,6 +25,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Matrix4f;
+import net.minecraft.util.math.Vec3f;
 
 @Environment(EnvType.CLIENT)
 public class HeldItemRenderer {
@@ -72,9 +72,9 @@ public class HeldItemRenderer {
         PlayerEntityRenderer playerEntityRenderer = (PlayerEntityRenderer)this.renderManager.<AbstractClientPlayerEntity>getRenderer(this.client.player);
         matrices.push();
         float f = arm == Arm.RIGHT ? 1.0F : -1.0F;
-        matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(92.0F));
-        matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(45.0F));
-        matrices.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(f * -41.0F));
+        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(92.0F));
+        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(45.0F));
+        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(f * -41.0F));
         matrices.translate(f * 0.3F, -1.1F, 0.45F);
         if (arm == Arm.RIGHT) {
             playerEntityRenderer.renderRightArm(matrices, vertexConsumers, light, this.client.player);
@@ -92,7 +92,7 @@ public class HeldItemRenderer {
         matrices.translate(f * 0.125F, -0.125, 0.0);
         if (!this.client.player.isInvisible()) {
             matrices.push();
-            matrices.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(f * 10.0F));
+            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(f * 10.0F));
             this.renderArmHoldingItem(matrices, vertexConsumers, light, equipProgress, swingProgress, arm);
             matrices.pop();
         }
@@ -105,8 +105,8 @@ public class HeldItemRenderer {
         float j = 0.4F * MathHelper.sin(g * (float) (Math.PI * 2));
         float k = -0.3F * MathHelper.sin(swingProgress * (float) Math.PI);
         matrices.translate(f * i, j - 0.3F * h, k);
-        matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(h * -45.0F));
-        matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(f * h * -30.0F));
+        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(h * -45.0F));
+        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(f * h * -30.0F));
         this.renderFirstPersonMap(matrices, vertexConsumers, light, stack);
         matrices.pop();
     }
@@ -120,24 +120,24 @@ public class HeldItemRenderer {
         matrices.translate(0.0, -g / 2.0F, h);
         float i = this.getMapAngle(pitch);
         matrices.translate(0.0, 0.04F + equipProgress * -1.2F + i * -0.5F, -0.72F);
-        matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(i * -85.0F));
+        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(i * -85.0F));
         if (!this.client.player.isInvisible()) {
             matrices.push();
-            matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(90.0F));
+            matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(90.0F));
             this.renderArm(matrices, vertexConsumers, light, Arm.RIGHT);
             this.renderArm(matrices, vertexConsumers, light, Arm.LEFT);
             matrices.pop();
         }
 
         float j = MathHelper.sin(f * (float) Math.PI);
-        matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(j * 20.0F));
+        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(j * 20.0F));
         matrices.scale(2.0F, 2.0F, 2.0F);
         this.renderFirstPersonMap(matrices, vertexConsumers, light, this.mainHand);
     }
 
     private void renderFirstPersonMap(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int swingProgress, ItemStack stack) {
-        matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(180.0F));
-        matrices.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(180.0F));
+        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(180.0F));
+        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(180.0F));
         matrices.scale(0.38F, 0.38F, 0.38F);
         matrices.translate(-0.5, -0.5, 0.0);
         matrices.scale(0.0078125F, 0.0078125F, 0.0078125F);
@@ -163,17 +163,17 @@ public class HeldItemRenderer {
         float i = 0.4F * MathHelper.sin(g * (float) (Math.PI * 2));
         float j = -0.4F * MathHelper.sin(swingProgress * (float) Math.PI);
         matrices.translate(f * (h + 0.64000005F), i + -0.6F + equipProgress * -0.6F, j + -0.71999997F);
-        matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(f * 45.0F));
+        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(f * 45.0F));
         float k = MathHelper.sin(swingProgress * swingProgress * (float) Math.PI);
         float l = MathHelper.sin(g * (float) Math.PI);
-        matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(f * l * 70.0F));
-        matrices.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(f * k * -20.0F));
+        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(f * l * 70.0F));
+        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(f * k * -20.0F));
         AbstractClientPlayerEntity abstractClientPlayerEntity = this.client.player;
         this.client.getTextureManager().bindTexture(abstractClientPlayerEntity.getSkinTexture());
         matrices.translate(f * -1.0F, 3.6F, 3.5);
-        matrices.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(f * 120.0F));
-        matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(200.0F));
-        matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(f * -135.0F));
+        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(f * 120.0F));
+        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(200.0F));
+        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(f * -135.0F));
         matrices.translate(f * 5.6F, 0.0, 0.0);
         PlayerEntityRenderer playerEntityRenderer = (PlayerEntityRenderer)this.renderManager
             .<AbstractClientPlayerEntity>getRenderer(abstractClientPlayerEntity);
@@ -195,19 +195,19 @@ public class HeldItemRenderer {
         float i = 1.0F - (float)Math.pow(g, 27.0);
         int j = arm == Arm.RIGHT ? 1 : -1;
         matrices.translate(i * 0.6F * j, i * -0.5F, i * 0.0F);
-        matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(j * i * 90.0F));
-        matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(i * 10.0F));
-        matrices.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(j * i * 30.0F));
+        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(j * i * 90.0F));
+        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(i * 10.0F));
+        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(j * i * 30.0F));
     }
 
     private void applySwingOffset(MatrixStack matrices, Arm arm, float swingProgress) {
         int i = arm == Arm.RIGHT ? 1 : -1;
         float f = MathHelper.sin(swingProgress * swingProgress * (float) Math.PI);
-        matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(i * (45.0F + f * -20.0F)));
+        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(i * (45.0F + f * -20.0F)));
         float g = MathHelper.sin(MathHelper.sqrt(swingProgress) * (float) Math.PI);
-        matrices.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(i * g * -20.0F));
-        matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(g * -80.0F));
-        matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(i * -45.0F));
+        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(i * g * -20.0F));
+        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(g * -80.0F));
+        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(i * -45.0F));
     }
 
     private void applyEquipOffset(MatrixStack matrices, Arm arm, float equipProgress) {
@@ -250,8 +250,8 @@ public class HeldItemRenderer {
 
         float h = MathHelper.lerp(tickDelta, player.lastRenderPitch, player.renderPitch);
         float i = MathHelper.lerp(tickDelta, player.lastRenderYaw, player.renderYaw);
-        matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion((player.getPitch(tickDelta) - h) * 0.1F));
-        matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion((player.getYaw(tickDelta) - i) * 0.1F));
+        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion((player.getPitch(tickDelta) - h) * 0.1F));
+        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion((player.getYaw(tickDelta) - i) * 0.1F));
         if (bl) {
             float j = hand == Hand.MAIN_HAND ? f : 0.0F;
             float k = 1.0F - MathHelper.lerp(tickDelta, this.prevEquipProgressMainHand, this.equipProgressMainHand);
@@ -299,9 +299,9 @@ public class HeldItemRenderer {
             if (player.isUsingItem() && player.getItemUseTimeLeft() > 0 && player.getActiveHand() == hand) {
                 this.applyEquipOffset(matrices, arm, equipProgress);
                 matrices.translate(i * -0.4785682F, -0.094387F, 0.05731531F);
-                matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(-11.935F));
-                matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(i * 65.3F));
-                matrices.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(i * -9.785F));
+                matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-11.935F));
+                matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(i * 65.3F));
+                matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(i * -9.785F));
                 float f = item.getMaxUseTime() - (this.client.player.getItemUseTimeLeft() - tickDelta + 1.0F);
                 float g = f / CrossbowItem.getPullTime(item);
                 if (g > 1.0F) {
@@ -317,7 +317,7 @@ public class HeldItemRenderer {
 
                 matrices.translate(g * 0.0F, g * 0.0F, g * 0.04F);
                 matrices.scale(1.0F, 1.0F, 1.0F + g * 0.2F);
-                matrices.multiply(Vector3f.NEGATIVE_Y.getDegreesQuaternion(i * 45.0F));
+                matrices.multiply(Vec3f.NEGATIVE_Y.getDegreesQuaternion(i * 45.0F));
             } else {
                 float l = -0.4F * MathHelper.sin(MathHelper.sqrt(swingProgress) * (float) Math.PI);
                 float m = 0.2F * MathHelper.sin(MathHelper.sqrt(swingProgress) * (float) (Math.PI * 2));
@@ -327,7 +327,7 @@ public class HeldItemRenderer {
                 this.applySwingOffset(matrices, arm, swingProgress);
                 if (bl2 && swingProgress < 0.001F) {
                     matrices.translate(i * -0.641864F, 0.0, 0.0);
-                    matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(i * 10.0F));
+                    matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(i * 10.0F));
                 }
             }
 
@@ -359,9 +359,9 @@ public class HeldItemRenderer {
                     case BOW:
                         this.applyEquipOffset(matrices, arm, equipProgress);
                         matrices.translate(o * -0.2785682F, 0.18344387F, 0.15731531F);
-                        matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(-13.935F));
-                        matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(o * 35.3F));
-                        matrices.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(o * -9.785F));
+                        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-13.935F));
+                        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(o * 35.3F));
+                        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(o * -9.785F));
                         float p = item.getMaxUseTime() - (this.client.player.getItemUseTimeLeft() - tickDelta + 1.0F);
                         float q = p / 20.0F;
                         q = (q * q + q * 2.0F) / 3.0F;
@@ -378,14 +378,14 @@ public class HeldItemRenderer {
 
                         matrices.translate(q * 0.0F, q * 0.0F, q * 0.04F);
                         matrices.scale(1.0F, 1.0F, 1.0F + q * 0.2F);
-                        matrices.multiply(Vector3f.NEGATIVE_Y.getDegreesQuaternion(o * 45.0F));
+                        matrices.multiply(Vec3f.NEGATIVE_Y.getDegreesQuaternion(o * 45.0F));
                         break;
                     case SPEAR:
                         this.applyEquipOffset(matrices, arm, equipProgress);
                         matrices.translate(o * -0.5F, 0.7F, 0.1F);
-                        matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(-55.0F));
-                        matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(o * 35.3F));
-                        matrices.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(o * -9.785F));
+                        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-55.0F));
+                        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(o * 35.3F));
+                        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(o * -9.785F));
                         float u = item.getMaxUseTime() - (this.client.player.getItemUseTimeLeft() - tickDelta + 1.0F);
                         float v = u / 10.0F;
                         if (v > 1.0F) {
@@ -401,14 +401,14 @@ public class HeldItemRenderer {
 
                         matrices.translate(0.0, 0.0, v * 0.2F);
                         matrices.scale(1.0F, 1.0F, 1.0F + v * 0.2F);
-                        matrices.multiply(Vector3f.NEGATIVE_Y.getDegreesQuaternion(o * 45.0F));
+                        matrices.multiply(Vec3f.NEGATIVE_Y.getDegreesQuaternion(o * 45.0F));
                 }
             } else if (player.isUsingRiptide()) {
                 this.applyEquipOffset(matrices, arm, equipProgress);
                 int z = bl4 ? 1 : -1;
                 matrices.translate(z * -0.4F, 0.8F, 0.3F);
-                matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(z * 65.0F));
-                matrices.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(z * -85.0F));
+                matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(z * 65.0F));
+                matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(z * -85.0F));
             } else {
                 float ab = -0.4F * MathHelper.sin(MathHelper.sqrt(swingProgress) * (float) Math.PI);
                 float bb = 0.2F * MathHelper.sin(MathHelper.sqrt(swingProgress) * (float) (Math.PI * 2));

@@ -19,7 +19,7 @@ import net.minecraft.loot.function.EnchantWithLevelsLootFunction;
 import net.minecraft.loot.function.SetCountLootFunction;
 import net.minecraft.loot.function.SetDamageLootFunction;
 import net.minecraft.loot.function.SetNbtLootFunction;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.predicate.entity.EntityPredicate;
 import net.minecraft.predicate.entity.FishingHookPredicate;
 import net.minecraft.predicate.entity.LocationPredicate;
@@ -95,7 +95,7 @@ public class FishingLootTableGenerator implements Consumer<BiConsumer<Identifier
                             ItemEntry.builder(Items.POTION)
                                 .weight(10)
                                 .apply(
-                                    SetNbtLootFunction.builder(Util.make(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:water")))
+                                    SetNbtLootFunction.builder(Util.make(new NbtCompound(), nbtCompound -> nbtCompound.putString("Potion", "minecraft:water")))
                                 )
                         )
                         .with(ItemEntry.builder(Items.STRING).weight(5))

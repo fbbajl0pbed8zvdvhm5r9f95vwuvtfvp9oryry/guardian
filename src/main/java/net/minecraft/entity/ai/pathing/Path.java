@@ -82,7 +82,7 @@ public class Path {
     }
 
     public BlockPos method_31031(int i) {
-        return this.nodes.get(i).getPos();
+        return this.nodes.get(i).getBlockPos();
     }
 
     public Vec3d getNodePosition(Entity entity) {
@@ -90,7 +90,7 @@ public class Path {
     }
 
     public BlockPos method_31032() {
-        return this.nodes.get(this.currentNodeIndex).getPos();
+        return this.nodes.get(this.currentNodeIndex).getBlockPos();
     }
 
     public PathNode method_29301() {
@@ -102,18 +102,18 @@ public class Path {
         return this.currentNodeIndex > 0 ? this.nodes.get(this.currentNodeIndex - 1) : null;
     }
 
-    public boolean equalsPath(@Nullable Path path) {
-        if (path == null) {
+    public boolean equalsPath(@Nullable Path o) {
+        if (o == null) {
             return false;
         }
 
-        if (path.nodes.size() != this.nodes.size()) {
+        if (o.nodes.size() != this.nodes.size()) {
             return false;
         }
 
         for (int i = 0; i < this.nodes.size(); i++) {
             PathNode pathNode = this.nodes.get(i);
-            PathNode pathNode2 = path.nodes.get(i);
+            PathNode pathNode2 = o.nodes.get(i);
             if (pathNode.x != pathNode2.x || pathNode.y != pathNode2.y || pathNode.z != pathNode2.z) {
                 return false;
             }
@@ -152,19 +152,19 @@ public class Path {
         int l = buffer.readInt();
 
         for (int m = 0; m < l; m++) {
-            list.add(PathNode.fromBuffer(buffer));
+            list.add(PathNode.readBuf(buffer));
         }
 
         PathNode[] pathNodes = new PathNode[buffer.readInt()];
 
         for (int n = 0; n < pathNodes.length; n++) {
-            pathNodes[n] = PathNode.fromBuffer(buffer);
+            pathNodes[n] = PathNode.readBuf(buffer);
         }
 
         PathNode[] pathNodes2 = new PathNode[buffer.readInt()];
 
         for (int o = 0; o < pathNodes2.length; o++) {
-            pathNodes2[o] = PathNode.fromBuffer(buffer);
+            pathNodes2[o] = PathNode.readBuf(buffer);
         }
 
         Path path = new Path(list, blockPos, bl);

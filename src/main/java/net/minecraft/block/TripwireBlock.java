@@ -66,10 +66,12 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState newState, WorldAccess world, BlockPos pos, BlockPos posFrom) {
+    public BlockState getStateForNeighborUpdate(
+        BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos
+    ) {
         return direction.getAxis().isHorizontal()
-            ? state.with(FACING_PROPERTIES.get(direction), this.shouldConnectTo(newState, direction))
-            : super.getStateForNeighborUpdate(state, direction, newState, world, pos, posFrom);
+            ? state.with(FACING_PROPERTIES.get(direction), this.shouldConnectTo(neighborState, direction))
+            : super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
     }
 
     @Override

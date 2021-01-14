@@ -9,11 +9,11 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Matrix3f;
 import net.minecraft.util.math.Matrix4f;
+import net.minecraft.util.math.Vec3f;
 
 @Environment(EnvType.CLIENT)
 public class BeaconBlockEntityRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
@@ -30,109 +30,111 @@ public class BeaconBlockEntityRenderer extends BlockEntityRenderer<BeaconBlockEn
 
         for (int m = 0; m < list.size(); m++) {
             BeaconBlockEntity.BeamSegment beamSegment = list.get(m);
-            render(matrixStack, vertexConsumerProvider, f, l, k, m == list.size() - 1 ? 1024 : beamSegment.getHeight(), beamSegment.getColor());
+            renderBeam(matrixStack, vertexConsumerProvider, f, l, k, m == list.size() - 1 ? 1024 : beamSegment.getHeight(), beamSegment.getColor());
             k += beamSegment.getHeight();
         }
     }
 
-    private static void render(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, float f, long l, int i, int j, float[] fs) {
-        renderLightBeam(matrixStack, vertexConsumerProvider, BEAM_TEXTURE, f, 1.0F, l, i, j, fs, 0.2F, 0.25F);
+    private static void renderBeam(
+        MatrixStack matrices, VertexConsumerProvider vertexConsumers, float tickDelta, long worldTime, int yOffset, int maxY, float[] color
+    ) {
+        renderBeam(matrices, vertexConsumers, BEAM_TEXTURE, tickDelta, 1.0F, worldTime, yOffset, maxY, color, 0.2F, 0.25F);
     }
 
-    public static void renderLightBeam(
-        MatrixStack matrixStack,
-        VertexConsumerProvider vertexConsumerProvider,
-        Identifier identifier,
-        float f,
-        float g,
-        long l,
-        int i,
-        int j,
-        float[] fs,
-        float h,
-        float k
+    public static void renderBeam(
+        MatrixStack matrices,
+        VertexConsumerProvider vertexConsumers,
+        Identifier textureId,
+        float tickDelta,
+        float heightScale,
+        long worldTime,
+        int yOffset,
+        int maxY,
+        float[] color,
+        float innerRadius,
+        float outerRadius
     ) {
-        int m = i + j;
-        matrixStack.push();
-        matrixStack.translate(0.5, 0.0, 0.5);
-        float n = (float)Math.floorMod(l, 40L) + f;
-        float o = j < 0 ? n : -n;
-        float p = MathHelper.fractionalPart(o * 0.2F - MathHelper.floor(o * 0.1F));
-        float q = fs[0];
-        float r = fs[1];
-        float s = fs[2];
-        matrixStack.push();
-        matrixStack.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(n * 2.25F - 45.0F));
-        float t = 0.0F;
-        float u = h;
-        float v = h;
-        float w = 0.0F;
-        float x = -h;
-        float y = 0.0F;
-        float z = 0.0F;
-        float ab = -h;
-        float bb = 0.0F;
-        float cb = 1.0F;
-        float db = -1.0F + p;
-        float eb = j * g * (0.5F / h) + db;
+        int i = yOffset + maxY;
+        matrices.push();
+        matrices.translate(0.5, 0.0, 0.5);
+        float f = (float)Math.floorMod(worldTime, 40L) + tickDelta;
+        float g = maxY < 0 ? f : -f;
+        float h = MathHelper.fractionalPart(g * 0.2F - MathHelper.floor(g * 0.1F));
+        float j = color[0];
+        float k = color[1];
+        float l = color[2];
+        matrices.push();
+        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(f * 2.25F - 45.0F));
+        float m = 0.0F;
+        float n = innerRadius;
+        float o = innerRadius;
+        float p = 0.0F;
+        float q = -innerRadius;
+        float r = 0.0F;
+        float s = 0.0F;
+        float t = -innerRadius;
+        float u = 0.0F;
+        float v = 1.0F;
+        float w = -1.0F + h;
+        float x = maxY * heightScale * (0.5F / innerRadius) + w;
         method_22741(
-            matrixStack,
-            vertexConsumerProvider.getBuffer(RenderLayer.getBeaconBeam(identifier, false)),
-            q,
-            r,
-            s,
+            matrices,
+            vertexConsumers.getBuffer(RenderLayer.getBeaconBeam(textureId, false)),
+            j,
+            k,
+            l,
             1.0F,
+            yOffset,
             i,
-            m,
             0.0F,
-            u,
-            v,
+            n,
+            o,
             0.0F,
-            x,
-            0.0F,
-            0.0F,
-            ab,
-            0.0F,
-            1.0F,
-            eb,
-            db
-        );
-        matrixStack.pop();
-        t = -k;
-        u = -k;
-        v = k;
-        w = -k;
-        x = -k;
-        y = k;
-        z = k;
-        ab = k;
-        bb = 0.0F;
-        cb = 1.0F;
-        db = -1.0F + p;
-        eb = j * g + db;
-        method_22741(
-            matrixStack,
-            vertexConsumerProvider.getBuffer(RenderLayer.getBeaconBeam(identifier, true)),
             q,
-            r,
-            s,
-            0.125F,
-            i,
-            m,
+            0.0F,
+            0.0F,
             t,
-            u,
-            v,
-            w,
-            x,
-            y,
-            z,
-            ab,
             0.0F,
             1.0F,
-            eb,
-            db
+            x,
+            w
         );
-        matrixStack.pop();
+        matrices.pop();
+        m = -outerRadius;
+        n = -outerRadius;
+        o = outerRadius;
+        p = -outerRadius;
+        q = -outerRadius;
+        r = outerRadius;
+        s = outerRadius;
+        t = outerRadius;
+        u = 0.0F;
+        v = 1.0F;
+        w = -1.0F + h;
+        x = maxY * heightScale + w;
+        method_22741(
+            matrices,
+            vertexConsumers.getBuffer(RenderLayer.getBeaconBeam(textureId, true)),
+            j,
+            k,
+            l,
+            0.125F,
+            yOffset,
+            i,
+            m,
+            n,
+            o,
+            p,
+            q,
+            r,
+            s,
+            t,
+            0.0F,
+            1.0F,
+            x,
+            w
+        );
+        matrices.pop();
     }
 
     private static void method_22741(

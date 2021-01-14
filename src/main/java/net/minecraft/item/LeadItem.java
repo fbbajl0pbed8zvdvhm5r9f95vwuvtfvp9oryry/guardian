@@ -32,18 +32,18 @@ public class LeadItem extends Item {
         }
     }
 
-    public static ActionResult attachHeldMobsToBlock(PlayerEntity playerEntity, World world, BlockPos blockPos) {
+    public static ActionResult attachHeldMobsToBlock(PlayerEntity player, World world, BlockPos pos) {
         LeashKnotEntity leashKnotEntity = null;
         boolean bl = false;
         double d = 7.0;
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
+        int i = pos.getX();
+        int j = pos.getY();
+        int k = pos.getZ();
 
         for (MobEntity mobEntity : world.getNonSpectatingEntities(MobEntity.class, new Box(i - 7.0, j - 7.0, k - 7.0, i + 7.0, j + 7.0, k + 7.0))) {
-            if (mobEntity.getHoldingEntity() == playerEntity) {
+            if (mobEntity.getHoldingEntity() == player) {
                 if (leashKnotEntity == null) {
-                    leashKnotEntity = LeashKnotEntity.getOrCreate(world, blockPos);
+                    leashKnotEntity = LeashKnotEntity.getOrCreate(world, pos);
                 }
 
                 mobEntity.attachLeash(leashKnotEntity, true);

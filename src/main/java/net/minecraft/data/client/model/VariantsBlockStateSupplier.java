@@ -61,7 +61,7 @@ public class VariantsBlockStateSupplier implements BlockStateSupplier {
         for (BlockStateVariantMap blockStateVariantMap : this.variantMaps) {
             Map<PropertiesMap, List<BlockStateVariant>> map = blockStateVariantMap.getVariants();
             stream = stream.flatMap(pair -> map.entrySet().stream().map(entry -> {
-                PropertiesMap propertiesMap = ((PropertiesMap)pair.getFirst()).with(entry.getKey());
+                PropertiesMap propertiesMap = ((PropertiesMap)pair.getFirst()).copyOf(entry.getKey());
                 List<BlockStateVariant> list = intersect((List<BlockStateVariant>)pair.getSecond(), entry.getValue());
                 return Pair.of(propertiesMap, list);
             }));
@@ -76,9 +76,9 @@ public class VariantsBlockStateSupplier implements BlockStateSupplier {
         return jsonObject;
     }
 
-    private static List<BlockStateVariant> intersect(List<BlockStateVariant> list, List<BlockStateVariant> list2) {
+    private static List<BlockStateVariant> intersect(List<BlockStateVariant> left, List<BlockStateVariant> right) {
         Builder<BlockStateVariant> builder = ImmutableList.builder();
-        list.forEach(blockStateVariant -> list2.forEach(blockStateVariant2 -> builder.add(BlockStateVariant.union(blockStateVariant, blockStateVariant2))));
+        left.forEach(blockStateVariant -> right.forEach(blockStateVariant2 -> builder.add(BlockStateVariant.union(blockStateVariant, blockStateVariant2))));
         return builder.build();
     }
 

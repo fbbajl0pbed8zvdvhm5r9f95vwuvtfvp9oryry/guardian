@@ -30,7 +30,7 @@ public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
                 OutlineVertexConsumerProvider.OutlineVertexConsumer outlineVertexConsumer = new OutlineVertexConsumerProvider.OutlineVertexConsumer(
                     vertexConsumer3, this.red, this.green, this.blue, this.alpha
                 );
-                return VertexConsumers.dual(outlineVertexConsumer, vertexConsumer2);
+                return VertexConsumers.union(outlineVertexConsumer, vertexConsumer2);
             } else {
                 return vertexConsumer2;
             }

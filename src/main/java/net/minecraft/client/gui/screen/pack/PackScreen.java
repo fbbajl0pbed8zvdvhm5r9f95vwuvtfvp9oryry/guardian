@@ -60,12 +60,12 @@ public class PackScreen extends Screen {
     private PackListWidget selectedPackList;
     private final File file;
     private ButtonWidget doneButton;
-    private final Map<String, Identifier> field_25789 = Maps.newHashMap();
+    private final Map<String, Identifier> iconTextures = Maps.newHashMap();
 
     public PackScreen(Screen parent, ResourcePackManager packManager, Consumer<ResourcePackManager> consumer, File file, Text title) {
         super(title);
         this.parent = parent;
-        this.organizer = new ResourcePackOrganizer(this::updatePackLists, this::method_30287, packManager, consumer);
+        this.organizer = new ResourcePackOrganizer(this::updatePackLists, this::getPackIconTexture, packManager, consumer);
         this.file = file;
         this.directoryWatcher = PackScreen.DirectoryWatcher.create(file);
     }
@@ -143,7 +143,7 @@ public class PackScreen extends Screen {
         this.organizer.refresh();
         this.updatePackLists();
         this.field_25788 = 0L;
-        this.field_25789.clear();
+        this.iconTextures.clear();
     }
 
     @Override
@@ -156,25 +156,25 @@ public class PackScreen extends Screen {
         super.render(matrices, mouseX, mouseY, delta);
     }
 
-    protected static void method_29669(MinecraftClient minecraftClient, List<Path> list, Path path) {
+    protected static void copyPacks(MinecraftClient client, List<Path> srcPaths, Path destPath) {
         MutableBoolean mutableBoolean = new MutableBoolean();
-        list.forEach(path2 -> {
+        srcPaths.forEach(path2 -> {
             try (Stream<Path> stream = Files.walk(path2)) {
                 stream.forEach(path3 -> {
                     try {
-                        Util.relativeCopy(path2.getParent(), path, path3);
+                        Util.relativeCopy(path2.getParent(), destPath, path3);
                     } catch (IOException iOException) {
-                        LOGGER.warn("Failed to copy datapack file  from {} to {}", path3, path, iOExceptionx);
+                        LOGGER.warn("Failed to copy datapack file  from {} to {}", path3, destPath, iOExceptionx);
                         mutableBoolean.setTrue();
                     }
                 });
             } catch (IOException iOException) {
-                LOGGER.warn("Failed to copy datapack file from {} to {}", path2, path);
+                LOGGER.warn("Failed to copy datapack file from {} to {}", path2, destPath);
                 mutableBoolean.setTrue();
             }
         });
         if (mutableBoolean.isTrue()) {
-            SystemToast.addPackCopyFailure(minecraftClient, path.toString());
+            SystemToast.addPackCopyFailure(client, destPath.toString());
         }
     }
 
@@ -183,7 +183,7 @@ public class PackScreen extends Screen {
         String string = paths.stream().map(Path::getFileName).map(Path::toString).collect(Collectors.joining(", "));
         this.client.openScreen(new ConfirmScreen(bl -> {
             if (bl) {
-                method_29669(this.client, paths, this.file.toPath());
+                copyPacks(this.client, paths, this.file.toPath());
                 this.refresh();
             }
 
@@ -191,7 +191,7 @@ public class PackScreen extends Screen {
         }, new TranslatableText("pack.dropConfirm"), new LiteralText(string)));
     }
 
-    private Identifier method_30289(TextureManager textureManager, ResourcePackProfile resourcePackProfile) {
+    private Identifier loadPackIcon(TextureManager textureManager, ResourcePackProfile resourcePackProfile) {
         try (
             ResourcePack resourcePack = resourcePackProfile.createResourcePack();
             InputStream inputStream = resourcePack.openRoot("pack.png");
@@ -212,9 +212,9 @@ public class PackScreen extends Screen {
         return UNKNOWN_PACK;
     }
 
-    private Identifier method_30287(ResourcePackProfile resourcePackProfile) {
-        return this.field_25789
-            .computeIfAbsent(resourcePackProfile.getName(), string -> this.method_30289(this.client.getTextureManager(), resourcePackProfile));
+    private Identifier getPackIconTexture(ResourcePackProfile resourcePackProfile) {
+        return this.iconTextures
+            .computeIfAbsent(resourcePackProfile.getName(), string -> this.loadPackIcon(this.client.getTextureManager(), resourcePackProfile));
     }
 
     @Environment(EnvType.CLIENT)

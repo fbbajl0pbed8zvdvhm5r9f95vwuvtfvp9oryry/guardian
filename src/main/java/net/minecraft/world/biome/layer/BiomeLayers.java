@@ -124,7 +124,7 @@ public class BiomeLayers {
         layerFactory3 = stack(1000L, ScaleLayer.NORMAL, layerFactory3, 0, contextProvider);
         layerFactory3 = SimpleLandNoiseLayer.INSTANCE.create(contextProvider.apply(100L), layerFactory3);
         LayerFactory<T> layerFactory4 = layerFactory;
-        layerFactory4 = new SetBaseBiomesLayer(old).create(contextProvider.apply(200L), layerFactory4);
+        layerFactory4 = new AddBaseBiomesLayer(old).create(contextProvider.apply(200L), layerFactory4);
         layerFactory4 = AddBambooJungleLayer.INSTANCE.create(contextProvider.apply(1001L), layerFactory4);
         layerFactory4 = stack(1000L, ScaleLayer.NORMAL, layerFactory4, 2, contextProvider);
         layerFactory4 = EaseBiomeEdgeLayer.INSTANCE.create(contextProvider.apply(1000L), layerFactory4);
@@ -149,7 +149,7 @@ public class BiomeLayers {
         }
 
         layerFactory4 = SmoothLayer.INSTANCE.create(contextProvider.apply(1000L), layerFactory4);
-        layerFactory4 = AddRiversLayer.INSTANCE.create(contextProvider.apply(100L), layerFactory4, layerFactory3);
+        layerFactory4 = ApplyRiverLayer.INSTANCE.create(contextProvider.apply(100L), layerFactory4, layerFactory3);
         return ApplyOceanTemperatureLayer.INSTANCE.create(contextProvider.apply(100L), layerFactory4, layerFactory2);
     }
 

@@ -61,7 +61,7 @@ public class WorldBorderCommand {
                                                 commandContext.getSource(),
                                                 commandContext.getSource().getWorld().getWorldBorder().getSize()
                                                     + FloatArgumentType.getFloat(commandContext, "distance"),
-                                                commandContext.getSource().getWorld().getWorldBorder().getTargetRemainingTime()
+                                                commandContext.getSource().getWorld().getWorldBorder().getSizeLerpTime()
                                                     + IntegerArgumentType.getInteger(commandContext, "time") * 1000L
                                             )
                                         )
@@ -146,11 +146,11 @@ public class WorldBorderCommand {
 
     private static int executeBuffer(ServerCommandSource source, float distance) throws CommandSyntaxException {
         WorldBorder worldBorder = source.getWorld().getWorldBorder();
-        if (worldBorder.getBuffer() == distance) {
+        if (worldBorder.getSafeZone() == distance) {
             throw DAMAGE_BUFFER_FAILED_EXCEPTION.create();
         }
 
-        worldBorder.setBuffer(distance);
+        worldBorder.setSafeZone(distance);
         source.sendFeedback(new TranslatableText("commands.worldborder.damage.buffer.success", String.format(Locale.ROOT, "%.2f", distance)), true);
         return (int)distance;
     }

@@ -28,13 +28,13 @@ public class ModelOverrideList {
     }
 
     public ModelOverrideList(
-        ModelLoader modelLoader, JsonUnbakedModel unbakedModel, Function<Identifier, UnbakedModel> unbakedModelGetter, List<ModelOverride> overrides
+        ModelLoader modelLoader, JsonUnbakedModel parent, Function<Identifier, UnbakedModel> unbakedModelGetter, List<ModelOverride> overrides
     ) {
         this.models = overrides.stream()
             .map(
                 modelOverride -> {
-                    UnbakedModel unbakedModelx = unbakedModelGetter.apply(modelOverride.getModelId());
-                    return Objects.equals(unbakedModelx, unbakedModel)
+                    UnbakedModel unbakedModel = unbakedModelGetter.apply(modelOverride.getModelId());
+                    return Objects.equals(unbakedModel, parent)
                         ? null
                         : modelLoader.bake(modelOverride.getModelId(), net.minecraft.client.render.model.ModelRotation.X0_Y0);
                 }

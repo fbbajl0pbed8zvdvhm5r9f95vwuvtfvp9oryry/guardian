@@ -18,7 +18,7 @@ public interface BufferVertexConsumer extends VertexConsumer {
 
     @Override
     default VertexConsumer vertex(double x, double y, double z) {
-        if (this.getCurrentElement().getFormat() != VertexFormatElement.Format.FLOAT) {
+        if (this.getCurrentElement().getDataType() != VertexFormatElement.Format.FLOAT) {
             throw new IllegalStateException();
         }
 
@@ -36,7 +36,7 @@ public interface BufferVertexConsumer extends VertexConsumer {
             return this;
         }
 
-        if (vertexFormatElement.getFormat() != VertexFormatElement.Format.UBYTE) {
+        if (vertexFormatElement.getDataType() != VertexFormatElement.Format.UBYTE) {
             throw new IllegalStateException();
         }
 
@@ -51,8 +51,8 @@ public interface BufferVertexConsumer extends VertexConsumer {
     @Override
     default VertexConsumer texture(float u, float v) {
         VertexFormatElement vertexFormatElement = this.getCurrentElement();
-        if (vertexFormatElement.getType() == VertexFormatElement.Type.UV && vertexFormatElement.getIndex() == 0) {
-            if (vertexFormatElement.getFormat() != VertexFormatElement.Format.FLOAT) {
+        if (vertexFormatElement.getType() == VertexFormatElement.Type.UV && vertexFormatElement.getTextureIndex() == 0) {
+            if (vertexFormatElement.getDataType() != VertexFormatElement.Format.FLOAT) {
                 throw new IllegalStateException();
             }
 
@@ -77,11 +77,11 @@ public interface BufferVertexConsumer extends VertexConsumer {
 
     default VertexConsumer texture(short u, short v, int index) {
         VertexFormatElement vertexFormatElement = this.getCurrentElement();
-        if (vertexFormatElement.getType() != VertexFormatElement.Type.UV || vertexFormatElement.getIndex() != index) {
+        if (vertexFormatElement.getType() != VertexFormatElement.Type.UV || vertexFormatElement.getTextureIndex() != index) {
             return this;
         }
 
-        if (vertexFormatElement.getFormat() != VertexFormatElement.Format.SHORT) {
+        if (vertexFormatElement.getDataType() != VertexFormatElement.Format.SHORT) {
             throw new IllegalStateException();
         }
 
@@ -98,7 +98,7 @@ public interface BufferVertexConsumer extends VertexConsumer {
             return this;
         }
 
-        if (vertexFormatElement.getFormat() != VertexFormatElement.Format.BYTE) {
+        if (vertexFormatElement.getDataType() != VertexFormatElement.Format.BYTE) {
             throw new IllegalStateException();
         }
 

@@ -58,7 +58,7 @@ public class TagEntry extends LeafEntry {
         return this.expand ? this.grow(context, choiceConsumer) : super.expand(context, choiceConsumer);
     }
 
-    public static LeafEntry.Builder<?> builder(Tag<Item> name) {
+    public static LeafEntry.Builder<?> expandBuilder(Tag<Item> name) {
         return builder((weight, quality, conditions, functions) -> new TagEntry(name, true, weight, quality, conditions, functions));
     }
 

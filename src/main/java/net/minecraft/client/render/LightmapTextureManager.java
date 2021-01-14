@@ -6,10 +6,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.client.util.math.Vector3f;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3f;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -97,10 +97,10 @@ public class LightmapTextureManager implements AutoCloseable {
                     j = 0.0F;
                 }
 
-                Vector3f vector3f = new Vector3f(f, f, 1.0F);
-                vector3f.lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
+                Vec3f vec3f = new Vec3f(f, f, 1.0F);
+                vec3f.lerp(new Vec3f(1.0F, 1.0F, 1.0F), 0.35F);
                 float m = this.field_21528 + 1.5F;
-                Vector3f vector3f2 = new Vector3f();
+                Vec3f vec3f2 = new Vec3f();
 
                 for (int n = 0; n < 16; n++) {
                     for (int o = 0; o < 16; o++) {
@@ -109,44 +109,44 @@ public class LightmapTextureManager implements AutoCloseable {
                         float r = q;
                         float s = q * ((q * 0.6F + 0.4F) * 0.6F + 0.4F);
                         float t = q * (q * q * 0.6F + 0.4F);
-                        vector3f2.set(r, s, t);
+                        vec3f2.set(r, s, t);
                         if (clientWorld.getSkyProperties().shouldBrightenLighting()) {
-                            vector3f2.lerp(new Vector3f(0.99F, 1.12F, 1.0F), 0.25F);
+                            vec3f2.lerp(new Vec3f(0.99F, 1.12F, 1.0F), 0.25F);
                         } else {
-                            Vector3f vector3f3 = vector3f.copy();
-                            vector3f3.scale(p);
-                            vector3f2.add(vector3f3);
-                            vector3f2.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
+                            Vec3f vec3f3 = vec3f.copy();
+                            vec3f3.scale(p);
+                            vec3f2.add(vec3f3);
+                            vec3f2.lerp(new Vec3f(0.75F, 0.75F, 0.75F), 0.04F);
                             if (this.renderer.getSkyDarkness(delta) > 0.0F) {
                                 float u = this.renderer.getSkyDarkness(delta);
-                                Vector3f vector3f4 = vector3f2.copy();
-                                vector3f4.multiplyComponentwise(0.7F, 0.6F, 0.6F);
-                                vector3f2.lerp(vector3f4, u);
+                                Vec3f vec3f4 = vec3f2.copy();
+                                vec3f4.multiplyComponentwise(0.7F, 0.6F, 0.6F);
+                                vec3f2.lerp(vec3f4, u);
                             }
                         }
 
-                        vector3f2.clamp(0.0F, 1.0F);
+                        vec3f2.clamp(0.0F, 1.0F);
                         if (j > 0.0F) {
-                            float v = Math.max(vector3f2.getX(), Math.max(vector3f2.getY(), vector3f2.getZ()));
+                            float v = Math.max(vec3f2.getX(), Math.max(vec3f2.getY(), vec3f2.getZ()));
                             if (v < 1.0F) {
                                 float w = 1.0F / v;
-                                Vector3f vector3f5 = vector3f2.copy();
-                                vector3f5.scale(w);
-                                vector3f2.lerp(vector3f5, j);
+                                Vec3f vec3f5 = vec3f2.copy();
+                                vec3f5.scale(w);
+                                vec3f2.lerp(vec3f5, j);
                             }
                         }
 
                         float x = (float)this.client.options.gamma;
-                        Vector3f vector3f6 = vector3f2.copy();
-                        vector3f6.modify(this::method_23795);
-                        vector3f2.lerp(vector3f6, x);
-                        vector3f2.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
-                        vector3f2.clamp(0.0F, 1.0F);
-                        vector3f2.scale(255.0F);
+                        Vec3f vec3f6 = vec3f2.copy();
+                        vec3f6.modify(this::method_23795);
+                        vec3f2.lerp(vec3f6, x);
+                        vec3f2.lerp(new Vec3f(0.75F, 0.75F, 0.75F), 0.04F);
+                        vec3f2.clamp(0.0F, 1.0F);
+                        vec3f2.scale(255.0F);
                         int y = 255;
-                        int z = (int)vector3f2.getX();
-                        int ab = (int)vector3f2.getY();
-                        int bb = (int)vector3f2.getZ();
+                        int z = (int)vec3f2.getX();
+                        int ab = (int)vec3f2.getY();
+                        int bb = (int)vec3f2.getZ();
                         this.image.setPixelColor(o, n, 0xFF000000 | bb << 16 | ab << 8 | z);
                     }
                 }

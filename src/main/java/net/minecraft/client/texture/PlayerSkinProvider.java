@@ -114,8 +114,8 @@ public class PlayerSkinProvider {
         Util.getMainWorkerExecutor().execute(runnable);
     }
 
-    public Map<Type, MinecraftProfileTexture> getTextures(GameProfile gameProfile) {
-        Property property = Iterables.getFirst(gameProfile.getProperties().get("textures"), null);
+    public Map<Type, MinecraftProfileTexture> getTextures(GameProfile profile) {
+        Property property = Iterables.getFirst(profile.getProperties().get("textures"), null);
         return property == null ? ImmutableMap.of() : this.skinCache.getUnchecked(property.getValue());
     }
 

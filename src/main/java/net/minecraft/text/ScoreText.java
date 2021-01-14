@@ -92,17 +92,17 @@ public class ScoreText extends BaseText implements ParsableText {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
 
-        if (!(obj instanceof ScoreText)) {
+        if (!(o instanceof ScoreText)) {
             return false;
         }
 
-        ScoreText scoreText = (ScoreText)obj;
-        return this.name.equals(scoreText.name) && this.objective.equals(scoreText.objective) && super.equals(obj);
+        ScoreText scoreText = (ScoreText)o;
+        return this.name.equals(scoreText.name) && this.objective.equals(scoreText.objective) && super.equals(o);
     }
 
     @Override
