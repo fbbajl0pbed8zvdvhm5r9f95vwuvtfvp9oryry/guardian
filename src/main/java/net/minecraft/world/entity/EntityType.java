@@ -459,10 +459,10 @@ public class EntityType<T extends Entity> {
     public boolean isBlockDangerous(BlockState blockState) {
         if (this.immuneTo.contains(blockState.getBlock())) {
             return false;
-        } else if (this.fireImmune || !blockState.is(BlockTags.FIRE) && !blockState.is(Blocks.MAGMA_BLOCK) && !CampfireBlock.isLitCampfire(blockState) && !blockState.is(Blocks.LAVA)) {
-            return blockState.is(Blocks.WITHER_ROSE) || blockState.is(Blocks.SWEET_BERRY_BUSH) || blockState.is(Blocks.CACTUS);
-        } else {
+        } else if (!this.fireImmune && (blockState.is(BlockTags.FIRE) || blockState.is(Blocks.MAGMA_BLOCK) || CampfireBlock.isLitCampfire(blockState) || blockState.is(Blocks.LAVA))) {
             return true;
+        } else {
+            return blockState.is(Blocks.WITHER_ROSE) || blockState.is(Blocks.SWEET_BERRY_BUSH) || blockState.is(Blocks.CACTUS);
         }
     }
 
