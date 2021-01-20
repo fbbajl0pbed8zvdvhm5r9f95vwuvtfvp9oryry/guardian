@@ -142,7 +142,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
             }
 
             if (this.renderHitBoxes && !entity.isInvisible() && !Minecraft.getInstance().showOnlyReducedInfo()) {
-                this.renderHitbox(poseStack, multiBufferSource.getBuffer(RenderType.lines()), entity, h);
+                renderHitbox(poseStack, multiBufferSource.getBuffer(RenderType.lines()), entity, h);
             }
 
             poseStack.popPose();
@@ -159,29 +159,48 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         }
     }
 
-    private void renderHitbox(PoseStack poseStack, VertexConsumer vertexConsumer, Entity entity, float f) {
-        float g = entity.getBbWidth() / 2.0F;
-        this.renderBox(poseStack, vertexConsumer, entity, 1.0F, 1.0F, 1.0F);
+    private static void renderHitbox(PoseStack poseStack, VertexConsumer vertexConsumer, Entity entity, float f) {
+        AABB aABB = entity.getBoundingBox().move(-entity.getX(), -entity.getY(), -entity.getZ());
+        LevelRenderer.renderLineBox(poseStack, vertexConsumer, aABB, 1.0F, 1.0F, 1.0F, 1.0F);
         if (entity instanceof EnderDragon) {
             double d = -Mth.lerp(f, entity.xOld, entity.getX());
             double e = -Mth.lerp(f, entity.yOld, entity.getY());
-            double h = -Mth.lerp(f, entity.zOld, entity.getZ());
+            double g = -Mth.lerp(f, entity.zOld, entity.getZ());
 
             for (EnderDragonPart enderDragonPart : ((EnderDragon)entity).getSubEntities()) {
                 poseStack.pushPose();
-                double i = d + Mth.lerp(f, enderDragonPart.xOld, enderDragonPart.getX());
-                double j = e + Mth.lerp(f, enderDragonPart.yOld, enderDragonPart.getY());
-                double k = h + Mth.lerp(f, enderDragonPart.zOld, enderDragonPart.getZ());
-                poseStack.translate(i, j, k);
-                this.renderBox(poseStack, vertexConsumer, enderDragonPart, 0.25F, 1.0F, 0.0F);
+                double h = d + Mth.lerp(f, enderDragonPart.xOld, enderDragonPart.getX());
+                double i = e + Mth.lerp(f, enderDragonPart.yOld, enderDragonPart.getY());
+                double j = g + Mth.lerp(f, enderDragonPart.zOld, enderDragonPart.getZ());
+                poseStack.translate(h, i, j);
+                LevelRenderer.renderLineBox(
+                    poseStack,
+                    vertexConsumer,
+                    enderDragonPart.getBoundingBox().move(-enderDragonPart.getX(), -enderDragonPart.getY(), -enderDragonPart.getZ()),
+                    0.25F,
+                    1.0F,
+                    0.0F,
+                    1.0F
+                );
                 poseStack.popPose();
             }
         }
 
         if (entity instanceof LivingEntity) {
-            float l = 0.01F;
+            float k = 0.01F;
             LevelRenderer.renderLineBox(
-                poseStack, vertexConsumer, -g, entity.getEyeHeight() - 0.01F, -g, g, entity.getEyeHeight() + 0.01F, g, 1.0F, 0.0F, 0.0F, 1.0F
+                poseStack,
+                vertexConsumer,
+                aABB.minX,
+                entity.getEyeHeight() - 0.01F,
+                aABB.minZ,
+                aABB.maxX,
+                entity.getEyeHeight() + 0.01F,
+                aABB.maxZ,
+                1.0F,
+                0.0F,
+                0.0F,
+                1.0F
             );
         }
 
@@ -191,11 +210,6 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         vertexConsumer.vertex(matrix4f, (float)(vec3.x * 2.0), (float)(entity.getEyeHeight() + vec3.y * 2.0), (float)(vec3.z * 2.0))
             .color(0, 0, 255, 255)
             .endVertex();
-    }
-
-    private void renderBox(PoseStack poseStack, VertexConsumer vertexConsumer, Entity entity, float f, float g, float h) {
-        AABB aABB = entity.getBoundingBox().move(-entity.getX(), -entity.getY(), -entity.getZ());
-        LevelRenderer.renderLineBox(poseStack, vertexConsumer, aABB, f, g, h, 1.0F);
     }
 
     private void renderFlame(PoseStack poseStack, MultiBufferSource multiBufferSource, Entity entity) {

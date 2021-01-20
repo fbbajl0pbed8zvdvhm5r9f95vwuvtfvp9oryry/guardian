@@ -90,7 +90,8 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
             });
             if (formattedCharSequence != null) {
                 float t = -this.font.width(formattedCharSequence) / 2;
-                this.font.drawInBatch(formattedCharSequence, t, s * 10 - 20, q, false, poseStack.last().pose(), multiBufferSource, false, 0, i);
+                int u = blockState.getValue(SignBlock.LIT) ? 15728880 : i;
+                this.font.drawInBatch(formattedCharSequence, t, s * 10 - 20, q, false, poseStack.last().pose(), multiBufferSource, false, 0, u);
             }
         }
 

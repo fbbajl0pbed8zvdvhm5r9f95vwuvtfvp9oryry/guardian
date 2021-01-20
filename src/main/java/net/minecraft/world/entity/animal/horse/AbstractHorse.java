@@ -252,7 +252,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    public boolean causeFallDamage(float f, float g) {
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
         if (f > 1.0F) {
             this.playSound(SoundEvents.HORSE_LAND, 0.4F, 1.0F);
         }
@@ -262,10 +262,10 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             return false;
         }
 
-        this.hurt(DamageSource.FALL, i);
+        this.hurt(damageSource, i);
         if (this.isVehicle()) {
             for (Entity entity : this.getIndirectPassengers()) {
-                entity.hurt(DamageSource.FALL, i);
+                entity.hurt(damageSource, i);
             }
         }
 
@@ -1079,6 +1079,10 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
         this.randomizeAttributes();
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
+    }
+
+    public boolean hasInventoryChanged(Container container) {
+        return this.inventory != container;
     }
 }
 

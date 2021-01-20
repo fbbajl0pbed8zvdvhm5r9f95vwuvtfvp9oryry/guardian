@@ -81,7 +81,7 @@ public class PlayerPredicate {
             return false;
         }
 
-        if (this.gameType != serverPlayer.gameMode.getGameModeForPlayer()) {
+        if (this.gameType != null && this.gameType != serverPlayer.gameMode.getGameModeForPlayer()) {
             return false;
         }
 
