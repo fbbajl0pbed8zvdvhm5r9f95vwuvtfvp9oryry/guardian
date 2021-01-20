@@ -32,7 +32,9 @@ public class MobSpawnSettings {
     );
     public static final MapCodec<MobSpawnSettings> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Codec.FLOAT.optionalFieldOf("creature_spawn_probability", 0.1F).forGetter(mobSpawnSettings -> mobSpawnSettings.creatureGenerationProbability),
+                Codec.floatRange(0.0F, 0.9999999F)
+                    .optionalFieldOf("creature_spawn_probability", 0.1F)
+                    .forGetter(mobSpawnSettings -> mobSpawnSettings.creatureGenerationProbability),
                 Codec.simpleMap(
                         MobCategory.CODEC,
                         MobSpawnSettings.SpawnerData.CODEC.listOf().promotePartial(Util.prefix("Spawn data: ", LOGGER::error)),

@@ -243,7 +243,7 @@
         {pos: [3, 5, 7], state: "minecraft:ladder{waterlogged:false,facing:north}"},
         {pos: [1, 1, 6], state: "minecraft:chest{waterlogged:false,facing:east,type:single}", nbt: {Items: [], Lock: "", id: "minecraft:chest"}},
         {pos: [1, 2, 6], state: "minecraft:structure_block{mode:data}", nbt: {author: "Searge", id: "minecraft:structure_block", ignoreEntities: 0b, integrity: 1.0f, metadata: "chest", mirror: "NONE", mode: "DATA", name: "", posX: 1, posY: 1, posZ: 1, powered: 0b, rotation: "NONE", seed: 0L, showair: 0b, showboundingbox: 0b, sizeX: 0, sizeY: 0, sizeZ: 0}},
-        {pos: [3, 2, 3], state: "minecraft:oak_wall_sign{waterlogged:false,facing:south}", nbt: {Text1: '{"text":""}', Text2: '{"text":"\\u003c----"}', Text3: '{"text":"----\\u003e"}', Text4: '{"text":""}', id: "minecraft:sign"}},
+        {pos: [3, 2, 3], state: "minecraft:oak_wall_sign{waterlogged:false,lit:false,facing:south}", nbt: {Text1: '{"text":""}', Text2: '{"text":"\\u003c----"}', Text3: '{"text":"----\\u003e"}', Text4: '{"text":""}', id: "minecraft:sign"}},
         {pos: [5, 2, 6], state: "minecraft:brewing_stand{has_bottle_0:false,has_bottle_1:true,has_bottle_2:false}", nbt: {BrewTime: 0s, Fuel: 0b, Items: [{Count: 1b, Slot: 1b, id: "minecraft:splash_potion", tag: {Potion: "minecraft:weakness"}}], Lock: "", id: "minecraft:brewing_stand"}}
     ],
     entities: [
@@ -274,7 +274,7 @@
         "minecraft:wall_torch{facing:south}",
         "minecraft:chest{waterlogged:false,facing:east,type:single}",
         "minecraft:structure_block{mode:data}",
-        "minecraft:oak_wall_sign{waterlogged:false,facing:south}",
+        "minecraft:oak_wall_sign{waterlogged:false,lit:false,facing:south}",
         "minecraft:brewing_stand{has_bottle_0:false,has_bottle_1:true,has_bottle_2:false}"
     ]
 }

@@ -179,7 +179,7 @@ public class CreateWorldScreen extends Screen {
         this.modeButton = this.addButton(
             CycleButton.builder(CreateWorldScreen.SelectedGameMode::getDisplayName)
                 .withValues(
-                    CreateWorldScreen.SelectedGameMode.SURVIVAL, CreateWorldScreen.SelectedGameMode.CREATIVE, CreateWorldScreen.SelectedGameMode.HARDCORE
+                    CreateWorldScreen.SelectedGameMode.SURVIVAL, CreateWorldScreen.SelectedGameMode.HARDCORE, CreateWorldScreen.SelectedGameMode.CREATIVE
                 )
                 .withInitialValue(this.gameMode)
                 .withCustomNarration(
