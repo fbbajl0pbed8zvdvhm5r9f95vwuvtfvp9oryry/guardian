@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -151,11 +152,12 @@ public final class NaturalSpawner {
                         double f = player.distanceToSqr(d, (double)i, e);
                         if (isRightDistanceToPlayerAndSpawnPoint(serverLevel, chunkAccess, mutableBlockPos, f)) {
                             if (spawnerData == null) {
-                                spawnerData = getRandomSpawnMobAt(serverLevel, structureFeatureManager, chunkGenerator, mobCategory, serverLevel.random, mutableBlockPos);
-                                if (spawnerData == null) {
+                                Optional<MobSpawnSettings.SpawnerData> optional = getRandomSpawnMobAt(serverLevel, structureFeatureManager, chunkGenerator, mobCategory, serverLevel.random, mutableBlockPos);
+                                if (!optional.isPresent()) {
                                     break;
                                 }
 
+                                spawnerData = (MobSpawnSettings.SpawnerData)optional.get();
                                 o = spawnerData.minCount + serverLevel.random.nextInt(1 + spawnerData.maxCount - spawnerData.minCount);
                             }
 
@@ -244,14 +246,13 @@ public final class NaturalSpawner {
         }
     }
 
-    @Nullable
-    private static MobSpawnSettings.SpawnerData getRandomSpawnMobAt(ServerLevel serverLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, MobCategory mobCategory, Random random, BlockPos blockPos) {
+    private static Optional<MobSpawnSettings.SpawnerData> getRandomSpawnMobAt(ServerLevel serverLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, MobCategory mobCategory, Random random, BlockPos blockPos) {
         Biome biome = serverLevel.getBiome(blockPos);
         if (mobCategory == MobCategory.WATER_AMBIENT && biome.getBiomeCategory() == Biome.BiomeCategory.RIVER && random.nextFloat() < 0.98F) {
-            return null;
+            return Optional.empty();
         } else {
             List<MobSpawnSettings.SpawnerData> list = mobsAt(serverLevel, structureFeatureManager, chunkGenerator, mobCategory, blockPos, biome);
-            return list.isEmpty() ? null : (MobSpawnSettings.SpawnerData)WeighedRandom.getRandomItem(random, list);
+            return list.isEmpty() ? Optional.empty() : WeighedRandom.getRandomItem(random, list);
         }
     }
 
@@ -320,8 +321,17 @@ public final class NaturalSpawner {
             int k = SectionPos.sectionToBlockCoord(i);
             int l = SectionPos.sectionToBlockCoord(j);
 
-            while(random.nextFloat() < mobSpawnSettings.getCreatureProbability()) {
-                MobSpawnSettings.SpawnerData spawnerData = (MobSpawnSettings.SpawnerData)WeighedRandom.getRandomItem(random, list);
+            while(true) {
+                Optional optional;
+                do {
+                    if (!(random.nextFloat() < mobSpawnSettings.getCreatureProbability())) {
+                        return;
+                    }
+
+                    optional = WeighedRandom.getRandomItem(random, list);
+                } while(!optional.isPresent());
+
+                MobSpawnSettings.SpawnerData spawnerData = (MobSpawnSettings.SpawnerData)optional.get();
                 int m = spawnerData.minCount + random.nextInt(1 + spawnerData.maxCount - spawnerData.minCount);
                 SpawnGroupData spawnGroupData = null;
                 int n = k + random.nextInt(16);
@@ -345,8 +355,8 @@ public final class NaturalSpawner {
                             Entity entity2;
                             try {
                                 entity2 = spawnerData.type.create(serverLevelAccessor.getLevel());
-                            } catch (Exception var27) {
-                                LOGGER.warn((String)"Failed to create mob", (Throwable)var27);
+                            } catch (Exception var28) {
+                                LOGGER.warn((String)"Failed to create mob", (Throwable)var28);
                                 continue;
                             }
 
@@ -369,7 +379,6 @@ public final class NaturalSpawner {
                     }
                 }
             }
-
         }
     }
 

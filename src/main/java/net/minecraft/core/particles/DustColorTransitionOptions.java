@@ -3,6 +3,7 @@ package net.minecraft.core.particles;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Function3;
+import com.mojang.math.Vector3f;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Locale;
@@ -13,36 +14,36 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.phys.Vec3;
 
 public class DustColorTransitionOptions extends DustParticleOptionsBase {
-    public static final Vec3 SCULK_PARTICLE_COLOR = Vec3.fromRGB24(3790560);
+    public static final Vector3f SCULK_PARTICLE_COLOR = new Vector3f(Vec3.fromRGB24(3790560));
     public static final DustColorTransitionOptions SCULK_TO_REDSTONE;
     public static final Codec<DustColorTransitionOptions> CODEC;
     public static final ParticleOptions.Deserializer<DustColorTransitionOptions> DESERIALIZER;
-    private final Vec3 toColor;
+    private final Vector3f toColor;
 
-    public DustColorTransitionOptions(Vec3 vec3, Vec3 vec32, float f) {
-        super(vec3, f);
-        this.toColor = vec32;
+    public DustColorTransitionOptions(Vector3f vector3f, Vector3f vector3f2, float f) {
+        super(vector3f, f);
+        this.toColor = vector3f2;
     }
 
     @Environment(EnvType.CLIENT)
-    public Vec3 getFromColor() {
+    public Vector3f getFromColor() {
         return this.color;
     }
 
     @Environment(EnvType.CLIENT)
-    public Vec3 getToColor() {
+    public Vector3f getToColor() {
         return this.toColor;
     }
 
     public void writeToNetwork(FriendlyByteBuf friendlyByteBuf) {
         super.writeToNetwork(friendlyByteBuf);
-        friendlyByteBuf.writeDouble(this.color.x);
-        friendlyByteBuf.writeDouble(this.color.y);
-        friendlyByteBuf.writeDouble(this.color.z);
+        friendlyByteBuf.writeFloat(this.toColor.x());
+        friendlyByteBuf.writeFloat(this.toColor.y());
+        friendlyByteBuf.writeFloat(this.toColor.z());
     }
 
     public String writeToString() {
-        return String.format(Locale.ROOT, "%s %.2f %.2f %.2f %.2f %.2f %.2f %.2f", Registry.PARTICLE_TYPE.getKey(this.getType()), this.color.x, this.color.y, this.color.z, this.scale, this.toColor.x, this.toColor.y, this.toColor.z);
+        return String.format(Locale.ROOT, "%s %.2f %.2f %.2f %.2f %.2f %.2f %.2f", Registry.PARTICLE_TYPE.getKey(this.getType()), this.color.x(), this.color.y(), this.color.z(), this.scale, this.toColor.x(), this.toColor.y(), this.toColor.z());
     }
 
     public ParticleType<DustColorTransitionOptions> getType() {
@@ -52,9 +53,9 @@ public class DustColorTransitionOptions extends DustParticleOptionsBase {
     static {
         SCULK_TO_REDSTONE = new DustColorTransitionOptions(SCULK_PARTICLE_COLOR, DustParticleOptions.REDSTONE_PARTICLE_COLOR, 1.0F);
         CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Vec3.CODEC.fieldOf("fromColor").forGetter((dustColorTransitionOptions) -> {
+            return instance.group(Vector3f.CODEC.fieldOf("fromColor").forGetter((dustColorTransitionOptions) -> {
                 return dustColorTransitionOptions.color;
-            }), Vec3.CODEC.fieldOf("toColor").forGetter((dustColorTransitionOptions) -> {
+            }), Vector3f.CODEC.fieldOf("toColor").forGetter((dustColorTransitionOptions) -> {
                 return dustColorTransitionOptions.toColor;
             }), Codec.FLOAT.fieldOf("scale").forGetter((dustColorTransitionOptions) -> {
                 return dustColorTransitionOptions.scale;
@@ -62,15 +63,18 @@ public class DustColorTransitionOptions extends DustParticleOptionsBase {
         });
         DESERIALIZER = new ParticleOptions.Deserializer<DustColorTransitionOptions>() {
             public DustColorTransitionOptions fromCommand(ParticleType<DustColorTransitionOptions> particleType, StringReader stringReader) throws CommandSyntaxException {
-                Vec3 vec3 = DustParticleOptionsBase.readVec3(stringReader);
+                Vector3f vector3f = DustParticleOptionsBase.readVector3f(stringReader);
                 stringReader.expect(' ');
-                float f = (float)stringReader.readDouble();
-                Vec3 vec32 = DustParticleOptionsBase.readVec3(stringReader);
-                return new DustColorTransitionOptions(vec3, vec32, f);
+                float f = stringReader.readFloat();
+                Vector3f vector3f2 = DustParticleOptionsBase.readVector3f(stringReader);
+                return new DustColorTransitionOptions(vector3f, vector3f2, f);
             }
 
             public DustColorTransitionOptions fromNetwork(ParticleType<DustColorTransitionOptions> particleType, FriendlyByteBuf friendlyByteBuf) {
-                return new DustColorTransitionOptions(new Vec3((double)friendlyByteBuf.readFloat(), (double)friendlyByteBuf.readFloat(), (double)friendlyByteBuf.readFloat()), new Vec3((double)friendlyByteBuf.readFloat(), (double)friendlyByteBuf.readFloat(), (double)friendlyByteBuf.readFloat()), friendlyByteBuf.readFloat());
+                Vector3f vector3f = DustParticleOptionsBase.readVector3f(friendlyByteBuf);
+                float f = friendlyByteBuf.readFloat();
+                Vector3f vector3f2 = DustParticleOptionsBase.readVector3f(friendlyByteBuf);
+                return new DustColorTransitionOptions(vector3f, vector3f2, f);
             }
         };
     }

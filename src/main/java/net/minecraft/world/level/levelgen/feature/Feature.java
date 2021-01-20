@@ -23,6 +23,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.DripstoneCluste
 import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.GeodeConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.GlowLichenConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.LargeDripstoneConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.LayerConfiguration;
@@ -60,6 +61,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<NoneFeatureConfiguration> GLOWSTONE_BLOB;
     public static final Feature<NoneFeatureConfiguration> FREEZE_TOP_LAYER;
     public static final Feature<NoneFeatureConfiguration> VINES;
+    public static final Feature<GlowLichenConfiguration> GLOW_LICHEN;
     public static final Feature<NoneFeatureConfiguration> MONSTER_ROOM;
     public static final Feature<NoneFeatureConfiguration> BLUE_ICE;
     public static final Feature<BlockStateConfiguration> ICEBERG;
@@ -161,6 +163,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         GLOWSTONE_BLOB = register("glowstone_blob", new GlowstoneFeature(NoneFeatureConfiguration.CODEC));
         FREEZE_TOP_LAYER = register("freeze_top_layer", new SnowAndFreezeFeature(NoneFeatureConfiguration.CODEC));
         VINES = register("vines", new VinesFeature(NoneFeatureConfiguration.CODEC));
+        GLOW_LICHEN = register("glow_lichen", new GlowLichenFeature(GlowLichenConfiguration.CODEC));
         MONSTER_ROOM = register("monster_room", new MonsterRoomFeature(NoneFeatureConfiguration.CODEC));
         BLUE_ICE = register("blue_ice", new BlueIceFeature(NoneFeatureConfiguration.CODEC));
         ICEBERG = register("iceberg", new IcebergFeature(BlockStateConfiguration.CODEC));

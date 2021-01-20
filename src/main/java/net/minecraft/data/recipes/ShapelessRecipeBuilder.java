@@ -22,7 +22,7 @@ import net.minecraft.world.level.ItemLike;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ShapelessRecipeBuilder {
+public class ShapelessRecipeBuilder implements RecipeBuilder {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Item result;
     private final int count;

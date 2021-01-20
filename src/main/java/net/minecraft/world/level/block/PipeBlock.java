@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.Util;
@@ -86,14 +87,14 @@ public class PipeBlock extends Block {
         WEST = BlockStateProperties.WEST;
         UP = BlockStateProperties.UP;
         DOWN = BlockStateProperties.DOWN;
-        PROPERTY_BY_DIRECTION = (Map)Util.make(Maps.newEnumMap(Direction.class), (enumMap) -> {
+        PROPERTY_BY_DIRECTION = ImmutableMap.copyOf((Map)Util.make(Maps.newEnumMap(Direction.class), (enumMap) -> {
             enumMap.put(Direction.NORTH, NORTH);
             enumMap.put(Direction.EAST, EAST);
             enumMap.put(Direction.SOUTH, SOUTH);
             enumMap.put(Direction.WEST, WEST);
             enumMap.put(Direction.UP, UP);
             enumMap.put(Direction.DOWN, DOWN);
-        });
+        }));
     }
 }
 

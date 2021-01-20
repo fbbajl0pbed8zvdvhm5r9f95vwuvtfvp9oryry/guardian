@@ -21,7 +21,7 @@ public class GsonAdapterFactory {
         return new Builder(registry, string, string2, function);
     }
 
-    public interface DefaultSerializer<T> {
+    public interface InlineSerializer<T> {
         JsonElement serialize(T var1, JsonSerializationContext var2);
 
         T deserialize(JsonElement var1, JsonDeserializationContext var2);
@@ -33,37 +33,47 @@ public class GsonAdapterFactory {
         private final String typeKey;
         private final Function<E, T> typeGetter;
         @Nullable
-        private final Pair<T, DefaultSerializer<? extends E>> defaultType;
+        private final T defaultType;
+        @Nullable
+        private final Pair<T, InlineSerializer<? extends E>> inlineType;
 
-        private JsonAdapter(Registry<T> registry, String string, String string2, Function<E, T> function, @Nullable Pair<T, DefaultSerializer<? extends E>> pair) {
+        private JsonAdapter(Registry<T> registry, String string, String string2, Function<E, T> function, @Nullable T serializerType, @Nullable Pair<T, InlineSerializer<? extends E>> pair) {
             this.registry = registry;
             this.elementName = string;
             this.typeKey = string2;
             this.typeGetter = function;
-            this.defaultType = pair;
+            this.defaultType = serializerType;
+            this.inlineType = pair;
         }
 
         public E deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             if (jsonElement.isJsonObject()) {
                 JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, this.elementName);
-                ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, this.typeKey));
-                T serializerType = (SerializerType)this.registry.get(resourceLocation);
-                if (serializerType == null) {
-                    throw new JsonSyntaxException("Unknown type '" + resourceLocation + "'");
+                String string = GsonHelper.getAsString(jsonObject, this.typeKey, "");
+                SerializerType serializerType2;
+                if (string.isEmpty()) {
+                    serializerType2 = this.defaultType;
                 } else {
-                    return serializerType.getSerializer().deserialize(jsonObject, jsonDeserializationContext);
+                    ResourceLocation resourceLocation = new ResourceLocation(string);
+                    serializerType2 = (SerializerType)this.registry.get(resourceLocation);
                 }
-            } else if (this.defaultType == null) {
+
+                if (serializerType2 == null) {
+                    throw new JsonSyntaxException("Unknown type '" + string + "'");
+                } else {
+                    return serializerType2.getSerializer().deserialize(jsonObject, jsonDeserializationContext);
+                }
+            } else if (this.inlineType == null) {
                 throw new UnsupportedOperationException("Object " + jsonElement + " can't be deserialized");
             } else {
-                return ((DefaultSerializer)this.defaultType.getSecond()).deserialize(jsonElement, jsonDeserializationContext);
+                return ((InlineSerializer)this.inlineType.getSecond()).deserialize(jsonElement, jsonDeserializationContext);
             }
         }
 
         public JsonElement serialize(E object, Type type, JsonSerializationContext jsonSerializationContext) {
             T serializerType = (SerializerType)this.typeGetter.apply(object);
-            if (this.defaultType != null && this.defaultType.getFirst() == serializerType) {
-                return ((DefaultSerializer)this.defaultType.getSecond()).serialize(object, jsonSerializationContext);
+            if (this.inlineType != null && this.inlineType.getFirst() == serializerType) {
+                return ((InlineSerializer)this.inlineType.getSecond()).serialize(object, jsonSerializationContext);
             } else if (serializerType == null) {
                 throw new JsonSyntaxException("Unknown type: " + object);
             } else {
@@ -81,7 +91,9 @@ public class GsonAdapterFactory {
         private final String typeKey;
         private final Function<E, T> typeGetter;
         @Nullable
-        private Pair<T, DefaultSerializer<? extends E>> defaultType;
+        private Pair<T, InlineSerializer<? extends E>> inlineType;
+        @Nullable
+        private T defaultType;
 
         private Builder(Registry<T> registry, String string, String string2, Function<E, T> function) {
             this.registry = registry;
@@ -90,13 +102,18 @@ public class GsonAdapterFactory {
             this.typeGetter = function;
         }
 
-        public Builder<E, T> withDefaultSerializer(T serializerType, DefaultSerializer<? extends E> defaultSerializer) {
-            this.defaultType = Pair.of(serializerType, defaultSerializer);
+        public Builder<E, T> withInlineSerializer(T serializerType, InlineSerializer<? extends E> inlineSerializer) {
+            this.inlineType = Pair.of(serializerType, inlineSerializer);
+            return this;
+        }
+
+        public Builder<E, T> withDefaultType(T serializerType) {
+            this.defaultType = serializerType;
             return this;
         }
 
         public Object build() {
-            return new JsonAdapter(this.registry, this.elementName, this.typeKey, this.typeGetter, this.defaultType);
+            return new JsonAdapter(this.registry, this.elementName, this.typeKey, this.typeGetter, this.defaultType, this.inlineType);
         }
     }
 }

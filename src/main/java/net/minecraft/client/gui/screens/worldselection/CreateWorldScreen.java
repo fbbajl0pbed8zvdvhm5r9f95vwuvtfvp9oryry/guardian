@@ -150,7 +150,7 @@ public class CreateWorldScreen extends Screen {
         this.children.add(this.nameEdit);
         int i = this.width / 2 - 155;
         int j = this.width / 2 + 5;
-        this.modeButton = (CycleButton)this.addButton(CycleButton.builder(SelectedGameMode::getDisplayName).withValues((Object[])(CreateWorldScreen.SelectedGameMode.SURVIVAL, CreateWorldScreen.SelectedGameMode.CREATIVE, CreateWorldScreen.SelectedGameMode.HARDCORE)).withInitialValue(this.gameMode).withCustomNarration((cycleButton) -> {
+        this.modeButton = (CycleButton)this.addButton(CycleButton.builder(SelectedGameMode::getDisplayName).withValues((Object[])(CreateWorldScreen.SelectedGameMode.SURVIVAL, CreateWorldScreen.SelectedGameMode.HARDCORE, CreateWorldScreen.SelectedGameMode.CREATIVE)).withInitialValue(this.gameMode).withCustomNarration((cycleButton) -> {
             return AbstractWidget.wrapDefaultNarrationMessage(cycleButton.getMessage()).append(". ").append(this.gameModeHelp1).append(" ").append(this.gameModeHelp2);
         }).create(i, 100, 150, 20, GAME_MODEL_LABEL, (cycleButton, selectedGameMode) -> {
             this.setGameMode(selectedGameMode);

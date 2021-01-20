@@ -36,6 +36,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -106,7 +107,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
         BlockState blockState = level.getBlockState(blockPos);
         if (blockState.getValue(TIP_DIRECTION) == Direction.UP && blockState.getValue(THICKNESS) == DripstoneThickness.TIP) {
-            entity.causeFallDamage(f + 2.0F, 2.0F);
+            entity.causeFallDamage(f + 2.0F, 2.0F, DamageSource.STALAGMITE);
         } else {
             super.fallOn(level, blockPos, entity, f);
         }
@@ -338,11 +339,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
             DripstoneThickness dripstoneThickness = (DripstoneThickness)blockState.getValue(THICKNESS);
             if (dripstoneThickness != DripstoneThickness.TIP && dripstoneThickness != DripstoneThickness.TIP_MERGE) {
                 BlockState blockState2 = levelReader.getBlockState(blockPos.relative(direction2));
-                if (dripstoneThickness != DripstoneThickness.FRUSTUM && dripstoneThickness != DripstoneThickness.MIDDLE) {
-                    return null;
-                } else {
-                    return isPointedDripstoneWithDirection(blockState2, direction) ? DripstoneThickness.MIDDLE : DripstoneThickness.BASE;
-                }
+                return !isPointedDripstoneWithDirection(blockState2, direction) ? DripstoneThickness.BASE : DripstoneThickness.MIDDLE;
             } else {
                 return DripstoneThickness.FRUSTUM;
             }
@@ -386,6 +383,10 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         return isStalactite(blockState) && !levelReader.getBlockState(blockPos.above()).is(Blocks.POINTED_DRIPSTONE);
     }
 
+    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
+        return false;
+    }
+
     private static boolean isPointedDripstoneWithDirection(BlockState blockState, Direction direction) {
         return blockState.is(Blocks.POINTED_DRIPSTONE) && blockState.getValue(TIP_DIRECTION) == direction;
     }
@@ -417,6 +418,15 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         return fluid == Fluids.LAVA || fluid == Fluids.WATER;
     }
 
+    @Environment(EnvType.CLIENT)
+    private static Fluid getDripFluid(Level level, Fluid fluid) {
+        if (fluid.isSame(Fluids.EMPTY)) {
+            return level.dimensionType().ultraWarm() ? Fluids.LAVA : Fluids.WATER;
+        } else {
+            return fluid;
+        }
+    }
+
     private static Optional<BlockPos> findBlockVertical(LevelAccessor levelAccessor, BlockPos blockPos, Direction.AxisDirection axisDirection, Predicate<BlockState> predicate, Predicate<BlockState> predicate2, int i) {
         Direction direction = Direction.get(axisDirection, Direction.Axis.Y);
         BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
@@ -434,15 +444,6 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         }
 
         return Optional.empty();
-    }
-
-    @Environment(EnvType.CLIENT)
-    private static Fluid getDripFluid(Level level, Fluid fluid) {
-        if (fluid.isSame(Fluids.EMPTY)) {
-            return level.dimensionType().ultraWarm() ? Fluids.LAVA : Fluids.WATER;
-        } else {
-            return fluid;
-        }
     }
 
     static {

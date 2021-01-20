@@ -47,7 +47,7 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
         });
         int p;
         int o;
-        if (abstractHorse instanceof AbstractChestedHorse && ((AbstractChestedHorse)abstractHorse).hasChest()) {
+        if (this.hasChest(abstractHorse)) {
             for(p = 0; p < 3; ++p) {
                 for(o = 0; o < ((AbstractChestedHorse)abstractHorse).getInventoryColumns(); ++o) {
                     this.addSlot(new Slot(container, 2 + o + p * ((AbstractChestedHorse)abstractHorse).getInventoryColumns(), 80 + o * 18, 18 + p * 18));
@@ -68,7 +68,11 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
     }
 
     public boolean stillValid(Player player) {
-        return this.horseContainer.stillValid(player) && this.horse.isAlive() && this.horse.distanceTo(player) < 8.0F;
+        return !this.horse.hasInventoryChanged(this.horseContainer) && this.horseContainer.stillValid(player) && this.horse.isAlive() && this.horse.distanceTo(player) < 8.0F;
+    }
+
+    private boolean hasChest(AbstractHorse abstractHorse) {
+        return abstractHorse instanceof AbstractChestedHorse && ((AbstractChestedHorse)abstractHorse).hasChest();
     }
 
     public ItemStack quickMoveStack(Player player, int i) {

@@ -161,6 +161,8 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, (SpriteParticleRegistration)(DripParticle.DripstoneLavaHangProvider::new));
         this.register(ParticleTypes.FALLING_DRIPSTONE_LAVA, (SpriteParticleRegistration)(DripParticle.DripstoneLavaFallProvider::new));
         this.register(ParticleTypes.VIBRATION, VibrationSignalParticle.Provider::new);
+        this.register(ParticleTypes.GLOW_SQUID_INK, (SpriteParticleRegistration)(SquidInkParticle.GlowInkProvider::new));
+        this.register(ParticleTypes.GLOW, (SpriteParticleRegistration)(GlowParticle.Provider::new));
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleProvider) {

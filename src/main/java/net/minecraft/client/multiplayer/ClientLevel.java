@@ -163,9 +163,7 @@ public class ClientLevel extends Level {
     }
 
     public void tickNonPassenger(Entity entity) {
-        entity.setPosAndOldPos(entity.getX(), entity.getY(), entity.getZ());
-        entity.yRotO = entity.yRot;
-        entity.xRotO = entity.xRot;
+        entity.setOldPosAndRot();
         ++entity.tickCount;
         this.getProfiler().push(() -> {
             return Registry.ENTITY_TYPE.getKey(entity.getType()).toString();
@@ -184,9 +182,7 @@ public class ClientLevel extends Level {
     private void tickPassenger(Entity entity, Entity entity2) {
         if (!entity2.isRemoved() && entity2.getVehicle() == entity) {
             if (entity2 instanceof Player || this.tickingEntities.contains(entity2)) {
-                entity2.setPosAndOldPos(entity2.getX(), entity2.getY(), entity2.getZ());
-                entity2.yRotO = entity2.yRot;
-                entity2.xRotO = entity2.xRot;
+                entity2.setOldPosAndRot();
                 ++entity2.tickCount;
                 entity2.rideTick();
                 Iterator var3 = entity2.getPassengers().iterator();

@@ -585,41 +585,42 @@ public class ModelBakery {
         Reader reader = null;
         Resource resource = null;
 
-        BlockModel blockModel;
+        BlockModel var11;
         try {
             String string = resourceLocation.getPath();
-            if (!"builtin/generated".equals(string)) {
-                if ("builtin/entity".equals(string)) {
-                    blockModel = BLOCK_ENTITY_MARKER;
-                    return blockModel;
-                }
-
-                if (string.startsWith("builtin/")) {
-                    String string2 = string.substring("builtin/".length());
-                    String string3 = (String)BUILTIN_MODELS.get(string2);
-                    if (string3 == null) {
-                        throw new FileNotFoundException(resourceLocation.toString());
-                    }
-
-                    reader = new StringReader(string3);
-                } else {
-                    resource = this.resourceManager.getResource(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
-                    reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-                }
-
-                blockModel = BlockModel.fromStream((Reader)reader);
-                blockModel.name = resourceLocation.toString();
-                BlockModel var11 = blockModel;
-                return var11;
+            BlockModel blockModel;
+            if ("builtin/generated".equals(string)) {
+                blockModel = GENERATION_MARKER;
+                return blockModel;
             }
 
-            blockModel = GENERATION_MARKER;
+            if ("builtin/entity".equals(string)) {
+                blockModel = BLOCK_ENTITY_MARKER;
+                return blockModel;
+            }
+
+            if (string.startsWith("builtin/")) {
+                String string2 = string.substring("builtin/".length());
+                String string3 = (String)BUILTIN_MODELS.get(string2);
+                if (string3 == null) {
+                    throw new FileNotFoundException(resourceLocation.toString());
+                }
+
+                reader = new StringReader(string3);
+            } else {
+                resource = this.resourceManager.getResource(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
+                reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+            }
+
+            blockModel = BlockModel.fromStream((Reader)reader);
+            blockModel.name = resourceLocation.toString();
+            var11 = blockModel;
         } finally {
             IOUtils.closeQuietly((Reader)reader);
             IOUtils.closeQuietly((Closeable)resource);
         }
 
-        return blockModel;
+        return var11;
     }
 
     public Map<ResourceLocation, BakedModel> getBakedTopLevelModels() {
@@ -692,7 +693,7 @@ public class ModelBakery {
         });
         ITEM_FRAME_FAKE_DEFINITION = (new StateDefinition.Builder(Blocks.AIR)).add(BooleanProperty.create("map")).create(Block::defaultBlockState, BlockState::new);
         ITEM_MODEL_GENERATOR = new ItemModelGenerator();
-        STATIC_DEFINITIONS = ImmutableMap.of(new ResourceLocation("item_frame"), ITEM_FRAME_FAKE_DEFINITION);
+        STATIC_DEFINITIONS = ImmutableMap.of(new ResourceLocation("item_frame"), ITEM_FRAME_FAKE_DEFINITION, new ResourceLocation("glow_item_frame"), ITEM_FRAME_FAKE_DEFINITION);
     }
 
     @Environment(EnvType.CLIENT)

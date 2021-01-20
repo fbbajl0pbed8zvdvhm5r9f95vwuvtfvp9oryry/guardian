@@ -202,7 +202,7 @@ public class FallingBlockEntity extends Entity {
 
     }
 
-    public boolean causeFallDamage(float f, float g) {
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
         if (!this.hurtEntities) {
             return false;
         } else {
@@ -211,19 +211,19 @@ public class FallingBlockEntity extends Entity {
                 return false;
             } else {
                 Predicate predicate2;
-                DamageSource damageSource2;
+                DamageSource damageSource3;
                 if (this.blockState.getBlock() instanceof Fallable) {
                     Fallable fallable = (Fallable)this.blockState.getBlock();
                     predicate2 = fallable.getHurtsEntitySelector();
-                    damageSource2 = fallable.getFallDamageSource();
+                    damageSource3 = fallable.getFallDamageSource();
                 } else {
                     predicate2 = EntitySelector.NO_SPECTATORS;
-                    damageSource2 = DamageSource.FALLING_BLOCK;
+                    damageSource3 = DamageSource.FALLING_BLOCK;
                 }
 
                 float h = (float)Math.min(Mth.floor((float)i * this.fallDamagePerDistance), this.fallDamageMax);
                 this.level.getEntities((Entity)this, this.getBoundingBox(), predicate2).forEach((entity) -> {
-                    entity.hurt(damageSource2, h);
+                    entity.hurt(damageSource3, h);
                 });
                 boolean bl = this.blockState.is(BlockTags.ANVIL);
                 if (bl && (double)this.random.nextFloat() < 0.05000000074505806 + (double)i * 0.05) {

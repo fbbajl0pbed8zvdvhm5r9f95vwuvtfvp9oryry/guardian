@@ -85,7 +85,7 @@ public class ContextNbtProvider implements NbtProvider {
         BLOCK_ENTITY = new ContextNbtProvider(BLOCK_ENTITY_PROVIDER);
     }
 
-    public static class DefaultSerializer implements GsonAdapterFactory.DefaultSerializer<ContextNbtProvider> {
+    public static class InlineSerializer implements GsonAdapterFactory.InlineSerializer<ContextNbtProvider> {
         public JsonElement serialize(ContextNbtProvider contextNbtProvider, JsonSerializationContext jsonSerializationContext) {
             return new JsonPrimitive(contextNbtProvider.getter.getId());
         }

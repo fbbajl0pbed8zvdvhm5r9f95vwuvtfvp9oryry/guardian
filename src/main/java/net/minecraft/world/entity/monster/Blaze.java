@@ -114,7 +114,7 @@ public class Blaze extends Monster {
         super.customServerAiStep();
     }
 
-    public boolean causeFallDamage(float f, float g) {
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
         return false;
     }
 

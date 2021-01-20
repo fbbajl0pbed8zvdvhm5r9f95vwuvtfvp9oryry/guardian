@@ -39,6 +39,8 @@ public abstract class Column {
 
     public abstract OptionalInt getFloor();
 
+    public abstract OptionalInt getHeight();
+
     public Column withFloor(OptionalInt optionalInt) {
         return create(optionalInt, this.getCeiling());
     }
@@ -84,6 +86,10 @@ public abstract class Column {
             return this.pointingUp ? OptionalInt.of(this.edge) : OptionalInt.empty();
         }
 
+        public OptionalInt getHeight() {
+            return OptionalInt.empty();
+        }
+
         public String toString() {
             return this.pointingUp ? "C(" + this.edge + "-)" : "C(-" + this.edge + ")";
         }
@@ -100,6 +106,10 @@ public abstract class Column {
         }
 
         public OptionalInt getFloor() {
+            return OptionalInt.empty();
+        }
+
+        public OptionalInt getHeight() {
             return OptionalInt.empty();
         }
 
@@ -126,6 +136,10 @@ public abstract class Column {
 
         public OptionalInt getFloor() {
             return OptionalInt.of(this.floor);
+        }
+
+        public OptionalInt getHeight() {
+            return OptionalInt.of(this.height());
         }
 
         public int ceiling() {

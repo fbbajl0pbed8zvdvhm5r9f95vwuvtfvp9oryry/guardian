@@ -1,6 +1,7 @@
 package net.minecraft.client.resources.model;
 
 import com.google.common.collect.Lists;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -27,7 +28,9 @@ public class WeightedBakedModel implements BakedModel {
     }
 
     public List<BakedQuad> getQuads(@Nullable BlockState blockState, @Nullable Direction direction, Random random) {
-        return ((WeightedModel)WeighedRandom.getWeightedItem(this.list, Math.abs((int)random.nextLong()) % this.totalWeight)).model.getQuads(blockState, direction, random);
+        return (List)WeighedRandom.getWeightedItem(this.list, Math.abs((int)random.nextLong()) % this.totalWeight).map((weightedModel) -> {
+            return weightedModel.model.getQuads(blockState, direction, random);
+        }).orElse(Collections.emptyList());
     }
 
     public boolean useAmbientOcclusion() {

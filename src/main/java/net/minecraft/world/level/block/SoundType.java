@@ -66,6 +66,7 @@ public class SoundType {
     public static final SoundType POINTED_DRIPSTONE;
     public static final SoundType COPPER;
     public static final SoundType SCULK_SENSOR;
+    public static final SoundType GLOW_LICHEN;
     public final float volume;
     public final float pitch;
     private final SoundEvent breakSound;
@@ -175,6 +176,7 @@ public class SoundType {
         POINTED_DRIPSTONE = new SoundType(1.0F, 1.0F, SoundEvents.POINTED_DRIPSTONE_BREAK, SoundEvents.POINTED_DRIPSTONE_STEP, SoundEvents.POINTED_DRIPSTONE_PLACE, SoundEvents.POINTED_DRIPSTONE_HIT, SoundEvents.POINTED_DRIPSTONE_FALL);
         COPPER = new SoundType(1.0F, 1.0F, SoundEvents.COPPER_BREAK, SoundEvents.COPPER_STEP, SoundEvents.COPPER_PLACE, SoundEvents.COPPER_HIT, SoundEvents.COPPER_FALL);
         SCULK_SENSOR = new SoundType(1.0F, 1.0F, SoundEvents.SCULK_SENSOR_BREAK, SoundEvents.SCULK_SENSOR_STEP, SoundEvents.SCULK_SENSOR_PLACE, SoundEvents.SCULK_SENSOR_HIT, SoundEvents.SCULK_SENSOR_FALL);
+        GLOW_LICHEN = new SoundType(1.0F, 1.0F, SoundEvents.GRASS_BREAK, SoundEvents.VINE_STEP, SoundEvents.GRASS_PLACE, SoundEvents.GRASS_HIT, SoundEvents.GRASS_FALL);
     }
 }
 

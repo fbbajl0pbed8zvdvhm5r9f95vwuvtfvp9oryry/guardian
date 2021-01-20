@@ -41,15 +41,21 @@ public class ItemFrame extends HangingEntity {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final EntityDataAccessor<ItemStack> DATA_ITEM;
     private static final EntityDataAccessor<Integer> DATA_ROTATION;
-    private float dropChance = 1.0F;
+    private float dropChance;
     private boolean fixed;
 
     public ItemFrame(EntityType<? extends ItemFrame> entityType, Level level) {
         super(entityType, level);
+        this.dropChance = 1.0F;
     }
 
     public ItemFrame(Level level, BlockPos blockPos, Direction direction) {
-        super(EntityType.ITEM_FRAME, level, blockPos);
+        this(EntityType.ITEM_FRAME, level, blockPos, direction);
+    }
+
+    public ItemFrame(EntityType<? extends ItemFrame> entityType, Level level, BlockPos blockPos, Direction direction) {
+        super(entityType, level, blockPos);
+        this.dropChance = 1.0F;
         this.setDirection(direction);
     }
 
@@ -201,7 +207,7 @@ public class ItemFrame extends HangingEntity {
                 }
 
                 if (bl) {
-                    this.spawnAtLocation(Items.ITEM_FRAME);
+                    this.spawnAtLocation(this.getFrameItemStack());
                 }
 
                 if (!itemStack.isEmpty()) {
@@ -365,9 +371,8 @@ public class ItemFrame extends HangingEntity {
         return new ClientboundAddEntityPacket(this, this.getType(), this.direction.get3DDataValue(), this.getPos());
     }
 
-    static {
-        DATA_ITEM = SynchedEntityData.defineId(ItemFrame.class, EntityDataSerializers.ITEM_STACK);
-        DATA_ROTATION = SynchedEntityData.defineId(ItemFrame.class, EntityDataSerializers.INT);
+    private ItemStack getFrameItemStack() {
+        return this.isGlowFrame() ? new ItemStack(Items.GLOW_ITEM_FRAME) : new ItemStack(Items.ITEM_FRAME);
     }
 
     @Environment(EnvType.CLIENT)
@@ -379,7 +384,16 @@ public class ItemFrame extends HangingEntity {
     @Environment(EnvType.CLIENT)
     public ItemStack getPickResult() {
         ItemStack itemStack = this.getItem();
-        return itemStack.isEmpty() ? new ItemStack(Items.ITEM_FRAME) : itemStack.copy();
+        return itemStack.isEmpty() ? this.getFrameItemStack() : itemStack.copy();
+    }
+
+    public boolean isGlowFrame() {
+        return this.getType() == EntityType.GLOW_ITEM_FRAME;
+    }
+
+    static {
+        DATA_ITEM = SynchedEntityData.defineId(ItemFrame.class, EntityDataSerializers.ITEM_STACK);
+        DATA_ROTATION = SynchedEntityData.defineId(ItemFrame.class, EntityDataSerializers.INT);
     }
 }
 

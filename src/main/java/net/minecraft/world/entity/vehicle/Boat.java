@@ -1,6 +1,8 @@
 package net.minecraft.world.entity.vehicle;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.UnmodifiableIterator;
+import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -658,22 +660,29 @@ public class Boat extends Entity {
         BlockPos blockPos = new BlockPos(d, this.getBoundingBox().maxY, e);
         BlockPos blockPos2 = blockPos.below();
         if (!this.level.isWaterAt(blockPos2)) {
-            double f = (double)blockPos.getY() + this.level.getBlockFloorHeight(blockPos);
-            double g = (double)blockPos.getY() + this.level.getBlockFloorHeight(blockPos2);
-            UnmodifiableIterator var13 = livingEntity.getDismountPoses().iterator();
+            List<Vec3> list = Lists.newArrayList();
+            double f = this.level.getBlockFloorHeight(blockPos);
+            if (DismountHelper.isBlockFloorValid(f)) {
+                list.add(new Vec3(d, (double)blockPos.getY() + f, e));
+            }
 
-            while(var13.hasNext()) {
-                Pose pose = (Pose)var13.next();
-                Vec3 vec32 = DismountHelper.findDismountLocation(this.level, d, f, e, livingEntity, pose);
-                if (vec32 != null) {
-                    livingEntity.setPose(pose);
-                    return vec32;
-                }
+            double g = this.level.getBlockFloorHeight(blockPos2);
+            if (DismountHelper.isBlockFloorValid(g)) {
+                list.add(new Vec3(d, (double)blockPos2.getY() + g, e));
+            }
 
-                Vec3 vec33 = DismountHelper.findDismountLocation(this.level, d, g, e, livingEntity, pose);
-                if (vec33 != null) {
-                    livingEntity.setPose(pose);
-                    return vec33;
+            UnmodifiableIterator var14 = livingEntity.getDismountPoses().iterator();
+
+            while(var14.hasNext()) {
+                Pose pose = (Pose)var14.next();
+                Iterator var16 = list.iterator();
+
+                while(var16.hasNext()) {
+                    Vec3 vec32 = (Vec3)var16.next();
+                    if (DismountHelper.canDismountTo(this.level, vec32, livingEntity, pose)) {
+                        livingEntity.setPose(pose);
+                        return vec32;
+                    }
                 }
             }
         }
@@ -730,7 +739,7 @@ public class Boat extends Entity {
                         return;
                     }
 
-                    this.causeFallDamage(this.fallDistance, 1.0F);
+                    this.causeFallDamage(this.fallDistance, 1.0F, DamageSource.FALL);
                     if (!this.level.isClientSide && !this.isRemoved()) {
                         this.kill();
                         if (this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {

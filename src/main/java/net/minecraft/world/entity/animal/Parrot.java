@@ -239,7 +239,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         return (blockState.is(BlockTags.LEAVES) || blockState.is(Blocks.GRASS_BLOCK) || blockState.is(BlockTags.LOGS) || blockState.is(Blocks.AIR)) && levelAccessor.getRawBrightness(blockPos, 0) > 8;
     }
 
-    public boolean causeFallDamage(float f, float g) {
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
         return false;
     }
 

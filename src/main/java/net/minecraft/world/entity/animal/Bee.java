@@ -535,7 +535,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         return this.isBaby() ? entityDimensions.height * 0.5F : entityDimensions.height * 0.5F;
     }
 
-    public boolean causeFallDamage(float f, float g) {
+    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
         return false;
     }
 

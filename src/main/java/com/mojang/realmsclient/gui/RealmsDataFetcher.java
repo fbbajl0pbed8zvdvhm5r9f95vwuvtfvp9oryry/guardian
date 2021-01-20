@@ -6,16 +6,19 @@ import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsNews;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsServerPlayerLists;
+import com.mojang.realmsclient.gui.task.RepeatableTask;
 import com.mojang.realmsclient.util.RealmsPersistence;
+import java.time.Duration;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -25,13 +28,16 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsDataFetcher {
     private static final Logger LOGGER = LogManager.getLogger();
+    private final Minecraft minecraft;
+    private final RealmsClient realmsClient;
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(3);
     private volatile boolean stopped = true;
-    private final Runnable serverListUpdateTask = new ServerListUpdateTask();
-    private final Runnable pendingInviteUpdateTask = new PendingInviteUpdateTask();
-    private final Runnable trialAvailabilityTask = new TrialAvailabilityTask();
-    private final Runnable liveStatsTask = new LiveStatsTask();
-    private final Runnable unreadNewsTask = new UnreadNewsTask();
+    private final RepeatableTask serverListUpdateTask = RepeatableTask.withImmediateRestart(this::updateServersList, Duration.ofSeconds(60L), this::isActive);
+    private final RepeatableTask liveStatsTask = RepeatableTask.withImmediateRestart(this::updateLiveStats, Duration.ofSeconds(10L), this::isActive);
+    private final RepeatableTask pendingInviteUpdateTask = RepeatableTask.withRestartDelayAccountingForInterval(this::updatePendingInvites, Duration.ofSeconds(10L), this::isActive);
+    private final RepeatableTask trialAvailabilityTask = RepeatableTask.withRestartDelayAccountingForInterval(this::updateTrialAvailable, Duration.ofSeconds(60L), this::isActive);
+    private final RepeatableTask unreadNewsTask = RepeatableTask.withRestartDelayAccountingForInterval(this::updateUnreadNews, Duration.ofMinutes(5L), this::isActive);
+    private final RealmsPersistence newsLocalStorage;
     private final Set<RealmsServer> removedServers = Sets.newHashSet();
     private List<RealmsServer> servers = Lists.newArrayList();
     private RealmsServerPlayerLists livestats;
@@ -45,6 +51,12 @@ public class RealmsDataFetcher {
     private ScheduledFuture<?> liveStatsScheduledFuture;
     private ScheduledFuture<?> unreadNewsScheduledFuture;
     private final Map<Task, Boolean> fetchStatus = new ConcurrentHashMap(RealmsDataFetcher.Task.values().length);
+
+    public RealmsDataFetcher(Minecraft minecraft, RealmsClient realmsClient) {
+        this.minecraft = minecraft;
+        this.realmsClient = realmsClient;
+        this.newsLocalStorage = new RealmsPersistence();
+    }
 
     public boolean isStopped() {
         return this.stopped;
@@ -64,28 +76,24 @@ public class RealmsDataFetcher {
             this.stopped = false;
             this.cancelTasks();
             this.fetchStatus.put(RealmsDataFetcher.Task.PENDING_INVITE, false);
-            this.pendingInviteScheduledFuture = this.scheduler.scheduleAtFixedRate(this.pendingInviteUpdateTask, 0L, 10L, TimeUnit.SECONDS);
+            this.pendingInviteScheduledFuture = this.pendingInviteUpdateTask.schedule(this.scheduler);
             this.fetchStatus.put(RealmsDataFetcher.Task.TRIAL_AVAILABLE, false);
-            this.trialAvailableScheduledFuture = this.scheduler.scheduleAtFixedRate(this.trialAvailabilityTask, 0L, 60L, TimeUnit.SECONDS);
+            this.trialAvailableScheduledFuture = this.trialAvailabilityTask.schedule(this.scheduler);
             this.fetchStatus.put(RealmsDataFetcher.Task.UNREAD_NEWS, false);
-            this.unreadNewsScheduledFuture = this.scheduler.scheduleAtFixedRate(this.unreadNewsTask, 0L, 300L, TimeUnit.SECONDS);
+            this.unreadNewsScheduledFuture = this.unreadNewsTask.schedule(this.scheduler);
         }
 
     }
 
     public boolean isFetchedSinceLastTry(Task task) {
         Boolean boolean_ = (Boolean)this.fetchStatus.get(task);
-        return boolean_ == null ? false : boolean_;
+        return boolean_ != null && boolean_;
     }
 
     public void markClean() {
-        Iterator var1 = this.fetchStatus.keySet().iterator();
-
-        while(var1.hasNext()) {
-            Task task = (Task)var1.next();
-            this.fetchStatus.put(task, false);
-        }
-
+        this.fetchStatus.replaceAll((task, boolean_) -> {
+            return false;
+        });
     }
 
     public synchronized void forceUpdate() {
@@ -131,38 +139,22 @@ public class RealmsDataFetcher {
             this.fetchStatus.put(task, false);
         }
 
-        this.serverListScheduledFuture = this.scheduler.scheduleAtFixedRate(this.serverListUpdateTask, 0L, 60L, TimeUnit.SECONDS);
-        this.pendingInviteScheduledFuture = this.scheduler.scheduleAtFixedRate(this.pendingInviteUpdateTask, 0L, 10L, TimeUnit.SECONDS);
-        this.trialAvailableScheduledFuture = this.scheduler.scheduleAtFixedRate(this.trialAvailabilityTask, 0L, 60L, TimeUnit.SECONDS);
-        this.liveStatsScheduledFuture = this.scheduler.scheduleAtFixedRate(this.liveStatsTask, 0L, 10L, TimeUnit.SECONDS);
-        this.unreadNewsScheduledFuture = this.scheduler.scheduleAtFixedRate(this.unreadNewsTask, 0L, 300L, TimeUnit.SECONDS);
+        this.serverListScheduledFuture = this.serverListUpdateTask.schedule(this.scheduler);
+        this.pendingInviteScheduledFuture = this.pendingInviteUpdateTask.schedule(this.scheduler);
+        this.trialAvailableScheduledFuture = this.trialAvailabilityTask.schedule(this.scheduler);
+        this.liveStatsScheduledFuture = this.liveStatsTask.schedule(this.scheduler);
+        this.unreadNewsScheduledFuture = this.unreadNewsTask.schedule(this.scheduler);
     }
 
     private void cancelTasks() {
-        try {
-            if (this.serverListScheduledFuture != null) {
-                this.serverListScheduledFuture.cancel(false);
+        Stream.of(this.serverListScheduledFuture, this.pendingInviteScheduledFuture, this.trialAvailableScheduledFuture, this.liveStatsScheduledFuture, this.unreadNewsScheduledFuture).filter(Objects::nonNull).forEach((scheduledFuture) -> {
+            try {
+                scheduledFuture.cancel(false);
+            } catch (Exception var2) {
+                LOGGER.error((String)"Failed to cancel Realms task", (Throwable)var2);
             }
 
-            if (this.pendingInviteScheduledFuture != null) {
-                this.pendingInviteScheduledFuture.cancel(false);
-            }
-
-            if (this.trialAvailableScheduledFuture != null) {
-                this.trialAvailableScheduledFuture.cancel(false);
-            }
-
-            if (this.liveStatsScheduledFuture != null) {
-                this.liveStatsScheduledFuture.cancel(false);
-            }
-
-            if (this.unreadNewsScheduledFuture != null) {
-                this.unreadNewsScheduledFuture.cancel(false);
-            }
-        } catch (Exception var2) {
-            LOGGER.error((String)"Failed to cancel Realms tasks", (Throwable)var2);
-        }
-
+        });
     }
 
     private synchronized void setServers(List<RealmsServer> list) {
@@ -192,6 +184,87 @@ public class RealmsDataFetcher {
         return !this.stopped;
     }
 
+    private void updateServersList() {
+        try {
+            List<RealmsServer> list = this.realmsClient.listWorlds().servers;
+            if (list != null) {
+                list.sort(new RealmsServer.McoServerComparator(this.minecraft.getUser().getName()));
+                this.setServers(list);
+                this.fetchStatus.put(RealmsDataFetcher.Task.SERVER_LIST, true);
+            } else {
+                LOGGER.warn("Realms server list was null");
+            }
+        } catch (Exception var2) {
+            this.fetchStatus.put(RealmsDataFetcher.Task.SERVER_LIST, true);
+            LOGGER.error((String)"Couldn't get server list", (Throwable)var2);
+        }
+
+    }
+
+    private void updatePendingInvites() {
+        try {
+            this.pendingInvitesCount = this.realmsClient.pendingInvitesCount();
+            this.fetchStatus.put(RealmsDataFetcher.Task.PENDING_INVITE, true);
+        } catch (Exception var2) {
+            LOGGER.error((String)"Couldn't get pending invite count", (Throwable)var2);
+        }
+
+    }
+
+    private void updateTrialAvailable() {
+        try {
+            this.trialAvailable = this.realmsClient.trialAvailable();
+            this.fetchStatus.put(RealmsDataFetcher.Task.TRIAL_AVAILABLE, true);
+        } catch (Exception var2) {
+            LOGGER.error((String)"Couldn't get trial availability", (Throwable)var2);
+        }
+
+    }
+
+    private void updateLiveStats() {
+        try {
+            this.livestats = this.realmsClient.getLiveStats();
+            this.fetchStatus.put(RealmsDataFetcher.Task.LIVE_STATS, true);
+        } catch (Exception var2) {
+            LOGGER.error((String)"Couldn't get live stats", (Throwable)var2);
+        }
+
+    }
+
+    private void updateUnreadNews() {
+        try {
+            RealmsPersistence.RealmsPersistenceData realmsPersistenceData = this.fetchAndUpdateNewsStorage();
+            this.hasUnreadNews = realmsPersistenceData.hasUnreadNews;
+            this.newsLink = realmsPersistenceData.newsLink;
+            this.fetchStatus.put(RealmsDataFetcher.Task.UNREAD_NEWS, true);
+        } catch (Exception var2) {
+            LOGGER.error((String)"Couldn't update unread news", (Throwable)var2);
+        }
+
+    }
+
+    private RealmsPersistence.RealmsPersistenceData fetchAndUpdateNewsStorage() {
+        RealmsPersistence.RealmsPersistenceData realmsPersistenceData2;
+        try {
+            RealmsNews realmsNews = this.realmsClient.getNews();
+            realmsPersistenceData2 = new RealmsPersistence.RealmsPersistenceData();
+            realmsPersistenceData2.newsLink = realmsNews.newsLink;
+        } catch (Exception var4) {
+            LOGGER.warn((String)"Failed fetching news from Realms, falling back to local cache", (Throwable)var4);
+            return this.newsLocalStorage.read();
+        }
+
+        RealmsPersistence.RealmsPersistenceData realmsPersistenceData3 = this.newsLocalStorage.read();
+        boolean bl = realmsPersistenceData2.newsLink == null || realmsPersistenceData2.newsLink.equals(realmsPersistenceData3.newsLink);
+        if (bl) {
+            return realmsPersistenceData3;
+        } else {
+            realmsPersistenceData2.hasUnreadNews = true;
+            this.newsLocalStorage.save(realmsPersistenceData2);
+            return realmsPersistenceData2;
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     public static enum Task {
         SERVER_LIST,
@@ -199,151 +272,6 @@ public class RealmsDataFetcher {
         TRIAL_AVAILABLE,
         LIVE_STATS,
         UNREAD_NEWS;
-    }
-
-    @Environment(EnvType.CLIENT)
-    class UnreadNewsTask implements Runnable {
-        private UnreadNewsTask() {
-        }
-
-        public void run() {
-            if (RealmsDataFetcher.this.isActive()) {
-                this.getUnreadNews();
-            }
-
-        }
-
-        private void getUnreadNews() {
-            try {
-                RealmsClient realmsClient = RealmsClient.create();
-                RealmsNews realmsNews = null;
-
-                try {
-                    realmsNews = realmsClient.getNews();
-                } catch (Exception var5) {
-                }
-
-                RealmsPersistence.RealmsPersistenceData realmsPersistenceData = RealmsPersistence.readFile();
-                if (realmsNews != null) {
-                    String string = realmsNews.newsLink;
-                    if (string != null && !string.equals(realmsPersistenceData.newsLink)) {
-                        realmsPersistenceData.hasUnreadNews = true;
-                        realmsPersistenceData.newsLink = string;
-                        RealmsPersistence.writeFile(realmsPersistenceData);
-                    }
-                }
-
-                RealmsDataFetcher.this.hasUnreadNews = realmsPersistenceData.hasUnreadNews;
-                RealmsDataFetcher.this.newsLink = realmsPersistenceData.newsLink;
-                RealmsDataFetcher.this.fetchStatus.put(RealmsDataFetcher.Task.UNREAD_NEWS, true);
-            } catch (Exception var6) {
-                RealmsDataFetcher.LOGGER.error((String)"Couldn't get unread news", (Throwable)var6);
-            }
-
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class LiveStatsTask implements Runnable {
-        private LiveStatsTask() {
-        }
-
-        public void run() {
-            if (RealmsDataFetcher.this.isActive()) {
-                this.getLiveStats();
-            }
-
-        }
-
-        private void getLiveStats() {
-            try {
-                RealmsClient realmsClient = RealmsClient.create();
-                RealmsDataFetcher.this.livestats = realmsClient.getLiveStats();
-                RealmsDataFetcher.this.fetchStatus.put(RealmsDataFetcher.Task.LIVE_STATS, true);
-            } catch (Exception var2) {
-                RealmsDataFetcher.LOGGER.error((String)"Couldn't get live stats", (Throwable)var2);
-            }
-
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class TrialAvailabilityTask implements Runnable {
-        private TrialAvailabilityTask() {
-        }
-
-        public void run() {
-            if (RealmsDataFetcher.this.isActive()) {
-                this.getTrialAvailable();
-            }
-
-        }
-
-        private void getTrialAvailable() {
-            try {
-                RealmsClient realmsClient = RealmsClient.create();
-                RealmsDataFetcher.this.trialAvailable = realmsClient.trialAvailable();
-                RealmsDataFetcher.this.fetchStatus.put(RealmsDataFetcher.Task.TRIAL_AVAILABLE, true);
-            } catch (Exception var2) {
-                RealmsDataFetcher.LOGGER.error((String)"Couldn't get trial availability", (Throwable)var2);
-            }
-
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class PendingInviteUpdateTask implements Runnable {
-        private PendingInviteUpdateTask() {
-        }
-
-        public void run() {
-            if (RealmsDataFetcher.this.isActive()) {
-                this.updatePendingInvites();
-            }
-
-        }
-
-        private void updatePendingInvites() {
-            try {
-                RealmsClient realmsClient = RealmsClient.create();
-                RealmsDataFetcher.this.pendingInvitesCount = realmsClient.pendingInvitesCount();
-                RealmsDataFetcher.this.fetchStatus.put(RealmsDataFetcher.Task.PENDING_INVITE, true);
-            } catch (Exception var2) {
-                RealmsDataFetcher.LOGGER.error((String)"Couldn't get pending invite count", (Throwable)var2);
-            }
-
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class ServerListUpdateTask implements Runnable {
-        private ServerListUpdateTask() {
-        }
-
-        public void run() {
-            if (RealmsDataFetcher.this.isActive()) {
-                this.updateServersList();
-            }
-
-        }
-
-        private void updateServersList() {
-            try {
-                RealmsClient realmsClient = RealmsClient.create();
-                List<RealmsServer> list = realmsClient.listWorlds().servers;
-                if (list != null) {
-                    list.sort(new RealmsServer.McoServerComparator(Minecraft.getInstance().getUser().getName()));
-                    RealmsDataFetcher.this.setServers(list);
-                    RealmsDataFetcher.this.fetchStatus.put(RealmsDataFetcher.Task.SERVER_LIST, true);
-                } else {
-                    RealmsDataFetcher.LOGGER.warn("Realms server list was null or empty");
-                }
-            } catch (Exception var3) {
-                RealmsDataFetcher.this.fetchStatus.put(RealmsDataFetcher.Task.SERVER_LIST, true);
-                RealmsDataFetcher.LOGGER.error((String)"Couldn't get server list", (Throwable)var3);
-            }
-
-        }
     }
 }
 

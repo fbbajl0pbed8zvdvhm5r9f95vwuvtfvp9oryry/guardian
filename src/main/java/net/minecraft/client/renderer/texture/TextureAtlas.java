@@ -43,7 +43,7 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
     public static final ResourceLocation LOCATION_BLOCKS;
     @Deprecated
     public static final ResourceLocation LOCATION_PARTICLES;
-    private final List<TextureAtlasSprite> animatedTextures = Lists.newArrayList();
+    private final List<Tickable> animatedTextures = Lists.newArrayList();
     private final Set<ResourceLocation> sprites = Sets.newHashSet();
     private final Map<ResourceLocation, TextureAtlasSprite> texturesByName = Maps.newHashMap();
     private final ResourceLocation location;
@@ -79,8 +79,9 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
                 throw new ReportedException(crashReport);
             }
 
-            if (textureAtlasSprite.isAnimation()) {
-                this.animatedTextures.add(textureAtlasSprite);
+            Tickable tickable = textureAtlasSprite.getAnimationTicker();
+            if (tickable != null) {
+                this.animatedTextures.add(tickable);
             }
         }
 
@@ -272,8 +273,8 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
         Iterator var1 = this.animatedTextures.iterator();
 
         while(var1.hasNext()) {
-            TextureAtlasSprite textureAtlasSprite = (TextureAtlasSprite)var1.next();
-            textureAtlasSprite.cycleFrames();
+            Tickable tickable = (Tickable)var1.next();
+            tickable.tick();
         }
 
     }

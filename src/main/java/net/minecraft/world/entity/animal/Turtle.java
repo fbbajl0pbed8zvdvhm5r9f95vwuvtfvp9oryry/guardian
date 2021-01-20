@@ -1,9 +1,6 @@
 package net.minecraft.world.entity.animal;
 
-import com.google.common.collect.Sets;
-import java.util.EnumSet;
 import java.util.Random;
-import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -23,7 +20,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LightningBolt;
@@ -42,14 +38,14 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -71,6 +67,7 @@ public class Turtle extends Animal {
     private static final EntityDataAccessor<BlockPos> TRAVEL_POS;
     private static final EntityDataAccessor<Boolean> GOING_HOME;
     private static final EntityDataAccessor<Boolean> TRAVELLING;
+    public static final Ingredient FOOD_ITEMS;
     private int layEggCounter;
     public static final Predicate<LivingEntity> BABY_ON_LAND_SELECTOR;
 
@@ -179,7 +176,7 @@ public class Turtle extends Animal {
         this.goalSelector.addGoal(0, new TurtlePanicGoal(this, 1.2));
         this.goalSelector.addGoal(1, new TurtleBreedGoal(this, 1.0));
         this.goalSelector.addGoal(1, new TurtleLayEggGoal(this, 1.0));
-        this.goalSelector.addGoal(2, new TurtleTemptGoal(this, 1.1, Blocks.SEAGRASS.asItem()));
+        this.goalSelector.addGoal(2, new TemptGoal(this, 1.1, FOOD_ITEMS, false));
         this.goalSelector.addGoal(3, new TurtleGoToWaterGoal(this, 1.0));
         this.goalSelector.addGoal(4, new TurtleGoHomeGoal(this, 1.0));
         this.goalSelector.addGoal(7, new TurtleTravelGoal(this, 1.0));
@@ -316,6 +313,7 @@ public class Turtle extends Animal {
         TRAVEL_POS = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BLOCK_POS);
         GOING_HOME = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
         TRAVELLING = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
+        FOOD_ITEMS = Ingredient.of(Blocks.SEAGRASS.asItem());
         BABY_ON_LAND_SELECTOR = (livingEntity) -> {
             return livingEntity.isBaby() && !livingEntity.isInWater();
         };
@@ -506,60 +504,6 @@ public class Turtle extends Animal {
             Random random = this.animal.getRandom();
             if (this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
                 this.level.addFreshEntity(new ExperienceOrb(this.level, this.animal.getX(), this.animal.getY(), this.animal.getZ(), random.nextInt(7) + 1));
-            }
-
-        }
-    }
-
-    static class TurtleTemptGoal extends Goal {
-        private static final TargetingConditions TEMPT_TARGETING = (new TargetingConditions()).range(10.0).allowSameTeam().allowInvulnerable();
-        private final Turtle turtle;
-        private final double speedModifier;
-        private Player player;
-        private int calmDown;
-        private final Set<Item> items;
-
-        TurtleTemptGoal(Turtle turtle, double d, Item item) {
-            this.turtle = turtle;
-            this.speedModifier = d;
-            this.items = Sets.newHashSet((Object[])(item));
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        }
-
-        public boolean canUse() {
-            if (this.calmDown > 0) {
-                --this.calmDown;
-                return false;
-            } else {
-                this.player = this.turtle.level.getNearestPlayer(TEMPT_TARGETING, this.turtle);
-                if (this.player == null) {
-                    return false;
-                } else {
-                    return this.shouldFollowItem(this.player.getMainHandItem()) || this.shouldFollowItem(this.player.getOffhandItem());
-                }
-            }
-        }
-
-        private boolean shouldFollowItem(ItemStack itemStack) {
-            return this.items.contains(itemStack.getItem());
-        }
-
-        public boolean canContinueToUse() {
-            return this.canUse();
-        }
-
-        public void stop() {
-            this.player = null;
-            this.turtle.getNavigation().stop();
-            this.calmDown = 100;
-        }
-
-        public void tick() {
-            this.turtle.getLookControl().setLookAt(this.player, (float)(this.turtle.getMaxHeadYRot() + 20), (float)this.turtle.getMaxHeadXRot());
-            if (this.turtle.distanceToSqr(this.player) < 6.25) {
-                this.turtle.getNavigation().stop();
-            } else {
-                this.turtle.getNavigation().moveTo((Entity)this.player, this.speedModifier);
             }
 
         }

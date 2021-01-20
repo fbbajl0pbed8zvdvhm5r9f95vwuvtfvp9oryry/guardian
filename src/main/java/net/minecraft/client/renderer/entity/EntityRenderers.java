@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.SquidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -124,6 +125,10 @@ public class EntityRenderers {
         register(EntityType.GIANT, (context) -> {
             return new GiantMobRenderer(context, 6.0F);
         });
+        register(EntityType.GLOW_ITEM_FRAME, ItemFrameRenderer::new);
+        register(EntityType.GLOW_SQUID, (context) -> {
+            return new GlowSquidRenderer(context, new SquidModel(context.bakeLayer(ModelLayers.GLOW_SQUID)));
+        });
         register(EntityType.GUARDIAN, GuardianRenderer::new);
         register(EntityType.HOGLIN, HoglinRenderer::new);
         register(EntityType.HOPPER_MINECART, (context) -> {
@@ -187,7 +192,9 @@ public class EntityRenderers {
         });
         register(EntityType.SPECTRAL_ARROW, SpectralArrowRenderer::new);
         register(EntityType.SPIDER, SpiderRenderer::new);
-        register(EntityType.SQUID, SquidRenderer::new);
+        register(EntityType.SQUID, (context) -> {
+            return new SquidRenderer(context, new SquidModel(context.bakeLayer(ModelLayers.SQUID)));
+        });
         register(EntityType.STRAY, StrayRenderer::new);
         register(EntityType.STRIDER, StriderRenderer::new);
         register(EntityType.TNT, TntRenderer::new);

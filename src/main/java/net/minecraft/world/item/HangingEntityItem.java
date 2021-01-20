@@ -32,27 +32,29 @@ public class HangingEntityItem extends Item {
             return InteractionResult.FAIL;
         } else {
             Level level = useOnContext.getLevel();
-            Object hangingEntity3;
+            Object hangingEntity4;
             if (this.type == EntityType.PAINTING) {
-                hangingEntity3 = new Painting(level, blockPos2, direction);
+                hangingEntity4 = new Painting(level, blockPos2, direction);
+            } else if (this.type == EntityType.ITEM_FRAME) {
+                hangingEntity4 = new ItemFrame(level, blockPos2, direction);
             } else {
-                if (this.type != EntityType.ITEM_FRAME) {
+                if (this.type != EntityType.GLOW_ITEM_FRAME) {
                     return InteractionResult.sidedSuccess(level.isClientSide);
                 }
 
-                hangingEntity3 = new ItemFrame(level, blockPos2, direction);
+                hangingEntity4 = new ItemFrame(EntityType.GLOW_ITEM_FRAME, level, blockPos2, direction);
             }
 
             CompoundTag compoundTag = itemStack.getTag();
             if (compoundTag != null) {
-                EntityType.updateCustomEntityTag(level, player, (Entity)hangingEntity3, compoundTag);
+                EntityType.updateCustomEntityTag(level, player, (Entity)hangingEntity4, compoundTag);
             }
 
-            if (((HangingEntity)hangingEntity3).survives()) {
+            if (((HangingEntity)hangingEntity4).survives()) {
                 if (!level.isClientSide) {
-                    ((HangingEntity)hangingEntity3).playPlacementSound();
+                    ((HangingEntity)hangingEntity4).playPlacementSound();
                     level.gameEvent(player, GameEvent.BLOCK_PLACE, blockPos);
-                    level.addFreshEntity((Entity)hangingEntity3);
+                    level.addFreshEntity((Entity)hangingEntity4);
                 }
 
                 itemStack.shrink(1);

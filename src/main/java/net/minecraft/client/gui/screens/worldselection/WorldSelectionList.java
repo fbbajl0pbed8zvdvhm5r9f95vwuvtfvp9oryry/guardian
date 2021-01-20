@@ -46,6 +46,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -269,9 +270,16 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
 
         public void joinWorld() {
             if (!this.summary.isLocked()) {
-                if (this.summary.shouldBackup()) {
-                    Component component = new TranslatableComponent("selectWorld.backupQuestion");
-                    Component component2 = new TranslatableComponent("selectWorld.backupWarning", new Object[]{this.summary.getWorldVersionName(), SharedConstants.getCurrentVersion().getName()});
+                LevelSummary.BackupStatus backupStatus = this.summary.backupStatus();
+                if (backupStatus.shouldBackup()) {
+                    String string = "selectWorld.backupQuestion." + backupStatus.getTranslationKey();
+                    String string2 = "selectWorld.backupWarning." + backupStatus.getTranslationKey();
+                    MutableComponent mutableComponent = new TranslatableComponent(string);
+                    if (backupStatus.isSevere()) {
+                        mutableComponent.withStyle(ChatFormatting.BOLD, ChatFormatting.RED);
+                    }
+
+                    Component component = new TranslatableComponent(string2, new Object[]{this.summary.getWorldVersionName(), SharedConstants.getCurrentVersion().getName()});
                     this.minecraft.setScreen(new BackupConfirmScreen(this.screen, (bl, bl2) -> {
                         if (bl) {
                             String string = this.summary.getLevelId();
@@ -306,7 +314,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
                         }
 
                         this.loadWorld();
-                    }, component, component2, false));
+                    }, mutableComponent, component, false));
                 } else if (this.summary.askToOpenWorld()) {
                     this.minecraft.setScreen(new ConfirmScreen((bl) -> {
                         if (bl) {

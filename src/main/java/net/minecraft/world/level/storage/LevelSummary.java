@@ -1,5 +1,6 @@
 package net.minecraft.world.level.storage;
 
+import com.mojang.bridge.game.GameVersion;
 import java.io.File;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -94,7 +95,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
 
     @Environment(EnvType.CLIENT)
     public boolean markVersionInList() {
-        return this.askToOpenWorld() || !SharedConstants.getCurrentVersion().isStable() && !this.levelVersion.snapshot() || this.shouldBackup();
+        return this.askToOpenWorld() || !SharedConstants.getCurrentVersion().isStable() && !this.levelVersion.snapshot() || this.backupStatus().shouldBackup();
     }
 
     @Environment(EnvType.CLIENT)
@@ -103,8 +104,15 @@ public class LevelSummary implements Comparable<LevelSummary> {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean shouldBackup() {
-        return this.levelVersion.minecraftVersion() < SharedConstants.getCurrentVersion().getWorldVersion();
+    public BackupStatus backupStatus() {
+        GameVersion gameVersion = SharedConstants.getCurrentVersion();
+        int i = gameVersion.getWorldVersion();
+        int j = this.levelVersion.minecraftVersion();
+        if (!gameVersion.isStable() && j < i) {
+            return LevelSummary.BackupStatus.UPGRADE_TO_SNAPSHOT;
+        } else {
+            return j > i ? LevelSummary.BackupStatus.DOWNGRADE : LevelSummary.BackupStatus.NONE;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -143,6 +151,35 @@ public class LevelSummary implements Comparable<LevelSummary> {
 
             ((MutableComponent)mutableComponent).append((Component)mutableComponent3);
             return (Component)mutableComponent;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static enum BackupStatus {
+        NONE(false, false, ""),
+        DOWNGRADE(true, true, "downgrade"),
+        UPGRADE_TO_SNAPSHOT(true, false, "snapshot");
+
+        private final boolean shouldBackup;
+        private final boolean severe;
+        private final String translationKey;
+
+        private BackupStatus(boolean bl, boolean bl2, String string) {
+            this.shouldBackup = bl;
+            this.severe = bl2;
+            this.translationKey = string;
+        }
+
+        public boolean shouldBackup() {
+            return this.shouldBackup;
+        }
+
+        public boolean isSevere() {
+            return this.severe;
+        }
+
+        public String getTranslationKey() {
+            return this.translationKey;
         }
     }
 }

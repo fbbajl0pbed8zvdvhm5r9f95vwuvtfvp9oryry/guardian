@@ -15,12 +15,22 @@ import org.apache.commons.io.FileUtils;
 public class RealmsPersistence {
     private static final GuardedSerializer GSON = new GuardedSerializer();
 
+    public RealmsPersistenceData read() {
+        return readFile();
+    }
+
+    public void save(RealmsPersistenceData realmsPersistenceData) {
+        writeFile(realmsPersistenceData);
+    }
+
     public static RealmsPersistenceData readFile() {
         File file = getPathToData();
 
         try {
-            return (RealmsPersistenceData)GSON.fromJson(FileUtils.readFileToString(file, StandardCharsets.UTF_8), RealmsPersistenceData.class);
-        } catch (IOException var2) {
+            String string = FileUtils.readFileToString(file, StandardCharsets.UTF_8);
+            RealmsPersistenceData realmsPersistenceData = (RealmsPersistenceData)GSON.fromJson(string, RealmsPersistenceData.class);
+            return realmsPersistenceData != null ? realmsPersistenceData : new RealmsPersistenceData();
+        } catch (IOException var3) {
             return new RealmsPersistenceData();
         }
     }

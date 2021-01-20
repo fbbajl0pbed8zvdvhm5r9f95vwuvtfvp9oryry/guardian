@@ -160,7 +160,7 @@ public class VineBlock extends Block {
     }
 
     public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
-        if (serverLevel.random.nextInt(4) == 0) {
+        if (random.nextInt(4) == 0) {
             Direction direction = Direction.getRandom(random);
             BlockPos blockPos2 = blockPos.above();
             BlockPos blockPos3;
@@ -187,7 +187,7 @@ public class VineBlock extends Block {
                                 serverLevel.setBlock(blockPos4, (BlockState)this.defaultBlockState().setValue(getPropertyForFace(direction4), true), 2);
                             } else if (bl2 && serverLevel.isEmptyBlock(blockPos5) && isAcceptableNeighbour(serverLevel, blockPos.relative(direction3), direction4)) {
                                 serverLevel.setBlock(blockPos5, (BlockState)this.defaultBlockState().setValue(getPropertyForFace(direction4), true), 2);
-                            } else if ((double)serverLevel.random.nextFloat() < 0.05 && isAcceptableNeighbour(serverLevel, blockPos3.above(), Direction.UP)) {
+                            } else if ((double)random.nextFloat() < 0.05 && isAcceptableNeighbour(serverLevel, blockPos3.above(), Direction.UP)) {
                                 serverLevel.setBlock(blockPos3, (BlockState)this.defaultBlockState().setValue(UP, true), 2);
                             }
                         }

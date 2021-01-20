@@ -85,6 +85,8 @@ public class ParticleTypes {
     public static final SimpleParticleType FALLING_DRIPSTONE_LAVA;
     public static final SimpleParticleType DRIPPING_DRIPSTONE_WATER;
     public static final SimpleParticleType FALLING_DRIPSTONE_WATER;
+    public static final SimpleParticleType GLOW_SQUID_INK;
+    public static final SimpleParticleType GLOW;
     public static final Codec<ParticleOptions> CODEC;
 
     private static SimpleParticleType register(String string, boolean bl) {
@@ -183,6 +185,8 @@ public class ParticleTypes {
         FALLING_DRIPSTONE_LAVA = register("falling_dripstone_lava", false);
         DRIPPING_DRIPSTONE_WATER = register("dripping_dripstone_water", false);
         FALLING_DRIPSTONE_WATER = register("falling_dripstone_water", false);
+        GLOW_SQUID_INK = register("glow_squid_ink", true);
+        GLOW = register("glow", true);
         CODEC = Registry.PARTICLE_TYPE.dispatch("type", ParticleOptions::getType, ParticleType::codec);
     }
 }

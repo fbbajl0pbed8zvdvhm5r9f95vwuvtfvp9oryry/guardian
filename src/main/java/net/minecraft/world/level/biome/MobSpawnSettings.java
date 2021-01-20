@@ -31,7 +31,7 @@ public class MobSpawnSettings {
         return ImmutableList.of();
     })), ImmutableMap.of(), false);
     public static final MapCodec<MobSpawnSettings> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
-        RecordCodecBuilder var10001 = Codec.FLOAT.optionalFieldOf("creature_spawn_probability", 0.1F).forGetter((mobSpawnSettings) -> {
+        RecordCodecBuilder var10001 = Codec.floatRange(0.0F, 0.9999999F).optionalFieldOf("creature_spawn_probability", 0.1F).forGetter((mobSpawnSettings) -> {
             return mobSpawnSettings.creatureGenerationProbability;
         });
         Codec var10002 = MobCategory.CODEC;
