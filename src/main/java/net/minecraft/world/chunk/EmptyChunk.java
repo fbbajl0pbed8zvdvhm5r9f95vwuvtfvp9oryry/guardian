@@ -1,7 +1,6 @@
 package net.minecraft.world.chunk;
 
 import javax.annotation.Nullable;
-import net.minecraft.class_2812$class_5706;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -10,11 +9,15 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.server.world.ChunkHolder;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.BuiltinBiomes;
+import net.minecraft.world.biome.source.BiomeArray;
 
 public class EmptyChunk extends WorldChunk {
     public EmptyChunk(World world, ChunkPos pos) {
-        super(world, pos, new class_2812$class_5706(world));
+        super(world, pos, new EmptyChunk.EmptyBiomeArray(world));
     }
 
     @Override
@@ -73,6 +76,24 @@ public class EmptyChunk extends WorldChunk {
     @Override
     public ChunkHolder.LevelType getLevelType() {
         return ChunkHolder.LevelType.BORDER;
+    }
+
+    static class EmptyBiomeArray extends BiomeArray {
+        private static final Biome[] EMPTY_ARRAY = new Biome[0];
+
+        public EmptyBiomeArray(World world) {
+            super(world.getRegistryManager().get(Registry.BIOME_KEY), world, EMPTY_ARRAY);
+        }
+
+        @Override
+        public int[] toIntArray() {
+            throw new UnsupportedOperationException("Can not write biomes of an empty chunk");
+        }
+
+        @Override
+        public Biome getBiomeForNoiseGen(int biomeX, int biomeY, int biomeZ) {
+            return BuiltinBiomes.PLAINS;
+        }
     }
 }
 

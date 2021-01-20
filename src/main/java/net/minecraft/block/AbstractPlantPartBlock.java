@@ -32,7 +32,7 @@ public abstract class AbstractPlantPartBlock extends Block {
             : this.getPlant().getDefaultState();
     }
 
-    public BlockState getRandomGrowthState(WorldAccess worldAccess) {
+    public BlockState getRandomGrowthState(WorldAccess world) {
         return this.getDefaultState();
     }
 

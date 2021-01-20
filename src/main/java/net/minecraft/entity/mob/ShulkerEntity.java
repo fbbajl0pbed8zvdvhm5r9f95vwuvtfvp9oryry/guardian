@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -9,14 +8,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.PistonBlock;
-import net.minecraft.block.PistonHeadBlock;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
+import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.control.BodyControl;
 import net.minecraft.entity.ai.goal.FollowTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
@@ -35,6 +34,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -45,6 +45,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 
 public class ShulkerEntity extends GolemEntity implements Monster {
@@ -53,14 +55,12 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         COVERED_ARMOR_BONUS_ID, "Covered armor bonus", 20.0, EntityAttributeModifier.Operation.ADDITION
     );
     protected static final TrackedData<Direction> ATTACHED_FACE = DataTracker.registerData(ShulkerEntity.class, TrackedDataHandlerRegistry.FACING);
-    protected static final TrackedData<Optional<BlockPos>> ATTACHED_BLOCK = DataTracker.registerData(
-        ShulkerEntity.class, TrackedDataHandlerRegistry.OPTIONAL_BLOCK_POS
-    );
     protected static final TrackedData<Byte> PEEK_AMOUNT = DataTracker.registerData(ShulkerEntity.class, TrackedDataHandlerRegistry.BYTE);
     protected static final TrackedData<Byte> COLOR = DataTracker.registerData(ShulkerEntity.class, TrackedDataHandlerRegistry.BYTE);
     private float prevOpenProgress;
     private float openProgress;
-    private BlockPos prevAttachedBlock = null;
+    @Nullable
+    private BlockPos prevAttachedBlock;
     private int teleportLerpTimer;
 
     public ShulkerEntity(EntityType<? extends ShulkerEntity> entityType, World world) {
@@ -115,7 +115,6 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     protected void initDataTracker() {
         super.initDataTracker();
         this.dataTracker.startTracking(ATTACHED_FACE, Direction.DOWN);
-        this.dataTracker.startTracking(ATTACHED_BLOCK, Optional.empty());
         this.dataTracker.startTracking(PEEK_AMOUNT, (byte)0);
         this.dataTracker.startTracking(COLOR, (byte)16);
     }
@@ -134,14 +133,8 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         super.readCustomDataFromTag(tag);
         this.dataTracker.set(ATTACHED_FACE, Direction.byId(tag.getByte("AttachFace")));
         this.dataTracker.set(PEEK_AMOUNT, tag.getByte("Peek"));
-        this.dataTracker.set(COLOR, tag.getByte("Color"));
-        if (tag.contains("APX")) {
-            int i = tag.getInt("APX");
-            int j = tag.getInt("APY");
-            int k = tag.getInt("APZ");
-            this.dataTracker.set(ATTACHED_BLOCK, Optional.of(new BlockPos(i, j, k)));
-        } else {
-            this.dataTracker.set(ATTACHED_BLOCK, Optional.empty());
+        if (tag.contains("Color", 99)) {
+            this.dataTracker.set(COLOR, tag.getByte("Color"));
         }
     }
 
@@ -151,102 +144,133 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         tag.putByte("AttachFace", (byte)this.dataTracker.get(ATTACHED_FACE).getId());
         tag.putByte("Peek", this.dataTracker.get(PEEK_AMOUNT));
         tag.putByte("Color", this.dataTracker.get(COLOR));
-        BlockPos blockPos = this.getAttachedBlock();
-        if (blockPos != null) {
-            tag.putInt("APX", blockPos.getX());
-            tag.putInt("APY", blockPos.getY());
-            tag.putInt("APZ", blockPos.getZ());
-        }
     }
 
     @Override
     public void tick() {
         super.tick();
-        BlockPos blockPos = this.dataTracker.get(ATTACHED_BLOCK).orElse(null);
-        if (blockPos == null && !this.world.isClient) {
-            blockPos = this.getBlockPos();
-            this.dataTracker.set(ATTACHED_BLOCK, Optional.of(blockPos));
+        if (!this.world.isClient && !this.hasVehicle() && !this.canStay(this.getBlockPos(), this.getAttachedFace())) {
+            this.method_33348();
         }
 
-        if (this.hasVehicle()) {
-            blockPos = null;
-            float f = this.getVehicle().yaw;
-            this.yaw = f;
-            this.bodyYaw = f;
-            this.prevBodyYaw = f;
-            this.teleportLerpTimer = 0;
-        } else if (!this.world.isClient) {
-            BlockState blockState = this.world.getBlockState(blockPos);
-            if (!blockState.isAir()) {
-                if (blockState.isOf(Blocks.MOVING_PISTON)) {
-                    Direction direction = blockState.get(PistonBlock.FACING);
-                    if (this.world.isAir(blockPos.offset(direction))) {
-                        blockPos = blockPos.offset(direction);
-                        this.dataTracker.set(ATTACHED_BLOCK, Optional.of(blockPos));
-                    } else {
-                        this.tryTeleport();
-                    }
-                } else if (blockState.isOf(Blocks.PISTON_HEAD)) {
-                    Direction direction2 = blockState.get(PistonHeadBlock.FACING);
-                    if (this.world.isAir(blockPos.offset(direction2))) {
-                        blockPos = blockPos.offset(direction2);
-                        this.dataTracker.set(ATTACHED_BLOCK, Optional.of(blockPos));
-                    } else {
-                        this.tryTeleport();
-                    }
-                } else {
-                    this.tryTeleport();
-                }
-            }
-
-            Direction direction3 = this.getAttachedFace();
-            if (!this.canStay(blockPos, direction3)) {
-                Direction direction4 = this.findAttachSide(blockPos);
-                if (direction4 != null) {
-                    this.dataTracker.set(ATTACHED_FACE, direction4);
-                } else {
-                    this.tryTeleport();
-                }
-            }
+        if (this.method_33349()) {
+            this.method_33350();
         }
 
-        float g = this.getPeekAmount() * 0.01F;
+        if (this.world.isClient) {
+            if (this.teleportLerpTimer > 0) {
+                this.teleportLerpTimer--;
+            } else {
+                this.prevAttachedBlock = null;
+            }
+        }
+    }
+
+    private void method_33348() {
+        Direction direction = this.findAttachSide(this.getBlockPos());
+        if (direction != null) {
+            this.dataTracker.set(ATTACHED_FACE, direction);
+        } else {
+            this.tryTeleport();
+        }
+    }
+
+    @Override
+    protected Box method_33332() {
+        float f = method_33342(this.openProgress);
+        Direction direction = this.getAttachedFace().getOpposite();
+        float g = this.getType().getWidth() / 2.0F;
+        return method_33346(direction, f).offset(this.getX() - g, this.getY(), this.getZ() - g);
+    }
+
+    private static float method_33342(float f) {
+        return 0.5F - MathHelper.sin((0.5F + f) * (float) Math.PI) * 0.5F;
+    }
+
+    private boolean method_33349() {
         this.prevOpenProgress = this.openProgress;
-        if (this.openProgress > g) {
-            this.openProgress = MathHelper.clamp(this.openProgress - 0.05F, g, 1.0F);
-        } else if (this.openProgress < g) {
-            this.openProgress = MathHelper.clamp(this.openProgress + 0.05F, 0.0F, g);
+        float f = this.getPeekAmount() * 0.01F;
+        if (this.openProgress == f) {
+            return false;
         }
 
-        if (blockPos != null) {
-            if (this.world.isClient) {
-                if (this.teleportLerpTimer > 0 && this.prevAttachedBlock != null) {
-                    this.teleportLerpTimer--;
-                } else {
-                    this.prevAttachedBlock = blockPos;
-                }
-            }
+        if (this.openProgress > f) {
+            this.openProgress = MathHelper.clamp(this.openProgress - 0.05F, f, 1.0F);
+        } else {
+            this.openProgress = MathHelper.clamp(this.openProgress + 0.05F, 0.0F, f);
+        }
 
-            this.resetPosition(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
-            double d = 0.5 - MathHelper.sin((0.5F + this.openProgress) * (float) Math.PI) * 0.5;
-            double e = 0.5 - MathHelper.sin((0.5F + this.prevOpenProgress) * (float) Math.PI) * 0.5;
-            Direction direction5 = this.getAttachedFace().getOpposite();
-            this.setBoundingBox(
-                new Box(this.getX() - 0.5, this.getY(), this.getZ() - 0.5, this.getX() + 0.5, this.getY() + 1.0, this.getZ() + 0.5)
-                    .stretch(direction5.getOffsetX() * d, direction5.getOffsetY() * d, direction5.getOffsetZ() * d)
-            );
-            double h = d - e;
-            if (h > 0.0) {
-                List<Entity> list = this.world.getOtherEntities(this, this.getBoundingBox());
-                if (!list.isEmpty()) {
-                    for (Entity entity : list) {
-                        if (!(entity instanceof ShulkerEntity) && !entity.noClip) {
-                            entity.move(MovementType.SHULKER, new Vec3d(h * direction5.getOffsetX(), h * direction5.getOffsetY(), h * direction5.getOffsetZ()));
-                        }
-                    }
+        return true;
+    }
+
+    private void method_33350() {
+        this.refreshPosition();
+        float f = method_33342(this.openProgress);
+        float g = method_33342(this.prevOpenProgress);
+        Direction direction = this.getAttachedFace().getOpposite();
+        float h = f - g;
+        if (!(h <= 0.0F)) {
+            for (Entity entity : this.world
+                .getOtherEntities(
+                    this,
+                    method_33347(direction, g, f).offset(this.getX(), this.getY(), this.getZ()),
+                    EntityPredicates.EXCEPT_SPECTATOR.and(entityx -> !entityx.isConnectedThroughVehicle(this))
+                )) {
+                if (!(entity instanceof ShulkerEntity) && !entity.noClip) {
+                    entity.move(MovementType.SHULKER, new Vec3d(h * direction.getOffsetX(), h * direction.getOffsetY(), h * direction.getOffsetZ()));
                 }
             }
         }
+    }
+
+    public static Box method_33346(Direction direction, float f) {
+        return method_33347(direction, -1.0F, f);
+    }
+
+    public static Box method_33347(Direction direction, float f, float g) {
+        double d = Math.max(f, g);
+        double e = Math.min(f, g);
+        return new Box(BlockPos.ORIGIN)
+            .stretch(direction.getOffsetX() * d, direction.getOffsetY() * d, direction.getOffsetZ() * d)
+            .shrink(-direction.getOffsetX() * (1.0 + e), -direction.getOffsetY() * (1.0 + e), -direction.getOffsetZ() * (1.0 + e));
+    }
+
+    @Override
+    public double getHeightOffset() {
+        return 0.1875 - this.getVehicle().getMountedHeightOffset();
+    }
+
+    @Override
+    public boolean startRiding(Entity entity, boolean force) {
+        if (this.world.isClient()) {
+            this.prevAttachedBlock = null;
+            this.teleportLerpTimer = 0;
+        }
+
+        this.dataTracker.set(ATTACHED_FACE, Direction.DOWN);
+        return super.startRiding(entity, force);
+    }
+
+    @Override
+    public void stopRiding() {
+        super.stopRiding();
+        if (this.world.isClient) {
+            this.prevAttachedBlock = this.getBlockPos();
+        }
+
+        this.prevBodyYaw = 0.0F;
+        this.bodyYaw = 0.0F;
+    }
+
+    @Nullable
+    @Override
+    public EntityData initialize(
+        ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData, @Nullable CompoundTag entityTag
+    ) {
+        this.yaw = 0.0F;
+        this.headYaw = this.yaw;
+        this.resetPosition();
+        return super.initialize(world, difficulty, spawnReason, entityData, entityTag);
     }
 
     @Override
@@ -259,15 +283,35 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     @Override
+    public Vec3d getVelocity() {
+        return Vec3d.ZERO;
+    }
+
+    @Override
+    public void setVelocity(Vec3d velocity) {
+    }
+
+    @Override
     public void setPosition(double x, double y, double z) {
-        super.setPosition(x, y, z);
-        if (this.dataTracker != null && this.age != 0) {
-            Optional<BlockPos> optional = this.dataTracker.get(ATTACHED_BLOCK);
-            Optional<BlockPos> optional2 = Optional.of(new BlockPos(x, y, z));
-            if (!optional2.equals(optional)) {
-                this.dataTracker.set(ATTACHED_BLOCK, optional2);
+        BlockPos blockPos = this.getBlockPos();
+        if (this.hasVehicle()) {
+            super.setPosition(x, y, z);
+        } else {
+            super.setPosition(MathHelper.floor(x) + 0.5, MathHelper.floor(y + 0.5), MathHelper.floor(z) + 0.5);
+        }
+
+        if (this.age != 0) {
+            BlockPos blockPos2 = this.getBlockPos();
+            if (!blockPos2.equals(blockPos)) {
                 this.dataTracker.set(PEEK_AMOUNT, (byte)0);
                 this.velocityDirty = true;
+                if (this.world.isClient && !this.hasVehicle() && !blockPos2.equals(this.prevAttachedBlock)) {
+                    this.prevAttachedBlock = blockPos;
+                    this.teleportLerpTimer = 6;
+                    this.lastRenderX = this.getX();
+                    this.lastRenderY = this.getY();
+                    this.lastRenderZ = this.getZ();
+                }
             }
         }
     }
@@ -283,9 +327,28 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         return null;
     }
 
-    private boolean canStay(BlockPos pos, Direction attachSide) {
-        return this.world.isDirectionSolid(pos.offset(attachSide), this, attachSide.getOpposite())
-            && this.world.isSpaceEmpty(this, ShulkerLidCollisions.getLidCollisionBox(pos, attachSide.getOpposite()));
+    private boolean canStay(BlockPos pos, Direction direction) {
+        if (this.method_33351(pos)) {
+            return false;
+        }
+
+        Direction direction2 = direction.getOpposite();
+        if (!this.world.isDirectionSolid(pos.offset(direction), this, direction2)) {
+            return false;
+        }
+
+        Box box = method_33346(direction2, 1.0F).offset(pos).contract(1.0E-6);
+        return this.world.isSpaceEmpty(this, box);
+    }
+
+    private boolean method_33351(BlockPos blockPos) {
+        BlockState blockState = this.world.getBlockState(blockPos);
+        if (blockState.isAir()) {
+            return false;
+        }
+
+        boolean bl = blockState.isOf(Blocks.MOVING_PISTON) && blockPos.equals(this.getBlockPos());
+        return !bl;
     }
 
     protected boolean tryTeleport() {
@@ -293,17 +356,19 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             BlockPos blockPos = this.getBlockPos();
 
             for (int i = 0; i < 5; i++) {
-                BlockPos blockPos2 = blockPos.add(8 - this.random.nextInt(17), 8 - this.random.nextInt(17), 8 - this.random.nextInt(17));
-                if (blockPos2.getY() > this.world.getSectionCount()
+                BlockPos blockPos2 = blockPos.add(
+                    MathHelper.nextBetween(this.random, -8, 8), MathHelper.nextBetween(this.random, -8, 8), MathHelper.nextBetween(this.random, -8, 8)
+                );
+                if (blockPos2.getY() > this.world.getBottomSectionLimit()
                     && this.world.isAir(blockPos2)
                     && this.world.getWorldBorder().contains(blockPos2)
-                    && this.world.isSpaceEmpty(this, new Box(blockPos2))) {
+                    && this.world.isSpaceEmpty(this, new Box(blockPos2).contract(1.0E-6))) {
                     Direction direction = this.findAttachSide(blockPos2);
                     if (direction != null) {
                         this.detach();
                         this.dataTracker.set(ATTACHED_FACE, direction);
                         this.playSound(SoundEvents.ENTITY_SHULKER_TELEPORT, 1.0F, 1.0F);
-                        this.dataTracker.set(ATTACHED_BLOCK, Optional.of(blockPos2));
+                        this.setPosition(blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5);
                         this.dataTracker.set(PEEK_AMOUNT, (byte)0);
                         this.setTarget(null);
                         return true;
@@ -317,38 +382,12 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         }
     }
 
-    @Override
-    public void tickMovement() {
-        super.tickMovement();
-        this.setVelocity(Vec3d.ZERO);
-        if (!this.isAiDisabled()) {
-            this.prevBodyYaw = 0.0F;
-            this.bodyYaw = 0.0F;
-        }
-    }
-
-    @Override
-    public void onTrackedDataSet(TrackedData<?> data) {
-        if (ATTACHED_BLOCK.equals(data) && this.world.isClient && !this.hasVehicle()) {
-            BlockPos blockPos = this.getAttachedBlock();
-            if (blockPos != null) {
-                if (this.prevAttachedBlock == null) {
-                    this.prevAttachedBlock = blockPos;
-                } else {
-                    this.teleportLerpTimer = 6;
-                }
-
-                this.resetPosition(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
-            }
-        }
-
-        super.onTrackedDataSet(data);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean interpolate) {
         this.bodyTrackingIncrements = 0;
+        this.setPosition(x, y, z);
+        this.setRotation(yaw, pitch);
     }
 
     @Override
@@ -408,20 +447,11 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         return this.dataTracker.get(ATTACHED_FACE);
     }
 
-    @Nullable
-    public BlockPos getAttachedBlock() {
-        return this.dataTracker.get(ATTACHED_BLOCK).orElse(null);
-    }
-
-    public void setAttachedBlock(@Nullable BlockPos pos) {
-        this.dataTracker.set(ATTACHED_BLOCK, Optional.ofNullable(pos));
-    }
-
-    public int getPeekAmount() {
+    private int getPeekAmount() {
         return this.dataTracker.get(PEEK_AMOUNT);
     }
 
-    public void setPeekAmount(int peekAmount) {
+    private void setPeekAmount(int peekAmount) {
         if (!this.world.isClient) {
             this.getAttributeInstance(EntityAttributes.GENERIC_ARMOR).removeModifier(COVERED_ARMOR_BONUS);
             if (peekAmount == 0) {
@@ -445,16 +475,6 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         return MathHelper.lerp(delta, this.prevOpenProgress, this.openProgress);
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getTeleportLerpTimer() {
-        return this.teleportLerpTimer;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public BlockPos getPrevAttachedBlock() {
-        return this.prevAttachedBlock;
-    }
-
     @Override
     public int getLookPitchSpeed() {
         return 180;
@@ -475,11 +495,21 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean hasAttachedBlock() {
-        return this.prevAttachedBlock != null && this.getAttachedBlock() != null;
+    public Optional<Vec3d> method_33352(float f) {
+        if (this.prevAttachedBlock != null && this.teleportLerpTimer > 0) {
+            double d = (this.teleportLerpTimer - f) / 6.0;
+            d *= d;
+            BlockPos blockPos = this.getBlockPos();
+            double e = (blockPos.getX() - this.prevAttachedBlock.getX()) * d;
+            double g = (blockPos.getY() - this.prevAttachedBlock.getY()) * d;
+            double h = (blockPos.getZ() - this.prevAttachedBlock.getZ()) * d;
+            return Optional.of(new Vec3d(-e, -g, -h));
+        } else {
+            return Optional.empty();
+        }
     }
 
-    public void setColor(DyeColor color) {
+    private void setColor(DyeColor color) {
         this.dataTracker.set(COLOR, (byte)color.getId());
     }
 
@@ -497,7 +527,9 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
         @Override
         public boolean canStart() {
-            return ShulkerEntity.this.getTarget() == null && ShulkerEntity.this.random.nextInt(40) == 0;
+            return ShulkerEntity.this.getTarget() == null
+                && ShulkerEntity.this.random.nextInt(40) == 0
+                && ShulkerEntity.this.canStay(ShulkerEntity.this.getBlockPos(), ShulkerEntity.this.getAttachedFace());
         }
 
         @Override
@@ -625,9 +657,9 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         }
     }
 
-    class ShulkerBodyControl extends BodyControl {
-        public ShulkerBodyControl(MobEntity entity) {
-            super(entity);
+    static class ShulkerBodyControl extends BodyControl {
+        public ShulkerBodyControl(MobEntity mobEntity) {
+            super(mobEntity);
         }
 
         @Override

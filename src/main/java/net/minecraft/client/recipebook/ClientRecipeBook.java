@@ -25,7 +25,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientRecipeBook extends RecipeBook {
-    private static final Logger field_25622 = LogManager.getLogger();
+    private static final Logger LOGGER = LogManager.getLogger();
     private Map<RecipeBookGroup, List<RecipeResultCollection>> resultsByGroup = ImmutableMap.of();
     private List<RecipeResultCollection> orderedResults = ImmutableList.of();
 
@@ -40,7 +40,7 @@ public class ClientRecipeBook extends RecipeBook {
                 );
             }
         );
-        RecipeBookGroup.field_25783
+        RecipeBookGroup.SEARCH_MAP
             .forEach(
                 (recipeBookGroup, list) -> {
                     List var10000 = map2.put(
@@ -60,7 +60,7 @@ public class ClientRecipeBook extends RecipeBook {
         Table<RecipeBookGroup, String, List<Recipe<?>>> table = HashBasedTable.create();
 
         for (Recipe<?> recipe : iterable) {
-            if (!recipe.isIgnoredInRecipeBook() && !recipe.method_31584()) {
+            if (!recipe.isIgnoredInRecipeBook() && !recipe.isEmpty()) {
                 RecipeBookGroup recipeBookGroup = getGroupForRecipe(recipe);
                 String string = recipe.getGroup();
                 if (string.isEmpty()) {
@@ -120,7 +120,7 @@ public class ClientRecipeBook extends RecipeBook {
                 return RecipeBookGroup.SMITHING;
             }
 
-            field_25622.warn("Unknown recipe category: {}/{}", () -> Registry.RECIPE_TYPE.getId(recipe.getType()), recipe::getId);
+            LOGGER.warn("Unknown recipe category: {}/{}", () -> Registry.RECIPE_TYPE.getId(recipe.getType()), recipe::getId);
             return RecipeBookGroup.UNKNOWN;
         }
     }

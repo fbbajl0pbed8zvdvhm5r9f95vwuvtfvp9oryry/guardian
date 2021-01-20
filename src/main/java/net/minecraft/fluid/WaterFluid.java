@@ -90,7 +90,7 @@ public abstract class WaterFluid extends FlowableFluid {
 
     @Override
     public BlockState toBlockState(FluidState state) {
-        return Blocks.WATER.getDefaultState().with(FluidBlock.LEVEL, method_15741(state));
+        return Blocks.WATER.getDefaultState().with(FluidBlock.LEVEL, getBlockStateLevel(state));
     }
 
     @Override
@@ -119,7 +119,7 @@ public abstract class WaterFluid extends FlowableFluid {
     }
 
     @Override
-    public Optional<SoundEvent> getFillSound() {
+    public Optional<SoundEvent> getBucketFillSound() {
         return Optional.of(SoundEvents.ITEM_BUCKET_FILL);
     }
 

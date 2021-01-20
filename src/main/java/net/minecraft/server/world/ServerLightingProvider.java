@@ -80,7 +80,7 @@ public class ServerLightingProvider extends LightingProvider implements AutoClos
                 super.enqueueSectionData(LightType.SKY, ChunkSectionPos.from(pos, i), null, true);
             }
 
-            for (int j = this.field_27339.method_32891(); j < this.field_27339.getTopSectionLimit(); j++) {
+            for (int j = this.world.getMinimumSection(); j < this.world.getTopSectionLimit(); j++) {
                 super.setSectionStatus(ChunkSectionPos.from(pos, j), true);
             }
         }, () -> "updateChunkStatus " + pos + " " + true));
@@ -148,10 +148,10 @@ public class ServerLightingProvider extends LightingProvider implements AutoClos
         this.enqueue(chunkPos.x, chunkPos.z, ServerLightingProvider.Stage.PRE_UPDATE, Util.debugRunnable(() -> {
             ChunkSection[] chunkSections = chunk.getSectionArray();
 
-            for (int i = 0; i < chunk.method_32890(); i++) {
+            for (int i = 0; i < chunk.getSections(); i++) {
                 ChunkSection chunkSection = chunkSections[i];
                 if (!ChunkSection.isEmpty(chunkSection)) {
-                    int j = this.field_27339.getSection(i);
+                    int j = this.world.getSection(i);
                     super.setSectionStatus(ChunkSectionPos.from(chunkPos, j), false);
                 }
             }

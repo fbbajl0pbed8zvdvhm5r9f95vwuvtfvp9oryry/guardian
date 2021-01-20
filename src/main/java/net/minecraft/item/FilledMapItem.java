@@ -46,8 +46,8 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     @Nullable
-    public static MapState getMapState(@Nullable Integer integer, World world) {
-        return integer == null ? null : world.getMapState(getMapName(integer));
+    public static MapState getMapState(@Nullable Integer id, World world) {
+        return id == null ? null : world.getMapState(getMapName(id));
     }
 
     @Nullable
@@ -62,11 +62,11 @@ public class FilledMapItem extends NetworkSyncedItem {
         return compoundTag != null && compoundTag.contains("map", 99) ? compoundTag.getInt("map") : null;
     }
 
-    private static int method_32349(World world, int i, int j, int k, boolean bl, boolean bl2, RegistryKey<World> registryKey) {
-        MapState mapState = MapState.method_32363(i, j, (byte)k, bl, bl2, registryKey);
-        int l = world.getNextMapId();
-        world.putMapState(getMapName(l), mapState);
-        return l;
+    private static int allocateMapId(World world, int x, int z, int scale, boolean showIcons, boolean unlimitedTracking, RegistryKey<World> dimension) {
+        MapState mapState = MapState.of(x, z, (byte)scale, showIcons, unlimitedTracking, dimension);
+        int i = world.getNextMapId();
+        world.putMapState(getMapName(i), mapState);
+        return i;
     }
 
     private static void setMapId(ItemStack stack, int id) {
@@ -76,7 +76,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     private static void createMapState(
         ItemStack stack, World world, int x, int z, int scale, boolean showIcons, boolean unlimitedTracking, RegistryKey<World> dimension
     ) {
-        int i = method_32349(world, x, z, scale, showIcons, unlimitedTracking, dimension);
+        int i = allocateMapId(world, x, z, scale, showIcons, unlimitedTracking, dimension);
         setMapId(stack, i);
     }
 
@@ -138,15 +138,15 @@ public class FilledMapItem extends NetworkSyncedItem {
                                         for (int z = 0; z < i; z++) {
                                             int ab = worldChunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, y + u, z + v) + 1;
                                             BlockState blockState3;
-                                            if (ab <= world.getSectionCount() + 1) {
+                                            if (ab <= world.getBottomSectionLimit() + 1) {
                                                 blockState3 = Blocks.BEDROCK.getDefaultState();
                                             } else {
                                                 do {
                                                     mutable.set(chunkPos.getStartX() + y + u, --ab, chunkPos.getStartZ() + z + v);
                                                     blockState3 = worldChunk.getBlockState(mutable);
-                                                } while (blockState3.getMapColor(world, mutable) == MapColor.CLEAR && ab > world.getSectionCount());
+                                                } while (blockState3.getMapColor(world, mutable) == MapColor.CLEAR && ab > world.getBottomSectionLimit());
 
-                                                if (ab > world.getSectionCount() && !blockState3.getFluidState().isEmpty()) {
+                                                if (ab > world.getBottomSectionLimit() && !blockState3.getFluidState().isEmpty()) {
                                                     int bb = ab - 1;
                                                     mutable2.set(mutable);
 
@@ -155,7 +155,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                                         mutable2.setY(bb--);
                                                         blockState2 = worldChunk.getBlockState(mutable2);
                                                         w++;
-                                                    } while (bb > world.getSectionCount() && !blockState2.getFluidState().isEmpty());
+                                                    } while (bb > world.getBottomSectionLimit() && !blockState2.getFluidState().isEmpty());
 
                                                     blockState3 = this.getFluidStateIfVisible(world, blockState3, mutable);
                                                 }
@@ -194,7 +194,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
                                 d = e;
                                 if (p >= 0 && q * q + r * r < n * n && (!bl2 || (o + p & 1) != 0)) {
-                                    bl |= state.method_32365(o, p, (byte)(mapColor.id * 4 + cb));
+                                    bl |= state.putColor(o, p, (byte)(mapColor.id * 4 + cb));
                                 }
                             }
                         }
@@ -295,7 +295,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                             }
 
                             if (mapColor != MapColor.CLEAR) {
-                                mapState.method_32370(n, o, (byte)(mapColor.id * 4 + q));
+                                mapState.setColor(n, o, (byte)(mapColor.id * 4 + q));
                             }
                         }
                     }
@@ -345,7 +345,7 @@ public class FilledMapItem extends NetworkSyncedItem {
         MapState mapState = getOrCreateMapState(map, world);
         if (mapState != null) {
             int i = world.getNextMapId();
-            world.putMapState(getMapName(i), mapState.method_32364(amount));
+            world.putMapState(getMapName(i), mapState.zoomOut(amount));
             setMapId(map, i);
         }
     }
@@ -355,7 +355,7 @@ public class FilledMapItem extends NetworkSyncedItem {
         if (mapState != null) {
             int i = world.getNextMapId();
             String string = getMapName(i);
-            MapState mapState2 = mapState.method_32361();
+            MapState mapState2 = mapState.copy();
             world.putMapState(string, mapState2);
             setMapId(stack, i);
         }

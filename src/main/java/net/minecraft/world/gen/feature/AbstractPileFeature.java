@@ -22,7 +22,7 @@ public class AbstractPileFeature extends Feature<BlockPileFeatureConfig> {
         BlockPos blockPos,
         BlockPileFeatureConfig blockPileFeatureConfig
     ) {
-        if (blockPos.getY() < structureWorldAccess.getSectionCount() + 5) {
+        if (blockPos.getY() < structureWorldAccess.getBottomSectionLimit() + 5) {
             return false;
         }
 

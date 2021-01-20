@@ -11,8 +11,8 @@ public enum CloudRenderMode {
 
     private final String translationKey;
 
-    CloudRenderMode(String string) {
-        this.translationKey = string;
+    CloudRenderMode(String translationKey) {
+        this.translationKey = translationKey;
     }
 
     public String getTranslationKey() {

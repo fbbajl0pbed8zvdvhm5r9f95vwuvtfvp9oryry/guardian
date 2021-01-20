@@ -188,7 +188,7 @@ public class FallingBlockEntity extends Entity {
                     }
                 } else if (!this.world.isClient
                     && (
-                        this.timeFalling > 100 && (blockPos2.getY() <= this.world.getSectionCount() || blockPos2.getY() > this.world.getTopHeightLimit())
+                        this.timeFalling > 100 && (blockPos2.getY() <= this.world.getBottomSectionLimit() || blockPos2.getY() > this.world.getTopHeightLimit())
                             || this.timeFalling > 600
                     )) {
                     if (this.dropItem && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
@@ -210,7 +210,7 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    public boolean handleFallDamage(float fallDistance, float damageMultiplier) {
+    public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
         if (!this.hurtEntities) {
             return false;
         }
@@ -221,18 +221,18 @@ public class FallingBlockEntity extends Entity {
         }
 
         Predicate<Entity> predicate;
-        DamageSource damageSource;
+        DamageSource damageSource2;
         if (this.block.getBlock() instanceof LandingBlock) {
             LandingBlock landingBlock = (LandingBlock)this.block.getBlock();
             predicate = landingBlock.getEntityPredicate();
-            damageSource = landingBlock.getDamageSource();
+            damageSource2 = landingBlock.getDamageSource();
         } else {
             predicate = EntityPredicates.EXCEPT_SPECTATOR;
-            damageSource = DamageSource.FALLING_BLOCK;
+            damageSource2 = DamageSource.FALLING_BLOCK;
         }
 
         float f = Math.min(MathHelper.floor(i * this.fallHurtAmount), this.fallHurtMax);
-        this.world.getOtherEntities(this, this.getBoundingBox(), predicate).forEach(entity -> entity.damage(damageSource, f));
+        this.world.getOtherEntities(this, this.getBoundingBox(), predicate).forEach(entity -> entity.damage(damageSource2, f));
         boolean bl = this.block.isIn(BlockTags.ANVIL);
         if (bl && this.random.nextFloat() < 0.05F + i * 0.05) {
             BlockState blockState = AnvilBlock.getLandingState(this.block);

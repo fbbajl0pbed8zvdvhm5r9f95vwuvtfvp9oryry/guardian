@@ -24,12 +24,12 @@ public enum SpawnGroup implements StringIdentifiable {
     private final int despawnStartRange = 32;
     private final int immediateDespawnRange;
 
-    SpawnGroup(String name, int spawnCap, boolean peaceful, boolean bl, int i) {
+    SpawnGroup(String name, int spawnCap, boolean peaceful, boolean animal, int immediateDespawnRange) {
         this.name = name;
         this.capacity = spawnCap;
         this.peaceful = peaceful;
-        this.animal = bl;
-        this.immediateDespawnRange = i;
+        this.animal = animal;
+        this.immediateDespawnRange = immediateDespawnRange;
     }
 
     public String getName() {

@@ -11,6 +11,7 @@ import net.minecraft.block.enums.Thickness;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FallingBlockEntity;
+import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.TridentEntity;
@@ -105,7 +106,7 @@ public class PointedDripstoneBlock extends Block implements LandingBlock, Waterl
     public void onLandedUpon(World world, BlockPos pos, Entity entity, float distance) {
         BlockState blockState = world.getBlockState(pos);
         if (blockState.get(VERTICAL_DIRECTION) == Direction.UP && blockState.get(THICKNESS) == Thickness.TIP) {
-            entity.handleFallDamage(distance + 2.0F, 2.0F);
+            entity.handleFallDamage(distance + 2.0F, 2.0F, DamageSource.STALAGMITE);
         } else {
             super.onLandedUpon(world, pos, entity, distance);
         }
@@ -338,22 +339,16 @@ public class PointedDripstoneBlock extends Block implements LandingBlock, Waterl
         BlockState blockState = world.getBlockState(pos.offset(direction));
         if (isPointedDripstoneFacingDirection(blockState, direction2)) {
             return !tryMerge && blockState.get(THICKNESS) != Thickness.TIP_MERGE ? Thickness.TIP : Thickness.TIP_MERGE;
-        }
-
-        if (!isPointedDripstoneFacingDirection(blockState, direction)) {
+        } else if (!isPointedDripstoneFacingDirection(blockState, direction)) {
             return Thickness.TIP;
-        }
-
-        Thickness thickness = blockState.get(THICKNESS);
-        if (thickness != Thickness.TIP && thickness != Thickness.TIP_MERGE) {
-            BlockState blockState2 = world.getBlockState(pos.offset(direction2));
-            if (thickness != Thickness.FRUSTUM && thickness != Thickness.MIDDLE) {
-                return null;
-            } else {
-                return isPointedDripstoneFacingDirection(blockState2, direction) ? Thickness.MIDDLE : Thickness.BASE;
-            }
         } else {
-            return Thickness.FRUSTUM;
+            Thickness thickness = blockState.get(THICKNESS);
+            if (thickness != Thickness.TIP && thickness != Thickness.TIP_MERGE) {
+                BlockState blockState2 = world.getBlockState(pos.offset(direction2));
+                return !isPointedDripstoneFacingDirection(blockState2, direction) ? Thickness.BASE : Thickness.MIDDLE;
+            } else {
+                return Thickness.FRUSTUM;
+            }
         }
     }
 
@@ -390,6 +385,11 @@ public class PointedDripstoneBlock extends Block implements LandingBlock, Waterl
         return isPointingDown(state) && !world.getBlockState(pos.up()).isOf(Blocks.POINTED_DRIPSTONE);
     }
 
+    @Override
+    public boolean canPathfindThrough(BlockState state, BlockView world, BlockPos pos, NavigationType type) {
+        return false;
+    }
+
     private static boolean isPointedDripstoneFacingDirection(BlockState state, Direction direction) {
         return state.isOf(Blocks.POINTED_DRIPSTONE) && state.get(VERTICAL_DIRECTION) == direction;
     }
@@ -420,6 +420,15 @@ public class PointedDripstoneBlock extends Block implements LandingBlock, Waterl
         return fluid == Fluids.LAVA || fluid == Fluids.WATER;
     }
 
+    @Environment(EnvType.CLIENT)
+    private static Fluid method_33271(World world, Fluid fluid) {
+        if (fluid.matchesType(Fluids.EMPTY)) {
+            return world.getDimension().isUltrawarm() ? Fluids.LAVA : Fluids.WATER;
+        } else {
+            return fluid;
+        }
+    }
+
     private static Optional<BlockPos> method_33272(
         WorldAccess worldAccess,
         BlockPos blockPos,
@@ -444,15 +453,6 @@ public class PointedDripstoneBlock extends Block implements LandingBlock, Waterl
         }
 
         return Optional.empty();
-    }
-
-    @Environment(EnvType.CLIENT)
-    private static Fluid method_33271(World world, Fluid fluid) {
-        if (fluid.matchesType(Fluids.EMPTY)) {
-            return world.getDimension().isUltrawarm() ? Fluids.LAVA : Fluids.WATER;
-        } else {
-            return fluid;
-        }
     }
 }
 

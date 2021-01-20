@@ -58,7 +58,7 @@ public class FluidPredicate {
             if (jsonObject.has("tag")) {
                 Identifier identifier2 = new Identifier(JsonHelper.getString(jsonObject, "tag"));
                 tag = ServerTagManagerHolder.getTagManager()
-                    .getTag(Registry.FLUID_KEY, identifier2, identifier -> new JsonSyntaxException("Unknown fluid tag '" + identifier + "'"));
+                    .getTag(Registry.FLUID_KEY, identifier2, id -> new JsonSyntaxException("Unknown fluid tag '" + id + "'"));
             }
 
             StatePredicate statePredicate = StatePredicate.fromJson(jsonObject.get("state"));

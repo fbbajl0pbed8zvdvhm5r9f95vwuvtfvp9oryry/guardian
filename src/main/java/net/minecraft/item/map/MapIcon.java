@@ -114,8 +114,8 @@ public class MapIcon {
         private final boolean alwaysRender;
         private final int tintColor;
 
-        Type(boolean renderNotHeld) {
-            this(renderNotHeld, -1);
+        Type(boolean alwaysRender) {
+            this(alwaysRender, -1);
         }
 
         Type(boolean alwaysRender, int tintColor) {

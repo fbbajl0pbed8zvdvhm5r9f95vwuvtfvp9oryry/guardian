@@ -51,43 +51,43 @@ public final class VoxelShapes {
 
     public static VoxelShape cuboid(double xMin, double yMin, double zMin, double xMax, double yMax, double zMax) {
         if (!(xMin > xMax) && !(yMin > yMax) && !(zMin > zMax)) {
-            return method_31943(xMin, yMin, zMin, xMax, yMax, zMax);
+            return cuboidUnchecked(xMin, yMin, zMin, xMax, yMax, zMax);
         } else {
             throw new IllegalArgumentException("The min values need to be smaller or equals to the max values");
         }
     }
 
-    public static VoxelShape method_31943(double d, double e, double f, double g, double h, double i) {
-        if (!(g - d < 1.0E-7) && !(h - e < 1.0E-7) && !(i - f < 1.0E-7)) {
-            int j = findRequiredBitResolution(d, g);
-            int k = findRequiredBitResolution(e, h);
-            int l = findRequiredBitResolution(f, i);
-            if (j < 0 || k < 0 || l < 0) {
+    public static VoxelShape cuboidUnchecked(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+        if (!(maxX - minX < 1.0E-7) && !(maxY - minY < 1.0E-7) && !(maxZ - minZ < 1.0E-7)) {
+            int i = findRequiredBitResolution(minX, maxX);
+            int j = findRequiredBitResolution(minY, maxY);
+            int k = findRequiredBitResolution(minZ, maxZ);
+            if (i < 0 || j < 0 || k < 0) {
                 return new ArrayVoxelShape(
                     FULL_CUBE.voxels,
-                    DoubleArrayList.wrap(new double[]{d, g}),
-                    DoubleArrayList.wrap(new double[]{e, h}),
-                    DoubleArrayList.wrap(new double[]{f, i})
+                    DoubleArrayList.wrap(new double[]{minX, maxX}),
+                    DoubleArrayList.wrap(new double[]{minY, maxY}),
+                    DoubleArrayList.wrap(new double[]{minZ, maxZ})
                 );
             }
 
-            if (j == 0 && k == 0 && l == 0) {
+            if (i == 0 && j == 0 && k == 0) {
                 return fullCube();
             }
 
+            int l = 1 << i;
             int m = 1 << j;
             int n = 1 << k;
-            int o = 1 << l;
             BitSetVoxelSet bitSetVoxelSet = BitSetVoxelSet.method_31939(
+                l,
                 m,
                 n,
-                o,
-                (int)Math.round(d * m),
-                (int)Math.round(e * n),
-                (int)Math.round(f * o),
-                (int)Math.round(g * m),
-                (int)Math.round(h * n),
-                (int)Math.round(i * o)
+                (int)Math.round(minX * l),
+                (int)Math.round(minY * m),
+                (int)Math.round(minZ * n),
+                (int)Math.round(maxX * l),
+                (int)Math.round(maxY * m),
+                (int)Math.round(maxZ * n)
             );
             return new SimpleVoxelShape(bitSetVoxelSet);
         } else {
@@ -96,7 +96,7 @@ public final class VoxelShapes {
     }
 
     public static VoxelShape cuboid(Box box) {
-        return method_31943(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
+        return cuboidUnchecked(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
     }
 
     @VisibleForTesting

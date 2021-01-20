@@ -62,7 +62,7 @@ public class PlayerListHud extends DrawableHelper {
         this.visible = visible;
     }
 
-    public void render(MatrixStack matrixStack, int i, Scoreboard scoreboard, @Nullable ScoreboardObjective scoreboardObjective) {
+    public void render(MatrixStack matrices, int i, Scoreboard scoreboard, @Nullable ScoreboardObjective objective) {
         ClientPlayNetworkHandler clientPlayNetworkHandler = this.client.player.networkHandler;
         List<PlayerListEntry> list = ENTRY_ORDERING.sortedCopy(clientPlayNetworkHandler.getPlayerList());
         int j = 0;
@@ -71,8 +71,8 @@ public class PlayerListHud extends DrawableHelper {
         for (PlayerListEntry playerListEntry : list) {
             int l = this.client.textRenderer.getWidth(this.getPlayerName(playerListEntry));
             j = Math.max(j, l);
-            if (scoreboardObjective != null && scoreboardObjective.getRenderType() != ScoreboardCriterion.RenderType.HEARTS) {
-                l = this.client.textRenderer.getWidth(" " + scoreboard.getPlayerScore(playerListEntry.getProfile().getName(), scoreboardObjective).getScore());
+            if (objective != null && objective.getRenderType() != ScoreboardCriterion.RenderType.HEARTS) {
+                l = this.client.textRenderer.getWidth(" " + scoreboard.getPlayerScore(playerListEntry.getProfile().getName(), objective).getScore());
                 k = Math.max(k, l);
             }
         }
@@ -88,8 +88,8 @@ public class PlayerListHud extends DrawableHelper {
 
         boolean bl = this.client.isInSingleplayer() || this.client.getNetworkHandler().getConnection().isEncrypted();
         int p;
-        if (scoreboardObjective != null) {
-            if (scoreboardObjective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
+        if (objective != null) {
+            if (objective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
                 p = 90;
             } else {
                 p = k;
@@ -121,18 +121,18 @@ public class PlayerListHud extends DrawableHelper {
         }
 
         if (list2 != null) {
-            fill(matrixStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list2.size() * 9, Integer.MIN_VALUE);
+            fill(matrices, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list2.size() * 9, Integer.MIN_VALUE);
 
             for (OrderedText orderedText3 : list2) {
                 int w = this.client.textRenderer.getWidth(orderedText3);
-                this.client.textRenderer.drawWithShadow(matrixStack, orderedText3, i / 2 - w / 2, u, -1);
+                this.client.textRenderer.drawWithShadow(matrices, orderedText3, i / 2 - w / 2, u, -1);
                 u += 9;
             }
 
             u++;
         }
 
-        fill(matrixStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + n * 9, Integer.MIN_VALUE);
+        fill(matrices, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + n * 9, Integer.MIN_VALUE);
         int x = this.client.options.getTextBackgroundColor(553648127);
 
         for (int y = 0; y < m; y++) {
@@ -140,7 +140,7 @@ public class PlayerListHud extends DrawableHelper {
             int ab = y % n;
             int bb = t + z * s + z * 5;
             int cb = u + ab * 9;
-            fill(matrixStack, bb, cb, bb + s, cb + 8, x);
+            fill(matrices, bb, cb, bb + s, cb + 8, x);
             RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.enableAlphaTest();
             RenderSystem.enableBlend();
@@ -156,11 +156,11 @@ public class PlayerListHud extends DrawableHelper {
                     this.client.getTextureManager().bindTexture(playerListEntry2.getSkinTexture());
                     int db = 8 + (bl2 ? 8 : 0);
                     int eb = 8 * (bl2 ? -1 : 1);
-                    DrawableHelper.drawTexture(matrixStack, bb, cb, 8, 8, 8.0F, db, 8, eb, 64, 64);
+                    DrawableHelper.drawTexture(matrices, bb, cb, 8, 8, 8.0F, db, 8, eb, 64, 64);
                     if (playerEntity != null && playerEntity.isPartVisible(PlayerModelPart.HAT)) {
                         int fb = 8 + (bl2 ? 8 : 0);
                         int gb = 8 * (bl2 ? -1 : 1);
-                        DrawableHelper.drawTexture(matrixStack, bb, cb, 8, 8, 40.0F, fb, 8, gb, 64, 64);
+                        DrawableHelper.drawTexture(matrices, bb, cb, 8, 8, 40.0F, fb, 8, gb, 64, 64);
                     }
 
                     bb += 9;
@@ -169,33 +169,33 @@ public class PlayerListHud extends DrawableHelper {
                 this.client
                     .textRenderer
                     .drawWithShadow(
-                        matrixStack, this.getPlayerName(playerListEntry2), bb, cb, playerListEntry2.getGameMode() == GameMode.SPECTATOR ? -1862270977 : -1
+                        matrices, this.getPlayerName(playerListEntry2), bb, cb, playerListEntry2.getGameMode() == GameMode.SPECTATOR ? -1862270977 : -1
                     );
-                if (scoreboardObjective != null && playerListEntry2.getGameMode() != GameMode.SPECTATOR) {
+                if (objective != null && playerListEntry2.getGameMode() != GameMode.SPECTATOR) {
                     int hb = bb + j + 1;
                     int ib = hb + p;
                     if (ib - hb > 5) {
-                        this.renderScoreboardObjective(scoreboardObjective, cb, gameProfile.getName(), hb, ib, playerListEntry2, matrixStack);
+                        this.renderScoreboardObjective(objective, cb, gameProfile.getName(), hb, ib, playerListEntry2, matrices);
                     }
                 }
 
-                this.renderLatencyIcon(matrixStack, s, bb - (bl ? 9 : 0), cb, playerListEntry2);
+                this.renderLatencyIcon(matrices, s, bb - (bl ? 9 : 0), cb, playerListEntry2);
             }
         }
 
         if (list3 != null) {
             u += n * 9 + 1;
-            fill(matrixStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * 9, Integer.MIN_VALUE);
+            fill(matrices, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * 9, Integer.MIN_VALUE);
 
             for (OrderedText orderedText4 : list3) {
                 int jb = this.client.textRenderer.getWidth(orderedText4);
-                this.client.textRenderer.drawWithShadow(matrixStack, orderedText4, i / 2 - jb / 2, u, -1);
+                this.client.textRenderer.drawWithShadow(matrices, orderedText4, i / 2 - jb / 2, u, -1);
                 u += 9;
             }
         }
     }
 
-    protected void renderLatencyIcon(MatrixStack matrixStack, int i, int j, int k, PlayerListEntry playerListEntry) {
+    protected void renderLatencyIcon(MatrixStack matrices, int i, int j, int k, PlayerListEntry playerListEntry) {
         RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.client.getTextureManager().bindTexture(GUI_ICONS_TEXTURE);
         int l = 0;
@@ -215,15 +215,15 @@ public class PlayerListHud extends DrawableHelper {
         }
 
         this.setZOffset(this.getZOffset() + 100);
-        this.drawTexture(matrixStack, j + i - 11, k, 0, 176 + m * 8, 10, 8);
+        this.drawTexture(matrices, j + i - 11, k, 0, 176 + m * 8, 10, 8);
         this.setZOffset(this.getZOffset() - 100);
     }
 
     private void renderScoreboardObjective(
-        ScoreboardObjective scoreboardObjective, int i, String string, int j, int k, PlayerListEntry playerListEntry, MatrixStack matrixStack
+        ScoreboardObjective objective, int i, String string, int j, int k, PlayerListEntry playerListEntry, MatrixStack matrixStack
     ) {
-        int l = scoreboardObjective.getScoreboard().getPlayerScore(string, scoreboardObjective).getScore();
-        if (scoreboardObjective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
+        int l = objective.getScoreboard().getPlayerScore(string, objective).getScore();
+        if (objective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
             this.client.getTextureManager().bindTexture(GUI_ICONS_TEXTURE);
             long m = Util.getMeasuringTimeMs();
             if (this.showTime == playerListEntry.method_2976()) {

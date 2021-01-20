@@ -24,7 +24,7 @@ public class SpawnLocating {
 
         WorldChunk worldChunk = world.getChunk(ChunkSectionPos.getSectionCoord(x), ChunkSectionPos.getSectionCoord(z));
         int i = bl ? world.getChunkManager().getChunkGenerator().getSpawnHeight() : worldChunk.sampleHeightmap(Heightmap.Type.MOTION_BLOCKING, x & 15, z & 15);
-        if (i < world.getSectionCount()) {
+        if (i < world.getBottomSectionLimit()) {
             return null;
         }
 
@@ -33,7 +33,7 @@ public class SpawnLocating {
             return null;
         }
 
-        for (int k = i + 1; k >= world.getSectionCount(); k--) {
+        for (int k = i + 1; k >= world.getBottomSectionLimit(); k--) {
             mutable.set(x, k, z);
             BlockState blockState2 = world.getBlockState(mutable);
             if (!blockState2.getFluidState().isEmpty()) {

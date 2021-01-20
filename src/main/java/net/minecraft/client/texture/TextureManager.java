@@ -58,48 +58,48 @@ public class TextureManager implements ResourceReloadListener, TextureTickListen
         abstractTexture.bindTexture();
     }
 
-    public void registerTexture(Identifier identifier, AbstractTexture abstractTexture) {
-        abstractTexture = this.method_24303(identifier, abstractTexture);
-        AbstractTexture abstractTexture2 = this.textures.put(identifier, abstractTexture);
-        if (abstractTexture2 != abstractTexture) {
-            if (abstractTexture2 != null && abstractTexture2 != MissingSprite.getMissingSpriteTexture()) {
-                this.tickListeners.remove(abstractTexture2);
-                this.method_30299(identifier, abstractTexture2);
+    public void registerTexture(Identifier id, AbstractTexture texture) {
+        texture = this.loadTexture(id, texture);
+        AbstractTexture abstractTexture = this.textures.put(id, texture);
+        if (abstractTexture != texture) {
+            if (abstractTexture != null && abstractTexture != MissingSprite.getMissingSpriteTexture()) {
+                this.tickListeners.remove(abstractTexture);
+                this.closeTexture(id, abstractTexture);
             }
 
-            if (abstractTexture instanceof TextureTickListener) {
-                this.tickListeners.add((TextureTickListener)abstractTexture);
+            if (texture instanceof TextureTickListener) {
+                this.tickListeners.add((TextureTickListener)texture);
             }
         }
     }
 
-    private void method_30299(Identifier identifier, AbstractTexture abstractTexture) {
-        if (abstractTexture != MissingSprite.getMissingSpriteTexture()) {
+    private void closeTexture(Identifier id, AbstractTexture texture) {
+        if (texture != MissingSprite.getMissingSpriteTexture()) {
             try {
-                abstractTexture.close();
+                texture.close();
             } catch (Exception exception) {
-                LOGGER.warn("Failed to close texture {}", identifier, exception);
+                LOGGER.warn("Failed to close texture {}", id, exception);
             }
         }
 
-        abstractTexture.clearGlId();
+        texture.clearGlId();
     }
 
-    private AbstractTexture method_24303(Identifier identifier, AbstractTexture abstractTexture) {
+    private AbstractTexture loadTexture(Identifier id, AbstractTexture texture) {
         try {
-            abstractTexture.load(this.resourceContainer);
-            return abstractTexture;
+            texture.load(this.resourceContainer);
+            return texture;
         } catch (IOException iOException) {
-            if (identifier != MISSING_IDENTIFIER) {
-                LOGGER.warn("Failed to load texture: {}", identifier, iOException);
+            if (id != MISSING_IDENTIFIER) {
+                LOGGER.warn("Failed to load texture: {}", id, iOException);
             }
 
             return MissingSprite.getMissingSpriteTexture();
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Registering texture");
             CrashReportSection crashReportSection = crashReport.addElement("Resource location being registered");
-            crashReportSection.add("Resource location", identifier);
-            crashReportSection.add("Texture object class", () -> abstractTexture.getClass().getName());
+            crashReportSection.add("Resource location", id);
+            crashReportSection.add("Texture object class", () -> texture.getClass().getName());
             throw new CrashException(crashReport);
         }
     }
@@ -153,7 +153,7 @@ public class TextureManager implements ResourceReloadListener, TextureTickListen
 
     @Override
     public void close() {
-        this.textures.forEach(this::method_30299);
+        this.textures.forEach(this::closeTexture);
         this.textures.clear();
         this.tickListeners.clear();
         this.dynamicIdCounters.clear();

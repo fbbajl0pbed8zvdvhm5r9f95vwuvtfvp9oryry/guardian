@@ -46,11 +46,11 @@ public class ModelIdentifier extends Identifier {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object instanceof ModelIdentifier && super.equals(object)) {
-            ModelIdentifier modelIdentifier = (ModelIdentifier)object;
+        } else if (other instanceof ModelIdentifier && super.equals(other)) {
+            ModelIdentifier modelIdentifier = (ModelIdentifier)other;
             return this.variant.equals(modelIdentifier.variant);
         } else {
             return false;

@@ -20,6 +20,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_34$class_5781;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.BackupPromptScreen;
@@ -41,6 +42,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.resource.DataPackSettings;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
@@ -287,23 +289,30 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
         public void play() {
             if (!this.level.isLocked()) {
-                if (this.level.isOutdatedLevel()) {
-                    Text text = new TranslatableText("selectWorld.backupQuestion");
-                    Text text2 = new TranslatableText("selectWorld.backupWarning", this.level.getVersion(), SharedConstants.getGameVersion().getName());
+                class_34$class_5781 enum_ = this.level.method_33405();
+                if (enum_.method_33406()) {
+                    String string = "selectWorld.backupQuestion." + enum_.method_33408();
+                    String string2 = "selectWorld.backupWarning." + enum_.method_33408();
+                    MutableText mutableText = new TranslatableText(string);
+                    if (enum_.method_33407()) {
+                        mutableText.formatted(Formatting.BOLD, Formatting.RED);
+                    }
+
+                    Text text = new TranslatableText(string2, this.level.getVersion(), SharedConstants.getGameVersion().getName());
                     this.client.openScreen(new BackupPromptScreen(this.screen, (bl, bl2) -> {
                         if (bl) {
-                            String string = this.level.getName();
+                            String stringx = this.level.getName();
 
-                            try (LevelStorage.Session session = this.client.getLevelStorage().createSession(string)) {
+                            try (LevelStorage.Session session = this.client.getLevelStorage().createSession(stringx)) {
                                 EditWorldScreen.backupLevel(session);
                             } catch (IOException iOException) {
-                                SystemToast.addWorldAccessFailureToast(this.client, string);
-                                WorldListWidget.LOGGER.error("Failed to backup level {}", string, iOException);
+                                SystemToast.addWorldAccessFailureToast(this.client, stringx);
+                                WorldListWidget.LOGGER.error("Failed to backup level {}", stringx, iOException);
                             }
                         }
 
                         this.start();
-                    }, text, text2, false));
+                    }, mutableText, text, false));
                 } else if (this.level.isFutureLevel()) {
                     this.client
                         .openScreen(

@@ -1,10 +1,12 @@
 package net.minecraft.world.level.storage;
 
+import com.mojang.bridge.game.GameVersion;
 import java.io.File;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_34$class_5781;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -26,13 +28,13 @@ public class LevelSummary implements Comparable<LevelSummary> {
     @Environment(EnvType.CLIENT)
     private Text details;
 
-    public LevelSummary(LevelInfo levelInfo, SaveVersionInfo saveVersionInfo, String string, boolean bl, boolean bl2, File file) {
+    public LevelSummary(LevelInfo levelInfo, SaveVersionInfo versionInfo, String name, boolean requiresConversion, boolean locked, File file) {
         this.levelInfo = levelInfo;
-        this.versionInfo = saveVersionInfo;
-        this.name = string;
-        this.locked = bl2;
+        this.versionInfo = versionInfo;
+        this.name = name;
+        this.locked = locked;
         this.file = file;
-        this.requiresConversion = bl;
+        this.requiresConversion = requiresConversion;
     }
 
     @Environment(EnvType.CLIENT)
@@ -68,7 +70,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
         }
     }
 
-    public SaveVersionInfo method_29586() {
+    public SaveVersionInfo getVersionInfo() {
         return this.versionInfo;
     }
 
@@ -96,7 +98,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
 
     @Environment(EnvType.CLIENT)
     public boolean isDifferentVersion() {
-        return this.isFutureLevel() || !SharedConstants.getGameVersion().isStable() && !this.versionInfo.isStable() || this.isOutdatedLevel();
+        return this.isFutureLevel() || !SharedConstants.getGameVersion().isStable() && !this.versionInfo.isStable() || this.method_33405().method_33406();
     }
 
     @Environment(EnvType.CLIENT)
@@ -105,8 +107,15 @@ public class LevelSummary implements Comparable<LevelSummary> {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean isOutdatedLevel() {
-        return this.versionInfo.getVersionId() < SharedConstants.getGameVersion().getWorldVersion();
+    public class_34$class_5781 method_33405() {
+        GameVersion gameVersion = SharedConstants.getGameVersion();
+        int i = gameVersion.getWorldVersion();
+        int j = this.versionInfo.getVersionId();
+        if (!gameVersion.isStable() && j < i) {
+            return class_34$class_5781.field_28439;
+        } else {
+            return j > i ? class_34$class_5781.field_28438 : class_34$class_5781.field_28437;
+        }
     }
 
     @Environment(EnvType.CLIENT)

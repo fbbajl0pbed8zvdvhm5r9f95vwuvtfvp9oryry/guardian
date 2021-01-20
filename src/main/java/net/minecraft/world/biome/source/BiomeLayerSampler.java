@@ -1,6 +1,5 @@
 package net.minecraft.world.biome.source;
 
-import net.minecraft.SharedConstants;
 import net.minecraft.util.Util;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.registry.RegistryKey;
@@ -24,18 +23,14 @@ public class BiomeLayerSampler {
         RegistryKey<Biome> registryKey = BuiltinBiomes.fromRawId(i);
         if (registryKey == null) {
             throw new IllegalStateException("Unknown biome id emitted by layers: " + i);
-        }
-
-        Biome biome = biomeRegistry.get(registryKey);
-        if (biome == null) {
-            if (SharedConstants.isDevelopment) {
-                throw (IllegalStateException)Util.throwOrPause(new IllegalStateException("Unknown biome id: " + i));
-            }
-
-            LOGGER.warn("Unknown biome id: {}", i);
-            return biomeRegistry.get(BuiltinBiomes.fromRawId(0));
         } else {
-            return biome;
+            Biome biome = biomeRegistry.get(registryKey);
+            if (biome == null) {
+                Util.method_33559("Unknown biome id: " + i);
+                return biomeRegistry.get(BuiltinBiomes.fromRawId(0));
+            } else {
+                return biome;
+            }
         }
     }
 }

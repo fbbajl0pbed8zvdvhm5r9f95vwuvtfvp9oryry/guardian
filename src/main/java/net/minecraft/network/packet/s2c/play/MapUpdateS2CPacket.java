@@ -5,7 +5,6 @@ import java.util.Collection;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_22$class_5637;
 import net.minecraft.item.map.MapIcon;
 import net.minecraft.item.map.MapState;
 import net.minecraft.network.Packet;
@@ -19,17 +18,17 @@ public class MapUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     @Nullable
     private MapIcon[] icons;
     @Nullable
-    private class_22$class_5637 field_28016;
+    private MapState.UpdateData updateData;
 
     public MapUpdateS2CPacket() {
     }
 
-    public MapUpdateS2CPacket(int id, byte scale, boolean showIcons, @Nullable Collection<MapIcon> collection, @Nullable class_22$class_5637 lvt5) {
+    public MapUpdateS2CPacket(int id, byte scale, boolean showIcons, @Nullable Collection<MapIcon> icons, @Nullable MapState.UpdateData updateData) {
         this.id = id;
         this.scale = scale;
         this.locked = showIcons;
-        this.icons = collection != null ? collection.toArray(new MapIcon[0]) : null;
-        this.field_28016 = lvt5;
+        this.icons = icons != null ? icons.toArray(new MapIcon[0]) : null;
+        this.updateData = updateData;
     }
 
     @Override
@@ -52,7 +51,7 @@ public class MapUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
             int l = buf.readUnsignedByte();
             int m = buf.readUnsignedByte();
             byte[] bs = buf.readByteArray();
-            this.field_28016 = new class_22$class_5637(l, m, j, k, bs);
+            this.updateData = new MapState.UpdateData(l, m, j, k, bs);
         }
     }
 
@@ -81,12 +80,12 @@ public class MapUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
             buf.writeBoolean(false);
         }
 
-        if (this.field_28016 != null) {
-            buf.writeByte(this.field_28016.field_27894);
-            buf.writeByte(this.field_28016.field_27895);
-            buf.writeByte(this.field_28016.field_27892);
-            buf.writeByte(this.field_28016.field_27893);
-            buf.writeByteArray(this.field_28016.field_27896);
+        if (this.updateData != null) {
+            buf.writeByte(this.updateData.width);
+            buf.writeByte(this.updateData.height);
+            buf.writeByte(this.updateData.startX);
+            buf.writeByte(this.updateData.startZ);
+            buf.writeByteArray(this.updateData.colors);
         } else {
             buf.writeByte(0);
         }
@@ -104,11 +103,11 @@ public class MapUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     @Environment(EnvType.CLIENT)
     public void apply(MapState mapState) {
         if (this.icons != null) {
-            mapState.method_32369(this.icons);
+            mapState.replaceIcons(this.icons);
         }
 
-        if (this.field_28016 != null) {
-            this.field_28016.method_32380(mapState);
+        if (this.updateData != null) {
+            this.updateData.setColorsTo(mapState);
         }
     }
 

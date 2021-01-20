@@ -99,7 +99,7 @@ public class AdvancementWidget extends DrawableHelper {
         return advancement != null && advancement.getDisplay() != null ? this.tab.getWidget(advancement) : null;
     }
 
-    public void renderLines(MatrixStack matrixStack, int i, int j, boolean bl) {
+    public void renderLines(MatrixStack matrices, int i, int j, boolean bl) {
         if (this.parent != null) {
             int k = i + this.parent.xPos + 13;
             int l = i + this.parent.xPos + 26 + 4;
@@ -108,27 +108,27 @@ public class AdvancementWidget extends DrawableHelper {
             int o = j + this.yPos + 13;
             int p = bl ? -16777216 : -1;
             if (bl) {
-                this.drawHorizontalLine(matrixStack, l, k, m - 1, p);
-                this.drawHorizontalLine(matrixStack, l + 1, k, m, p);
-                this.drawHorizontalLine(matrixStack, l, k, m + 1, p);
-                this.drawHorizontalLine(matrixStack, n, l - 1, o - 1, p);
-                this.drawHorizontalLine(matrixStack, n, l - 1, o, p);
-                this.drawHorizontalLine(matrixStack, n, l - 1, o + 1, p);
-                this.drawVerticalLine(matrixStack, l - 1, o, m, p);
-                this.drawVerticalLine(matrixStack, l + 1, o, m, p);
+                this.drawHorizontalLine(matrices, l, k, m - 1, p);
+                this.drawHorizontalLine(matrices, l + 1, k, m, p);
+                this.drawHorizontalLine(matrices, l, k, m + 1, p);
+                this.drawHorizontalLine(matrices, n, l - 1, o - 1, p);
+                this.drawHorizontalLine(matrices, n, l - 1, o, p);
+                this.drawHorizontalLine(matrices, n, l - 1, o + 1, p);
+                this.drawVerticalLine(matrices, l - 1, o, m, p);
+                this.drawVerticalLine(matrices, l + 1, o, m, p);
             } else {
-                this.drawHorizontalLine(matrixStack, l, k, m, p);
-                this.drawHorizontalLine(matrixStack, n, l, o, p);
-                this.drawVerticalLine(matrixStack, l, o, m, p);
+                this.drawHorizontalLine(matrices, l, k, m, p);
+                this.drawHorizontalLine(matrices, n, l, o, p);
+                this.drawVerticalLine(matrices, l, o, m, p);
             }
         }
 
         for (AdvancementWidget advancementWidget : this.children) {
-            advancementWidget.renderLines(matrixStack, i, j, bl);
+            advancementWidget.renderLines(matrices, i, j, bl);
         }
     }
 
-    public void renderWidgets(MatrixStack matrixStack, int i, int j) {
+    public void renderWidgets(MatrixStack matrices, int i, int j) {
         if (!this.display.isHidden() || this.progress != null && this.progress.isDone()) {
             float f = this.progress == null ? 0.0F : this.progress.getProgressBarPercentage();
             AdvancementObtainedStatus advancementObtainedStatus;
@@ -140,7 +140,7 @@ public class AdvancementWidget extends DrawableHelper {
 
             this.client.getTextureManager().bindTexture(WIDGETS_TEXTURE);
             this.drawTexture(
-                matrixStack,
+                matrices,
                 i + this.xPos + 3,
                 j + this.yPos,
                 this.display.getFrame().getTextureV(),
@@ -152,7 +152,7 @@ public class AdvancementWidget extends DrawableHelper {
         }
 
         for (AdvancementWidget advancementWidget : this.children) {
-            advancementWidget.renderWidgets(matrixStack, i, j);
+            advancementWidget.renderWidgets(matrices, i, j);
         }
     }
 
@@ -164,7 +164,7 @@ public class AdvancementWidget extends DrawableHelper {
         this.children.add(widget);
     }
 
-    public void drawTooltip(MatrixStack matrixStack, int i, int j, float f, int y, int k) {
+    public void drawTooltip(MatrixStack matrices, int i, int j, float f, int y, int k) {
         boolean bl = y + i + this.xPos + this.width + 26 >= this.tab.getScreen().width;
         String string = this.progress == null ? null : this.progress.getProgressBarFraction();
         int l = string == null ? 0 : this.client.textRenderer.getWidth(string);
@@ -210,42 +210,36 @@ public class AdvancementWidget extends DrawableHelper {
         int r = 32 + this.description.size() * 9;
         if (!this.description.isEmpty()) {
             if (bl2) {
-                this.method_2324(matrixStack, p, o + 26 - r, this.width, r, 10, 200, 26, 0, 52);
+                this.method_2324(matrices, p, o + 26 - r, this.width, r, 10, 200, 26, 0, 52);
             } else {
-                this.method_2324(matrixStack, p, o, this.width, r, 10, 200, 26, 0, 52);
+                this.method_2324(matrices, p, o, this.width, r, 10, 200, 26, 0, 52);
             }
         }
 
-        this.drawTexture(matrixStack, p, o, 0, advancementObtainedStatus.getSpriteIndex() * 26, m, 26);
-        this.drawTexture(matrixStack, p + m, o, 200 - n, advancementObtainedStatus2.getSpriteIndex() * 26, n, 26);
+        this.drawTexture(matrices, p, o, 0, advancementObtainedStatus.getSpriteIndex() * 26, m, 26);
+        this.drawTexture(matrices, p + m, o, 200 - n, advancementObtainedStatus2.getSpriteIndex() * 26, n, 26);
         this.drawTexture(
-            matrixStack,
-            i + this.xPos + 3,
-            j + this.yPos,
-            this.display.getFrame().getTextureV(),
-            128 + advancementObtainedStatus3.getSpriteIndex() * 26,
-            26,
-            26
+            matrices, i + this.xPos + 3, j + this.yPos, this.display.getFrame().getTextureV(), 128 + advancementObtainedStatus3.getSpriteIndex() * 26, 26, 26
         );
         if (bl) {
-            this.client.textRenderer.drawWithShadow(matrixStack, this.title, p + 5, j + this.yPos + 9, -1);
+            this.client.textRenderer.drawWithShadow(matrices, this.title, p + 5, j + this.yPos + 9, -1);
             if (string != null) {
-                this.client.textRenderer.drawWithShadow(matrixStack, string, i + this.xPos - l, j + this.yPos + 9, -1);
+                this.client.textRenderer.drawWithShadow(matrices, string, i + this.xPos - l, j + this.yPos + 9, -1);
             }
         } else {
-            this.client.textRenderer.drawWithShadow(matrixStack, this.title, i + this.xPos + 32, j + this.yPos + 9, -1);
+            this.client.textRenderer.drawWithShadow(matrices, this.title, i + this.xPos + 32, j + this.yPos + 9, -1);
             if (string != null) {
-                this.client.textRenderer.drawWithShadow(matrixStack, string, i + this.xPos + this.width - l - 5, j + this.yPos + 9, -1);
+                this.client.textRenderer.drawWithShadow(matrices, string, i + this.xPos + this.width - l - 5, j + this.yPos + 9, -1);
             }
         }
 
         if (bl2) {
             for (int s = 0; s < this.description.size(); s++) {
-                this.client.textRenderer.draw(matrixStack, this.description.get(s), p + 5, o + 26 - r + 7 + s * 9, -5592406);
+                this.client.textRenderer.draw(matrices, this.description.get(s), p + 5, o + 26 - r + 7 + s * 9, -5592406);
             }
         } else {
             for (int t = 0; t < this.description.size(); t++) {
-                this.client.textRenderer.draw(matrixStack, this.description.get(t), p + 5, j + this.yPos + 9 + 17 + t * 9, -5592406);
+                this.client.textRenderer.draw(matrices, this.description.get(t), p + 5, j + this.yPos + 9 + 17 + t * 9, -5592406);
             }
         }
 

@@ -29,7 +29,7 @@ public class DripstoneHelper {
     }
 
     protected static boolean canGenerateBase(StructureWorldAccess world, BlockPos pos, int height) {
-        if (canGenerate(world, pos)) {
+        if (canGenerateOrLava(world, pos)) {
             return false;
         }
 
@@ -39,7 +39,7 @@ public class DripstoneHelper {
         for (float h = 0.0F; h < (float) (Math.PI * 2); h += g) {
             int i = (int)(MathHelper.cos(h) * height);
             int j = (int)(MathHelper.sin(h) * height);
-            if (canGenerate(world, pos.add(i, 0, j))) {
+            if (canGenerateOrLava(world, pos.add(i, 0, j))) {
                 return false;
             }
         }
@@ -49,6 +49,10 @@ public class DripstoneHelper {
 
     protected static boolean canGenerate(WorldAccess world, BlockPos pos) {
         return world.testBlockState(pos, DripstoneHelper::canGenerate);
+    }
+
+    protected static boolean canGenerateOrLava(WorldAccess world, BlockPos pos) {
+        return world.testBlockState(pos, DripstoneHelper::canGenerateOrLava);
     }
 
     protected static void getDripstoneThickness(Direction direction, int height, boolean merge, Consumer<BlockState> callback) {
@@ -98,12 +102,20 @@ public class DripstoneHelper {
             .with(PointedDripstoneBlock.THICKNESS, thickness);
     }
 
+    public static boolean canReplaceOrLava(BlockState state) {
+        return canReplace(state) || state.isOf(Blocks.LAVA);
+    }
+
     public static boolean canReplace(BlockState state) {
         return state.isOf(Blocks.DRIPSTONE_BLOCK) || state.isIn(BlockTags.DRIPSTONE_REPLACEABLE_BLOCKS);
     }
 
     public static boolean canGenerate(BlockState state) {
         return state.isAir() || state.isOf(Blocks.WATER);
+    }
+
+    public static boolean canGenerateOrLava(BlockState state) {
+        return state.isAir() || state.isOf(Blocks.WATER) || state.isOf(Blocks.LAVA);
     }
 }
 

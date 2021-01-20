@@ -21,9 +21,9 @@ public class HungerManager {
         this.foodSaturationLevel = 5.0F;
     }
 
-    public void add(int food, float f) {
+    public void add(int food, float saturationModifier) {
         this.foodLevel = Math.min(food + this.foodLevel, 20);
-        this.foodSaturationLevel = Math.min(this.foodSaturationLevel + food * f * 2.0F, this.foodLevel);
+        this.foodSaturationLevel = Math.min(this.foodSaturationLevel + food * saturationModifier * 2.0F, this.foodLevel);
     }
 
     public void eat(Item item, ItemStack stack) {
