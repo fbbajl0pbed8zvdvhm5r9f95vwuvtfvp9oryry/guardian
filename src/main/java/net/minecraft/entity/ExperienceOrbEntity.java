@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_1297$class_5799;
 import net.minecraft.class_5575;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
@@ -42,8 +43,8 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     @Override
-    protected boolean canClimb() {
-        return false;
+    protected class_1297$class_5799 method_33570() {
+        return class_1297$class_5799.field_28630;
     }
 
     @Override
@@ -131,7 +132,7 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     private static boolean wasMergedIntoExistingOrb(ServerWorld world, Vec3d pos, int amount) {
-        Box box = Box.of(1.0, 1.0, 1.0).offset(pos);
+        Box box = Box.of(pos, 1.0, 1.0, 1.0);
         int i = world.getRandom().nextInt(40);
         List<ExperienceOrbEntity> list = world.getEntitiesByType(
             class_5575.method_31795(ExperienceOrbEntity.class), box, experienceOrbEntityx -> isMergeable(experienceOrbEntityx, i, amount)

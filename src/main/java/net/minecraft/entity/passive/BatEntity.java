@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoField;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.class_1297$class_5799;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
@@ -29,6 +30,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 
 public class BatEntity extends AmbientEntity {
+    public static final int field_28637 = MathHelper.ceil(2.4166098F);
     /**
      * Equals 0 when the bat is flying, and 1 when it's roosting.
      */
@@ -39,6 +41,11 @@ public class BatEntity extends AmbientEntity {
     public BatEntity(EntityType<? extends BatEntity> entityType, World world) {
         super(entityType, world);
         this.setRoosting(true);
+    }
+
+    @Override
+    public boolean hasWings() {
+        return !this.isRoosting() && this.age % field_28637 == 0;
     }
 
     @Override
@@ -171,8 +178,8 @@ public class BatEntity extends AmbientEntity {
     }
 
     @Override
-    protected boolean canClimb() {
-        return false;
+    protected class_1297$class_5799 method_33570() {
+        return class_1297$class_5799.field_28632;
     }
 
     @Override

@@ -9,6 +9,6 @@ import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public interface ModelPredicateProvider {
-    float call(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int i);
+    float call(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed);
 }
 

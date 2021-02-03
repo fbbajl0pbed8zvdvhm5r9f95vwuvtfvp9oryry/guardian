@@ -273,6 +273,11 @@ public class OcelotEntity extends AnimalEntity {
         return super.initialize(world, difficulty, spawnReason, entityData, entityTag);
     }
 
+    @Override
+    public boolean bypassesSteppingEffects() {
+        return this.getPose() == EntityPose.CROUCHING || super.bypassesSteppingEffects();
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Vec3d method_29919() {

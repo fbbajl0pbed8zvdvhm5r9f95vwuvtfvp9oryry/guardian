@@ -198,8 +198,12 @@ public final class Biome {
         return false;
     }
 
+    public boolean method_33599(BlockPos blockPos) {
+        return this.getTemperature(blockPos) < 0.15F;
+    }
+
     public boolean canSetSnow(WorldView world, BlockPos blockPos) {
-        if (this.getTemperature(blockPos) >= 0.15F) {
+        if (!this.method_33599(blockPos)) {
             return false;
         }
 
@@ -244,7 +248,7 @@ public final class Biome {
                                     structureAccessor,
                                     chunkGenerator,
                                     random,
-                                    new BlockBox(n, p, o, n + 15, region.getTopHeightLimit(), o + 15),
+                                    new BlockBox(n, p, o, n + 15, region.getTopHeightLimit() - 1, o + 15),
                                     new ChunkPos(l, m)
                                 )
                             );
@@ -282,6 +286,14 @@ public final class Biome {
         }
     }
 
+    public void buildSurface(
+        Random random, Chunk chunk, int x, int z, int worldHeight, double noise, BlockState defaultBlock, BlockState defaultFluid, int seaLevel, long seed
+    ) {
+        ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder = this.generationSettings.getSurfaceBuilder().get();
+        configuredSurfaceBuilder.initSeed(seed);
+        configuredSurfaceBuilder.generate(random, chunk, this, x, z, worldHeight, noise, defaultBlock, defaultFluid, seaLevel, seed);
+    }
+
     @Environment(EnvType.CLIENT)
     public int getFogColor() {
         return this.effects.getFogColor();
@@ -312,14 +324,6 @@ public final class Biome {
         return FoliageColors.getColor(d, e);
     }
 
-    public void buildSurface(
-        Random random, Chunk chunk, int x, int z, int worldHeight, double noise, BlockState defaultBlock, BlockState defaultFluid, int seaLevel, long seed
-    ) {
-        ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder = this.generationSettings.getSurfaceBuilder().get();
-        configuredSurfaceBuilder.initSeed(seed);
-        configuredSurfaceBuilder.generate(random, chunk, this, x, z, worldHeight, noise, defaultBlock, defaultFluid, seaLevel, seed);
-    }
-
     public final float getDepth() {
         return this.depth;
     }
@@ -338,6 +342,10 @@ public final class Biome {
 
     public BiomeEffects getEffects() {
         return this.effects;
+    }
+
+    public final Biome.Category getCategory() {
+        return this.category;
     }
 
     @Environment(EnvType.CLIENT)
@@ -373,10 +381,6 @@ public final class Biome {
     @Environment(EnvType.CLIENT)
     public Optional<MusicSound> getMusic() {
         return this.effects.getMusic();
-    }
-
-    public final Biome.Category getCategory() {
-        return this.category;
     }
 
     @Override

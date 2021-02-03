@@ -40,9 +40,17 @@ public abstract class AbstractPlantStemBlock extends AbstractPlantPartBlock impl
         if (state.get(AGE) < 25 && random.nextDouble() < this.growthChance) {
             BlockPos blockPos = pos.offset(this.growthDirection);
             if (this.chooseStemState(world.getBlockState(blockPos))) {
-                world.setBlockState(blockPos, state.cycle(AGE));
+                world.setBlockState(blockPos, this.method_33626(state, world.random));
             }
         }
+    }
+
+    protected BlockState method_33626(BlockState blockState, Random random) {
+        return blockState.cycle(AGE);
+    }
+
+    protected BlockState method_33625(BlockState blockState, BlockState blockState2) {
+        return blockState2;
     }
 
     @Override
@@ -58,7 +66,7 @@ public abstract class AbstractPlantStemBlock extends AbstractPlantPartBlock impl
 
             return super.getStateForNeighborUpdate(state, direction, newState, world, pos, posFrom);
         } else {
-            return this.getPlant().getDefaultState();
+            return this.method_33625(state, this.getPlant().getDefaultState());
         }
     }
 

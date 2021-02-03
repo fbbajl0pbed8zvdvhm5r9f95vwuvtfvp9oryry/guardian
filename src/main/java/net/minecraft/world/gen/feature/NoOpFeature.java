@@ -1,19 +1,15 @@
 package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.StructureWorldAccess;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.class_5821;
 
 public class NoOpFeature extends Feature<DefaultFeatureConfig> {
     public NoOpFeature(Codec<DefaultFeatureConfig> codec) {
         super(codec);
     }
 
-    public boolean generate(
-        StructureWorldAccess structureWorldAccess, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, DefaultFeatureConfig defaultFeatureConfig
-    ) {
+    @Override
+    public boolean generate(class_5821<DefaultFeatureConfig> lvt1) {
         return true;
     }
 }

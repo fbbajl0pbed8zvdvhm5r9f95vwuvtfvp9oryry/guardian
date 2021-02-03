@@ -3,21 +3,24 @@ package net.minecraft.world.gen.feature;
 import com.mojang.serialization.Codec;
 import java.util.BitSet;
 import java.util.Random;
+import net.minecraft.class_5821;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class OreFeature extends Feature<OreFeatureConfig> {
     public OreFeature(Codec<OreFeatureConfig> codec) {
         super(codec);
     }
 
-    public boolean generate(
-        StructureWorldAccess structureWorldAccess, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, OreFeatureConfig oreFeatureConfig
-    ) {
+    @Override
+    public boolean generate(class_5821<OreFeatureConfig> lvt1) {
+        Random random = lvt1.method_33654();
+        BlockPos blockPos = lvt1.method_33655();
+        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+        OreFeatureConfig oreFeatureConfig = lvt1.method_33656();
         float f = random.nextFloat() * (float) Math.PI;
         float g = oreFeatureConfig.size / 8.0F;
         int i = MathHelper.ceil((oreFeatureConfig.size / 16.0F * 2.0F + 1.0F) / 2.0F);

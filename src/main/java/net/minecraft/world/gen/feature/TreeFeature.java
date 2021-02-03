@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Set;
+import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Material;
@@ -25,7 +26,6 @@ import net.minecraft.world.ModifiableWorld;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.TestableWorld;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.foliage.FoliagePlacer;
 
 public class TreeFeature extends Feature<TreeFeatureConfig> {
@@ -144,9 +144,12 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
         setBlockStateWithoutUpdatingNeighbors(world, pos, state);
     }
 
-    public final boolean generate(
-        StructureWorldAccess structureWorldAccess, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, TreeFeatureConfig treeFeatureConfig
-    ) {
+    @Override
+    public final boolean generate(class_5821<TreeFeatureConfig> lvt1) {
+        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+        Random random = lvt1.method_33654();
+        BlockPos blockPos = lvt1.method_33655();
+        TreeFeatureConfig treeFeatureConfig = lvt1.method_33656();
         Set<BlockPos> set = Sets.newHashSet();
         Set<BlockPos> set2 = Sets.newHashSet();
         Set<BlockPos> set3 = Sets.newHashSet();

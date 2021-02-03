@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.ints.IntSortedSet;
 import java.util.List;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
+import net.minecraft.class_5819;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.ChunkRandom;
 
@@ -19,16 +20,16 @@ public class OctavePerlinNoiseSampler implements NoiseSampler {
     private final double persistence;
     private final double lacunarity;
 
-    public OctavePerlinNoiseSampler(ChunkRandom random, IntStream octaves) {
-        this(random, octaves.boxed().collect(ImmutableList.toImmutableList()));
+    public OctavePerlinNoiseSampler(class_5819 lvt1, IntStream octaves) {
+        this(lvt1, octaves.boxed().collect(ImmutableList.toImmutableList()));
     }
 
-    public OctavePerlinNoiseSampler(ChunkRandom random, List<Integer> octaves) {
-        this(random, new IntRBTreeSet(octaves));
+    public OctavePerlinNoiseSampler(class_5819 lvt1, List<Integer> octaves) {
+        this(lvt1, new IntRBTreeSet(octaves));
     }
 
-    public static OctavePerlinNoiseSampler create(ChunkRandom random, int offset, DoubleList amplitudes) {
-        return new OctavePerlinNoiseSampler(random, Pair.of(offset, amplitudes));
+    public static OctavePerlinNoiseSampler create(class_5819 lvt0, int offset, DoubleList amplitudes) {
+        return new OctavePerlinNoiseSampler(lvt0, Pair.of(offset, amplitudes));
     }
 
     private static Pair<Integer, DoubleList> calculateAmplitudes(IntSortedSet octaves) {
@@ -54,14 +55,14 @@ public class OctavePerlinNoiseSampler implements NoiseSampler {
         return Pair.of(-i, doubleList);
     }
 
-    private OctavePerlinNoiseSampler(ChunkRandom random, IntSortedSet octaves) {
-        this(random, calculateAmplitudes(octaves));
+    private OctavePerlinNoiseSampler(class_5819 lvt1, IntSortedSet octaves) {
+        this(lvt1, calculateAmplitudes(octaves));
     }
 
-    private OctavePerlinNoiseSampler(ChunkRandom random, Pair<Integer, DoubleList> offsetAndAmplitudes) {
+    private OctavePerlinNoiseSampler(class_5819 lvt1, Pair<Integer, DoubleList> offsetAndAmplitudes) {
         int i = offsetAndAmplitudes.getFirst();
         this.amplitudes = offsetAndAmplitudes.getSecond();
-        PerlinNoiseSampler perlinNoiseSampler = new PerlinNoiseSampler(random);
+        PerlinNoiseSampler perlinNoiseSampler = new PerlinNoiseSampler(lvt1);
         int j = this.amplitudes.size();
         int k = -i;
         this.octaveSamplers = new PerlinNoiseSampler[j];
@@ -76,29 +77,29 @@ public class OctavePerlinNoiseSampler implements NoiseSampler {
             if (l < j) {
                 double e = this.amplitudes.getDouble(l);
                 if (e != 0.0) {
-                    this.octaveSamplers[l] = new PerlinNoiseSampler(random);
+                    this.octaveSamplers[l] = new PerlinNoiseSampler(lvt1);
                 } else {
-                    random.consume(262);
+                    lvt1.method_33650(262);
                 }
             } else {
-                random.consume(262);
+                lvt1.method_33650(262);
             }
         }
 
         if (k < j - 1) {
-            long m = (long)(perlinNoiseSampler.sample(0.0, 0.0, 0.0, 0.0, 0.0) * 9.223372E18F);
-            ChunkRandom chunkRandom = new ChunkRandom(m);
+            long m = (long)(perlinNoiseSampler.method_33658(0.0, 0.0, 0.0) * 9.223372E18F);
+            class_5819 lvt9 = new ChunkRandom(m);
 
             for (int n = k + 1; n < j; n++) {
                 if (n >= 0) {
                     double f = this.amplitudes.getDouble(n);
                     if (f != 0.0) {
-                        this.octaveSamplers[n] = new PerlinNoiseSampler(chunkRandom);
+                        this.octaveSamplers[n] = new PerlinNoiseSampler(lvt9);
                     } else {
-                        chunkRandom.consume(262);
+                        lvt9.method_33650(262);
                     }
                 } else {
-                    chunkRandom.consume(262);
+                    lvt9.method_33650(262);
                 }
             }
         }
@@ -111,6 +112,7 @@ public class OctavePerlinNoiseSampler implements NoiseSampler {
         return this.sample(x, y, z, 0.0, 0.0, false);
     }
 
+    @Deprecated
     public double sample(double x, double y, double z, double yScale, double yMax, boolean useOrigin) {
         double d = 0.0;
         double e = this.lacunarity;

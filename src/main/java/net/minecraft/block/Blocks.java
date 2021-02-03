@@ -1,6 +1,18 @@
 package net.minecraft.block;
 
 import java.util.function.ToIntFunction;
+import net.minecraft.class_5800;
+import net.minecraft.class_5801;
+import net.minecraft.class_5802;
+import net.minecraft.class_5804;
+import net.minecraft.class_5805;
+import net.minecraft.class_5806;
+import net.minecraft.class_5808;
+import net.minecraft.class_5809;
+import net.minecraft.class_5810;
+import net.minecraft.class_5812;
+import net.minecraft.class_5813;
+import net.minecraft.class_5814;
 import net.minecraft.block.cauldron.CauldronBehavior;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
@@ -204,12 +216,14 @@ public class Blocks {
     public static final Block STRIPPED_DARK_OAK_WOOD = register(
         "stripped_dark_oak_wood", new PillarBlock(AbstractBlock.Settings.of(Material.WOOD, MapColor.BROWN).strength(2.0F).sounds(BlockSoundGroup.WOOD))
     );
-    public static final Block OAK_LEAVES = register("oak_leaves", createLeavesBlock());
-    public static final Block SPRUCE_LEAVES = register("spruce_leaves", createLeavesBlock());
-    public static final Block BIRCH_LEAVES = register("birch_leaves", createLeavesBlock());
-    public static final Block JUNGLE_LEAVES = register("jungle_leaves", createLeavesBlock());
-    public static final Block ACACIA_LEAVES = register("acacia_leaves", createLeavesBlock());
-    public static final Block DARK_OAK_LEAVES = register("dark_oak_leaves", createLeavesBlock());
+    public static final Block OAK_LEAVES = register("oak_leaves", createLeavesBlock(BlockSoundGroup.GRASS));
+    public static final Block SPRUCE_LEAVES = register("spruce_leaves", createLeavesBlock(BlockSoundGroup.GRASS));
+    public static final Block BIRCH_LEAVES = register("birch_leaves", createLeavesBlock(BlockSoundGroup.GRASS));
+    public static final Block JUNGLE_LEAVES = register("jungle_leaves", createLeavesBlock(BlockSoundGroup.GRASS));
+    public static final Block ACACIA_LEAVES = register("acacia_leaves", createLeavesBlock(BlockSoundGroup.GRASS));
+    public static final Block DARK_OAK_LEAVES = register("dark_oak_leaves", createLeavesBlock(BlockSoundGroup.GRASS));
+    public static final Block AZALEA_LEAVES = register("azalea_leaves", createLeavesBlock(BlockSoundGroup.field_28702));
+    public static final Block AZALEA_LEAVES_FLOWERS = register("azalea_leaves_flowers", createLeavesBlock(BlockSoundGroup.field_28702));
     public static final Block SPONGE = register(
         "sponge", new SpongeBlock(AbstractBlock.Settings.of(Material.SPONGE).strength(0.6F).sounds(BlockSoundGroup.GRASS))
     );
@@ -955,6 +969,12 @@ public class Blocks {
     public static final Block VINE = register(
         "vine", new VineBlock(AbstractBlock.Settings.of(Material.REPLACEABLE_PLANT).noCollision().ticksRandomly().strength(0.2F).sounds(BlockSoundGroup.VINE))
     );
+    public static final Block GLOW_LICHEN = register(
+        "glow_lichen",
+        new GlowLichenBlock(
+            AbstractBlock.Settings.of(Material.REPLACEABLE_PLANT).noCollision().strength(0.2F).sounds(BlockSoundGroup.GLOW_LICHEN).luminance(blockStatex -> 7)
+        )
+    );
     public static final Block OAK_FENCE_GATE = register(
         "oak_fence_gate",
         new FenceGateBlock(AbstractBlock.Settings.of(Material.WOOD, OAK_PLANKS.getDefaultMapColor()).strength(2.0F, 3.0F).sounds(BlockSoundGroup.WOOD))
@@ -1453,58 +1473,67 @@ public class Blocks {
         "hay_block", new HayBlock(AbstractBlock.Settings.of(Material.SOLID_ORGANIC, MapColor.YELLOW).strength(0.5F).sounds(BlockSoundGroup.GRASS))
     );
     public static final Block WHITE_CARPET = register(
-        "white_carpet", new CarpetBlock(DyeColor.WHITE, AbstractBlock.Settings.of(Material.CARPET, MapColor.WHITE).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        "white_carpet",
+        new DyedCarpetBlock(DyeColor.WHITE, AbstractBlock.Settings.of(Material.CARPET, MapColor.WHITE).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block ORANGE_CARPET = register(
         "orange_carpet",
-        new CarpetBlock(DyeColor.ORANGE, AbstractBlock.Settings.of(Material.CARPET, MapColor.ORANGE).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        new DyedCarpetBlock(DyeColor.ORANGE, AbstractBlock.Settings.of(Material.CARPET, MapColor.ORANGE).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block MAGENTA_CARPET = register(
         "magenta_carpet",
-        new CarpetBlock(DyeColor.MAGENTA, AbstractBlock.Settings.of(Material.CARPET, MapColor.MAGENTA).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        new DyedCarpetBlock(DyeColor.MAGENTA, AbstractBlock.Settings.of(Material.CARPET, MapColor.MAGENTA).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block LIGHT_BLUE_CARPET = register(
         "light_blue_carpet",
-        new CarpetBlock(DyeColor.LIGHT_BLUE, AbstractBlock.Settings.of(Material.CARPET, MapColor.LIGHT_BLUE).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        new DyedCarpetBlock(DyeColor.LIGHT_BLUE, AbstractBlock.Settings.of(Material.CARPET, MapColor.LIGHT_BLUE).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block YELLOW_CARPET = register(
         "yellow_carpet",
-        new CarpetBlock(DyeColor.YELLOW, AbstractBlock.Settings.of(Material.CARPET, MapColor.YELLOW).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        new DyedCarpetBlock(DyeColor.YELLOW, AbstractBlock.Settings.of(Material.CARPET, MapColor.YELLOW).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block LIME_CARPET = register(
-        "lime_carpet", new CarpetBlock(DyeColor.LIME, AbstractBlock.Settings.of(Material.CARPET, MapColor.LIME).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        "lime_carpet",
+        new DyedCarpetBlock(DyeColor.LIME, AbstractBlock.Settings.of(Material.CARPET, MapColor.LIME).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block PINK_CARPET = register(
-        "pink_carpet", new CarpetBlock(DyeColor.PINK, AbstractBlock.Settings.of(Material.CARPET, MapColor.PINK).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        "pink_carpet",
+        new DyedCarpetBlock(DyeColor.PINK, AbstractBlock.Settings.of(Material.CARPET, MapColor.PINK).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block GRAY_CARPET = register(
-        "gray_carpet", new CarpetBlock(DyeColor.GRAY, AbstractBlock.Settings.of(Material.CARPET, MapColor.GRAY).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        "gray_carpet",
+        new DyedCarpetBlock(DyeColor.GRAY, AbstractBlock.Settings.of(Material.CARPET, MapColor.GRAY).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block LIGHT_GRAY_CARPET = register(
         "light_gray_carpet",
-        new CarpetBlock(DyeColor.LIGHT_GRAY, AbstractBlock.Settings.of(Material.CARPET, MapColor.LIGHT_GRAY).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        new DyedCarpetBlock(DyeColor.LIGHT_GRAY, AbstractBlock.Settings.of(Material.CARPET, MapColor.LIGHT_GRAY).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block CYAN_CARPET = register(
-        "cyan_carpet", new CarpetBlock(DyeColor.CYAN, AbstractBlock.Settings.of(Material.CARPET, MapColor.CYAN).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        "cyan_carpet",
+        new DyedCarpetBlock(DyeColor.CYAN, AbstractBlock.Settings.of(Material.CARPET, MapColor.CYAN).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block PURPLE_CARPET = register(
         "purple_carpet",
-        new CarpetBlock(DyeColor.PURPLE, AbstractBlock.Settings.of(Material.CARPET, MapColor.PURPLE).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        new DyedCarpetBlock(DyeColor.PURPLE, AbstractBlock.Settings.of(Material.CARPET, MapColor.PURPLE).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block BLUE_CARPET = register(
-        "blue_carpet", new CarpetBlock(DyeColor.BLUE, AbstractBlock.Settings.of(Material.CARPET, MapColor.BLUE).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        "blue_carpet",
+        new DyedCarpetBlock(DyeColor.BLUE, AbstractBlock.Settings.of(Material.CARPET, MapColor.BLUE).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block BROWN_CARPET = register(
-        "brown_carpet", new CarpetBlock(DyeColor.BROWN, AbstractBlock.Settings.of(Material.CARPET, MapColor.BROWN).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        "brown_carpet",
+        new DyedCarpetBlock(DyeColor.BROWN, AbstractBlock.Settings.of(Material.CARPET, MapColor.BROWN).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block GREEN_CARPET = register(
-        "green_carpet", new CarpetBlock(DyeColor.GREEN, AbstractBlock.Settings.of(Material.CARPET, MapColor.GREEN).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        "green_carpet",
+        new DyedCarpetBlock(DyeColor.GREEN, AbstractBlock.Settings.of(Material.CARPET, MapColor.GREEN).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block RED_CARPET = register(
-        "red_carpet", new CarpetBlock(DyeColor.RED, AbstractBlock.Settings.of(Material.CARPET, MapColor.RED).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        "red_carpet", new DyedCarpetBlock(DyeColor.RED, AbstractBlock.Settings.of(Material.CARPET, MapColor.RED).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block BLACK_CARPET = register(
-        "black_carpet", new CarpetBlock(DyeColor.BLACK, AbstractBlock.Settings.of(Material.CARPET, MapColor.BLACK).strength(0.1F).sounds(BlockSoundGroup.WOOL))
+        "black_carpet",
+        new DyedCarpetBlock(DyeColor.BLACK, AbstractBlock.Settings.of(Material.CARPET, MapColor.BLACK).strength(0.1F).sounds(BlockSoundGroup.WOOL))
     );
     public static final Block TERRACOTTA = register(
         "terracotta", new Block(AbstractBlock.Settings.of(Material.STONE, MapColor.ORANGE).requiresTool().strength(1.25F, 4.2F))
@@ -3157,102 +3186,106 @@ public class Blocks {
             8
         )
     );
+    public static final Block OXIDIZED_COPPER_BLOCK = register(
+        "oxidized_copper_block",
+        new class_5812(AbstractBlock.Settings.of(Material.METAL, MapColor.TEAL).requiresTool().strength(3.0F, 6.0F).sounds(BlockSoundGroup.COPPER))
+    );
     public static final Block WEATHERED_COPPER_BLOCK = register(
         "weathered_copper_block",
-        new Block(AbstractBlock.Settings.of(Material.METAL, MapColor.TEAL).requiresTool().strength(3.0F, 6.0F).sounds(BlockSoundGroup.COPPER))
-    );
-    public static final Block SEMI_WEATHERED_COPPER_BLOCK = register(
-        "semi_weathered_copper_block",
-        new CopperBlock(
+        new class_5812(
             AbstractBlock.Settings.of(Material.METAL, MapColor.DARK_AQUA).requiresTool().strength(3.0F, 6.0F).sounds(BlockSoundGroup.COPPER),
-            WEATHERED_COPPER_BLOCK
+            class_5810.class_5811.field_28706,
+            OXIDIZED_COPPER_BLOCK
         )
     );
-    public static final Block LIGHTLY_WEATHERED_COPPER_BLOCK = register(
-        "lightly_weathered_copper_block",
-        new CopperBlock(
+    public static final Block EXPOSED_COPPER_BLOCK = register(
+        "exposed_copper_block",
+        new class_5812(
             AbstractBlock.Settings.of(Material.METAL, MapColor.TERRACOTTA_LIGHT_GRAY).requiresTool().strength(3.0F, 6.0F).sounds(BlockSoundGroup.COPPER),
-            SEMI_WEATHERED_COPPER_BLOCK
+            class_5810.class_5811.field_28705,
+            WEATHERED_COPPER_BLOCK
         )
     );
     public static final Block COPPER_BLOCK = register(
         "copper_block",
-        new CopperBlock(
+        new class_5812(
             AbstractBlock.Settings.of(Material.METAL, MapColor.ORANGE).requiresTool().strength(3.0F, 6.0F).sounds(BlockSoundGroup.COPPER),
-            LIGHTLY_WEATHERED_COPPER_BLOCK
+            class_5810.class_5811.field_28704,
+            EXPOSED_COPPER_BLOCK
         )
     );
     public static final Block COPPER_ORE = register("copper_ore", new Block(AbstractBlock.Settings.copy(IRON_ORE)));
-    public static final Block WEATHERED_CUT_COPPER = register("weathered_cut_copper", new Block(AbstractBlock.Settings.copy(WEATHERED_COPPER_BLOCK)));
-    public static final Block SEMI_WEATHERED_CUT_COPPER = register(
-        "semi_weathered_cut_copper", new CopperBlock(AbstractBlock.Settings.copy(SEMI_WEATHERED_COPPER_BLOCK), WEATHERED_CUT_COPPER)
+    public static final Block OXIDIZED_CUT_COPPER = register("oxidized_cut_copper", new class_5812(AbstractBlock.Settings.copy(OXIDIZED_COPPER_BLOCK)));
+    public static final Block WEATHERED_CUT_COPPER = register(
+        "weathered_cut_copper", new class_5812(AbstractBlock.Settings.copy(WEATHERED_COPPER_BLOCK), class_5810.class_5811.field_28706, OXIDIZED_CUT_COPPER)
     );
-    public static final Block LIGHTLY_WEATHERED_CUT_COPPER = register(
-        "lightly_weathered_cut_copper", new CopperBlock(AbstractBlock.Settings.copy(LIGHTLY_WEATHERED_COPPER_BLOCK), SEMI_WEATHERED_CUT_COPPER)
+    public static final Block EXPOSED_CUT_COPPER = register(
+        "exposed_cut_copper", new class_5812(AbstractBlock.Settings.copy(EXPOSED_COPPER_BLOCK), class_5810.class_5811.field_28705, WEATHERED_CUT_COPPER)
     );
-    public static final Block CUT_COPPER = register("cut_copper", new CopperBlock(AbstractBlock.Settings.copy(COPPER_BLOCK), LIGHTLY_WEATHERED_CUT_COPPER));
+    public static final Block CUT_COPPER = register(
+        "cut_copper", new class_5812(AbstractBlock.Settings.copy(COPPER_BLOCK), class_5810.class_5811.field_28704, EXPOSED_CUT_COPPER)
+    );
+    public static final Block OXIDIZED_CUT_COPPER_STAIRS = register(
+        "oxidized_cut_copper_stairs", new class_5814(OXIDIZED_CUT_COPPER.getDefaultState(), AbstractBlock.Settings.copy(OXIDIZED_CUT_COPPER))
+    );
     public static final Block WEATHERED_CUT_COPPER_STAIRS = register(
-        "weathered_cut_copper_stairs", new StairsBlock(WEATHERED_CUT_COPPER.getDefaultState(), AbstractBlock.Settings.copy(WEATHERED_COPPER_BLOCK))
-    );
-    public static final Block SEMI_WEATHERED_CUT_COPPER_STAIRS = register(
-        "semi_weathered_cut_copper_stairs",
-        new CopperStairsBlock(
-            SEMI_WEATHERED_CUT_COPPER.getDefaultState(), AbstractBlock.Settings.copy(SEMI_WEATHERED_COPPER_BLOCK), WEATHERED_CUT_COPPER_STAIRS
+        "weathered_cut_copper_stairs",
+        new class_5814(
+            WEATHERED_CUT_COPPER.getDefaultState(),
+            AbstractBlock.Settings.copy(WEATHERED_COPPER_BLOCK),
+            class_5810.class_5811.field_28706,
+            OXIDIZED_CUT_COPPER_STAIRS
         )
     );
-    public static final Block LIGHTLY_WEATHERED_CUT_COPPER_STAIRS = register(
-        "lightly_weathered_cut_copper_stairs",
-        new CopperStairsBlock(
-            LIGHTLY_WEATHERED_CUT_COPPER.getDefaultState(), AbstractBlock.Settings.copy(LIGHTLY_WEATHERED_COPPER_BLOCK), SEMI_WEATHERED_CUT_COPPER_STAIRS
+    public static final Block EXPOSED_CUT_COPPER_STAIRS = register(
+        "exposed_cut_copper_stairs",
+        new class_5814(
+            EXPOSED_CUT_COPPER.getDefaultState(),
+            AbstractBlock.Settings.copy(EXPOSED_COPPER_BLOCK),
+            class_5810.class_5811.field_28705,
+            WEATHERED_CUT_COPPER_STAIRS
         )
     );
     public static final Block CUT_COPPER_STAIRS = register(
         "cut_copper_stairs",
-        new CopperStairsBlock(CUT_COPPER.getDefaultState(), AbstractBlock.Settings.copy(COPPER_BLOCK), LIGHTLY_WEATHERED_CUT_COPPER_STAIRS)
+        new class_5814(CUT_COPPER.getDefaultState(), AbstractBlock.Settings.copy(COPPER_BLOCK), class_5810.class_5811.field_28704, EXPOSED_CUT_COPPER_STAIRS)
+    );
+    public static final Block OXIDIZED_CUT_COPPER_SLAB = register(
+        "oxidized_cut_copper_slab", new class_5813(AbstractBlock.Settings.copy(OXIDIZED_CUT_COPPER).requiresTool())
     );
     public static final Block WEATHERED_CUT_COPPER_SLAB = register(
-        "weathered_cut_copper_slab", new SlabBlock(AbstractBlock.Settings.copy(WEATHERED_CUT_COPPER).requiresTool())
+        "weathered_cut_copper_slab",
+        new class_5813(AbstractBlock.Settings.copy(WEATHERED_CUT_COPPER).requiresTool(), class_5810.class_5811.field_28706, OXIDIZED_CUT_COPPER_SLAB)
     );
-    public static final Block SEMI_WEATHERED_CUT_COPPER_SLAB = register(
-        "semi_weathered_cut_copper_slab", new CopperSlabBlock(AbstractBlock.Settings.copy(SEMI_WEATHERED_CUT_COPPER).requiresTool(), WEATHERED_CUT_COPPER_SLAB)
-    );
-    public static final Block LIGHTLY_WEATHERED_CUT_COPPER_SLAB = register(
-        "lightly_weathered_cut_copper_slab",
-        new CopperSlabBlock(AbstractBlock.Settings.copy(LIGHTLY_WEATHERED_CUT_COPPER).requiresTool(), SEMI_WEATHERED_CUT_COPPER_SLAB)
+    public static final Block EXPOSED_CUT_COPPER_SLAB = register(
+        "exposed_cut_copper_slab",
+        new class_5813(AbstractBlock.Settings.copy(EXPOSED_CUT_COPPER).requiresTool(), class_5810.class_5811.field_28705, WEATHERED_CUT_COPPER_SLAB)
     );
     public static final Block CUT_COPPER_SLAB = register(
-        "cut_copper_slab", new CopperSlabBlock(AbstractBlock.Settings.copy(CUT_COPPER).requiresTool(), LIGHTLY_WEATHERED_CUT_COPPER_SLAB)
+        "cut_copper_slab", new class_5813(AbstractBlock.Settings.copy(CUT_COPPER).requiresTool(), class_5810.class_5811.field_28704, EXPOSED_CUT_COPPER_SLAB)
     );
     public static final Block WAXED_COPPER = register("waxed_copper", new Block(AbstractBlock.Settings.copy(COPPER_BLOCK)));
-    public static final Block WAXED_SEMI_WEATHERED_COPPER = register(
-        "waxed_semi_weathered_copper", new Block(AbstractBlock.Settings.copy(SEMI_WEATHERED_COPPER_BLOCK))
+    public static final Block WAXED_WEATHERED_COPPER = register("waxed_weathered_copper", new Block(AbstractBlock.Settings.copy(WEATHERED_COPPER_BLOCK)));
+    public static final Block WAXED_EXPOSED_COPPER = register("waxed_exposed_copper", new Block(AbstractBlock.Settings.copy(EXPOSED_COPPER_BLOCK)));
+    public static final Block WAXED_WEATHERED_CUT_COPPER = register(
+        "waxed_weathered_cut_copper", new Block(AbstractBlock.Settings.copy(WEATHERED_COPPER_BLOCK))
     );
-    public static final Block WAXED_LIGHTLY_WEATHERED_COPPER = register(
-        "waxed_lightly_weathered_copper", new Block(AbstractBlock.Settings.copy(LIGHTLY_WEATHERED_COPPER_BLOCK))
-    );
-    public static final Block WAXED_SEMI_WEATHERED_CUT_COPPER = register(
-        "waxed_semi_weathered_cut_copper", new Block(AbstractBlock.Settings.copy(SEMI_WEATHERED_COPPER_BLOCK))
-    );
-    public static final Block WAXED_LIGHTLY_WEATHERED_CUT_COPPER = register(
-        "waxed_lightly_weathered_cut_copper", new Block(AbstractBlock.Settings.copy(LIGHTLY_WEATHERED_COPPER_BLOCK))
-    );
+    public static final Block WAXED_EXPOSED_CUT_COPPER = register("waxed_exposed_cut_copper", new Block(AbstractBlock.Settings.copy(EXPOSED_COPPER_BLOCK)));
     public static final Block WAXED_CUT_COPPER = register("waxed_cut_copper", new Block(AbstractBlock.Settings.copy(COPPER_BLOCK)));
-    public static final Block WAXED_SEMI_WEATHERED_CUT_COPPER_STAIRS = register(
-        "waxed_semi_weathered_cut_copper_stairs",
-        new StairsBlock(WAXED_SEMI_WEATHERED_CUT_COPPER.getDefaultState(), AbstractBlock.Settings.copy(SEMI_WEATHERED_COPPER_BLOCK))
+    public static final Block WAXED_WEATHERED_CUT_COPPER_STAIRS = register(
+        "waxed_weathered_cut_copper_stairs", new StairsBlock(WAXED_WEATHERED_CUT_COPPER.getDefaultState(), AbstractBlock.Settings.copy(WEATHERED_COPPER_BLOCK))
     );
-    public static final Block WAXED_LIGHTLY_WEATHERED_CUT_COPPER_STAIRS = register(
-        "waxed_lightly_weathered_cut_copper_stairs",
-        new StairsBlock(WAXED_LIGHTLY_WEATHERED_CUT_COPPER.getDefaultState(), AbstractBlock.Settings.copy(LIGHTLY_WEATHERED_COPPER_BLOCK))
+    public static final Block WAXED_EXPOSED_CUT_COPPER_STAIRS = register(
+        "waxed_exposed_cut_copper_stairs", new StairsBlock(WAXED_EXPOSED_CUT_COPPER.getDefaultState(), AbstractBlock.Settings.copy(EXPOSED_COPPER_BLOCK))
     );
     public static final Block WAXED_CUT_COPPER_STAIRS = register(
         "waxed_cut_copper_stairs", new StairsBlock(WAXED_CUT_COPPER.getDefaultState(), AbstractBlock.Settings.copy(COPPER_BLOCK))
     );
-    public static final Block WAXED_SEMI_WEATHERED_CUT_COPPER_SLAB = register(
-        "waxed_semi_weathered_cut_copper_slab", new SlabBlock(AbstractBlock.Settings.copy(WAXED_SEMI_WEATHERED_CUT_COPPER).requiresTool())
+    public static final Block WAXED_WEATHERED_CUT_COPPER_SLAB = register(
+        "waxed_weathered_cut_copper_slab", new SlabBlock(AbstractBlock.Settings.copy(WAXED_WEATHERED_CUT_COPPER).requiresTool())
     );
-    public static final Block WAXED_LIGHTLY_WEATHERED_CUT_COPPER_SLAB = register(
-        "waxed_lightly_weathered_cut_copper_slab", new SlabBlock(AbstractBlock.Settings.copy(WAXED_LIGHTLY_WEATHERED_CUT_COPPER).requiresTool())
+    public static final Block WAXED_EXPOSED_CUT_COPPER_SLAB = register(
+        "waxed_exposed_cut_copper_slab", new SlabBlock(AbstractBlock.Settings.copy(WAXED_EXPOSED_CUT_COPPER).requiresTool())
     );
     public static final Block WAXED_CUT_COPPER_SLAB = register(
         "waxed_cut_copper_slab", new SlabBlock(AbstractBlock.Settings.copy(WAXED_CUT_COPPER).requiresTool())
@@ -3279,15 +3312,71 @@ public class Blocks {
             AbstractBlock.Settings.of(Material.STONE, MapColor.TERRACOTTA_BROWN).sounds(BlockSoundGroup.DRIPSTONE_BLOCK).requiresTool().strength(1.5F, 1.0F)
         )
     );
-    public static final Block GLOW_LICHEN = register(
-        "glow_lichen",
-        new GlowLichenBlock(
-            AbstractBlock.Settings.of(Material.REPLACEABLE_PLANT).noCollision().strength(0.2F).sounds(BlockSoundGroup.GLOW_LICHEN).luminance(blockStatex -> 7)
+    public static final Block CAVE_VINES_HEAD = register(
+        "cave_vines_head",
+        new class_5805(
+            AbstractBlock.Settings.of(Material.PLANT, MapColor.GREEN)
+                .ticksRandomly()
+                .noCollision()
+                .luminance(method_33617(10))
+                .breakInstantly()
+                .sounds(BlockSoundGroup.field_28692)
+        )
+    );
+    public static final Block CAVE_VINES_BODY = register(
+        "cave_vines_body",
+        new class_5804(
+            AbstractBlock.Settings.of(Material.PLANT, MapColor.GREEN)
+                .noCollision()
+                .luminance(method_33617(14))
+                .breakInstantly()
+                .sounds(BlockSoundGroup.field_28692)
+        )
+    );
+    public static final Block SPORE_BLOSSOM = register(
+        "spore_blossom", new class_5809(AbstractBlock.Settings.of(Material.PLANT, MapColor.GREEN).noCollision().sounds(BlockSoundGroup.field_28693))
+    );
+    public static final Block AZALEA = register(
+        "azalea", new class_5800(AbstractBlock.Settings.of(Material.PLANT, MapColor.GREEN).sounds(BlockSoundGroup.field_28694).nonOpaque())
+    );
+    public static final Block FLOWERING_AZALEA = register(
+        "flowering_azalea", new class_5800(AbstractBlock.Settings.of(Material.PLANT, MapColor.GREEN).sounds(BlockSoundGroup.field_28695).nonOpaque())
+    );
+    public static final Block MOSS_CARPET = register(
+        "moss_carpet", new CarpetBlock(AbstractBlock.Settings.of(Material.PLANT, MapColor.GREEN).strength(0.1F).sounds(BlockSoundGroup.MOSS_CARPET))
+    );
+    public static final Block MOSS_BLOCK = register(
+        "moss_block", new MossBlock(AbstractBlock.Settings.of(Material.PLANT, MapColor.GREEN).strength(0.1F).sounds(BlockSoundGroup.MOSS))
+    );
+    public static final Block BIG_DRIPLEAF = register(
+        "big_dripleaf", new class_5801(AbstractBlock.Settings.of(Material.PLANT, MapColor.GREEN).strength(0.1F).sounds(BlockSoundGroup.field_28698))
+    );
+    public static final Block BIG_DRIPLEAF_STEM = register(
+        "big_dripleaf_stem",
+        new class_5802(AbstractBlock.Settings.of(Material.PLANT, MapColor.GREEN).noCollision().strength(0.1F).sounds(BlockSoundGroup.field_28698))
+    );
+    public static final Block SMALL_DRIPLEAF = register(
+        "small_dripleaf",
+        new class_5808(
+            AbstractBlock.Settings.of(Material.PLANT, MapColor.GREEN).strength(0.1F).noCollision().breakInstantly().sounds(BlockSoundGroup.field_28699)
+        )
+    );
+    public static final Block ROOTED_DIRT = register(
+        "rooted_dirt", new Block(AbstractBlock.Settings.of(Material.SOIL, MapColor.DIRT_BROWN).strength(0.1F).sounds(BlockSoundGroup.field_28700))
+    );
+    public static final Block HANGING_ROOTS = register(
+        "hanging_roots",
+        new class_5806(
+            AbstractBlock.Settings.of(Material.SOIL, MapColor.DIRT_BROWN).noCollision().breakInstantly().strength(0.1F).sounds(BlockSoundGroup.field_28701)
         )
     );
 
     private static ToIntFunction<BlockState> createLightLevelFromBlockState(int litLevel) {
         return state -> state.get(Properties.LIT) ? litLevel : 0;
+    }
+
+    private static ToIntFunction<BlockState> method_33617(int i) {
+        return blockState -> blockState.get(Properties.field_28716) ? i : 0;
     }
 
     /**
@@ -3362,12 +3451,12 @@ public class Blocks {
         );
     }
 
-    private static LeavesBlock createLeavesBlock() {
+    private static LeavesBlock createLeavesBlock(BlockSoundGroup blockSoundGroup) {
         return new LeavesBlock(
             AbstractBlock.Settings.of(Material.LEAVES)
                 .strength(0.2F)
                 .ticksRandomly()
-                .sounds(BlockSoundGroup.GRASS)
+                .sounds(blockSoundGroup)
                 .nonOpaque()
                 .allowsSpawning(Blocks::canSpawnOnLeaves)
                 .suffocates(Blocks::never)

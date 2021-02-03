@@ -483,7 +483,11 @@ public class ServerWorld extends World implements StructureWorldAccess {
                 }
 
                 BlockState blockState = this.getBlockState(blockPos3);
-                Biome.Precipitation precipitation = this.getBiome(blockPos3).getPrecipitation();
+                Biome.Precipitation precipitation = this.getBiome(blockPos2).getPrecipitation();
+                if (precipitation == Biome.Precipitation.RAIN && biome.method_33599(blockPos3)) {
+                    precipitation = Biome.Precipitation.SNOW;
+                }
+
                 blockState.getBlock().precipitationTick(blockState, this, blockPos3, precipitation);
             }
         }

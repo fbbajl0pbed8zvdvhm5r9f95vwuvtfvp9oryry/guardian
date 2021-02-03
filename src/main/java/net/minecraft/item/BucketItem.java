@@ -81,7 +81,7 @@ public class BucketItem extends Item implements FluidModificationItem {
             BlockState blockState2 = world.getBlockState(blockPos);
             BlockPos blockPos3 = blockState2.getBlock() instanceof FluidFillable && this.fluid == Fluids.WATER ? blockPos : blockPos2;
             if (this.placeFluid(user, world, blockPos3, blockHitResult)) {
-                this.onEmptied(world, itemStack, blockPos3);
+                this.onEmptied(user, world, itemStack, blockPos3);
                 if (user instanceof ServerPlayerEntity) {
                     Criteria.PLACED_BLOCK.trigger((ServerPlayerEntity)user, blockPos3, itemStack);
                 }
@@ -99,7 +99,7 @@ public class BucketItem extends Item implements FluidModificationItem {
     }
 
     @Override
-    public void onEmptied(World world, ItemStack stack, BlockPos pos) {
+    public void onEmptied(@Nullable PlayerEntity playerEntity, World world, ItemStack itemStack, BlockPos blockPos) {
     }
 
     @Override

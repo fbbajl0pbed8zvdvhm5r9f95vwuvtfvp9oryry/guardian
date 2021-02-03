@@ -3,24 +3,24 @@ package net.minecraft.util.math.noise;
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import it.unimi.dsi.fastutil.doubles.DoubleListIterator;
-import net.minecraft.world.gen.ChunkRandom;
+import net.minecraft.class_5819;
 
 public class DoublePerlinNoiseSampler {
     private final double amplitude;
     private final OctavePerlinNoiseSampler firstSampler;
     private final OctavePerlinNoiseSampler secondSampler;
 
-    public static DoublePerlinNoiseSampler create(ChunkRandom random, int offset, double... octaves) {
-        return new DoublePerlinNoiseSampler(random, offset, new DoubleArrayList(octaves));
+    public static DoublePerlinNoiseSampler create(class_5819 lvt0, int offset, double... octaves) {
+        return new DoublePerlinNoiseSampler(lvt0, offset, new DoubleArrayList(octaves));
     }
 
-    public static DoublePerlinNoiseSampler create(ChunkRandom random, int offset, DoubleList octaves) {
-        return new DoublePerlinNoiseSampler(random, offset, octaves);
+    public static DoublePerlinNoiseSampler create(class_5819 lvt0, int offset, DoubleList octaves) {
+        return new DoublePerlinNoiseSampler(lvt0, offset, octaves);
     }
 
-    private DoublePerlinNoiseSampler(ChunkRandom random, int offset, DoubleList octaves) {
-        this.firstSampler = OctavePerlinNoiseSampler.create(random, offset, octaves);
-        this.secondSampler = OctavePerlinNoiseSampler.create(random, offset, octaves);
+    private DoublePerlinNoiseSampler(class_5819 lvt1, int offset, DoubleList octaves) {
+        this.firstSampler = OctavePerlinNoiseSampler.create(lvt1, offset, octaves);
+        this.secondSampler = OctavePerlinNoiseSampler.create(lvt1, offset, octaves);
         int i = Integer.MAX_VALUE;
         int j = Integer.MIN_VALUE;
         DoubleListIterator doubleListIterator = octaves.iterator();

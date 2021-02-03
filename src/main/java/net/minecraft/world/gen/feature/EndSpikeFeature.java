@@ -12,6 +12,7 @@ import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PaneBlock;
@@ -24,7 +25,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.dimension.DimensionType;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
     private static final LoadingCache<Long, List<EndSpikeFeature.Spike>> CACHE = CacheBuilder.newBuilder()
@@ -41,9 +41,12 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
         return CACHE.getUnchecked(l);
     }
 
-    public boolean generate(
-        StructureWorldAccess structureWorldAccess, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, EndSpikeFeatureConfig endSpikeFeatureConfig
-    ) {
+    @Override
+    public boolean generate(class_5821<EndSpikeFeatureConfig> lvt1) {
+        EndSpikeFeatureConfig endSpikeFeatureConfig = lvt1.method_33656();
+        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+        Random random = lvt1.method_33654();
+        BlockPos blockPos = lvt1.method_33655();
         List<EndSpikeFeature.Spike> list = endSpikeFeatureConfig.getSpikes();
         if (list.isEmpty()) {
             list = getSpikes(structureWorldAccess);

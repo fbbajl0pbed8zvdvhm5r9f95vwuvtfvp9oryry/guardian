@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import java.util.Random;
+import net.minecraft.class_5821;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -10,7 +11,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class DeltaFeature extends Feature<DeltaFeatureConfig> {
     private static final ImmutableList<Block> BLOCKS = ImmutableList.of(
@@ -22,10 +22,13 @@ public class DeltaFeature extends Feature<DeltaFeatureConfig> {
         super(codec);
     }
 
-    public boolean generate(
-        StructureWorldAccess structureWorldAccess, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, DeltaFeatureConfig deltaFeatureConfig
-    ) {
+    @Override
+    public boolean generate(class_5821<DeltaFeatureConfig> lvt1) {
         boolean bl = false;
+        Random random = lvt1.method_33654();
+        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+        DeltaFeatureConfig deltaFeatureConfig = lvt1.method_33656();
+        BlockPos blockPos = lvt1.method_33655();
         boolean bl2 = random.nextDouble() < 0.9;
         int i = bl2 ? deltaFeatureConfig.getRimSize().getValue(random) : 0;
         int j = bl2 ? deltaFeatureConfig.getRimSize().getValue(random) : 0;

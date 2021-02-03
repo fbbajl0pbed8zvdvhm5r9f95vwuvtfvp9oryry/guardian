@@ -297,6 +297,7 @@ public abstract class ScreenHandler {
                     itemStack = itemStack7.copy();
                 }
 
+                player.method_33592(itemStack8, slot4.getStack(), clickType);
                 if (!itemStack8.onStackClicked(slot4, clickType, playerInventory) && !itemStack7.onClicked(itemStack8, slot4, clickType, playerInventory)) {
                     if (itemStack7.isEmpty()) {
                         if (!itemStack8.isEmpty()) {

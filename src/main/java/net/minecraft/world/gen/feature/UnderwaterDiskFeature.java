@@ -1,11 +1,8 @@
 package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
+import net.minecraft.class_5821;
 import net.minecraft.tag.FluidTags;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.StructureWorldAccess;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class UnderwaterDiskFeature extends DiskFeature {
     public UnderwaterDiskFeature(Codec<DiskFeatureConfig> codec) {
@@ -13,12 +10,8 @@ public class UnderwaterDiskFeature extends DiskFeature {
     }
 
     @Override
-    public boolean generate(
-        StructureWorldAccess structureWorldAccess, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, DiskFeatureConfig diskFeatureConfig
-    ) {
-        return !structureWorldAccess.getFluidState(blockPos).isIn(FluidTags.WATER)
-            ? false
-            : super.generate(structureWorldAccess, chunkGenerator, random, blockPos, diskFeatureConfig);
+    public boolean generate(class_5821<DiskFeatureConfig> lvt1) {
+        return !lvt1.method_33652().getFluidState(lvt1.method_33655()).isIn(FluidTags.WATER) ? false : super.generate(lvt1);
     }
 }
 

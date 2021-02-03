@@ -628,6 +628,7 @@ public abstract class LivingEntity extends Entity {
     protected void onEquipStack(ItemStack stack) {
         SoundEvent soundEvent = stack.getEquipSound();
         if (!stack.isEmpty() && soundEvent != null && !this.isSpectator()) {
+            this.emitGameEvent(GameEvent.EQUIP);
             this.playSound(soundEvent, 1.0F, 1.0F);
         }
     }
@@ -1151,7 +1152,6 @@ public abstract class LivingEntity extends Entity {
             Criteria.PLAYER_HURT_ENTITY.trigger((ServerPlayerEntity)entity2, this, source, f, amount, bl);
         }
 
-        this.emitGameEvent(source.getAttacker(), GameEvent.ENTITY_HIT);
         return bl3;
     }
 
@@ -1567,6 +1567,7 @@ public abstract class LivingEntity extends Entity {
                 this.setHealth(h - amount);
                 this.getDamageTracker().onDamage(source, h, amount);
                 this.setAbsorptionAmount(this.getAbsorptionAmount() - amount);
+                this.emitGameEvent(GameEvent.ENTITY_DAMAGED, source.getAttacker());
             }
         }
     }
@@ -1940,7 +1941,7 @@ public abstract class LivingEntity extends Entity {
             vec3d2 = new Vec3d(vehicle.getX(), vehicle.getY() + vehicle.getHeight(), vehicle.getZ());
         }
 
-        this.requestTeleport(vec3d2.x, vec3d2.y, vec3d2.z);
+        this.method_33567(vec3d2.x, vec3d2.y, vec3d2.z);
     }
 
     protected float getJumpVelocity() {
@@ -3187,6 +3188,7 @@ public abstract class LivingEntity extends Entity {
 
     public ItemStack eatFood(World world, ItemStack stack) {
         if (stack.isFood()) {
+            world.emitGameEvent(this, GameEvent.EAT, this.method_33575());
             world.playSound(
                 null,
                 this.getX(),
@@ -3202,7 +3204,7 @@ public abstract class LivingEntity extends Entity {
                 stack.decrement(1);
             }
 
-            this.emitGameEvent(GameEvent.EATING_FINISH);
+            this.emitGameEvent(GameEvent.EAT);
         }
 
         return stack;
@@ -3311,6 +3313,22 @@ public abstract class LivingEntity extends Entity {
                 && !this.getEquippedStack(EquipmentSlot.CHEST).isIn(ItemTags.FREEZE_IMMUNE_WEARABLES)
                 && !this.getEquippedStack(EquipmentSlot.LEGS).isIn(ItemTags.FREEZE_IMMUNE_WEARABLES)
                 && !this.getEquippedStack(EquipmentSlot.FEET).isIn(ItemTags.FREEZE_IMMUNE_WEARABLES);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void method_33579(MobSpawnS2CPacket mobSpawnS2CPacket) {
+        double d = mobSpawnS2CPacket.getX();
+        double e = mobSpawnS2CPacket.getY();
+        double f = mobSpawnS2CPacket.getZ();
+        float g = mobSpawnS2CPacket.getYaw() * 360 / 256.0F;
+        float h = mobSpawnS2CPacket.getPitch() * 360 / 256.0F;
+        this.updateTrackedPosition(d, e, f);
+        this.bodyYaw = mobSpawnS2CPacket.getHeadYaw() * 360 / 256.0F;
+        this.headYaw = mobSpawnS2CPacket.getHeadYaw() * 360 / 256.0F;
+        this.setEntityId(mobSpawnS2CPacket.getId());
+        this.setUuid(mobSpawnS2CPacket.getUuid());
+        this.updatePositionAndAngles(d, e, f, g, h);
+        this.setVelocity(mobSpawnS2CPacket.getVelocityX() / 8000.0F, mobSpawnS2CPacket.getVelocityY() / 8000.0F, mobSpawnS2CPacket.getVelocityZ() / 8000.0F);
     }
 }
 

@@ -9,6 +9,7 @@ import net.minecraft.util.dynamic.RegistryElementCodec;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.ChunkRandom;
@@ -44,7 +45,8 @@ public class ConfiguredStructureFeature<FC extends FeatureConfig, F extends Stru
         ChunkPos chunkPos,
         Biome biome,
         int referenceCount,
-        StructureConfig structureConfig
+        StructureConfig structureConfig,
+        HeightLimitView heightLimitView
     ) {
         return this.feature
             .tryPlaceStart(
@@ -58,7 +60,8 @@ public class ConfiguredStructureFeature<FC extends FeatureConfig, F extends Stru
                 referenceCount,
                 new ChunkRandom(),
                 structureConfig,
-                this.config
+                this.config,
+                heightLimitView
             );
     }
 }

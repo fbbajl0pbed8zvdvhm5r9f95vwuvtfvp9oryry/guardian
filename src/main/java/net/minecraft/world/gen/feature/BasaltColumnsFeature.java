@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.class_5821;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -11,7 +12,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class BasaltColumnsFeature extends Feature<BasaltColumnsFeatureConfig> {
     private static final ImmutableList<Block> BLOCKS = ImmutableList.of(
@@ -31,14 +31,13 @@ public class BasaltColumnsFeature extends Feature<BasaltColumnsFeatureConfig> {
         super(codec);
     }
 
-    public boolean generate(
-        StructureWorldAccess structureWorldAccess,
-        ChunkGenerator chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        BasaltColumnsFeatureConfig basaltColumnsFeatureConfig
-    ) {
-        int i = chunkGenerator.getSeaLevel();
+    @Override
+    public boolean generate(class_5821<BasaltColumnsFeatureConfig> lvt1) {
+        int i = lvt1.method_33653().getSeaLevel();
+        BlockPos blockPos = lvt1.method_33655();
+        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+        Random random = lvt1.method_33654();
+        BasaltColumnsFeatureConfig basaltColumnsFeatureConfig = lvt1.method_33656();
         if (!method_30379(structureWorldAccess, i, blockPos.mutableCopy())) {
             return false;
         }

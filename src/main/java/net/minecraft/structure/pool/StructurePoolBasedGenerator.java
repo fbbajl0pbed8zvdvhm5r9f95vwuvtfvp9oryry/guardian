@@ -23,6 +23,7 @@ import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.feature.StructureFeature;
@@ -44,7 +45,8 @@ public class StructurePoolBasedGenerator {
         List<? super PoolStructurePiece> list,
         Random random,
         boolean bl,
-        boolean bl2
+        boolean bl2,
+        HeightLimitView heightLimitView
     ) {
         StructureFeature.method_28664();
         Registry<StructurePool> registry = dynamicRegistryManager.get(Registry.TEMPLATE_POOL_WORLDGEN);
@@ -64,7 +66,7 @@ public class StructurePoolBasedGenerator {
         int j = (blockBox.maxZ + blockBox.minZ) / 2;
         int k;
         if (bl2) {
-            k = blockPos.getY() + chunkGenerator.getHeightOnGround(i, j, Heightmap.Type.WORLD_SURFACE_WG);
+            k = blockPos.getY() + chunkGenerator.getHeightOnGround(i, j, Heightmap.Type.WORLD_SURFACE_WG, heightLimitView);
         } else {
             k = blockPos.getY();
         }
@@ -97,7 +99,8 @@ public class StructurePoolBasedGenerator {
                     shapedPoolStructurePiece.pieceShape,
                     shapedPoolStructurePiece.minY,
                     shapedPoolStructurePiece.currentSize,
-                    bl
+                    bl,
+                    heightLimitView
                 );
             }
         }
@@ -111,7 +114,8 @@ public class StructurePoolBasedGenerator {
         ChunkGenerator chunkGenerator,
         StructureManager structureManager,
         List<? super PoolStructurePiece> list,
-        Random random
+        Random random,
+        HeightLimitView heightLimitView
     ) {
         Registry<StructurePool> registry = dynamicRegistryManager.get(Registry.TEMPLATE_POOL_WORLDGEN);
         StructurePoolBasedGenerator.StructurePoolGenerator structurePoolGenerator = new StructurePoolBasedGenerator.StructurePoolGenerator(
@@ -123,7 +127,12 @@ public class StructurePoolBasedGenerator {
         while (!structurePoolGenerator.structurePieces.isEmpty()) {
             StructurePoolBasedGenerator.ShapedPoolStructurePiece shapedPoolStructurePiece = structurePoolGenerator.structurePieces.removeFirst();
             structurePoolGenerator.generatePiece(
-                shapedPoolStructurePiece.piece, shapedPoolStructurePiece.pieceShape, shapedPoolStructurePiece.minY, shapedPoolStructurePiece.currentSize, false
+                shapedPoolStructurePiece.piece,
+                shapedPoolStructurePiece.pieceShape,
+                shapedPoolStructurePiece.minY,
+                shapedPoolStructurePiece.currentSize,
+                false,
+                heightLimitView
             );
         }
     }
@@ -176,7 +185,9 @@ public class StructurePoolBasedGenerator {
             this.random = random;
         }
 
-        private void generatePiece(PoolStructurePiece piece, MutableObject<VoxelShape> mutableObject, int minY, int currentSize, boolean bl) {
+        private void generatePiece(
+            PoolStructurePiece piece, MutableObject<VoxelShape> mutableObject, int minY, int currentSize, boolean bl, HeightLimitView heightLimitView
+        ) {
             StructurePoolElement structurePoolElement = piece.getPoolElement();
             BlockPos blockPos = piece.getPos();
             BlockRotation blockRotation = piece.getRotation();
@@ -274,7 +285,8 @@ public class StructurePoolBasedGenerator {
                                             s = i + r;
                                         } else {
                                             if (k == -1) {
-                                                k = this.chunkGenerator.getHeightOnGround(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG);
+                                                k = this.chunkGenerator
+                                                    .getHeightOnGround(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG, heightLimitView);
                                             }
 
                                             s = k - q;
@@ -314,7 +326,7 @@ public class StructurePoolBasedGenerator {
                                             } else {
                                                 if (k == -1) {
                                                     k = this.chunkGenerator
-                                                        .getHeightOnGround(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG);
+                                                        .getHeightOnGround(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG, heightLimitView);
                                                 }
 
                                                 z = k + r / 2;

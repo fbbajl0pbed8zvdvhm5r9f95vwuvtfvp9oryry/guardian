@@ -5,6 +5,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_1297$class_5799;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
@@ -28,6 +29,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.event.GameEvent;
 
 public class ItemEntity extends Entity {
     private static final TrackedData<ItemStack> STACK = DataTracker.registerData(ItemEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
@@ -70,8 +72,8 @@ public class ItemEntity extends Entity {
     }
 
     @Override
-    protected boolean canClimb() {
-        return false;
+    protected class_1297$class_5799 method_33570() {
+        return class_1297$class_5799.field_28630;
     }
 
     @Override
@@ -253,6 +255,7 @@ public class ItemEntity extends Entity {
 
         this.scheduleVelocityUpdate();
         this.health = (int)(this.health - amount);
+        this.emitGameEvent(GameEvent.ENTITY_DAMAGED, source.getAttacker());
         if (this.health <= 0) {
             this.getStack().onItemEntityDestroyed(this);
             this.discard();

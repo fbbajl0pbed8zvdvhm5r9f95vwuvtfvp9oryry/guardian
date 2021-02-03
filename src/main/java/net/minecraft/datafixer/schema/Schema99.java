@@ -9,7 +9,6 @@ import com.mojang.datafixers.types.templates.Hook.HookFunction;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Supplier;
 import net.minecraft.datafixer.TypeReferences;
 import org.apache.logging.log4j.LogManager;
@@ -325,20 +324,23 @@ public class Schema99 extends Schema {
         return dynamic.update(
                 "tag",
                 dynamic2 -> dynamic2.update("BlockEntityTag", dynamic2x -> {
-                        String stringxx = dynamic.get("id").asString("");
-                        String string2 = map.get(IdentifierNormalizingSchema.normalize(stringxx));
-                        if (string2 == null) {
+                        String stringxx = dynamic.get("id").asString().result().map(IdentifierNormalizingSchema::normalize).orElse("minecraft:air");
+                        if (!"minecraft:air".equals(stringxx)) {
+                            String string2 = map.get(stringxx);
+                            if (string2 != null) {
+                                return dynamic2x.set("id", dynamic.createString(string2));
+                            }
+
                             LOGGER.warn("Unable to resolve BlockEntity for ItemStack: {}", stringxx);
-                            return dynamic2x;
-                        } else {
-                            return dynamic2x.set("id", dynamic.createString(string2));
                         }
+
+                        return dynamic2x;
                     })
                     .update(
                         "EntityTag",
                         dynamic2x -> {
                             String string2 = dynamic.get("id").asString("");
-                            return Objects.equals(IdentifierNormalizingSchema.normalize(string2), "minecraft:armor_stand")
+                            return "minecraft:armor_stand".equals(IdentifierNormalizingSchema.normalize(string2))
                                 ? dynamic2x.set("id", dynamic.createString(string))
                                 : dynamic2x;
                         }

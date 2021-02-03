@@ -2,6 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
+import net.minecraft.class_5821;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -18,13 +19,13 @@ public class HugeFungusFeature extends Feature<HugeFungusFeatureConfig> {
         super(codec);
     }
 
-    public boolean generate(
-        StructureWorldAccess structureWorldAccess,
-        ChunkGenerator chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        HugeFungusFeatureConfig hugeFungusFeatureConfig
-    ) {
+    @Override
+    public boolean generate(class_5821<HugeFungusFeatureConfig> lvt1) {
+        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+        BlockPos blockPos = lvt1.method_33655();
+        Random random = lvt1.method_33654();
+        ChunkGenerator chunkGenerator = lvt1.method_33653();
+        HugeFungusFeatureConfig hugeFungusFeatureConfig = lvt1.method_33656();
         Block block = hugeFungusFeatureConfig.validBaseBlock.getBlock();
         BlockPos blockPos2 = null;
         BlockState blockState = structureWorldAccess.getBlockState(blockPos.down());

@@ -108,7 +108,7 @@ public class ModelPredicateProviderRegistry {
             private long lastTick;
 
             @Override
-            public float call(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int i) {
+            public float call(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed) {
                 Entity entity2 = entity != null ? entity : stack.getHolder();
                 if (entity2 == null) {
                     return 0.0F;
@@ -154,7 +154,7 @@ public class ModelPredicateProviderRegistry {
                 private final ModelPredicateProviderRegistry.AngleInterpolator speed = new ModelPredicateProviderRegistry.AngleInterpolator();
 
                 @Override
-                public float call(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int i) {
+                public float call(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed) {
                     Entity entity2 = entity != null ? entity : stack.getHolder();
                     if (entity2 == null) {
                         return 0.0F;
@@ -199,7 +199,7 @@ public class ModelPredicateProviderRegistry {
                             this.speed.update(l, Math.random());
                         }
 
-                        double d = this.speed.value + this.method_32800(i) / 2.1474836E9F;
+                        double d = this.speed.value + this.method_32800(seed) / 2.1474836E9F;
                         return MathHelper.floorMod((float)d, 1.0F);
                     }
                 }

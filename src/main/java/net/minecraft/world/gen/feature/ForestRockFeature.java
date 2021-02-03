@@ -2,23 +2,23 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
+import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.StructureWorldAccess;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class ForestRockFeature extends Feature<SingleStateFeatureConfig> {
     public ForestRockFeature(Codec<SingleStateFeatureConfig> codec) {
         super(codec);
     }
 
-    public boolean generate(
-        StructureWorldAccess structureWorldAccess,
-        ChunkGenerator chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        SingleStateFeatureConfig singleStateFeatureConfig
-    ) {
+    @Override
+    public boolean generate(class_5821<SingleStateFeatureConfig> lvt1) {
+        BlockPos blockPos = lvt1.method_33655();
+        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+        Random random = lvt1.method_33654();
+        SingleStateFeatureConfig singleStateFeatureConfig = lvt1.method_33656();
+
         while (blockPos.getY() > structureWorldAccess.getBottomSectionLimit() + 3) {
             if (!structureWorldAccess.isAir(blockPos.down())) {
                 BlockState blockState = structureWorldAccess.getBlockState(blockPos.down());

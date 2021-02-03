@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_1297$class_5799;
 import net.minecraft.class_5459;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -103,8 +104,8 @@ public class BoatEntity extends Entity {
     }
 
     @Override
-    protected boolean canClimb() {
-        return false;
+    protected class_1297$class_5799 method_33570() {
+        return class_1297$class_5799.field_28630;
     }
 
     @Override
@@ -154,11 +155,11 @@ public class BoatEntity extends Entity {
         }
 
         if (!this.world.isClient && !this.isRemoved()) {
-            this.emitGameEvent(source.getAttacker(), GameEvent.ENTITY_HIT);
             this.setDamageWobbleSide(-this.getDamageWobbleSide());
             this.setDamageWobbleTicks(10);
             this.setDamageWobbleStrength(this.getDamageWobbleStrength() + amount * 10.0F);
             this.scheduleVelocityUpdate();
+            this.emitGameEvent(GameEvent.ENTITY_DAMAGED, source.getAttacker());
             boolean bl = source.getAttacker() instanceof PlayerEntity && ((PlayerEntity)source.getAttacker()).getAbilities().creativeMode;
             if (bl || this.getDamageWobbleStrength() > 40.0F) {
                 if (!bl && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
@@ -193,7 +194,7 @@ public class BoatEntity extends Entity {
                 );
         }
 
-        this.emitGameEvent(this.getPrimaryPassenger(), GameEvent.SPLASH);
+        this.emitGameEvent(GameEvent.SPLASH, this.getPrimaryPassenger());
     }
 
     @Override
@@ -694,7 +695,7 @@ public class BoatEntity extends Entity {
 
     @Override
     public Vec3d updatePassengerForDismount(LivingEntity passenger) {
-        Vec3d vec3d = getPassengerDismountOffset(this.getWidth() * MathHelper.SQUARE_ROOT_OF_TWO, passenger.getWidth(), this.yaw);
+        Vec3d vec3d = getPassengerDismountOffset(this.getWidth() * MathHelper.SQUARE_ROOT_OF_TWO, passenger.getWidth(), passenger.yaw);
         double d = this.getX() + vec3d.x;
         double e = this.getZ() + vec3d.z;
         BlockPos blockPos = new BlockPos(d, this.getBoundingBox().maxY, e);

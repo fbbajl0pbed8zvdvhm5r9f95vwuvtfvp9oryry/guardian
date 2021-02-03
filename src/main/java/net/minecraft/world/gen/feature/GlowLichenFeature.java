@@ -6,26 +6,25 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
+import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.GlowLichenBlock;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.StructureWorldAccess;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class GlowLichenFeature extends Feature<GlowLichenFeatureConfig> {
     public GlowLichenFeature(Codec<GlowLichenFeatureConfig> codec) {
         super(codec);
     }
 
-    public boolean generate(
-        StructureWorldAccess structureWorldAccess,
-        ChunkGenerator chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        GlowLichenFeatureConfig glowLichenFeatureConfig
-    ) {
+    @Override
+    public boolean generate(class_5821<GlowLichenFeatureConfig> lvt1) {
+        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+        BlockPos blockPos = lvt1.method_33655();
+        Random random = lvt1.method_33654();
+        GlowLichenFeatureConfig glowLichenFeatureConfig = lvt1.method_33656();
         if (!isAirOrWater(structureWorldAccess.getBlockState(blockPos))) {
             return false;
         }

@@ -2,6 +2,7 @@ package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
 import java.util.Random;
+import net.minecraft.class_1297$class_5799;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.InfestedBlock;
@@ -66,8 +67,8 @@ public class SilverfishEntity extends HostileEntity {
     }
 
     @Override
-    protected boolean canClimb() {
-        return false;
+    protected class_1297$class_5799 method_33570() {
+        return class_1297$class_5799.field_28632;
     }
 
     @Override

@@ -32,6 +32,7 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.packet.s2c.play.MobSpawnS2CPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.server.world.ServerWorld;
@@ -121,6 +122,30 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     }
 
     @Override
+    public boolean hasWings() {
+        float f = MathHelper.cos(this.wingPosition * (float) (Math.PI * 2));
+        float g = MathHelper.cos(this.prevWingPosition * (float) (Math.PI * 2));
+        return g <= -0.3F && f >= -0.3F;
+    }
+
+    @Override
+    public void playFlySound() {
+        if (this.world.isClient && !this.isSilent()) {
+            this.world
+                .playSound(
+                    this.getX(),
+                    this.getY(),
+                    this.getZ(),
+                    SoundEvents.ENTITY_ENDER_DRAGON_FLAP,
+                    this.getSoundCategory(),
+                    5.0F,
+                    0.8F + this.random.nextFloat() * 0.3F,
+                    false
+                );
+        }
+    }
+
+    @Override
     protected void initDataTracker() {
         super.initDataTracker();
         this.getDataTracker().startTracking(PHASE_TYPE, PhaseType.HOVER.getTypeId());
@@ -147,59 +172,42 @@ public class EnderDragonEntity extends MobEntity implements Monster {
 
     @Override
     public void tickMovement() {
+        this.method_33573();
         if (this.world.isClient) {
             this.setHealth(this.getHealth());
-            if (!this.isSilent()) {
-                float f = MathHelper.cos(this.wingPosition * (float) (Math.PI * 2));
-                float g = MathHelper.cos(this.prevWingPosition * (float) (Math.PI * 2));
-                if (g <= -0.3F && f >= -0.3F) {
-                    this.world
-                        .playSound(
-                            this.getX(),
-                            this.getY(),
-                            this.getZ(),
-                            SoundEvents.ENTITY_ENDER_DRAGON_FLAP,
-                            this.getSoundCategory(),
-                            5.0F,
-                            0.8F + this.random.nextFloat() * 0.3F,
-                            false
-                        );
-                }
-
-                if (!this.phaseManager.getCurrent().isSittingOrHovering() && --this.ticksUntilNextGrowl < 0) {
-                    this.world
-                        .playSound(
-                            this.getX(),
-                            this.getY(),
-                            this.getZ(),
-                            SoundEvents.ENTITY_ENDER_DRAGON_GROWL,
-                            this.getSoundCategory(),
-                            2.5F,
-                            0.8F + this.random.nextFloat() * 0.3F,
-                            false
-                        );
-                    this.ticksUntilNextGrowl = 200 + this.random.nextInt(200);
-                }
+            if (!this.isSilent() && !this.phaseManager.getCurrent().isSittingOrHovering() && --this.ticksUntilNextGrowl < 0) {
+                this.world
+                    .playSound(
+                        this.getX(),
+                        this.getY(),
+                        this.getZ(),
+                        SoundEvents.ENTITY_ENDER_DRAGON_GROWL,
+                        this.getSoundCategory(),
+                        2.5F,
+                        0.8F + this.random.nextFloat() * 0.3F,
+                        false
+                    );
+                this.ticksUntilNextGrowl = 200 + this.random.nextInt(200);
             }
         }
 
         this.prevWingPosition = this.wingPosition;
         if (this.isDead()) {
+            float f = (this.random.nextFloat() - 0.5F) * 8.0F;
+            float g = (this.random.nextFloat() - 0.5F) * 4.0F;
             float h = (this.random.nextFloat() - 0.5F) * 8.0F;
-            float i = (this.random.nextFloat() - 0.5F) * 4.0F;
-            float j = (this.random.nextFloat() - 0.5F) * 8.0F;
-            this.world.addParticle(ParticleTypes.EXPLOSION, this.getX() + h, this.getY() + 2.0 + i, this.getZ() + j, 0.0, 0.0, 0.0);
+            this.world.addParticle(ParticleTypes.EXPLOSION, this.getX() + f, this.getY() + 2.0 + g, this.getZ() + h, 0.0, 0.0, 0.0);
         } else {
             this.tickWithEndCrystals();
             Vec3d vec3d = this.getVelocity();
-            float k = 0.2F / (MathHelper.sqrt(squaredHorizontalLength(vec3d)) * 10.0F + 1.0F);
-            k *= (float)Math.pow(2.0, vec3d.y);
+            float i = 0.2F / (MathHelper.sqrt(squaredHorizontalLength(vec3d)) * 10.0F + 1.0F);
+            i *= (float)Math.pow(2.0, vec3d.y);
             if (this.phaseManager.getCurrent().isSittingOrHovering()) {
                 this.wingPosition += 0.1F;
             } else if (this.slowedDownByBlock) {
-                this.wingPosition += k * 0.5F;
+                this.wingPosition += i * 0.5F;
             } else {
-                this.wingPosition += k;
+                this.wingPosition += i;
             }
 
             this.yaw = MathHelper.wrapDegrees(this.yaw);
@@ -207,9 +215,9 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                 this.wingPosition = 0.5F;
             } else {
                 if (this.latestSegment < 0) {
-                    for (int l = 0; l < this.segmentCircularBuffer.length; l++) {
-                        this.segmentCircularBuffer[l][0] = this.yaw;
-                        this.segmentCircularBuffer[l][1] = this.getY();
+                    for (int j = 0; j < this.segmentCircularBuffer.length; j++) {
+                        this.segmentCircularBuffer[j][0] = this.yaw;
+                        this.segmentCircularBuffer[j][1] = this.getY();
                     }
                 }
 
@@ -223,12 +231,12 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                     if (this.bodyTrackingIncrements > 0) {
                         double d = this.getX() + (this.serverX - this.getX()) / this.bodyTrackingIncrements;
                         double e = this.getY() + (this.serverY - this.getY()) / this.bodyTrackingIncrements;
-                        double m = this.getZ() + (this.serverZ - this.getZ()) / this.bodyTrackingIncrements;
-                        double n = MathHelper.wrapDegrees(this.serverYaw - this.yaw);
-                        this.yaw = (float)(this.yaw + n / this.bodyTrackingIncrements);
+                        double k = this.getZ() + (this.serverZ - this.getZ()) / this.bodyTrackingIncrements;
+                        double l = MathHelper.wrapDegrees(this.serverYaw - this.yaw);
+                        this.yaw = (float)(this.yaw + l / this.bodyTrackingIncrements);
                         this.pitch = (float)(this.pitch + (this.serverPitch - this.pitch) / this.bodyTrackingIncrements);
                         this.bodyTrackingIncrements--;
-                        this.setPosition(d, e, m);
+                        this.setPosition(d, e, k);
                         this.setRotation(this.yaw, this.pitch);
                     }
 
@@ -243,19 +251,19 @@ public class EnderDragonEntity extends MobEntity implements Monster {
 
                     Vec3d vec3d2 = phase.getTarget();
                     if (vec3d2 != null) {
-                        double o = vec3d2.x - this.getX();
-                        double p = vec3d2.y - this.getY();
-                        double q = vec3d2.z - this.getZ();
-                        double r = o * o + p * p + q * q;
-                        float s = phase.getMaxYAcceleration();
-                        double t = MathHelper.sqrt(o * o + q * q);
-                        if (t > 0.0) {
-                            p = MathHelper.clamp(p / t, -s, s);
+                        double m = vec3d2.x - this.getX();
+                        double n = vec3d2.y - this.getY();
+                        double o = vec3d2.z - this.getZ();
+                        double p = m * m + n * n + o * o;
+                        float q = phase.getMaxYAcceleration();
+                        double r = MathHelper.sqrt(m * m + o * o);
+                        if (r > 0.0) {
+                            n = MathHelper.clamp(n / r, -q, q);
                         }
 
-                        this.setVelocity(this.getVelocity().add(0.0, p * 0.01, 0.0));
+                        this.setVelocity(this.getVelocity().add(0.0, n * 0.01, 0.0));
                         this.yaw = MathHelper.wrapDegrees(this.yaw);
-                        double u = MathHelper.clamp(MathHelper.wrapDegrees(180.0 - MathHelper.atan2(o, q) * 180.0F / (float)Math.PI - this.yaw), -50.0, 50.0);
+                        double s = MathHelper.clamp(MathHelper.wrapDegrees(180.0 - MathHelper.atan2(m, o) * 180.0F / (float)Math.PI - this.yaw), -50.0, 50.0);
                         Vec3d vec3d3 = vec3d2.subtract(this.getX(), this.getY(), this.getZ()).normalize();
                         Vec3d vec3d4 = new Vec3d(
                                 MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)),
@@ -263,13 +271,13 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                                 -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0))
                             )
                             .normalize();
-                        float v = Math.max(((float)vec3d4.dotProduct(vec3d3) + 0.5F) / 1.5F, 0.0F);
+                        float t = Math.max(((float)vec3d4.dotProduct(vec3d3) + 0.5F) / 1.5F, 0.0F);
                         this.field_20865 *= 0.8F;
-                        this.field_20865 = (float)(this.field_20865 + u * phase.method_6847());
+                        this.field_20865 = (float)(this.field_20865 + s * phase.method_6847());
                         this.yaw = this.yaw + this.field_20865 * 0.1F;
-                        float w = (float)(2.0 / (r + 1.0));
-                        float x = 0.06F;
-                        this.updateVelocity(0.06F * (v * w + (1.0F - w)), new Vec3d(0.0, 0.0, -1.0));
+                        float u = (float)(2.0 / (p + 1.0));
+                        float v = 0.06F;
+                        this.updateVelocity(0.06F * (t * u + (1.0F - u)), new Vec3d(0.0, 0.0, -1.0));
                         if (this.slowedDownByBlock) {
                             this.move(MovementType.SELF, this.getVelocity().multiply(0.8F));
                         } else {
@@ -277,27 +285,27 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                         }
 
                         Vec3d vec3d5 = this.getVelocity().normalize();
-                        double y = 0.8 + 0.15 * (vec3d5.dotProduct(vec3d4) + 1.0) / 2.0;
-                        this.setVelocity(this.getVelocity().multiply(y, 0.91F, y));
+                        double w = 0.8 + 0.15 * (vec3d5.dotProduct(vec3d4) + 1.0) / 2.0;
+                        this.setVelocity(this.getVelocity().multiply(w, 0.91F, w));
                     }
                 }
 
                 this.bodyYaw = this.yaw;
                 Vec3d[] vec3ds = new Vec3d[this.parts.length];
 
-                for (int z = 0; z < this.parts.length; z++) {
-                    vec3ds[z] = new Vec3d(this.parts[z].getX(), this.parts[z].getY(), this.parts[z].getZ());
+                for (int x = 0; x < this.parts.length; x++) {
+                    vec3ds[x] = new Vec3d(this.parts[x].getX(), this.parts[x].getY(), this.parts[x].getZ());
                 }
 
-                float ab = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F * (float) (Math.PI / 180.0);
-                float bb = MathHelper.cos(ab);
-                float cb = MathHelper.sin(ab);
-                float db = this.yaw * (float) (Math.PI / 180.0);
-                float eb = MathHelper.sin(db);
-                float fb = MathHelper.cos(db);
-                this.movePart(this.partBody, eb * 0.5F, 0.0, -fb * 0.5F);
-                this.movePart(this.partWingRight, fb * 4.5F, 2.0, eb * 4.5F);
-                this.movePart(this.partWingLeft, fb * -4.5F, 2.0, eb * -4.5F);
+                float y = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F * (float) (Math.PI / 180.0);
+                float z = MathHelper.cos(y);
+                float ab = MathHelper.sin(y);
+                float bb = this.yaw * (float) (Math.PI / 180.0);
+                float cb = MathHelper.sin(bb);
+                float db = MathHelper.cos(bb);
+                this.movePart(this.partBody, cb * 0.5F, 0.0, -db * 0.5F);
+                this.movePart(this.partWingRight, db * 4.5F, 2.0, cb * 4.5F);
+                this.movePart(this.partWingLeft, db * -4.5F, 2.0, cb * -4.5F);
                 if (!this.world.isClient && this.hurtTime == 0) {
                     this.launchLivingEntities(
                         this.world
@@ -323,34 +331,34 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                     );
                 }
 
-                float gb = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0) - this.field_20865 * 0.01F);
-                float hb = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0) - this.field_20865 * 0.01F);
-                float ib = this.method_6820();
-                this.movePart(this.partHead, gb * 6.5F * bb, ib + cb * 6.5F, -hb * 6.5F * bb);
-                this.movePart(this.partNeck, gb * 5.5F * bb, ib + cb * 5.5F, -hb * 5.5F * bb);
+                float eb = MathHelper.sin(this.yaw * (float) (Math.PI / 180.0) - this.field_20865 * 0.01F);
+                float fb = MathHelper.cos(this.yaw * (float) (Math.PI / 180.0) - this.field_20865 * 0.01F);
+                float gb = this.method_6820();
+                this.movePart(this.partHead, eb * 6.5F * z, gb + ab * 6.5F, -fb * 6.5F * z);
+                this.movePart(this.partNeck, eb * 5.5F * z, gb + ab * 5.5F, -fb * 5.5F * z);
                 double[] ds = this.getSegmentProperties(5, 1.0F);
 
-                for (int jb = 0; jb < 3; jb++) {
+                for (int hb = 0; hb < 3; hb++) {
                     EnderDragonPart enderDragonPart = null;
-                    if (jb == 0) {
+                    if (hb == 0) {
                         enderDragonPart = this.partTail1;
                     }
 
-                    if (jb == 1) {
+                    if (hb == 1) {
                         enderDragonPart = this.partTail2;
                     }
 
-                    if (jb == 2) {
+                    if (hb == 2) {
                         enderDragonPart = this.partTail3;
                     }
 
-                    double[] es = this.getSegmentProperties(12 + jb * 2, 1.0F);
-                    float kb = this.yaw * (float) (Math.PI / 180.0) + this.wrapYawChange(es[0] - ds[0]) * (float) (Math.PI / 180.0);
-                    float lb = MathHelper.sin(kb);
-                    float mb = MathHelper.cos(kb);
-                    float nb = 1.5F;
-                    float ob = (jb + 1) * 2.0F;
-                    this.movePart(enderDragonPart, -(eb * 1.5F + lb * ob) * bb, es[1] - ds[1] - (ob + 1.5F) * cb + 1.5, (fb * 1.5F + mb * ob) * bb);
+                    double[] es = this.getSegmentProperties(12 + hb * 2, 1.0F);
+                    float ib = this.yaw * (float) (Math.PI / 180.0) + this.wrapYawChange(es[0] - ds[0]) * (float) (Math.PI / 180.0);
+                    float jb = MathHelper.sin(ib);
+                    float kb = MathHelper.cos(ib);
+                    float lb = 1.5F;
+                    float mb = (hb + 1) * 2.0F;
+                    this.movePart(enderDragonPart, -(cb * 1.5F + jb * mb) * z, es[1] - ds[1] - (mb + 1.5F) * ab + 1.5, (db * 1.5F + kb * mb) * z);
                 }
 
                 if (!this.world.isClient) {
@@ -362,13 +370,13 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                     }
                 }
 
-                for (int pb = 0; pb < this.parts.length; pb++) {
-                    this.parts[pb].prevX = vec3ds[pb].x;
-                    this.parts[pb].prevY = vec3ds[pb].y;
-                    this.parts[pb].prevZ = vec3ds[pb].z;
-                    this.parts[pb].lastRenderX = vec3ds[pb].x;
-                    this.parts[pb].lastRenderY = vec3ds[pb].y;
-                    this.parts[pb].lastRenderZ = vec3ds[pb].z;
+                for (int nb = 0; nb < this.parts.length; nb++) {
+                    this.parts[nb].prevX = vec3ds[nb].x;
+                    this.parts[nb].prevY = vec3ds[nb].y;
+                    this.parts[nb].prevZ = vec3ds[nb].z;
+                    this.parts[nb].lastRenderX = vec3ds[nb].x;
+                    this.parts[nb].lastRenderY = vec3ds[nb].y;
+                    this.parts[nb].lastRenderZ = vec3ds[nb].z;
                 }
             }
         }
@@ -902,6 +910,17 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     @Override
     public boolean canUsePortals() {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void method_33579(MobSpawnS2CPacket mobSpawnS2CPacket) {
+        super.method_33579(mobSpawnS2CPacket);
+        EnderDragonPart[] enderDragonParts = this.getBodyParts();
+
+        for (int i = 0; i < enderDragonParts.length; i++) {
+            enderDragonParts[i].setEntityId(i + mobSpawnS2CPacket.getId());
+        }
     }
 }
 

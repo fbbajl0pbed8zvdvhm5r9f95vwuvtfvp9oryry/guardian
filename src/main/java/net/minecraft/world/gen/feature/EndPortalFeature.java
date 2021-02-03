@@ -1,12 +1,11 @@
 package net.minecraft.world.gen.feature;
 
-import java.util.Random;
+import net.minecraft.class_5821;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.WallTorchBlock;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.StructureWorldAccess;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class EndPortalFeature extends Feature<DefaultFeatureConfig> {
     public static final BlockPos ORIGIN = BlockPos.ORIGIN;
@@ -17,9 +16,11 @@ public class EndPortalFeature extends Feature<DefaultFeatureConfig> {
         this.open = open;
     }
 
-    public boolean generate(
-        StructureWorldAccess structureWorldAccess, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, DefaultFeatureConfig defaultFeatureConfig
-    ) {
+    @Override
+    public boolean generate(class_5821<DefaultFeatureConfig> lvt1) {
+        BlockPos blockPos = lvt1.method_33655();
+        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+
         for (BlockPos blockPos2 : BlockPos.iterate(
             new BlockPos(blockPos.getX() - 4, blockPos.getY() - 1, blockPos.getZ() - 4),
             new BlockPos(blockPos.getX() + 4, blockPos.getY() + 32, blockPos.getZ() + 4)

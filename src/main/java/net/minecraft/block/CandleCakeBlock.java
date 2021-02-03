@@ -58,7 +58,7 @@ public class CandleCakeBlock extends AbstractCandleBlock {
         }
 
         if (isHittingCandle(hit) && player.getStackInHand(hand).isEmpty() && state.get(LIT)) {
-            extinguish(state, world, pos);
+            extinguish(player, state, world, pos);
             return ActionResult.success(world.isClient);
         }
 

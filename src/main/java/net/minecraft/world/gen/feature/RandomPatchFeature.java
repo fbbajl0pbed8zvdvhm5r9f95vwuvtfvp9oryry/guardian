@@ -2,25 +2,24 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
+import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class RandomPatchFeature extends Feature<RandomPatchFeatureConfig> {
     public RandomPatchFeature(Codec<RandomPatchFeatureConfig> codec) {
         super(codec);
     }
 
-    public boolean generate(
-        StructureWorldAccess structureWorldAccess,
-        ChunkGenerator chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        RandomPatchFeatureConfig randomPatchFeatureConfig
-    ) {
+    @Override
+    public boolean generate(class_5821<RandomPatchFeatureConfig> lvt1) {
+        RandomPatchFeatureConfig randomPatchFeatureConfig = lvt1.method_33656();
+        Random random = lvt1.method_33654();
+        BlockPos blockPos = lvt1.method_33655();
+        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
         BlockState blockState = randomPatchFeatureConfig.stateProvider.getBlockState(random, blockPos);
         BlockPos blockPos2;
         if (randomPatchFeatureConfig.project) {

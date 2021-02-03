@@ -17,6 +17,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_1297$class_5799;
 import net.minecraft.class_5630;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BedBlock;
@@ -94,6 +95,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Arm;
+import net.minecraft.util.ClickType;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
@@ -471,15 +473,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void afterSpawn() {
-        this.setPose(EntityPose.STANDING);
-        super.afterSpawn();
-        this.setHealth(this.getMaxHealth());
-        this.deathTime = 0;
-    }
-
     @Override
     protected void tickNewAi() {
         super.tickNewAi();
@@ -616,7 +609,7 @@ public abstract class PlayerEntity extends LivingEntity {
         this.resetStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_DEATH));
         this.resetStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_REST));
         this.extinguish();
-        this.setFlag(0, false);
+        this.method_33572(false);
     }
 
     @Override
@@ -1358,6 +1351,9 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.abilities;
     }
 
+    public void method_33592(ItemStack itemStack, ItemStack itemStack2, ClickType clickType) {
+    }
+
     public Either<PlayerEntity.SleepFailureReason, Unit> trySleep(BlockPos pos) {
         this.sleep(pos);
         this.sleepTimer = 0;
@@ -1747,15 +1743,15 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
+    @Override
+    protected class_1297$class_5799 method_33570() {
+        return this.abilities.flying || this.onGround && this.isSneaky() ? class_1297$class_5799.field_28630 : class_1297$class_5799.field_28633;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderName() {
         return true;
-    }
-
-    @Override
-    protected boolean canClimb() {
-        return !this.abilities.flying && (!this.onGround || !this.isSneaky());
     }
 
     public void sendAbilitiesUpdate() {
@@ -1931,6 +1927,11 @@ public abstract class PlayerEntity extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + nickname).getBytes(StandardCharsets.UTF_8));
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isPartVisible(PlayerModelPart modelPart) {
+        return (this.getDataTracker().get(PLAYER_MODEL_PARTS) & modelPart.getBitFlag()) == modelPart.getBitFlag();
+    }
+
     @Override
     public class_5630 method_32318(int i) {
         if (i >= 0 && i < this.inventory.main.size()) {
@@ -1941,9 +1942,9 @@ public abstract class PlayerEntity extends LivingEntity {
         return j >= 0 && j < this.enderChestInventory.size() ? class_5630.method_32328(this.enderChestInventory, j) : super.method_32318(i);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isPartVisible(PlayerModelPart modelPart) {
-        return (this.getDataTracker().get(PLAYER_MODEL_PARTS) & modelPart.getBitFlag()) == modelPart.getBitFlag();
+    @Override
+    public void setFireTicks(int ticks) {
+        super.setFireTicks(this.abilities.invulnerable ? Math.min(ticks, 1) : ticks);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1954,11 +1955,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean reducedDebugInfo) {
         this.reducedDebugInfo = reducedDebugInfo;
-    }
-
-    @Override
-    public void setFireTicks(int ticks) {
-        super.setFireTicks(this.abilities.invulnerable ? Math.min(ticks, 1) : ticks);
     }
 
     @Override
@@ -2074,6 +2070,11 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.abilities.flying || super.method_29500(state);
     }
 
+    @Override
+    public boolean isPlayer() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Vec3d method_30951(float f) {
@@ -2104,11 +2105,6 @@ public abstract class PlayerEntity extends LivingEntity {
             double o = this.isInSneakingPose() ? -0.2 : 0.07;
             return this.getLerpedPos(f).add(new Vec3d(d, n, o).rotateY(-h));
         }
-    }
-
-    @Override
-    public boolean isPlayer() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)

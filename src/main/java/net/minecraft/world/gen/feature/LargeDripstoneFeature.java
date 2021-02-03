@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.class_5821;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.tag.BlockTags;
@@ -13,7 +14,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.UniformFloatDistribution;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.feature.util.DripstoneColumn;
 import net.minecraft.world.gen.feature.util.DripstoneHelper;
 
@@ -22,13 +22,12 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneFeatureConfig> 
         super(codec);
     }
 
-    public boolean generate(
-        StructureWorldAccess structureWorldAccess,
-        ChunkGenerator chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        LargeDripstoneFeatureConfig largeDripstoneFeatureConfig
-    ) {
+    @Override
+    public boolean generate(class_5821<LargeDripstoneFeatureConfig> lvt1) {
+        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+        BlockPos blockPos = lvt1.method_33655();
+        LargeDripstoneFeatureConfig largeDripstoneFeatureConfig = lvt1.method_33656();
+        Random random = lvt1.method_33654();
         if (!DripstoneHelper.canGenerate(structureWorldAccess, blockPos)) {
             return false;
         }

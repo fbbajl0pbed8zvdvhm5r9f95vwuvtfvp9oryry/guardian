@@ -3,33 +3,33 @@ package net.minecraft.world.gen.feature;
 import com.mojang.serialization.Codec;
 import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.class_5821;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class NetherrackReplaceBlobsFeature extends Feature<NetherrackReplaceBlobsFeatureConfig> {
     public NetherrackReplaceBlobsFeature(Codec<NetherrackReplaceBlobsFeatureConfig> codec) {
         super(codec);
     }
 
-    public boolean generate(
-        StructureWorldAccess structureWorldAccess,
-        ChunkGenerator chunkGenerator,
-        Random random,
-        BlockPos blockPos,
-        NetherrackReplaceBlobsFeatureConfig netherrackReplaceBlobsFeatureConfig
-    ) {
+    @Override
+    public boolean generate(class_5821<NetherrackReplaceBlobsFeatureConfig> lvt1) {
+        NetherrackReplaceBlobsFeatureConfig netherrackReplaceBlobsFeatureConfig = lvt1.method_33656();
+        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+        Random random = lvt1.method_33654();
         Block block = netherrackReplaceBlobsFeatureConfig.target.getBlock();
-        BlockPos blockPos2 = method_27107(
+        BlockPos blockPos = method_27107(
             structureWorldAccess,
-            blockPos.mutableCopy().clamp(Direction.Axis.Y, structureWorldAccess.getBottomSectionLimit() + 1, structureWorldAccess.getTopHeightLimit() - 1),
+            lvt1.method_33655()
+                .mutableCopy()
+                .clamp(Direction.Axis.Y, structureWorldAccess.getBottomSectionLimit() + 1, structureWorldAccess.getTopHeightLimit() - 1),
             block
         );
-        if (blockPos2 == null) {
+        if (blockPos == null) {
             return false;
         }
 
@@ -39,14 +39,14 @@ public class NetherrackReplaceBlobsFeature extends Feature<NetherrackReplaceBlob
         int l = Math.max(i, Math.max(j, k));
         boolean bl = false;
 
-        for (BlockPos blockPos3 : BlockPos.iterateOutwards(blockPos2, i, j, k)) {
-            if (blockPos3.getManhattanDistance(blockPos2) > l) {
+        for (BlockPos blockPos2 : BlockPos.iterateOutwards(blockPos, i, j, k)) {
+            if (blockPos2.getManhattanDistance(blockPos) > l) {
                 break;
             }
 
-            BlockState blockState = structureWorldAccess.getBlockState(blockPos3);
+            BlockState blockState = structureWorldAccess.getBlockState(blockPos2);
             if (blockState.isOf(block)) {
-                this.setBlockState(structureWorldAccess, blockPos3, netherrackReplaceBlobsFeatureConfig.state);
+                this.setBlockState(structureWorldAccess, blockPos2, netherrackReplaceBlobsFeatureConfig.state);
                 bl = true;
             }
         }

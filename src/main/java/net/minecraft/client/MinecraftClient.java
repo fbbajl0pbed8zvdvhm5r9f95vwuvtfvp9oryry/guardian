@@ -465,9 +465,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         KeybindText.setTranslator(KeyBinding::getLocalizedName);
         this.dataFixer = Schemas.getFixer();
         this.toastManager = new ToastManager(this);
-        this.tutorialManager = new TutorialManager(this);
         this.thread = Thread.currentThread();
         this.options = new GameOptions(this, this.runDirectory);
+        this.tutorialManager = new TutorialManager(this, this.options);
         this.creativeHotbarStorage = new HotbarStorage(this.runDirectory, this.dataFixer);
         LOGGER.info("Backend library: {}", RenderSystem.getBackendDescription());
         WindowSettings windowSettings;
