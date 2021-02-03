@@ -274,6 +274,11 @@ public class Ocelot extends Animal {
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
     }
 
+    @Override
+    public boolean isSteppingCarefully() {
+        return this.getPose() == Pose.CROUCHING || super.isSteppingCarefully();
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Vec3 getLeashOffset() {

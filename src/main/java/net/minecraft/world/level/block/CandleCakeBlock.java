@@ -63,7 +63,7 @@ public class CandleCakeBlock extends AbstractCandleBlock {
         }
 
         if (candleHit(blockHitResult) && player.getItemInHand(interactionHand).isEmpty() && blockState.getValue(LIT)) {
-            extinguish(blockState, level, blockPos);
+            extinguish(player, blockState, level, blockPos);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 

@@ -488,7 +488,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 }
 
                 BlockState blockState = this.getBlockState(blockPos3);
-                Biome.Precipitation precipitation = this.getBiome(blockPos3).getPrecipitation();
+                Biome.Precipitation precipitation = this.getBiome(blockPos2).getPrecipitation();
+                if (precipitation == Biome.Precipitation.RAIN && biome.isColdEnoughToSnow(blockPos3)) {
+                    precipitation = Biome.Precipitation.SNOW;
+                }
+
                 blockState.getBlock().handlePrecipitation(blockState, this, blockPos3, precipitation);
             }
         }

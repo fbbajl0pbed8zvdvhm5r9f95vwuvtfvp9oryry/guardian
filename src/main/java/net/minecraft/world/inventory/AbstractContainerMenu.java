@@ -272,6 +272,7 @@ public abstract class AbstractContainerMenu {
                     itemStack = itemStack7.copy();
                 }
 
+                player.updateTutorialInventoryAction(itemStack8, slot4.getItem(), clickAction);
                 if (!itemStack8.overrideStackedOnOther(slot4, clickAction, inventory)
                     && !itemStack7.overrideOtherStackedOnMe(itemStack8, slot4, clickAction, inventory)) {
                     if (itemStack7.isEmpty()) {
