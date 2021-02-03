@@ -85,7 +85,7 @@ public class VibrationListener implements GameEventListener {
         }
 
         if (entity != null) {
-            if (GameEventTags.IGNORE_VIBRATIONS_STEPPING_CAREFULLY.contains(gameEvent) && entity.isSteppingCarefully()) {
+            if (GameEventTags.IGNORE_VIBRATIONS_SNEAKING.contains(gameEvent) && entity.isSteppingCarefully()) {
                 return false;
             }
 

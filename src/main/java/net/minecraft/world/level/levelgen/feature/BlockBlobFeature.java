@@ -5,7 +5,6 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 
 public class BlockBlobFeature extends Feature<BlockStateConfiguration> {
@@ -13,9 +12,13 @@ public class BlockBlobFeature extends Feature<BlockStateConfiguration> {
         super(codec);
     }
 
-    public boolean place(
-        WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, BlockStateConfiguration blockStateConfiguration
-    ) {
+    @Override
+    public boolean place(FeaturePlaceContext<BlockStateConfiguration> featurePlaceContext) {
+        BlockPos blockPos = featurePlaceContext.origin();
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+        Random random = featurePlaceContext.random();
+        BlockStateConfiguration blockStateConfiguration = featurePlaceContext.config();
+
         while (blockPos.getY() > worldGenLevel.getMinBuildHeight() + 3) {
             if (!worldGenLevel.isEmptyBlock(blockPos.below())) {
                 BlockState blockState = worldGenLevel.getBlockState(blockPos.below());

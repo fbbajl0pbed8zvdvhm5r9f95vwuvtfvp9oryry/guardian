@@ -9,7 +9,6 @@ import com.mojang.datafixers.types.templates.Hook.HookFunction;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 import org.apache.logging.log4j.LogManager;
@@ -309,29 +308,22 @@ public class V99 extends Schema {
     }
 
     protected static <T> T addNames(Dynamic<T> dynamic, Map<String, String> map, String string) {
-        return dynamic.update(
-                "tag",
-                dynamic2 -> dynamic2.update("BlockEntityTag", dynamic2x -> {
-                        String stringxx = dynamic.get("id").asString("");
-                        String string2 = map.get(NamespacedSchema.ensureNamespaced(stringxx));
-                        if (string2 == null) {
-                            LOGGER.warn("Unable to resolve BlockEntity for ItemStack: {}", stringxx);
-                            return dynamic2x;
-                        } else {
-                            return dynamic2x.set("id", dynamic.createString(string2));
-                        }
-                    })
-                    .update(
-                        "EntityTag",
-                        dynamic2x -> {
-                            String string2 = dynamic.get("id").asString("");
-                            return Objects.equals(NamespacedSchema.ensureNamespaced(string2), "minecraft:armor_stand")
-                                ? dynamic2x.set("id", dynamic.createString(string))
-                                : dynamic2x;
-                        }
-                    )
-            )
-            .getValue();
+        return dynamic.update("tag", dynamic2 -> dynamic2.update("BlockEntityTag", dynamic2x -> {
+            String stringxx = dynamic.get("id").asString().result().map(NamespacedSchema::ensureNamespaced).orElse("minecraft:air");
+            if (!"minecraft:air".equals(stringxx)) {
+                String string2 = map.get(stringxx);
+                if (string2 != null) {
+                    return dynamic2x.set("id", dynamic.createString(string2));
+                }
+
+                LOGGER.warn("Unable to resolve BlockEntity for ItemStack: {}", stringxx);
+            }
+
+            return dynamic2x;
+        }).update("EntityTag", dynamic2x -> {
+            String string2 = dynamic.get("id").asString("");
+            return "minecraft:armor_stand".equals(NamespacedSchema.ensureNamespaced(string2)) ? dynamic2x.set("id", dynamic.createString(string)) : dynamic2x;
+        })).getValue();
     }
 }
 
