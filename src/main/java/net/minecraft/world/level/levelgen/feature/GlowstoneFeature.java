@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class GlowstoneFeature extends Feature<NoneFeatureConfiguration> {
@@ -15,7 +14,10 @@ public class GlowstoneFeature extends Feature<NoneFeatureConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+        BlockPos blockPos = featurePlaceContext.origin();
+        Random random = featurePlaceContext.random();
         if (!worldGenLevel.isEmptyBlock(blockPos)) {
             return false;
         } else {
@@ -29,11 +31,11 @@ public class GlowstoneFeature extends Feature<NoneFeatureConfiguration> {
                     BlockPos blockPos2 = blockPos.offset(random.nextInt(8) - random.nextInt(8), -random.nextInt(12), random.nextInt(8) - random.nextInt(8));
                     if (worldGenLevel.getBlockState(blockPos2).isAir()) {
                         int j = 0;
-                        Direction[] var10 = Direction.values();
-                        int var11 = var10.length;
+                        Direction[] var9 = Direction.values();
+                        int var10 = var9.length;
 
-                        for(int var12 = 0; var12 < var11; ++var12) {
-                            Direction direction = var10[var12];
+                        for(int var11 = 0; var11 < var10; ++var11) {
+                            Direction direction = var9[var11];
                             if (worldGenLevel.getBlockState(blockPos2.relative(direction)).is(Blocks.GLOWSTONE)) {
                                 ++j;
                             }

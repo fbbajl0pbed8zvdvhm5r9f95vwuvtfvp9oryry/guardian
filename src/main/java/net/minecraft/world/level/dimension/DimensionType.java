@@ -76,8 +76,8 @@ public class DimensionType {
     private final transient float[] brightnessRamp;
 
     private static DataResult<DimensionType> guardY(DimensionType dimensionType) {
-        if (dimensionType.minY() + dimensionType.height() > MAX_Y) {
-            return DataResult.error("min_y + height cannot be higher than: " + MAX_Y);
+        if (dimensionType.minY() + dimensionType.height() > MAX_Y + 1) {
+            return DataResult.error("min_y + height cannot be higher than: " + (MAX_Y + 1));
         } else if (dimensionType.logicalHeight() > dimensionType.height()) {
             return DataResult.error("logical_height cannot be higher than height");
         } else if (dimensionType.height() % 16 != 0) {
@@ -302,9 +302,9 @@ public class DimensionType {
 
     static {
         BITS_FOR_Y = BlockPos.PACKED_Y_LENGTH;
-        Y_SIZE = 1 << BITS_FOR_Y;
+        Y_SIZE = (1 << BITS_FOR_Y) - 32;
         MAX_Y = (Y_SIZE >> 1) - 1;
-        MIN_Y = ~MAX_Y;
+        MIN_Y = MAX_Y - Y_SIZE + 1;
         OVERWORLD_EFFECTS = new ResourceLocation("overworld");
         NETHER_EFFECTS = new ResourceLocation("the_nether");
         END_EFFECTS = new ResourceLocation("the_end");

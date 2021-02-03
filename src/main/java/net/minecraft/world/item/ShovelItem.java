@@ -48,7 +48,7 @@ public class ShovelItem extends DiggerItem {
                     level.levelEvent((Player)null, 1009, blockPos, 0);
                 }
 
-                CampfireBlock.dowse(level, blockPos, blockState);
+                CampfireBlock.dowse(useOnContext.getPlayer(), level, blockPos, blockState);
                 blockState3 = (BlockState)blockState.setValue(CampfireBlock.LIT, false);
             }
 

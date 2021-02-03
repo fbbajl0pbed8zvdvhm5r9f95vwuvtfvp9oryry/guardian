@@ -73,7 +73,7 @@ public class BatModel extends HierarchicalModel<Bat> {
             this.leftWing.setPos(0.0F, 0.0F, 0.0F);
             this.body.xRot = 0.7853982F + Mth.cos(h * 0.1F) * 0.15F;
             this.body.yRot = 0.0F;
-            this.rightWing.yRot = Mth.cos(h * 1.3F) * 3.1415927F * 0.25F;
+            this.rightWing.yRot = Mth.cos(h * 74.48451F * 0.017453292F) * 3.1415927F * 0.25F;
             this.leftWing.yRot = -this.rightWing.yRot;
             this.rightWingTip.yRot = this.rightWing.yRot * 0.5F;
             this.leftWingTip.yRot = -this.rightWing.yRot * 0.5F;

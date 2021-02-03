@@ -13,6 +13,7 @@ public class PlayerCloudParticle extends TextureSheetParticle {
 
     private PlayerCloudParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
         super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+        this.friction = 0.96F;
         this.sprites = spriteSet;
         float j = 2.5F;
         this.xd *= 0.10000000149011612;
@@ -41,17 +42,9 @@ public class PlayerCloudParticle extends TextureSheetParticle {
     }
 
     public void tick() {
-        this.xo = this.x;
-        this.yo = this.y;
-        this.zo = this.z;
-        if (this.age++ >= this.lifetime) {
-            this.remove();
-        } else {
+        super.tick();
+        if (!this.removed) {
             this.setSpriteFromAge(this.sprites);
-            this.move(this.xd, this.yd, this.zd);
-            this.xd *= 0.9599999785423279;
-            this.yd *= 0.9599999785423279;
-            this.zd *= 0.9599999785423279;
             Player player = this.level.getNearestPlayer(this.x, this.y, this.z, 2.0, false);
             if (player != null) {
                 double d = player.getY();
@@ -61,13 +54,8 @@ public class PlayerCloudParticle extends TextureSheetParticle {
                     this.setPos(this.x, this.y, this.z);
                 }
             }
-
-            if (this.onGround) {
-                this.xd *= 0.699999988079071;
-                this.zd *= 0.699999988079071;
-            }
-
         }
+
     }
 
     @Environment(EnvType.CLIENT)

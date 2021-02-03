@@ -81,7 +81,7 @@ public class BeeModel<T extends Bee> extends AgeableListModel<T> {
             this.midLeg.xRot = 0.0F;
             this.backLeg.xRot = 0.0F;
         } else {
-            l = h * 2.1F;
+            l = h * 120.32113F * 0.017453292F;
             this.rightWing.yRot = 0.0F;
             this.rightWing.zRot = Mth.cos(l) * 3.1415927F * 0.15F;
             this.leftWing.xRot = this.rightWing.xRot;

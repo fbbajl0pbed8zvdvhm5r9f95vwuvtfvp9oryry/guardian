@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -27,7 +28,7 @@ public class ShipwreckFeature extends StructureFeature<ShipwreckConfiguration> {
             super(structureFeature, i, j, boundingBox, k, l);
         }
 
-        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome, ShipwreckConfiguration shipwreckConfiguration) {
+        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome, ShipwreckConfiguration shipwreckConfiguration, LevelHeightAccessor levelHeightAccessor) {
             Rotation rotation = Rotation.getRandom(this.random);
             BlockPos blockPos = new BlockPos(SectionPos.sectionToBlockCoord(i), 90, SectionPos.sectionToBlockCoord(j));
             ShipwreckPieces.addPieces(structureManager, blockPos, rotation, this.pieces, this.random, shipwreckConfiguration);

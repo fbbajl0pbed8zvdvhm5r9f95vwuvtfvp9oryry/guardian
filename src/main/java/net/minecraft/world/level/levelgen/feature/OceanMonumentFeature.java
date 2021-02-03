@@ -11,6 +11,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -35,29 +36,29 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
         return false;
     }
 
-    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, WorldgenRandom worldgenRandom, int i, int j, Biome biome, ChunkPos chunkPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, WorldgenRandom worldgenRandom, int i, int j, Biome biome, ChunkPos chunkPos, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor) {
         Set<Biome> set = biomeSource.getBiomesWithin(SectionPos.sectionToBlockCoord(i, 9), chunkGenerator.getSeaLevel(), SectionPos.sectionToBlockCoord(j, 9), 16);
-        Iterator var12 = set.iterator();
+        Iterator var13 = set.iterator();
 
         Biome biome2;
         do {
-            if (!var12.hasNext()) {
+            if (!var13.hasNext()) {
                 Set<Biome> set2 = biomeSource.getBiomesWithin(SectionPos.sectionToBlockCoord(i, 9), chunkGenerator.getSeaLevel(), SectionPos.sectionToBlockCoord(j, 9), 29);
-                Iterator var16 = set2.iterator();
+                Iterator var17 = set2.iterator();
 
                 Biome biome3;
                 do {
-                    if (!var16.hasNext()) {
+                    if (!var17.hasNext()) {
                         return true;
                     }
 
-                    biome3 = (Biome)var16.next();
+                    biome3 = (Biome)var17.next();
                 } while(biome3.getBiomeCategory() == Biome.BiomeCategory.OCEAN || biome3.getBiomeCategory() == Biome.BiomeCategory.RIVER);
 
                 return false;
             }
 
-            biome2 = (Biome)var12.next();
+            biome2 = (Biome)var13.next();
         } while(biome2.getGenerationSettings().isValidStart(this));
 
         return false;
@@ -82,7 +83,7 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
             super(structureFeature, i, j, boundingBox, k, l);
         }
 
-        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome, NoneFeatureConfiguration noneFeatureConfiguration) {
+        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor) {
             this.generatePieces(i, j);
         }
 

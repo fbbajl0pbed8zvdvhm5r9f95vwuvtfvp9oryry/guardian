@@ -81,6 +81,7 @@ import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.item.AxeItem;
@@ -450,14 +451,6 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void resetPos() {
-        this.setPose(Pose.STANDING);
-        super.resetPos();
-        this.setHealth(this.getMaxHealth());
-        this.deathTime = 0;
-    }
-
     protected void serverAiStep() {
         super.serverAiStep();
         this.updateSwingTime();
@@ -578,7 +571,7 @@ public abstract class Player extends LivingEntity {
         this.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_DEATH));
         this.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
         this.clearFire();
-        this.setSharedFlag(0, false);
+        this.setSharedFlagOnFire(false);
     }
 
     protected void dropEquipment() {
@@ -1268,6 +1261,9 @@ public abstract class Player extends LivingEntity {
         return this.abilities;
     }
 
+    public void updateTutorialInventoryAction(ItemStack itemStack, ItemStack itemStack2, ClickAction clickAction) {
+    }
+
     public Either<BedSleepingProblem, Unit> startSleepInBed(BlockPos blockPos) {
         this.startSleeping(blockPos);
         this.sleepCounter = 0;
@@ -1646,13 +1642,13 @@ public abstract class Player extends LivingEntity {
         return true;
     }
 
+    protected Entity.MovementEmission getMovementEmission() {
+        return this.abilities.flying || this.onGround && this.isDiscrete() ? Entity.MovementEmission.NONE : Entity.MovementEmission.ALL;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldShowName() {
         return true;
-    }
-
-    protected boolean isMovementNoisy() {
-        return !this.abilities.flying && (!this.onGround || !this.isDiscrete());
     }
 
     public void onUpdateAbilities() {
@@ -1678,20 +1674,20 @@ public abstract class Player extends LivingEntity {
 
     public void setItemSlot(EquipmentSlot equipmentSlot, ItemStack itemStack) {
         if (equipmentSlot == EquipmentSlot.MAINHAND) {
-            this.playEquipSound(itemStack);
+            this.equipEventAndSound(itemStack);
             this.inventory.items.set(this.inventory.selected, itemStack);
         } else if (equipmentSlot == EquipmentSlot.OFFHAND) {
-            this.playEquipSound(itemStack);
+            this.equipEventAndSound(itemStack);
             this.inventory.offhand.set(0, itemStack);
         } else if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR) {
-            this.playEquipSound(itemStack);
+            this.equipEventAndSound(itemStack);
             this.inventory.armor.set(equipmentSlot.getIndex(), itemStack);
         }
 
     }
 
     public boolean addItem(ItemStack itemStack) {
-        this.playEquipSound(itemStack);
+        this.equipEventAndSound(itemStack);
         return this.inventory.add(itemStack);
     }
 
@@ -1815,6 +1811,11 @@ public abstract class Player extends LivingEntity {
         return UUID.nameUUIDFromBytes(("OfflinePlayer:" + string).getBytes(StandardCharsets.UTF_8));
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
+        return ((Byte)this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
+    }
+
     public SlotAccess getSlot(int i) {
         if (i >= 0 && i < this.inventory.items.size()) {
             return SlotAccess.forContainer(this.inventory, i);
@@ -1824,9 +1825,8 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartShown(PlayerModelPart playerModelPart) {
-        return ((Byte)this.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION) & playerModelPart.getMask()) == playerModelPart.getMask();
+    public void setRemainingFireTicks(int i) {
+        super.setRemainingFireTicks(this.abilities.invulnerable ? Math.min(i, 1) : i);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1837,10 +1837,6 @@ public abstract class Player extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    public void setRemainingFireTicks(int i) {
-        super.setRemainingFireTicks(this.abilities.invulnerable ? Math.min(i, 1) : i);
     }
 
     public HumanoidArm getMainArm() {
@@ -1946,6 +1942,10 @@ public abstract class Player extends LivingEntity {
         return this.abilities.flying || super.shouldRemoveSoulSpeed(blockState);
     }
 
+    public boolean isAlwaysTicking() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public Vec3 getRopeHoldPosition(float f) {
         double d = 0.22 * (this.getMainArm() == HumanoidArm.RIGHT ? -1.0 : 1.0);
@@ -1976,10 +1976,6 @@ public abstract class Player extends LivingEntity {
 
             return this.getPosition(f).add((new Vec3(d, -0.11, 0.85)).zRot(-m).xRot(-g).yRot(-h));
         }
-    }
-
-    public boolean isAlwaysTicking() {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)

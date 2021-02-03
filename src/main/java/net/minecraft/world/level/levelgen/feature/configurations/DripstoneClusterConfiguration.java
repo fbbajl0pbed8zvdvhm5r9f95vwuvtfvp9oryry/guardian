@@ -30,8 +30,8 @@ public class DripstoneClusterConfiguration implements FeatureConfiguration {
             return dripstoneClusterConfiguration.wetnessDeviation;
         }), Codec.floatRange(0.0F, 1.0F).fieldOf("chance_of_dripstone_column_at_max_distance_from_center").forGetter((dripstoneClusterConfiguration) -> {
             return dripstoneClusterConfiguration.chanceOfDripstoneColumnAtMaxDistanceFromCenter;
-        }), Codec.intRange(1, 64).fieldOf("max_distance_from_center_affecting_chance_of_dripstone_column").forGetter((dripstoneClusterConfiguration) -> {
-            return dripstoneClusterConfiguration.maxDistanceFromCenterAffectingChanceOfDripstoneColumn;
+        }), Codec.intRange(1, 64).fieldOf("max_distance_from_edge_affecting_chance_of_dripstone_column").forGetter((dripstoneClusterConfiguration) -> {
+            return dripstoneClusterConfiguration.maxDistanceFromEdgeAffectingChanceOfDripstoneColumn;
         }), Codec.intRange(1, 64).fieldOf("max_distance_from_center_affecting_height_bias").forGetter((dripstoneClusterConfiguration) -> {
             return dripstoneClusterConfiguration.maxDistanceFromCenterAffectingHeightBias;
         })).apply(instance, (Function13)(DripstoneClusterConfiguration::new));
@@ -47,7 +47,7 @@ public class DripstoneClusterConfiguration implements FeatureConfiguration {
     public final float wetnessMean;
     public final float wetnessDeviation;
     public final float chanceOfDripstoneColumnAtMaxDistanceFromCenter;
-    public final int maxDistanceFromCenterAffectingChanceOfDripstoneColumn;
+    public final int maxDistanceFromEdgeAffectingChanceOfDripstoneColumn;
     public final int maxDistanceFromCenterAffectingHeightBias;
 
     public DripstoneClusterConfiguration(int i, UniformInt uniformInt, UniformInt uniformInt2, int j, int k, UniformInt uniformInt3, UniformFloat uniformFloat, UniformFloat uniformFloat2, float f, float g, float h, int l, int m) {
@@ -62,7 +62,7 @@ public class DripstoneClusterConfiguration implements FeatureConfiguration {
         this.wetnessMean = f;
         this.wetnessDeviation = g;
         this.chanceOfDripstoneColumnAtMaxDistanceFromCenter = h;
-        this.maxDistanceFromCenterAffectingChanceOfDripstoneColumn = l;
+        this.maxDistanceFromEdgeAffectingChanceOfDripstoneColumn = l;
         this.maxDistanceFromCenterAffectingHeightBias = m;
     }
 }

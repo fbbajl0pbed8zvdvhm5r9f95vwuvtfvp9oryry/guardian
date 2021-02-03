@@ -154,6 +154,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return (LevelChunk)this.getChunk(i, j, ChunkStatus.FULL);
     }
 
+    @Nullable
     public ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
         ChunkAccess chunkAccess = this.getChunkSource().getChunk(i, j, chunkStatus, bl);
         if (chunkAccess == null && bl) {

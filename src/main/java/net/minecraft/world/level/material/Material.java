@@ -147,7 +147,7 @@ public final class Material {
         EGG = (new Builder(MaterialColor.PLANT)).destroyOnPush().build();
         CAKE = (new Builder(MaterialColor.NONE)).destroyOnPush().build();
         AMETHYST = (new Builder(MaterialColor.COLOR_PURPLE)).notSolidBlocking().destroyOnPush().build();
-        POWDER_SNOW = (new Builder(MaterialColor.SNOW)).nonSolid().noCollider().destroyOnPush().build();
+        POWDER_SNOW = (new Builder(MaterialColor.SNOW)).nonSolid().noCollider().build();
     }
 
     public static class Builder {

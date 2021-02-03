@@ -130,7 +130,7 @@ public class JigsawBlockEntity extends BlockEntity {
         structureTemplate.fillFromWorld(serverLevel, blockPos, new BlockPos(1, 1, 1), false, (Block)null);
         StructurePoolElement structurePoolElement = new SinglePoolElement(structureTemplate);
         PoolElementStructurePiece poolElementStructurePiece = new PoolElementStructurePiece(structureManager, structurePoolElement, blockPos, 1, Rotation.NONE, new BoundingBox(blockPos, blockPos));
-        JigsawPlacement.addPieces(serverLevel.registryAccess(), poolElementStructurePiece, i, PoolElementStructurePiece::new, chunkGenerator, structureManager, list, random);
+        JigsawPlacement.addPieces(serverLevel.registryAccess(), poolElementStructurePiece, i, PoolElementStructurePiece::new, chunkGenerator, structureManager, list, random, serverLevel);
         Iterator var13 = list.iterator();
 
         while(var13.hasNext()) {

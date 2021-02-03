@@ -85,8 +85,8 @@ public class FallingBlockEntity extends Entity {
         return (BlockPos)this.entityData.get(DATA_START_POS);
     }
 
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.NONE;
     }
 
     protected void defineSynchedData() {

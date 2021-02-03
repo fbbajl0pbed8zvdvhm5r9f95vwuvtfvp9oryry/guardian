@@ -148,11 +148,15 @@ public abstract class BaseFireBlock extends Block {
         return level.dimension() == Level.OVERWORLD || level.dimension() == Level.NETHER;
     }
 
+    protected void spawnDestroyParticles(Level level, Player player, BlockPos blockPos, BlockState blockState) {
+    }
+
     public void playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
         if (!level.isClientSide()) {
             level.levelEvent((Player)null, 1009, blockPos, 0);
         }
 
+        super.playerWillDestroy(level, blockPos, blockState, player);
     }
 
     public static boolean canBePlacedAt(Level level, BlockPos blockPos, Direction direction) {

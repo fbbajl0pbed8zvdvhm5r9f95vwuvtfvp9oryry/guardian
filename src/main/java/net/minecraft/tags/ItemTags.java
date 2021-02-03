@@ -47,6 +47,7 @@ public final class ItemTags {
     public static final Tag.Named<Item> PIGLIN_LOVED;
     public static final Tag.Named<Item> IGNORED_BY_PIGLIN_BABIES;
     public static final Tag.Named<Item> PIGLIN_FOOD;
+    public static final Tag.Named<Item> FOX_FOOD;
     public static final Tag.Named<Item> GOLD_ORES;
     public static final Tag.Named<Item> NON_FLAMMABLE_WOOD;
     public static final Tag.Named<Item> SOUL_FIRE_BASE_BLOCKS;
@@ -118,6 +119,7 @@ public final class ItemTags {
         PIGLIN_LOVED = bind("piglin_loved");
         IGNORED_BY_PIGLIN_BABIES = bind("ignored_by_piglin_babies");
         PIGLIN_FOOD = bind("piglin_food");
+        FOX_FOOD = bind("fox_food");
         GOLD_ORES = bind("gold_ores");
         NON_FLAMMABLE_WOOD = bind("non_flammable_wood");
         SOUL_FIRE_BASE_BLOCKS = bind("soul_fire_base_blocks");

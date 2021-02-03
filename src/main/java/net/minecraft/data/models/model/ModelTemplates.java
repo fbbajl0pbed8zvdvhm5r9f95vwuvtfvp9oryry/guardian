@@ -97,6 +97,7 @@ public class ModelTemplates {
     public static final ModelTemplate CAULDRON_LEVEL1;
     public static final ModelTemplate CAULDRON_LEVEL2;
     public static final ModelTemplate CAULDRON_FULL;
+    public static final ModelTemplate AZALEA;
     public static final ModelTemplate FLAT_ITEM;
     public static final ModelTemplate FLAT_HANDHELD_ITEM;
     public static final ModelTemplate FLAT_HANDHELD_ROD_ITEM;
@@ -223,6 +224,7 @@ public class ModelTemplates {
         CAULDRON_LEVEL1 = create("template_cauldron_level1", TextureSlot.CONTENT, TextureSlot.INSIDE, TextureSlot.PARTICLE, TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
         CAULDRON_LEVEL2 = create("template_cauldron_level2", TextureSlot.CONTENT, TextureSlot.INSIDE, TextureSlot.PARTICLE, TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
         CAULDRON_FULL = create("template_cauldron_full", TextureSlot.CONTENT, TextureSlot.INSIDE, TextureSlot.PARTICLE, TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
+        AZALEA = create("template_azalea", TextureSlot.TOP, TextureSlot.SIDE);
         FLAT_ITEM = createItem("generated", TextureSlot.LAYER0);
         FLAT_HANDHELD_ITEM = createItem("handheld", TextureSlot.LAYER0);
         FLAT_HANDHELD_ROD_ITEM = createItem("handheld_rod", TextureSlot.LAYER0);

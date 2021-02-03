@@ -44,6 +44,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 public class Phantom extends FlyingMob implements Enemy {
+    public static final int TICKS_PER_FLAP = Mth.ceil(24.166098F);
     private static final EntityDataAccessor<Integer> ID_SIZE;
     private Vec3 moveTargetPoint;
     private BlockPos anchorPoint;
@@ -57,6 +58,10 @@ public class Phantom extends FlyingMob implements Enemy {
         this.xpReward = 5;
         this.moveControl = new PhantomMoveControl(this);
         this.lookControl = new PhantomLookControl(this);
+    }
+
+    public boolean isFlapping() {
+        return (this.getUniqueFlapTickOffset() + this.tickCount) % TICKS_PER_FLAP == 0;
     }
 
     protected BodyRotationControl createBodyControl() {
@@ -100,6 +105,10 @@ public class Phantom extends FlyingMob implements Enemy {
         super.onSyncedDataUpdated(entityDataAccessor);
     }
 
+    public int getUniqueFlapTickOffset() {
+        return this.getId() * 3;
+    }
+
     protected boolean shouldDespawnInPeaceful() {
         return true;
     }
@@ -107,8 +116,8 @@ public class Phantom extends FlyingMob implements Enemy {
     public void tick() {
         super.tick();
         if (this.level.isClientSide) {
-            float f = Mth.cos((float)(this.getId() * 3 + this.tickCount) * 0.13F + 3.1415927F);
-            float g = Mth.cos((float)(this.getId() * 3 + this.tickCount + 1) * 0.13F + 3.1415927F);
+            float f = Mth.cos((float)(this.getUniqueFlapTickOffset() + this.tickCount) * 7.448451F + 3.1415927F);
+            float g = Mth.cos((float)(this.getUniqueFlapTickOffset() + this.tickCount + 1) * 7.448451F + 3.1415927F);
             if (f > 0.0F && g <= 0.0F) {
                 this.level.playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.PHANTOM_FLAP, this.getSoundSource(), 0.95F + this.random.nextFloat() * 0.05F, 0.95F + this.random.nextFloat() * 0.05F, false);
             }

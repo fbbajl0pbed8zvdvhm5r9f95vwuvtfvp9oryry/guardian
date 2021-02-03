@@ -342,44 +342,48 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
             this.minecraft.setScreen(new ConfirmScreen((bl) -> {
                 if (bl) {
                     this.minecraft.setScreen(new ProgressScreen());
-                    LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
-                    String string = this.summary.getLevelId();
-
-                    try {
-                        LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess(string);
-                        Throwable var5 = null;
-
-                        try {
-                            levelStorageAccess.deleteLevel();
-                        } catch (Throwable var15) {
-                            var5 = var15;
-                            throw var15;
-                        } finally {
-                            if (levelStorageAccess != null) {
-                                if (var5 != null) {
-                                    try {
-                                        levelStorageAccess.close();
-                                    } catch (Throwable var14) {
-                                        var5.addSuppressed(var14);
-                                    }
-                                } else {
-                                    levelStorageAccess.close();
-                                }
-                            }
-
-                        }
-                    } catch (IOException var17) {
-                        SystemToast.onWorldDeleteFailure(this.minecraft, string);
-                        WorldSelectionList.LOGGER.error((String)"Failed to delete world {}", (Object)string, (Object)var17);
-                    }
-
-                    WorldSelectionList.this.refreshList(() -> {
-                        return this.screen.searchBox.getValue();
-                    }, true);
+                    this.doDeleteWorld();
                 }
 
                 this.minecraft.setScreen(this.screen);
             }, new TranslatableComponent("selectWorld.deleteQuestion"), new TranslatableComponent("selectWorld.deleteWarning", new Object[]{this.summary.getLevelName()}), new TranslatableComponent("selectWorld.deleteButton"), CommonComponents.GUI_CANCEL));
+        }
+
+        public void doDeleteWorld() {
+            LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
+            String string = this.summary.getLevelId();
+
+            try {
+                LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess(string);
+                Throwable var4 = null;
+
+                try {
+                    levelStorageAccess.deleteLevel();
+                } catch (Throwable var14) {
+                    var4 = var14;
+                    throw var14;
+                } finally {
+                    if (levelStorageAccess != null) {
+                        if (var4 != null) {
+                            try {
+                                levelStorageAccess.close();
+                            } catch (Throwable var13) {
+                                var4.addSuppressed(var13);
+                            }
+                        } else {
+                            levelStorageAccess.close();
+                        }
+                    }
+
+                }
+            } catch (IOException var16) {
+                SystemToast.onWorldDeleteFailure(this.minecraft, string);
+                WorldSelectionList.LOGGER.error((String)"Failed to delete world {}", (Object)string, (Object)var16);
+            }
+
+            WorldSelectionList.this.refreshList(() -> {
+                return this.screen.searchBox.getValue();
+            }, true);
         }
 
         public void editWorld() {

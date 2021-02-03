@@ -51,7 +51,7 @@ public class CandleBlock extends AbstractCandleBlock implements SimpleWaterlogge
 
     public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         if (player.getItemInHand(interactionHand).isEmpty() && (Boolean)blockState.getValue(LIT)) {
-            extinguish(blockState, level, blockPos);
+            extinguish(player, blockState, level, blockPos);
             return InteractionResult.sidedSuccess(level.isClientSide);
         } else {
             return InteractionResult.PASS;
@@ -107,7 +107,7 @@ public class CandleBlock extends AbstractCandleBlock implements SimpleWaterlogge
         if (!(Boolean)blockState.getValue(WATERLOGGED) && fluidState.getType() == Fluids.WATER) {
             BlockState blockState2 = (BlockState)blockState.setValue(WATERLOGGED, true);
             if ((Boolean)blockState.getValue(LIT)) {
-                extinguish(blockState2, levelAccessor, blockPos);
+                extinguish((Player)null, blockState2, levelAccessor, blockPos);
             } else {
                 levelAccessor.setBlock(blockPos, blockState2, 3);
             }

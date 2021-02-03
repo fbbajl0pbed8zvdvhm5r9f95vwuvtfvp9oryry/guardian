@@ -479,7 +479,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 }
 
                 BlockState blockState = this.getBlockState(blockPos3);
-                Biome.Precipitation precipitation = this.getBiome(blockPos3).getPrecipitation();
+                Biome.Precipitation precipitation = this.getBiome(blockPos2).getPrecipitation();
+                if (precipitation == Biome.Precipitation.RAIN && biome.isColdEnoughToSnow(blockPos3)) {
+                    precipitation = Biome.Precipitation.SNOW;
+                }
+
                 blockState.getBlock().handlePrecipitation(blockState, this, blockPos3, precipitation);
             }
         }
@@ -1232,8 +1236,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var153) {
-                        var4.addSuppressed(var153);
+                    } catch (Throwable var151) {
+                        var4.addSuppressed(var151);
                     }
                 } else {
                     writer.close();
@@ -1257,8 +1261,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var169 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var149) {
-                        var169.addSuppressed(var149);
+                    } catch (Throwable var152) {
+                        var169.addSuppressed(var152);
                     }
                 } else {
                     writer2.close();
@@ -1329,8 +1333,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var151) {
-                        var8.addSuppressed(var151);
+                    } catch (Throwable var149) {
+                        var8.addSuppressed(var149);
                     }
                 } else {
                     writer5.close();
@@ -1353,8 +1357,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var9 != null) {
                     try {
                         writer6.close();
-                    } catch (Throwable var152) {
-                        var9.addSuppressed(var152);
+                    } catch (Throwable var153) {
+                        var9.addSuppressed(var153);
                     }
                 } else {
                     writer6.close();

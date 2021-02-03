@@ -22,10 +22,7 @@ public class SoulParticle extends RisingParticle {
 
     public void tick() {
         super.tick();
-        if (!this.removed) {
-            this.setSpriteFromAge(this.sprites);
-        }
-
+        this.setSpriteFromAge(this.sprites);
     }
 
     @Environment(EnvType.CLIENT)

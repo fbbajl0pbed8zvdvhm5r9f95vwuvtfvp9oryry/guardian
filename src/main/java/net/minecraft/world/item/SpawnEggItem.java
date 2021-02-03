@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -81,6 +82,7 @@ public class SpawnEggItem extends Item {
             EntityType<?> entityType2 = this.getType(itemStack.getTag());
             if (entityType2.spawn((ServerLevel)level, itemStack, useOnContext.getPlayer(), blockPos3, MobSpawnType.SPAWN_EGG, true, !Objects.equals(blockPos, blockPos3) && direction == Direction.UP) != null) {
                 itemStack.shrink(1);
+                level.gameEvent(useOnContext.getPlayer(), GameEvent.ENTITY_PLACE, blockPos);
             }
 
             return InteractionResult.CONSUME;
@@ -109,6 +111,7 @@ public class SpawnEggItem extends Item {
                     }
 
                     player.awardStat(Stats.ITEM_USED.get(this));
+                    level.gameEvent(GameEvent.ENTITY_PLACE, player);
                     return InteractionResultHolder.consume(itemStack);
                 }
             } else {

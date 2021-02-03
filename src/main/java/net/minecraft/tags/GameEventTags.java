@@ -6,7 +6,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 public class GameEventTags {
     protected static final StaticTagHelper<GameEvent> HELPER;
     public static final Tag.Named<GameEvent> VIBRATIONS;
-    public static final Tag.Named<GameEvent> IGNORE_VIBRATIONS_STEPPING_CAREFULLY;
+    public static final Tag.Named<GameEvent> IGNORE_VIBRATIONS_SNEAKING;
 
     private static Tag.Named<GameEvent> bind(String string) {
         return HELPER.bind(string);
@@ -15,7 +15,7 @@ public class GameEventTags {
     static {
         HELPER = StaticTags.create(Registry.GAME_EVENT_REGISTRY, "tags/game_events");
         VIBRATIONS = bind("vibrations");
-        IGNORE_VIBRATIONS_STEPPING_CAREFULLY = bind("ignore_vibrations_stepping_carefully");
+        IGNORE_VIBRATIONS_SNEAKING = bind("ignore_vibrations_sneaking");
     }
 }
 

@@ -200,8 +200,12 @@ public final class Biome {
         }
     }
 
+    public boolean isColdEnoughToSnow(BlockPos blockPos) {
+        return this.getTemperature(blockPos) < 0.15F;
+    }
+
     public boolean shouldSnow(LevelReader levelReader, BlockPos blockPos) {
-        if (this.getTemperature(blockPos) >= 0.15F) {
+        if (!this.isColdEnoughToSnow(blockPos)) {
             return false;
         } else {
             if (blockPos.getY() >= levelReader.getMinBuildHeight() && blockPos.getY() < levelReader.getMaxBuildHeight() && levelReader.getBrightness(LightLayer.BLOCK, blockPos) < 10) {
@@ -239,7 +243,7 @@ public final class Biome {
                     try {
                         int q = worldGenRegion.getMinBuildHeight() + 1;
                         structureFeatureManager.startsForFeature(SectionPos.of(blockPos), structureFeature).forEach((structureStart) -> {
-                            structureStart.placeInChunk(worldGenRegion, structureFeatureManager, chunkGenerator, worldgenRandom, new BoundingBox(o, q, p, o + 15, worldGenRegion.getMaxBuildHeight(), p + 15), new ChunkPos(m, n));
+                            structureStart.placeInChunk(worldGenRegion, structureFeatureManager, chunkGenerator, worldgenRandom, new BoundingBox(o, q, p, o + 15, worldGenRegion.getMaxBuildHeight() - 1, p + 15), new ChunkPos(m, n));
                         });
                     } catch (Exception var21) {
                         CrashReport crashReport = CrashReport.forThrowable(var21, "Feature placement");
@@ -272,6 +276,12 @@ public final class Biome {
 
     }
 
+    public void buildSurfaceAt(Random random, ChunkAccess chunkAccess, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, long m) {
+        ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder = (ConfiguredSurfaceBuilder)this.generationSettings.getSurfaceBuilder().get();
+        configuredSurfaceBuilder.initNoise(m);
+        configuredSurfaceBuilder.apply(random, chunkAccess, this, i, j, k, d, blockState, blockState2, l, m);
+    }
+
     @Environment(EnvType.CLIENT)
     public int getFogColor() {
         return this.specialEffects.getFogColor();
@@ -302,12 +312,6 @@ public final class Biome {
         return FoliageColor.get(d, e);
     }
 
-    public void buildSurfaceAt(Random random, ChunkAccess chunkAccess, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, long m) {
-        ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder = (ConfiguredSurfaceBuilder)this.generationSettings.getSurfaceBuilder().get();
-        configuredSurfaceBuilder.initNoise(m);
-        configuredSurfaceBuilder.apply(random, chunkAccess, this, i, j, k, d, blockState, blockState2, l, m);
-    }
-
     public final float getDepth() {
         return this.depth;
     }
@@ -326,6 +330,10 @@ public final class Biome {
 
     public BiomeSpecialEffects getSpecialEffects() {
         return this.specialEffects;
+    }
+
+    public final BiomeCategory getBiomeCategory() {
+        return this.biomeCategory;
     }
 
     @Environment(EnvType.CLIENT)
@@ -361,10 +369,6 @@ public final class Biome {
     @Environment(EnvType.CLIENT)
     public Optional<Music> getBackgroundMusic() {
         return this.specialEffects.getBackgroundMusic();
-    }
-
-    public final BiomeCategory getBiomeCategory() {
-        return this.biomeCategory;
     }
 
     public String toString() {

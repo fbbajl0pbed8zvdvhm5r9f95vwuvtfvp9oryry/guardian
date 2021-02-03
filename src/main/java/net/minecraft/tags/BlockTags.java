@@ -98,6 +98,9 @@ public final class BlockTags {
     public static final Tag.Named<Block> INSIDE_STEP_SOUND_BLOCKS;
     public static final Tag.Named<Block> OCCLUDES_VIBRATION_SIGNALS;
     public static final Tag.Named<Block> DRIPSTONE_REPLACEABLE;
+    public static final Tag.Named<Block> CAVE_VINES;
+    public static final Tag.Named<Block> LUSH_PLANTS_REPLACEABLE;
+    public static final Tag.Named<Block> AZALEA_LOG_REPLACEABLE;
 
     private static Tag.Named<Block> bind(String string) {
         return HELPER.bind(string);
@@ -202,6 +205,9 @@ public final class BlockTags {
         INSIDE_STEP_SOUND_BLOCKS = bind("inside_step_sound_blocks");
         OCCLUDES_VIBRATION_SIGNALS = bind("occludes_vibration_signals");
         DRIPSTONE_REPLACEABLE = bind("dripstone_replaceable_blocks");
+        CAVE_VINES = bind("cave_vines");
+        LUSH_PLANTS_REPLACEABLE = bind("lush_plants_replaceable");
+        AZALEA_LOG_REPLACEABLE = bind("azalea_log_replaceable");
     }
 }
 

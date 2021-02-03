@@ -74,6 +74,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     public float oFlapSpeed;
     public float oFlap;
     private float flapping = 1.0F;
+    private float nextFlap = 1.0F;
     private boolean partyParrot;
     private BlockPos jukebox;
 
@@ -289,13 +290,13 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         this.playSound(SoundEvents.PARROT_STEP, 0.15F, 1.0F);
     }
 
-    protected float playFlySound(float f) {
-        this.playSound(SoundEvents.PARROT_FLY, 0.15F, 1.0F);
-        return f + this.flapSpeed / 2.0F;
+    protected boolean isFlapping() {
+        return this.flyDist > this.nextFlap;
     }
 
-    protected boolean makeFlySound() {
-        return true;
+    protected void onFlap() {
+        this.playSound(SoundEvents.PARROT_FLY, 0.15F, 1.0F);
+        this.nextFlap = this.flyDist + this.flapSpeed / 2.0F;
     }
 
     protected float getVoicePitch() {

@@ -14,6 +14,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.worldgen.Pools;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -35,7 +36,7 @@ import org.apache.logging.log4j.Logger;
 public class JigsawPlacement {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public static void addPieces(RegistryAccess registryAccess, JigsawConfiguration jigsawConfiguration, PieceFactory pieceFactory, ChunkGenerator chunkGenerator, StructureManager structureManager, BlockPos blockPos, List<? super PoolElementStructurePiece> list, Random random, boolean bl, boolean bl2) {
+    public static void addPieces(RegistryAccess registryAccess, JigsawConfiguration jigsawConfiguration, PieceFactory pieceFactory, ChunkGenerator chunkGenerator, StructureManager structureManager, BlockPos blockPos, List<? super PoolElementStructurePiece> list, Random random, boolean bl, boolean bl2, LevelHeightAccessor levelHeightAccessor) {
         StructureFeature.bootstrap();
         Registry<StructureTemplatePool> registry = registryAccess.registryOrThrow(Registry.TEMPLATE_POOL_REGISTRY);
         Rotation rotation = Rotation.getRandom(random);
@@ -47,7 +48,7 @@ public class JigsawPlacement {
         int j = (boundingBox.z1 + boundingBox.z0) / 2;
         int l;
         if (bl2) {
-            l = blockPos.getY() + chunkGenerator.getFirstFreeHeight(i, j, Heightmap.Types.WORLD_SURFACE_WG);
+            l = blockPos.getY() + chunkGenerator.getFirstFreeHeight(i, j, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor);
         } else {
             l = blockPos.getY();
         }
@@ -63,20 +64,20 @@ public class JigsawPlacement {
 
             while(!placer.placing.isEmpty()) {
                 PieceState pieceState = (PieceState)placer.placing.removeFirst();
-                placer.tryPlacingChildren(pieceState.piece, pieceState.free, pieceState.boundsTop, pieceState.depth, bl);
+                placer.tryPlacingChildren(pieceState.piece, pieceState.free, pieceState.boundsTop, pieceState.depth, bl, levelHeightAccessor);
             }
 
         }
     }
 
-    public static void addPieces(RegistryAccess registryAccess, PoolElementStructurePiece poolElementStructurePiece, int i, PieceFactory pieceFactory, ChunkGenerator chunkGenerator, StructureManager structureManager, List<? super PoolElementStructurePiece> list, Random random) {
+    public static void addPieces(RegistryAccess registryAccess, PoolElementStructurePiece poolElementStructurePiece, int i, PieceFactory pieceFactory, ChunkGenerator chunkGenerator, StructureManager structureManager, List<? super PoolElementStructurePiece> list, Random random, LevelHeightAccessor levelHeightAccessor) {
         Registry<StructureTemplatePool> registry = registryAccess.registryOrThrow(Registry.TEMPLATE_POOL_REGISTRY);
         Placer placer = new Placer(registry, i, pieceFactory, chunkGenerator, structureManager, list, random);
         placer.placing.addLast(new PieceState(poolElementStructurePiece, new MutableObject(Shapes.INFINITY), 0, 0));
 
         while(!placer.placing.isEmpty()) {
             PieceState pieceState = (PieceState)placer.placing.removeFirst();
-            placer.tryPlacingChildren(pieceState.piece, pieceState.free, pieceState.boundsTop, pieceState.depth, false);
+            placer.tryPlacingChildren(pieceState.piece, pieceState.free, pieceState.boundsTop, pieceState.depth, false, levelHeightAccessor);
         }
 
     }
@@ -106,7 +107,7 @@ public class JigsawPlacement {
             this.random = random;
         }
 
-        private void tryPlacingChildren(PoolElementStructurePiece poolElementStructurePiece, MutableObject<VoxelShape> mutableObject, int i, int j, boolean bl) {
+        private void tryPlacingChildren(PoolElementStructurePiece poolElementStructurePiece, MutableObject<VoxelShape> mutableObject, int i, int j, boolean bl, LevelHeightAccessor levelHeightAccessor) {
             StructurePoolElement structurePoolElement = poolElementStructurePiece.getElement();
             BlockPos blockPos = poolElementStructurePiece.getPosition();
             Rotation rotation = poolElementStructurePiece.getRotation();
@@ -115,14 +116,14 @@ public class JigsawPlacement {
             MutableObject<VoxelShape> mutableObject2 = new MutableObject();
             BoundingBox boundingBox = poolElementStructurePiece.getBoundingBox();
             int k = boundingBox.y0;
-            Iterator var14 = structurePoolElement.getShuffledJigsawBlocks(this.structureManager, blockPos, rotation, this.random).iterator();
+            Iterator var15 = structurePoolElement.getShuffledJigsawBlocks(this.structureManager, blockPos, rotation, this.random).iterator();
 
             while(true) {
                 while(true) {
                     while(true) {
                         label93:
-                        while(var14.hasNext()) {
-                            StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var14.next();
+                        while(var15.hasNext()) {
+                            StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var15.next();
                             Direction direction = JigsawBlock.getFrontFacing(structureBlockInfo.state);
                             BlockPos blockPos2 = structureBlockInfo.pos;
                             BlockPos blockPos3 = blockPos2.relative(direction);
@@ -154,19 +155,19 @@ public class JigsawPlacement {
                                     }
 
                                     list.addAll(((StructureTemplatePool)optional2.get()).getShuffledTemplates(this.random));
-                                    Iterator var29 = list.iterator();
+                                    Iterator var30 = list.iterator();
 
-                                    while(var29.hasNext()) {
-                                        StructurePoolElement structurePoolElement2 = (StructurePoolElement)var29.next();
+                                    while(var30.hasNext()) {
+                                        StructurePoolElement structurePoolElement2 = (StructurePoolElement)var30.next();
                                         if (structurePoolElement2 == EmptyPoolElement.INSTANCE) {
                                             break;
                                         }
 
-                                        Iterator var31 = Rotation.getShuffled(this.random).iterator();
+                                        Iterator var32 = Rotation.getShuffled(this.random).iterator();
 
                                         label133:
-                                        while(var31.hasNext()) {
-                                            Rotation rotation2 = (Rotation)var31.next();
+                                        while(var32.hasNext()) {
+                                            Rotation rotation2 = (Rotation)var32.next();
                                             List<StructureTemplate.StructureBlockInfo> list2 = structurePoolElement2.getShuffledJigsawBlocks(this.structureManager, BlockPos.ZERO, rotation2, this.random);
                                             BoundingBox boundingBox2 = structurePoolElement2.getBoundingBox(this.structureManager, BlockPos.ZERO, rotation2);
                                             int q;
@@ -193,7 +194,7 @@ public class JigsawPlacement {
                                                 q = 0;
                                             }
 
-                                            Iterator var36 = list2.iterator();
+                                            Iterator var37 = list2.iterator();
 
                                             StructureTemplatePool.Projection projection2;
                                             boolean bl4;
@@ -206,11 +207,11 @@ public class JigsawPlacement {
                                             do {
                                                 StructureTemplate.StructureBlockInfo structureBlockInfo2;
                                                 do {
-                                                    if (!var36.hasNext()) {
+                                                    if (!var37.hasNext()) {
                                                         continue label133;
                                                     }
 
-                                                    structureBlockInfo2 = (StructureTemplate.StructureBlockInfo)var36.next();
+                                                    structureBlockInfo2 = (StructureTemplate.StructureBlockInfo)var37.next();
                                                 } while(!JigsawBlock.canAttach(structureBlockInfo, structureBlockInfo2));
 
                                                 BlockPos blockPos4 = structureBlockInfo2.pos;
@@ -225,7 +226,7 @@ public class JigsawPlacement {
                                                     v = k + t;
                                                 } else {
                                                     if (m == -1) {
-                                                        m = this.chunkGenerator.getFirstFreeHeight(blockPos2.getX(), blockPos2.getZ(), Heightmap.Types.WORLD_SURFACE_WG);
+                                                        m = this.chunkGenerator.getFirstFreeHeight(blockPos2.getX(), blockPos2.getZ(), Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor);
                                                     }
 
                                                     v = m - s;
@@ -257,7 +258,7 @@ public class JigsawPlacement {
                                                 db = v + s;
                                             } else {
                                                 if (m == -1) {
-                                                    m = this.chunkGenerator.getFirstFreeHeight(blockPos2.getX(), blockPos2.getZ(), Heightmap.Types.WORLD_SURFACE_WG);
+                                                    m = this.chunkGenerator.getFirstFreeHeight(blockPos2.getX(), blockPos2.getZ(), Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor);
                                                 }
 
                                                 db = m + t / 2;

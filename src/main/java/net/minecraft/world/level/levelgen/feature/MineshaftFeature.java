@@ -9,6 +9,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -25,7 +26,7 @@ public class MineshaftFeature extends StructureFeature<MineshaftConfiguration> {
         super(codec);
     }
 
-    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, WorldgenRandom worldgenRandom, int i, int j, Biome biome, ChunkPos chunkPos, MineshaftConfiguration mineshaftConfiguration) {
+    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, WorldgenRandom worldgenRandom, int i, int j, Biome biome, ChunkPos chunkPos, MineshaftConfiguration mineshaftConfiguration, LevelHeightAccessor levelHeightAccessor) {
         worldgenRandom.setLargeFeatureSeed(l, i, j);
         double d = (double)mineshaftConfiguration.probability;
         return worldgenRandom.nextDouble() < d;
@@ -40,7 +41,7 @@ public class MineshaftFeature extends StructureFeature<MineshaftConfiguration> {
             super(structureFeature, i, j, boundingBox, k, l);
         }
 
-        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome, MineshaftConfiguration mineshaftConfiguration) {
+        public void generatePieces(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, StructureManager structureManager, int i, int j, Biome biome, MineshaftConfiguration mineshaftConfiguration, LevelHeightAccessor levelHeightAccessor) {
             MineShaftPieces.MineShaftRoom mineShaftRoom = new MineShaftPieces.MineShaftRoom(0, this.random, SectionPos.sectionToBlockCoord(i, 2), SectionPos.sectionToBlockCoord(j, 2), mineshaftConfiguration.type);
             this.pieces.add(mineShaftRoom);
             mineShaftRoom.addChildren(mineShaftRoom, this.pieces, this.random);
@@ -49,10 +50,10 @@ public class MineshaftFeature extends StructureFeature<MineshaftConfiguration> {
                 int k = true;
                 int l = chunkGenerator.getSeaLevel() - this.boundingBox.y1 + this.boundingBox.getYSpan() / 2 - -5;
                 this.boundingBox.move(0, l, 0);
-                Iterator var11 = this.pieces.iterator();
+                Iterator var12 = this.pieces.iterator();
 
-                while(var11.hasNext()) {
-                    StructurePiece structurePiece = (StructurePiece)var11.next();
+                while(var12.hasNext()) {
+                    StructurePiece structurePiece = (StructurePiece)var12.next();
                     structurePiece.move(0, l, 0);
                 }
             } else {

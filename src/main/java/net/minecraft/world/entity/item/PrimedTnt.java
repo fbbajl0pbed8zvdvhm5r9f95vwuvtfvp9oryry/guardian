@@ -43,8 +43,8 @@ public class PrimedTnt extends Entity {
         this.entityData.define(DATA_FUSE_ID, 80);
     }
 
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.NONE;
     }
 
     public boolean isPickable() {

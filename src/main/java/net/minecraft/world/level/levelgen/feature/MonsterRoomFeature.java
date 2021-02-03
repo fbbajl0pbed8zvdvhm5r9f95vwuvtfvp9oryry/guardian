@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.material.Material;
@@ -30,7 +29,10 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
+        BlockPos blockPos = featurePlaceContext.origin();
+        Random random = featurePlaceContext.random();
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
         int i = true;
         int j = random.nextInt(2) + 2;
         int k = -j - 1;
@@ -98,10 +100,10 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
                     BlockPos blockPos4 = new BlockPos(x, bb, cb);
                     if (worldGenLevel.isEmptyBlock(blockPos4)) {
                         int db = 0;
-                        Iterator var23 = Direction.Plane.HORIZONTAL.iterator();
+                        Iterator var22 = Direction.Plane.HORIZONTAL.iterator();
 
-                        while(var23.hasNext()) {
-                            Direction direction = (Direction)var23.next();
+                        while(var22.hasNext()) {
+                            Direction direction = (Direction)var22.next();
                             if (worldGenLevel.getBlockState(blockPos4.relative(direction)).getMaterial().isSolid()) {
                                 ++db;
                             }

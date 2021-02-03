@@ -7,7 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 
 public interface DispensibleContainerItem {
-    default void checkExtraContent(Level level, ItemStack itemStack, BlockPos blockPos) {
+    default void checkExtraContent(@Nullable Player player, Level level, ItemStack itemStack, BlockPos blockPos) {
     }
 
     boolean emptyContents(@Nullable Player var1, Level var2, BlockPos var3, @Nullable BlockHitResult var4);

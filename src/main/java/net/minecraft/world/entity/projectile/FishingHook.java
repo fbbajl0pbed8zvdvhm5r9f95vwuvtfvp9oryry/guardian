@@ -474,8 +474,8 @@ public class FishingHook extends Projectile {
         super.handleEntityEvent(b);
     }
 
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.NONE;
     }
 
     public void remove(Entity.RemovalReason removalReason) {

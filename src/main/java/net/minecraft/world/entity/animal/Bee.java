@@ -89,6 +89,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 public class Bee extends Animal implements NeutralMob, FlyingAnimal {
+    public static final int TICKS_PER_FLAP = Mth.ceil(1.4959966F);
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID;
     private static final EntityDataAccessor<Integer> DATA_REMAINING_ANGER_TIME;
     private static final IntRange PERSISTENT_ANGER_TIME;
@@ -542,8 +543,12 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
     }
 
-    protected boolean makeFlySound() {
-        return true;
+    public boolean isFlapping() {
+        return this.isFlying() && this.tickCount % TICKS_PER_FLAP == 0;
+    }
+
+    public boolean isFlying() {
+        return !this.onGround;
     }
 
     public void dropOffNectar() {
@@ -571,13 +576,13 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.01, 0.0));
     }
 
-    private boolean closerThan(BlockPos blockPos, int i) {
-        return blockPos.closerThan(this.blockPosition(), (double)i);
-    }
-
     @Environment(EnvType.CLIENT)
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, (double)(0.5F * this.getEyeHeight()), (double)(this.getBbWidth() * 0.2F));
+    }
+
+    private boolean closerThan(BlockPos blockPos, int i) {
+        return blockPos.closerThan(this.blockPosition(), (double)i);
     }
 
     static {

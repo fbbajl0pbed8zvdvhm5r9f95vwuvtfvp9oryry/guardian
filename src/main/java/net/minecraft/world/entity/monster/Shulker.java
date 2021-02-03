@@ -11,6 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundAddMobPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -50,6 +51,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -80,8 +82,8 @@ public class Shulker extends AbstractGolem implements Enemy {
         this.targetSelector.addGoal(3, new ShulkerDefenseAttackGoal(this));
     }
 
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.NONE;
     }
 
     public SoundSource getSoundSource() {
@@ -203,7 +205,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         Direction direction = this.getAttachFace().getOpposite();
         float h = f - g;
         if (!(h <= 0.0F)) {
-            List<Entity> list = this.level.getEntities((Entity)this, getProgressDeltaAabb(direction, g, f).move(this.getX(), this.getY(), this.getZ()), EntitySelector.NO_SPECTATORS.and((entityx) -> {
+            List<Entity> list = this.level.getEntities((Entity)this, getProgressDeltaAabb(direction, g, f).move(this.getX() - 0.5, this.getY(), this.getZ() - 0.5), EntitySelector.NO_SPECTATORS.and((entityx) -> {
                 return !entityx.isPassengerOfSameVehicle(this);
             }));
             Iterator var6 = list.iterator();
@@ -439,8 +441,10 @@ public class Shulker extends AbstractGolem implements Enemy {
             if (i == 0) {
                 this.getAttribute(Attributes.ARMOR).addPermanentModifier(COVERED_ARMOR_MODIFIER);
                 this.playSound(SoundEvents.SHULKER_CLOSE, 1.0F, 1.0F);
+                this.gameEvent(GameEvent.SHULKER_CLOSE);
             } else {
                 this.playSound(SoundEvents.SHULKER_OPEN, 1.0F, 1.0F);
+                this.gameEvent(GameEvent.SHULKER_OPEN);
             }
         }
 
@@ -454,6 +458,12 @@ public class Shulker extends AbstractGolem implements Enemy {
     @Environment(EnvType.CLIENT)
     public float getClientPeekAmount(float f) {
         return Mth.lerp(f, this.currentPeekAmountO, this.currentPeekAmount);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void recreateFromPacket(ClientboundAddMobPacket clientboundAddMobPacket) {
+        super.recreateFromPacket(clientboundAddMobPacket);
+        this.yBodyRot = 0.0F;
     }
 
     public int getMaxHeadXRot() {

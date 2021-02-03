@@ -10,6 +10,7 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -139,7 +140,7 @@ class ReportGameListener implements GameTestListener {
         serverLevel.setBlockAndUpdate(blockPos3, Blocks.LECTERN.defaultBlockState().rotate(gameTestInfo.getRotation()));
         BlockState blockState = serverLevel.getBlockState(blockPos3);
         ItemStack itemStack = createBook(gameTestInfo.getTestName(), gameTestInfo.isRequired(), string);
-        LecternBlock.tryPlaceBook(serverLevel, blockPos3, blockState, itemStack);
+        LecternBlock.tryPlaceBook((Player)null, serverLevel, blockPos3, blockState, itemStack);
     }
 
     private static ItemStack createBook(String string, boolean bl, String string2) {

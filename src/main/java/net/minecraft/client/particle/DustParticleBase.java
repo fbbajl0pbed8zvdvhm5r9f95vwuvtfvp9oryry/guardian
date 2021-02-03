@@ -12,6 +12,8 @@ public class DustParticleBase<T extends DustParticleOptionsBase> extends Texture
 
     protected DustParticleBase(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, T dustParticleOptionsBase, SpriteSet spriteSet) {
         super(clientLevel, d, e, f, g, h, i);
+        this.friction = 0.96F;
+        this.speedUpWhenYMotionIsBlocked = true;
         this.sprites = spriteSet;
         this.xd *= 0.10000000149011612;
         this.yd *= 0.10000000149011612;
@@ -39,28 +41,8 @@ public class DustParticleBase<T extends DustParticleOptionsBase> extends Texture
     }
 
     public void tick() {
-        this.xo = this.x;
-        this.yo = this.y;
-        this.zo = this.z;
-        if (this.age++ >= this.lifetime) {
-            this.remove();
-        } else {
-            this.setSpriteFromAge(this.sprites);
-            this.move(this.xd, this.yd, this.zd);
-            if (this.y == this.yo) {
-                this.xd *= 1.1;
-                this.zd *= 1.1;
-            }
-
-            this.xd *= 0.9599999785423279;
-            this.yd *= 0.9599999785423279;
-            this.zd *= 0.9599999785423279;
-            if (this.onGround) {
-                this.xd *= 0.699999988079071;
-                this.zd *= 0.699999988079071;
-            }
-
-        }
+        super.tick();
+        this.setSpriteFromAge(this.sprites);
     }
 }
 

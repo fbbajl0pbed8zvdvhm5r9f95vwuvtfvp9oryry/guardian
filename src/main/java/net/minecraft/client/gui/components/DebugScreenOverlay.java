@@ -60,7 +60,6 @@ import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -213,75 +212,59 @@ public class DebugScreenOverlay extends GuiComponent {
             list.add(String.format("Block: %d %d %d", blockPos.getX(), blockPos.getY(), blockPos.getZ()));
             list.add(String.format("Chunk: %d %d %d in %d %d %d", blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15, SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getY()), SectionPos.blockToSectionCoord(blockPos.getZ())));
             list.add(String.format(Locale.ROOT, "Facing: %s (%s) (%.1f / %.1f)", direction, string7, Mth.wrapDegrees(entity.yRot), Mth.wrapDegrees(entity.xRot)));
-            int m;
-            if (this.minecraft.level != null) {
-                if (this.minecraft.level.hasChunkAt(blockPos)) {
-                    LevelChunk levelChunk = this.getClientChunk();
-                    if (levelChunk.isEmpty()) {
-                        list.add("Waiting for chunk...");
-                    } else {
-                        int i = this.minecraft.level.getChunkSource().getLightEngine().getRawBrightness(blockPos, 0);
-                        int j = this.minecraft.level.getBrightness(LightLayer.SKY, blockPos);
-                        m = this.minecraft.level.getBrightness(LightLayer.BLOCK, blockPos);
-                        list.add("Client Light: " + i + " (" + j + " sky, " + m + " block)");
-                        LevelChunk levelChunk2 = this.getServerChunk();
+            LevelChunk levelChunk = this.getClientChunk();
+            if (levelChunk.isEmpty()) {
+                list.add("Waiting for chunk...");
+            } else {
+                int i = this.minecraft.level.getChunkSource().getLightEngine().getRawBrightness(blockPos, 0);
+                int j = this.minecraft.level.getBrightness(LightLayer.SKY, blockPos);
+                int k = this.minecraft.level.getBrightness(LightLayer.BLOCK, blockPos);
+                list.add("Client Light: " + i + " (" + j + " sky, " + k + " block)");
+                LevelChunk levelChunk2 = this.getServerChunk();
+                StringBuilder stringBuilder = new StringBuilder("CH");
+                Heightmap.Types[] var21 = Heightmap.Types.values();
+                int var22 = var21.length;
+
+                int var23;
+                Heightmap.Types types2;
+                for(var23 = 0; var23 < var22; ++var23) {
+                    types2 = var21[var23];
+                    if (types2.sendToClient()) {
+                        stringBuilder.append(" ").append((String)HEIGHTMAP_NAMES.get(types2)).append(": ").append(levelChunk.getHeight(types2, blockPos.getX(), blockPos.getZ()));
+                    }
+                }
+
+                list.add(stringBuilder.toString());
+                stringBuilder.setLength(0);
+                stringBuilder.append("SH");
+                var21 = Heightmap.Types.values();
+                var22 = var21.length;
+
+                for(var23 = 0; var23 < var22; ++var23) {
+                    types2 = var21[var23];
+                    if (types2.keepAfterWorldgen()) {
+                        stringBuilder.append(" ").append((String)HEIGHTMAP_NAMES.get(types2)).append(": ");
                         if (levelChunk2 != null) {
-                            LevelLightEngine levelLightEngine = level.getChunkSource().getLightEngine();
-                            list.add("Server Light: (" + levelLightEngine.getLayerListener(LightLayer.SKY).getLightValue(blockPos) + " sky, " + levelLightEngine.getLayerListener(LightLayer.BLOCK).getLightValue(blockPos) + " block)");
+                            stringBuilder.append(levelChunk2.getHeight(types2, blockPos.getX(), blockPos.getZ()));
                         } else {
-                            list.add("Server Light: (?? sky, ?? block)");
-                        }
-
-                        StringBuilder stringBuilder = new StringBuilder("CH");
-                        Heightmap.Types[] var21 = Heightmap.Types.values();
-                        int var22 = var21.length;
-
-                        int var23;
-                        Heightmap.Types types2;
-                        for(var23 = 0; var23 < var22; ++var23) {
-                            types2 = var21[var23];
-                            if (types2.sendToClient()) {
-                                stringBuilder.append(" ").append((String)HEIGHTMAP_NAMES.get(types2)).append(": ").append(levelChunk.getHeight(types2, blockPos.getX(), blockPos.getZ()));
-                            }
-                        }
-
-                        list.add(stringBuilder.toString());
-                        stringBuilder.setLength(0);
-                        stringBuilder.append("SH");
-                        var21 = Heightmap.Types.values();
-                        var22 = var21.length;
-
-                        for(var23 = 0; var23 < var22; ++var23) {
-                            types2 = var21[var23];
-                            if (types2.keepAfterWorldgen()) {
-                                stringBuilder.append(" ").append((String)HEIGHTMAP_NAMES.get(types2)).append(": ");
-                                if (levelChunk2 != null) {
-                                    stringBuilder.append(levelChunk2.getHeight(types2, blockPos.getX(), blockPos.getZ()));
-                                } else {
-                                    stringBuilder.append("??");
-                                }
-                            }
-                        }
-
-                        list.add(stringBuilder.toString());
-                        if (blockPos.getY() >= this.minecraft.level.getMinBuildHeight() && blockPos.getY() < this.minecraft.level.getMaxBuildHeight()) {
-                            list.add("Biome: " + this.minecraft.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getKey(this.minecraft.level.getBiome(blockPos)));
-                            long l = 0L;
-                            float h = 0.0F;
-                            if (levelChunk2 != null) {
-                                h = level.getMoonBrightness();
-                                l = levelChunk2.getInhabitedTime();
-                            }
-
-                            DifficultyInstance difficultyInstance = new DifficultyInstance(level.getDifficulty(), level.getDayTime(), l, h);
-                            list.add(String.format(Locale.ROOT, "Local Difficulty: %.2f // %.2f (Day %d)", difficultyInstance.getEffectiveDifficulty(), difficultyInstance.getSpecialMultiplier(), this.minecraft.level.getDayTime() / 24000L));
+                            stringBuilder.append("??");
                         }
                     }
-                } else {
-                    list.add("Outside of world...");
                 }
-            } else {
-                list.add("Outside of world...");
+
+                list.add(stringBuilder.toString());
+                if (blockPos.getY() >= this.minecraft.level.getMinBuildHeight() && blockPos.getY() < this.minecraft.level.getMaxBuildHeight()) {
+                    list.add("Biome: " + this.minecraft.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getKey(this.minecraft.level.getBiome(blockPos)));
+                    long l = 0L;
+                    float h = 0.0F;
+                    if (levelChunk2 != null) {
+                        h = level.getMoonBrightness();
+                        l = levelChunk2.getInhabitedTime();
+                    }
+
+                    DifficultyInstance difficultyInstance = new DifficultyInstance(level.getDifficulty(), level.getDayTime(), l, h);
+                    list.add(String.format(Locale.ROOT, "Local Difficulty: %.2f // %.2f (Day %d)", difficultyInstance.getEffectiveDifficulty(), difficultyInstance.getSpecialMultiplier(), this.minecraft.level.getDayTime() / 24000L));
+                }
             }
 
             ServerLevel serverLevel = this.getServerLevel();
@@ -289,7 +272,7 @@ public class DebugScreenOverlay extends GuiComponent {
                 NaturalSpawner.SpawnState spawnState = serverLevel.getChunkSource().getLastSpawnState();
                 if (spawnState != null) {
                     Object2IntMap<MobCategory> object2IntMap = spawnState.getMobCategoryCounts();
-                    m = spawnState.getSpawnableChunkCount();
+                    int m = spawnState.getSpawnableChunkCount();
                     list.add("SC: " + m + ", " + (String)Stream.of(MobCategory.values()).map((mobCategory) -> {
                         return Character.toUpperCase(mobCategory.getName().charAt(0)) + ": " + object2IntMap.getInt(mobCategory);
                     }).collect(Collectors.joining(", ")));

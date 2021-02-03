@@ -41,11 +41,13 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     public void add(BlockPos blockPos, PoiType poiType) {
-        ((PoiSection)this.getOrCreate(SectionPos.of(blockPos).asLong())).add(blockPos, poiType);
+        ((PoiSection)this.getOrCreate(SectionPos.asLong(blockPos))).add(blockPos, poiType);
     }
 
     public void remove(BlockPos blockPos) {
-        ((PoiSection)this.getOrCreate(SectionPos.of(blockPos).asLong())).remove(blockPos);
+        this.getOrLoad(SectionPos.asLong(blockPos)).ifPresent((poiSection) -> {
+            poiSection.remove(blockPos);
+        });
     }
 
     public long getCountInRange(Predicate<PoiType> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
@@ -53,8 +55,8 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     public boolean existsAtPosition(PoiType poiType, BlockPos blockPos) {
-        Optional<PoiType> optional = ((PoiSection)this.getOrCreate(SectionPos.of(blockPos).asLong())).getType(blockPos);
-        return optional.isPresent() && ((PoiType)optional.get()).equals(poiType);
+        poiType.getClass();
+        return this.exists(blockPos, poiType::equals);
     }
 
     public Stream<PoiRecord> getInSquare(Predicate<PoiType> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
@@ -120,18 +122,23 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     public boolean release(BlockPos blockPos) {
-        return ((PoiSection)this.getOrCreate(SectionPos.of(blockPos).asLong())).release(blockPos);
+        return (Boolean)this.getOrLoad(SectionPos.asLong(blockPos)).map((poiSection) -> {
+            return poiSection.release(blockPos);
+        }).orElseThrow(() -> {
+            return (IllegalStateException)Util.pauseInIde(new IllegalStateException("POI never registered at " + blockPos));
+        });
     }
 
     public boolean exists(BlockPos blockPos, Predicate<PoiType> predicate) {
-        return (Boolean)this.getOrLoad(SectionPos.of(blockPos).asLong()).map((poiSection) -> {
+        return (Boolean)this.getOrLoad(SectionPos.asLong(blockPos)).map((poiSection) -> {
             return poiSection.exists(blockPos, predicate);
         }).orElse(false);
     }
 
     public Optional<PoiType> getType(BlockPos blockPos) {
-        PoiSection poiSection = (PoiSection)this.getOrCreate(SectionPos.of(blockPos).asLong());
-        return poiSection.getType(blockPos);
+        return this.getOrLoad(SectionPos.asLong(blockPos)).flatMap((poiSection) -> {
+            return poiSection.getType(blockPos);
+        });
     }
 
     public int sectionsToVillage(SectionPos sectionPos) {

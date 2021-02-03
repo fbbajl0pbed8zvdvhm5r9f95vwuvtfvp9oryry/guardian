@@ -53,7 +53,7 @@ public class HangingEntityItem extends Item {
             if (((HangingEntity)hangingEntity4).survives()) {
                 if (!level.isClientSide) {
                     ((HangingEntity)hangingEntity4).playPlacementSound();
-                    level.gameEvent(player, GameEvent.BLOCK_PLACE, blockPos);
+                    level.gameEvent(player, GameEvent.ENTITY_PLACE, blockPos);
                     level.addFreshEntity((Entity)hangingEntity4);
                 }
 

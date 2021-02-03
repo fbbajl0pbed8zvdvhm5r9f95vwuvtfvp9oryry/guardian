@@ -440,6 +440,10 @@ public class Cat extends TamableAnimal {
 
     }
 
+    public boolean isSteppingCarefully() {
+        return this.getPose() == Pose.CROUCHING || super.isSteppingCarefully();
+    }
+
     static {
         TEMPT_INGREDIENT = Ingredient.of(Items.COD, Items.SALMON);
         DATA_TYPE_ID = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.INT);

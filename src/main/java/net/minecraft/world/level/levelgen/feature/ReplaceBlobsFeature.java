@@ -10,7 +10,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.ReplaceSphereConfiguration;
 
 public class ReplaceBlobsFeature extends Feature<ReplaceSphereConfiguration> {
@@ -18,10 +17,13 @@ public class ReplaceBlobsFeature extends Feature<ReplaceSphereConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, ReplaceSphereConfiguration replaceSphereConfiguration) {
+    public boolean place(FeaturePlaceContext<ReplaceSphereConfiguration> featurePlaceContext) {
+        ReplaceSphereConfiguration replaceSphereConfiguration = (ReplaceSphereConfiguration)featurePlaceContext.config();
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+        Random random = featurePlaceContext.random();
         Block block = replaceSphereConfiguration.targetState.getBlock();
-        BlockPos blockPos2 = findTarget(worldGenLevel, blockPos.mutable().clamp(Direction.Axis.Y, worldGenLevel.getMinBuildHeight() + 1, worldGenLevel.getMaxBuildHeight() - 1), block);
-        if (blockPos2 == null) {
+        BlockPos blockPos = findTarget(worldGenLevel, featurePlaceContext.origin().mutable().clamp(Direction.Axis.Y, worldGenLevel.getMinBuildHeight() + 1, worldGenLevel.getMaxBuildHeight() - 1), block);
+        if (blockPos == null) {
             return false;
         } else {
             int i = replaceSphereConfiguration.radius().sample(random);
@@ -29,17 +31,17 @@ public class ReplaceBlobsFeature extends Feature<ReplaceSphereConfiguration> {
             int k = replaceSphereConfiguration.radius().sample(random);
             int l = Math.max(i, Math.max(j, k));
             boolean bl = false;
-            Iterator var13 = BlockPos.withinManhattan(blockPos2, i, j, k).iterator();
+            Iterator var12 = BlockPos.withinManhattan(blockPos, i, j, k).iterator();
 
-            while(var13.hasNext()) {
-                BlockPos blockPos3 = (BlockPos)var13.next();
-                if (blockPos3.distManhattan(blockPos2) > l) {
+            while(var12.hasNext()) {
+                BlockPos blockPos2 = (BlockPos)var12.next();
+                if (blockPos2.distManhattan(blockPos) > l) {
                     break;
                 }
 
-                BlockState blockState = worldGenLevel.getBlockState(blockPos3);
+                BlockState blockState = worldGenLevel.getBlockState(blockPos2);
                 if (blockState.is(block)) {
-                    this.setBlock(worldGenLevel, blockPos3, replaceSphereConfiguration.replaceState);
+                    this.setBlock(worldGenLevel, blockPos2, replaceSphereConfiguration.replaceState);
                     bl = true;
                 }
             }

@@ -8,11 +8,12 @@ import net.minecraft.util.Mth;
 @Environment(EnvType.CLIENT)
 public class BaseAshSmokeParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
-    private final double fallSpeed;
 
-    protected BaseAshSmokeParticle(ClientLevel clientLevel, double d, double e, double f, float g, float h, float i, double j, double k, double l, float m, SpriteSet spriteSet, float n, int o, double p, boolean bl) {
+    protected BaseAshSmokeParticle(ClientLevel clientLevel, double d, double e, double f, float g, float h, float i, double j, double k, double l, float m, SpriteSet spriteSet, float n, int o, float p, boolean bl) {
         super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
-        this.fallSpeed = p;
+        this.friction = 0.96F;
+        this.gravity = p;
+        this.speedUpWhenYMotionIsBlocked = true;
         this.sprites = spriteSet;
         this.xd *= (double)g;
         this.yd *= (double)h;
@@ -41,29 +42,8 @@ public class BaseAshSmokeParticle extends TextureSheetParticle {
     }
 
     public void tick() {
-        this.xo = this.x;
-        this.yo = this.y;
-        this.zo = this.z;
-        if (this.age++ >= this.lifetime) {
-            this.remove();
-        } else {
-            this.setSpriteFromAge(this.sprites);
-            this.yd += this.fallSpeed;
-            this.move(this.xd, this.yd, this.zd);
-            if (this.y == this.yo) {
-                this.xd *= 1.1;
-                this.zd *= 1.1;
-            }
-
-            this.xd *= 0.9599999785423279;
-            this.yd *= 0.9599999785423279;
-            this.zd *= 0.9599999785423279;
-            if (this.onGround) {
-                this.xd *= 0.699999988079071;
-                this.zd *= 0.699999988079071;
-            }
-
-        }
+        super.tick();
+        this.setSpriteFromAge(this.sprites);
     }
 }
 

@@ -109,8 +109,8 @@ public class IOWorker implements AutoCloseable {
     }
 
     private void storePendingChunk() {
-        Iterator<Map.Entry<ChunkPos, PendingStore>> iterator = this.pendingWrites.entrySet().iterator();
-        if (iterator.hasNext()) {
+        if (!this.pendingWrites.isEmpty()) {
+            Iterator<Map.Entry<ChunkPos, PendingStore>> iterator = this.pendingWrites.entrySet().iterator();
             Map.Entry<ChunkPos, PendingStore> entry = (Map.Entry)iterator.next();
             iterator.remove();
             this.runStore((ChunkPos)entry.getKey(), (PendingStore)entry.getValue());

@@ -71,9 +71,11 @@ public class ParticleTypes {
     public static final SimpleParticleType FALLING_HONEY;
     public static final SimpleParticleType LANDING_HONEY;
     public static final SimpleParticleType FALLING_NECTAR;
+    public static final SimpleParticleType FALLING_SPORE_BLOSSOM;
     public static final SimpleParticleType ASH;
     public static final SimpleParticleType CRIMSON_SPORE;
     public static final SimpleParticleType WARPED_SPORE;
+    public static final SimpleParticleType SPORE_BLOSSOM_AIR;
     public static final SimpleParticleType DRIPPING_OBSIDIAN_TEAR;
     public static final SimpleParticleType FALLING_OBSIDIAN_TEAR;
     public static final SimpleParticleType LANDING_OBSIDIAN_TEAR;
@@ -171,9 +173,11 @@ public class ParticleTypes {
         FALLING_HONEY = register("falling_honey", false);
         LANDING_HONEY = register("landing_honey", false);
         FALLING_NECTAR = register("falling_nectar", false);
+        FALLING_SPORE_BLOSSOM = register("falling_spore_blossom", false);
         ASH = register("ash", false);
         CRIMSON_SPORE = register("crimson_spore", false);
         WARPED_SPORE = register("warped_spore", false);
+        SPORE_BLOSSOM_AIR = register("spore_blossom_air", false);
         DRIPPING_OBSIDIAN_TEAR = register("dripping_obsidian_tear", false);
         FALLING_OBSIDIAN_TEAR = register("falling_obsidian_tear", false);
         LANDING_OBSIDIAN_TEAR = register("landing_obsidian_tear", false);

@@ -11,6 +11,8 @@ public class ExplodeParticle extends TextureSheetParticle {
 
     protected ExplodeParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
         super(clientLevel, d, e, f);
+        this.gravity = -0.1F;
+        this.friction = 0.9F;
         this.sprites = spriteSet;
         this.xd = g + (Math.random() * 2.0 - 1.0) * 0.05000000074505806;
         this.yd = h + (Math.random() * 2.0 - 1.0) * 0.05000000074505806;
@@ -29,24 +31,8 @@ public class ExplodeParticle extends TextureSheetParticle {
     }
 
     public void tick() {
-        this.xo = this.x;
-        this.yo = this.y;
-        this.zo = this.z;
-        if (this.age++ >= this.lifetime) {
-            this.remove();
-        } else {
-            this.setSpriteFromAge(this.sprites);
-            this.yd += 0.004;
-            this.move(this.xd, this.yd, this.zd);
-            this.xd *= 0.8999999761581421;
-            this.yd *= 0.8999999761581421;
-            this.zd *= 0.8999999761581421;
-            if (this.onGround) {
-                this.xd *= 0.699999988079071;
-                this.zd *= 0.699999988079071;
-            }
-
-        }
+        super.tick();
+        this.setSpriteFromAge(this.sprites);
     }
 
     @Environment(EnvType.CLIENT)

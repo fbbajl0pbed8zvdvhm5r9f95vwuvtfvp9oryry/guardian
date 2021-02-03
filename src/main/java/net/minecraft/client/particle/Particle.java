@@ -46,6 +46,8 @@ public abstract class Particle {
     protected float alpha;
     protected float roll;
     protected float oRoll;
+    protected float friction;
+    protected boolean speedUpWhenYMotionIsBlocked;
 
     protected Particle(ClientLevel clientLevel, double d, double e, double f) {
         this.bb = INITIAL_AABB;
@@ -57,6 +59,8 @@ public abstract class Particle {
         this.gCol = 1.0F;
         this.bCol = 1.0F;
         this.alpha = 1.0F;
+        this.friction = 0.98F;
+        this.speedUpWhenYMotionIsBlocked = false;
         this.level = clientLevel;
         this.setSize(0.2F, 0.2F);
         this.setPos(d, e, f);
@@ -117,9 +121,14 @@ public abstract class Particle {
         } else {
             this.yd -= 0.04 * (double)this.gravity;
             this.move(this.xd, this.yd, this.zd);
-            this.xd *= 0.9800000190734863;
-            this.yd *= 0.9800000190734863;
-            this.zd *= 0.9800000190734863;
+            if (this.speedUpWhenYMotionIsBlocked && this.y == this.yo) {
+                this.xd *= 1.1;
+                this.zd *= 1.1;
+            }
+
+            this.xd *= (double)this.friction;
+            this.yd *= (double)this.friction;
+            this.zd *= (double)this.friction;
             if (this.onGround) {
                 this.xd *= 0.699999988079071;
                 this.zd *= 0.699999988079071;

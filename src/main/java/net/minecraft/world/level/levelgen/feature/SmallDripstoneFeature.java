@@ -8,7 +8,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.SmallDripstoneConfiguration;
 
 public class SmallDripstoneFeature extends Feature<SmallDripstoneConfiguration> {
@@ -16,7 +15,11 @@ public class SmallDripstoneFeature extends Feature<SmallDripstoneConfiguration> 
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, SmallDripstoneConfiguration smallDripstoneConfiguration) {
+    public boolean place(FeaturePlaceContext<SmallDripstoneConfiguration> featurePlaceContext) {
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+        BlockPos blockPos = featurePlaceContext.origin();
+        Random random = featurePlaceContext.random();
+        SmallDripstoneConfiguration smallDripstoneConfiguration = (SmallDripstoneConfiguration)featurePlaceContext.config();
         if (!DripstoneUtils.isEmptyOrWater(worldGenLevel, blockPos)) {
             return false;
         } else {

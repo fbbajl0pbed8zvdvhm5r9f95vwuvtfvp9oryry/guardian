@@ -14,7 +14,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -24,34 +23,36 @@ public class BonusChestFeature extends Feature<NoneFeatureConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
-        ChunkPos chunkPos = new ChunkPos(blockPos);
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
+        Random random = featurePlaceContext.random();
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+        ChunkPos chunkPos = new ChunkPos(featurePlaceContext.origin());
         List<Integer> list = (List)IntStream.rangeClosed(chunkPos.getMinBlockX(), chunkPos.getMaxBlockX()).boxed().collect(Collectors.toList());
         Collections.shuffle(list, random);
         List<Integer> list2 = (List)IntStream.rangeClosed(chunkPos.getMinBlockZ(), chunkPos.getMaxBlockZ()).boxed().collect(Collectors.toList());
         Collections.shuffle(list2, random);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        Iterator var10 = list.iterator();
+        Iterator var8 = list.iterator();
 
-        while(var10.hasNext()) {
-            Integer integer = (Integer)var10.next();
-            Iterator var12 = list2.iterator();
+        while(var8.hasNext()) {
+            Integer integer = (Integer)var8.next();
+            Iterator var10 = list2.iterator();
 
-            while(var12.hasNext()) {
-                Integer integer2 = (Integer)var12.next();
+            while(var10.hasNext()) {
+                Integer integer2 = (Integer)var10.next();
                 mutableBlockPos.set(integer, 0, integer2);
-                BlockPos blockPos2 = worldGenLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos);
-                if (worldGenLevel.isEmptyBlock(blockPos2) || worldGenLevel.getBlockState(blockPos2).getCollisionShape(worldGenLevel, blockPos2).isEmpty()) {
-                    worldGenLevel.setBlock(blockPos2, Blocks.CHEST.defaultBlockState(), 2);
-                    RandomizableContainerBlockEntity.setLootTable(worldGenLevel, random, blockPos2, BuiltInLootTables.SPAWN_BONUS_CHEST);
+                BlockPos blockPos = worldGenLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos);
+                if (worldGenLevel.isEmptyBlock(blockPos) || worldGenLevel.getBlockState(blockPos).getCollisionShape(worldGenLevel, blockPos).isEmpty()) {
+                    worldGenLevel.setBlock(blockPos, Blocks.CHEST.defaultBlockState(), 2);
+                    RandomizableContainerBlockEntity.setLootTable(worldGenLevel, random, blockPos, BuiltInLootTables.SPAWN_BONUS_CHEST);
                     BlockState blockState = Blocks.TORCH.defaultBlockState();
-                    Iterator var16 = Direction.Plane.HORIZONTAL.iterator();
+                    Iterator var14 = Direction.Plane.HORIZONTAL.iterator();
 
-                    while(var16.hasNext()) {
-                        Direction direction = (Direction)var16.next();
-                        BlockPos blockPos3 = blockPos2.relative(direction);
-                        if (blockState.canSurvive(worldGenLevel, blockPos3)) {
-                            worldGenLevel.setBlock(blockPos3, blockState, 2);
+                    while(var14.hasNext()) {
+                        Direction direction = (Direction)var14.next();
+                        BlockPos blockPos2 = blockPos.relative(direction);
+                        if (blockState.canSurvive(worldGenLevel, blockPos2)) {
+                            worldGenLevel.setBlock(blockPos2, blockState, 2);
                         }
                     }
 

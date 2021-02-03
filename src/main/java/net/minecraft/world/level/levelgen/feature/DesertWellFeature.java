@@ -2,14 +2,12 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Iterator;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
@@ -25,7 +23,10 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
         this.water = Blocks.WATER.defaultBlockState();
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+        BlockPos blockPos = featurePlaceContext.origin();
+
         for(blockPos = blockPos.above(); worldGenLevel.isEmptyBlock(blockPos) && blockPos.getY() > worldGenLevel.getMinBuildHeight() + 2; blockPos = blockPos.below()) {
         }
 
@@ -51,10 +52,10 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
             }
 
             worldGenLevel.setBlock(blockPos, this.water, 2);
-            Iterator var9 = Direction.Plane.HORIZONTAL.iterator();
+            Iterator var7 = Direction.Plane.HORIZONTAL.iterator();
 
-            while(var9.hasNext()) {
-                Direction direction = (Direction)var9.next();
+            while(var7.hasNext()) {
+                Direction direction = (Direction)var7.next();
                 worldGenLevel.setBlock(blockPos.relative(direction), this.water, 2);
             }
 

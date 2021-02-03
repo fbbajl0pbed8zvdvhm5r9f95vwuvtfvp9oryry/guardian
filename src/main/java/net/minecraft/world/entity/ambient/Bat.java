@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class Bat extends AmbientCreature {
+    public static final int TICKS_PER_FLAP = Mth.ceil(2.4166098F);
     private static final EntityDataAccessor<Byte> DATA_ID_FLAGS;
     private static final TargetingConditions BAT_RESTING_TARGETING;
     private BlockPos targetPosition;
@@ -36,6 +37,10 @@ public class Bat extends AmbientCreature {
     public Bat(EntityType<? extends Bat> entityType, Level level) {
         super(entityType, level);
         this.setResting(true);
+    }
+
+    public boolean isFlapping() {
+        return !this.isResting() && this.tickCount % TICKS_PER_FLAP == 0;
     }
 
     protected void defineSynchedData() {
@@ -152,8 +157,8 @@ public class Bat extends AmbientCreature {
 
     }
 
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.EVENTS;
     }
 
     public boolean causeFallDamage(float f, float g, DamageSource damageSource) {

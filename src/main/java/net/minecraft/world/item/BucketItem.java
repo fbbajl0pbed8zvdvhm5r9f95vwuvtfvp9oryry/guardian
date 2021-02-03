@@ -75,7 +75,7 @@ public class BucketItem extends Item implements DispensibleContainerItem {
                     blockState = level.getBlockState(blockPos);
                     BlockPos blockPos3 = blockState.getBlock() instanceof LiquidBlockContainer && this.content == Fluids.WATER ? blockPos : blockPos2;
                     if (this.emptyContents(player, level, blockPos3, blockHitResult)) {
-                        this.checkExtraContent(level, itemStack, blockPos3);
+                        this.checkExtraContent(player, level, itemStack, blockPos3);
                         if (player instanceof ServerPlayer) {
                             CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, blockPos3, itemStack);
                         }
@@ -96,7 +96,7 @@ public class BucketItem extends Item implements DispensibleContainerItem {
         return !player.getAbilities().instabuild ? new ItemStack(Items.BUCKET) : itemStack;
     }
 
-    public void checkExtraContent(Level level, ItemStack itemStack, BlockPos blockPos) {
+    public void checkExtraContent(@Nullable Player player, Level level, ItemStack itemStack, BlockPos blockPos) {
     }
 
     public boolean emptyContents(@Nullable Player player, Level level, BlockPos blockPos, @Nullable BlockHitResult blockHitResult) {

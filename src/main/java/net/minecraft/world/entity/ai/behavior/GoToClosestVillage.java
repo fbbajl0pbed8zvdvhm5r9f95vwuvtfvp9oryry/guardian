@@ -33,7 +33,7 @@ public class GoToClosestVillage extends Behavior<Villager> {
 
         for(int j = 0; j < 5; ++j) {
             Vec3 vec32 = LandRandomPos.getPos(villager, 15, 7, (blockPos) -> {
-                return (double)(-serverLevel.sectionsToVillage(SectionPos.of(blockPos)));
+                return (double)(-poiManager.sectionsToVillage(SectionPos.of(blockPos)));
             });
             if (vec32 != null) {
                 int k = poiManager.sectionsToVillage(SectionPos.of(new BlockPos(vec32)));

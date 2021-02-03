@@ -42,6 +42,7 @@ public class Foods {
     public static final FoodProperties SPIDER_EYE;
     public static final FoodProperties SUSPICIOUS_STEW;
     public static final FoodProperties SWEET_BERRIES;
+    public static final FoodProperties GLOW_BERRIES;
     public static final FoodProperties TROPICAL_FISH;
 
     private static FoodProperties stew(int i) {
@@ -80,6 +81,7 @@ public class Foods {
         SPIDER_EYE = (new FoodProperties.Builder()).nutrition(2).saturationMod(0.8F).effect(new MobEffectInstance(MobEffects.POISON, 100, 0), 1.0F).build();
         SUSPICIOUS_STEW = stew(6);
         SWEET_BERRIES = (new FoodProperties.Builder()).nutrition(2).saturationMod(0.1F).build();
+        GLOW_BERRIES = (new FoodProperties.Builder()).nutrition(2).saturationMod(0.1F).build();
         TROPICAL_FISH = (new FoodProperties.Builder()).nutrition(1).saturationMod(0.1F).build();
     }
 }

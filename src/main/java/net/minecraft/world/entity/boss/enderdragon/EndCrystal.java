@@ -39,8 +39,8 @@ public class EndCrystal extends Entity {
         this.setPos(d, e, f);
     }
 
-    protected boolean isMovementNoisy() {
-        return false;
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.NONE;
     }
 
     protected void defineSynchedData() {

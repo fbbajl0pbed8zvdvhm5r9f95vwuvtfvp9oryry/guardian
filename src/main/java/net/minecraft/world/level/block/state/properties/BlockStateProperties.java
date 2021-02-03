@@ -35,6 +35,7 @@ public class BlockStateProperties {
     public static final BooleanProperty UNSTABLE = BooleanProperty.create("unstable");
     public static final BooleanProperty WATERLOGGED = BooleanProperty.create("waterlogged");
     public static final BooleanProperty VINE_END = BooleanProperty.create("vine_end");
+    public static final BooleanProperty BERRIES = BooleanProperty.create("berries");
     public static final EnumProperty<Direction.Axis> HORIZONTAL_AXIS;
     public static final EnumProperty<Direction.Axis> AXIS;
     public static final BooleanProperty UP;
@@ -98,6 +99,7 @@ public class BlockStateProperties {
     public static final EnumProperty<StairsShape> STAIRS_SHAPE;
     public static final EnumProperty<StructureMode> STRUCTUREBLOCK_MODE;
     public static final EnumProperty<BambooLeaves> BAMBOO_LEAVES;
+    public static final EnumProperty<Tilt> TILT;
     public static final DirectionProperty VERTICAL_DIRECTION;
     public static final EnumProperty<DripstoneThickness> DRIPSTONE_THICKNESS;
     public static final EnumProperty<SculkSensorPhase> SCULK_SENSOR_PHASE;
@@ -170,6 +172,7 @@ public class BlockStateProperties {
         STAIRS_SHAPE = EnumProperty.create("shape", StairsShape.class);
         STRUCTUREBLOCK_MODE = EnumProperty.create("mode", StructureMode.class);
         BAMBOO_LEAVES = EnumProperty.create("leaves", BambooLeaves.class);
+        TILT = EnumProperty.create("tilt", Tilt.class);
         VERTICAL_DIRECTION = DirectionProperty.create("vertical_direction", Direction.UP, Direction.DOWN);
         DRIPSTONE_THICKNESS = EnumProperty.create("thickness", DripstoneThickness.class);
         SCULK_SENSOR_PHASE = EnumProperty.create("sculk_sensor_phase", SculkSensorPhase.class);

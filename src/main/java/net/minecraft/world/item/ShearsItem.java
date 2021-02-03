@@ -20,7 +20,7 @@ public class ShearsItem extends Item {
             });
         }
 
-        return !blockState.is(BlockTags.LEAVES) && !blockState.is(Blocks.COBWEB) && !blockState.is(Blocks.GRASS) && !blockState.is(Blocks.FERN) && !blockState.is(Blocks.DEAD_BUSH) && !blockState.is(Blocks.VINE) && !blockState.is(Blocks.TRIPWIRE) && !blockState.is(BlockTags.WOOL) ? super.mineBlock(itemStack, level, blockState, blockPos, livingEntity) : true;
+        return !blockState.is(BlockTags.LEAVES) && !blockState.is(Blocks.COBWEB) && !blockState.is(Blocks.GRASS) && !blockState.is(Blocks.FERN) && !blockState.is(Blocks.DEAD_BUSH) && !blockState.is(Blocks.HANGING_ROOTS) && !blockState.is(Blocks.VINE) && !blockState.is(Blocks.TRIPWIRE) && !blockState.is(BlockTags.WOOL) ? super.mineBlock(itemStack, level, blockState, blockPos, livingEntity) : true;
     }
 
     public boolean isCorrectToolForDrops(BlockState blockState) {
@@ -29,7 +29,11 @@ public class ShearsItem extends Item {
 
     public float getDestroySpeed(ItemStack itemStack, BlockState blockState) {
         if (!blockState.is(Blocks.COBWEB) && !blockState.is(BlockTags.LEAVES)) {
-            return blockState.is(BlockTags.WOOL) ? 5.0F : super.getDestroySpeed(itemStack, blockState);
+            if (blockState.is(BlockTags.WOOL)) {
+                return 5.0F;
+            } else {
+                return !blockState.is(Blocks.VINE) && !blockState.is(Blocks.GLOW_LICHEN) ? super.getDestroySpeed(itemStack, blockState) : 2.0F;
+            }
         } else {
             return 15.0F;
         }

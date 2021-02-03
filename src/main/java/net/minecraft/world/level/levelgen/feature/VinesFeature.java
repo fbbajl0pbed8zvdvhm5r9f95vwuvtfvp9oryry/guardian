@@ -8,7 +8,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class VinesFeature extends Feature<NoneFeatureConfiguration> {
@@ -18,7 +17,10 @@ public class VinesFeature extends Feature<NoneFeatureConfiguration> {
         super(codec);
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos, NoneFeatureConfiguration noneFeatureConfiguration) {
+    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
+        Random random = featurePlaceContext.random();
+        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+        BlockPos blockPos = featurePlaceContext.origin();
         BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
 
         for(int i = 64; i < 256; ++i) {
@@ -26,11 +28,11 @@ public class VinesFeature extends Feature<NoneFeatureConfiguration> {
             mutableBlockPos.move(random.nextInt(4) - random.nextInt(4), 0, random.nextInt(4) - random.nextInt(4));
             mutableBlockPos.setY(i);
             if (worldGenLevel.isEmptyBlock(mutableBlockPos)) {
-                Direction[] var8 = DIRECTIONS;
-                int var9 = var8.length;
+                Direction[] var7 = DIRECTIONS;
+                int var8 = var7.length;
 
-                for(int var10 = 0; var10 < var9; ++var10) {
-                    Direction direction = var8[var10];
+                for(int var9 = 0; var9 < var8; ++var9) {
+                    Direction direction = var7[var9];
                     if (direction != Direction.DOWN && VineBlock.isAcceptableNeighbour(worldGenLevel, mutableBlockPos, direction)) {
                         worldGenLevel.setBlock(mutableBlockPos, (BlockState)Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(direction), true), 2);
                         break;

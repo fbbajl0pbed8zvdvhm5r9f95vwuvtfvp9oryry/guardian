@@ -147,6 +147,8 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.FALLING_HONEY, (SpriteParticleRegistration)(DripParticle.HoneyFallProvider::new));
         this.register(ParticleTypes.LANDING_HONEY, (SpriteParticleRegistration)(DripParticle.HoneyLandProvider::new));
         this.register(ParticleTypes.FALLING_NECTAR, (SpriteParticleRegistration)(DripParticle.NectarFallProvider::new));
+        this.register(ParticleTypes.FALLING_SPORE_BLOSSOM, (SpriteParticleRegistration)(DripParticle.SporeBlossomFallProvider::new));
+        this.register(ParticleTypes.SPORE_BLOSSOM_AIR, (SpriteParticleRegistration)(SuspendedParticle.SporeBlossomAirProvider::new));
         this.register(ParticleTypes.ASH, (SpriteParticleRegistration)(AshParticle.Provider::new));
         this.register(ParticleTypes.CRIMSON_SPORE, (SpriteParticleRegistration)(SuspendedParticle.CrimsonSporeProvider::new));
         this.register(ParticleTypes.WARPED_SPORE, (SpriteParticleRegistration)(SuspendedParticle.WarpedSporeProvider::new));
@@ -460,7 +462,7 @@ public class ParticleEngine implements PreparableReloadListener {
                             double v = s * j + dx;
                             double w = t * k + e;
                             double x = u * l + f;
-                            this.add((new TerrainParticle(this.level, (double)blockPos.getX() + v, (double)blockPos.getY() + w, (double)blockPos.getZ() + x, s - 0.5, t - 0.5, u - 0.5, blockState)).init(blockPos));
+                            this.add(new TerrainParticle(this.level, (double)blockPos.getX() + v, (double)blockPos.getY() + w, (double)blockPos.getZ() + x, s - 0.5, t - 0.5, u - 0.5, blockState, blockPos));
                         }
                     }
                 }
@@ -504,7 +506,7 @@ public class ParticleEngine implements PreparableReloadListener {
                 d = (double)i + aABB.maxX + 0.10000000149011612;
             }
 
-            this.add((new TerrainParticle(this.level, d, e, g, 0.0, 0.0, 0.0, blockState)).init(blockPos).setPower(0.2F).scale(0.6F));
+            this.add((new TerrainParticle(this.level, d, e, g, 0.0, 0.0, 0.0, blockState, blockPos)).setPower(0.2F).scale(0.6F));
         }
     }
 

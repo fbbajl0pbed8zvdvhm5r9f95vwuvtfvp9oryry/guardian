@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public interface CauldronInteraction {
     Map<Item, CauldronInteraction> EMPTY = newInteractionMap();
@@ -131,6 +133,7 @@ public interface CauldronInteraction {
                     player.awardStat(Stats.USE_CAULDRON);
                     level.setBlockAndUpdate(blockPos, Blocks.WATER_CAULDRON.defaultBlockState());
                     level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    level.gameEvent((Entity)null, GameEvent.FLUID_PLACE, blockPos);
                 }
 
                 return InteractionResult.sidedSuccess(level.isClientSide);
@@ -150,6 +153,7 @@ public interface CauldronInteraction {
                 player.awardStat(Stats.USE_CAULDRON);
                 LayeredCauldronBlock.lowerFillLevel(blockState, level, blockPos);
                 level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, blockPos);
             }
 
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -161,6 +165,7 @@ public interface CauldronInteraction {
                     player.awardStat(Stats.USE_CAULDRON);
                     level.setBlockAndUpdate(blockPos, (BlockState)blockState.cycle(LayeredCauldronBlock.LEVEL));
                     level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    level.gameEvent((Entity)null, GameEvent.FLUID_PLACE, blockPos);
                 }
 
                 return InteractionResult.sidedSuccess(level.isClientSide);
@@ -230,6 +235,7 @@ public interface CauldronInteraction {
                 player.awardStat(Stats.USE_CAULDRON);
                 level.setBlockAndUpdate(blockPos, Blocks.CAULDRON.defaultBlockState());
                 level.playSound((Player)null, (BlockPos)blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, blockPos);
             }
 
             return InteractionResult.sidedSuccess(level.isClientSide);
@@ -242,6 +248,7 @@ public interface CauldronInteraction {
             player.awardStat(Stats.FILL_CAULDRON);
             level.setBlockAndUpdate(blockPos, blockState);
             level.playSound((Player)null, (BlockPos)blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.gameEvent((Entity)null, GameEvent.FLUID_PLACE, blockPos);
         }
 
         return InteractionResult.sidedSuccess(level.isClientSide);
