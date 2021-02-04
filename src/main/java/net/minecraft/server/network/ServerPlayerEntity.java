@@ -219,7 +219,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         } else {
             this.refreshPositionAndAngles(blockPos, 0.0F, 0.0F);
 
-            while (!world.isSpaceEmpty(this) && this.getY() < world.getTopHeightLimit() - 1) {
+            while (!world.isSpaceEmpty(this) && this.getY() < world.getTopY() - 1) {
                 this.setPosition(this.getX(), this.getY() + 1.0, this.getZ());
             }
         }
@@ -514,7 +514,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         this.resetStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_DEATH));
         this.resetStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_REST));
         this.extinguish();
-        this.method_33572(false);
+        this.setOnFire(false);
         this.getDamageTracker().update();
     }
 

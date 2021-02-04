@@ -4,7 +4,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1297$class_5799;
 import net.minecraft.block.AbstractFireBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -44,8 +43,8 @@ public class EndCrystalEntity extends Entity {
     }
 
     @Override
-    protected class_1297$class_5799 method_33570() {
-        return class_1297$class_5799.field_28630;
+    protected Entity.class_5799 method_33570() {
+        return Entity.class_5799.NONE;
     }
 
     @Override

@@ -981,7 +981,7 @@ public class ServerPlayNetworkHandler implements class_5629, ServerPlayPacketLis
             case START_DESTROY_BLOCK:
             case ABORT_DESTROY_BLOCK:
             case STOP_DESTROY_BLOCK:
-                this.player.interactionManager.processBlockBreakingAction(blockPos, action, packet.getDirection(), this.player.world.getTopHeightLimit());
+                this.player.interactionManager.processBlockBreakingAction(blockPos, action, packet.getDirection(), this.player.world.getTopY());
                 return;
             default:
                 throw new IllegalArgumentException("Invalid player action");
@@ -1012,7 +1012,7 @@ public class ServerPlayNetworkHandler implements class_5629, ServerPlayPacketLis
         BlockPos blockPos = blockHitResult.getBlockPos();
         Direction direction = blockHitResult.getSide();
         this.player.updateLastActionTime();
-        int i = this.player.world.getTopHeightLimit();
+        int i = this.player.world.getTopY();
         if (blockPos.getY() < i) {
             if (this.requestedTeleportPos == null
                 && this.player.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) < 64.0

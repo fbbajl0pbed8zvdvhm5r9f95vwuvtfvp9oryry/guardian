@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.class_5821;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.tag.BlockTags;
@@ -16,6 +15,7 @@ import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.UniformFloatDistribution;
 import net.minecraft.world.gen.feature.util.DripstoneColumn;
 import net.minecraft.world.gen.feature.util.DripstoneHelper;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class LargeDripstoneFeature extends Feature<LargeDripstoneFeatureConfig> {
     public LargeDripstoneFeature(Codec<LargeDripstoneFeatureConfig> codec) {
@@ -23,11 +23,11 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneFeatureConfig> 
     }
 
     @Override
-    public boolean generate(class_5821<LargeDripstoneFeatureConfig> lvt1) {
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        BlockPos blockPos = lvt1.method_33655();
-        LargeDripstoneFeatureConfig largeDripstoneFeatureConfig = lvt1.method_33656();
-        Random random = lvt1.method_33654();
+    public boolean generate(FeatureContext<LargeDripstoneFeatureConfig> featureContext) {
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        BlockPos blockPos = featureContext.getPos();
+        LargeDripstoneFeatureConfig largeDripstoneFeatureConfig = featureContext.getConfig();
+        Random random = featureContext.getRandom();
         if (!DripstoneHelper.canGenerate(structureWorldAccess, blockPos)) {
             return false;
         }

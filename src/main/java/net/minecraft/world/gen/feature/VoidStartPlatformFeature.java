@@ -1,11 +1,11 @@
 package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.class_5821;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class VoidStartPlatformFeature extends Feature<DefaultFeatureConfig> {
     private static final BlockPos START_BLOCK = new BlockPos(8, 3, 8);
@@ -20,14 +20,14 @@ public class VoidStartPlatformFeature extends Feature<DefaultFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<DefaultFeatureConfig> lvt1) {
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        ChunkPos chunkPos = new ChunkPos(lvt1.method_33655());
+    public boolean generate(FeatureContext<DefaultFeatureConfig> featureContext) {
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        ChunkPos chunkPos = new ChunkPos(featureContext.getPos());
         if (getDistance(chunkPos.x, chunkPos.z, START_CHUNK.x, START_CHUNK.z) > 1) {
             return true;
         }
 
-        BlockPos blockPos = lvt1.method_33655().add(START_BLOCK);
+        BlockPos blockPos = featureContext.getPos().add(START_BLOCK);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (int i = chunkPos.getStartZ(); i <= chunkPos.getEndZ(); i++) {

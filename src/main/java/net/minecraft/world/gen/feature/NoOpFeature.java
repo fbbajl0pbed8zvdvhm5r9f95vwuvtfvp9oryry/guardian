@@ -1,7 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.class_5821;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class NoOpFeature extends Feature<DefaultFeatureConfig> {
     public NoOpFeature(Codec<DefaultFeatureConfig> codec) {
@@ -9,7 +9,7 @@ public class NoOpFeature extends Feature<DefaultFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<DefaultFeatureConfig> lvt1) {
+    public boolean generate(FeatureContext<DefaultFeatureConfig> featureContext) {
         return true;
     }
 }

@@ -5,7 +5,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1297$class_5799;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
@@ -72,8 +71,8 @@ public class ItemEntity extends Entity {
     }
 
     @Override
-    protected class_1297$class_5799 method_33570() {
-        return class_1297$class_5799.field_28630;
+    protected Entity.class_5799 method_33570() {
+        return Entity.class_5799.NONE;
     }
 
     @Override

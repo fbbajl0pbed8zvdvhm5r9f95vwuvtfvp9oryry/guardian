@@ -5,7 +5,6 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.BuddingAmethystBlock;
@@ -16,6 +15,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.ChunkRandom;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class GeodeFeature extends Feature<GeodeFeatureConfig> {
     private static final Direction[] DIRECTIONS = Direction.values();
@@ -25,11 +25,11 @@ public class GeodeFeature extends Feature<GeodeFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<GeodeFeatureConfig> lvt1) {
-        GeodeFeatureConfig geodeFeatureConfig = lvt1.method_33656();
-        Random random = lvt1.method_33654();
-        BlockPos blockPos = lvt1.method_33655();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+    public boolean generate(FeatureContext<GeodeFeatureConfig> featureContext) {
+        GeodeFeatureConfig geodeFeatureConfig = featureContext.getConfig();
+        Random random = featureContext.getRandom();
+        BlockPos blockPos = featureContext.getPos();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
         int i = geodeFeatureConfig.minGenOffset;
         int j = geodeFeatureConfig.maxGenOffset;
         if (structureWorldAccess.getFluidState(blockPos.add(0, j / 3, 0)).isStill()) {

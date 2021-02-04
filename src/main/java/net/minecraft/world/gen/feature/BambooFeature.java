@@ -2,7 +2,6 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
-import net.minecraft.class_5821;
 import net.minecraft.block.BambooBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -12,6 +11,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.ProbabilityConfig;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class BambooFeature extends Feature<ProbabilityConfig> {
     private static final BlockState BAMBOO = Blocks.BAMBOO
@@ -28,12 +28,12 @@ public class BambooFeature extends Feature<ProbabilityConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<ProbabilityConfig> lvt1) {
+    public boolean generate(FeatureContext<ProbabilityConfig> featureContext) {
         int i = 0;
-        BlockPos blockPos = lvt1.method_33655();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        Random random = lvt1.method_33654();
-        ProbabilityConfig probabilityConfig = lvt1.method_33656();
+        BlockPos blockPos = featureContext.getPos();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        Random random = featureContext.getRandom();
+        ProbabilityConfig probabilityConfig = featureContext.getConfig();
         BlockPos.Mutable mutable = blockPos.mutableCopy();
         BlockPos.Mutable mutable2 = blockPos.mutableCopy();
         if (structureWorldAccess.isAir(mutable)) {

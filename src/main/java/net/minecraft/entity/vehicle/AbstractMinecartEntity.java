@@ -9,7 +9,6 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1297$class_5799;
 import net.minecraft.class_5459;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
@@ -124,8 +123,8 @@ public abstract class AbstractMinecartEntity extends Entity {
     }
 
     @Override
-    protected class_1297$class_5799 method_33570() {
-        return class_1297$class_5799.field_28632;
+    protected Entity.class_5799 method_33570() {
+        return Entity.class_5799.EVENTS;
     }
 
     @Override

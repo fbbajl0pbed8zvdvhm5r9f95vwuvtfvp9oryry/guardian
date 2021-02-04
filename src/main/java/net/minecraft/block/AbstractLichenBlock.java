@@ -54,7 +54,7 @@ public class AbstractLichenBlock extends Block {
     public AbstractLichenBlock(AbstractBlock.Settings settings) {
         super(settings);
         this.setDefaultState(method_33368(this.stateManager));
-        this.field_28422 = this.method_33615(AbstractLichenBlock::method_33380);
+        this.field_28422 = this.getShapesForStates(AbstractLichenBlock::method_33380);
         this.field_28423 = Direction.Type.HORIZONTAL.stream().allMatch(this::method_33369);
         this.field_28424 = Direction.Type.HORIZONTAL.stream().filter(Direction.Axis.X).filter(this::method_33369).count() % 2L == 0L;
         this.field_28425 = Direction.Type.HORIZONTAL.stream().filter(Direction.Axis.Z).filter(this::method_33369).count() % 2L == 0L;
@@ -74,8 +74,12 @@ public class AbstractLichenBlock extends Block {
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState newState, WorldAccess world, BlockPos pos, BlockPos posFrom) {
-        return method_33366(state, direction) && !method_33358(world, direction, posFrom, newState) ? method_33365(state, method_33374(direction)) : state;
+    public BlockState getStateForNeighborUpdate(
+        BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos
+    ) {
+        return method_33366(state, direction) && !method_33358(world, direction, neighborPos, neighborState)
+            ? method_33365(state, method_33374(direction))
+            : state;
     }
 
     @Override
@@ -132,7 +136,7 @@ public class AbstractLichenBlock extends Block {
             }
 
             blockState2 = blockState;
-        } else if (this.method_33378() && blockState.getFluidState().method_33659(Fluids.WATER)) {
+        } else if (this.method_33378() && blockState.getFluidState().isEqualAndStill(Fluids.WATER)) {
             blockState2 = this.getDefaultState().with(Properties.WATERLOGGED, true);
         } else {
             blockState2 = this.getDefaultState();

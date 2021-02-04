@@ -176,7 +176,7 @@ public abstract class ScreenHandler {
      */
     public ItemStack onSlotClick(int slotIndex, int clickData, SlotActionType actionType, PlayerEntity player) {
         try {
-            return this.removeStack(slotIndex, clickData, actionType, player);
+            return this.internalOnSlotClick(slotIndex, clickData, actionType, player);
         } catch (Exception exception) {
             CrashReport crashReport = CrashReport.create(exception, "Container click");
             CrashReportSection crashReportSection = crashReport.addElement("Click info");
@@ -190,7 +190,12 @@ public abstract class ScreenHandler {
         }
     }
 
-    private ItemStack removeStack(int slotIndex, int clickData, SlotActionType actionType, PlayerEntity player) {
+    /**
+     * The actual logic that handles a slot click. Called by {@link #onSlotClick
+     * (int, int, SlotActionType, PlayerEntity)} in a try-catch block that wraps
+     * exceptions from this method into a crash report.
+     */
+    private ItemStack internalOnSlotClick(int slotIndex, int clickData, SlotActionType actionType, PlayerEntity player) {
         ItemStack itemStack = ItemStack.EMPTY;
         PlayerInventory playerInventory = player.getInventory();
         if (actionType == SlotActionType.QUICK_CRAFT) {
@@ -222,7 +227,7 @@ public abstract class ScreenHandler {
                     if (this.quickCraftSlots.size() == 1) {
                         int j = this.quickCraftSlots.iterator().next().id;
                         this.endQuickCraft();
-                        return this.removeStack(j, this.quickCraftButton, SlotActionType.PICKUP, player);
+                        return this.internalOnSlotClick(j, this.quickCraftButton, SlotActionType.PICKUP, player);
                     }
 
                     ItemStack itemStack3 = playerInventory.getCursorStack().copy();
@@ -297,7 +302,7 @@ public abstract class ScreenHandler {
                     itemStack = itemStack7.copy();
                 }
 
-                player.method_33592(itemStack8, slot4.getStack(), clickType);
+                player.onPickupSlotClick(itemStack8, slot4.getStack(), clickType);
                 if (!itemStack8.onStackClicked(slot4, clickType, playerInventory) && !itemStack7.onClicked(itemStack8, slot4, clickType, playerInventory)) {
                     if (itemStack7.isEmpty()) {
                         if (!itemStack8.isEmpty()) {

@@ -10,7 +10,7 @@ public enum OceanTemperatureLayer implements InitLayer {
     @Override
     public int sample(LayerRandomnessSource context, int x, int y) {
         PerlinNoiseSampler perlinNoiseSampler = context.getNoiseSampler();
-        double d = perlinNoiseSampler.method_33658(x / 8.0, y / 8.0, 0.0);
+        double d = perlinNoiseSampler.sample(x / 8.0, y / 8.0, 0.0);
         if (d > 0.4) {
             return 44;
         } else if (d > 0.2) {

@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1297$class_5799;
 import net.minecraft.class_5575;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
@@ -43,8 +42,8 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     @Override
-    protected class_1297$class_5799 method_33570() {
-        return class_1297$class_5799.field_28630;
+    protected Entity.class_5799 method_33570() {
+        return Entity.class_5799.NONE;
     }
 
     @Override

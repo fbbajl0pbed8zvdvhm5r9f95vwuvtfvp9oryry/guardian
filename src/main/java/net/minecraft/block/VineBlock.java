@@ -150,9 +150,11 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState newState, WorldAccess world, BlockPos pos, BlockPos posFrom) {
+    public BlockState getStateForNeighborUpdate(
+        BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos
+    ) {
         if (direction == Direction.DOWN) {
-            return super.getStateForNeighborUpdate(state, direction, newState, world, pos, posFrom);
+            return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
         }
 
         BlockState blockState = this.getPlacementShape(state, world, pos);
@@ -194,7 +196,7 @@ public class VineBlock extends Block {
                     }
                 }
             } else {
-                if (direction == Direction.UP && pos.getY() < world.getTopHeightLimit() - 1) {
+                if (direction == Direction.UP && pos.getY() < world.getTopY() - 1) {
                     if (this.shouldHaveSide(world, pos, direction)) {
                         world.setBlockState(pos, state.with(UP, true), 2);
                         return;
@@ -221,7 +223,7 @@ public class VineBlock extends Block {
                     }
                 }
 
-                if (pos.getY() > world.getBottomSectionLimit()) {
+                if (pos.getY() > world.getBottomY()) {
                     BlockPos blockPos5 = pos.down();
                     BlockState blockState3 = world.getBlockState(blockPos5);
                     if (blockState3.isAir() || blockState3.isOf(this)) {

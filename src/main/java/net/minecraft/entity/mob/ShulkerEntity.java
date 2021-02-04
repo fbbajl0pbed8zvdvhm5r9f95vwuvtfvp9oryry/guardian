@@ -6,7 +6,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1297$class_5799;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -83,8 +82,8 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     @Override
-    protected class_1297$class_5799 method_33570() {
-        return class_1297$class_5799.field_28630;
+    protected Entity.class_5799 method_33570() {
+        return Entity.class_5799.NONE;
     }
 
     @Override
@@ -362,7 +361,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                 BlockPos blockPos2 = blockPos.add(
                     MathHelper.nextBetween(this.random, -8, 8), MathHelper.nextBetween(this.random, -8, 8), MathHelper.nextBetween(this.random, -8, 8)
                 );
-                if (blockPos2.getY() > this.world.getBottomSectionLimit()
+                if (blockPos2.getY() > this.world.getBottomY()
                     && this.world.isAir(blockPos2)
                     && this.world.getWorldBorder().contains(blockPos2)
                     && this.world.isSpaceEmpty(this, new Box(blockPos2).contract(1.0E-6))) {

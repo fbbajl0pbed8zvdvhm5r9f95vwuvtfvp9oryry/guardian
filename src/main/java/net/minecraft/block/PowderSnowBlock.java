@@ -49,7 +49,7 @@ public class PowderSnowBlock extends Block implements FluidDrainable {
         if (world.isClient) {
             entity.extinguish();
         } else {
-            entity.method_33572(false);
+            entity.setOnFire(false);
         }
 
         if (!entity.isSpectator() && (entity.lastRenderX != entity.getX() || entity.lastRenderZ != entity.getZ()) && world.random.nextBoolean()) {

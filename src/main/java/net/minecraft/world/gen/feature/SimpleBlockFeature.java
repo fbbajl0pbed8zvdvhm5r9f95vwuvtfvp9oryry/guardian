@@ -1,9 +1,9 @@
 package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.class_5821;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class SimpleBlockFeature extends Feature<SimpleBlockFeatureConfig> {
     public SimpleBlockFeature(Codec<SimpleBlockFeatureConfig> codec) {
@@ -11,10 +11,10 @@ public class SimpleBlockFeature extends Feature<SimpleBlockFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<SimpleBlockFeatureConfig> lvt1) {
-        SimpleBlockFeatureConfig simpleBlockFeatureConfig = lvt1.method_33656();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        BlockPos blockPos = lvt1.method_33655();
+    public boolean generate(FeatureContext<SimpleBlockFeatureConfig> featureContext) {
+        SimpleBlockFeatureConfig simpleBlockFeatureConfig = featureContext.getConfig();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        BlockPos blockPos = featureContext.getPos();
         if (simpleBlockFeatureConfig.placeOn.contains(structureWorldAccess.getBlockState(blockPos.down()))
             && simpleBlockFeatureConfig.placeIn.contains(structureWorldAccess.getBlockState(blockPos))
             && simpleBlockFeatureConfig.placeUnder.contains(structureWorldAccess.getBlockState(blockPos.up()))) {

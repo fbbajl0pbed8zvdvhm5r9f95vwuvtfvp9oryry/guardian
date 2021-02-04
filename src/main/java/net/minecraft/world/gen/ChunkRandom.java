@@ -1,10 +1,9 @@
 package net.minecraft.world.gen;
 
 import java.util.Random;
-import net.minecraft.class_5819;
 
-public class ChunkRandom extends Random implements class_5819 {
-    private int field_28768;
+public class ChunkRandom extends Random implements WorldGenRandom {
+    private int sampleCount;
 
     public ChunkRandom() {
     }
@@ -14,9 +13,9 @@ public class ChunkRandom extends Random implements class_5819 {
     }
 
     @Override
-    public int next(int i) {
-        this.field_28768++;
-        return super.next(i);
+    public int next(int count) {
+        this.sampleCount++;
+        return super.next(count);
     }
 
     /**

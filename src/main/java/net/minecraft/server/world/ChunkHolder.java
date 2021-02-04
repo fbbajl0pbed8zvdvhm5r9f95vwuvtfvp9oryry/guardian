@@ -97,7 +97,7 @@ public class ChunkHolder {
         this.level = this.lastTickLevel;
         this.completedLevel = this.lastTickLevel;
         this.setLevel(level);
-        this.blockUpdatesBySection = new ShortSet[heightLimitView.getSections()];
+        this.blockUpdatesBySection = new ShortSet[heightLimitView.countVerticalSections()];
     }
 
     public CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> getFutureFor(ChunkStatus leastStatus) {
@@ -217,7 +217,7 @@ public class ChunkHolder {
             for (int k = 0; k < this.blockUpdatesBySection.length; k++) {
                 ShortSet shortSet = this.blockUpdatesBySection[k];
                 if (shortSet != null) {
-                    int l = this.field_26929.getSection(k);
+                    int l = this.field_26929.sectionIndexToCoord(k);
                     ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(worldChunk.getPos(), l);
                     if (shortSet.size() == 1) {
                         BlockPos blockPos = chunkSectionPos.unpackBlockPos(shortSet.iterator().nextShort());

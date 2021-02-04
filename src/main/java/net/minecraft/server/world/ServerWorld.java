@@ -548,7 +548,7 @@ public class ServerWorld extends World implements StructureWorldAccess {
             return optional.get();
         }
 
-        Box box = new Box(blockPos, new BlockPos(blockPos.getX(), this.getTopHeightLimit(), blockPos.getZ())).expand(3.0);
+        Box box = new Box(blockPos, new BlockPos(blockPos.getX(), this.getTopY(), blockPos.getZ())).expand(3.0);
         List<LivingEntity> list = this.getEntitiesByClass(
             LivingEntity.class, box, entity -> entity != null && entity.isAlive() && this.isSkyVisible(entity.getBlockPos())
         );
@@ -556,7 +556,7 @@ public class ServerWorld extends World implements StructureWorldAccess {
             return list.get(this.random.nextInt(list.size())).getBlockPos();
         }
 
-        if (blockPos.getY() == this.getBottomSectionLimit() - 1) {
+        if (blockPos.getY() == this.getBottomY() - 1) {
             blockPos = blockPos.up(2);
         }
 
@@ -880,7 +880,7 @@ public class ServerWorld extends World implements StructureWorldAccess {
             .sendToAround(player, pos.getX(), pos.getY(), pos.getZ(), 64.0, this.getRegistryKey(), new WorldEventS2CPacket(eventId, pos, data, false));
     }
 
-    public int getHeightLimit() {
+    public int getLogicalHeight() {
         return this.getDimension().getLogicalHeight();
     }
 

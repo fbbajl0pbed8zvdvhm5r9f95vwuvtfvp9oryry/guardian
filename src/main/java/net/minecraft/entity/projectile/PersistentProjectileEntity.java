@@ -7,7 +7,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1297$class_5799;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -514,8 +513,8 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     protected abstract ItemStack asItemStack();
 
     @Override
-    protected class_1297$class_5799 method_33570() {
-        return class_1297$class_5799.field_28630;
+    protected Entity.class_5799 method_33570() {
+        return Entity.class_5799.NONE;
     }
 
     public void setDamage(double damage) {

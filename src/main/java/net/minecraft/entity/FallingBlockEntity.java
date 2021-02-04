@@ -3,7 +3,6 @@ package net.minecraft.entity;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1297$class_5799;
 import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -81,8 +80,8 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    protected class_1297$class_5799 method_33570() {
-        return class_1297$class_5799.field_28630;
+    protected Entity.class_5799 method_33570() {
+        return Entity.class_5799.NONE;
     }
 
     @Override
@@ -189,7 +188,7 @@ public class FallingBlockEntity extends Entity {
                     }
                 } else if (!this.world.isClient
                     && (
-                        this.timeFalling > 100 && (blockPos2.getY() <= this.world.getBottomSectionLimit() || blockPos2.getY() > this.world.getTopHeightLimit())
+                        this.timeFalling > 100 && (blockPos2.getY() <= this.world.getBottomY() || blockPos2.getY() > this.world.getTopY())
                             || this.timeFalling > 600
                     )) {
                     if (this.dropItem && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {

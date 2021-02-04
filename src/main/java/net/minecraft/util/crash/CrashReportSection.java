@@ -50,10 +50,10 @@ public class CrashReportSection {
             int m = y & 15;
             int n = z & 15;
             int o = ChunkSectionPos.getBlockCoord(i);
-            int p = world.getBottomSectionLimit();
+            int p = world.getBottomY();
             int q = ChunkSectionPos.getBlockCoord(k);
             int r = ChunkSectionPos.getBlockCoord(i + 1) - 1;
-            int s = world.getTopHeightLimit() - 1;
+            int s = world.getTopY() - 1;
             int t = ChunkSectionPos.getBlockCoord(k + 1) - 1;
             stringBuilder.append(
                 String.format("Section: (at %d,%d,%d in %d,%d,%d; chunk contains blocks %d,%d,%d to %d,%d,%d)", l, m, n, i, j, k, o, p, q, r, s, t)
@@ -72,10 +72,10 @@ public class CrashReportSection {
             int bb = (u + 1 << 5) - 1;
             int cb = (v + 1 << 5) - 1;
             int db = u << 9;
-            int eb = world.getBottomSectionLimit();
+            int eb = world.getBottomY();
             int fb = v << 9;
             int gb = (u + 1 << 9) - 1;
-            int hb = world.getTopHeightLimit() - 1;
+            int hb = world.getTopY() - 1;
             int ib = (v + 1 << 9) - 1;
             stringBuilder.append(
                 String.format("Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,%d,%d to %d,%d,%d)", u, v, w, ab, bb, cb, db, eb, fb, gb, hb, ib)

@@ -2,7 +2,6 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
-import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Material;
@@ -11,6 +10,7 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class LakeFeature extends Feature<SingleStateFeatureConfig> {
     private static final BlockState CAVE_AIR = Blocks.CAVE_AIR.getDefaultState();
@@ -20,17 +20,17 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<SingleStateFeatureConfig> lvt1) {
-        BlockPos blockPos = lvt1.method_33655();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        Random random = lvt1.method_33654();
-        SingleStateFeatureConfig singleStateFeatureConfig = lvt1.method_33656();
+    public boolean generate(FeatureContext<SingleStateFeatureConfig> featureContext) {
+        BlockPos blockPos = featureContext.getPos();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        Random random = featureContext.getRandom();
+        SingleStateFeatureConfig singleStateFeatureConfig = featureContext.getConfig();
 
-        while (blockPos.getY() > structureWorldAccess.getBottomSectionLimit() + 5 && structureWorldAccess.isAir(blockPos)) {
+        while (blockPos.getY() > structureWorldAccess.getBottomY() + 5 && structureWorldAccess.isAir(blockPos)) {
             blockPos = blockPos.down();
         }
 
-        if (blockPos.getY() <= structureWorldAccess.getBottomSectionLimit() + 4) {
+        if (blockPos.getY() <= structureWorldAccess.getBottomY() + 4) {
             return false;
         }
 

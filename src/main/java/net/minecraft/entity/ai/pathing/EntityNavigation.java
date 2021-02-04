@@ -119,7 +119,7 @@ public abstract class EntityNavigation {
             return null;
         }
 
-        if (this.entity.getY() < this.world.getBottomSectionLimit()) {
+        if (this.entity.getY() < this.world.getBottomY()) {
             return null;
         }
 

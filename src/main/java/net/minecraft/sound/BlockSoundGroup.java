@@ -544,7 +544,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_CAVE_VINES_HIT,
         SoundEvents.BLOCK_CAVE_VINES_FALL
     );
-    public static final BlockSoundGroup field_28693 = new BlockSoundGroup(
+    public static final BlockSoundGroup SPORE_BLOSSOM = new BlockSoundGroup(
         1.0F,
         1.0F,
         SoundEvents.BLOCK_SPORE_BLOSSOM_BREAK,
@@ -553,7 +553,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_SPORE_BLOSSOM_HIT,
         SoundEvents.BLOCK_SPORE_BLOSSOM_FALL
     );
-    public static final BlockSoundGroup field_28694 = new BlockSoundGroup(
+    public static final BlockSoundGroup AZALEA = new BlockSoundGroup(
         1.0F,
         1.0F,
         SoundEvents.BLOCK_AZALEA_BREAK,
@@ -562,7 +562,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_AZALEA_HIT,
         SoundEvents.BLOCK_AZALEA_FALL
     );
-    public static final BlockSoundGroup field_28695 = new BlockSoundGroup(
+    public static final BlockSoundGroup FLOWERING_AZALEA = new BlockSoundGroup(
         1.0F,
         1.0F,
         SoundEvents.BLOCK_FLOWERING_AZALEA_BREAK,
@@ -589,7 +589,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_MOSS_HIT,
         SoundEvents.BLOCK_MOSS_FALL
     );
-    public static final BlockSoundGroup field_28698 = new BlockSoundGroup(
+    public static final BlockSoundGroup BIG_DRIPLEAF = new BlockSoundGroup(
         1.0F,
         1.0F,
         SoundEvents.BLOCK_BIG_DRIPLEAF_BREAK,
@@ -598,7 +598,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_BIG_DRIPLEAF_HIT,
         SoundEvents.BLOCK_BIG_DRIPLEAF_FALL
     );
-    public static final BlockSoundGroup field_28699 = new BlockSoundGroup(
+    public static final BlockSoundGroup SMALL_DRIPLEAF = new BlockSoundGroup(
         1.0F,
         1.0F,
         SoundEvents.BLOCK_SMALL_DRIPLEAF_BREAK,
@@ -607,7 +607,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_SMALL_DRIPLEAF_HIT,
         SoundEvents.BLOCK_SMALL_DRIPLEAF_FALL
     );
-    public static final BlockSoundGroup field_28700 = new BlockSoundGroup(
+    public static final BlockSoundGroup ROOTED_DIRT = new BlockSoundGroup(
         1.0F,
         1.0F,
         SoundEvents.BLOCK_ROOTED_DIRT_BREAK,
@@ -616,7 +616,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_ROOTED_DIRT_HIT,
         SoundEvents.BLOCK_ROOTED_DIRT_FALL
     );
-    public static final BlockSoundGroup field_28701 = new BlockSoundGroup(
+    public static final BlockSoundGroup HANGING_ROOTS = new BlockSoundGroup(
         1.0F,
         1.0F,
         SoundEvents.BLOCK_HANGING_ROOTS_BREAK,
@@ -625,7 +625,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_HANGING_ROOTS_HIT,
         SoundEvents.BLOCK_HANGING_ROOTS_FALL
     );
-    public static final BlockSoundGroup field_28702 = new BlockSoundGroup(
+    public static final BlockSoundGroup AZALEA_LEAVES = new BlockSoundGroup(
         1.0F,
         1.0F,
         SoundEvents.BLOCK_AZALEA_LEAVES_BREAK,

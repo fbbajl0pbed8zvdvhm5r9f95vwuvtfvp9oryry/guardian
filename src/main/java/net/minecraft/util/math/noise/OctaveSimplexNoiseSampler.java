@@ -5,23 +5,23 @@ import it.unimi.dsi.fastutil.ints.IntRBTreeSet;
 import it.unimi.dsi.fastutil.ints.IntSortedSet;
 import java.util.List;
 import java.util.stream.IntStream;
-import net.minecraft.class_5819;
 import net.minecraft.world.gen.ChunkRandom;
+import net.minecraft.world.gen.WorldGenRandom;
 
 public class OctaveSimplexNoiseSampler implements NoiseSampler {
     private final SimplexNoiseSampler[] octaveSamplers;
     private final double persistence;
     private final double lacunarity;
 
-    public OctaveSimplexNoiseSampler(class_5819 lvt1, IntStream octaves) {
-        this(lvt1, octaves.boxed().collect(ImmutableList.toImmutableList()));
+    public OctaveSimplexNoiseSampler(WorldGenRandom random, IntStream octaves) {
+        this(random, octaves.boxed().collect(ImmutableList.toImmutableList()));
     }
 
-    public OctaveSimplexNoiseSampler(class_5819 lvt1, List<Integer> octaves) {
-        this(lvt1, new IntRBTreeSet(octaves));
+    public OctaveSimplexNoiseSampler(WorldGenRandom random, List<Integer> octaves) {
+        this(random, new IntRBTreeSet(octaves));
     }
 
-    private OctaveSimplexNoiseSampler(class_5819 lvt1, IntSortedSet octaves) {
+    private OctaveSimplexNoiseSampler(WorldGenRandom random, IntSortedSet octaves) {
         if (octaves.isEmpty()) {
             throw new IllegalArgumentException("Need some octaves!");
         }
@@ -33,7 +33,7 @@ public class OctaveSimplexNoiseSampler implements NoiseSampler {
             throw new IllegalArgumentException("Total number of octaves needs to be >= 1");
         }
 
-        SimplexNoiseSampler simplexNoiseSampler = new SimplexNoiseSampler(lvt1);
+        SimplexNoiseSampler simplexNoiseSampler = new SimplexNoiseSampler(random);
         int l = j;
         this.octaveSamplers = new SimplexNoiseSampler[k];
         if (l >= 0 && l < k && octaves.contains(0)) {
@@ -42,21 +42,21 @@ public class OctaveSimplexNoiseSampler implements NoiseSampler {
 
         for (int m = l + 1; m < k; m++) {
             if (m >= 0 && octaves.contains(l - m)) {
-                this.octaveSamplers[m] = new SimplexNoiseSampler(lvt1);
+                this.octaveSamplers[m] = new SimplexNoiseSampler(random);
             } else {
-                lvt1.method_33650(262);
+                random.skip(262);
             }
         }
 
         if (j > 0) {
             long n = (long)(simplexNoiseSampler.sample(simplexNoiseSampler.originX, simplexNoiseSampler.originY, simplexNoiseSampler.originZ) * 9.223372E18F);
-            class_5819 lvt10 = new ChunkRandom(n);
+            WorldGenRandom worldGenRandom = new ChunkRandom(n);
 
             for (int o = l - 1; o >= 0; o--) {
                 if (o < k && octaves.contains(l - o)) {
-                    this.octaveSamplers[o] = new SimplexNoiseSampler(lvt10);
+                    this.octaveSamplers[o] = new SimplexNoiseSampler(worldGenRandom);
                 } else {
-                    lvt10.method_33650(262);
+                    worldGenRandom.skip(262);
                 }
             }
         }

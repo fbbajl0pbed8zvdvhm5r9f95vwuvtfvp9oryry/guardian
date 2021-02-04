@@ -17,8 +17,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_1297$class_5799;
-import net.minecraft.class_5630;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
@@ -60,6 +58,7 @@ import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.inventory.CommandItemSlot;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.AxeItem;
@@ -609,7 +608,7 @@ public abstract class PlayerEntity extends LivingEntity {
         this.resetStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_DEATH));
         this.resetStat(Stats.CUSTOM.getOrCreateStat(Stats.TIME_SINCE_REST));
         this.extinguish();
-        this.method_33572(false);
+        this.setOnFire(false);
     }
 
     @Override
@@ -1351,7 +1350,17 @@ public abstract class PlayerEntity extends LivingEntity {
         return this.abilities;
     }
 
-    public void method_33592(ItemStack itemStack, ItemStack itemStack2, ClickType clickType) {
+    /**
+     * Called when a player performs a {@link net.minecraft.screen.slot.SlotActionType#PICKUP
+     * pickup slot action} in a screen handler.
+     * 
+     * @implNote This is used by the client player to trigger bundle tutorials.
+     * 
+     * @param cursorStack the item stack on the player's cursor
+     * @param slotStack the item stack in the clicked slot
+     * @param clickType the click type (mouse button used)
+     */
+    public void onPickupSlotClick(ItemStack cursorStack, ItemStack slotStack, ClickType clickType) {
     }
 
     public Either<PlayerEntity.SleepFailureReason, Unit> trySleep(BlockPos pos) {
@@ -1744,8 +1753,8 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    protected class_1297$class_5799 method_33570() {
-        return this.abilities.flying || this.onGround && this.isSneaky() ? class_1297$class_5799.field_28630 : class_1297$class_5799.field_28633;
+    protected Entity.class_5799 method_33570() {
+        return this.abilities.flying || this.onGround && this.isSneaky() ? Entity.class_5799.NONE : Entity.class_5799.ALL;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1933,13 +1942,13 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public class_5630 method_32318(int i) {
-        if (i >= 0 && i < this.inventory.main.size()) {
-            return class_5630.method_32328(this.inventory, i);
+    public CommandItemSlot getCommandItemSlot(int mappedIndex) {
+        if (mappedIndex >= 0 && mappedIndex < this.inventory.main.size()) {
+            return CommandItemSlot.of(this.inventory, mappedIndex);
         }
 
-        int j = i - 200;
-        return j >= 0 && j < this.enderChestInventory.size() ? class_5630.method_32328(this.enderChestInventory, j) : super.method_32318(i);
+        int i = mappedIndex - 200;
+        return i >= 0 && i < this.enderChestInventory.size() ? CommandItemSlot.of(this.enderChestInventory, i) : super.getCommandItemSlot(mappedIndex);
     }
 
     @Override

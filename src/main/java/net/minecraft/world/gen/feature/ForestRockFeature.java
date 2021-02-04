@@ -2,10 +2,10 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
-import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class ForestRockFeature extends Feature<SingleStateFeatureConfig> {
     public ForestRockFeature(Codec<SingleStateFeatureConfig> codec) {
@@ -13,13 +13,13 @@ public class ForestRockFeature extends Feature<SingleStateFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<SingleStateFeatureConfig> lvt1) {
-        BlockPos blockPos = lvt1.method_33655();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        Random random = lvt1.method_33654();
-        SingleStateFeatureConfig singleStateFeatureConfig = lvt1.method_33656();
+    public boolean generate(FeatureContext<SingleStateFeatureConfig> featureContext) {
+        BlockPos blockPos = featureContext.getPos();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        Random random = featureContext.getRandom();
+        SingleStateFeatureConfig singleStateFeatureConfig = featureContext.getConfig();
 
-        while (blockPos.getY() > structureWorldAccess.getBottomSectionLimit() + 3) {
+        while (blockPos.getY() > structureWorldAccess.getBottomY() + 3) {
             if (!structureWorldAccess.isAir(blockPos.down())) {
                 BlockState blockState = structureWorldAccess.getBlockState(blockPos.down());
                 if (isSoil(blockState) || isStone(blockState)) {
@@ -30,7 +30,7 @@ public class ForestRockFeature extends Feature<SingleStateFeatureConfig> {
             blockPos = blockPos.down();
         }
 
-        if (blockPos.getY() <= structureWorldAccess.getBottomSectionLimit() + 3) {
+        if (blockPos.getY() <= structureWorldAccess.getBottomY() + 3) {
             return false;
         }
 

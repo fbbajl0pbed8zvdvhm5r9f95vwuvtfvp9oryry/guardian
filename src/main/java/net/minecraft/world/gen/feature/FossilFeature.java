@@ -2,7 +2,6 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
-import net.minecraft.class_5821;
 import net.minecraft.structure.Structure;
 import net.minecraft.structure.StructureManager;
 import net.minecraft.structure.StructurePlacementData;
@@ -16,6 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class FossilFeature extends Feature<DefaultFeatureConfig> {
     private static final Identifier SPINE_1 = new Identifier("fossil/spine_1");
@@ -44,10 +44,10 @@ public class FossilFeature extends Feature<DefaultFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<DefaultFeatureConfig> lvt1) {
-        Random random = lvt1.method_33654();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        BlockPos blockPos = lvt1.method_33655();
+    public boolean generate(FeatureContext<DefaultFeatureConfig> featureContext) {
+        Random random = featureContext.getRandom();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        BlockPos blockPos = featureContext.getPos();
         BlockRotation blockRotation = BlockRotation.random(random);
         int i = random.nextInt(FOSSILS.length);
         StructureManager structureManager = structureWorldAccess.toServerWorld().getServer().getStructureManager();
@@ -56,10 +56,10 @@ public class FossilFeature extends Feature<DefaultFeatureConfig> {
         ChunkPos chunkPos = new ChunkPos(blockPos);
         BlockBox blockBox = new BlockBox(
             chunkPos.getStartX(),
-            structureWorldAccess.getBottomSectionLimit(),
+            structureWorldAccess.getBottomY(),
             chunkPos.getStartZ(),
             chunkPos.getEndX(),
-            structureWorldAccess.getTopHeightLimit(),
+            structureWorldAccess.getTopY(),
             chunkPos.getEndZ()
         );
         StructurePlacementData structurePlacementData = new StructurePlacementData()
@@ -70,7 +70,7 @@ public class FossilFeature extends Feature<DefaultFeatureConfig> {
         BlockPos blockPos2 = structure.getRotatedSize(blockRotation);
         int j = random.nextInt(16 - blockPos2.getX());
         int k = random.nextInt(16 - blockPos2.getZ());
-        int l = structureWorldAccess.getTopHeightLimit();
+        int l = structureWorldAccess.getTopY();
 
         for (int m = 0; m < blockPos2.getX(); m++) {
             for (int n = 0; n < blockPos2.getZ(); n++) {
@@ -78,7 +78,7 @@ public class FossilFeature extends Feature<DefaultFeatureConfig> {
             }
         }
 
-        int o = Math.max(l - 15 - random.nextInt(10), structureWorldAccess.getBottomSectionLimit() + 10);
+        int o = Math.max(l - 15 - random.nextInt(10), structureWorldAccess.getBottomY() + 10);
         BlockPos blockPos3 = structure.offsetByTransformedSize(blockPos.add(j, o, k), BlockMirror.NONE, blockRotation);
         BlockRotStructureProcessor blockRotStructureProcessor = new BlockRotStructureProcessor(0.9F);
         structurePlacementData.clearProcessors().addProcessor(blockRotStructureProcessor);

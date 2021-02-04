@@ -44,14 +44,19 @@ public class PaneBlock extends HorizontalConnectingBlock {
     }
 
     @Override
-    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState newState, WorldAccess world, BlockPos pos, BlockPos posFrom) {
+    public BlockState getStateForNeighborUpdate(
+        BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos
+    ) {
         if (state.get(WATERLOGGED)) {
             world.getFluidTickScheduler().schedule(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
         }
 
         return direction.getAxis().isHorizontal()
-            ? state.with(FACING_PROPERTIES.get(direction), this.connectsTo(newState, newState.isSideSolidFullSquare(world, posFrom, direction.getOpposite())))
-            : super.getStateForNeighborUpdate(state, direction, newState, world, pos, posFrom);
+            ? state.with(
+                FACING_PROPERTIES.get(direction),
+                this.connectsTo(neighborState, neighborState.isSideSolidFullSquare(world, neighborPos, direction.getOpposite()))
+            )
+            : super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
     }
 
     @Override
@@ -75,8 +80,8 @@ public class PaneBlock extends HorizontalConnectingBlock {
         return super.isSideInvisible(state, stateFrom, direction);
     }
 
-    public final boolean connectsTo(BlockState state, boolean bl) {
-        return !cannotConnect(state) && bl || state.getBlock() instanceof PaneBlock || state.isIn(BlockTags.WALLS);
+    public final boolean connectsTo(BlockState state, boolean sideSolidFullSquare) {
+        return !cannotConnect(state) && sideSolidFullSquare || state.getBlock() instanceof PaneBlock || state.isIn(BlockTags.WALLS);
     }
 
     @Override

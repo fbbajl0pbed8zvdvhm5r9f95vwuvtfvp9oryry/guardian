@@ -133,7 +133,7 @@ public class WoodlandMansionGenerator {
         }
 
         public void generate(
-            BlockPos pos, BlockRotation rotation, List<WoodlandMansionGenerator.Piece> pieces, WoodlandMansionGenerator.MansionParameters mansionParameters
+            BlockPos pos, BlockRotation rotation, List<WoodlandMansionGenerator.Piece> pieces, WoodlandMansionGenerator.MansionParameters parameters
         ) {
             WoodlandMansionGenerator.GenerationPiece generationPiece = new WoodlandMansionGenerator.GenerationPiece();
             generationPiece.position = pos;
@@ -147,12 +147,12 @@ public class WoodlandMansionGenerator {
             if (!pieces.isEmpty()) {
             }
 
-            WoodlandMansionGenerator.FlagMatrix flagMatrix = mansionParameters.field_15440;
-            WoodlandMansionGenerator.FlagMatrix flagMatrix2 = mansionParameters.field_15439;
-            this.field_15446 = mansionParameters.field_15442 + 1;
-            this.field_15445 = mansionParameters.field_15441 + 1;
-            int i = mansionParameters.field_15442 + 1;
-            int j = mansionParameters.field_15441;
+            WoodlandMansionGenerator.FlagMatrix flagMatrix = parameters.field_15440;
+            WoodlandMansionGenerator.FlagMatrix flagMatrix2 = parameters.field_15439;
+            this.field_15446 = parameters.field_15442 + 1;
+            this.field_15445 = parameters.field_15441 + 1;
+            int i = parameters.field_15442 + 1;
+            int j = parameters.field_15441;
             this.addRoof(pieces, generationPiece, flagMatrix, Direction.SOUTH, this.field_15446, this.field_15445, i, j);
             this.addRoof(pieces, generationPiece2, flagMatrix, Direction.SOUTH, this.field_15446, this.field_15445, i, j);
             WoodlandMansionGenerator.GenerationPiece generationPiece3 = new WoodlandMansionGenerator.GenerationPiece();
@@ -186,7 +186,7 @@ public class WoodlandMansionGenerator {
 
             for (int m = 0; m < 3; m++) {
                 BlockPos blockPos = pos.up(8 * m + (m == 2 ? 3 : 0));
-                WoodlandMansionGenerator.FlagMatrix flagMatrix3 = mansionParameters.field_15443[m];
+                WoodlandMansionGenerator.FlagMatrix flagMatrix3 = parameters.field_15443[m];
                 WoodlandMansionGenerator.FlagMatrix flagMatrix4 = m == 2 ? flagMatrix2 : flagMatrix;
                 String string = m == 0 ? "carpet_south_1" : "carpet_south_2";
                 String string2 = m == 0 ? "carpet_west_1" : "carpet_west_2";
@@ -272,7 +272,7 @@ public class WoodlandMansionGenerator {
                             BlockPos blockPos3 = blockPos.offset(rotation.rotate(Direction.SOUTH), 8 + (p - this.field_15445) * 8);
                             blockPos3 = blockPos3.offset(rotation.rotate(Direction.EAST), -1 + (q - this.field_15446) * 8);
                             if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix4, q - 1, p)
-                                && !mansionParameters.method_15039(flagMatrix4, q - 1, p, m, t)) {
+                                && !parameters.method_15039(flagMatrix4, q - 1, p, m, t)) {
                                 pieces.add(
                                     new WoodlandMansionGenerator.Piece(this.manager, direction2 == Direction.WEST ? string4 : string3, blockPos3, rotation)
                                 );
@@ -286,7 +286,7 @@ public class WoodlandMansionGenerator {
                             }
 
                             if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix4, q, p + 1)
-                                && !mansionParameters.method_15039(flagMatrix4, q, p + 1, m, t)) {
+                                && !parameters.method_15039(flagMatrix4, q, p + 1, m, t)) {
                                 BlockPos blockPos5 = blockPos3.offset(rotation.rotate(Direction.SOUTH), 7);
                                 blockPos5 = blockPos5.offset(rotation.rotate(Direction.EAST), 7);
                                 pieces.add(
@@ -309,12 +309,12 @@ public class WoodlandMansionGenerator {
                             if (s == 65536) {
                                 this.addSmallRoom(pieces, blockPos3, rotation, direction2, roomPools[m]);
                             } else if (s == 131072 && direction2 != null) {
-                                Direction direction3 = mansionParameters.method_15040(flagMatrix4, q, p, m, t);
+                                Direction direction3 = parameters.method_15040(flagMatrix4, q, p, m, t);
                                 boolean bl3 = (r & 4194304) == 4194304;
                                 this.addMediumRoom(pieces, blockPos3, rotation, direction3, direction2, roomPools[m], bl3);
                             } else if (s == 262144 && direction2 != null && direction2 != Direction.UP) {
                                 Direction direction4 = direction2.rotateYClockwise();
-                                if (!mansionParameters.method_15039(flagMatrix4, q + direction4.getOffsetX(), p + direction4.getOffsetZ(), m, t)) {
+                                if (!parameters.method_15039(flagMatrix4, q + direction4.getOffsetX(), p + direction4.getOffsetZ(), m, t)) {
                                     direction4 = direction4.getOpposite();
                                 }
 
@@ -329,7 +329,7 @@ public class WoodlandMansionGenerator {
         }
 
         private void addRoof(
-            List<WoodlandMansionGenerator.Piece> list,
+            List<WoodlandMansionGenerator.Piece> pieces,
             WoodlandMansionGenerator.GenerationPiece generationPiece,
             WoodlandMansionGenerator.FlagMatrix flagMatrix,
             Direction direction,
@@ -344,10 +344,10 @@ public class WoodlandMansionGenerator {
 
             do {
                 if (!WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, m + direction.getOffsetX(), n + direction.getOffsetZ())) {
-                    this.method_15058(list, generationPiece);
+                    this.method_15058(pieces, generationPiece);
                     direction = direction.rotateYClockwise();
                     if (m != k || n != l || direction2 != direction) {
-                        this.method_15052(list, generationPiece);
+                        this.method_15052(pieces, generationPiece);
                     }
                 } else if (WoodlandMansionGenerator.MansionParameters.method_15047(flagMatrix, m + direction.getOffsetX(), n + direction.getOffsetZ())
                     && WoodlandMansionGenerator.MansionParameters.method_15047(
@@ -355,7 +355,7 @@ public class WoodlandMansionGenerator {
                         m + direction.getOffsetX() + direction.rotateYCounterclockwise().getOffsetX(),
                         n + direction.getOffsetZ() + direction.rotateYCounterclockwise().getOffsetZ()
                     )) {
-                    this.method_15060(list, generationPiece);
+                    this.method_15060(pieces, generationPiece);
                     m += direction.getOffsetX();
                     n += direction.getOffsetZ();
                     direction = direction.rotateYCounterclockwise();
@@ -363,7 +363,7 @@ public class WoodlandMansionGenerator {
                     m += direction.getOffsetX();
                     n += direction.getOffsetZ();
                     if (m != k || n != l || direction2 != direction) {
-                        this.method_15052(list, generationPiece);
+                        this.method_15052(pieces, generationPiece);
                     }
                 }
             } while (m != k || n != l || direction2 != direction);
@@ -574,9 +574,9 @@ public class WoodlandMansionGenerator {
             }
         }
 
-        private void addEntrance(List<WoodlandMansionGenerator.Piece> list, WoodlandMansionGenerator.GenerationPiece generationPiece) {
+        private void addEntrance(List<WoodlandMansionGenerator.Piece> pieces, WoodlandMansionGenerator.GenerationPiece generationPiece) {
             Direction direction = generationPiece.rotation.rotate(Direction.WEST);
-            list.add(new WoodlandMansionGenerator.Piece(this.manager, "entrance", generationPiece.position.offset(direction, 9), generationPiece.rotation));
+            pieces.add(new WoodlandMansionGenerator.Piece(this.manager, "entrance", generationPiece.position.offset(direction, 9), generationPiece.rotation));
             generationPiece.position = generationPiece.position.offset(generationPiece.rotation.rotate(Direction.SOUTH), 16);
         }
 
@@ -635,122 +635,116 @@ public class WoodlandMansionGenerator {
         }
 
         private void addMediumRoom(
-            List<WoodlandMansionGenerator.Piece> list,
-            BlockPos blockPos,
-            BlockRotation blockRotation,
+            List<WoodlandMansionGenerator.Piece> pieces,
+            BlockPos pos,
+            BlockRotation rotation,
             Direction direction,
             Direction direction2,
             WoodlandMansionGenerator.RoomPool roomPool,
             boolean staircase
         ) {
             if (direction2 == Direction.EAST && direction == Direction.SOUTH) {
-                BlockPos blockPos2 = blockPos.offset(blockRotation.rotate(Direction.EAST), 1);
-                list.add(new WoodlandMansionGenerator.Piece(this.manager, roomPool.getMediumFunctionalRoom(this.random, staircase), blockPos2, blockRotation));
+                BlockPos blockPos = pos.offset(rotation.rotate(Direction.EAST), 1);
+                pieces.add(new WoodlandMansionGenerator.Piece(this.manager, roomPool.getMediumFunctionalRoom(this.random, staircase), blockPos, rotation));
             } else if (direction2 == Direction.EAST && direction == Direction.NORTH) {
-                BlockPos blockPos3 = blockPos.offset(blockRotation.rotate(Direction.EAST), 1);
-                blockPos3 = blockPos3.offset(blockRotation.rotate(Direction.SOUTH), 6);
-                list.add(
+                BlockPos blockPos2 = pos.offset(rotation.rotate(Direction.EAST), 1);
+                blockPos2 = blockPos2.offset(rotation.rotate(Direction.SOUTH), 6);
+                pieces.add(
                     new WoodlandMansionGenerator.Piece(
-                        this.manager, roomPool.getMediumFunctionalRoom(this.random, staircase), blockPos3, blockRotation, BlockMirror.LEFT_RIGHT
+                        this.manager, roomPool.getMediumFunctionalRoom(this.random, staircase), blockPos2, rotation, BlockMirror.LEFT_RIGHT
                     )
                 );
             } else if (direction2 == Direction.WEST && direction == Direction.NORTH) {
-                BlockPos blockPos4 = blockPos.offset(blockRotation.rotate(Direction.EAST), 7);
-                blockPos4 = blockPos4.offset(blockRotation.rotate(Direction.SOUTH), 6);
-                list.add(
+                BlockPos blockPos3 = pos.offset(rotation.rotate(Direction.EAST), 7);
+                blockPos3 = blockPos3.offset(rotation.rotate(Direction.SOUTH), 6);
+                pieces.add(
                     new WoodlandMansionGenerator.Piece(
-                        this.manager, roomPool.getMediumFunctionalRoom(this.random, staircase), blockPos4, blockRotation.rotate(BlockRotation.CLOCKWISE_180)
+                        this.manager, roomPool.getMediumFunctionalRoom(this.random, staircase), blockPos3, rotation.rotate(BlockRotation.CLOCKWISE_180)
                     )
                 );
             } else if (direction2 == Direction.WEST && direction == Direction.SOUTH) {
-                BlockPos blockPos5 = blockPos.offset(blockRotation.rotate(Direction.EAST), 7);
-                list.add(
+                BlockPos blockPos4 = pos.offset(rotation.rotate(Direction.EAST), 7);
+                pieces.add(
                     new WoodlandMansionGenerator.Piece(
-                        this.manager, roomPool.getMediumFunctionalRoom(this.random, staircase), blockPos5, blockRotation, BlockMirror.FRONT_BACK
+                        this.manager, roomPool.getMediumFunctionalRoom(this.random, staircase), blockPos4, rotation, BlockMirror.FRONT_BACK
                     )
                 );
             } else if (direction2 == Direction.SOUTH && direction == Direction.EAST) {
-                BlockPos blockPos6 = blockPos.offset(blockRotation.rotate(Direction.EAST), 1);
-                list.add(
+                BlockPos blockPos5 = pos.offset(rotation.rotate(Direction.EAST), 1);
+                pieces.add(
                     new WoodlandMansionGenerator.Piece(
                         this.manager,
                         roomPool.getMediumFunctionalRoom(this.random, staircase),
-                        blockPos6,
-                        blockRotation.rotate(BlockRotation.CLOCKWISE_90),
+                        blockPos5,
+                        rotation.rotate(BlockRotation.CLOCKWISE_90),
                         BlockMirror.LEFT_RIGHT
                     )
                 );
             } else if (direction2 == Direction.SOUTH && direction == Direction.WEST) {
-                BlockPos blockPos7 = blockPos.offset(blockRotation.rotate(Direction.EAST), 7);
-                list.add(
+                BlockPos blockPos6 = pos.offset(rotation.rotate(Direction.EAST), 7);
+                pieces.add(
                     new WoodlandMansionGenerator.Piece(
-                        this.manager, roomPool.getMediumFunctionalRoom(this.random, staircase), blockPos7, blockRotation.rotate(BlockRotation.CLOCKWISE_90)
+                        this.manager, roomPool.getMediumFunctionalRoom(this.random, staircase), blockPos6, rotation.rotate(BlockRotation.CLOCKWISE_90)
                     )
                 );
             } else if (direction2 == Direction.NORTH && direction == Direction.WEST) {
-                BlockPos blockPos8 = blockPos.offset(blockRotation.rotate(Direction.EAST), 7);
-                blockPos8 = blockPos8.offset(blockRotation.rotate(Direction.SOUTH), 6);
-                list.add(
+                BlockPos blockPos7 = pos.offset(rotation.rotate(Direction.EAST), 7);
+                blockPos7 = blockPos7.offset(rotation.rotate(Direction.SOUTH), 6);
+                pieces.add(
                     new WoodlandMansionGenerator.Piece(
                         this.manager,
                         roomPool.getMediumFunctionalRoom(this.random, staircase),
-                        blockPos8,
-                        blockRotation.rotate(BlockRotation.CLOCKWISE_90),
+                        blockPos7,
+                        rotation.rotate(BlockRotation.CLOCKWISE_90),
                         BlockMirror.FRONT_BACK
                     )
                 );
             } else if (direction2 == Direction.NORTH && direction == Direction.EAST) {
-                BlockPos blockPos9 = blockPos.offset(blockRotation.rotate(Direction.EAST), 1);
-                blockPos9 = blockPos9.offset(blockRotation.rotate(Direction.SOUTH), 6);
-                list.add(
+                BlockPos blockPos8 = pos.offset(rotation.rotate(Direction.EAST), 1);
+                blockPos8 = blockPos8.offset(rotation.rotate(Direction.SOUTH), 6);
+                pieces.add(
                     new WoodlandMansionGenerator.Piece(
-                        this.manager,
-                        roomPool.getMediumFunctionalRoom(this.random, staircase),
-                        blockPos9,
-                        blockRotation.rotate(BlockRotation.COUNTERCLOCKWISE_90)
+                        this.manager, roomPool.getMediumFunctionalRoom(this.random, staircase), blockPos8, rotation.rotate(BlockRotation.COUNTERCLOCKWISE_90)
                     )
                 );
             } else if (direction2 == Direction.SOUTH && direction == Direction.NORTH) {
-                BlockPos blockPos10 = blockPos.offset(blockRotation.rotate(Direction.EAST), 1);
-                blockPos10 = blockPos10.offset(blockRotation.rotate(Direction.NORTH), 8);
-                list.add(new WoodlandMansionGenerator.Piece(this.manager, roomPool.getMediumGenericRoom(this.random, staircase), blockPos10, blockRotation));
+                BlockPos blockPos9 = pos.offset(rotation.rotate(Direction.EAST), 1);
+                blockPos9 = blockPos9.offset(rotation.rotate(Direction.NORTH), 8);
+                pieces.add(new WoodlandMansionGenerator.Piece(this.manager, roomPool.getMediumGenericRoom(this.random, staircase), blockPos9, rotation));
             } else if (direction2 == Direction.NORTH && direction == Direction.SOUTH) {
-                BlockPos blockPos11 = blockPos.offset(blockRotation.rotate(Direction.EAST), 7);
-                blockPos11 = blockPos11.offset(blockRotation.rotate(Direction.SOUTH), 14);
-                list.add(
+                BlockPos blockPos10 = pos.offset(rotation.rotate(Direction.EAST), 7);
+                blockPos10 = blockPos10.offset(rotation.rotate(Direction.SOUTH), 14);
+                pieces.add(
                     new WoodlandMansionGenerator.Piece(
-                        this.manager, roomPool.getMediumGenericRoom(this.random, staircase), blockPos11, blockRotation.rotate(BlockRotation.CLOCKWISE_180)
+                        this.manager, roomPool.getMediumGenericRoom(this.random, staircase), blockPos10, rotation.rotate(BlockRotation.CLOCKWISE_180)
                     )
                 );
             } else if (direction2 == Direction.WEST && direction == Direction.EAST) {
-                BlockPos blockPos12 = blockPos.offset(blockRotation.rotate(Direction.EAST), 15);
-                list.add(
+                BlockPos blockPos11 = pos.offset(rotation.rotate(Direction.EAST), 15);
+                pieces.add(
                     new WoodlandMansionGenerator.Piece(
-                        this.manager, roomPool.getMediumGenericRoom(this.random, staircase), blockPos12, blockRotation.rotate(BlockRotation.CLOCKWISE_90)
+                        this.manager, roomPool.getMediumGenericRoom(this.random, staircase), blockPos11, rotation.rotate(BlockRotation.CLOCKWISE_90)
                     )
                 );
             } else if (direction2 == Direction.EAST && direction == Direction.WEST) {
-                BlockPos blockPos13 = blockPos.offset(blockRotation.rotate(Direction.WEST), 7);
-                blockPos13 = blockPos13.offset(blockRotation.rotate(Direction.SOUTH), 6);
-                list.add(
+                BlockPos blockPos12 = pos.offset(rotation.rotate(Direction.WEST), 7);
+                blockPos12 = blockPos12.offset(rotation.rotate(Direction.SOUTH), 6);
+                pieces.add(
                     new WoodlandMansionGenerator.Piece(
-                        this.manager,
-                        roomPool.getMediumGenericRoom(this.random, staircase),
-                        blockPos13,
-                        blockRotation.rotate(BlockRotation.COUNTERCLOCKWISE_90)
+                        this.manager, roomPool.getMediumGenericRoom(this.random, staircase), blockPos12, rotation.rotate(BlockRotation.COUNTERCLOCKWISE_90)
                     )
                 );
             } else if (direction2 == Direction.UP && direction == Direction.EAST) {
-                BlockPos blockPos14 = blockPos.offset(blockRotation.rotate(Direction.EAST), 15);
-                list.add(
+                BlockPos blockPos13 = pos.offset(rotation.rotate(Direction.EAST), 15);
+                pieces.add(
                     new WoodlandMansionGenerator.Piece(
-                        this.manager, roomPool.getMediumSecretRoom(this.random), blockPos14, blockRotation.rotate(BlockRotation.CLOCKWISE_90)
+                        this.manager, roomPool.getMediumSecretRoom(this.random), blockPos13, rotation.rotate(BlockRotation.CLOCKWISE_90)
                     )
                 );
             } else if (direction2 == Direction.UP && direction == Direction.SOUTH) {
-                BlockPos blockPos15 = blockPos.offset(blockRotation.rotate(Direction.EAST), 1);
-                blockPos15 = blockPos15.offset(blockRotation.rotate(Direction.NORTH), 0);
-                list.add(new WoodlandMansionGenerator.Piece(this.manager, roomPool.getMediumSecretRoom(this.random), blockPos15, blockRotation));
+                BlockPos blockPos14 = pos.offset(rotation.rotate(Direction.EAST), 1);
+                blockPos14 = blockPos14.offset(rotation.rotate(Direction.NORTH), 0);
+                pieces.add(new WoodlandMansionGenerator.Piece(this.manager, roomPool.getMediumSecretRoom(this.random), blockPos14, rotation));
             }
         }
 
@@ -1107,24 +1101,24 @@ public class WoodlandMansionGenerator {
         private final BlockRotation rotation;
         private final BlockMirror mirror;
 
-        public Piece(StructureManager structureManager, String string, BlockPos blockPos, BlockRotation blockRotation) {
-            this(structureManager, string, blockPos, blockRotation, BlockMirror.NONE);
+        public Piece(StructureManager structureManager, String template, BlockPos pos, BlockRotation rotation) {
+            this(structureManager, template, pos, rotation, BlockMirror.NONE);
         }
 
-        public Piece(StructureManager structureManager, String string, BlockPos blockPos, BlockRotation blockRotation, BlockMirror blockMirror) {
+        public Piece(StructureManager structureManager, String template, BlockPos pos, BlockRotation rotation, BlockMirror mirror) {
             super(StructurePieceType.WOODLAND_MANSION, 0);
-            this.template = string;
-            this.pos = blockPos;
-            this.rotation = blockRotation;
-            this.mirror = blockMirror;
+            this.template = template;
+            this.pos = pos;
+            this.rotation = rotation;
+            this.mirror = mirror;
             this.setupPlacement(structureManager);
         }
 
-        public Piece(StructureManager structureManager, CompoundTag compoundTag) {
-            super(StructurePieceType.WOODLAND_MANSION, compoundTag);
-            this.template = compoundTag.getString("Template");
-            this.rotation = BlockRotation.valueOf(compoundTag.getString("Rot"));
-            this.mirror = BlockMirror.valueOf(compoundTag.getString("Mi"));
+        public Piece(StructureManager structureManager, CompoundTag nbt) {
+            super(StructurePieceType.WOODLAND_MANSION, nbt);
+            this.template = nbt.getString("Template");
+            this.rotation = BlockRotation.valueOf(nbt.getString("Rot"));
+            this.mirror = BlockMirror.valueOf(nbt.getString("Mi"));
             this.setupPlacement(structureManager);
         }
 

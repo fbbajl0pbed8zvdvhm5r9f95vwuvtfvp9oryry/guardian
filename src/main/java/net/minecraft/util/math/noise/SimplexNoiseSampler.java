@@ -1,7 +1,7 @@
 package net.minecraft.util.math.noise;
 
-import net.minecraft.class_5819;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.gen.WorldGenRandom;
 
 public class SimplexNoiseSampler {
     protected static final int[][] GRADIENTS = new int[][]{
@@ -30,10 +30,10 @@ public class SimplexNoiseSampler {
     public final double originY;
     public final double originZ;
 
-    public SimplexNoiseSampler(class_5819 lvt1) {
-        this.originX = lvt1.nextDouble() * 256.0;
-        this.originY = lvt1.nextDouble() * 256.0;
-        this.originZ = lvt1.nextDouble() * 256.0;
+    public SimplexNoiseSampler(WorldGenRandom random) {
+        this.originX = random.nextDouble() * 256.0;
+        this.originY = random.nextDouble() * 256.0;
+        this.originZ = random.nextDouble() * 256.0;
         int i = 0;
 
         while (i < 256) {
@@ -41,7 +41,7 @@ public class SimplexNoiseSampler {
         }
 
         for (int j = 0; j < 256; j++) {
-            int k = lvt1.nextInt(256 - j);
+            int k = random.nextInt(256 - j);
             int l = this.permutations[j];
             this.permutations[j] = this.permutations[k + j];
             this.permutations[k + j] = l;

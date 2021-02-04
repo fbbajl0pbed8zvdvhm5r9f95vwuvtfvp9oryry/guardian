@@ -22,7 +22,7 @@ public class ConfiguredStructureFeature<FC extends FeatureConfig, F extends Stru
     public static final Codec<Supplier<ConfiguredStructureFeature<?, ?>>> REGISTRY_CODEC = RegistryElementCodec.of(
         Registry.CONFIGURED_STRUCTURE_FEATURE_WORLDGEN, CODEC
     );
-    public static final Codec<List<Supplier<ConfiguredStructureFeature<?, ?>>>> field_26757 = RegistryElementCodec.method_31194(
+    public static final Codec<List<Supplier<ConfiguredStructureFeature<?, ?>>>> REGISTRY_ELEMENT_CODEC = RegistryElementCodec.method_31194(
         Registry.CONFIGURED_STRUCTURE_FEATURE_WORLDGEN, CODEC
     );
     public final F feature;

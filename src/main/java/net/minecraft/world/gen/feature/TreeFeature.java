@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Set;
-import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Material;
@@ -26,6 +25,7 @@ import net.minecraft.world.ModifiableWorld;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.TestableWorld;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 import net.minecraft.world.gen.foliage.FoliagePlacer;
 
 public class TreeFeature extends Feature<TreeFeatureConfig> {
@@ -103,7 +103,7 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
             blockPos = pos;
         }
 
-        if (blockPos.getY() < world.getBottomSectionLimit() + 1 || blockPos.getY() + i + 1 > world.getTopHeightLimit()) {
+        if (blockPos.getY() < world.getBottomY() + 1 || blockPos.getY() + i + 1 > world.getTopY()) {
             return false;
         } else if (!canPlaceTreeOn(world, blockPos.down())) {
             return false;
@@ -145,11 +145,11 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
     }
 
     @Override
-    public final boolean generate(class_5821<TreeFeatureConfig> lvt1) {
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        Random random = lvt1.method_33654();
-        BlockPos blockPos = lvt1.method_33655();
-        TreeFeatureConfig treeFeatureConfig = lvt1.method_33656();
+    public final boolean generate(FeatureContext<TreeFeatureConfig> featureContext) {
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        Random random = featureContext.getRandom();
+        BlockPos blockPos = featureContext.getPos();
+        TreeFeatureConfig treeFeatureConfig = featureContext.getConfig();
         Set<BlockPos> set = Sets.newHashSet();
         Set<BlockPos> set2 = Sets.newHashSet();
         Set<BlockPos> set3 = Sets.newHashSet();

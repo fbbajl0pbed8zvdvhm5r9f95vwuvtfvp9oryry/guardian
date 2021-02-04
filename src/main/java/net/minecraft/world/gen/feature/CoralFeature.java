@@ -2,7 +2,6 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
-import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DeadCoralWallFanBlock;
@@ -12,6 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public abstract class CoralFeature extends Feature<DefaultFeatureConfig> {
     public CoralFeature(Codec<DefaultFeatureConfig> codec) {
@@ -19,10 +19,10 @@ public abstract class CoralFeature extends Feature<DefaultFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<DefaultFeatureConfig> lvt1) {
-        Random random = lvt1.method_33654();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        BlockPos blockPos = lvt1.method_33655();
+    public boolean generate(FeatureContext<DefaultFeatureConfig> featureContext) {
+        Random random = featureContext.getRandom();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        BlockPos blockPos = featureContext.getPos();
         BlockState blockState = BlockTags.CORAL_BLOCKS.getRandom(random).getDefaultState();
         return this.spawnCoral(structureWorldAccess, random, blockPos, blockState);
     }

@@ -358,7 +358,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
             if (this.isChunkLoaded(ChunkSectionPos.getSectionCoord(x), ChunkSectionPos.getSectionCoord(z))) {
                 j = this.getChunk(ChunkSectionPos.getSectionCoord(x), ChunkSectionPos.getSectionCoord(z)).sampleHeightmap(heightmap, x & 15, z & 15) + 1;
             } else {
-                j = this.getBottomSectionLimit();
+                j = this.getBottomY();
             }
         } else {
             j = this.getSeaLevel() + 1;

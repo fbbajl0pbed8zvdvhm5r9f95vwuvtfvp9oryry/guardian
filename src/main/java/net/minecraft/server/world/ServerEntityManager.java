@@ -86,7 +86,7 @@ public class ServerEntityManager<T extends EntityLike> implements AutoCloseable 
             return false;
         }
 
-        long l = ChunkSectionPos.method_33706(entity.getBlockPos());
+        long l = ChunkSectionPos.toLong(entity.getBlockPos());
         class_5572<T> lvt5 = this.field_27265.method_31784(l);
         lvt5.method_31764(entity);
         entity.method_31744(new ServerEntityManager.class_5580(entity, l, lvt5));
@@ -364,7 +364,7 @@ public class ServerEntityManager<T extends EntityLike> implements AutoCloseable 
         @Override
         public void updateEntityPosition() {
             BlockPos blockPos = this.entity.getBlockPos();
-            long l = ChunkSectionPos.method_33706(blockPos);
+            long l = ChunkSectionPos.toLong(blockPos);
             if (l != this.field_27273) {
                 class_5584 enum_ = this.field_27274.method_31768();
                 if (!this.field_27274.method_31767(this.entity)) {

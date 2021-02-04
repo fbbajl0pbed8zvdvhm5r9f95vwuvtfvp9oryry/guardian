@@ -2,7 +2,6 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
-import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Material;
@@ -11,6 +10,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class IcebergFeature extends Feature<SingleStateFeatureConfig> {
     public IcebergFeature(Codec<SingleStateFeatureConfig> codec) {
@@ -18,13 +18,13 @@ public class IcebergFeature extends Feature<SingleStateFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<SingleStateFeatureConfig> lvt1) {
-        BlockPos blockPos = lvt1.method_33655();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        blockPos = new BlockPos(blockPos.getX(), lvt1.method_33653().getSeaLevel(), blockPos.getZ());
-        Random random = lvt1.method_33654();
+    public boolean generate(FeatureContext<SingleStateFeatureConfig> featureContext) {
+        BlockPos blockPos = featureContext.getPos();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        blockPos = new BlockPos(blockPos.getX(), featureContext.getGenerator().getSeaLevel(), blockPos.getZ());
+        Random random = featureContext.getRandom();
         boolean bl = random.nextDouble() > 0.7;
-        BlockState blockState = lvt1.method_33656().state;
+        BlockState blockState = featureContext.getConfig().state;
         double d = random.nextDouble() * 2.0 * Math.PI;
         int i = 11 - random.nextInt(5);
         int j = 3 + random.nextInt(3);

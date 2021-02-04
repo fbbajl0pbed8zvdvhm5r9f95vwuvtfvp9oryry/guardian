@@ -286,7 +286,7 @@ public class EnderDragonFight {
 
         int k = this.world.getTopPosition(Heightmap.Type.MOTION_BLOCKING, EndPortalFeature.ORIGIN).getY();
 
-        for (int l = k; l >= this.world.getBottomSectionLimit(); l--) {
+        for (int l = k; l >= this.world.getBottomY(); l--) {
             BlockPattern.Result result2 = this.endPortalPattern
                 .searchAround(this.world, new BlockPos(EndPortalFeature.ORIGIN.getX(), l, EndPortalFeature.ORIGIN.getZ()));
             if (result2 != null) {

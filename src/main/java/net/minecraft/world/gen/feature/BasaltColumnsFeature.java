@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.class_5821;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -12,6 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class BasaltColumnsFeature extends Feature<BasaltColumnsFeatureConfig> {
     private static final ImmutableList<Block> BLOCKS = ImmutableList.of(
@@ -32,12 +32,12 @@ public class BasaltColumnsFeature extends Feature<BasaltColumnsFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<BasaltColumnsFeatureConfig> lvt1) {
-        int i = lvt1.method_33653().getSeaLevel();
-        BlockPos blockPos = lvt1.method_33655();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        Random random = lvt1.method_33654();
-        BasaltColumnsFeatureConfig basaltColumnsFeatureConfig = lvt1.method_33656();
+    public boolean generate(FeatureContext<BasaltColumnsFeatureConfig> featureContext) {
+        int i = featureContext.getGenerator().getSeaLevel();
+        BlockPos blockPos = featureContext.getPos();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        Random random = featureContext.getRandom();
+        BasaltColumnsFeatureConfig basaltColumnsFeatureConfig = featureContext.getConfig();
         if (!method_30379(structureWorldAccess, i, blockPos.mutableCopy())) {
             return false;
         }
@@ -97,7 +97,7 @@ public class BasaltColumnsFeature extends Feature<BasaltColumnsFeatureConfig> {
 
     @Nullable
     private static BlockPos method_27094(WorldAccess worldAccess, int i, BlockPos.Mutable mutable, int j) {
-        while (mutable.getY() > worldAccess.getBottomSectionLimit() + 1 && j > 0) {
+        while (mutable.getY() > worldAccess.getBottomY() + 1 && j > 0) {
             j--;
             if (method_30379(worldAccess, i, mutable)) {
                 return mutable;
@@ -121,7 +121,7 @@ public class BasaltColumnsFeature extends Feature<BasaltColumnsFeatureConfig> {
 
     @Nullable
     private static BlockPos method_27098(WorldAccess worldAccess, BlockPos.Mutable mutable, int i) {
-        while (mutable.getY() < worldAccess.getTopHeightLimit() && i > 0) {
+        while (mutable.getY() < worldAccess.getTopY() && i > 0) {
             i--;
             BlockState blockState = worldAccess.getBlockState(mutable);
             if (BLOCKS.contains(blockState.getBlock())) {

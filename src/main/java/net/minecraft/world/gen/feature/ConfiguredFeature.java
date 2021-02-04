@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import net.minecraft.class_5821;
 import net.minecraft.util.dynamic.RegistryElementCodec;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
@@ -13,6 +12,7 @@ import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.decorator.ConfiguredDecorator;
 import net.minecraft.world.gen.decorator.Decoratable;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -48,7 +48,7 @@ public class ConfiguredFeature<FC extends FeatureConfig, F extends Feature<FC>> 
     }
 
     public boolean generate(StructureWorldAccess world, ChunkGenerator chunkGenerator, Random random, BlockPos pos) {
-        return this.feature.generate(new class_5821<>(world, chunkGenerator, random, pos, this.config));
+        return this.feature.generate(new FeatureContext<>(world, chunkGenerator, random, pos, this.config));
     }
 
     public Stream<ConfiguredFeature<?, ?>> method_30648() {

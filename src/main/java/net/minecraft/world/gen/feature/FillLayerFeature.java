@@ -1,9 +1,9 @@
 package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.class_5821;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class FillLayerFeature extends Feature<FillLayerFeatureConfig> {
     public FillLayerFeature(Codec<FillLayerFeatureConfig> codec) {
@@ -11,10 +11,10 @@ public class FillLayerFeature extends Feature<FillLayerFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<FillLayerFeatureConfig> lvt1) {
-        BlockPos blockPos = lvt1.method_33655();
-        FillLayerFeatureConfig fillLayerFeatureConfig = lvt1.method_33656();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+    public boolean generate(FeatureContext<FillLayerFeatureConfig> featureContext) {
+        BlockPos blockPos = featureContext.getPos();
+        FillLayerFeatureConfig fillLayerFeatureConfig = featureContext.getConfig();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (int i = 0; i < 16; i++) {

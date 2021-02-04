@@ -9,7 +9,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import net.minecraft.class_5803;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.BeehiveBlock;
 import net.minecraft.block.BeetrootsBlock;
@@ -17,6 +16,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CandleBlock;
 import net.minecraft.block.CarrotsBlock;
+import net.minecraft.block.CaveVines;
 import net.minecraft.block.CocoaBlock;
 import net.minecraft.block.ComposterBlock;
 import net.minecraft.block.CropBlock;
@@ -318,7 +318,7 @@ public class BlockLootTableGenerator implements Consumer<BiConsumer<Identifier, 
                 LootPool.builder()
                     .with(ItemEntry.builder(Items.GLOW_BERRIES))
                     .conditionally(
-                        BlockStatePropertyLootCondition.builder(block).properties(StatePredicate.Builder.create().exactMatch(class_5803.field_28688, true))
+                        BlockStatePropertyLootCondition.builder(block).properties(StatePredicate.Builder.create().exactMatch(CaveVines.BERRIES, true))
                     )
             );
     }
@@ -1000,15 +1000,15 @@ public class BlockLootTableGenerator implements Consumer<BiConsumer<Identifier, 
         this.addDrop(Blocks.TINTED_GLASS);
         this.addDrop(Blocks.SCULK_SENSOR);
         this.addDrop(Blocks.COPPER_BLOCK);
-        this.addDrop(Blocks.EXPOSED_COPPER_BLOCK);
-        this.addDrop(Blocks.WEATHERED_COPPER_BLOCK);
-        this.addDrop(Blocks.OXIDIZED_COPPER_BLOCK);
+        this.addDrop(Blocks.EXPOSED_COPPER);
+        this.addDrop(Blocks.WEATHERED_COPPER);
+        this.addDrop(Blocks.OXIDIZED_COPPER);
         this.addDrop(Blocks.COPPER_ORE);
         this.addDrop(Blocks.CUT_COPPER);
         this.addDrop(Blocks.EXPOSED_CUT_COPPER);
         this.addDrop(Blocks.WEATHERED_CUT_COPPER);
         this.addDrop(Blocks.OXIDIZED_CUT_COPPER);
-        this.addDrop(Blocks.WAXED_COPPER);
+        this.addDrop(Blocks.WAXED_COPPER_BLOCK);
         this.addDrop(Blocks.WAXED_WEATHERED_COPPER);
         this.addDrop(Blocks.WAXED_EXPOSED_COPPER);
         this.addDrop(Blocks.WAXED_CUT_COPPER);

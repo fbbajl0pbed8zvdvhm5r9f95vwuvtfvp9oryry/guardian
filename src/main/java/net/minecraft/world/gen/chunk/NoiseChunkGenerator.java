@@ -12,16 +12,13 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_5742;
-import net.minecraft.class_5817;
-import net.minecraft.class_5818;
-import net.minecraft.class_5819;
-import net.minecraft.class_5822;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.noise.InterpolatedNoise;
 import net.minecraft.util.math.noise.NoiseSampler;
 import net.minecraft.util.math.noise.OctavePerlinNoiseSampler;
 import net.minecraft.util.math.noise.OctaveSimplexNoiseSampler;
@@ -39,7 +36,10 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.ProtoChunk;
 import net.minecraft.world.gen.ChunkRandom;
+import net.minecraft.world.gen.NoiseColumnSampler;
 import net.minecraft.world.gen.StructureAccessor;
+import net.minecraft.world.gen.StructureWeightSampler;
+import net.minecraft.world.gen.WorldGenRandom;
 import net.minecraft.world.gen.feature.StructureFeature;
 
 public final class NoiseChunkGenerator extends ChunkGenerator {
@@ -52,20 +52,20 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
             .apply(instance, instance.stable(NoiseChunkGenerator::new))
     );
     private static final BlockState AIR = Blocks.AIR.getDefaultState();
-    private static final BlockState[] field_28746 = new BlockState[0];
+    private static final BlockState[] EMPTY = new BlockState[0];
     private final int verticalNoiseResolution;
     private final int horizontalNoiseResolution;
     private final int noiseSizeX;
-    private final int field_28747;
+    private final int noiseSizeY;
     private final int noiseSizeZ;
-    protected final class_5819 random;
+    protected final WorldGenRandom random;
     private final NoiseSampler surfaceDepthNoise;
     protected final BlockState defaultBlock;
     protected final BlockState defaultFluid;
     private final long seed;
     protected final Supplier<ChunkGeneratorSettings> settings;
     private final int worldHeight;
-    private final class_5818 field_28748;
+    private final NoiseColumnSampler noiseColumnSampler;
 
     public NoiseChunkGenerator(BiomeSource biomeSource, long seed, Supplier<ChunkGeneratorSettings> settings) {
         this(biomeSource, biomeSource, seed, settings);
@@ -83,31 +83,31 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
         this.defaultBlock = chunkGeneratorSettings.getDefaultBlock();
         this.defaultFluid = chunkGeneratorSettings.getDefaultFluid();
         this.noiseSizeX = 16 / this.horizontalNoiseResolution;
-        this.field_28747 = generationShapeConfig.getHeight() / this.verticalNoiseResolution;
+        this.noiseSizeY = generationShapeConfig.getHeight() / this.verticalNoiseResolution;
         this.noiseSizeZ = 16 / this.horizontalNoiseResolution;
         this.random = new ChunkRandom(seed);
-        class_5822 lvt8 = new class_5822(this.random);
+        InterpolatedNoise interpolatedNoise = new InterpolatedNoise(this.random);
         this.surfaceDepthNoise = generationShapeConfig.hasSimplexSurfaceNoise()
             ? new OctaveSimplexNoiseSampler(this.random, IntStream.rangeClosed(-3, 0))
             : new OctavePerlinNoiseSampler(this.random, IntStream.rangeClosed(-3, 0));
-        this.random.method_33650(2620);
+        this.random.skip(2620);
         OctavePerlinNoiseSampler octavePerlinNoiseSampler = new OctavePerlinNoiseSampler(this.random, IntStream.rangeClosed(-15, 0));
         SimplexNoiseSampler simplexNoiseSampler;
         if (generationShapeConfig.hasIslandNoiseOverride()) {
             ChunkRandom chunkRandom = new ChunkRandom(seed);
-            chunkRandom.method_33650(17292);
+            chunkRandom.skip(17292);
             simplexNoiseSampler = new SimplexNoiseSampler(chunkRandom);
         } else {
             simplexNoiseSampler = null;
         }
 
-        this.field_28748 = new class_5818(
+        this.noiseColumnSampler = new NoiseColumnSampler(
             populationSource,
             this.horizontalNoiseResolution,
             this.verticalNoiseResolution,
-            this.field_28747,
+            this.noiseSizeY,
             generationShapeConfig,
-            lvt8,
+            interpolatedNoise,
             simplexNoiseSampler,
             octavePerlinNoiseSampler
         );
@@ -128,37 +128,33 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
         return this.seed == seed && this.settings.get().equals(settingsKey);
     }
 
-    private double[] sampleNoiseColumn(int x, int z, int i, int j) {
-        double[] ds = new double[j + 1];
-        this.field_28748.method_33648(ds, x, z, this.settings.get().getGenerationShapeConfig(), this.getSeaLevel(), i, j);
+    private double[] sampleNoiseColumn(int x, int z, int minY, int noiseSizeY) {
+        double[] ds = new double[noiseSizeY + 1];
+        this.noiseColumnSampler.sampleNoiseColumn(ds, x, z, this.settings.get().getGenerationShapeConfig(), this.getSeaLevel(), minY, noiseSizeY);
         return ds;
     }
 
     @Override
-    public int getHeight(int x, int z, Heightmap.Type heightmapType, HeightLimitView heightLimitView) {
-        int i = Math.max(this.settings.get().getGenerationShapeConfig().getMinimumY(), heightLimitView.getBottomSectionLimit());
+    public int getHeight(int x, int z, Heightmap.Type heightmap, HeightLimitView world) {
+        int i = Math.max(this.settings.get().getGenerationShapeConfig().getMinimumY(), world.getBottomY());
         int j = Math.min(
-            this.settings.get().getGenerationShapeConfig().getMinimumY() + this.settings.get().getGenerationShapeConfig().getHeight(),
-            heightLimitView.getTopHeightLimit()
+            this.settings.get().getGenerationShapeConfig().getMinimumY() + this.settings.get().getGenerationShapeConfig().getHeight(), world.getTopY()
         );
         int k = MathHelper.floorDiv(i, this.verticalNoiseResolution);
         int l = MathHelper.floorDiv(j - i, this.verticalNoiseResolution);
-        return l <= 0
-            ? heightLimitView.getBottomSectionLimit()
-            : this.sampleHeightmap(x, z, null, heightmapType.getBlockPredicate(), k, l).orElse(heightLimitView.getBottomSectionLimit());
+        return l <= 0 ? world.getBottomY() : this.sampleHeightmap(x, z, null, heightmap.getBlockPredicate(), k, l).orElse(world.getBottomY());
     }
 
     @Override
-    public VerticalBlockSample getColumnSample(int x, int z, HeightLimitView heightLimitView) {
-        int i = Math.max(this.settings.get().getGenerationShapeConfig().getMinimumY(), heightLimitView.getBottomSectionLimit());
+    public VerticalBlockSample getColumnSample(int x, int z, HeightLimitView world) {
+        int i = Math.max(this.settings.get().getGenerationShapeConfig().getMinimumY(), world.getBottomY());
         int j = Math.min(
-            this.settings.get().getGenerationShapeConfig().getMinimumY() + this.settings.get().getGenerationShapeConfig().getHeight(),
-            heightLimitView.getTopHeightLimit()
+            this.settings.get().getGenerationShapeConfig().getMinimumY() + this.settings.get().getGenerationShapeConfig().getHeight(), world.getTopY()
         );
         int k = MathHelper.floorDiv(i, this.verticalNoiseResolution);
         int l = MathHelper.floorDiv(j - i, this.verticalNoiseResolution);
         if (l <= 0) {
-            return new VerticalBlockSample(i, field_28746);
+            return new VerticalBlockSample(i, EMPTY);
         }
 
         BlockState[] blockStates = new BlockState[l * this.verticalNoiseResolution];
@@ -166,42 +162,42 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
         return new VerticalBlockSample(i, blockStates);
     }
 
-    private OptionalInt sampleHeightmap(int x, int z, @Nullable BlockState[] states, @Nullable Predicate<BlockState> predicate, int i, int j) {
-        int k = Math.floorDiv(x, this.horizontalNoiseResolution);
-        int l = Math.floorDiv(z, this.horizontalNoiseResolution);
-        int m = Math.floorMod(x, this.horizontalNoiseResolution);
-        int n = Math.floorMod(z, this.horizontalNoiseResolution);
-        double d = (double)m / this.horizontalNoiseResolution;
-        double e = (double)n / this.horizontalNoiseResolution;
+    private OptionalInt sampleHeightmap(int x, int z, @Nullable BlockState[] states, @Nullable Predicate<BlockState> predicate, int minY, int noiseSizeY) {
+        int i = Math.floorDiv(x, this.horizontalNoiseResolution);
+        int j = Math.floorDiv(z, this.horizontalNoiseResolution);
+        int k = Math.floorMod(x, this.horizontalNoiseResolution);
+        int l = Math.floorMod(z, this.horizontalNoiseResolution);
+        double d = (double)k / this.horizontalNoiseResolution;
+        double e = (double)l / this.horizontalNoiseResolution;
         double[][] ds = new double[][]{
-            this.sampleNoiseColumn(k, l, i, j),
-            this.sampleNoiseColumn(k, l + 1, i, j),
-            this.sampleNoiseColumn(k + 1, l, i, j),
-            this.sampleNoiseColumn(k + 1, l + 1, i, j)
+            this.sampleNoiseColumn(i, j, minY, noiseSizeY),
+            this.sampleNoiseColumn(i, j + 1, minY, noiseSizeY),
+            this.sampleNoiseColumn(i + 1, j, minY, noiseSizeY),
+            this.sampleNoiseColumn(i + 1, j + 1, minY, noiseSizeY)
         };
 
-        for (int o = j - 1; o >= 0; o--) {
-            double f = ds[0][o];
-            double g = ds[1][o];
-            double h = ds[2][o];
-            double p = ds[3][o];
-            double q = ds[0][o + 1];
-            double r = ds[1][o + 1];
-            double s = ds[2][o + 1];
-            double t = ds[3][o + 1];
+        for (int m = noiseSizeY - 1; m >= 0; m--) {
+            double f = ds[0][m];
+            double g = ds[1][m];
+            double h = ds[2][m];
+            double n = ds[3][m];
+            double o = ds[0][m + 1];
+            double p = ds[1][m + 1];
+            double q = ds[2][m + 1];
+            double r = ds[3][m + 1];
 
-            for (int u = this.verticalNoiseResolution - 1; u >= 0; u--) {
-                double v = (double)u / this.verticalNoiseResolution;
-                double w = MathHelper.lerp3(v, d, e, f, q, h, s, g, r, p, t);
-                int y = o * this.verticalNoiseResolution + u;
-                int ab = y + i * this.verticalNoiseResolution;
-                BlockState blockState = this.method_33643(class_5817.field_28740, x, ab, z, w);
+            for (int s = this.verticalNoiseResolution - 1; s >= 0; s--) {
+                double t = (double)s / this.verticalNoiseResolution;
+                double u = MathHelper.lerp3(t, d, e, f, o, h, q, g, p, n, r);
+                int v = m * this.verticalNoiseResolution + s;
+                int w = v + minY * this.verticalNoiseResolution;
+                BlockState blockState = this.getBlockState(StructureWeightSampler.INSTANCE, x, w, z, u);
                 if (states != null) {
-                    states[y] = blockState;
+                    states[v] = blockState;
                 }
 
                 if (predicate != null && predicate.test(blockState)) {
-                    return OptionalInt.of(ab + 1);
+                    return OptionalInt.of(w + 1);
                 }
             }
         }
@@ -209,14 +205,14 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
         return OptionalInt.empty();
     }
 
-    protected BlockState method_33643(class_5817 lvt1, int i, int j, int k, double d) {
-        double e = MathHelper.clamp(d / 200.0, -1.0, 1.0);
-        e = e / 2.0 - e * e * e / 24.0;
-        e += lvt1.method_33638(i, j, k);
+    protected BlockState getBlockState(StructureWeightSampler structures, int x, int y, int z, double noise) {
+        double d = MathHelper.clamp(noise / 200.0, -1.0, 1.0);
+        d = d / 2.0 - d * d * d / 24.0;
+        d += structures.getWeight(x, y, z);
         BlockState blockState;
-        if (e > 0.0) {
+        if (d > 0.0) {
             blockState = this.defaultBlock;
-        } else if (j < this.getSeaLevel()) {
+        } else if (y < this.getSeaLevel()) {
             blockState = this.defaultFluid;
         } else {
             blockState = AIR;
@@ -260,8 +256,8 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
         int k = chunkGeneratorSettings.getBedrockFloorY();
         int l = this.worldHeight - 1 - chunkGeneratorSettings.getBedrockCeilingY();
         int m = 5;
-        boolean bl = l + 5 - 1 >= chunk.getBottomSectionLimit() && l < chunk.getTopHeightLimit();
-        boolean bl2 = k + 5 - 1 >= chunk.getBottomSectionLimit() && k < chunk.getTopHeightLimit();
+        boolean bl = l + 5 - 1 >= chunk.getBottomY() && l < chunk.getTopY();
+        boolean bl2 = k + 5 - 1 >= chunk.getBottomY() && k < chunk.getTopY();
         if (bl || bl2) {
             for (BlockPos blockPos : BlockPos.iterate(i, 0, j, i + 15, 0, j + 15)) {
                 if (bl) {
@@ -289,10 +285,9 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
         ProtoChunk protoChunk = (ProtoChunk)chunk;
         Heightmap heightmap = protoChunk.getHeightmap(Heightmap.Type.OCEAN_FLOOR_WG);
         Heightmap heightmap2 = protoChunk.getHeightmap(Heightmap.Type.WORLD_SURFACE_WG);
-        int i = Math.max(this.settings.get().getGenerationShapeConfig().getMinimumY(), chunk.getBottomSectionLimit());
+        int i = Math.max(this.settings.get().getGenerationShapeConfig().getMinimumY(), chunk.getBottomY());
         int j = Math.min(
-            this.settings.get().getGenerationShapeConfig().getMinimumY() + this.settings.get().getGenerationShapeConfig().getHeight(),
-            chunk.getTopHeightLimit()
+            this.settings.get().getGenerationShapeConfig().getMinimumY() + this.settings.get().getGenerationShapeConfig().getHeight(), chunk.getTopY()
         );
         int k = MathHelper.floorDiv(i, this.verticalNoiseResolution);
         int l = MathHelper.floorDiv(j - i, this.verticalNoiseResolution);
@@ -301,7 +296,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
             int n = chunkPos.z;
             int o = chunkPos.getStartX();
             int p = chunkPos.getStartZ();
-            class_5817 lvt16 = new class_5817(accessor, chunk);
+            StructureWeightSampler structureWeightSampler = new StructureWeightSampler(accessor, chunk);
             double[][][] ds = new double[2][this.noiseSizeZ + 1][l + 1];
             GenerationShapeConfig generationShapeConfig = this.settings.get().getGenerationShapeConfig();
 
@@ -310,7 +305,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                 double[] es = ds[0][q];
                 int r = m * this.noiseSizeX;
                 int s = n * this.noiseSizeZ + q;
-                this.field_28748.method_33648(es, r, s, generationShapeConfig, this.getSeaLevel(), k, l);
+                this.noiseColumnSampler.sampleNoiseColumn(es, r, s, generationShapeConfig, this.getSeaLevel(), k, l);
                 ds[1][q] = new double[l + 1];
             }
 
@@ -322,11 +317,11 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                 for (int v = 0; v < this.noiseSizeZ + 1; v++) {
                     double[] fs = ds[1][v];
                     int w = n * this.noiseSizeZ + v;
-                    this.field_28748.method_33648(fs, u, w, generationShapeConfig, this.getSeaLevel(), k, l);
+                    this.noiseColumnSampler.sampleNoiseColumn(fs, u, w, generationShapeConfig, this.getSeaLevel(), k, l);
                 }
 
                 for (int x = 0; x < this.noiseSizeZ; x++) {
-                    ChunkSection chunkSection = protoChunk.getSection(protoChunk.getSections() - 1);
+                    ChunkSection chunkSection = protoChunk.getSection(protoChunk.countVerticalSections() - 1);
                     chunkSection.lock();
 
                     for (int y = l - 1; y >= 0; y--) {
@@ -367,7 +362,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                                     int tb = sb & 15;
                                     double ub = (double)rb / this.horizontalNoiseResolution;
                                     double vb = MathHelper.lerp(ub, pb, qb);
-                                    BlockState blockState = this.method_33643(lvt16, mb, db, sb, vb);
+                                    BlockState blockState = this.getBlockState(structureWeightSampler, mb, db, sb, vb);
                                     if (blockState != AIR) {
                                         if (blockState.getLuminance() != 0) {
                                             mutable.set(mb, db, sb);
@@ -386,15 +381,15 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                     chunkSection.unlock();
                 }
 
-                this.method_33644(ds);
+                this.swapElements(ds);
             }
         }
     }
 
-    public <T> void method_33644(T[] objects) {
-        T object = objects[0];
-        objects[0] = objects[1];
-        objects[1] = object;
+    public <T> void swapElements(T[] array) {
+        T object = array[0];
+        array[0] = array[1];
+        array[1] = object;
     }
 
     @Override
@@ -439,7 +434,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
     @Override
     public void populateEntities(ChunkRegion region) {
         if (!this.settings.get().isMobGenerationDisabled()) {
-            ChunkPos chunkPos = region.method_33561();
+            ChunkPos chunkPos = region.getCenterPos();
             Biome biome = region.getBiome(chunkPos.getStartPos());
             ChunkRandom chunkRandom = new ChunkRandom();
             chunkRandom.setPopulationSeed(region.getSeed(), chunkPos.getStartX(), chunkPos.getStartZ());

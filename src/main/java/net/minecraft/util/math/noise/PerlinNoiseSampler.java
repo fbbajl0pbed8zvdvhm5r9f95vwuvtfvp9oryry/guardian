@@ -1,7 +1,7 @@
 package net.minecraft.util.math.noise;
 
-import net.minecraft.class_5819;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.gen.WorldGenRandom;
 
 public final class PerlinNoiseSampler {
     private final byte[] permutations;
@@ -9,10 +9,10 @@ public final class PerlinNoiseSampler {
     public final double originY;
     public final double originZ;
 
-    public PerlinNoiseSampler(class_5819 lvt1) {
-        this.originX = lvt1.nextDouble() * 256.0;
-        this.originY = lvt1.nextDouble() * 256.0;
-        this.originZ = lvt1.nextDouble() * 256.0;
+    public PerlinNoiseSampler(WorldGenRandom random) {
+        this.originX = random.nextDouble() * 256.0;
+        this.originY = random.nextDouble() * 256.0;
+        this.originZ = random.nextDouble() * 256.0;
         this.permutations = new byte[256];
 
         for (int i = 0; i < 256; i++) {
@@ -20,15 +20,15 @@ public final class PerlinNoiseSampler {
         }
 
         for (int j = 0; j < 256; j++) {
-            int k = lvt1.nextInt(256 - j);
+            int k = random.nextInt(256 - j);
             byte b = this.permutations[j];
             this.permutations[j] = this.permutations[j + k];
             this.permutations[j + k] = b;
         }
     }
 
-    public double method_33658(double d, double e, double f) {
-        return this.sample(d, e, f, 0.0, 0.0);
+    public double sample(double x, double y, double z) {
+        return this.sample(x, y, z, 0.0, 0.0);
     }
 
     @Deprecated

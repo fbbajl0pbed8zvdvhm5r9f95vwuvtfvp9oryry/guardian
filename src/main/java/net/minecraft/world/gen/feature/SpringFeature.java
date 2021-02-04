@@ -1,10 +1,10 @@
 package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class SpringFeature extends Feature<SpringFeatureConfig> {
     public SpringFeature(Codec<SpringFeatureConfig> codec) {
@@ -12,10 +12,10 @@ public class SpringFeature extends Feature<SpringFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<SpringFeatureConfig> lvt1) {
-        SpringFeatureConfig springFeatureConfig = lvt1.method_33656();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        BlockPos blockPos = lvt1.method_33655();
+    public boolean generate(FeatureContext<SpringFeatureConfig> featureContext) {
+        SpringFeatureConfig springFeatureConfig = featureContext.getConfig();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        BlockPos blockPos = featureContext.getPos();
         if (!springFeatureConfig.validBlocks.contains(structureWorldAccess.getBlockState(blockPos.up()).getBlock())) {
             return false;
         }

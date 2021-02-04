@@ -138,15 +138,15 @@ public class FilledMapItem extends NetworkSyncedItem {
                                         for (int z = 0; z < i; z++) {
                                             int ab = worldChunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, y + u, z + v) + 1;
                                             BlockState blockState3;
-                                            if (ab <= world.getBottomSectionLimit() + 1) {
+                                            if (ab <= world.getBottomY() + 1) {
                                                 blockState3 = Blocks.BEDROCK.getDefaultState();
                                             } else {
                                                 do {
                                                     mutable.set(chunkPos.getStartX() + y + u, --ab, chunkPos.getStartZ() + z + v);
                                                     blockState3 = worldChunk.getBlockState(mutable);
-                                                } while (blockState3.getMapColor(world, mutable) == MapColor.CLEAR && ab > world.getBottomSectionLimit());
+                                                } while (blockState3.getMapColor(world, mutable) == MapColor.CLEAR && ab > world.getBottomY());
 
-                                                if (ab > world.getBottomSectionLimit() && !blockState3.getFluidState().isEmpty()) {
+                                                if (ab > world.getBottomY() && !blockState3.getFluidState().isEmpty()) {
                                                     int bb = ab - 1;
                                                     mutable2.set(mutable);
 
@@ -155,7 +155,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                                         mutable2.setY(bb--);
                                                         blockState2 = worldChunk.getBlockState(mutable2);
                                                         w++;
-                                                    } while (bb > world.getBottomSectionLimit() && !blockState2.getFluidState().isEmpty());
+                                                    } while (bb > world.getBottomY() && !blockState2.getFluidState().isEmpty());
 
                                                     blockState3 = this.getFluidStateIfVisible(world, blockState3, mutable);
                                                 }

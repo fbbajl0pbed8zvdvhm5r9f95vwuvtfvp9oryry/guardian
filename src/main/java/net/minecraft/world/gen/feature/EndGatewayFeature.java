@@ -1,12 +1,12 @@
 package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.class_5821;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class EndGatewayFeature extends Feature<EndGatewayFeatureConfig> {
     public EndGatewayFeature(Codec<EndGatewayFeatureConfig> codec) {
@@ -14,10 +14,10 @@ public class EndGatewayFeature extends Feature<EndGatewayFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<EndGatewayFeatureConfig> lvt1) {
-        BlockPos blockPos = lvt1.method_33655();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        EndGatewayFeatureConfig endGatewayFeatureConfig = lvt1.method_33656();
+    public boolean generate(FeatureContext<EndGatewayFeatureConfig> featureContext) {
+        BlockPos blockPos = featureContext.getPos();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        EndGatewayFeatureConfig endGatewayFeatureConfig = featureContext.getConfig();
 
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-1, -2, -1), blockPos.add(1, 2, 1))) {
             boolean bl = blockPos2.getX() == blockPos.getX();

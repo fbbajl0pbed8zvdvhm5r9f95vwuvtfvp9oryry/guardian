@@ -2,13 +2,13 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
-import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public abstract class HugeMushroomFeature extends Feature<HugeMushroomFeatureConfig> {
     public HugeMushroomFeature(Codec<HugeMushroomFeatureConfig> codec) {
@@ -35,7 +35,7 @@ public abstract class HugeMushroomFeature extends Feature<HugeMushroomFeatureCon
 
     protected boolean canGenerate(WorldAccess world, BlockPos pos, int height, BlockPos.Mutable mutable, HugeMushroomFeatureConfig config) {
         int i = pos.getY();
-        if (i >= world.getBottomSectionLimit() + 1 && i + height + 1 < world.getTopHeightLimit()) {
+        if (i >= world.getBottomY() + 1 && i + height + 1 < world.getTopY()) {
             BlockState blockState = world.getBlockState(pos.down());
             if (!isSoil(blockState) && !blockState.isIn(BlockTags.MUSHROOM_GROW_BLOCK)) {
                 return false;
@@ -61,11 +61,11 @@ public abstract class HugeMushroomFeature extends Feature<HugeMushroomFeatureCon
     }
 
     @Override
-    public boolean generate(class_5821<HugeMushroomFeatureConfig> lvt1) {
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        BlockPos blockPos = lvt1.method_33655();
-        Random random = lvt1.method_33654();
-        HugeMushroomFeatureConfig hugeMushroomFeatureConfig = lvt1.method_33656();
+    public boolean generate(FeatureContext<HugeMushroomFeatureConfig> featureContext) {
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        BlockPos blockPos = featureContext.getPos();
+        Random random = featureContext.getRandom();
+        HugeMushroomFeatureConfig hugeMushroomFeatureConfig = featureContext.getConfig();
         int i = this.getHeight(random);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
         if (!this.canGenerate(structureWorldAccess, blockPos, i, mutable, hugeMushroomFeatureConfig)) {

@@ -49,12 +49,12 @@ public class StructurePool {
     private final Identifier terminatorsId;
     private int highestY = Integer.MIN_VALUE;
 
-    public StructurePool(Identifier identifier, Identifier identifier2, List<Pair<StructurePoolElement, Integer>> list) {
-        this.id = identifier;
-        this.elementCounts = list;
+    public StructurePool(Identifier id, Identifier terminatorsId, List<Pair<StructurePoolElement, Integer>> elementCounts) {
+        this.id = id;
+        this.elementCounts = elementCounts;
         this.elements = Lists.newArrayList();
 
-        for (Pair<StructurePoolElement, Integer> pair : list) {
+        for (Pair<StructurePoolElement, Integer> pair : elementCounts) {
             StructurePoolElement structurePoolElement = pair.getFirst();
 
             for (int i = 0; i < pair.getSecond(); i++) {
@@ -62,20 +62,20 @@ public class StructurePool {
             }
         }
 
-        this.terminatorsId = identifier2;
+        this.terminatorsId = terminatorsId;
     }
 
     public StructurePool(
-        Identifier identifier,
-        Identifier identifier2,
-        List<Pair<Function<StructurePool.Projection, ? extends StructurePoolElement>, Integer>> list,
+        Identifier id,
+        Identifier terminatorsId,
+        List<Pair<Function<StructurePool.Projection, ? extends StructurePoolElement>, Integer>> elementCounts,
         StructurePool.Projection projection
     ) {
-        this.id = identifier;
+        this.id = id;
         this.elementCounts = Lists.newArrayList();
         this.elements = Lists.newArrayList();
 
-        for (Pair<Function<StructurePool.Projection, ? extends StructurePoolElement>, Integer> pair : list) {
+        for (Pair<Function<StructurePool.Projection, ? extends StructurePoolElement>, Integer> pair : elementCounts) {
             StructurePoolElement structurePoolElement = pair.getFirst().apply(projection);
             this.elementCounts.add(Pair.of(structurePoolElement, pair.getSecond()));
 
@@ -84,7 +84,7 @@ public class StructurePool {
             }
         }
 
-        this.terminatorsId = identifier2;
+        this.terminatorsId = terminatorsId;
     }
 
     public int getHighestY(StructureManager structureManager) {
@@ -123,7 +123,7 @@ public class StructurePool {
         TERRAIN_MATCHING("terrain_matching", ImmutableList.of(new GravityStructureProcessor(Heightmap.Type.WORLD_SURFACE_WG, -1))),
         RIGID("rigid", ImmutableList.of());
 
-        public static final Codec<StructurePool.Projection> field_24956 = StringIdentifiable.createCodec(
+        public static final Codec<StructurePool.Projection> CODEC = StringIdentifiable.createCodec(
             StructurePool.Projection::values, StructurePool.Projection::getById
         );
         private static final Map<String, StructurePool.Projection> PROJECTIONS_BY_ID = Arrays.stream(values())
@@ -131,9 +131,9 @@ public class StructurePool {
         private final String id;
         private final ImmutableList<StructureProcessor> processors;
 
-        Projection(String string, ImmutableList<StructureProcessor> immutableList) {
-            this.id = string;
-            this.processors = immutableList;
+        Projection(String id, ImmutableList<StructureProcessor> processors) {
+            this.id = id;
+            this.processors = processors;
         }
 
         public String getId() {

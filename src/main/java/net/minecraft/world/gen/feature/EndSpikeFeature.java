@@ -12,7 +12,6 @@ import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PaneBlock;
@@ -25,6 +24,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.dimension.DimensionType;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
     private static final LoadingCache<Long, List<EndSpikeFeature.Spike>> CACHE = CacheBuilder.newBuilder()
@@ -42,11 +42,11 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<EndSpikeFeatureConfig> lvt1) {
-        EndSpikeFeatureConfig endSpikeFeatureConfig = lvt1.method_33656();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        Random random = lvt1.method_33654();
-        BlockPos blockPos = lvt1.method_33655();
+    public boolean generate(FeatureContext<EndSpikeFeatureConfig> featureContext) {
+        EndSpikeFeatureConfig endSpikeFeatureConfig = featureContext.getConfig();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        Random random = featureContext.getRandom();
+        BlockPos blockPos = featureContext.getPos();
         List<EndSpikeFeature.Spike> list = endSpikeFeatureConfig.getSpikes();
         if (list.isEmpty()) {
             list = getSpikes(structureWorldAccess);
@@ -65,7 +65,7 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
         int i = spike.getRadius();
 
         for (BlockPos blockPos : BlockPos.iterate(
-            new BlockPos(spike.getCenterX() - i, world.getBottomSectionLimit(), spike.getCenterZ() - i),
+            new BlockPos(spike.getCenterX() - i, world.getBottomY(), spike.getCenterZ() - i),
             new BlockPos(spike.getCenterX() + i, spike.getHeight() + 10, spike.getCenterZ() + i)
         )) {
             if (blockPos.getSquaredDistance(spike.getCenterX(), blockPos.getY(), spike.getCenterZ(), false) <= i * i + 1 && blockPos.getY() < spike.getHeight()

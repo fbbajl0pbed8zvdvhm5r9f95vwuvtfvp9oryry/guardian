@@ -35,7 +35,7 @@ public final class FluidState extends State<Fluid, FluidState> {
         return this.getFluid().isStill(this);
     }
 
-    public boolean method_33659(Fluid fluid) {
+    public boolean isEqualAndStill(Fluid fluid) {
         return this.owner == fluid && this.owner.isStill(this);
     }
 

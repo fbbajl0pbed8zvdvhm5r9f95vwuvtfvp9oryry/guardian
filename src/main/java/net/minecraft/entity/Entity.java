@@ -20,10 +20,8 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1297$class_5799;
 import net.minecraft.class_5459;
 import net.minecraft.class_5569;
-import net.minecraft.class_5630;
 import net.minecraft.class_5715;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
@@ -45,6 +43,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
+import net.minecraft.inventory.CommandItemSlot;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
@@ -193,7 +192,7 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
     private EntityDimensions dimensions;
     private float standingEyeHeight;
     public boolean inPowderSnow;
-    public boolean field_28628;
+    public boolean wasInPowderSnow;
     public boolean field_28629;
     private float field_26997;
     private int prevAge;
@@ -396,7 +395,7 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
             this.spawnSprintingParticles();
         }
 
-        this.field_28628 = this.inPowderSnow;
+        this.wasInPowderSnow = this.inPowderSnow;
         this.inPowderSnow = false;
         this.updateWaterState();
         this.updateSubmergedInWaterState();
@@ -427,22 +426,22 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
 
         this.attemptTickInVoid();
         if (!this.world.isClient) {
-            this.method_33572(this.fireTicks > 0);
+            this.setOnFire(this.fireTicks > 0);
         }
 
         this.firstUpdate = false;
         this.world.getProfiler().pop();
     }
 
-    public void method_33572(boolean bl) {
-        this.setFlag(0, bl);
+    public void setOnFire(boolean onFire) {
+        this.setFlag(0, onFire);
     }
 
     /**
-     * Calls {@link #tickInVoid()} when the entity is 64 blocks below the world's {@linkplain net.minecraft.world.HeightLimitView#getBottomSectionLimit() minimum Y position}.
+     * Calls {@link #tickInVoid()} when the entity is 64 blocks below the world's {@linkplain net.minecraft.world.HeightLimitView#getBottomY() minimum Y position}.
      */
     public void attemptTickInVoid() {
-        if (this.getY() < this.world.getBottomSectionLimit() - 64) {
+        if (this.getY() < this.world.getBottomY() - 64) {
             this.tickInVoid();
         }
     }
@@ -499,7 +498,7 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
     }
 
     /**
-     * Called when the entity is 64 blocks below the world's {@linkplain net.minecraft.world.HeightLimitView#getBottomSectionLimit() minimum Y position}.
+     * Called when the entity is 64 blocks below the world's {@linkplain net.minecraft.world.HeightLimitView#getBottomY() minimum Y position}.
      * 
      * <p>{@linkplain LivingEntity Living entities} use this to deal {@linkplain net.minecraft.entity.damage.DamageSource#OUT_OF_WORLD out of world damage}.
      */
@@ -574,7 +573,7 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
                 block.onSteppedOn(this.world, blockPos, this);
             }
 
-            class_1297$class_5799 enum_ = this.method_33570();
+            Entity.class_5799 enum_ = this.method_33570();
             if (enum_.method_33576() && !this.hasVehicle()) {
                 double d = vec3d.x;
                 double e = vec3d.y;
@@ -970,8 +969,8 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
         this.dataTracker.set(NO_GRAVITY, noGravity);
     }
 
-    protected class_1297$class_5799 method_33570() {
-        return class_1297$class_5799.field_28633;
+    protected Entity.class_5799 method_33570() {
+        return Entity.class_5799.ALL;
     }
 
     public boolean occludeVibrationSignals() {
@@ -2590,8 +2589,16 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
         return new Vec3d(0.0, this.getStandingEyeHeight(), this.getWidth() * 0.4F);
     }
 
-    public class_5630 method_32318(int i) {
-        return class_5630.field_27860;
+    /**
+     * Obtains an item slot for command modification purpose. Used by commands
+     * like {@code /loot} or {@code /replaceitem}.
+     * 
+     * @see net.minecraft.command.argument.ItemSlotArgumentType
+     * 
+     * @param mappedIndex the mapped index as given by the item slot argument
+     */
+    public CommandItemSlot getCommandItemSlot(int mappedIndex) {
+        return CommandItemSlot.EMPTY;
     }
 
     @Override
@@ -3125,6 +3132,33 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
          */
         public boolean shouldSave() {
             return this.save;
+        }
+    }
+
+    public enum class_5799 {
+        NONE(false, false),
+        SOUNDS(true, false),
+        EVENTS(false, true),
+        ALL(true, true);
+
+        final boolean sounds;
+        final boolean events;
+
+        class_5799(boolean sounds, boolean events) {
+            this.sounds = sounds;
+            this.events = events;
+        }
+
+        public boolean method_33576() {
+            return this.events || this.sounds;
+        }
+
+        public boolean method_33577() {
+            return this.events;
+        }
+
+        public boolean method_33578() {
+            return this.sounds;
         }
     }
 }

@@ -1,9 +1,9 @@
 package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.class_5821;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class EmeraldOreFeature extends Feature<EmeraldOreFeatureConfig> {
     public EmeraldOreFeature(Codec<EmeraldOreFeatureConfig> codec) {
@@ -11,10 +11,10 @@ public class EmeraldOreFeature extends Feature<EmeraldOreFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<EmeraldOreFeatureConfig> lvt1) {
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        BlockPos blockPos = lvt1.method_33655();
-        EmeraldOreFeatureConfig emeraldOreFeatureConfig = lvt1.method_33656();
+    public boolean generate(FeatureContext<EmeraldOreFeatureConfig> featureContext) {
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        BlockPos blockPos = featureContext.getPos();
+        EmeraldOreFeatureConfig emeraldOreFeatureConfig = featureContext.getConfig();
         if (structureWorldAccess.getBlockState(blockPos).isOf(emeraldOreFeatureConfig.target.getBlock())) {
             structureWorldAccess.setBlockState(blockPos, emeraldOreFeatureConfig.state, 2);
         }

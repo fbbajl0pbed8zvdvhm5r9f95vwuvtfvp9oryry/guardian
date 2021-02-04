@@ -30,8 +30,8 @@ public class ChunkBorderDebugRenderer implements DebugRenderer.Renderer {
         Entity entity = this.client.gameRenderer.getCamera().getFocusedEntity();
         Tessellator tessellator = Tessellator.getInstance();
         BufferBuilder bufferBuilder = tessellator.getBuffer();
-        double d = this.client.world.getBottomSectionLimit() - cameraY;
-        double e = this.client.world.getTopHeightLimit() - cameraY;
+        double d = this.client.world.getBottomY() - cameraY;
+        double e = this.client.world.getTopY() - cameraY;
         RenderSystem.disableTexture();
         RenderSystem.disableBlend();
         ChunkPos chunkPos = entity.getChunkPos();
@@ -71,7 +71,7 @@ public class ChunkBorderDebugRenderer implements DebugRenderer.Renderer {
             bufferBuilder.vertex(f + 16.0, e, g + l).color(1.0F, 1.0F, 0.0F, 0.0F).next();
         }
 
-        for (int m = this.client.world.getBottomSectionLimit(); m <= this.client.world.getTopHeightLimit(); m += 2) {
+        for (int m = this.client.world.getBottomY(); m <= this.client.world.getTopY(); m += 2) {
             double h = m - cameraY;
             bufferBuilder.vertex(f, h, g).color(1.0F, 1.0F, 0.0F, 0.0F).next();
             bufferBuilder.vertex(f, h, g).color(1.0F, 1.0F, 0.0F, 1.0F).next();
@@ -95,7 +95,7 @@ public class ChunkBorderDebugRenderer implements DebugRenderer.Renderer {
             }
         }
 
-        for (int p = this.client.world.getBottomSectionLimit(); p <= this.client.world.getTopHeightLimit(); p += 16) {
+        for (int p = this.client.world.getBottomY(); p <= this.client.world.getTopY(); p += 16) {
             double q = p - cameraY;
             bufferBuilder.vertex(f, q, g).color(0.25F, 0.25F, 1.0F, 0.0F).next();
             bufferBuilder.vertex(f, q, g).color(0.25F, 0.25F, 1.0F, 1.0F).next();

@@ -2,11 +2,11 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
-import net.minecraft.class_5821;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class EndIslandFeature extends Feature<DefaultFeatureConfig> {
     public EndIslandFeature(Codec<DefaultFeatureConfig> codec) {
@@ -14,10 +14,10 @@ public class EndIslandFeature extends Feature<DefaultFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<DefaultFeatureConfig> lvt1) {
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
-        Random random = lvt1.method_33654();
-        BlockPos blockPos = lvt1.method_33655();
+    public boolean generate(FeatureContext<DefaultFeatureConfig> featureContext) {
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
+        Random random = featureContext.getRandom();
+        BlockPos blockPos = featureContext.getPos();
         float f = random.nextInt(3) + 4;
 
         for (int i = 0; f > 0.5F; i--) {

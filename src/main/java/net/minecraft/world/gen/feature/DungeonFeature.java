@@ -2,7 +2,6 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
-import net.minecraft.class_5821;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Material;
@@ -16,6 +15,7 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.gen.feature.util.FeatureContext;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -29,10 +29,10 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
     }
 
     @Override
-    public boolean generate(class_5821<DefaultFeatureConfig> lvt1) {
-        BlockPos blockPos = lvt1.method_33655();
-        Random random = lvt1.method_33654();
-        StructureWorldAccess structureWorldAccess = lvt1.method_33652();
+    public boolean generate(FeatureContext<DefaultFeatureConfig> featureContext) {
+        BlockPos blockPos = featureContext.getPos();
+        Random random = featureContext.getRandom();
+        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
         int i = 3;
         int j = random.nextInt(2) + 2;
         int k = -j - 1;
@@ -74,7 +74,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                         BlockPos blockPos3 = blockPos.add(v, w, x);
                         BlockState blockState = structureWorldAccess.getBlockState(blockPos3);
                         if (v == k || w == -1 || x == p || v == l || w == 4 || x == q) {
-                            if (blockPos3.getY() >= structureWorldAccess.getBottomSectionLimit()
+                            if (blockPos3.getY() >= structureWorldAccess.getBottomY()
                                 && !structureWorldAccess.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
                                 structureWorldAccess.setBlockState(blockPos3, AIR, 2);
                             } else if (blockState.getMaterial().isSolid() && !blockState.isOf(Blocks.CHEST)) {

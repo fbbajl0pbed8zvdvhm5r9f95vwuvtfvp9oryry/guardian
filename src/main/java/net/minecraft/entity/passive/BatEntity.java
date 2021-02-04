@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoField;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.class_1297$class_5799;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityDimensions;
@@ -149,7 +148,7 @@ public class BatEntity extends AmbientEntity {
                 }
             }
         } else {
-            if (this.hangingPosition != null && (!this.world.isAir(this.hangingPosition) || this.hangingPosition.getY() <= this.world.getBottomSectionLimit())) {
+            if (this.hangingPosition != null && (!this.world.isAir(this.hangingPosition) || this.hangingPosition.getY() <= this.world.getBottomY())) {
                 this.hangingPosition = null;
             }
 
@@ -178,8 +177,8 @@ public class BatEntity extends AmbientEntity {
     }
 
     @Override
-    protected class_1297$class_5799 method_33570() {
-        return class_1297$class_5799.field_28632;
+    protected Entity.class_5799 method_33570() {
+        return Entity.class_5799.EVENTS;
     }
 
     @Override
