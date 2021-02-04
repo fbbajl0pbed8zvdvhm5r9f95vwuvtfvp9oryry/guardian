@@ -83,7 +83,7 @@ public interface CollisionGetter extends BlockGetter {
         if (voxelShape.isEmpty()) {
             return Optional.empty();
         } else {
-            AABB aABB = AABB.minmax((Iterable)voxelShape.toAabbs()).inflate(d, e, f);
+            AABB aABB = voxelShape.bounds().inflate(d, e, f);
             VoxelShape voxelShape2 = (VoxelShape)this.getBlockCollisions(entity, aABB).flatMap((voxelShapex) -> {
                 return voxelShapex.toAabbs().stream();
             }).map((aABBx) -> {
