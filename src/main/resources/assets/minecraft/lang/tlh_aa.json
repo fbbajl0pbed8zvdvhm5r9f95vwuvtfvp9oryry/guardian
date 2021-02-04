@@ -1267,6 +1267,7 @@
   "gui.recipebook.toggleRecipes.craftable": "Dochmey chenmoHlaHbogh cha'",
   "gui.socialInteractions.show": "jawDaq cha'",
   "gui.socialInteractions.status_hidden": "So'lu'",
+  "gui.socialInteractions.status_offline": "Offline",
   "gui.socialInteractions.tab_all": "Hoch",
   "gui.socialInteractions.tab_hidden": "So'lu'",
   "gui.stats": "ta",
