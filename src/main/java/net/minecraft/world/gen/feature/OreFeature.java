@@ -1,13 +1,18 @@
 package net.minecraft.world.gen.feature;
 
+import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
 import java.util.BitSet;
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class OreFeature extends Feature<OreFeatureConfig> {
@@ -16,11 +21,11 @@ public class OreFeature extends Feature<OreFeatureConfig> {
     }
 
     @Override
-    public boolean generate(FeatureContext<OreFeatureConfig> featureContext) {
-        Random random = featureContext.getRandom();
-        BlockPos blockPos = featureContext.getPos();
-        StructureWorldAccess structureWorldAccess = featureContext.getWorld();
-        OreFeatureConfig oreFeatureConfig = featureContext.getConfig();
+    public boolean generate(FeatureContext<OreFeatureConfig> context) {
+        Random random = context.getRandom();
+        BlockPos blockPos = context.getPos();
+        StructureWorldAccess structureWorldAccess = context.getWorld();
+        OreFeatureConfig oreFeatureConfig = context.getConfig();
         float f = random.nextFloat() * (float) Math.PI;
         float g = oreFeatureConfig.size / 8.0F;
         int i = MathHelper.ceil((oreFeatureConfig.size / 16.0F * 2.0F + 1.0F) / 2.0F);
@@ -103,6 +108,8 @@ public class OreFeature extends Feature<OreFeatureConfig> {
             }
         }
 
+        Set<ChunkSection> set = Sets.newHashSet();
+
         for (int t = 0; t < k; t++) {
             double u = ds[t * 4 + 3];
             if (!(u < 0.0)) {
@@ -124,13 +131,22 @@ public class OreFeature extends Feature<OreFeatureConfig> {
                             if (ib * ib + kb * kb < 1.0) {
                                 for (int lb = db; lb <= gb; lb++) {
                                     double mb = (lb + 0.5 - ab) / u;
-                                    if (ib * ib + kb * kb + mb * mb < 1.0) {
+                                    if (ib * ib + kb * kb + mb * mb < 1.0 && !world.isOutOfHeightLimit(jb)) {
                                         int nb = hb - x + (jb - y) * size + (lb - z) * size * i;
                                         if (!bitSet.get(nb)) {
                                             bitSet.set(nb);
                                             mutable.set(hb, jb, lb);
-                                            if (config.target.test(world.getBlockState(mutable), random)) {
-                                                world.setBlockState(mutable, config.state, 2);
+                                            Chunk chunk = world.getChunk(ChunkSectionPos.getSectionCoord(hb), ChunkSectionPos.getSectionCoord(lb));
+                                            ChunkSection chunkSection = chunk.getSection(chunk.getSectionIndex(jb));
+                                            if (set.add(chunkSection)) {
+                                                chunkSection.lock();
+                                            }
+
+                                            int ob = ChunkSectionPos.getLocalCoord(hb);
+                                            int pb = ChunkSectionPos.getLocalCoord(jb);
+                                            int qb = ChunkSectionPos.getLocalCoord(lb);
+                                            if (config.target.test(chunkSection.getBlockState(ob, pb, qb), random)) {
+                                                chunkSection.setBlockState(ob, pb, qb, config.state, false);
                                                 j++;
                                             }
                                         }
@@ -141,6 +157,10 @@ public class OreFeature extends Feature<OreFeatureConfig> {
                     }
                 }
             }
+        }
+
+        for (ChunkSection chunkSection2 : set) {
+            chunkSection2.unlock();
         }
 
         return j > 0;

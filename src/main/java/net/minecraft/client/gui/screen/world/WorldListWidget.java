@@ -20,7 +20,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_34$class_5781;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.BackupPromptScreen;
@@ -71,6 +70,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
     private static final Text SNAPSHOT_ONE_TOOLTIP = new TranslatableText("selectWorld.tooltip.snapshot1").formatted(Formatting.GOLD);
     private static final Text SNAPSHOT_TWO_TOOLTIP = new TranslatableText("selectWorld.tooltip.snapshot2").formatted(Formatting.GOLD);
     private static final Text LOCKED_TEXT = new TranslatableText("selectWorld.locked").formatted(Formatting.RED);
+    private static final Text PRE_WORLDHEIGHT_TEXT = new TranslatableText("selectWorld.pre_worldheight").formatted(Formatting.RED);
     private final SelectWorldScreen parent;
     @Nullable
     private List<LevelSummary> levels;
@@ -164,12 +164,12 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                 );
         }
 
-        this.parent.worldSelected(entry != null && !entry.level.isLocked());
+        this.parent.worldSelected(entry != null && !entry.level.isUnavailable());
     }
 
     @Override
     protected void moveSelection(EntryListWidget.MoveDirection direction) {
-        this.moveSelectionIf(direction, entry -> !entry.level.isLocked());
+        this.moveSelectionIf(direction, entry -> !entry.level.isUnavailable());
     }
 
     public Optional<WorldListWidget.Entry> method_20159() {
@@ -239,6 +239,11 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                     if (bl) {
                         this.screen.setTooltip(this.client.textRenderer.wrapLines(WorldListWidget.LOCKED_TEXT, 175));
                     }
+                } else if (this.level.isPreWorldHeightChangeVersion()) {
+                    DrawableHelper.drawTexture(matrices, x, y, 96.0F, 32.0F, 32, 32, 256, 256);
+                    if (bl) {
+                        this.screen.setTooltip(this.client.textRenderer.wrapLines(WorldListWidget.PRE_WORLDHEIGHT_TEXT, 175));
+                    }
                 } else if (this.level.isDifferentVersion()) {
                     DrawableHelper.drawTexture(matrices, x, y, 32.0F, j, 32, 32, 256, 256);
                     if (this.level.isFutureLevel()) {
@@ -269,7 +274,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if (this.level.isLocked()) {
+            if (this.level.isUnavailable()) {
                 return true;
             } else {
                 WorldListWidget.this.setSelected(this);
@@ -288,13 +293,13 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         }
 
         public void play() {
-            if (!this.level.isLocked()) {
-                class_34$class_5781 enum_ = this.level.method_33405();
-                if (enum_.method_33406()) {
-                    String string = "selectWorld.backupQuestion." + enum_.method_33408();
-                    String string2 = "selectWorld.backupWarning." + enum_.method_33408();
+            if (!this.level.isUnavailable()) {
+                LevelSummary.ConversionWarning conversionWarning = this.level.getConversionWarning();
+                if (conversionWarning.promptsBackup()) {
+                    String string = "selectWorld.backupQuestion." + conversionWarning.getTranslationKeySuffix();
+                    String string2 = "selectWorld.backupWarning." + conversionWarning.getTranslationKeySuffix();
                     MutableText mutableText = new TranslatableText(string);
-                    if (enum_.method_33407()) {
+                    if (conversionWarning.needsBoldRedFormatting()) {
                         mutableText.formatted(Formatting.BOLD, Formatting.RED);
                     }
 

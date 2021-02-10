@@ -13,7 +13,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_287$class_5594;
 import net.minecraft.client.util.GlAllocationUtils;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3f;
@@ -93,19 +92,19 @@ public class BufferBuilder extends FixedColorVertexConsumer implements BufferVer
         }
     }
 
-    public class_287$class_5594 popState() {
-        return new class_287$class_5594(this.drawMode, this.vertexCount, this.field_27348, this.field_27349, this.field_27350, this.field_27351);
+    public BufferBuilder.State popState() {
+        return new BufferBuilder.State(this.drawMode, this.vertexCount, this.field_27348, this.field_27349, this.field_27350, this.field_27351);
     }
 
-    public void restoreState(class_287$class_5594 lvt1) {
+    public void restoreState(BufferBuilder.State state) {
         ((Buffer)this.buffer).clear();
-        this.drawMode = class_287$class_5594.method_31962(lvt1);
-        this.vertexCount = class_287$class_5594.method_31963(lvt1);
+        this.drawMode = state.drawMode;
+        this.vertexCount = state.vertexCount;
         this.elementOffset = this.buildStart;
-        this.field_27348 = class_287$class_5594.method_31964(lvt1);
-        this.field_27349 = class_287$class_5594.method_31965(lvt1);
-        this.field_27350 = class_287$class_5594.method_31966(lvt1);
-        this.field_27351 = class_287$class_5594.method_31967(lvt1);
+        this.field_27348 = state.field_27360;
+        this.field_27349 = state.field_27361;
+        this.field_27350 = state.field_27362;
+        this.field_27351 = state.field_27363;
         this.field_27352 = true;
     }
 
@@ -430,6 +429,26 @@ public class BufferBuilder extends FixedColorVertexConsumer implements BufferVer
 
         public boolean method_31960() {
             return this.field_27357;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class State {
+        private final VertexFormat.DrawMode drawMode;
+        private final int vertexCount;
+        @Nullable
+        private final Vec3f[] field_27360;
+        private final float field_27361;
+        private final float field_27362;
+        private final float field_27363;
+
+        private State(VertexFormat.DrawMode drawMode, int i, @Nullable Vec3f[] vec3fs, float f, float g, float h) {
+            this.drawMode = drawMode;
+            this.vertexCount = i;
+            this.field_27360 = vec3fs;
+            this.field_27361 = f;
+            this.field_27362 = g;
+            this.field_27363 = h;
         }
     }
 }

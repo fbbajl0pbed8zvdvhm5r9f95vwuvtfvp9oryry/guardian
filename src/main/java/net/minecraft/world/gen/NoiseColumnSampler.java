@@ -43,6 +43,8 @@ public class NoiseColumnSampler {
     private final double bottomSlideOffset;
     private final double densityFactor;
     private final double densityOffset;
+    @Nullable
+    private final NoiseCaveSampler noiseCaveSampler;
 
     public NoiseColumnSampler(
         BiomeSource biomeSource,
@@ -52,7 +54,8 @@ public class NoiseColumnSampler {
         GenerationShapeConfig config,
         InterpolatedNoise noise,
         @Nullable SimplexNoiseSampler islandNoise,
-        OctavePerlinNoiseSampler densityNoise
+        OctavePerlinNoiseSampler densityNoise,
+        @Nullable NoiseCaveSampler noiseCaveSampler
     ) {
         this.horizontalNoiseResolution = horizontalNoiseResolution;
         this.verticalNoiseResolution = verticalNoiseResolution;
@@ -70,6 +73,7 @@ public class NoiseColumnSampler {
         this.bottomSlideOffset = config.getBottomSlide().getOffset();
         this.densityFactor = config.getDensityFactor();
         this.densityOffset = config.getDensityOffset();
+        this.noiseCaveSampler = noiseCaveSampler;
     }
 
     /**
@@ -134,9 +138,14 @@ public class NoiseColumnSampler {
             int kb = jb + minY;
             double lb = this.noise.sample(x, kb, z, eb, fb, gb, hb);
             double mb = this.getOffset(kb, d, e, ib) + lb;
+            mb = this.sampleNoiseCaves(x * this.horizontalNoiseResolution, kb * this.verticalNoiseResolution, z * this.horizontalNoiseResolution, lb, mb);
             mb = this.applySlides(mb, kb);
             buffer[jb] = mb;
         }
+    }
+
+    private double sampleNoiseCaves(int x, int y, int z, double noise, double offset) {
+        return this.noiseCaveSampler != null ? this.noiseCaveSampler.sample(x, y, z, noise, offset) : offset;
     }
 
     /**

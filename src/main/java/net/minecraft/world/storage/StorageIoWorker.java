@@ -44,7 +44,7 @@ public class StorageIoWorker implements AutoCloseable {
 
     @Nullable
     public CompoundTag getNbt(ChunkPos pos) throws IOException {
-        CompletableFuture<CompoundTag> completableFuture = this.method_31738(pos);
+        CompletableFuture<CompoundTag> completableFuture = this.readChunkData(pos);
 
         try {
             return completableFuture.join();
@@ -57,18 +57,18 @@ public class StorageIoWorker implements AutoCloseable {
         }
     }
 
-    protected CompletableFuture<CompoundTag> method_31738(ChunkPos chunkPos) {
+    protected CompletableFuture<CompoundTag> readChunkData(ChunkPos pos) {
         return this.run(() -> {
-            StorageIoWorker.Result result = this.results.get(chunkPos);
+            StorageIoWorker.Result result = this.results.get(pos);
             if (result != null) {
                 return Either.left(result.nbt);
             }
 
             try {
-                CompoundTag compoundTag = this.storage.getTagAt(chunkPos);
+                CompoundTag compoundTag = this.storage.getTagAt(pos);
                 return Either.left(compoundTag);
             } catch (Exception exception) {
-                LOGGER.warn("Failed to read chunk {}", chunkPos, exception);
+                LOGGER.warn("Failed to read chunk {}", pos, exception);
                 return Either.right(exception);
             }
         });
@@ -90,13 +90,13 @@ public class StorageIoWorker implements AutoCloseable {
         }));
     }
 
-    private <T> CompletableFuture<T> run(Supplier<Either<T, Exception>> supplier) {
-        return this.executor.method_27918(messageListener -> new TaskQueue.PrioritizedTask(StorageIoWorker.Priority.FOREGROUND.ordinal(), () -> {
+    private <T> CompletableFuture<T> run(Supplier<Either<T, Exception>> task) {
+        return this.executor.askFallible(messageListener -> new TaskQueue.PrioritizedTask(StorageIoWorker.Priority.FOREGROUND.ordinal(), () -> {
             if (!this.closed.get()) {
-                messageListener.send(supplier.get());
+                messageListener.send(task.get());
             }
 
-            this.method_27945();
+            this.writeRemainingResults();
         }));
     }
 
@@ -106,11 +106,11 @@ public class StorageIoWorker implements AutoCloseable {
             Entry<ChunkPos, StorageIoWorker.Result> entry = iterator.next();
             iterator.remove();
             this.write(entry.getKey(), entry.getValue());
-            this.method_27945();
+            this.writeRemainingResults();
         }
     }
 
-    private void method_27945() {
+    private void writeRemainingResults() {
         this.executor.send(new TaskQueue.PrioritizedTask(StorageIoWorker.Priority.BACKGROUND.ordinal(), this::writeResult));
     }
 
@@ -151,8 +151,8 @@ public class StorageIoWorker implements AutoCloseable {
         private CompoundTag nbt;
         private final CompletableFuture<Void> future = new CompletableFuture<>();
 
-        public Result(@Nullable CompoundTag compoundTag) {
-            this.nbt = compoundTag;
+        public Result(@Nullable CompoundTag nbt) {
+            this.nbt = nbt;
         }
     }
 }

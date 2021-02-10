@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_34$class_5781;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -98,7 +97,9 @@ public class LevelSummary implements Comparable<LevelSummary> {
 
     @Environment(EnvType.CLIENT)
     public boolean isDifferentVersion() {
-        return this.isFutureLevel() || !SharedConstants.getGameVersion().isStable() && !this.versionInfo.isStable() || this.method_33405().method_33406();
+        return this.isFutureLevel()
+            || !SharedConstants.getGameVersion().isStable() && !this.versionInfo.isStable()
+            || this.getConversionWarning().promptsBackup();
     }
 
     @Environment(EnvType.CLIENT)
@@ -107,20 +108,34 @@ public class LevelSummary implements Comparable<LevelSummary> {
     }
 
     @Environment(EnvType.CLIENT)
-    public class_34$class_5781 method_33405() {
+    public LevelSummary.ConversionWarning getConversionWarning() {
         GameVersion gameVersion = SharedConstants.getGameVersion();
         int i = gameVersion.getWorldVersion();
         int j = this.versionInfo.getVersionId();
         if (!gameVersion.isStable() && j < i) {
-            return class_34$class_5781.field_28439;
+            return LevelSummary.ConversionWarning.UPGRADE_TO_SNAPSHOT;
         } else {
-            return j > i ? class_34$class_5781.field_28438 : class_34$class_5781.field_28437;
+            return j > i ? LevelSummary.ConversionWarning.DOWNGRADE : LevelSummary.ConversionWarning.NONE;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public boolean isLocked() {
         return this.locked;
+    }
+
+    /**
+     * Returns whether the level is from a version before the world height was changed to -64 to 320.
+     * 
+     * <p>This includes world versions {@code 2692} and earlier (21w05b and earlier).
+     */
+    public boolean isPreWorldHeightChangeVersion() {
+        return this.versionInfo.getVersionId() <= 2692;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isUnavailable() {
+        return this.isLocked() || this.isPreWorldHeightChangeVersion();
     }
 
     @Environment(EnvType.CLIENT)
@@ -136,6 +151,10 @@ public class LevelSummary implements Comparable<LevelSummary> {
     private Text createDetails() {
         if (this.isLocked()) {
             return new TranslatableText("selectWorld.locked").formatted(Formatting.RED);
+        }
+
+        if (this.isPreWorldHeightChangeVersion()) {
+            return new TranslatableText("selectWorld.pre_worldheight").formatted(Formatting.RED);
         }
 
         if (this.requiresConversion()) {
@@ -159,6 +178,35 @@ public class LevelSummary implements Comparable<LevelSummary> {
 
         mutableText.append(mutableText3);
         return mutableText;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum ConversionWarning {
+        NONE(false, false, ""),
+        DOWNGRADE(true, true, "downgrade"),
+        UPGRADE_TO_SNAPSHOT(true, false, "snapshot");
+
+        private final boolean backup;
+        private final boolean boldRedFormatting;
+        private final String translationKeySuffix;
+
+        ConversionWarning(boolean backup, boolean boldRedFormatting, String translationKeySuffix) {
+            this.backup = backup;
+            this.boldRedFormatting = boldRedFormatting;
+            this.translationKeySuffix = translationKeySuffix;
+        }
+
+        public boolean promptsBackup() {
+            return this.backup;
+        }
+
+        public boolean needsBoldRedFormatting() {
+            return this.boldRedFormatting;
+        }
+
+        public String getTranslationKeySuffix() {
+            return this.translationKeySuffix;
+        }
     }
 }
 

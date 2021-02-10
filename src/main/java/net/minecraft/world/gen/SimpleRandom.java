@@ -13,7 +13,7 @@ public class SimpleRandom implements WorldGenRandom {
 
     public void setSeed(long seed) {
         if (!this.seed.compareAndSet(this.seed.get(), (seed ^ 25214903917L) & 281474976710655L)) {
-            throw LockHelper.crash("SimpleRandomSource");
+            throw LockHelper.crash("SimpleRandomSource", null);
         }
     }
 
@@ -21,7 +21,7 @@ public class SimpleRandom implements WorldGenRandom {
         long l = this.seed.get();
         long m = l * 25214903917L + 11L & 281474976710655L;
         if (!this.seed.compareAndSet(l, m)) {
-            throw LockHelper.crash("SimpleRandomSource");
+            throw LockHelper.crash("SimpleRandomSource", null);
         } else {
             return (int)(m >> 48 - bits);
         }
@@ -50,6 +50,11 @@ public class SimpleRandom implements WorldGenRandom {
         } while (i - j + (bound - 1) < 0);
 
         return j;
+    }
+
+    @Override
+    public long nextLong() {
+        return ((long)this.nextInt() << 32) + this.nextInt();
     }
 
     @Override

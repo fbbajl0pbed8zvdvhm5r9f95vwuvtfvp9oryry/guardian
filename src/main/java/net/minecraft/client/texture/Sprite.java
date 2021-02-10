@@ -2,6 +2,7 @@ package net.minecraft.client.texture;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.Arrays;
@@ -11,8 +12,6 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1058$class_5790;
-import net.minecraft.class_1058$class_5791;
 import net.minecraft.client.render.SpriteTexturedVertexConsumer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.resource.metadata.AnimationResourceMetadata;
@@ -32,7 +31,7 @@ public class Sprite implements AutoCloseable {
     private final int height;
     protected final NativeImage[] images;
     @Nullable
-    private final class_1058$class_5790 field_28468;
+    private final Sprite.Animation animation;
     private final int x;
     private final int y;
     private final float uMin;
@@ -53,7 +52,7 @@ public class Sprite implements AutoCloseable {
         this.uMax = (float)(x + this.width) / atlasWidth;
         this.vMin = (float)y / atlasHeight;
         this.vMax = (float)(y + this.height) / atlasHeight;
-        this.field_28468 = this.method_33437(info, nativeImage.getWidth(), nativeImage.getHeight(), maxLevel);
+        this.animation = this.method_33437(info, nativeImage.getWidth(), nativeImage.getHeight(), maxLevel);
 
         try {
             try {
@@ -84,46 +83,46 @@ public class Sprite implements AutoCloseable {
     }
 
     private int getFrameCount() {
-        return this.field_28468 != null ? class_1058$class_5790.method_33447(this.field_28468).size() : 1;
+        return this.animation != null ? this.animation.frames.size() : 1;
     }
 
     @Nullable
-    private class_1058$class_5790 method_33437(Sprite.Info info, int i, int j, int k) {
+    private Sprite.Animation method_33437(Sprite.Info info, int nativeImageWidth, int nativeImageHeight, int maxLevel) {
         AnimationResourceMetadata animationResourceMetadata = info.animationData;
-        int l = i / animationResourceMetadata.getWidth(info.width);
-        int m = j / animationResourceMetadata.getHeight(info.height);
-        int n = l * m;
-        List<class_1058$class_5791> list = Lists.newArrayList();
-        animationResourceMetadata.method_33460((ix, jx) -> list.add(new class_1058$class_5791(ix, jx)));
+        int i = nativeImageWidth / animationResourceMetadata.getWidth(info.width);
+        int j = nativeImageHeight / animationResourceMetadata.getHeight(info.height);
+        int k = i * j;
+        List<Sprite.AnimationFrame> list = Lists.newArrayList();
+        animationResourceMetadata.forEachFrame((index, time) -> list.add(new Sprite.AnimationFrame(index, time)));
         if (list.isEmpty()) {
-            for (int o = 0; o < n; o++) {
-                list.add(new class_1058$class_5791(o, animationResourceMetadata.getDefaultFrameTime()));
+            for (int l = 0; l < k; l++) {
+                list.add(new Sprite.AnimationFrame(l, animationResourceMetadata.getDefaultFrameTime()));
             }
         } else {
-            int p = 0;
+            int m = 0;
             IntSet intSet = new IntOpenHashSet();
 
-            for (Iterator<class_1058$class_5791> iterator = list.iterator(); iterator.hasNext(); p++) {
-                class_1058$class_5791 lvt13 = iterator.next();
+            for (Iterator<Sprite.AnimationFrame> iterator = list.iterator(); iterator.hasNext(); m++) {
+                Sprite.AnimationFrame animationFrame = iterator.next();
                 boolean bl = true;
-                if (class_1058$class_5791.method_33457(lvt13) <= 0) {
-                    LOGGER.warn("Invalid frame duration on sprite {} frame {}: {}", this.id, p, class_1058$class_5791.method_33457(lvt13));
+                if (animationFrame.time <= 0) {
+                    LOGGER.warn("Invalid frame duration on sprite {} frame {}: {}", this.id, m, animationFrame.time);
                     bl = false;
                 }
 
-                if (class_1058$class_5791.method_33458(lvt13) < 0 || class_1058$class_5791.method_33458(lvt13) >= n) {
-                    LOGGER.warn("Invalid frame index on sprite {} frame {}: {}", this.id, p, class_1058$class_5791.method_33458(lvt13));
+                if (animationFrame.index < 0 || animationFrame.index >= k) {
+                    LOGGER.warn("Invalid frame index on sprite {} frame {}: {}", this.id, m, animationFrame.index);
                     bl = false;
                 }
 
                 if (bl) {
-                    intSet.add(class_1058$class_5791.method_33458(lvt13));
+                    intSet.add(animationFrame.index);
                 } else {
                     iterator.remove();
                 }
             }
 
-            int[] is = IntStream.range(0, n).filter(ix -> !intSet.contains(ix)).toArray();
+            int[] is = IntStream.range(0, k).filter(ix -> !intSet.contains(ix)).toArray();
             if (is.length > 0) {
                 LOGGER.warn("Unused frames in sprite {}: {}", this.id, Arrays.toString(is));
             }
@@ -133,8 +132,8 @@ public class Sprite implements AutoCloseable {
             return null;
         }
 
-        Sprite.Interpolation interpolation = animationResourceMetadata.shouldInterpolate() ? new Sprite.Interpolation(info, k) : null;
-        return new class_1058$class_5790(this, ImmutableList.copyOf(list), l, interpolation);
+        Sprite.Interpolation interpolation = animationResourceMetadata.shouldInterpolate() ? new Sprite.Interpolation(info, maxLevel) : null;
+        return new Sprite.Animation(ImmutableList.copyOf(list), i, interpolation);
     }
 
     private void upload(int frameX, int frameY, NativeImage[] output) {
@@ -186,7 +185,7 @@ public class Sprite implements AutoCloseable {
     }
 
     public IntStream method_33442() {
-        return this.field_28468 != null ? this.field_28468.method_33450() : IntStream.of(1);
+        return this.animation != null ? this.animation.method_33450() : IntStream.of(1);
     }
 
     @Override
@@ -197,8 +196,8 @@ public class Sprite implements AutoCloseable {
             }
         }
 
-        if (this.field_28468 != null) {
-            this.field_28468.close();
+        if (this.animation != null) {
+            this.animation.close();
         }
     }
 
@@ -231,17 +230,17 @@ public class Sprite implements AutoCloseable {
     public boolean isPixelTransparent(int frame, int x, int y) {
         int i = x;
         int j = y;
-        if (this.field_28468 != null) {
-            i += class_1058$class_5790.method_33448(this.field_28468, frame) * this.width;
-            j += class_1058$class_5790.method_33453(this.field_28468, frame) * this.height;
+        if (this.animation != null) {
+            i += this.animation.getFrameX(frame) * this.width;
+            j += this.animation.getFrameY(frame) * this.height;
         }
 
         return (this.images[0].getPixelColor(i, j) >> 24 & 0xFF) == 0;
     }
 
     public void upload() {
-        if (this.field_28468 != null) {
-            this.field_28468.method_33445();
+        if (this.animation != null) {
+            this.animation.upload();
         } else {
             this.upload(0, 0, this.images);
         }
@@ -259,11 +258,88 @@ public class Sprite implements AutoCloseable {
 
     @Nullable
     public TextureTickListener method_33443() {
-        return this.field_28468;
+        return this.animation;
     }
 
     public VertexConsumer getTextureSpecificVertexConsumer(VertexConsumer vertexConsumer) {
         return new SpriteTexturedVertexConsumer(vertexConsumer, this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    class Animation implements TextureTickListener, AutoCloseable {
+        private int frameIndex;
+        private int frameTicks;
+        private final List<Sprite.AnimationFrame> frames;
+        private final int frameCount;
+        @Nullable
+        private final Sprite.Interpolation interpolation;
+
+        private Animation(List<Sprite.AnimationFrame> frames, int frameCount, Sprite.Interpolation interpolation) {
+            this.frames = frames;
+            this.frameCount = frameCount;
+            this.interpolation = interpolation;
+        }
+
+        private int getFrameX(int frame) {
+            return frame % this.frameCount;
+        }
+
+        private int getFrameY(int frame) {
+            return frame / this.frameCount;
+        }
+
+        private void upload(int frameIndex) {
+            int i = this.getFrameX(frameIndex) * Sprite.this.width;
+            int j = this.getFrameY(frameIndex) * Sprite.this.height;
+            Sprite.this.upload(i, j, Sprite.this.images);
+        }
+
+        @Override
+        public void close() {
+            if (this.interpolation != null) {
+                this.interpolation.close();
+            }
+        }
+
+        @Override
+        public void tick() {
+            this.frameTicks++;
+            Sprite.AnimationFrame animationFrame = this.frames.get(this.frameIndex);
+            if (this.frameTicks >= animationFrame.time) {
+                int i = animationFrame.index;
+                this.frameIndex = (this.frameIndex + 1) % this.frames.size();
+                this.frameTicks = 0;
+                int j = this.frames.get(this.frameIndex).index;
+                if (i != j) {
+                    this.upload(j);
+                }
+            } else if (this.interpolation != null) {
+                if (!RenderSystem.isOnRenderThread()) {
+                    RenderSystem.recordRenderCall(() -> this.interpolation.apply(this));
+                } else {
+                    this.interpolation.apply(this);
+                }
+            }
+        }
+
+        public void upload() {
+            this.upload(this.frames.get(0).index);
+        }
+
+        public IntStream method_33450() {
+            return this.frames.stream().mapToInt(animationFrame -> animationFrame.index).distinct();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class AnimationFrame {
+        private final int index;
+        private final int time;
+
+        private AnimationFrame(int index, int time) {
+            this.index = index;
+            this.time = time;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -314,15 +390,11 @@ public class Sprite implements AutoCloseable {
          * based on the tick position within the current frame,
          * and upload the results to the currently bound texture to the frame slot at position (0,0).
          */
-        private void apply(class_1058$class_5790 textureTickListener) {
-            class_1058$class_5791 lvt2 = (class_1058$class_5791)class_1058$class_5790.method_33447(textureTickListener)
-                .get(class_1058$class_5790.method_33452(textureTickListener));
-            double d = 1.0 - (double)class_1058$class_5790.method_33456(textureTickListener) / class_1058$class_5791.method_33457(lvt2);
-            int i = class_1058$class_5791.method_33458(lvt2);
-            int j = class_1058$class_5791.method_33458(
-                (class_1058$class_5791)class_1058$class_5790.method_33447(textureTickListener)
-                    .get((class_1058$class_5790.method_33452(textureTickListener) + 1) % class_1058$class_5790.method_33447(textureTickListener).size())
-            );
+        private void apply(Sprite.Animation animation) {
+            Sprite.AnimationFrame animationFrame = animation.frames.get(animation.frameIndex);
+            double d = 1.0 - (double)animation.frameTicks / animationFrame.time;
+            int i = animationFrame.index;
+            int j = animation.frames.get((animation.frameIndex + 1) % animation.frames.size()).index;
             if (i != j) {
                 for (int k = 0; k < this.images.length; k++) {
                     int l = Sprite.this.width >> k;
@@ -330,8 +402,8 @@ public class Sprite implements AutoCloseable {
 
                     for (int n = 0; n < m; n++) {
                         for (int o = 0; o < l; o++) {
-                            int p = this.getPixelColor(textureTickListener, i, k, o, n);
-                            int q = this.getPixelColor(textureTickListener, j, k, o, n);
+                            int p = this.getPixelColor(animation, i, k, o, n);
+                            int q = this.getPixelColor(animation, j, k, o, n);
                             int r = this.lerp(d, p >> 16 & 0xFF, q >> 16 & 0xFF);
                             int s = this.lerp(d, p >> 8 & 0xFF, q >> 8 & 0xFF);
                             int t = this.lerp(d, p & 0xFF, q & 0xFF);
@@ -347,12 +419,9 @@ public class Sprite implements AutoCloseable {
         /**
          * Returns the pixel color at frame {@code frameIndex} within mipmap {@code layer} at sprite relative coordinates.
          */
-        private int getPixelColor(class_1058$class_5790 textureTickListener, int i, int j, int k, int l) {
-            return Sprite.this.images[j]
-                .getPixelColor(
-                    k + (class_1058$class_5790.method_33448(textureTickListener, i) * Sprite.this.width >> j),
-                    l + (class_1058$class_5790.method_33453(textureTickListener, i) * Sprite.this.height >> j)
-                );
+        private int getPixelColor(Sprite.Animation animation, int frameIndex, int i, int j, int k) {
+            return Sprite.this.images[i]
+                .getPixelColor(j + (animation.getFrameX(frameIndex) * Sprite.this.width >> i), k + (animation.getFrameY(frameIndex) * Sprite.this.height >> i));
         }
 
         /**

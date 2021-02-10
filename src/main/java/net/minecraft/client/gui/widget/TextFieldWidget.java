@@ -35,7 +35,7 @@ public class TextFieldWidget extends AbstractButtonWidget implements Drawable, E
     private String text = "";
     private int maxLength = 32;
     private int focusedTicks;
-    private boolean focused = true;
+    private boolean drawsBackground = true;
     private boolean focusUnlocked = true;
     private boolean editable = true;
     private boolean selecting;
@@ -350,12 +350,12 @@ public class TextFieldWidget extends AbstractButtonWidget implements Drawable, E
 
         boolean bl = mouseX >= this.x && mouseX < this.x + this.width && mouseY >= this.y && mouseY < this.y + this.height;
         if (this.focusUnlocked) {
-            this.setSelected(bl);
+            this.setTextFieldFocused(bl);
         }
 
         if (this.isFocused() && bl && button == 0) {
             int i = MathHelper.floor(mouseX) - this.x;
-            if (this.focused) {
+            if (this.drawsBackground) {
                 i -= 4;
             }
 
@@ -367,14 +367,14 @@ public class TextFieldWidget extends AbstractButtonWidget implements Drawable, E
         }
     }
 
-    public void setSelected(boolean selected) {
-        super.setFocused(selected);
+    public void setTextFieldFocused(boolean focused) {
+        super.setFocused(focused);
     }
 
     @Override
     public void renderButton(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         if (this.isVisible()) {
-            if (this.hasBorder()) {
+            if (this.drawsBackground()) {
                 int i = this.isFocused() ? -1 : -6250336;
                 fill(matrices, this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, i);
                 fill(matrices, this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
@@ -386,8 +386,8 @@ public class TextFieldWidget extends AbstractButtonWidget implements Drawable, E
             String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
             boolean bl = k >= 0 && k <= string.length();
             boolean bl2 = this.isFocused() && this.focusedTicks / 6 % 2 == 0 && bl;
-            int m = this.focused ? this.x + 4 : this.x;
-            int n = this.focused ? this.y + (this.height - 8) / 2 : this.y;
+            int m = this.drawsBackground ? this.x + 4 : this.x;
+            int n = this.drawsBackground ? this.y + (this.height - 8) / 2 : this.y;
             int o = m;
             if (l > string.length()) {
                 l = string.length();
@@ -483,12 +483,12 @@ public class TextFieldWidget extends AbstractButtonWidget implements Drawable, E
         return this.selectionStart;
     }
 
-    private boolean hasBorder() {
-        return this.focused;
+    private boolean drawsBackground() {
+        return this.drawsBackground;
     }
 
-    public void setHasBorder(boolean hasBorder) {
-        this.focused = hasBorder;
+    public void setDrawsBackground(boolean drawsBackground) {
+        this.drawsBackground = drawsBackground;
     }
 
     public void setEditableColor(int color) {
@@ -525,7 +525,7 @@ public class TextFieldWidget extends AbstractButtonWidget implements Drawable, E
     }
 
     public int getInnerWidth() {
-        return this.hasBorder() ? this.width - 8 : this.width;
+        return this.drawsBackground() ? this.width - 8 : this.width;
     }
 
     public void setSelectionEnd(int i) {

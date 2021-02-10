@@ -180,7 +180,7 @@ public class SculkSensorBlock extends BlockWithEntity implements Waterloggable {
             ? checkType(
                 type,
                 BlockEntityType.SCULK_SENSOR,
-                (worldx, blockPos, blockState, sculkSensorBlockEntity) -> sculkSensorBlockEntity.getEventListener().listen(worldx)
+                (worldx, blockPos, blockState, sculkSensorBlockEntity) -> sculkSensorBlockEntity.getEventListener().tick(worldx)
             )
             : null;
     }

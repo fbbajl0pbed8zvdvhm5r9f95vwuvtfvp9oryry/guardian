@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
-import net.minecraft.class_2463$class_5621;
 import net.minecraft.data.dev.NbtProvider;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtHelper;
@@ -105,7 +104,7 @@ public class SnbtProvider implements DataProvider {
 
             return new SnbtProvider.CompressedData(name, bs, string3, string2);
         } catch (Throwable throwable) {
-            throw new class_2463$class_5621(path, throwable);
+            throw new SnbtProvider.CompressionException(path, throwable);
         }
     }
 
@@ -114,7 +113,7 @@ public class SnbtProvider implements DataProvider {
             Path path2 = field_24615.resolve(compressedData.name + ".snbt");
 
             try {
-                NbtProvider.method_32234(path2, compressedData.field_24616);
+                NbtProvider.writeTo(path2, compressedData.field_24616);
             } catch (IOException iOException) {
                 LOGGER.error("Couldn't write structure SNBT {} at {}", compressedData.name, path2, iOException);
             }
@@ -149,6 +148,12 @@ public class SnbtProvider implements DataProvider {
             this.bytes = bytes;
             this.field_24616 = sha1;
             this.sha1 = string;
+        }
+    }
+
+    static class CompressionException extends RuntimeException {
+        public CompressionException(Path path, Throwable cause) {
+            super(path.toAbsolutePath().toString(), cause);
         }
     }
 

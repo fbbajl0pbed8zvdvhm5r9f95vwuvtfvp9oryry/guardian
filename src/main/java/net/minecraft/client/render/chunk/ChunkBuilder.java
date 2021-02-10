@@ -20,7 +20,6 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_287$class_5594;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -552,11 +551,11 @@ public class ChunkBuilder {
                 float f = (float)vec3d.x;
                 float g = (float)vec3d.y;
                 float h = (float)vec3d.z;
-                class_287$class_5594 lvt6 = this.data.bufferState;
-                if (lvt6 != null && this.data.nonEmptyLayers.contains(RenderLayer.getTranslucent())) {
+                BufferBuilder.State state = this.data.bufferState;
+                if (state != null && this.data.nonEmptyLayers.contains(RenderLayer.getTranslucent())) {
                     BufferBuilder bufferBuilder = buffers.get(RenderLayer.getTranslucent());
                     BuiltChunk.this.beginBufferBuilding(bufferBuilder);
-                    bufferBuilder.restoreState(lvt6);
+                    bufferBuilder.restoreState(state);
                     bufferBuilder.method_31948(f - BuiltChunk.this.origin.getX(), g - BuiltChunk.this.origin.getY(), h - BuiltChunk.this.origin.getZ());
                     this.data.bufferState = bufferBuilder.popState();
                     bufferBuilder.end();
@@ -619,7 +618,7 @@ public class ChunkBuilder {
         private final List<BlockEntity> blockEntities = Lists.newArrayList();
         private ChunkOcclusionData occlusionGraph = new ChunkOcclusionData();
         @Nullable
-        private class_287$class_5594 bufferState;
+        private BufferBuilder.State bufferState;
 
         public boolean isEmpty() {
             return this.empty;
