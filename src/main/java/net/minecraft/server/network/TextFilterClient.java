@@ -203,7 +203,7 @@ public class TextFilterClient implements AutoCloseable {
                     )
                 )
                 .collect(ImmutableList.toImmutableList());
-            return Util.sequence(list2)
+            return Util.sequenceFailFast(list2)
                 .thenApply(listx -> Optional.of(listx.stream().map(optional -> optional.orElse("")).collect(ImmutableList.toImmutableList())))
                 .exceptionally(throwable -> Optional.empty());
         }
