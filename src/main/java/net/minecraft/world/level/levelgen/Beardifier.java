@@ -36,16 +36,14 @@ public class Beardifier {
 
     protected Beardifier(StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess) {
         ChunkPos chunkPos = chunkAccess.getPos();
-        int i = chunkPos.x;
-        int j = chunkPos.z;
-        int k = chunkPos.getMinBlockX();
-        int l = chunkPos.getMinBlockZ();
+        int i = chunkPos.getMinBlockX();
+        int j = chunkPos.getMinBlockZ();
         this.junctions = new ObjectArrayList(32);
         this.rigids = new ObjectArrayList(10);
-        Iterator var8 = StructureFeature.NOISE_AFFECTING_FEATURES.iterator();
+        Iterator var6 = StructureFeature.NOISE_AFFECTING_FEATURES.iterator();
 
-        while(var8.hasNext()) {
-            StructureFeature<?> structureFeature = (StructureFeature)var8.next();
+        while(var6.hasNext()) {
+            StructureFeature<?> structureFeature = (StructureFeature)var6.next();
             structureFeatureManager.startsForFeature(SectionPos.bottomOf(chunkAccess), structureFeature).forEach((structureStart) -> {
                 Iterator var5 = structureStart.getPieces().iterator();
 
@@ -71,9 +69,9 @@ public class Beardifier {
 
                             while(var9.hasNext()) {
                                 JigsawJunction jigsawJunction = (JigsawJunction)var9.next();
-                                int kx = jigsawJunction.getSourceX();
-                                int lx = jigsawJunction.getSourceZ();
-                                if (kx > k - 12 && lx > l - 12 && kx < k + 15 + 12 && lx < l + 15 + 12) {
+                                int k = jigsawJunction.getSourceX();
+                                int l = jigsawJunction.getSourceZ();
+                                if (k > i - 12 && l > j - 12 && k < i + 15 + 12 && l < j + 15 + 12) {
                                     this.junctions.add(jigsawJunction);
                                 }
                             }

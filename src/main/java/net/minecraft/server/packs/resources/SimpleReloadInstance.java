@@ -73,7 +73,7 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
             list2.add(completableFuture4);
         }
 
-        this.allDone = Util.sequence(list2);
+        this.allDone = Util.sequenceFailFast(list2);
     }
 
     public CompletableFuture<Unit> done() {

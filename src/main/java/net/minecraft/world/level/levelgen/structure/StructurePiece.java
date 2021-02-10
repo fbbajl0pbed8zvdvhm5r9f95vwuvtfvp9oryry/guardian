@@ -105,54 +105,8 @@ public abstract class StructurePiece {
         return structurePiece;
     }
 
-    protected boolean edgesLiquid(BlockGetter blockGetter, BoundingBox boundingBox) {
-        int i = Math.max(this.boundingBox.x0 - 1, boundingBox.x0);
-        int j = Math.max(this.boundingBox.y0 - 1, boundingBox.y0);
-        int k = Math.max(this.boundingBox.z0 - 1, boundingBox.z0);
-        int l = Math.min(this.boundingBox.x1 + 1, boundingBox.x1);
-        int m = Math.min(this.boundingBox.y1 + 1, boundingBox.y1);
-        int n = Math.min(this.boundingBox.z1 + 1, boundingBox.z1);
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-
-        int s;
-        int t;
-        for(s = i; s <= l; ++s) {
-            for(t = k; t <= n; ++t) {
-                if (blockGetter.getBlockState(mutableBlockPos.set(s, j, t)).getMaterial().isLiquid()) {
-                    return true;
-                }
-
-                if (blockGetter.getBlockState(mutableBlockPos.set(s, m, t)).getMaterial().isLiquid()) {
-                    return true;
-                }
-            }
-        }
-
-        for(s = i; s <= l; ++s) {
-            for(t = j; t <= m; ++t) {
-                if (blockGetter.getBlockState(mutableBlockPos.set(s, t, k)).getMaterial().isLiquid()) {
-                    return true;
-                }
-
-                if (blockGetter.getBlockState(mutableBlockPos.set(s, t, n)).getMaterial().isLiquid()) {
-                    return true;
-                }
-            }
-        }
-
-        for(s = k; s <= n; ++s) {
-            for(t = j; t <= m; ++t) {
-                if (blockGetter.getBlockState(mutableBlockPos.set(i, t, s)).getMaterial().isLiquid()) {
-                    return true;
-                }
-
-                if (blockGetter.getBlockState(mutableBlockPos.set(l, t, s)).getMaterial().isLiquid()) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+    protected BlockPos getWorldPos(int i, int j, int k) {
+        return new BlockPos(this.getWorldX(i, k), this.getWorldY(j), this.getWorldZ(i, k));
     }
 
     protected int getWorldX(int i, int j) {
@@ -200,25 +154,31 @@ public abstract class StructurePiece {
     protected void placeBlock(WorldGenLevel worldGenLevel, BlockState blockState, int i, int j, int k, BoundingBox boundingBox) {
         BlockPos blockPos = new BlockPos(this.getWorldX(i, k), this.getWorldY(j), this.getWorldZ(i, k));
         if (boundingBox.isInside(blockPos)) {
-            if (this.mirror != Mirror.NONE) {
-                blockState = blockState.mirror(this.mirror);
-            }
+            if (this.canBeReplaced(worldGenLevel, i, j, k, boundingBox)) {
+                if (this.mirror != Mirror.NONE) {
+                    blockState = blockState.mirror(this.mirror);
+                }
 
-            if (this.rotation != Rotation.NONE) {
-                blockState = blockState.rotate(this.rotation);
-            }
+                if (this.rotation != Rotation.NONE) {
+                    blockState = blockState.rotate(this.rotation);
+                }
 
-            worldGenLevel.setBlock(blockPos, blockState, 2);
-            FluidState fluidState = worldGenLevel.getFluidState(blockPos);
-            if (!fluidState.isEmpty()) {
-                worldGenLevel.getLiquidTicks().scheduleTick(blockPos, fluidState.getType(), 0);
-            }
+                worldGenLevel.setBlock(blockPos, blockState, 2);
+                FluidState fluidState = worldGenLevel.getFluidState(blockPos);
+                if (!fluidState.isEmpty()) {
+                    worldGenLevel.getLiquidTicks().scheduleTick(blockPos, fluidState.getType(), 0);
+                }
 
-            if (SHAPE_CHECK_BLOCKS.contains(blockState.getBlock())) {
-                worldGenLevel.getChunk(blockPos).markPosForPostprocessing(blockPos);
-            }
+                if (SHAPE_CHECK_BLOCKS.contains(blockState.getBlock())) {
+                    worldGenLevel.getChunk(blockPos).markPosForPostprocessing(blockPos);
+                }
 
+            }
         }
+    }
+
+    protected boolean canBeReplaced(LevelReader levelReader, int i, int j, int k, BoundingBox boundingBox) {
+        return true;
     }
 
     protected BlockState getBlock(BlockGetter blockGetter, int i, int j, int k, BoundingBox boundingBox) {
@@ -300,9 +260,28 @@ public abstract class StructurePiece {
 
     }
 
-    protected void maybeGenerateBlock(WorldGenLevel worldGenLevel, BoundingBox boundingBox, Random random, float f, int i, int j, int k, BlockState blockState) {
+    protected void maybeGenerateBlock(WorldGenLevel worldGenLevel, BoundingBox boundingBox, Random random, float f, int i, int j, int k, BlockState blockState, boolean bl) {
         if (random.nextFloat() < f) {
-            this.placeBlock(worldGenLevel, blockState, i, j, k, boundingBox);
+            if (!bl) {
+                this.placeBlock(worldGenLevel, blockState, i, j, k, boundingBox);
+                return;
+            }
+
+            Direction[] directions = Direction.values();
+            BlockPos.MutableBlockPos mutableBlockPos = this.getWorldPos(i, j, k).mutable();
+            Direction[] var12 = directions;
+            int var13 = directions.length;
+
+            for(int var14 = 0; var14 < var13; ++var14) {
+                Direction direction = var12[var14];
+                mutableBlockPos.move(direction);
+                if (boundingBox.isInside(mutableBlockPos) && !worldGenLevel.isEmptyBlock(mutableBlockPos)) {
+                    this.placeBlock(worldGenLevel, blockState, i, j, k, boundingBox);
+                    return;
+                }
+
+                mutableBlockPos.move(direction.getOpposite());
+            }
         }
 
     }

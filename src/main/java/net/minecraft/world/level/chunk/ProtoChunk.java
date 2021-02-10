@@ -198,14 +198,6 @@ public class ProtoChunk implements ChunkAccess {
         }
     }
 
-    public LevelChunkSection getOrCreateSection(int i) {
-        if (this.sections[i] == LevelChunk.EMPTY_SECTION) {
-            this.sections[i] = new LevelChunkSection(this.getSectionYFromSectionIndex(i));
-        }
-
-        return this.sections[i];
-    }
-
     public void setBlockEntity(BlockEntity blockEntity) {
         this.blockEntities.put(blockEntity.getBlockPos(), blockEntity);
     }
@@ -424,7 +416,7 @@ public class ProtoChunk implements ChunkAccess {
 
     public BitSet getOrCreateCarvingMask(GenerationStep.Carving carving) {
         return (BitSet)this.carvingMasks.computeIfAbsent(carving, (carvingx) -> {
-            return new BitSet(65536);
+            return new BitSet(98304);
         });
     }
 

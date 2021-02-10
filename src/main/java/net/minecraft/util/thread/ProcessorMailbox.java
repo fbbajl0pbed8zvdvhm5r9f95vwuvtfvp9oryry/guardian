@@ -5,7 +5,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.minecraft.SharedConstants;
+import net.minecraft.Util;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -74,22 +74,7 @@ public class ProcessorMailbox<T> implements ProcessorHandle<T>, AutoCloseable, R
             if (runnable == null) {
                 return false;
             } else {
-                String string2;
-                Thread thread2;
-                if (SharedConstants.IS_RUNNING_IN_IDE) {
-                    thread2 = Thread.currentThread();
-                    string2 = thread2.getName();
-                    thread2.setName(this.name);
-                } else {
-                    thread2 = null;
-                    string2 = null;
-                }
-
-                runnable.run();
-                if (thread2 != null) {
-                    thread2.setName(string2);
-                }
-
+                Util.wrapThreadWithTaskName(this.name, runnable).run();
                 return true;
             }
         }

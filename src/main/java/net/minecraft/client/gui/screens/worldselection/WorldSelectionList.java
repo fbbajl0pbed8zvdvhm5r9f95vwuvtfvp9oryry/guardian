@@ -74,6 +74,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
     private static final Component SNAPSHOT_TOOLTIP_1;
     private static final Component SNAPSHOT_TOOLTIP_2;
     private static final Component WORLD_LOCKED_TOOLTIP;
+    private static final Component WORLD_PRE_WORLDHEIGHT_TOOLTIP;
     private final SelectWorldScreen screen;
     @Nullable
     private List<LevelSummary> cachedList;
@@ -143,12 +144,12 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
             NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{new TranslatableComponent("narrator.select.world", new Object[]{levelSummary.getLevelName(), new Date(levelSummary.getLastPlayed()), levelSummary.isHardcore() ? new TranslatableComponent("gameMode.hardcore") : new TranslatableComponent("gameMode." + levelSummary.getGameMode().getName()), levelSummary.hasCheats() ? new TranslatableComponent("selectWorld.cheats") : TextComponent.EMPTY, levelSummary.getWorldVersionName()})})).getString());
         }
 
-        this.screen.updateButtonStatus(worldListEntry != null && !worldListEntry.summary.isLocked());
+        this.screen.updateButtonStatus(worldListEntry != null && !worldListEntry.summary.isDisabled());
     }
 
     protected void moveSelection(AbstractSelectionList.SelectionDirection selectionDirection) {
         this.moveSelection(selectionDirection, (worldListEntry) -> {
-            return !worldListEntry.summary.isLocked();
+            return !worldListEntry.summary.isDisabled();
         });
     }
 
@@ -166,6 +167,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
         SNAPSHOT_TOOLTIP_1 = (new TranslatableComponent("selectWorld.tooltip.snapshot1")).withStyle(ChatFormatting.GOLD);
         SNAPSHOT_TOOLTIP_2 = (new TranslatableComponent("selectWorld.tooltip.snapshot2")).withStyle(ChatFormatting.GOLD);
         WORLD_LOCKED_TOOLTIP = (new TranslatableComponent("selectWorld.locked")).withStyle(ChatFormatting.RED);
+        WORLD_PRE_WORLDHEIGHT_TOOLTIP = (new TranslatableComponent("selectWorld.pre_worldheight")).withStyle(ChatFormatting.RED);
     }
 
     @Environment(EnvType.CLIENT)
@@ -229,6 +231,11 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
                     if (bl2) {
                         this.screen.setToolTip(this.minecraft.font.split(WorldSelectionList.WORLD_LOCKED_TOOLTIP, 175));
                     }
+                } else if (this.summary.isPreWorldheight()) {
+                    GuiComponent.blit(poseStack, k, j, 96.0F, 32.0F, 32, 32, 256, 256);
+                    if (bl2) {
+                        this.screen.setToolTip(this.minecraft.font.split(WorldSelectionList.WORLD_PRE_WORLDHEIGHT_TOOLTIP, 175));
+                    }
                 } else if (this.summary.markVersionInList()) {
                     GuiComponent.blit(poseStack, k, j, 32.0F, (float)q, 32, 32, 256, 256);
                     if (this.summary.askToOpenWorld()) {
@@ -250,7 +257,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
         }
 
         public boolean mouseClicked(double d, double e, int i) {
-            if (this.summary.isLocked()) {
+            if (this.summary.isDisabled()) {
                 return true;
             } else {
                 WorldSelectionList.this.setSelected(this);
@@ -269,7 +276,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
         }
 
         public void joinWorld() {
-            if (!this.summary.isLocked()) {
+            if (!this.summary.isDisabled()) {
                 LevelSummary.BackupStatus backupStatus = this.summary.backupStatus();
                 if (backupStatus.shouldBackup()) {
                     String string = "selectWorld.backupQuestion." + backupStatus.getTranslationKey();

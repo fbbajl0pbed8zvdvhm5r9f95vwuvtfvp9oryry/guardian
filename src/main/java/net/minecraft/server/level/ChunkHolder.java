@@ -23,6 +23,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
+import net.minecraft.util.DebugBuffer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -51,6 +52,8 @@ public class ChunkHolder {
     private volatile CompletableFuture<Either<LevelChunk, ChunkLoadingFailure>> tickingChunkFuture;
     private volatile CompletableFuture<Either<LevelChunk, ChunkLoadingFailure>> entityTickingChunkFuture;
     private CompletableFuture<ChunkAccess> chunkToSave;
+    @Nullable
+    private final DebugBuffer<ChunkSaveDebug> chunkToSaveHistory;
     private int oldTicketLevel;
     private int ticketLevel;
     private int queueLevel;
@@ -72,6 +75,7 @@ public class ChunkHolder {
         this.tickingChunkFuture = UNLOADED_LEVEL_CHUNK_FUTURE;
         this.entityTickingChunkFuture = UNLOADED_LEVEL_CHUNK_FUTURE;
         this.chunkToSave = CompletableFuture.completedFuture((Object)null);
+        this.chunkToSaveHistory = null;
         this.blockChangedLightSectionFilter = new BitSet();
         this.skyChangedLightSectionFilter = new BitSet();
         this.pendingFullStateConfirmation = CompletableFuture.completedFuture((Object)null);
@@ -260,7 +264,7 @@ public class ChunkHolder {
 
         if (getStatus(this.ticketLevel).isOrAfter(chunkStatus)) {
             CompletableFuture<Either<ChunkAccess, ChunkLoadingFailure>> completableFuture2 = chunkMap.schedule(this, chunkStatus);
-            this.updateChunkToSave(completableFuture2);
+            this.updateChunkToSave(completableFuture2, "schedule " + chunkStatus);
             this.futures.set(i, completableFuture2);
             return completableFuture2;
         } else {
@@ -268,7 +272,11 @@ public class ChunkHolder {
         }
     }
 
-    private void updateChunkToSave(CompletableFuture<? extends Either<? extends ChunkAccess, ChunkLoadingFailure>> completableFuture) {
+    private void updateChunkToSave(CompletableFuture<? extends Either<? extends ChunkAccess, ChunkLoadingFailure>> completableFuture, String string) {
+        if (this.chunkToSaveHistory != null) {
+            this.chunkToSaveHistory.push(new ChunkSaveDebug(Thread.currentThread(), completableFuture, string));
+        }
+
         this.chunkToSave = this.chunkToSave.thenCombine(completableFuture, (chunkAccess, either) -> {
             return (ChunkAccess)either.map((chunkAccessx) -> {
                 return chunkAccessx;
@@ -340,7 +348,9 @@ public class ChunkHolder {
             for(int i = bl2 ? chunkStatus2.getIndex() + 1 : 0; i <= chunkStatus.getIndex(); ++i) {
                 completableFuture = (CompletableFuture)this.futures.get(i);
                 if (completableFuture != null) {
-                    completableFuture.complete(either);
+                    this.futures.set(i, completableFuture.thenApply((either2) -> {
+                        return either;
+                    }));
                 } else {
                     this.futures.set(i, CompletableFuture.completedFuture(either));
                 }
@@ -353,7 +363,7 @@ public class ChunkHolder {
         if (!bl3 && bl4) {
             this.fullChunkFuture = chunkMap.prepareAccessibleChunk(this);
             this.scheduleFullChunkPromotion(chunkMap, this.fullChunkFuture, executor, ChunkHolder.FullChunkStatus.BORDER);
-            this.updateChunkToSave(this.fullChunkFuture);
+            this.updateChunkToSave(this.fullChunkFuture, "full");
         }
 
         if (bl3 && !bl4) {
@@ -362,7 +372,7 @@ public class ChunkHolder {
             this.updateChunkToSave(completableFuture.thenApply((eitherx) -> {
                 chunkMap.getClass();
                 return eitherx.ifLeft(chunkMap::packTicks);
-            }));
+            }), "unfull");
         }
 
         boolean bl5 = fullChunkStatus.isOrAfter(ChunkHolder.FullChunkStatus.TICKING);
@@ -370,7 +380,7 @@ public class ChunkHolder {
         if (!bl5 && bl6) {
             this.tickingChunkFuture = chunkMap.prepareTickingChunk(this);
             this.scheduleFullChunkPromotion(chunkMap, this.tickingChunkFuture, executor, ChunkHolder.FullChunkStatus.TICKING);
-            this.updateChunkToSave(this.tickingChunkFuture);
+            this.updateChunkToSave(this.tickingChunkFuture, "ticking");
         }
 
         if (bl5 && !bl6) {
@@ -387,7 +397,7 @@ public class ChunkHolder {
 
             this.entityTickingChunkFuture = chunkMap.prepareEntityTickingChunk(this.pos);
             this.scheduleFullChunkPromotion(chunkMap, this.entityTickingChunkFuture, executor, ChunkHolder.FullChunkStatus.ENTITY_TICKING);
-            this.updateChunkToSave(this.entityTickingChunkFuture);
+            this.updateChunkToSave(this.entityTickingChunkFuture, "entity ticking");
         }
 
         if (bl7 && !bl8) {
@@ -430,7 +440,7 @@ public class ChunkHolder {
             }
         }
 
-        this.updateChunkToSave(CompletableFuture.completedFuture(Either.left(imposterProtoChunk.getWrapped())));
+        this.updateChunkToSave(CompletableFuture.completedFuture(Either.left(imposterProtoChunk.getWrapped())), "replaceProto");
     }
 
     static {
@@ -440,6 +450,18 @@ public class ChunkHolder {
         UNLOADED_LEVEL_CHUNK_FUTURE = CompletableFuture.completedFuture(UNLOADED_LEVEL_CHUNK);
         CHUNK_STATUSES = ChunkStatus.getStatusList();
         FULL_CHUNK_STATUSES = ChunkHolder.FullChunkStatus.values();
+    }
+
+    static final class ChunkSaveDebug {
+        private final Thread thread;
+        private final CompletableFuture<? extends Either<? extends ChunkAccess, ChunkLoadingFailure>> future;
+        private final String source;
+
+        private ChunkSaveDebug(Thread thread, CompletableFuture<? extends Either<? extends ChunkAccess, ChunkLoadingFailure>> completableFuture, String string) {
+            this.thread = thread;
+            this.future = completableFuture;
+            this.source = string;
+        }
     }
 
     public interface PlayerProvider {

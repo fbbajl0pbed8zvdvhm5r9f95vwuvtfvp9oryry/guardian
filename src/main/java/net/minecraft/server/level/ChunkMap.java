@@ -523,16 +523,19 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         this.level.getProfiler().incrementCounter(() -> {
             return "chunkGenerate " + chunkStatus.getName();
         });
+        Executor executor = (runnable) -> {
+            this.worldgenMailbox.tell(ChunkTaskPriorityQueueSorter.message(chunkHolder, runnable));
+        };
         return completableFuture.thenComposeAsync((either) -> {
             return (CompletableFuture)either.map((list) -> {
                 try {
-                    CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = chunkStatus.generate(this.level, this.generator, this.structureManager, this.lightEngine, (chunkAccess) -> {
+                    CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = chunkStatus.generate(executor, this.level, this.generator, this.structureManager, this.lightEngine, (chunkAccess) -> {
                         return this.protoChunkToFullChunk(chunkHolder);
                     }, list);
                     this.progressListener.onStatusChange(chunkPos, chunkStatus);
                     return completableFuture;
-                } catch (Exception var8) {
-                    CrashReport crashReport = CrashReport.forThrowable(var8, "Exception generating new chunk");
+                } catch (Exception var9) {
+                    CrashReport crashReport = CrashReport.forThrowable(var9, "Exception generating new chunk");
                     CrashReportCategory crashReportCategory = crashReport.addCategory("Chunk to be generated");
                     crashReportCategory.setDetail("Location", (Object)String.format("%d,%d", chunkPos.x, chunkPos.z));
                     crashReportCategory.setDetail("Position hash", (Object)ChunkPos.asLong(chunkPos.x, chunkPos.z));
@@ -543,9 +546,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                 this.releaseLightTicket(chunkPos);
                 return CompletableFuture.completedFuture(Either.right(chunkLoadingFailure));
             });
-        }, (runnable) -> {
-            this.worldgenMailbox.tell(ChunkTaskPriorityQueueSorter.message(chunkHolder, runnable));
-        });
+        }, executor);
     }
 
     protected void releaseLightTicket(ChunkPos chunkPos) {

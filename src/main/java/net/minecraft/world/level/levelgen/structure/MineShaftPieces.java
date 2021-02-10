@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.MinecartChest;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -129,7 +130,7 @@ public class MineShaftPieces {
         }
 
         public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
+            if (this.edgesLiquidOrFloatingInAir(worldGenLevel, boundingBox)) {
                 return false;
             } else {
                 this.generateBox(worldGenLevel, boundingBox, 0, 5, 0, 2, 7, 1, CAVE_AIR, CAVE_AIR, false);
@@ -245,10 +246,10 @@ public class MineShaftPieces {
         }
 
         public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
+            if (this.edgesLiquidOrFloatingInAir(worldGenLevel, boundingBox)) {
                 return false;
             } else {
-                BlockState blockState = this.getPlanksBlock();
+                BlockState blockState = this.type.getPlanksState();
                 if (this.isTwoFloored) {
                     this.generateBox(worldGenLevel, boundingBox, this.boundingBox.x0 + 1, this.boundingBox.y0, this.boundingBox.z0, this.boundingBox.x1 - 1, this.boundingBox.y0 + 3 - 1, this.boundingBox.z1, CAVE_AIR, CAVE_AIR, false);
                     this.generateBox(worldGenLevel, boundingBox, this.boundingBox.x0, this.boundingBox.y0, this.boundingBox.z0 + 1, this.boundingBox.x1, this.boundingBox.y0 + 3 - 1, this.boundingBox.z1 - 1, CAVE_AIR, CAVE_AIR, false);
@@ -279,7 +280,7 @@ public class MineShaftPieces {
 
         private void placeSupportPillar(WorldGenLevel worldGenLevel, BoundingBox boundingBox, int i, int j, int k, int l) {
             if (!this.getBlock(worldGenLevel, i, l + 1, k, boundingBox).isAir()) {
-                this.generateBox(worldGenLevel, boundingBox, i, j, k, i, l, k, this.getPlanksBlock(), CAVE_AIR, false);
+                this.generateBox(worldGenLevel, boundingBox, i, j, k, i, l, k, this.type.getPlanksState(), CAVE_AIR, false);
             }
 
         }
@@ -440,7 +441,7 @@ public class MineShaftPieces {
         }
 
         public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
+            if (this.edgesLiquidOrFloatingInAir(worldGenLevel, boundingBox)) {
                 return false;
             } else {
                 int i = false;
@@ -448,7 +449,7 @@ public class MineShaftPieces {
                 int k = false;
                 int l = true;
                 int m = this.numSections * 5 - 1;
-                BlockState blockState = this.getPlanksBlock();
+                BlockState blockState = this.type.getPlanksState();
                 this.generateBox(worldGenLevel, boundingBox, 0, 0, 0, 2, 1, m, CAVE_AIR, CAVE_AIR, false);
                 this.generateMaybeBox(worldGenLevel, boundingBox, random, 0.8F, 0, 2, 0, 2, 2, m, CAVE_AIR, CAVE_AIR, false, false);
                 if (this.spiderCorridor) {
@@ -456,32 +457,33 @@ public class MineShaftPieces {
                 }
 
                 int t;
-                int x;
+                int u;
+                int z;
                 for(t = 0; t < this.numSections; ++t) {
-                    x = 2 + t * 5;
-                    this.placeSupport(worldGenLevel, boundingBox, 0, 0, x, 2, 2, random);
-                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.1F, 0, 2, x - 1);
-                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.1F, 2, 2, x - 1);
-                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.1F, 0, 2, x + 1);
-                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.1F, 2, 2, x + 1);
-                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.05F, 0, 2, x - 2);
-                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.05F, 2, 2, x - 2);
-                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.05F, 0, 2, x + 2);
-                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.05F, 2, 2, x + 2);
+                    u = 2 + t * 5;
+                    this.placeSupport(worldGenLevel, boundingBox, 0, 0, u, 2, 2, random);
+                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.1F, 0, 2, u - 1);
+                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.1F, 2, 2, u - 1);
+                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.1F, 0, 2, u + 1);
+                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.1F, 2, 2, u + 1);
+                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.05F, 0, 2, u - 2);
+                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.05F, 2, 2, u - 2);
+                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.05F, 0, 2, u + 2);
+                    this.placeCobWeb(worldGenLevel, boundingBox, random, 0.05F, 2, 2, u + 2);
                     if (random.nextInt(100) == 0) {
-                        this.createChest(worldGenLevel, boundingBox, random, 2, 0, x - 1, BuiltInLootTables.ABANDONED_MINESHAFT);
+                        this.createChest(worldGenLevel, boundingBox, random, 2, 0, u - 1, BuiltInLootTables.ABANDONED_MINESHAFT);
                     }
 
                     if (random.nextInt(100) == 0) {
-                        this.createChest(worldGenLevel, boundingBox, random, 0, 0, x + 1, BuiltInLootTables.ABANDONED_MINESHAFT);
+                        this.createChest(worldGenLevel, boundingBox, random, 0, 0, u + 1, BuiltInLootTables.ABANDONED_MINESHAFT);
                     }
 
                     if (this.spiderCorridor && !this.hasPlacedSpider) {
-                        int p = this.getWorldY(0);
-                        int q = x - 1 + random.nextInt(3);
+                        z = this.getWorldY(0);
+                        int q = u - 1 + random.nextInt(3);
                         int r = this.getWorldX(1, q);
                         int s = this.getWorldZ(1, q);
-                        BlockPos blockPos2 = new BlockPos(r, p, s);
+                        BlockPos blockPos2 = new BlockPos(r, z, s);
                         if (boundingBox.isInside(blockPos2) && this.isInterior(worldGenLevel, 1, 0, q, boundingBox)) {
                             this.hasPlacedSpider = true;
                             worldGenLevel.setBlock(blockPos2, Blocks.SPAWNER.defaultBlockState(), 2);
@@ -493,25 +495,33 @@ public class MineShaftPieces {
                     }
                 }
 
+                BlockState blockState4;
                 for(t = 0; t <= 2; ++t) {
-                    for(x = 0; x <= m; ++x) {
+                    for(u = 0; u <= m; ++u) {
                         int v = true;
-                        BlockState blockState2 = this.getBlock(worldGenLevel, t, -1, x, boundingBox);
-                        if (blockState2.isAir() && this.isInterior(worldGenLevel, t, -1, x, boundingBox)) {
+                        blockState4 = this.getBlock(worldGenLevel, t, -1, u, boundingBox);
+                        if (blockState4.isAir() && this.isInterior(worldGenLevel, t, -1, u, boundingBox)) {
                             int w = true;
-                            this.placeBlock(worldGenLevel, blockState, t, -1, x, boundingBox);
+                            this.placeBlock(worldGenLevel, blockState, t, -1, u, boundingBox);
                         }
                     }
+                }
+
+                int x = true;
+                this.placeDoubleLowerSupport(worldGenLevel, boundingBox, 0, -1, 2);
+                if (this.numSections > 1) {
+                    u = m - 2;
+                    this.placeDoubleLowerSupport(worldGenLevel, boundingBox, 0, -1, u);
                 }
 
                 if (this.hasRails) {
                     BlockState blockState3 = (BlockState)Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, RailShape.NORTH_SOUTH);
 
-                    for(x = 0; x <= m; ++x) {
-                        BlockState blockState4 = this.getBlock(worldGenLevel, 1, -1, x, boundingBox);
-                        if (!blockState4.isAir() && blockState4.isSolidRender(worldGenLevel, new BlockPos(this.getWorldX(1, x), this.getWorldY(-1), this.getWorldZ(1, x)))) {
-                            float f = this.isInterior(worldGenLevel, 1, 0, x, boundingBox) ? 0.7F : 0.9F;
-                            this.maybeGenerateBlock(worldGenLevel, boundingBox, random, f, 1, 0, x, blockState3);
+                    for(z = 0; z <= m; ++z) {
+                        blockState4 = this.getBlock(worldGenLevel, 1, -1, z, boundingBox);
+                        if (!blockState4.isAir() && blockState4.isSolidRender(worldGenLevel, new BlockPos(this.getWorldX(1, z), this.getWorldY(-1), this.getWorldZ(1, z)))) {
+                            float f = this.isInterior(worldGenLevel, 1, 0, z, boundingBox) ? 0.7F : 0.9F;
+                            this.maybeGenerateBlock(worldGenLevel, boundingBox, random, f, 1, 0, z, blockState3, false);
                         }
                     }
                 }
@@ -520,10 +530,52 @@ public class MineShaftPieces {
             }
         }
 
+        private void placeDoubleLowerSupport(WorldGenLevel worldGenLevel, BoundingBox boundingBox, int i, int j, int k) {
+            BlockState blockState = this.type.getWoodState();
+            BlockState blockState2 = this.type.getPlanksState();
+            if (this.getBlock(worldGenLevel, i, j, k, boundingBox).is(blockState2.getBlock())) {
+                this.fillColumnDown(worldGenLevel, blockState, i, j - 1, k, boundingBox);
+            }
+
+            if (this.getBlock(worldGenLevel, i + 2, j, k, boundingBox).is(blockState2.getBlock())) {
+                this.fillColumnDown(worldGenLevel, blockState, i + 2, j - 1, k, boundingBox);
+            }
+
+        }
+
+        protected void fillColumnDown(WorldGenLevel worldGenLevel, BlockState blockState, int i, int j, int k, BoundingBox boundingBox) {
+            int l = this.getWorldX(i, k);
+            int m = this.getWorldY(j);
+            int n = this.getWorldZ(i, k);
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(l, m, n);
+            if (boundingBox.isInside(mutableBlockPos)) {
+                while(this.isEmptyOrWater(worldGenLevel, mutableBlockPos) && mutableBlockPos.getY() > worldGenLevel.getMinBuildHeight() + 1) {
+                    mutableBlockPos.move(Direction.DOWN);
+                }
+
+                if (this.canPlaceColumnOnTopOf(worldGenLevel.getBlockState(mutableBlockPos))) {
+                    while(mutableBlockPos.getY() < m) {
+                        mutableBlockPos.move(Direction.UP);
+                        worldGenLevel.setBlock(mutableBlockPos, blockState, 2);
+                    }
+
+                }
+            }
+        }
+
+        private boolean canPlaceColumnOnTopOf(BlockState blockState) {
+            return !blockState.is(Blocks.RAIL) && !blockState.is(Blocks.LAVA);
+        }
+
+        private boolean isEmptyOrWater(LevelReader levelReader, BlockPos blockPos) {
+            BlockState blockState = levelReader.getBlockState(blockPos);
+            return blockState.isAir() || blockState.is(Blocks.WATER);
+        }
+
         private void placeSupport(WorldGenLevel worldGenLevel, BoundingBox boundingBox, int i, int j, int k, int l, int m, Random random) {
             if (this.isSupportingBox(worldGenLevel, boundingBox, i, m, l, k)) {
-                BlockState blockState = this.getPlanksBlock();
-                BlockState blockState2 = this.getFenceBlock();
+                BlockState blockState = this.type.getPlanksState();
+                BlockState blockState2 = this.type.getFenceState();
                 this.generateBox(worldGenLevel, boundingBox, i, j, k, i, l - 1, k, (BlockState)blockState2.setValue(FenceBlock.WEST, true), CAVE_AIR, false);
                 this.generateBox(worldGenLevel, boundingBox, m, j, k, m, l - 1, k, (BlockState)blockState2.setValue(FenceBlock.EAST, true), CAVE_AIR, false);
                 if (random.nextInt(4) == 0) {
@@ -531,8 +583,8 @@ public class MineShaftPieces {
                     this.generateBox(worldGenLevel, boundingBox, m, l, k, m, l, k, blockState, CAVE_AIR, false);
                 } else {
                     this.generateBox(worldGenLevel, boundingBox, i, l, k, m, l, k, blockState, CAVE_AIR, false);
-                    this.maybeGenerateBlock(worldGenLevel, boundingBox, random, 0.05F, i + 1, l, k - 1, (BlockState)Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.NORTH));
-                    this.maybeGenerateBlock(worldGenLevel, boundingBox, random, 0.05F, i + 1, l, k + 1, (BlockState)Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH));
+                    this.maybeGenerateBlock(worldGenLevel, boundingBox, random, 0.05F, i + 1, l, k - 1, (BlockState)Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.NORTH), false);
+                    this.maybeGenerateBlock(worldGenLevel, boundingBox, random, 0.05F, i + 1, l, k + 1, (BlockState)Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH), false);
                 }
 
             }
@@ -540,7 +592,7 @@ public class MineShaftPieces {
 
         private void placeCobWeb(WorldGenLevel worldGenLevel, BoundingBox boundingBox, Random random, float f, int i, int j, int k) {
             if (this.isInterior(worldGenLevel, i, j, k, boundingBox)) {
-                this.maybeGenerateBlock(worldGenLevel, boundingBox, random, f, i, j, k, Blocks.COBWEB.defaultBlockState());
+                this.maybeGenerateBlock(worldGenLevel, boundingBox, random, f, i, j, k, Blocks.COBWEB.defaultBlockState(), true);
             }
 
         }
@@ -630,7 +682,7 @@ public class MineShaftPieces {
         }
 
         public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
+            if (this.edgesLiquidOrFloatingInAir(worldGenLevel, boundingBox)) {
                 return false;
             } else {
                 this.generateBox(worldGenLevel, boundingBox, this.boundingBox.x0, this.boundingBox.y0, this.boundingBox.z0, this.boundingBox.x1, this.boundingBox.y0, this.boundingBox.z1, Blocks.DIRT.defaultBlockState(), CAVE_AIR, true);
@@ -685,28 +737,13 @@ public class MineShaftPieces {
             this.type = MineshaftFeature.Type.byId(compoundTag.getInt("MST"));
         }
 
+        protected boolean canBeReplaced(LevelReader levelReader, int i, int j, int k, BoundingBox boundingBox) {
+            BlockState blockState = this.getBlock(levelReader, i, j, k, boundingBox);
+            return !blockState.is(this.type.getPlanksState().getBlock()) && !blockState.is(this.type.getWoodState().getBlock()) && !blockState.is(this.type.getFenceState().getBlock());
+        }
+
         protected void addAdditionalSaveData(CompoundTag compoundTag) {
             compoundTag.putInt("MST", this.type.ordinal());
-        }
-
-        protected BlockState getPlanksBlock() {
-            switch (this.type) {
-                case NORMAL:
-                default:
-                    return Blocks.OAK_PLANKS.defaultBlockState();
-                case MESA:
-                    return Blocks.DARK_OAK_PLANKS.defaultBlockState();
-            }
-        }
-
-        protected BlockState getFenceBlock() {
-            switch (this.type) {
-                case NORMAL:
-                default:
-                    return Blocks.OAK_FENCE.defaultBlockState();
-                case MESA:
-                    return Blocks.DARK_OAK_FENCE.defaultBlockState();
-            }
         }
 
         protected boolean isSupportingBox(BlockGetter blockGetter, BoundingBox boundingBox, int i, int j, int k, int l) {
@@ -717,6 +754,64 @@ public class MineShaftPieces {
             }
 
             return true;
+        }
+
+        protected boolean edgesLiquidOrFloatingInAir(BlockGetter blockGetter, BoundingBox boundingBox) {
+            int i = Math.max(this.boundingBox.x0 - 1, boundingBox.x0);
+            int j = Math.max(this.boundingBox.y0 - 1, boundingBox.y0);
+            int k = Math.max(this.boundingBox.z0 - 1, boundingBox.z0);
+            int l = Math.min(this.boundingBox.x1 + 1, boundingBox.x1);
+            int m = Math.min(this.boundingBox.y1 + 1, boundingBox.y1);
+            int n = Math.min(this.boundingBox.z1 + 1, boundingBox.z1);
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+            if (this.air(blockGetter, mutableBlockPos, i, j, k) && this.air(blockGetter, mutableBlockPos, i, j, n) && this.air(blockGetter, mutableBlockPos, l, j, k) && this.air(blockGetter, mutableBlockPos, l, j, n)) {
+                return true;
+            } else {
+                int s;
+                int t;
+                for(s = i; s <= l; ++s) {
+                    for(t = k; t <= n; ++t) {
+                        if (blockGetter.getBlockState(mutableBlockPos.set(s, j, t)).getMaterial().isLiquid()) {
+                            return true;
+                        }
+
+                        if (blockGetter.getBlockState(mutableBlockPos.set(s, m, t)).getMaterial().isLiquid()) {
+                            return true;
+                        }
+                    }
+                }
+
+                for(s = i; s <= l; ++s) {
+                    for(t = j; t <= m; ++t) {
+                        if (blockGetter.getBlockState(mutableBlockPos.set(s, t, k)).getMaterial().isLiquid()) {
+                            return true;
+                        }
+
+                        if (blockGetter.getBlockState(mutableBlockPos.set(s, t, n)).getMaterial().isLiquid()) {
+                            return true;
+                        }
+                    }
+                }
+
+                for(s = k; s <= n; ++s) {
+                    for(t = j; t <= m; ++t) {
+                        if (blockGetter.getBlockState(mutableBlockPos.set(i, t, s)).getMaterial().isLiquid()) {
+                            return true;
+                        }
+
+                        if (blockGetter.getBlockState(mutableBlockPos.set(l, t, s)).getMaterial().isLiquid()) {
+                            return true;
+                        }
+                    }
+                }
+
+                return false;
+            }
+        }
+
+        private boolean air(BlockGetter blockGetter, BlockPos.MutableBlockPos mutableBlockPos, int i, int j, int k) {
+            mutableBlockPos.set(i, j, k);
+            return blockGetter.getBlockState(mutableBlockPos).isAir();
         }
     }
 }

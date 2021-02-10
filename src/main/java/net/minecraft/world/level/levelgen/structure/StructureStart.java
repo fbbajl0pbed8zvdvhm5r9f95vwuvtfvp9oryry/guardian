@@ -114,20 +114,20 @@ public abstract class StructureStart<C extends FeatureConfiguration> {
         }
     }
 
-    protected void moveBelowSeaLevel(int i, Random random, int j) {
-        int k = i - j;
-        int l = this.boundingBox.getYSpan() + 1;
-        if (l < k) {
-            l += random.nextInt(k - l);
+    protected void moveBelowSeaLevel(int i, int j, Random random, int k) {
+        int l = i - k;
+        int m = this.boundingBox.getYSpan() + j + 1;
+        if (m < l) {
+            m += random.nextInt(l - m);
         }
 
-        int m = l - this.boundingBox.y1;
-        this.boundingBox.move(0, m, 0);
-        Iterator var7 = this.pieces.iterator();
+        int n = m - this.boundingBox.y1;
+        this.boundingBox.move(0, n, 0);
+        Iterator var8 = this.pieces.iterator();
 
-        while(var7.hasNext()) {
-            StructurePiece structurePiece = (StructurePiece)var7.next();
-            structurePiece.move(0, m, 0);
+        while(var8.hasNext()) {
+            StructurePiece structurePiece = (StructurePiece)var8.next();
+            structurePiece.move(0, n, 0);
         }
 
     }

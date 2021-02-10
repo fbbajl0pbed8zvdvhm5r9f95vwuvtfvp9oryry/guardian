@@ -26,8 +26,6 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     public static final WorldCarver<ProbabilityFeatureConfiguration> CAVE;
     public static final WorldCarver<ProbabilityFeatureConfiguration> NETHER_CAVE;
     public static final WorldCarver<ProbabilityFeatureConfiguration> CANYON;
-    public static final WorldCarver<ProbabilityFeatureConfiguration> UNDERWATER_CANYON;
-    public static final WorldCarver<ProbabilityFeatureConfiguration> UNDERWATER_CAVE;
     protected static final BlockState AIR;
     protected static final BlockState CAVE_AIR;
     protected static final FluidState WATER;
@@ -122,7 +120,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
             if (!this.canReplaceBlock(blockState, blockState2)) {
                 return false;
             } else {
-                if (o < 11) {
+                if (o < -53) {
                     chunkAccess.setBlockState(mutableBlockPos, LAVA.createLegacyBlock(), false);
                 } else {
                     chunkAccess.setBlockState(mutableBlockPos, CAVE_AIR, false);
@@ -188,11 +186,9 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     protected abstract boolean skip(double var1, double var3, double var5, int var7);
 
     static {
-        CAVE = register("cave", new CaveWorldCarver(ProbabilityFeatureConfiguration.CODEC, 256));
+        CAVE = register("cave", new CaveWorldCarver(ProbabilityFeatureConfiguration.CODEC, 384));
         NETHER_CAVE = register("nether_cave", new NetherWorldCarver(ProbabilityFeatureConfiguration.CODEC));
         CANYON = register("canyon", new CanyonWorldCarver(ProbabilityFeatureConfiguration.CODEC));
-        UNDERWATER_CANYON = register("underwater_canyon", new UnderwaterCanyonWorldCarver(ProbabilityFeatureConfiguration.CODEC));
-        UNDERWATER_CAVE = register("underwater_cave", new UnderwaterCaveWorldCarver(ProbabilityFeatureConfiguration.CODEC));
         AIR = Blocks.AIR.defaultBlockState();
         CAVE_AIR = Blocks.CAVE_AIR.defaultBlockState();
         WATER = Fluids.WATER.defaultFluidState();

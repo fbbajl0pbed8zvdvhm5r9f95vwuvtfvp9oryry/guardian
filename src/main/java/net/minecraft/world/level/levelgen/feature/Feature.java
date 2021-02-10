@@ -38,6 +38,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.SmallDripstoneC
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SpringConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.UnderwaterMagmaConfiguration;
 
 public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<NoneFeatureConfiguration> NO_OP;
@@ -59,6 +60,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<NoneFeatureConfiguration> FREEZE_TOP_LAYER;
     public static final Feature<NoneFeatureConfiguration> VINES;
     public static final Feature<GlowLichenConfiguration> GLOW_LICHEN;
+    public static final Feature<UnderwaterMagmaConfiguration> UNDERWATER_MAGMA;
     public static final Feature<NoneFeatureConfiguration> MONSTER_ROOM;
     public static final Feature<NoneFeatureConfiguration> BLUE_ICE;
     public static final Feature<BlockStateConfiguration> ICEBERG;
@@ -161,6 +163,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         FREEZE_TOP_LAYER = register("freeze_top_layer", new SnowAndFreezeFeature(NoneFeatureConfiguration.CODEC));
         VINES = register("vines", new VinesFeature(NoneFeatureConfiguration.CODEC));
         GLOW_LICHEN = register("glow_lichen", new GlowLichenFeature(GlowLichenConfiguration.CODEC));
+        UNDERWATER_MAGMA = register("underwater_magma", new UnderwaterMagmaFeature(UnderwaterMagmaConfiguration.CODEC));
         MONSTER_ROOM = register("monster_room", new MonsterRoomFeature(NoneFeatureConfiguration.CODEC));
         BLUE_ICE = register("blue_ice", new BlueIceFeature(NoneFeatureConfiguration.CODEC));
         ICEBERG = register("iceberg", new IcebergFeature(BlockStateConfiguration.CODEC));
