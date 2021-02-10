@@ -2753,6 +2753,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public boolean updateFluidHeightAndDoFluidPushing(Tag<Fluid> tag, double d) {
+        if (this.touchingUnloadedChunk()) {
+            return false;
+        }
+
         AABB aABB = this.getBoundingBox().deflate(0.001);
         int i = Mth.floor(aABB.minX);
         int j = Mth.ceil(aABB.maxX);
@@ -2760,10 +2764,6 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         int l = Mth.ceil(aABB.maxY);
         int m = Mth.floor(aABB.minZ);
         int n = Mth.ceil(aABB.maxZ);
-        if (!this.level.hasChunksAt(i, k, m, j, l, n)) {
-            return false;
-        }
-
         double e = 0.0;
         boolean bl = this.isPushedByFluid();
         boolean bl2 = false;
@@ -2817,6 +2817,17 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
         this.fluidHeight.put(tag, e);
         return bl2;
+    }
+
+    public boolean touchingUnloadedChunk() {
+        AABB aABB = this.getBoundingBox().inflate(1.0);
+        int i = Mth.floor(aABB.minX);
+        int j = Mth.ceil(aABB.maxX);
+        int k = Mth.floor(aABB.minY);
+        int l = Mth.ceil(aABB.maxY);
+        int m = Mth.floor(aABB.minZ);
+        int n = Mth.ceil(aABB.maxZ);
+        return !this.level.hasChunksAt(i, k, m, j, l, n);
     }
 
     public double getFluidHeight(Tag<Fluid> tag) {
@@ -2943,10 +2954,6 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     public void checkDespawn() {
     }
 
-    public void setIsInPowderSnow(boolean bl) {
-        this.isInPowderSnow = bl;
-    }
-
     @Environment(EnvType.CLIENT)
     public Vec3 getRopeHoldPosition(float f) {
         return this.getPosition(f).add(0.0, this.eyeHeight * 0.7, 0.0);
@@ -2970,6 +2977,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     @Environment(EnvType.CLIENT)
     public ItemStack getPickResult() {
         return null;
+    }
+
+    public void setIsInPowderSnow(boolean bl) {
+        this.isInPowderSnow = bl;
     }
 
     public boolean canFreeze() {

@@ -1,12 +1,17 @@
 package net.minecraft.world.level.levelgen.feature;
 
+import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
 import java.util.BitSet;
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 
@@ -103,6 +108,8 @@ public class OreFeature extends Feature<OreConfiguration> {
             }
         }
 
+        Set<LevelChunkSection> set = Sets.newHashSet();
+
         for (int db = 0; db < p; db++) {
             double eb = ds[db * 4 + 3];
             if (!(eb < 0.0)) {
@@ -124,13 +131,24 @@ public class OreFeature extends Feature<OreConfiguration> {
                             if (pb * pb + rb * rb < 1.0) {
                                 for (int sb = kb; sb <= nb; sb++) {
                                     double tb = (sb + 0.5 - hb) / eb;
-                                    if (pb * pb + rb * rb + tb * tb < 1.0) {
+                                    if (pb * pb + rb * rb + tb * tb < 1.0 && !levelAccessor.isOutsideBuildHeight(qb)) {
                                         int ub = ob - j + (qb - k) * m + (sb - l) * m * n;
                                         if (!bitSet.get(ub)) {
                                             bitSet.set(ub);
                                             mutableBlockPos.set(ob, qb, sb);
-                                            if (oreConfiguration.target.test(levelAccessor.getBlockState(mutableBlockPos), random)) {
-                                                levelAccessor.setBlock(mutableBlockPos, oreConfiguration.state, 2);
+                                            ChunkAccess chunkAccess = levelAccessor.getChunk(
+                                                SectionPos.blockToSectionCoord(ob), SectionPos.blockToSectionCoord(sb)
+                                            );
+                                            LevelChunkSection levelChunkSection = chunkAccess.getOrCreateSection(chunkAccess.getSectionIndex(qb));
+                                            if (set.add(levelChunkSection)) {
+                                                levelChunkSection.acquire();
+                                            }
+
+                                            int vb = SectionPos.sectionRelative(ob);
+                                            int wb = SectionPos.sectionRelative(qb);
+                                            int xb = SectionPos.sectionRelative(sb);
+                                            if (oreConfiguration.target.test(levelChunkSection.getBlockState(vb, wb, xb), random)) {
+                                                levelChunkSection.setBlockState(vb, wb, xb, oreConfiguration.state, false);
                                                 o++;
                                             }
                                         }
@@ -141,6 +159,10 @@ public class OreFeature extends Feature<OreConfiguration> {
                     }
                 }
             }
+        }
+
+        for (LevelChunkSection levelChunkSection2 : set) {
+            levelChunkSection2.release();
         }
 
         return o > 0;
