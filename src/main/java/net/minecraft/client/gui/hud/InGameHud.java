@@ -1024,7 +1024,7 @@ public class InGameHud extends DrawableHelper {
         WorldBorder worldBorder = this.client.world.getWorldBorder();
         float f = (float)worldBorder.getDistanceInsideBorder(entity);
         double d = Math.min(
-            worldBorder.getShrinkingSpeed() * worldBorder.getWarningTime() * 1000.0, Math.abs(worldBorder.getTargetSize() - worldBorder.getSize())
+            worldBorder.getShrinkingSpeed() * worldBorder.getWarningTime() * 1000.0, Math.abs(worldBorder.getSizeLerpTarget() - worldBorder.getSize())
         );
         double e = Math.max(worldBorder.getWarningBlocks(), d);
         if (f < e) {

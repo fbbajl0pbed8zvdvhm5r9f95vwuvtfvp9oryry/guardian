@@ -1,5 +1,6 @@
 package net.minecraft.server.filter;
 
+import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonObject;
 import com.google.gson.internal.Streams;
@@ -11,19 +12,24 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
+import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_5513$class_5837;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.Util;
 import net.minecraft.util.thread.TaskExecutor;
+import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -44,6 +50,43 @@ public class TextFilterer implements AutoCloseable {
     private final TextFilterer.HashIgnorer ignorer;
     private final ExecutorService executor;
 
+    private TextFilterer(URI uRI, String string, int i, String string2, TextFilterer.HashIgnorer hashIgnorer, int j) throws MalformedURLException {
+        this.apiKey = string;
+        this.ruleId = i;
+        this.serverId = string2;
+        this.ignorer = hashIgnorer;
+        this.chatEndpoint = uRI.resolve("/v1/chat").toURL();
+        this.joinEndpoint = uRI.resolve("/v1/join").toURL();
+        this.leaveEndpoint = uRI.resolve("/v1/leave").toURL();
+        this.executor = Executors.newFixedThreadPool(j, THREAD_FACTORY);
+    }
+
+    @Nullable
+    public static TextFilterer method_33805(String string) {
+        if (Strings.isNullOrEmpty(string)) {
+            return null;
+        }
+
+        try {
+            JsonObject jsonObject = JsonHelper.deserialize(string);
+            URI uRI = new URI(JsonHelper.getString(jsonObject, "apiServer"));
+            String string2 = JsonHelper.getString(jsonObject, "apiKey");
+            if (string2.isEmpty()) {
+                throw new IllegalArgumentException("Missing API key");
+            }
+
+            int i = JsonHelper.getInt(jsonObject, "ruleId", 1);
+            String string3 = JsonHelper.getString(jsonObject, "serverId", "");
+            int j = JsonHelper.getInt(jsonObject, "hashesToDrop", -1);
+            int k = JsonHelper.getInt(jsonObject, "maxConcurrentRequests", 7);
+            TextFilterer.HashIgnorer hashIgnorer = TextFilterer.HashIgnorer.method_33808(j);
+            return new TextFilterer(uRI, new Base64().encodeToString(string2.getBytes(StandardCharsets.US_ASCII)), i, string3, hashIgnorer, k);
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to parse chat filter config {}", string, exception);
+            return null;
+        }
+    }
+
     private void sendJoinOrLeaveRequest(GameProfile gameProfile, URL endpoint, Executor executor) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("server", this.serverId);
@@ -59,9 +102,9 @@ public class TextFilterer implements AutoCloseable {
         });
     }
 
-    private CompletableFuture<Optional<String>> filterMessage(GameProfile gameProfile, String message, TextFilterer.HashIgnorer ignorer, Executor executor) {
+    private CompletableFuture<class_5513$class_5837> filterMessage(GameProfile gameProfile, String message, TextFilterer.HashIgnorer ignorer, Executor executor) {
         if (message.isEmpty()) {
-            return CompletableFuture.completedFuture(Optional.of(""));
+            return CompletableFuture.completedFuture(class_5513$class_5837.field_28863);
         }
 
         JsonObject jsonObject = new JsonObject();
@@ -76,19 +119,19 @@ public class TextFilterer implements AutoCloseable {
                 JsonObject jsonObject2 = this.sendJsonRequest(jsonObject, this.chatEndpoint);
                 boolean bl = JsonHelper.getBoolean(jsonObject2, "response", false);
                 if (bl) {
-                    return Optional.of(message);
+                    return class_5513$class_5837.method_33802(message);
                 }
 
                 String string2 = JsonHelper.getString(jsonObject2, "hashed", null);
                 if (string2 == null) {
-                    return Optional.empty();
+                    return class_5513$class_5837.method_33804(message);
                 }
 
                 int i = JsonHelper.getArray(jsonObject2, "hashes").size();
-                return ignorer.shouldIgnore(string2, i) ? Optional.empty() : Optional.of(string2);
+                return ignorer.shouldIgnore(string2, i) ? class_5513$class_5837.method_33804(message) : new class_5513$class_5837(message, string2);
             } catch (Exception exception) {
                 LOGGER.warn("Failed to validate message '{}'", message, exception);
-                return Optional.empty();
+                return class_5513$class_5837.method_33804(message);
             }
         }, executor);
     }
@@ -172,6 +215,21 @@ public class TextFilterer implements AutoCloseable {
         TextFilterer.HashIgnorer NEVER_IGNORE = (string, i) -> false;
         TextFilterer.HashIgnorer IGNORE_IF_MATCHES_ALL = (string, i) -> string.length() == i;
 
+        static TextFilterer.HashIgnorer method_33806(int i) {
+            return (string, j) -> j >= i;
+        }
+
+        static TextFilterer.HashIgnorer method_33808(int i) {
+            switch (i) {
+                case -1:
+                    return NEVER_IGNORE;
+                case 0:
+                    return IGNORE_IF_MATCHES_ALL;
+                default:
+                    return method_33806(i);
+            }
+        }
+
         boolean shouldIgnore(String hashes, int hashesSize);
     }
 
@@ -196,17 +254,15 @@ public class TextFilterer implements AutoCloseable {
         }
 
         @Override
-        public CompletableFuture<Optional<List<String>>> filterTexts(List<String> texts) {
-            List<CompletableFuture<Optional<String>>> list = texts.stream()
+        public CompletableFuture<List<class_5513$class_5837>> filterTexts(List<String> texts) {
+            List<CompletableFuture<class_5513$class_5837>> list = texts.stream()
                 .map(string -> TextFilterer.this.filterMessage(this.gameProfile, string, TextFilterer.this.ignorer, this.executor))
                 .collect(ImmutableList.toImmutableList());
-            return Util.combine(list)
-                .thenApply(listx -> Optional.of(listx.stream().map(optional -> optional.orElse("")).collect(ImmutableList.toImmutableList())))
-                .exceptionally(throwable -> Optional.empty());
+            return Util.combine(list).exceptionally(throwable -> ImmutableList.of());
         }
 
         @Override
-        public CompletableFuture<Optional<String>> filterText(String text) {
+        public CompletableFuture<class_5513$class_5837> filterText(String text) {
             return TextFilterer.this.filterMessage(this.gameProfile, text, TextFilterer.this.ignorer, this.executor);
         }
     }

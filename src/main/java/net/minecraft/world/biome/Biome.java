@@ -222,7 +222,7 @@ public final class Biome {
     }
 
     public void generateFeatureStep(
-        StructureAccessor structureAccessor, ChunkGenerator chunkGenerator, ChunkRegion region, long populationSeed, ChunkRandom random, BlockPos pos
+        StructureAccessor structureAccessor, ChunkGenerator chunkGenerator, ChunkRegion region, long populationSeed, ChunkRandom random, BlockPos origin
     ) {
         List<List<Supplier<ConfiguredFeature<?, ?>>>> list = this.generationSettings.getFeatures();
         int i = GenerationStep.Feature.values().length;
@@ -232,14 +232,14 @@ public final class Biome {
             if (structureAccessor.shouldGenerateStructures()) {
                 for (StructureFeature<?> structureFeature : this.structures.getOrDefault(j, Collections.emptyList())) {
                     random.setDecoratorSeed(populationSeed, k, j);
-                    int l = ChunkSectionPos.getSectionCoord(pos.getX());
-                    int m = ChunkSectionPos.getSectionCoord(pos.getZ());
+                    int l = ChunkSectionPos.getSectionCoord(origin.getX());
+                    int m = ChunkSectionPos.getSectionCoord(origin.getZ());
                     int n = ChunkSectionPos.getBlockCoord(l);
                     int o = ChunkSectionPos.getBlockCoord(m);
 
                     try {
                         int p = region.getBottomY() + 1;
-                        structureAccessor.getStructuresWithChildren(ChunkSectionPos.from(pos), structureFeature)
+                        structureAccessor.getStructuresWithChildren(ChunkSectionPos.from(origin), structureFeature)
                             .forEach(
                                 structureStart -> structureStart.generateStructure(
                                     region,
@@ -268,7 +268,7 @@ public final class Biome {
                     random.setDecoratorSeed(populationSeed, k, j);
 
                     try {
-                        configuredFeature.generate(region, chunkGenerator, random, pos);
+                        configuredFeature.generate(region, chunkGenerator, random, origin);
                     } catch (Exception exception2) {
                         CrashReport crashReport2 = CrashReport.create(exception2, "Feature placement");
                         crashReport2.addElement("Feature")

@@ -4124,6 +4124,7 @@
   "selectWorld.mapType.normal": "Нормаль",
   "selectWorld.moreWorldOptions": "Дөнья көйләүләре...",
   "selectWorld.newWorld": "Яңа дөнья",
+  "selectWorld.pre_worldheight": "Иске дөнья йөкләве вакытлыча сүндерелгән.",
   "selectWorld.recreate": "Чигерергә",
   "selectWorld.recreate.customized.text": "Көйләнелә торган дөньяларга бу версиядә ярдәм күрсәтелми. Әлеге дөньяны шул ук орлык һәм үзенчәлекләре белән ясап карарга була, ләкин барлык тирә-юньнең көйләнелә торган үзенчәлекләре югалачак. Барлыкка килгән уңайсызлыклар өчен гафу үтенәбез!",
   "selectWorld.recreate.customized.title": "Көйләнелә торган дөньяларга бүтән ярдәм күрсәтелми",

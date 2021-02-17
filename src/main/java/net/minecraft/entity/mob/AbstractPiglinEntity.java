@@ -3,9 +3,9 @@ package net.minecraft.entity.mob;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5493;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.NavigationConditions;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.ai.pathing.PathNodeType;
@@ -35,7 +35,7 @@ public abstract class AbstractPiglinEntity extends HostileEntity {
     }
 
     private void setCanPathThroughDoors() {
-        if (class_5493.method_30955(this)) {
+        if (NavigationConditions.hasMobNavigation(this)) {
             ((MobNavigation)this.getNavigation()).setCanPathThroughDoors(true);
         }
     }
@@ -57,8 +57,8 @@ public abstract class AbstractPiglinEntity extends HostileEntity {
     }
 
     @Override
-    public void writeCustomDataToTag(CompoundTag tag) {
-        super.writeCustomDataToTag(tag);
+    public void writeCustomDataToNbt(CompoundTag tag) {
+        super.writeCustomDataToNbt(tag);
         if (this.isImmuneToZombification()) {
             tag.putBoolean("IsImmuneToZombification", true);
         }
@@ -72,8 +72,8 @@ public abstract class AbstractPiglinEntity extends HostileEntity {
     }
 
     @Override
-    public void readCustomDataFromTag(CompoundTag tag) {
-        super.readCustomDataFromTag(tag);
+    public void readCustomDataFromNbt(CompoundTag tag) {
+        super.readCustomDataFromNbt(tag);
         this.setImmuneToZombification(tag.getBoolean("IsImmuneToZombification"));
         this.timeInOverworld = tag.getInt("TimeInOverworld");
     }

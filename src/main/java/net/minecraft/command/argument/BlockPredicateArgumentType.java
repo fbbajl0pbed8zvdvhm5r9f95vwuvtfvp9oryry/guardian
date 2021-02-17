@@ -112,7 +112,7 @@ public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateAr
             }
 
             BlockEntity blockEntity = cachedBlockPosition.getBlockEntity();
-            return blockEntity != null && NbtHelper.matches(this.nbt, blockEntity.toTag(new CompoundTag()), true);
+            return blockEntity != null && NbtHelper.matches(this.nbt, blockEntity.writeNbt(new CompoundTag()), true);
         }
     }
 
@@ -155,7 +155,7 @@ public class BlockPredicateArgumentType implements ArgumentType<BlockPredicateAr
             }
 
             BlockEntity blockEntity = cachedBlockPosition.getBlockEntity();
-            return blockEntity != null && NbtHelper.matches(this.nbt, blockEntity.toTag(new CompoundTag()), true);
+            return blockEntity != null && NbtHelper.matches(this.nbt, blockEntity.writeNbt(new CompoundTag()), true);
         }
     }
 }

@@ -33,7 +33,7 @@ public class EnderChestInventory extends SimpleInventory {
             CompoundTag compoundTag = tags.getCompound(j);
             int k = compoundTag.getByte("Slot") & 255;
             if (k >= 0 && k < this.size()) {
-                this.setStack(k, ItemStack.fromTag(compoundTag));
+                this.setStack(k, ItemStack.fromNbt(compoundTag));
             }
         }
     }
@@ -47,7 +47,7 @@ public class EnderChestInventory extends SimpleInventory {
             if (!itemStack.isEmpty()) {
                 CompoundTag compoundTag = new CompoundTag();
                 compoundTag.putByte("Slot", (byte)i);
-                itemStack.toTag(compoundTag);
+                itemStack.writeNbt(compoundTag);
                 listTag.add(compoundTag);
             }
         }

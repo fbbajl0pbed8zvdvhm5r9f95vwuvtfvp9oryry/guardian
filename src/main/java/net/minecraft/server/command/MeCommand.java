@@ -6,7 +6,6 @@ import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.MessageType;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.filter.TextStream;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -25,18 +24,25 @@ public class MeCommand {
                                 MinecraftServer minecraftServer = commandContext.getSource().getMinecraftServer();
                                 if (entity != null) {
                                     if (entity instanceof ServerPlayerEntity) {
-                                        TextStream textStream = ((ServerPlayerEntity)entity).getTextStream();
-                                        if (textStream != null) {
-                                            textStream.filterText(string)
-                                                .thenAcceptAsync(
-                                                    optional -> optional.ifPresent(
-                                                        stringx -> minecraftServer.getPlayerManager()
-                                                            .broadcastChatMessage(method_31373(commandContext, stringx), MessageType.CHAT, entity.getUuid())
-                                                    ),
-                                                    minecraftServer
-                                                );
-                                            return 1;
-                                        }
+                                        ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
+                                        serverPlayerEntity.getTextStream()
+                                            .filterText(string)
+                                            .thenAcceptAsync(
+                                                lvt4 -> {
+                                                    String stringx = lvt4.method_33803();
+                                                    Text text = stringx.isEmpty() ? null : method_31373(commandContext, stringx);
+                                                    Text text2 = method_31373(commandContext, lvt4.method_33801());
+                                                    minecraftServer.getPlayerManager()
+                                                        .method_33810(
+                                                            text2,
+                                                            serverPlayerEntity2 -> serverPlayerEntity.method_33795(serverPlayerEntity2) ? text : text2,
+                                                            MessageType.CHAT,
+                                                            entity.getUuid()
+                                                        );
+                                                },
+                                                minecraftServer
+                                            );
+                                        return 1;
                                     }
 
                                     minecraftServer.getPlayerManager()

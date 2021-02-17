@@ -248,7 +248,7 @@ public class CloneCommand {
                         if (filter.test(cachedBlockPosition)) {
                             BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos3);
                             if (blockEntity != null) {
-                                CompoundTag compoundTag = blockEntity.toTag(new CompoundTag());
+                                CompoundTag compoundTag = blockEntity.writeNbt(new CompoundTag());
                                 list2.add(new CloneCommand.BlockInfo(blockPos4, blockState, compoundTag));
                                 deque.addLast(blockPos3);
                             } else if (!blockState.isOpaqueFullCube(serverWorld, blockPos3) && !blockState.isFullCube(serverWorld, blockPos3)) {
@@ -301,7 +301,7 @@ public class CloneCommand {
                     blockInfo3.blockEntityTag.putInt("x", blockInfo3.pos.getX());
                     blockInfo3.blockEntityTag.putInt("y", blockInfo3.pos.getY());
                     blockInfo3.blockEntityTag.putInt("z", blockInfo3.pos.getZ());
-                    blockEntity4.fromTag(blockInfo3.blockEntityTag);
+                    blockEntity4.readNbt(blockInfo3.blockEntityTag);
                     blockEntity4.markDirty();
                 }
 

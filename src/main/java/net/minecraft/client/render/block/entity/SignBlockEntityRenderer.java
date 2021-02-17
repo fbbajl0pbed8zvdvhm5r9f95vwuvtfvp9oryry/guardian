@@ -11,6 +11,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.SignBlock;
 import net.minecraft.block.WallSignBlock;
 import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.ModelData;
@@ -83,17 +84,16 @@ public class SignBlockEntityRenderer implements BlockEntityRenderer<SignBlockEnt
         int p = (int)(NativeImage.getBlue(m) * 0.4);
         int q = NativeImage.getAbgrColor(0, p, o, n);
         int r = 20;
+        OrderedText[] orderedTexts = signBlockEntity.method_33829(MinecraftClient.getInstance().method_33883(), text -> {
+            List<OrderedText> list = this.textRenderer.wrapLines(text, 90);
+            return list.isEmpty() ? OrderedText.EMPTY : list.get(0);
+        });
 
         for (int s = 0; s < 4; s++) {
-            OrderedText orderedText = signBlockEntity.getTextBeingEditedOnRow(s, text -> {
-                List<OrderedText> list = this.textRenderer.wrapLines(text, 90);
-                return list.isEmpty() ? OrderedText.EMPTY : list.get(0);
-            });
-            if (orderedText != null) {
-                float t = -this.textRenderer.getWidth(orderedText) / 2;
-                int u = blockState.get(AbstractSignBlock.LIT) ? 15728880 : i;
-                this.textRenderer.draw(orderedText, t, s * 10 - 20, q, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, u);
-            }
+            OrderedText orderedText = orderedTexts[s];
+            float t = -this.textRenderer.getWidth(orderedText) / 2;
+            int u = blockState.get(AbstractSignBlock.LIT) ? 15728880 : i;
+            this.textRenderer.draw(orderedText, t, s * 10 - 20, q, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, u);
         }
 
         matrixStack.pop();

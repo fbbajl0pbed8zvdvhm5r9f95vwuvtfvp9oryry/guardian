@@ -8,7 +8,7 @@ import net.minecraft.world.dimension.DimensionType;
 public class FillLayerFeatureConfig implements FeatureConfig {
     public static final Codec<FillLayerFeatureConfig> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.intRange(DimensionType.field_28136, DimensionType.field_28135)
+                Codec.intRange(DimensionType.MIN_HEIGHT, DimensionType.MAX_COLUMN_HEIGHT)
                     .fieldOf("height")
                     .forGetter(fillLayerFeatureConfig -> fillLayerFeatureConfig.height),
                 BlockState.CODEC.fieldOf("state").forGetter(fillLayerFeatureConfig -> fillLayerFeatureConfig.state)

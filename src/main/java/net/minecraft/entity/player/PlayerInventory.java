@@ -400,7 +400,7 @@ public class PlayerInventory implements Inventory, Nameable {
             if (!this.main.get(i).isEmpty()) {
                 CompoundTag compoundTag = new CompoundTag();
                 compoundTag.putByte("Slot", (byte)i);
-                this.main.get(i).toTag(compoundTag);
+                this.main.get(i).writeNbt(compoundTag);
                 tag.add(compoundTag);
             }
         }
@@ -409,7 +409,7 @@ public class PlayerInventory implements Inventory, Nameable {
             if (!this.armor.get(j).isEmpty()) {
                 CompoundTag compoundTag2 = new CompoundTag();
                 compoundTag2.putByte("Slot", (byte)(j + 100));
-                this.armor.get(j).toTag(compoundTag2);
+                this.armor.get(j).writeNbt(compoundTag2);
                 tag.add(compoundTag2);
             }
         }
@@ -418,7 +418,7 @@ public class PlayerInventory implements Inventory, Nameable {
             if (!this.offHand.get(k).isEmpty()) {
                 CompoundTag compoundTag3 = new CompoundTag();
                 compoundTag3.putByte("Slot", (byte)(k + 150));
-                this.offHand.get(k).toTag(compoundTag3);
+                this.offHand.get(k).writeNbt(compoundTag3);
                 tag.add(compoundTag3);
             }
         }
@@ -434,7 +434,7 @@ public class PlayerInventory implements Inventory, Nameable {
         for (int i = 0; i < tag.size(); i++) {
             CompoundTag compoundTag = tag.getCompound(i);
             int j = compoundTag.getByte("Slot") & 255;
-            ItemStack itemStack = ItemStack.fromTag(compoundTag);
+            ItemStack itemStack = ItemStack.fromNbt(compoundTag);
             if (!itemStack.isEmpty()) {
                 if (j >= 0 && j < this.main.size()) {
                     this.main.set(j, itemStack);

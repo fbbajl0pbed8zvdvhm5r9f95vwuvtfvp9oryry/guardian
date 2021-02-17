@@ -4151,6 +4151,7 @@
   "selectWorld.mapType.normal": "Normal",
   "selectWorld.moreWorldOptions": "More World Options...",
   "selectWorld.newWorld": "New World",
+  "selectWorld.pre_worldheight": "Loading of old worlds is temporarily disabled.",
   "selectWorld.recreate": "Re-Create",
   "selectWorld.recreate.customized.text": "Customised worlds are no longer supported in this version of Minecraft. We can try to recreate it with the same seed and properties, but any terrain customisations will be lost. We're sorry for the inconvenience!",
   "selectWorld.recreate.customized.title": "Customised worlds are no longer supported",

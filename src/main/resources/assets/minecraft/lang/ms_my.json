@@ -4151,6 +4151,7 @@
   "selectWorld.mapType.normal": "Biasa",
   "selectWorld.moreWorldOptions": "Lagi Tetapan Dunia...",
   "selectWorld.newWorld": "Dunia Baru",
+  "selectWorld.pre_worldheight": "Pemuatan dunia lama telah dinyahdayakan buat sementara waktu.",
   "selectWorld.recreate": "Cipta Semula",
   "selectWorld.recreate.customized.text": "Dunia tersuai tidak lagi disokong dalam versi Minecraft ini. Kami boleh mencipta semula dengan benih dan sifat-sifat yang sama, tetapi apa segala tersuaian muka bumi akan hilang. Maaf atas segala kesulitan!",
   "selectWorld.recreate.customized.title": "Dunia tersuai tidak lagi disokong",

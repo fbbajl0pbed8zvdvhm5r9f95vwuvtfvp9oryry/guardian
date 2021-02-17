@@ -4151,6 +4151,7 @@
   "selectWorld.mapType.normal": "įprastas",
   "selectWorld.moreWorldOptions": "Daugiau pasaulio nustatymų...",
   "selectWorld.newWorld": "Naujas pasaulis",
+  "selectWorld.pre_worldheight": "Seni pasauliai yra laikinai neprieinami.",
   "selectWorld.recreate": "Perkurti",
   "selectWorld.recreate.customized.text": "Individualizuoti pasauliai nebepalaikomi šioje Minecraft versijoje. Mes galime pabandyti perkurti pasaulį su ta pačia generavimo formule ir nustatymais, bet visos vietovės individualizacijos bus prarastos. Atsiprašome už nepatogumus!",
   "selectWorld.recreate.customized.title": "Individualizuoti pasauliai nebepalaikomi",

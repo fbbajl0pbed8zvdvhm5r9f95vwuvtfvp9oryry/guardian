@@ -115,7 +115,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     }
 
     private void reject(final int slot) {
-        if (slot < this.pendingInvitationSelectionList.getItemCount()) {
+        if (slot < this.pendingInvitationSelectionList.getEntryCount()) {
             (new Thread("Realms-reject-invitation") {
                     @Override
                     public void run() {
@@ -135,7 +135,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     }
 
     private void accept(final int slot) {
-        if (slot < this.pendingInvitationSelectionList.getItemCount()) {
+        if (slot < this.pendingInvitationSelectionList.getEntryCount()) {
             (new Thread("Realms-accept-invitation") {
                     @Override
                     public void run() {
@@ -164,7 +164,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             this.renderMousehoverTooltip(matrices, this.toolTip, mouseX, mouseY);
         }
 
-        if (this.pendingInvitationSelectionList.getItemCount() == 0 && this.loaded) {
+        if (this.pendingInvitationSelectionList.getEntryCount() == 0 && this.loaded) {
             drawCenteredText(matrices, this.textRenderer, NO_PENDING_TEXT, this.width / 2, this.height / 2 - 20, 16777215);
         }
 
@@ -202,7 +202,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
 
         @Override
         public int getMaxPosition() {
-            return this.getItemCount() * 36;
+            return this.getEntryCount() * 36;
         }
 
         @Override

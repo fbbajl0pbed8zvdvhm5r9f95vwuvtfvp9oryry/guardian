@@ -4151,6 +4151,7 @@
   "selectWorld.mapType.normal": "tavaline",
   "selectWorld.moreWorldOptions": "Veel maailma valikuid...",
   "selectWorld.newWorld": "Uus maailm",
+  "selectWorld.pre_worldheight": "Vanade maailmade laadimine on ajutiselt keelatud.",
   "selectWorld.recreate": "Taasloo",
   "selectWorld.recreate.customized.text": "Kohandatud maailmad ei ole enam selles Minecrafti versioonis toetatud. Me võime proovida selle taasluua sama seemne ja omadustega, ent mistahes maastikukohandused kaovad. Vabandame ebamugavuste pärast!",
   "selectWorld.recreate.customized.title": "Kohandatud maailmad ei ole enam toetatud",

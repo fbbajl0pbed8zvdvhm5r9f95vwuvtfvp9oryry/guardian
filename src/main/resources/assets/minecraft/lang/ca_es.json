@@ -4151,6 +4151,7 @@
   "selectWorld.mapType.normal": "Normal",
   "selectWorld.moreWorldOptions": "Més opcions de món...",
   "selectWorld.newWorld": "Nou món",
+  "selectWorld.pre_worldheight": "De moment està desactivat carregar mons antics.",
   "selectWorld.recreate": "Restaurar",
   "selectWorld.recreate.customized.text": "Els mons personalitzats no són compatibles en aquesta versió de Minecraft. Podem intentar refer-lo amb la mateixa llavor i les mateixes propietats, però l'aspecte serà el d'un món normal i corrent. Disculpeu les molèsties!",
   "selectWorld.recreate.customized.title": "Els mons personalitzats ja no són compatibles",

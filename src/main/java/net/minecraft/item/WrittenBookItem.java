@@ -55,8 +55,8 @@ public class WrittenBookItem extends Item {
 
     @Override
     public Text getName(ItemStack stack) {
-        if (stack.hasTag()) {
-            CompoundTag compoundTag = stack.getTag();
+        CompoundTag compoundTag = stack.getTag();
+        if (compoundTag != null) {
             String string = compoundTag.getString("title");
             if (!ChatUtil.isEmpty(string)) {
                 return new LiteralText(string);
@@ -113,24 +113,33 @@ public class WrittenBookItem extends Item {
             ListTag listTag = compoundTag.getList("pages", 8);
 
             for (int i = 0; i < listTag.size(); i++) {
-                String string = listTag.getString(i);
-
-                Text text2;
-                try {
-                    text2 = Text.Serializer.fromLenientJson(string);
-                    text2 = Texts.parse(commandSource, text2, player, 0);
-                } catch (Exception exception) {
-                    text2 = new LiteralText(string);
-                }
-
-                listTag.set(i, StringTag.of(Text.Serializer.toJson(text2)));
+                listTag.set(i, StringTag.of(method_33826(commandSource, player, listTag.getString(i))));
             }
 
-            compoundTag.put("pages", listTag);
+            if (compoundTag.contains("filtered_pages", 10)) {
+                CompoundTag compoundTag2 = compoundTag.getCompound("filtered_pages");
+
+                for (String string : compoundTag2.getKeys()) {
+                    compoundTag2.putString(string, method_33826(commandSource, player, compoundTag2.getString(string)));
+                }
+            }
+
             return true;
         } else {
             return false;
         }
+    }
+
+    private static String method_33826(@Nullable ServerCommandSource serverCommandSource, @Nullable PlayerEntity playerEntity, String string) {
+        Text text2;
+        try {
+            text2 = Text.Serializer.fromLenientJson(string);
+            text2 = Texts.parse(serverCommandSource, text2, playerEntity, 0);
+        } catch (Exception exception) {
+            text2 = new LiteralText(string);
+        }
+
+        return Text.Serializer.toJson(text2);
     }
 
     @Override

@@ -55,7 +55,7 @@ public class ChunkDataS2CPacket implements Packet<ClientPlayPacketListener> {
 
         for (Entry<BlockPos, BlockEntity> entry2 : chunk.getBlockEntities().entrySet()) {
             BlockEntity blockEntity = entry2.getValue();
-            CompoundTag compoundTag = blockEntity.toInitialChunkDataTag();
+            CompoundTag compoundTag = blockEntity.toInitialChunkDataNbt();
             this.blockEntities.add(compoundTag);
         }
     }

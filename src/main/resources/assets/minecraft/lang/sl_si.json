@@ -4151,6 +4151,7 @@
   "selectWorld.mapType.normal": "Navaden",
   "selectWorld.moreWorldOptions": "Več možnosti sveta...",
   "selectWorld.newWorld": "Nov svet",
+  "selectWorld.pre_worldheight": "Nalaganje starih svetov je začasno onemogočeno.",
   "selectWorld.recreate": "Poustvari",
   "selectWorld.recreate.customized.text": "Prilagojeni svetovi v tej različici Minecrafta niso več podprti. Lahko poskusimo ustvariti svet z istim semenom in lastnostmi, ampak prilagoditve terena bodo izgubljene. Opravičujemo se za to nevšečnost!",
   "selectWorld.recreate.customized.title": "Prilagojeni svetovi niso več podprti",

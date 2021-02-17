@@ -46,7 +46,7 @@ public class BlockStateArgument implements Predicate<CachedBlockPosition> {
         }
 
         BlockEntity blockEntity = cachedBlockPosition.getBlockEntity();
-        return blockEntity != null && NbtHelper.matches(this.data, blockEntity.toTag(new CompoundTag()), true);
+        return blockEntity != null && NbtHelper.matches(this.data, blockEntity.writeNbt(new CompoundTag()), true);
     }
 
     public boolean setBlockState(ServerWorld serverWorld, BlockPos blockPos, int i) {
@@ -66,7 +66,7 @@ public class BlockStateArgument implements Predicate<CachedBlockPosition> {
                 compoundTag.putInt("x", blockPos.getX());
                 compoundTag.putInt("y", blockPos.getY());
                 compoundTag.putInt("z", blockPos.getZ());
-                blockEntity.fromTag(compoundTag);
+                blockEntity.readNbt(compoundTag);
             }
         }
 

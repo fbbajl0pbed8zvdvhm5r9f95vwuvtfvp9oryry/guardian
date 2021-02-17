@@ -102,7 +102,7 @@ public class ItemPredicate {
         }
 
         if (this.enchantments.length > 0) {
-            Map<Enchantment, Integer> map = EnchantmentHelper.fromTag(stack.getEnchantments());
+            Map<Enchantment, Integer> map = EnchantmentHelper.fromNbt(stack.getEnchantments());
 
             for (EnchantmentPredicate enchantmentPredicate : this.enchantments) {
                 if (!enchantmentPredicate.test(map)) {
@@ -112,7 +112,7 @@ public class ItemPredicate {
         }
 
         if (this.storedEnchantments.length > 0) {
-            Map<Enchantment, Integer> map2 = EnchantmentHelper.fromTag(EnchantedBookItem.getEnchantmentTag(stack));
+            Map<Enchantment, Integer> map2 = EnchantmentHelper.fromNbt(EnchantedBookItem.getEnchantmentNbt(stack));
 
             for (EnchantmentPredicate enchantmentPredicate2 : this.storedEnchantments) {
                 if (!enchantmentPredicate2.test(map2)) {

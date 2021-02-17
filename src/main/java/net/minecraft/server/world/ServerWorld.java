@@ -32,6 +32,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5838;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -152,7 +153,7 @@ public class ServerWorld extends World implements StructureWorldAccess {
     private final EntityList entityList = new EntityList();
     private final ServerEntityManager<Entity> entityManager;
     public boolean savingDisabled;
-    private float playersSleepingPercentage;
+    private final class_5838 field_28859;
     private int idleTimeout;
     private final PortalForcer portalForcer;
     private final ServerTickScheduler<Block> blockTickScheduler = new ServerTickScheduler<>(
@@ -213,9 +214,9 @@ public class ServerWorld extends World implements StructureWorldAccess {
         this.portalForcer = new PortalForcer(this);
         this.calculateAmbientDarkness();
         this.initWeatherGradients();
-        this.getWorldBorder().setMaxWorldBorderRadius(server.getMaxWorldBorderRadius());
+        this.getWorldBorder().setMaxRadius(server.getMaxWorldBorderRadius());
         this.raidManager = this.getPersistentStateManager()
-            .getOrCreate(compoundTag -> RaidManager.fromTag(this, compoundTag), () -> new RaidManager(this), RaidManager.nameFor(this.getDimension()));
+            .getOrCreate(compoundTag -> RaidManager.fromNbt(this, compoundTag), () -> new RaidManager(this), RaidManager.nameFor(this.getDimension()));
         if (!server.isSinglePlayer()) {
             properties.setGameMode(server.getDefaultGameMode());
         }
@@ -228,6 +229,8 @@ public class ServerWorld extends World implements StructureWorldAccess {
         } else {
             this.enderDragonFight = null;
         }
+
+        this.field_28859 = new class_5838();
     }
 
     public void setWeather(int clearDuration, int rainDuration, boolean raining, boolean thundering) {
@@ -338,7 +341,7 @@ public class ServerWorld extends World implements StructureWorldAccess {
         }
 
         int l = this.getGameRules().getInt(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
-        if (this.playersSleepingPercentage > 0.0F && this.playersSleepingPercentage >= l && this.getPlayersSleepingPercentage(true) >= l) {
+        if (this.field_28859.method_33812(l) && this.field_28859.method_33813(l, this.players)) {
             if (this.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)) {
                 long m = this.properties.getTimeOfDay() + 24000L;
                 this.setTimeOfDay(m - m % 24000L);
@@ -439,7 +442,7 @@ public class ServerWorld extends World implements StructureWorldAccess {
     }
 
     private void wakeSleepingPlayers() {
-        this.playersSleepingPercentage = 0.0F;
+        this.field_28859.method_33811();
         this.players.stream().filter(LivingEntity::isSleeping).collect(Collectors.toList()).forEach(player -> player.wakeUp(false, false));
     }
 
@@ -576,57 +579,26 @@ public class ServerWorld extends World implements StructureWorldAccess {
 
     private void handleSleeping() {
         if (this.isSleepingEnabled()) {
-            int i = this.getGameRules().getInt(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
-            Text text;
-            if (this.playersSleepingPercentage >= i) {
-                text = new TranslatableText("sleep.skipping_night");
-            } else {
-                int j = 0;
-                int k = 0;
-
-                for (ServerPlayerEntity serverPlayerEntity : this.players) {
-                    if (!serverPlayerEntity.isSpectator()) {
-                        k++;
-                        if (serverPlayerEntity.isSleeping()) {
-                            j++;
-                        }
-                    }
+            if (!this.getServer().isSinglePlayer() || this.getServer().isRemote()) {
+                int i = this.getGameRules().getInt(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
+                Text text;
+                if (this.field_28859.method_33812(i)) {
+                    text = new TranslatableText("sleep.skipping_night");
+                } else {
+                    text = new TranslatableText("sleep.players_sleeping", this.field_28859.method_33815(), this.field_28859.method_33816(i));
                 }
 
-                k = Math.max(k * i / 100, 1);
-                text = new TranslatableText("sleep.players_sleeping", j, k);
-            }
-
-            for (ServerPlayerEntity serverPlayerEntity2 : this.players) {
-                serverPlayerEntity2.sendMessage(text, true);
+                for (ServerPlayerEntity serverPlayerEntity : this.players) {
+                    serverPlayerEntity.sendMessage(text, true);
+                }
             }
         }
     }
 
     public void updateSleepingPlayers() {
-        if (!this.players.isEmpty()) {
-            float f = this.playersSleepingPercentage;
-            this.playersSleepingPercentage = this.getPlayersSleepingPercentage(false);
-            if (f != this.playersSleepingPercentage) {
-                this.handleSleeping();
-            }
+        if (!this.players.isEmpty() && this.field_28859.method_33814(this.players)) {
+            this.handleSleeping();
         }
-    }
-
-    private float getPlayersSleepingPercentage(boolean longEnough) {
-        int i = 0;
-        int j = 0;
-
-        for (ServerPlayerEntity serverPlayerEntity : this.players) {
-            if (!serverPlayerEntity.isSpectator()) {
-                i++;
-                if (longEnough ? serverPlayerEntity.isSleepingLongEnough() : serverPlayerEntity.isSleeping()) {
-                    j++;
-                }
-            }
-        }
-
-        return i == 0 ? 0.0F : 100.0F * j / i;
     }
 
     public ServerScoreboard getScoreboard() {
@@ -718,7 +690,7 @@ public class ServerWorld extends World implements StructureWorldAccess {
 
     private void saveLevel() {
         if (this.enderDragonFight != null) {
-            this.server.getSaveProperties().setDragonFight(this.enderDragonFight.toTag());
+            this.server.getSaveProperties().setDragonFight(this.enderDragonFight.toNbt());
         }
 
         this.getChunkManager().getPersistentStateManager().save();
