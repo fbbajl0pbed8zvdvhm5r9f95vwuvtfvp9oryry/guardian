@@ -48,6 +48,16 @@ public class WorldgenRandom extends Random implements RandomSource {
         return o;
     }
 
+    public long setBaseStoneSeed(long l, int i, int j, int k) {
+        this.setSeed(l);
+        long m = this.nextLong();
+        long n = this.nextLong();
+        long o = this.nextLong();
+        long p = i * m ^ j * n ^ k * o ^ l;
+        this.setSeed(p);
+        return p;
+    }
+
     public long setLargeFeatureWithSalt(long l, int i, int j, int k) {
         long m = i * 341873128712L + j * 132897987541L + l + k;
         this.setSeed(m);

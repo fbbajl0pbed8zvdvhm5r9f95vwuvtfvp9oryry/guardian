@@ -4151,6 +4151,7 @@
   "selectWorld.mapType.normal": "Normal",
   "selectWorld.moreWorldOptions": "Más opciones del mundo...",
   "selectWorld.newWorld": "Mundo nuevo",
+  "selectWorld.pre_worldheight": "Cargando mundos viejos está temporalmente deshabilitado.",
   "selectWorld.recreate": "Rehacer",
   "selectWorld.recreate.customized.text": "Los mundos personalizados no son compatibles con esta versión de Minecraft. Podemos intentar rehacerlo usando la misma semilla y las mismas propiedades. Eso sí, va a ser como los mundos normales. ¡Lamentamos las molestias!",
   "selectWorld.recreate.customized.title": "Los mundos personalizados ya no son compatibles",

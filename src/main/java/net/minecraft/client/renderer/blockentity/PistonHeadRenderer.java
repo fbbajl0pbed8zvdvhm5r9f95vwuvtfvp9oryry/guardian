@@ -80,5 +80,10 @@ public class PistonHeadRenderer implements BlockEntityRenderer<PistonMovingBlock
                 i
             );
     }
+
+    @Override
+    public int getViewDistance() {
+        return 68;
+    }
 }
 
