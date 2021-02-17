@@ -9,6 +9,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.feature.NoiseEffect;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.feature.structures.JigsawJunction;
 import net.minecraft.world.level.levelgen.feature.structures.StructureTemplatePool;
@@ -76,7 +77,7 @@ public class Beardifier {
         this.junctionIterator = this.junctions.iterator();
     }
 
-    protected double beardify(int i, int j, int k) {
+    protected double beardifyOrBury(int i, int j, int k) {
         double d = 0.0;
 
         while (this.pieceIterator.hasNext()) {
@@ -89,7 +90,12 @@ public class Beardifier {
                         + (structurePiece instanceof PoolElementStructurePiece ? ((PoolElementStructurePiece)structurePiece).getGroundLevelDelta() : 0)
                 );
             int n = Math.max(0, Math.max(boundingBox.z0 - k, k - boundingBox.z1));
-            d += getContribution(l, m, n) * 0.8;
+            NoiseEffect noiseEffect = structurePiece.getNoiseEffect();
+            if (noiseEffect == NoiseEffect.BURY) {
+                d += getBuryContribution(l, m, n);
+            } else if (noiseEffect == NoiseEffect.BEARD) {
+                d += getBeardContribution(l, m, n) * 0.8;
+            }
         }
 
         this.pieceIterator.back(this.rigids.size());
@@ -99,14 +105,19 @@ public class Beardifier {
             int o = i - jigsawJunction.getSourceX();
             int p = j - jigsawJunction.getSourceGroundY();
             int q = k - jigsawJunction.getSourceZ();
-            d += getContribution(o, p, q) * 0.4;
+            d += getBeardContribution(o, p, q) * 0.4;
         }
 
         this.junctionIterator.back(this.junctions.size());
         return d;
     }
 
-    private static double getContribution(int i, int j, int k) {
+    private static double getBuryContribution(int i, int j, int k) {
+        double d = Mth.length(i, j / 2.0, k);
+        return Mth.clampedMap(d, 0.0, 6.0, 1.0, 0.0);
+    }
+
+    private static double getBeardContribution(int i, int j, int k) {
         int l = i + 12;
         int m = j + 12;
         int n = k + 12;

@@ -4151,6 +4151,7 @@
   "selectWorld.mapType.normal": "Bình thường",
   "selectWorld.moreWorldOptions": "Tùy chọn thế giới khác...",
   "selectWorld.newWorld": "Thế giới mới",
+  "selectWorld.pre_worldheight": "Việc tải thế giới cũ đang tạm thời bị vô hiệu hóa.",
   "selectWorld.recreate": "Tái tạo",
   "selectWorld.recreate.customized.text": "Thế giới tuỳ chỉnh hiện không còn được hỗ trợ trong phiên bản Minecraft này. Chúng tôi có thể thử tái tạo nó với cùng hạt giống và thuộc tính, nhưng mọi tuỳ chỉnh địa hình sẽ bị mất. Rất xin lỗi vì sự bất tiện này!",
   "selectWorld.recreate.customized.title": "Thế giới tuỳ chỉnh hiện không còn được hỗ trợ",

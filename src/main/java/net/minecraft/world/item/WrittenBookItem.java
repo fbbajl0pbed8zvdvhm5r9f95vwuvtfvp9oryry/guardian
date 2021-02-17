@@ -55,8 +55,8 @@ public class WrittenBookItem extends Item {
 
     @Override
     public Component getName(ItemStack itemStack) {
-        if (itemStack.hasTag()) {
-            CompoundTag compoundTag = itemStack.getTag();
+        CompoundTag compoundTag = itemStack.getTag();
+        if (compoundTag != null) {
             String string = compoundTag.getString("title");
             if (!StringUtil.isNullOrEmpty(string)) {
                 return new TextComponent(string);
@@ -113,24 +113,33 @@ public class WrittenBookItem extends Item {
             ListTag listTag = compoundTag.getList("pages", 8);
 
             for (int i = 0; i < listTag.size(); i++) {
-                String string = listTag.getString(i);
-
-                Component component2;
-                try {
-                    component2 = Component.Serializer.fromJsonLenient(string);
-                    component2 = ComponentUtils.updateForEntity(commandSourceStack, component2, player, 0);
-                } catch (Exception exception) {
-                    component2 = new TextComponent(string);
-                }
-
-                listTag.set(i, StringTag.valueOf(Component.Serializer.toJson(component2)));
+                listTag.set(i, StringTag.valueOf(resolvePage(commandSourceStack, player, listTag.getString(i))));
             }
 
-            compoundTag.put("pages", listTag);
+            if (compoundTag.contains("filtered_pages", 10)) {
+                CompoundTag compoundTag2 = compoundTag.getCompound("filtered_pages");
+
+                for (String string : compoundTag2.getAllKeys()) {
+                    compoundTag2.putString(string, resolvePage(commandSourceStack, player, compoundTag2.getString(string)));
+                }
+            }
+
             return true;
         } else {
             return false;
         }
+    }
+
+    private static String resolvePage(@Nullable CommandSourceStack commandSourceStack, @Nullable Player player, String string) {
+        Component component2;
+        try {
+            component2 = Component.Serializer.fromJsonLenient(string);
+            component2 = ComponentUtils.updateForEntity(commandSourceStack, component2, player, 0);
+        } catch (Exception exception) {
+            component2 = new TextComponent(string);
+        }
+
+        return Component.Serializer.toJson(component2);
     }
 
     @Override

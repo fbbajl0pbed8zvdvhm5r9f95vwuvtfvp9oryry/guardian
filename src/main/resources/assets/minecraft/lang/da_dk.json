@@ -4151,6 +4151,7 @@
   "selectWorld.mapType.normal": "Normal",
   "selectWorld.moreWorldOptions": "Flere verdensindstillinger...",
   "selectWorld.newWorld": "Ny verden",
+  "selectWorld.pre_worldheight": "Indlæsning af gamle verdener er midlertidigt deaktiveret.",
   "selectWorld.recreate": "Genskab",
   "selectWorld.recreate.customized.text": "Brugertilpasset verdener er ikke længere understøttet i denne version af Minecraft. Vi kan prøve at genskabe den med de samme egenskaber og seed, men alt Brugertilpasset terræn vil blive tabt. Vi undskylder for ulejlighed!",
   "selectWorld.recreate.customized.title": "Brugertilpasset verdener er ikke længere understøttet",

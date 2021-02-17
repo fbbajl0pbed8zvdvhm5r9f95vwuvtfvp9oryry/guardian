@@ -563,6 +563,10 @@ public class Mth {
         return f + (float)random.nextGaussian() * g;
     }
 
+    public static double length(int i, double d, int j) {
+        return sqrt(i * i + d * d + j * j);
+    }
+
     static {
         for (int i = 0; i < 257; i++) {
             double d = i / 256.0;

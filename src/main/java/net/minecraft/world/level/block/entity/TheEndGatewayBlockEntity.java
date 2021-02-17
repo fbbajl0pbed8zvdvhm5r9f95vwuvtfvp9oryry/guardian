@@ -70,12 +70,6 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         this.exactTeleport = compoundTag.getBoolean("ExactTeleport");
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public double getViewDistance() {
-        return 256.0;
-    }
-
     public static void beamAnimationTick(Level level, BlockPos blockPos, BlockState blockState, TheEndGatewayBlockEntity theEndGatewayBlockEntity) {
         theEndGatewayBlockEntity.age++;
         if (theEndGatewayBlockEntity.isCoolingDown()) {
@@ -117,12 +111,6 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return this.teleportCooldown > 0;
     }
 
-    @Nullable
-    @Override
-    public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 8, this.getUpdateTag());
-    }
-
     @Environment(EnvType.CLIENT)
     public float getSpawnPercent(float f) {
         return Mth.clamp(((float)this.age + f) / 200.0F, 0.0F, 1.0F);
@@ -131,6 +119,12 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     @Environment(EnvType.CLIENT)
     public float getCooldownPercent(float f) {
         return 1.0F - Mth.clamp((this.teleportCooldown - f) / 40.0F, 0.0F, 1.0F);
+    }
+
+    @Nullable
+    @Override
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return new ClientboundBlockEntityDataPacket(this.worldPosition, 8, this.getUpdateTag());
     }
 
     @Override
@@ -295,6 +289,11 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         Feature.END_GATEWAY.configured(endGatewayConfiguration).place(serverLevel, serverLevel.getChunkSource().getGenerator(), new Random(), blockPos);
     }
 
+    public void setExitPosition(BlockPos blockPos, boolean bl) {
+        this.exactTeleport = bl;
+        this.exitPortal = blockPos;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(Direction direction) {
@@ -310,11 +309,6 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         }
 
         return i;
-    }
-
-    public void setExitPosition(BlockPos blockPos, boolean bl) {
-        this.exactTeleport = bl;
-        this.exitPortal = blockPos;
     }
 }
 

@@ -4151,6 +4151,7 @@
   "selectWorld.mapType.normal": "Normaal",
   "selectWorld.moreWorldOptions": "Meer wereldinstellingen...",
   "selectWorld.newWorld": "Nieuwe wereld",
+  "selectWorld.pre_worldheight": "Loading of old worlds is temporarily disabled.",
   "selectWorld.recreate": "Hercreëren",
   "selectWorld.recreate.customized.text": "Aangepaste werelden worden niet langer ondersteund in deze versie van Minecraft. We kunnen proberen de wereld opnieuw te creëren met dezelfde beginwaarde en eigenschappen, maar terreinaanpassingen gaan verloren. Het spijt ons voor het ongemak!",
   "selectWorld.recreate.customized.title": "Aangepaste werelden worden niet langer ondersteund",
