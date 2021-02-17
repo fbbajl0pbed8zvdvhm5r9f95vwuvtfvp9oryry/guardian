@@ -1,27 +1,28 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
-import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.BiFunction;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 
 public class RangeDecoratorConfiguration implements DecoratorConfiguration {
     public static final Codec<RangeDecoratorConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.INT.fieldOf("bottom_offset").orElse(0).forGetter((rangeDecoratorConfiguration) -> {
-            return rangeDecoratorConfiguration.bottomOffset;
-        }), Codec.INT.fieldOf("top_offset").orElse(0).forGetter((rangeDecoratorConfiguration) -> {
-            return rangeDecoratorConfiguration.topOffset;
-        }), Codec.INT.fieldOf("maximum").orElse(0).forGetter((rangeDecoratorConfiguration) -> {
-            return rangeDecoratorConfiguration.maximum;
-        })).apply(instance, (Function3)(RangeDecoratorConfiguration::new));
+        return instance.group(VerticalAnchor.CODEC.fieldOf("bottom_inclusive").forGetter(RangeDecoratorConfiguration::bottomInclusive), VerticalAnchor.CODEC.fieldOf("top_inclusive").forGetter(RangeDecoratorConfiguration::topInclusive)).apply(instance, (BiFunction)(RangeDecoratorConfiguration::new));
     });
-    public final int bottomOffset;
-    public final int topOffset;
-    public final int maximum;
+    private final VerticalAnchor bottomInclusive;
+    private final VerticalAnchor topInclusive;
 
-    public RangeDecoratorConfiguration(int i, int j, int k) {
-        this.bottomOffset = i;
-        this.topOffset = j;
-        this.maximum = k;
+    public RangeDecoratorConfiguration(VerticalAnchor verticalAnchor, VerticalAnchor verticalAnchor2) {
+        this.bottomInclusive = verticalAnchor;
+        this.topInclusive = verticalAnchor2;
+    }
+
+    public VerticalAnchor bottomInclusive() {
+        return this.bottomInclusive;
+    }
+
+    public VerticalAnchor topInclusive() {
+        return this.topInclusive;
     }
 }
 

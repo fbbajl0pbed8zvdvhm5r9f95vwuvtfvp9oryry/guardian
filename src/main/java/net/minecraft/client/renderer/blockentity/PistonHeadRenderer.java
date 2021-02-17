@@ -64,5 +64,9 @@ public class PistonHeadRenderer implements BlockEntityRenderer<PistonMovingBlock
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(renderType);
         this.blockRenderer.getModelRenderer().tesselateBlock(level, this.blockRenderer.getBlockModel(blockState), blockState, blockPos, poseStack, vertexConsumer, bl, new Random(), blockState.getSeed(blockPos), i);
     }
+
+    public int getViewDistance() {
+        return 68;
+    }
 }
 

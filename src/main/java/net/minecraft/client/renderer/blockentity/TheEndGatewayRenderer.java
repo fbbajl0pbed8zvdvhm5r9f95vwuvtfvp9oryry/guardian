@@ -39,5 +39,9 @@ public class TheEndGatewayRenderer extends TheEndPortalRenderer<TheEndGatewayBlo
     protected float getOffset() {
         return 1.0F;
     }
+
+    public int getViewDistance() {
+        return 256;
+    }
 }
 

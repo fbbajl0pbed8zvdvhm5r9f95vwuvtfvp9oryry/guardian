@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -84,17 +85,16 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
         int p = (int)((double)NativeImage.getB(m) * 0.4);
         int q = NativeImage.combine(0, p, o, n);
         int r = true;
+        FormattedCharSequence[] formattedCharSequences = signBlockEntity.getRenderMessages(Minecraft.getInstance().isTextFilteringEnabled(), (component) -> {
+            List<FormattedCharSequence> list = this.font.split(component, 90);
+            return list.isEmpty() ? FormattedCharSequence.EMPTY : (FormattedCharSequence)list.get(0);
+        });
 
         for(int s = 0; s < 4; ++s) {
-            FormattedCharSequence formattedCharSequence = signBlockEntity.getRenderMessage(s, (component) -> {
-                List<FormattedCharSequence> list = this.font.split(component, 90);
-                return list.isEmpty() ? FormattedCharSequence.EMPTY : (FormattedCharSequence)list.get(0);
-            });
-            if (formattedCharSequence != null) {
-                float t = (float)(-this.font.width(formattedCharSequence) / 2);
-                int u = (Boolean)blockState.getValue(SignBlock.LIT) ? 15728880 : i;
-                this.font.drawInBatch((FormattedCharSequence)formattedCharSequence, t, (float)(s * 10 - 20), q, false, poseStack.last().pose(), multiBufferSource, false, 0, u);
-            }
+            FormattedCharSequence formattedCharSequence = formattedCharSequences[s];
+            float t = (float)(-this.font.width(formattedCharSequence) / 2);
+            int u = (Boolean)blockState.getValue(SignBlock.LIT) ? 15728880 : i;
+            this.font.drawInBatch((FormattedCharSequence)formattedCharSequence, t, (float)(s * 10 - 20), q, false, poseStack.last().pose(), multiBufferSource, false, 0, u);
         }
 
         poseStack.popPose();

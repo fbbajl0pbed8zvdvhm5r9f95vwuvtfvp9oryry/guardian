@@ -661,7 +661,7 @@ public class Options {
                 playerModelPart = (PlayerModelPart)var2.next();
             }
 
-            this.minecraft.player.connection.send((Packet)(new ServerboundClientInformationPacket(this.languageCode, this.renderDistance, this.chatVisibility, this.chatColors, i, this.mainHand)));
+            this.minecraft.player.connection.send((Packet)(new ServerboundClientInformationPacket(this.languageCode, this.renderDistance, this.chatVisibility, this.chatColors, i, this.mainHand, this.minecraft.isTextFilteringEnabled())));
         }
 
     }

@@ -60,11 +60,6 @@ public class StructureBlockEntity extends BlockEntity {
         this.mode = (StructureMode)blockState.getValue(StructureBlock.MODE);
     }
 
-    @Environment(EnvType.CLIENT)
-    public double getViewDistance() {
-        return 96.0;
-    }
-
     public CompoundTag save(CompoundTag compoundTag) {
         super.save(compoundTag);
         compoundTag.putString("name", this.getStructureName());

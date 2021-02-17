@@ -55,10 +55,6 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
 
     }
 
-    public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        growColumn(level, blockPos.above(), getDrag(level, blockPos.below()));
-    }
-
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         growColumn(serverLevel, blockPos.above(), getDrag(serverLevel, blockPos));
     }
@@ -68,8 +64,11 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
     }
 
     public static void growColumn(LevelAccessor levelAccessor, BlockPos blockPos, boolean bl) {
-        if (canExistIn(levelAccessor, blockPos)) {
-            levelAccessor.setBlock(blockPos, (BlockState)Blocks.BUBBLE_COLUMN.defaultBlockState().setValue(DRAG_DOWN, bl), 2);
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+
+        while(canExistIn(levelAccessor, mutableBlockPos)) {
+            levelAccessor.setBlock(mutableBlockPos, (BlockState)Blocks.BUBBLE_COLUMN.defaultBlockState().setValue(DRAG_DOWN, bl), 2);
+            mutableBlockPos.move(Direction.UP);
         }
 
     }

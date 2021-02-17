@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -33,7 +34,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
-import net.minecraft.network.protocol.game.ClientboundChatPacket;
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
@@ -506,15 +506,20 @@ public abstract class PlayerList {
     }
 
     public void broadcastAll(Packet<?> packet) {
-        for(int i = 0; i < this.players.size(); ++i) {
-            ((ServerPlayer)this.players.get(i)).connection.send(packet);
+        Iterator var2 = this.players.iterator();
+
+        while(var2.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var2.next();
+            serverPlayer.connection.send(packet);
         }
 
     }
 
     public void broadcastAll(Packet<?> packet, ResourceKey<Level> resourceKey) {
-        for(int i = 0; i < this.players.size(); ++i) {
-            ServerPlayer serverPlayer = (ServerPlayer)this.players.get(i);
+        Iterator var3 = this.players.iterator();
+
+        while(var3.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var3.next();
             if (serverPlayer.level.dimension() == resourceKey) {
                 serverPlayer.connection.send(packet);
             }
@@ -747,7 +752,27 @@ public abstract class PlayerList {
 
     public void broadcastMessage(Component component, ChatType chatType, UUID uUID) {
         this.server.sendMessage(component, uUID);
-        this.broadcastAll(new ClientboundChatPacket(component, chatType, uUID));
+        Iterator var4 = this.players.iterator();
+
+        while(var4.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var4.next();
+            serverPlayer.sendMessage(component, chatType, uUID);
+        }
+
+    }
+
+    public void broadcastMessage(Component component, Function<ServerPlayer, Component> function, ChatType chatType, UUID uUID) {
+        this.server.sendMessage(component, uUID);
+        Iterator var5 = this.players.iterator();
+
+        while(var5.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var5.next();
+            Component component2 = (Component)function.apply(serverPlayer);
+            if (component2 != null) {
+                serverPlayer.sendMessage(component2, chatType, uUID);
+            }
+        }
+
     }
 
     public ServerStatsCounter getPlayerStats(Player player) {

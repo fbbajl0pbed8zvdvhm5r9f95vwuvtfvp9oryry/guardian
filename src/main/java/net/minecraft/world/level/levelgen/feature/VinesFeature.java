@@ -22,20 +22,24 @@ public class VinesFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel worldGenLevel = featurePlaceContext.level();
         BlockPos blockPos = featurePlaceContext.origin();
         BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+        BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
 
         for(int i = 64; i < 384; ++i) {
             mutableBlockPos.set(blockPos);
             mutableBlockPos.move(random.nextInt(4) - random.nextInt(4), 0, random.nextInt(4) - random.nextInt(4));
             mutableBlockPos.setY(i);
             if (worldGenLevel.isEmptyBlock(mutableBlockPos)) {
-                Direction[] var7 = DIRECTIONS;
-                int var8 = var7.length;
+                Direction[] var8 = DIRECTIONS;
+                int var9 = var8.length;
 
-                for(int var9 = 0; var9 < var8; ++var9) {
-                    Direction direction = var7[var9];
-                    if (direction != Direction.DOWN && VineBlock.isAcceptableNeighbour(worldGenLevel, mutableBlockPos, direction)) {
-                        worldGenLevel.setBlock(mutableBlockPos, (BlockState)Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(direction), true), 2);
-                        break;
+                for(int var10 = 0; var10 < var9; ++var10) {
+                    Direction direction = var8[var10];
+                    if (direction != Direction.DOWN) {
+                        mutableBlockPos2.setWithOffset(mutableBlockPos, direction);
+                        if (VineBlock.isAcceptableNeighbour(worldGenLevel, mutableBlockPos2, direction)) {
+                            worldGenLevel.setBlock(mutableBlockPos, (BlockState)Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(direction), true), 2);
+                            break;
+                        }
                     }
                 }
             }

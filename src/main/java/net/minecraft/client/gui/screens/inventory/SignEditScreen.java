@@ -44,11 +44,11 @@ public class SignEditScreen extends Screen {
     private SignRenderer.SignModel signModel;
     private final String[] messages;
 
-    public SignEditScreen(SignBlockEntity signBlockEntity) {
+    public SignEditScreen(SignBlockEntity signBlockEntity, boolean bl) {
         super(new TranslatableComponent("sign.edit"));
-        IntStream var10001 = IntStream.range(0, 4);
-        signBlockEntity.getClass();
-        this.messages = (String[])var10001.mapToObj(signBlockEntity::getMessage).map(Component::getString).toArray((i) -> {
+        this.messages = (String[])IntStream.range(0, 4).mapToObj((i) -> {
+            return signBlockEntity.getMessage(i, bl);
+        }).map(Component::getString).toArray((i) -> {
             return new String[i];
         });
         this.sign = signBlockEntity;

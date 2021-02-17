@@ -76,7 +76,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         super(thread, registryHolder, levelStorageAccess, worldData, packRepository, Proxy.NO_PROXY, dataFixer, serverResources, minecraftSessionService, gameProfileRepository, gameProfileCache, chunkProgressListenerFactory);
         this.settings = dedicatedServerSettings;
         this.rconConsoleSource = new RconConsoleSource(this);
-        this.textFilterClient = null;
+        this.textFilterClient = TextFilterClient.createFromConfig(dedicatedServerSettings.getProperties().textFilteringConfig);
     }
 
     public boolean initServer() throws IOException {
@@ -524,9 +524,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.settings.getProperties().syncChunkWrites;
     }
 
-    @Nullable
     public TextFilter createTextFilterForPlayer(ServerPlayer serverPlayer) {
-        return this.textFilterClient != null ? this.textFilterClient.createContext(serverPlayer.getGameProfile()) : null;
+        return this.textFilterClient != null ? this.textFilterClient.createContext(serverPlayer.getGameProfile()) : TextFilter.DUMMY;
     }
 
     public boolean isResourcePackRequired() {

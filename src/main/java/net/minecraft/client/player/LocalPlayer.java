@@ -530,7 +530,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     public void openTextEdit(SignBlockEntity signBlockEntity) {
-        this.minecraft.setScreen(new SignEditScreen(signBlockEntity));
+        this.minecraft.setScreen(new SignEditScreen(signBlockEntity, this.minecraft.isTextFilteringEnabled()));
     }
 
     public void openMinecartCommandBlock(BaseCommandBlock baseCommandBlock) {

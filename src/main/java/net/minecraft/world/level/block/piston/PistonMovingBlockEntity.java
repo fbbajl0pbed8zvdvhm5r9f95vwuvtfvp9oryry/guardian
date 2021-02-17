@@ -363,10 +363,5 @@ public class PistonMovingBlockEntity extends BlockEntity {
     public long getLastTicked() {
         return this.lastTicked;
     }
-
-    @Environment(EnvType.CLIENT)
-    public double getViewDistance() {
-        return 68.0;
-    }
 }
 

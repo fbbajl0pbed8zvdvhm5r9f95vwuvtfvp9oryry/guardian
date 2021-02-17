@@ -136,5 +136,9 @@ public class StructureBlockRenderer implements BlockEntityRenderer<StructureBloc
     public boolean shouldRenderOffScreen(StructureBlockEntity structureBlockEntity) {
         return true;
     }
+
+    public int getViewDistance() {
+        return 96;
+    }
 }
 
