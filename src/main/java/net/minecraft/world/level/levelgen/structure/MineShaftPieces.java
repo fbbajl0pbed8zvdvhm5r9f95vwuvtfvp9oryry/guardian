@@ -361,7 +361,7 @@ public class MineShaftPieces {
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
-            if (this.edgesLiquidOrFloatingInAir(worldGenLevel, boundingBox)) {
+            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
                 return false;
             }
 
@@ -716,7 +716,7 @@ public class MineShaftPieces {
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
-            if (this.edgesLiquidOrFloatingInAir(worldGenLevel, boundingBox)) {
+            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
                 return false;
             }
 
@@ -875,7 +875,7 @@ public class MineShaftPieces {
             return true;
         }
 
-        protected boolean edgesLiquidOrFloatingInAir(BlockGetter blockGetter, BoundingBox boundingBox) {
+        protected boolean edgesLiquid(BlockGetter blockGetter, BoundingBox boundingBox) {
             int i = Math.max(this.boundingBox.x0 - 1, boundingBox.x0);
             int j = Math.max(this.boundingBox.y0 - 1, boundingBox.y0);
             int k = Math.max(this.boundingBox.z0 - 1, boundingBox.z0);
@@ -883,12 +883,6 @@ public class MineShaftPieces {
             int m = Math.min(this.boundingBox.y1 + 1, boundingBox.y1);
             int n = Math.min(this.boundingBox.z1 + 1, boundingBox.z1);
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-            if (this.air(blockGetter, mutableBlockPos, i, j, k)
-                && this.air(blockGetter, mutableBlockPos, i, j, n)
-                && this.air(blockGetter, mutableBlockPos, l, j, k)
-                && this.air(blockGetter, mutableBlockPos, l, j, n)) {
-                return true;
-            }
 
             for (int o = i; o <= l; o++) {
                 for (int p = k; p <= n; p++) {
@@ -937,11 +931,6 @@ public class MineShaftPieces {
                     worldGenLevel.setBlock(blockPos, blockState, 2);
                 }
             }
-        }
-
-        private boolean air(BlockGetter blockGetter, BlockPos.MutableBlockPos mutableBlockPos, int i, int j, int k) {
-            mutableBlockPos.set(i, j, k);
-            return blockGetter.getBlockState(mutableBlockPos).isAir();
         }
     }
 
@@ -1090,7 +1079,7 @@ public class MineShaftPieces {
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
-            if (this.edgesLiquidOrFloatingInAir(worldGenLevel, boundingBox)) {
+            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
                 return false;
             }
 
@@ -1249,7 +1238,7 @@ public class MineShaftPieces {
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
-            if (this.edgesLiquidOrFloatingInAir(worldGenLevel, boundingBox)) {
+            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
                 return false;
             }
 
