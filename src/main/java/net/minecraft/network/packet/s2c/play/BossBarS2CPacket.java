@@ -1,116 +1,96 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.IOException;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2629$class_5880;
+import net.minecraft.class_2629$class_5881;
+import net.minecraft.class_2629$class_5882;
+import net.minecraft.class_2629$class_5883;
+import net.minecraft.class_2629$class_5884;
+import net.minecraft.class_2629$class_5885;
+import net.minecraft.class_2629$class_5886;
+import net.minecraft.class_2629$class_5887;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.network.Packet;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.text.Text;
 
 public class BossBarS2CPacket implements Packet<ClientPlayPacketListener> {
-    private UUID uuid;
-    private BossBarS2CPacket.Type type;
-    private Text name;
-    private float percent;
-    private BossBar.Color color;
-    private BossBar.Style overlay;
-    private boolean darkenSky;
-    private boolean dragonMusic;
-    private boolean thickenFog;
-
-    public BossBarS2CPacket() {
-    }
-
-    public BossBarS2CPacket(BossBarS2CPacket.Type action, BossBar bossBar) {
-        this.type = action;
-        this.uuid = bossBar.getUuid();
-        this.name = bossBar.getName();
-        this.percent = bossBar.getPercent();
-        this.color = bossBar.getColor();
-        this.overlay = bossBar.getOverlay();
-        this.darkenSky = bossBar.shouldDarkenSky();
-        this.dragonMusic = bossBar.hasDragonMusic();
-        this.thickenFog = bossBar.shouldThickenFog();
-    }
-
-    @Override
-    public void read(PacketByteBuf buf) throws IOException {
-        this.uuid = buf.readUuid();
-        this.type = buf.readEnumConstant(BossBarS2CPacket.Type.class);
-        switch (this.type) {
-            case ADD:
-                this.name = buf.readText();
-                this.percent = buf.readFloat();
-                this.color = buf.readEnumConstant(BossBar.Color.class);
-                this.overlay = buf.readEnumConstant(BossBar.Style.class);
-                this.setFlagBitfield(buf.readUnsignedByte());
-            case REMOVE:
-            default:
-                break;
-            case UPDATE_PROGRESS:
-                this.percent = buf.readFloat();
-                break;
-            case UPDATE_NAME:
-                this.name = buf.readText();
-                break;
-            case UPDATE_STYLE:
-                this.color = buf.readEnumConstant(BossBar.Color.class);
-                this.overlay = buf.readEnumConstant(BossBar.Style.class);
-                break;
-            case UPDATE_PROPERTIES:
-                this.setFlagBitfield(buf.readUnsignedByte());
+    private final UUID uuid;
+    private final class_2629$class_5882 type;
+    private static final class_2629$class_5882 field_29099 = new class_2629$class_5882() {
+        @Override
+        public class_2629$class_5883 method_34105() {
+            return class_2629$class_5883.field_29108;
         }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public void method_34106(UUID uUID, class_2629$class_5881 lvt2) {
+            lvt2.method_34099(uUID);
+        }
+
+        @Override
+        public void method_34107(PacketByteBuf packetByteBuf) {
+        }
+    };
+
+    private BossBarS2CPacket(UUID uUID, class_2629$class_5882 lvt2) {
+        this.uuid = uUID;
+        this.type = lvt2;
     }
 
-    private void setFlagBitfield(int i) {
-        this.darkenSky = (i & 1) > 0;
-        this.dragonMusic = (i & 2) > 0;
-        this.thickenFog = (i & 4) > 0;
+    public BossBarS2CPacket(PacketByteBuf packetByteBuf) {
+        this.uuid = packetByteBuf.readUuid();
+        class_2629$class_5883 enum_ = packetByteBuf.readEnumConstant(class_2629$class_5883.class);
+        this.type = (class_2629$class_5882)class_2629$class_5883.method_34109(enum_).apply(packetByteBuf);
+    }
+
+    public static BossBarS2CPacket method_34089(BossBar bossBar) {
+        return new BossBarS2CPacket(bossBar.getUuid(), new class_2629$class_5880(bossBar));
+    }
+
+    public static BossBarS2CPacket method_34090(UUID uUID) {
+        return new BossBarS2CPacket(uUID, field_29099);
+    }
+
+    public static BossBarS2CPacket method_34094(BossBar bossBar) {
+        return new BossBarS2CPacket(bossBar.getUuid(), new class_2629$class_5885(bossBar.getPercent()));
+    }
+
+    public static BossBarS2CPacket method_34096(BossBar bossBar) {
+        return new BossBarS2CPacket(bossBar.getUuid(), new class_2629$class_5884(bossBar.getName()));
+    }
+
+    public static BossBarS2CPacket method_34097(BossBar bossBar) {
+        return new BossBarS2CPacket(bossBar.getUuid(), new class_2629$class_5887(bossBar.getColor(), bossBar.getOverlay()));
+    }
+
+    public static BossBarS2CPacket method_34098(BossBar bossBar) {
+        return new BossBarS2CPacket(
+            bossBar.getUuid(), new class_2629$class_5886(bossBar.shouldDarkenSky(), bossBar.hasDragonMusic(), bossBar.shouldThickenFog())
+        );
     }
 
     @Override
-    public void write(PacketByteBuf buf) throws IOException {
+    public void write(PacketByteBuf buf) {
         buf.writeUuid(this.uuid);
-        buf.writeEnumConstant(this.type);
-        switch (this.type) {
-            case ADD:
-                buf.writeText(this.name);
-                buf.writeFloat(this.percent);
-                buf.writeEnumConstant(this.color);
-                buf.writeEnumConstant(this.overlay);
-                buf.writeByte(this.getFlagBitfield());
-            case REMOVE:
-            default:
-                break;
-            case UPDATE_PROGRESS:
-                buf.writeFloat(this.percent);
-                break;
-            case UPDATE_NAME:
-                buf.writeText(this.name);
-                break;
-            case UPDATE_STYLE:
-                buf.writeEnumConstant(this.color);
-                buf.writeEnumConstant(this.overlay);
-                break;
-            case UPDATE_PROPERTIES:
-                buf.writeByte(this.getFlagBitfield());
-        }
+        buf.writeEnumConstant(this.type.method_34105());
+        this.type.method_34107(buf);
     }
 
-    private int getFlagBitfield() {
+    private static int method_34095(boolean bl, boolean bl2, boolean bl3) {
         int i = 0;
-        if (this.darkenSky) {
+        if (bl) {
             i |= 1;
         }
 
-        if (this.dragonMusic) {
+        if (bl2) {
             i |= 2;
         }
 
-        if (this.thickenFog) {
+        if (bl3) {
             i |= 4;
         }
 
@@ -122,57 +102,8 @@ public class BossBarS2CPacket implements Packet<ClientPlayPacketListener> {
     }
 
     @Environment(EnvType.CLIENT)
-    public UUID getUuid() {
-        return this.uuid;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public BossBarS2CPacket.Type getType() {
-        return this.type;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Text getName() {
-        return this.name;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getPercent() {
-        return this.percent;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public BossBar.Color getColor() {
-        return this.color;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public BossBar.Style getOverlay() {
-        return this.overlay;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean shouldDarkenSky() {
-        return this.darkenSky;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hasDragonMusic() {
-        return this.dragonMusic;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean shouldThickenFog() {
-        return this.thickenFog;
-    }
-
-    public enum Type {
-        ADD,
-        REMOVE,
-        UPDATE_PROGRESS,
-        UPDATE_NAME,
-        UPDATE_STYLE,
-        UPDATE_PROPERTIES;
+    public void method_34091(class_2629$class_5881 lvt1) {
+        this.type.method_34106(this.uuid, lvt1);
     }
 }
 

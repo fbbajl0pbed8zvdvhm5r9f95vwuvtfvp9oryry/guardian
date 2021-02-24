@@ -19,6 +19,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -27,6 +28,22 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2703$class_5893;
+import net.minecraft.class_5888;
+import net.minecraft.class_5889;
+import net.minecraft.class_5890;
+import net.minecraft.class_5891;
+import net.minecraft.class_5892;
+import net.minecraft.class_5894;
+import net.minecraft.class_5895;
+import net.minecraft.class_5896;
+import net.minecraft.class_5897;
+import net.minecraft.class_5898;
+import net.minecraft.class_5899;
+import net.minecraft.class_5900;
+import net.minecraft.class_5903;
+import net.minecraft.class_5904;
+import net.minecraft.class_5905;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BannerBlockEntity;
@@ -140,7 +157,6 @@ import net.minecraft.network.packet.s2c.play.ChunkDeltaUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkLoadDistanceS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkRenderDistanceCenterS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseScreenS2CPacket;
-import net.minecraft.network.packet.s2c.play.CombatEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandTreeS2CPacket;
 import net.minecraft.network.packet.s2c.play.ConfirmScreenActionS2CPacket;
@@ -209,14 +225,11 @@ import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.network.packet.s2c.play.SynchronizeRecipesS2CPacket;
 import net.minecraft.network.packet.s2c.play.SynchronizeTagsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TagQueryResponseS2CPacket;
-import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
-import net.minecraft.network.packet.s2c.play.TitleS2CPacket;
 import net.minecraft.network.packet.s2c.play.UnloadChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.UnlockRecipesS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.VibrationS2CPacket;
-import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.particle.ParticleTypes;
@@ -239,7 +252,6 @@ import net.minecraft.stat.Stat;
 import net.minecraft.stat.StatHandler;
 import net.minecraft.tag.RequiredTagListRegistry;
 import net.minecraft.tag.TagManager;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
@@ -263,6 +275,7 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.Vibration;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.source.BiomeArray;
+import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkNibbleArray;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.light.LightingProvider;
@@ -527,11 +540,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     @Override
     public void onEntitiesDestroy(EntitiesDestroyS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-
-        for (int i = 0; i < packet.getEntityIds().length; i++) {
-            int j = packet.getEntityIds()[i];
-            this.world.removeEntity(j, Entity.RemovalReason.DISCARDED);
-        }
+        packet.getEntityIds().forEach(i -> this.world.removeEntity(i, Entity.RemovalReason.DISCARDED));
     }
 
     @Override
@@ -619,9 +628,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         int i = packet.getX();
         int j = packet.getZ();
-        BiomeArray biomeArray = packet.getBiomeArray() == null
-            ? null
-            : new BiomeArray(this.registryManager.get(Registry.BIOME_KEY), this.world, packet.getBiomeArray());
+        BiomeArray biomeArray = new BiomeArray(this.registryManager.get(Registry.BIOME_KEY), this.world, packet.getBiomeArray());
         WorldChunk worldChunk = this.world
             .getChunkManager()
             .loadChunkFromPacket(i, j, biomeArray, packet.getReadBuffer(), packet.getHeightmaps(), packet.getVerticalStripBitmask());
@@ -1413,16 +1420,22 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     }
 
     @Override
-    public void onCombatEvent(CombatEventS2CPacket packet) {
+    public void method_34073(class_5890 packet) {
+    }
+
+    @Override
+    public void method_34074(class_5891 packet) {
+    }
+
+    @Override
+    public void method_34075(class_5892 packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        if (packet.type == CombatEventS2CPacket.Type.ENTITY_DIED) {
-            Entity entity = this.world.getEntityById(packet.entityId);
-            if (entity == this.client.player) {
-                if (this.client.player.showsDeathScreen()) {
-                    this.client.openScreen(new DeathScreen(packet.deathMessage, this.world.getLevelProperties().isHardcore()));
-                } else {
-                    this.client.player.requestRespawn();
-                }
+        Entity entity = this.world.getEntityById(packet.method_34144());
+        if (entity == this.client.player) {
+            if (this.client.player.showsDeathScreen()) {
+                this.client.openScreen(new DeathScreen(packet.method_34145(), this.world.getLevelProperties().isHardcore()));
+            } else {
+                this.client.player.requestRespawn();
             }
         }
     }
@@ -1444,35 +1457,78 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     }
 
     @Override
-    public void onWorldBorder(WorldBorderS2CPacket packet) {
+    public void method_34072(class_5889 packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        packet.apply(this.world.getWorldBorder());
+        WorldBorder worldBorder = this.world.getWorldBorder();
+        worldBorder.setCenter(packet.method_34124(), packet.method_34125());
+        long l = packet.method_34128();
+        if (l > 0L) {
+            worldBorder.interpolateSize(packet.method_34127(), packet.method_34126(), l);
+        } else {
+            worldBorder.setSize(packet.method_34126());
+        }
+
+        worldBorder.setMaxRadius(packet.method_34129());
+        worldBorder.setWarningBlocks(packet.method_34131());
+        worldBorder.setWarningTime(packet.method_34130());
     }
 
     @Override
-    public void onTitle(TitleS2CPacket packet) {
+    public void method_34077(class_5895 packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        TitleS2CPacket.Action action = packet.getAction();
-        Text text = null;
-        Text text2 = null;
-        Text text3 = packet.getText() != null ? packet.getText() : LiteralText.EMPTY;
-        switch (action) {
-            case TITLE:
-                text = text3;
-                break;
-            case SUBTITLE:
-                text2 = text3;
-                break;
-            case ACTIONBAR:
-                this.client.inGameHud.setOverlayMessage(text3, false);
-                return;
-            case RESET:
-                this.client.inGameHud.setTitles(null, null, -1, -1, -1);
-                this.client.inGameHud.setDefaultTitleFade();
-                return;
-        }
+        this.world.getWorldBorder().setCenter(packet.method_34158(), packet.method_34157());
+    }
 
-        this.client.inGameHud.setTitles(text, text2, packet.getFadeInTicks(), packet.getStayTicks(), packet.getFadeOutTicks());
+    @Override
+    public void method_34078(class_5896 packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        this.world.getWorldBorder().interpolateSize(packet.method_34160(), packet.method_34161(), packet.method_34162());
+    }
+
+    @Override
+    public void method_34079(class_5897 packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        this.world.getWorldBorder().setSize(packet.method_34164());
+    }
+
+    @Override
+    public void method_34081(class_5899 packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        this.world.getWorldBorder().setWarningBlocks(packet.method_34168());
+    }
+
+    @Override
+    public void method_34080(class_5898 packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        this.world.getWorldBorder().setWarningTime(packet.method_34166());
+    }
+
+    @Override
+    public void method_34071(class_5888 packet) {
+        this.client.inGameHud.method_34003();
+        if (packet.method_34116()) {
+            this.client.inGameHud.setDefaultTitleFade();
+        }
+    }
+
+    @Override
+    public void method_34076(class_5894 packet) {
+        this.client.inGameHud.setOverlayMessage(packet.method_34155(), false);
+    }
+
+    @Override
+    public void method_34083(class_5904 packet) {
+        this.client.inGameHud.method_34004(packet.method_34192());
+    }
+
+    @Override
+    public void method_34082(class_5903 packet) {
+        this.client.inGameHud.method_34002(packet.method_34190());
+    }
+
+    @Override
+    public void method_34084(class_5905 packet) {
+        this.client.inGameHud.method_34001(packet.method_34194(), packet.method_34195(), packet.method_34196());
     }
 
     @Override
@@ -1495,12 +1551,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
 
         for (PlayerListS2CPacket.Entry entry : packet.getEntries()) {
-            if (packet.getAction() == PlayerListS2CPacket.Action.REMOVE_PLAYER) {
+            if (packet.getAction() == class_2703$class_5893.field_29140) {
                 this.client.getSocialInteractionsManager().setPlayerOffline(entry.getProfile().getId());
                 this.playerListEntries.remove(entry.getProfile().getId());
             } else {
                 PlayerListEntry playerListEntry = this.playerListEntries.get(entry.getProfile().getId());
-                if (packet.getAction() == PlayerListS2CPacket.Action.ADD_PLAYER) {
+                if (packet.getAction() == class_2703$class_5893.field_29136) {
                     playerListEntry = new PlayerListEntry(entry);
                     this.playerListEntries.put(playerListEntry.getProfile().getId(), playerListEntry);
                     this.client.getSocialInteractionsManager().setPlayerOnline(playerListEntry);
@@ -1508,18 +1564,18 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
 
                 if (playerListEntry != null) {
                     switch (packet.getAction()) {
-                        case ADD_PLAYER:
+                        case field_29136:
                             playerListEntry.setGameMode(entry.getGameMode());
                             playerListEntry.setLatency(entry.getLatency());
                             playerListEntry.setDisplayName(entry.getDisplayName());
                             break;
-                        case UPDATE_GAME_MODE:
+                        case field_29137:
                             playerListEntry.setGameMode(entry.getGameMode());
                             break;
-                        case UPDATE_LATENCY:
+                        case field_29138:
                             playerListEntry.setLatency(entry.getLatency());
                             break;
-                        case UPDATE_DISPLAY_NAME:
+                        case field_29139:
                             playerListEntry.setDisplayName(entry.getDisplayName());
                     }
                 }
@@ -1736,7 +1792,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         try {
             packetByteBuf = packet.getData();
             if (CustomPayloadS2CPacket.BRAND.equals(identifier)) {
-                this.client.player.setServerBrand(packetByteBuf.readString(32767));
+                this.client.player.setServerBrand(packetByteBuf.readString());
             } else if (CustomPayloadS2CPacket.DEBUG_PATH.equals(identifier)) {
                 int i = packetByteBuf.readInt();
                 float f = packetByteBuf.readFloat();
@@ -1746,18 +1802,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 long l = packetByteBuf.readVarLong();
                 BlockPos blockPos = packetByteBuf.readBlockPos();
                 ((NeighborUpdateDebugRenderer)this.client.debugRenderer.neighborUpdateDebugRenderer).addNeighborUpdate(l, blockPos);
-            } else if (CustomPayloadS2CPacket.DEBUG_CAVES.equals(identifier)) {
-                BlockPos blockPos2 = packetByteBuf.readBlockPos();
-                int j = packetByteBuf.readInt();
-                List<BlockPos> list = Lists.newArrayList();
-                List<Float> list2 = Lists.newArrayList();
-
-                for (int k = 0; k < j; k++) {
-                    list.add(packetByteBuf.readBlockPos());
-                    list2.add(packetByteBuf.readFloat());
-                }
-
-                this.client.debugRenderer.caveDebugRenderer.method_3704(blockPos2, list, list2);
             } else if (CustomPayloadS2CPacket.DEBUG_STRUCTURES.equals(identifier)) {
                 DimensionType dimensionType = this.registryManager.get(Registry.DIMENSION_TYPE_KEY).get(packetByteBuf.readIdentifier());
                 BlockBox blockBox = new BlockBox(
@@ -1768,12 +1812,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                     packetByteBuf.readInt(),
                     packetByteBuf.readInt()
                 );
-                int m = packetByteBuf.readInt();
-                List<BlockBox> list3 = Lists.newArrayList();
-                List<Boolean> list4 = Lists.newArrayList();
+                int j = packetByteBuf.readInt();
+                List<BlockBox> list = Lists.newArrayList();
+                List<Boolean> list2 = Lists.newArrayList();
 
-                for (int n = 0; n < m; n++) {
-                    list3.add(
+                for (int k = 0; k < j; k++) {
+                    list.add(
                         new BlockBox(
                             packetByteBuf.readInt(),
                             packetByteBuf.readInt(),
@@ -1783,10 +1827,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                             packetByteBuf.readInt()
                         )
                     );
-                    list4.add(packetByteBuf.readBoolean());
+                    list2.add(packetByteBuf.readBoolean());
                 }
 
-                this.client.debugRenderer.structureDebugRenderer.method_3871(blockBox, list3, list4, dimensionType);
+                this.client.debugRenderer.structureDebugRenderer.method_3871(blockBox, list, list2, dimensionType);
             } else if (CustomPayloadS2CPacket.DEBUG_WORLDGEN_ATTEMPT.equals(identifier)) {
                 ((WorldGenAttemptDebugRenderer)this.client.debugRenderer.worldGenAttemptDebugRenderer)
                     .method_3872(
@@ -1798,49 +1842,49 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                         packetByteBuf.readFloat()
                     );
             } else if (CustomPayloadS2CPacket.DEBUG_VILLAGE_SECTIONS.equals(identifier)) {
-                int o = packetByteBuf.readInt();
+                int m = packetByteBuf.readInt();
 
-                for (int p = 0; p < o; p++) {
+                for (int n = 0; n < m; n++) {
                     this.client.debugRenderer.villageSectionsDebugRenderer.addSection(packetByteBuf.readChunkSectionPos());
                 }
 
-                int q = packetByteBuf.readInt();
+                int o = packetByteBuf.readInt();
 
-                for (int r = 0; r < q; r++) {
+                for (int p = 0; p < o; p++) {
                     this.client.debugRenderer.villageSectionsDebugRenderer.removeSection(packetByteBuf.readChunkSectionPos());
                 }
             } else if (CustomPayloadS2CPacket.DEBUG_POI_ADDED.equals(identifier)) {
-                BlockPos blockPos3 = packetByteBuf.readBlockPos();
+                BlockPos blockPos2 = packetByteBuf.readBlockPos();
                 String string = packetByteBuf.readString();
-                int s = packetByteBuf.readInt();
-                VillageDebugRenderer.PointOfInterest pointOfInterest = new VillageDebugRenderer.PointOfInterest(blockPos3, string, s);
+                int q = packetByteBuf.readInt();
+                VillageDebugRenderer.PointOfInterest pointOfInterest = new VillageDebugRenderer.PointOfInterest(blockPos2, string, q);
                 this.client.debugRenderer.villageDebugRenderer.addPointOfInterest(pointOfInterest);
             } else if (CustomPayloadS2CPacket.DEBUG_POI_REMOVED.equals(identifier)) {
-                BlockPos blockPos4 = packetByteBuf.readBlockPos();
-                this.client.debugRenderer.villageDebugRenderer.removePointOfInterest(blockPos4);
+                BlockPos blockPos3 = packetByteBuf.readBlockPos();
+                this.client.debugRenderer.villageDebugRenderer.removePointOfInterest(blockPos3);
             } else if (CustomPayloadS2CPacket.DEBUG_POI_TICKET_COUNT.equals(identifier)) {
-                BlockPos blockPos5 = packetByteBuf.readBlockPos();
-                int t = packetByteBuf.readInt();
-                this.client.debugRenderer.villageDebugRenderer.setFreeTicketCount(blockPos5, t);
+                BlockPos blockPos4 = packetByteBuf.readBlockPos();
+                int r = packetByteBuf.readInt();
+                this.client.debugRenderer.villageDebugRenderer.setFreeTicketCount(blockPos4, r);
             } else if (CustomPayloadS2CPacket.DEBUG_GOAL_SELECTOR.equals(identifier)) {
-                BlockPos blockPos6 = packetByteBuf.readBlockPos();
-                int u = packetByteBuf.readInt();
-                int v = packetByteBuf.readInt();
-                List<GoalSelectorDebugRenderer.GoalSelector> list5 = Lists.newArrayList();
+                BlockPos blockPos5 = packetByteBuf.readBlockPos();
+                int s = packetByteBuf.readInt();
+                int t = packetByteBuf.readInt();
+                List<GoalSelectorDebugRenderer.GoalSelector> list3 = Lists.newArrayList();
 
-                for (int w = 0; w < v; w++) {
-                    int x = packetByteBuf.readInt();
+                for (int u = 0; u < t; u++) {
+                    int v = packetByteBuf.readInt();
                     boolean bl = packetByteBuf.readBoolean();
                     String string2 = packetByteBuf.readString(255);
-                    list5.add(new GoalSelectorDebugRenderer.GoalSelector(blockPos6, x, string2, bl));
+                    list3.add(new GoalSelectorDebugRenderer.GoalSelector(blockPos5, v, string2, bl));
                 }
 
-                this.client.debugRenderer.goalSelectorDebugRenderer.setGoalSelectorList(u, list5);
+                this.client.debugRenderer.goalSelectorDebugRenderer.setGoalSelectorList(s, list3);
             } else if (CustomPayloadS2CPacket.DEBUG_RAIDS.equals(identifier)) {
-                int y = packetByteBuf.readInt();
+                int w = packetByteBuf.readInt();
                 Collection<BlockPos> collection = Lists.newArrayList();
 
-                for (int z = 0; z < y; z++) {
+                for (int x = 0; x < w; x++) {
                     collection.add(packetByteBuf.readBlockPos());
                 }
 
@@ -1851,12 +1895,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 double g = packetByteBuf.readDouble();
                 Position position = new PositionImpl(d, e, g);
                 UUID uUID = packetByteBuf.readUuid();
-                int ab = packetByteBuf.readInt();
+                int y = packetByteBuf.readInt();
                 String string3 = packetByteBuf.readString();
                 String string4 = packetByteBuf.readString();
-                int bb = packetByteBuf.readInt();
+                int z = packetByteBuf.readInt();
                 float h = packetByteBuf.readFloat();
-                float cb = packetByteBuf.readFloat();
+                float ab = packetByteBuf.readFloat();
                 String string5 = packetByteBuf.readString();
                 boolean bl2 = packetByteBuf.readBoolean();
                 Path path2;
@@ -1867,120 +1911,120 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 }
 
                 boolean bl3 = packetByteBuf.readBoolean();
-                VillageDebugRenderer.Brain brain = new VillageDebugRenderer.Brain(uUID, ab, string3, string4, bb, h, cb, position, string5, path2, bl3);
+                VillageDebugRenderer.Brain brain = new VillageDebugRenderer.Brain(uUID, y, string3, string4, z, h, ab, position, string5, path2, bl3);
+                int bb = packetByteBuf.readInt();
+
+                for (int cb = 0; cb < bb; cb++) {
+                    String string6 = packetByteBuf.readString();
+                    brain.field_18927.add(string6);
+                }
+
                 int db = packetByteBuf.readInt();
 
                 for (int eb = 0; eb < db; eb++) {
-                    String string6 = packetByteBuf.readString();
-                    brain.field_18927.add(string6);
+                    String string7 = packetByteBuf.readString();
+                    brain.field_18928.add(string7);
                 }
 
                 int fb = packetByteBuf.readInt();
 
                 for (int gb = 0; gb < fb; gb++) {
-                    String string7 = packetByteBuf.readString();
-                    brain.field_18928.add(string7);
+                    String string8 = packetByteBuf.readString();
+                    brain.field_19374.add(string8);
                 }
 
                 int hb = packetByteBuf.readInt();
 
                 for (int ib = 0; ib < hb; ib++) {
-                    String string8 = packetByteBuf.readString();
-                    brain.field_19374.add(string8);
+                    BlockPos blockPos6 = packetByteBuf.readBlockPos();
+                    brain.pointsOfInterest.add(blockPos6);
                 }
 
                 int jb = packetByteBuf.readInt();
 
                 for (int kb = 0; kb < jb; kb++) {
                     BlockPos blockPos7 = packetByteBuf.readBlockPos();
-                    brain.pointsOfInterest.add(blockPos7);
+                    brain.field_25287.add(blockPos7);
                 }
 
                 int lb = packetByteBuf.readInt();
 
                 for (int mb = 0; mb < lb; mb++) {
-                    BlockPos blockPos8 = packetByteBuf.readBlockPos();
-                    brain.field_25287.add(blockPos8);
-                }
-
-                int nb = packetByteBuf.readInt();
-
-                for (int ob = 0; ob < nb; ob++) {
                     String string9 = packetByteBuf.readString();
                     brain.field_19375.add(string9);
                 }
 
                 this.client.debugRenderer.villageDebugRenderer.addBrain(brain);
             } else if (CustomPayloadS2CPacket.DEBUG_BEE.equals(identifier)) {
+                double nb = packetByteBuf.readDouble();
+                double ob = packetByteBuf.readDouble();
                 double pb = packetByteBuf.readDouble();
-                double qb = packetByteBuf.readDouble();
-                double rb = packetByteBuf.readDouble();
-                Position position2 = new PositionImpl(pb, qb, rb);
+                Position position2 = new PositionImpl(nb, ob, pb);
                 UUID uUID2 = packetByteBuf.readUuid();
-                int sb = packetByteBuf.readInt();
+                int qb = packetByteBuf.readInt();
                 boolean bl4 = packetByteBuf.readBoolean();
-                BlockPos blockPos9 = null;
+                BlockPos blockPos8 = null;
                 if (bl4) {
-                    blockPos9 = packetByteBuf.readBlockPos();
+                    blockPos8 = packetByteBuf.readBlockPos();
                 }
 
                 boolean bl5 = packetByteBuf.readBoolean();
-                BlockPos blockPos10 = null;
+                BlockPos blockPos9 = null;
                 if (bl5) {
-                    blockPos10 = packetByteBuf.readBlockPos();
+                    blockPos9 = packetByteBuf.readBlockPos();
                 }
 
-                int tb = packetByteBuf.readInt();
+                int rb = packetByteBuf.readInt();
                 boolean bl6 = packetByteBuf.readBoolean();
                 Path path4 = null;
                 if (bl6) {
                     path4 = Path.fromBuffer(packetByteBuf);
                 }
 
-                BeeDebugRenderer.Bee bee = new BeeDebugRenderer.Bee(uUID2, sb, position2, path4, blockPos9, blockPos10, tb);
-                int ub = packetByteBuf.readInt();
+                BeeDebugRenderer.Bee bee = new BeeDebugRenderer.Bee(uUID2, qb, position2, path4, blockPos8, blockPos9, rb);
+                int sb = packetByteBuf.readInt();
 
-                for (int vb = 0; vb < ub; vb++) {
+                for (int tb = 0; tb < sb; tb++) {
                     String string10 = packetByteBuf.readString();
                     bee.labels.add(string10);
                 }
 
-                int wb = packetByteBuf.readInt();
+                int ub = packetByteBuf.readInt();
 
-                for (int xb = 0; xb < wb; xb++) {
-                    BlockPos blockPos11 = packetByteBuf.readBlockPos();
-                    bee.blacklist.add(blockPos11);
+                for (int vb = 0; vb < ub; vb++) {
+                    BlockPos blockPos10 = packetByteBuf.readBlockPos();
+                    bee.blacklist.add(blockPos10);
                 }
 
                 this.client.debugRenderer.beeDebugRenderer.addBee(bee);
             } else if (CustomPayloadS2CPacket.DEBUG_HIVE.equals(identifier)) {
-                BlockPos blockPos12 = packetByteBuf.readBlockPos();
+                BlockPos blockPos11 = packetByteBuf.readBlockPos();
                 String string11 = packetByteBuf.readString();
-                int yb = packetByteBuf.readInt();
-                int zb = packetByteBuf.readInt();
+                int wb = packetByteBuf.readInt();
+                int xb = packetByteBuf.readInt();
                 boolean bl7 = packetByteBuf.readBoolean();
-                BeeDebugRenderer.Hive hive = new BeeDebugRenderer.Hive(blockPos12, string11, yb, zb, bl7, this.world.getTime());
+                BeeDebugRenderer.Hive hive = new BeeDebugRenderer.Hive(blockPos11, string11, wb, xb, bl7, this.world.getTime());
                 this.client.debugRenderer.beeDebugRenderer.addHive(hive);
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_CLEAR.equals(identifier)) {
                 this.client.debugRenderer.gameTestDebugRenderer.clear();
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_ADD_MARKER.equals(identifier)) {
-                BlockPos blockPos13 = packetByteBuf.readBlockPos();
-                int ac = packetByteBuf.readInt();
+                BlockPos blockPos12 = packetByteBuf.readBlockPos();
+                int yb = packetByteBuf.readInt();
                 String string12 = packetByteBuf.readString();
-                int bc = packetByteBuf.readInt();
-                this.client.debugRenderer.gameTestDebugRenderer.addMarker(blockPos13, ac, string12, bc);
+                int zb = packetByteBuf.readInt();
+                this.client.debugRenderer.gameTestDebugRenderer.addMarker(blockPos12, yb, string12, zb);
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_EVENT.equals(identifier)) {
                 GameEvent gameEvent = Registry.GAME_EVENT.get(new Identifier(packetByteBuf.readString()));
-                BlockPos blockPos14 = packetByteBuf.readBlockPos();
-                this.client.debugRenderer.gameEventDebugRenderer.method_33087(gameEvent, blockPos14);
+                BlockPos blockPos13 = packetByteBuf.readBlockPos();
+                this.client.debugRenderer.gameEventDebugRenderer.method_33087(gameEvent, blockPos13);
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_EVENT_LISTENERS.equals(identifier)) {
                 Identifier identifier2 = packetByteBuf.readIdentifier();
                 PositionSource positionSource = Registry.POSITION_SOURCE_TYPE
                     .getOrEmpty(identifier2)
                     .orElseThrow(() -> new IllegalArgumentException("Unknown position source type " + identifier2))
                     .readFromBuf(packetByteBuf);
-                int cc = packetByteBuf.readVarInt();
-                this.client.debugRenderer.gameEventDebugRenderer.method_33088(positionSource, cc);
+                int ac = packetByteBuf.readVarInt();
+                this.client.debugRenderer.gameEventDebugRenderer.method_33088(positionSource, ac);
             } else {
                 LOGGER.warn("Unknown custom packed identifier: {}", identifier);
             }
@@ -2035,47 +2079,47 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     }
 
     @Override
-    public void onTeam(TeamS2CPacket packet) {
+    public void onTeam(class_5900 packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         Scoreboard scoreboard = this.world.getScoreboard();
+        class_5900.class_5901 enum_ = packet.method_34176();
         Team team;
-        if (packet.getMode() == 0) {
-            team = scoreboard.addTeam(packet.getTeamName());
+        if (enum_ == class_5900.class_5901.field_29155) {
+            team = scoreboard.addTeam(packet.method_34177());
         } else {
-            team = scoreboard.getTeam(packet.getTeamName());
+            team = scoreboard.getTeam(packet.method_34177());
         }
 
-        if (packet.getMode() == 0 || packet.getMode() == 2) {
-            team.setDisplayName(packet.getDisplayName());
-            team.setColor(packet.getPlayerPrefix());
-            team.setFriendlyFlagsBitwise(packet.getFlags());
-            AbstractTeam.VisibilityRule visibilityRule = AbstractTeam.VisibilityRule.getRule(packet.getNameTagVisibilityRule());
+        Optional<class_5900.class_5902> optional = packet.method_34179();
+        optional.ifPresent(lvt1 -> {
+            team.setDisplayName(lvt1.method_34181());
+            team.setColor(lvt1.method_34184());
+            team.setFriendlyFlagsBitwise(lvt1.method_34183());
+            AbstractTeam.VisibilityRule visibilityRule = AbstractTeam.VisibilityRule.getRule(lvt1.method_34185());
             if (visibilityRule != null) {
                 team.setNameTagVisibilityRule(visibilityRule);
             }
 
-            AbstractTeam.CollisionRule collisionRule = AbstractTeam.CollisionRule.getRule(packet.getCollisionRule());
+            AbstractTeam.CollisionRule collisionRule = AbstractTeam.CollisionRule.getRule(lvt1.method_34186());
             if (collisionRule != null) {
                 team.setCollisionRule(collisionRule);
             }
 
-            team.setPrefix(packet.getPrefix());
-            team.setSuffix(packet.getSuffix());
-        }
-
-        if (packet.getMode() == 0 || packet.getMode() == 3) {
-            for (String string : packet.getPlayerList()) {
+            team.setPrefix(lvt1.method_34187());
+            team.setSuffix(lvt1.method_34188());
+        });
+        class_5900.class_5901 enum_2 = packet.method_34174();
+        if (enum_2 == class_5900.class_5901.field_29155) {
+            for (String string : packet.method_34178()) {
                 scoreboard.addPlayerToTeam(string, team);
             }
-        }
-
-        if (packet.getMode() == 4) {
-            for (String string2 : packet.getPlayerList()) {
+        } else if (enum_2 == class_5900.class_5901.field_29156) {
+            for (String string2 : packet.method_34178()) {
                 scoreboard.removePlayerFromTeam(string2, team);
             }
         }
 
-        if (packet.getMode() == 1) {
+        if (enum_ == class_5900.class_5901.field_29156) {
             scoreboard.removeTeam(team);
         }
     }

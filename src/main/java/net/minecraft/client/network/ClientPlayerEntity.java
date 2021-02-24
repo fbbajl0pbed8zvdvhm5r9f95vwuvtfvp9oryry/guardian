@@ -7,6 +7,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2828$class_5911;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
@@ -257,7 +258,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             } else if (bl4) {
                 this.networkHandler.sendPacket(new PlayerMoveC2SPacket.LookOnly(this.yaw, this.pitch, this.onGround));
             } else if (this.lastOnGround != this.onGround) {
-                this.networkHandler.sendPacket(new PlayerMoveC2SPacket(this.onGround));
+                this.networkHandler.sendPacket(new class_2828$class_5911(this.onGround));
             }
 
             if (bl3) {

@@ -1551,7 +1551,7 @@
   "book.generation.1": "Kobie vom Originol",
   "book.generation.2": "Kobie vonner Kobie",
   "book.generation.3": "Zrissn",
-  "book.invalid.tag": "*Ungüldiche Buchdodn*",
+  "book.invalid.tag": "* Ungüldiche Buchdodn *",
   "book.pageIndicator": "Seide %1$s von %2$s",
   "book.signButton": "Undeschreim",
   "chat.cannotSend": "Chat-Nochrichd konnde nid vesended wern",

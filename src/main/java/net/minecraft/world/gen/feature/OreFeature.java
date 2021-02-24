@@ -1,17 +1,18 @@
 package net.minecraft.world.gen.feature;
 
-import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
 import java.util.BitSet;
 import java.util.Random;
-import java.util.Set;
+import java.util.function.Function;
+import net.minecraft.class_3124$class_5876;
+import net.minecraft.class_5867;
+import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
-import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
@@ -108,46 +109,46 @@ public class OreFeature extends Feature<OreFeatureConfig> {
             }
         }
 
-        Set<ChunkSection> set = Sets.newHashSet();
+        try (class_5867 autoCloseable = new class_5867(world)) {
+            for (int s = 0; s < j; s++) {
+                double t = ds[s * 4 + 3];
+                if (!(t < 0.0)) {
+                    double u = ds[s * 4 + 0];
+                    double v = ds[s * 4 + 1];
+                    double w = ds[s * 4 + 2];
+                    int ab = Math.max(MathHelper.floor(u - t), x);
+                    int bb = Math.max(MathHelper.floor(v - t), y);
+                    int cb = Math.max(MathHelper.floor(w - t), z);
+                    int db = Math.max(MathHelper.floor(u + t), ab);
+                    int eb = Math.max(MathHelper.floor(v + t), bb);
+                    int fb = Math.max(MathHelper.floor(w + t), cb);
 
-        for (int s = 0; s < j; s++) {
-            double t = ds[s * 4 + 3];
-            if (!(t < 0.0)) {
-                double u = ds[s * 4 + 0];
-                double v = ds[s * 4 + 1];
-                double w = ds[s * 4 + 2];
-                int ab = Math.max(MathHelper.floor(u - t), x);
-                int bb = Math.max(MathHelper.floor(v - t), y);
-                int cb = Math.max(MathHelper.floor(w - t), z);
-                int db = Math.max(MathHelper.floor(u + t), ab);
-                int eb = Math.max(MathHelper.floor(v + t), bb);
-                int fb = Math.max(MathHelper.floor(w + t), cb);
+                    for (int gb = ab; gb <= db; gb++) {
+                        double hb = (gb + 0.5 - u) / t;
+                        if (hb * hb < 1.0) {
+                            for (int ib = bb; ib <= eb; ib++) {
+                                double jb = (ib + 0.5 - v) / t;
+                                if (hb * hb + jb * jb < 1.0) {
+                                    for (int kb = cb; kb <= fb; kb++) {
+                                        double lb = (kb + 0.5 - w) / t;
+                                        if (hb * hb + jb * jb + lb * lb < 1.0 && !world.isOutOfHeightLimit(ib)) {
+                                            int mb = gb - x + (ib - y) * horizontalSize + (kb - z) * horizontalSize * verticalSize;
+                                            if (!bitSet.get(mb)) {
+                                                bitSet.set(mb);
+                                                mutable.set(gb, ib, kb);
+                                                ChunkSection chunkSection = autoCloseable.method_33944(mutable);
+                                                int nb = ChunkSectionPos.getLocalCoord(gb);
+                                                int ob = ChunkSectionPos.getLocalCoord(ib);
+                                                int pb = ChunkSectionPos.getLocalCoord(kb);
+                                                BlockState blockState = chunkSection.getBlockState(nb, ob, pb);
 
-                for (int gb = ab; gb <= db; gb++) {
-                    double hb = (gb + 0.5 - u) / t;
-                    if (hb * hb < 1.0) {
-                        for (int ib = bb; ib <= eb; ib++) {
-                            double jb = (ib + 0.5 - v) / t;
-                            if (hb * hb + jb * jb < 1.0) {
-                                for (int kb = cb; kb <= fb; kb++) {
-                                    double lb = (kb + 0.5 - w) / t;
-                                    if (hb * hb + jb * jb + lb * lb < 1.0 && !world.isOutOfHeightLimit(ib)) {
-                                        int mb = gb - x + (ib - y) * horizontalSize + (kb - z) * horizontalSize * verticalSize;
-                                        if (!bitSet.get(mb)) {
-                                            bitSet.set(mb);
-                                            mutable.set(gb, ib, kb);
-                                            Chunk chunk = world.getChunk(ChunkSectionPos.getSectionCoord(gb), ChunkSectionPos.getSectionCoord(kb));
-                                            ChunkSection chunkSection = chunk.getSection(chunk.getSectionIndex(ib));
-                                            if (set.add(chunkSection)) {
-                                                chunkSection.lock();
-                                            }
-
-                                            int nb = ChunkSectionPos.getLocalCoord(gb);
-                                            int ob = ChunkSectionPos.getLocalCoord(ib);
-                                            int pb = ChunkSectionPos.getLocalCoord(kb);
-                                            if (config.target.test(chunkSection.getBlockState(nb, ob, pb), random)) {
-                                                chunkSection.setBlockState(nb, ob, pb, config.state, false);
-                                                i++;
+                                                for (class_3124$class_5876 lvt59 : config.field_29063) {
+                                                    if (method_33983(blockState, autoCloseable::method_33946, random, config, lvt59, mutable)) {
+                                                        chunkSection.setBlockState(nb, ob, pb, lvt59.field_29069, false);
+                                                        i++;
+                                                        break;
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -159,11 +160,30 @@ public class OreFeature extends Feature<OreFeatureConfig> {
             }
         }
 
-        for (ChunkSection chunkSection2 : set) {
-            chunkSection2.unlock();
-        }
-
         return i > 0;
+    }
+
+    public static boolean method_33983(
+        BlockState blockState,
+        Function<BlockPos, BlockState> function,
+        Random random,
+        OreFeatureConfig oreFeatureConfig,
+        class_3124$class_5876 lvt4,
+        BlockPos.Mutable mutable
+    ) {
+        if (!lvt4.field_29068.test(blockState, random)) {
+            return false;
+        } else {
+            return method_33984(random, oreFeatureConfig.field_29064) ? true : !method_33981(function, mutable);
+        }
+    }
+
+    protected static boolean method_33984(Random random, float f) {
+        if (f <= 0.0F) {
+            return true;
+        } else {
+            return f >= 1.0F ? false : random.nextFloat() >= f;
+        }
     }
 }
 
