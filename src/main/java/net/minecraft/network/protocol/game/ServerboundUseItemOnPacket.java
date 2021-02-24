@@ -1,6 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
@@ -9,11 +8,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class ServerboundUseItemOnPacket implements Packet<ServerGamePacketListener> {
-    private BlockHitResult blockHit;
-    private InteractionHand hand;
-
-    public ServerboundUseItemOnPacket() {
-    }
+    private final BlockHitResult blockHit;
+    private final InteractionHand hand;
 
     @Environment(EnvType.CLIENT)
     public ServerboundUseItemOnPacket(InteractionHand interactionHand, BlockHitResult blockHitResult) {
@@ -21,12 +17,12 @@ public class ServerboundUseItemOnPacket implements Packet<ServerGamePacketListen
         this.blockHit = blockHitResult;
     }
 
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public ServerboundUseItemOnPacket(FriendlyByteBuf friendlyByteBuf) {
         this.hand = (InteractionHand)friendlyByteBuf.readEnum(InteractionHand.class);
         this.blockHit = friendlyByteBuf.readBlockHitResult();
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeEnum(this.hand);
         friendlyByteBuf.writeBlockHitResult(this.blockHit);
     }

@@ -53,7 +53,9 @@ import net.minecraft.network.protocol.game.ClientboundOpenBookPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
-import net.minecraft.network.protocol.game.ClientboundPlayerCombatPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatEndPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatEnterPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerLookAtPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
@@ -340,12 +342,12 @@ public class ServerPlayer extends Player implements ContainerListener {
 
     public void onEnterCombat() {
         super.onEnterCombat();
-        this.connection.send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTER_COMBAT));
+        this.connection.send(new ClientboundPlayerCombatEnterPacket());
     }
 
     public void onLeaveCombat() {
         super.onLeaveCombat();
-        this.connection.send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.END_COMBAT));
+        this.connection.send(new ClientboundPlayerCombatEndPacket(this.getCombatTracker()));
     }
 
     protected void onInsideBlock(BlockState blockState) {
@@ -370,7 +372,7 @@ public class ServerPlayer extends Player implements ContainerListener {
         }
 
         if (!this.entitiesToRemove.isEmpty()) {
-            this.connection.send(new ClientboundRemoveEntitiesPacket(this.entitiesToRemove.toIntArray()));
+            this.connection.send(new ClientboundRemoveEntitiesPacket(this.entitiesToRemove));
             this.entitiesToRemove.clear();
         }
 
@@ -475,7 +477,7 @@ public class ServerPlayer extends Player implements ContainerListener {
         boolean bl = this.level.getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES);
         if (bl) {
             Component component = this.getCombatTracker().getDeathMessage();
-            this.connection.send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED, component), (future) -> {
+            this.connection.send(new ClientboundPlayerCombatKillPacket(this.getCombatTracker(), component), (future) -> {
                 if (!future.isSuccess()) {
                     int i = true;
                     String string = component.getString(256);
@@ -483,7 +485,7 @@ public class ServerPlayer extends Player implements ContainerListener {
                     Component component3 = (new TranslatableComponent("death.attack.even_more_magic", new Object[]{this.getDisplayName()})).withStyle((style) -> {
                         return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component2));
                     });
-                    this.connection.send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED, component3));
+                    this.connection.send(new ClientboundPlayerCombatKillPacket(this.getCombatTracker(), component3));
                 }
 
             });
@@ -498,7 +500,7 @@ public class ServerPlayer extends Player implements ContainerListener {
                 this.server.getPlayerList().broadcastMessage(component, ChatType.SYSTEM, Util.NIL_UUID);
             }
         } else {
-            this.connection.send(new ClientboundPlayerCombatPacket(this.getCombatTracker(), ClientboundPlayerCombatPacket.Event.ENTITY_DIED));
+            this.connection.send(new ClientboundPlayerCombatKillPacket(this.getCombatTracker(), TextComponent.EMPTY));
         }
 
         this.removeEntitiesOnShoulder();

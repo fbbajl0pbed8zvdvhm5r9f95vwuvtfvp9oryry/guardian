@@ -1,6 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,23 +8,20 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.Entity;
 
 public class ClientboundSetEntityLinkPacket implements Packet<ClientGamePacketListener> {
-    private int sourceId;
-    private int destId;
-
-    public ClientboundSetEntityLinkPacket() {
-    }
+    private final int sourceId;
+    private final int destId;
 
     public ClientboundSetEntityLinkPacket(Entity entity, @Nullable Entity entity2) {
         this.sourceId = entity.getId();
         this.destId = entity2 != null ? entity2.getId() : 0;
     }
 
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public ClientboundSetEntityLinkPacket(FriendlyByteBuf friendlyByteBuf) {
         this.sourceId = friendlyByteBuf.readInt();
         this.destId = friendlyByteBuf.readInt();
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeInt(this.sourceId);
         friendlyByteBuf.writeInt(this.destId);
     }

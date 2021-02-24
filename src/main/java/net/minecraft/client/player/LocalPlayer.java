@@ -246,7 +246,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             } else if (bl4) {
                 this.connection.send((Packet)(new ServerboundMovePlayerPacket.Rot(this.yRot, this.xRot, this.onGround)));
             } else if (this.lastOnGround != this.onGround) {
-                this.connection.send((Packet)(new ServerboundMovePlayerPacket(this.onGround)));
+                this.connection.send((Packet)(new ServerboundMovePlayerPacket.StatusOnly(this.onGround)));
             }
 
             if (bl3) {

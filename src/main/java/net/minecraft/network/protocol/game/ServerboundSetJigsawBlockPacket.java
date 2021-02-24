@@ -1,6 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -10,15 +9,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 
 public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketListener> {
-    private BlockPos pos;
-    private ResourceLocation name;
-    private ResourceLocation target;
-    private ResourceLocation pool;
-    private String finalState;
-    private JigsawBlockEntity.JointType joint;
-
-    public ServerboundSetJigsawBlockPacket() {
-    }
+    private final BlockPos pos;
+    private final ResourceLocation name;
+    private final ResourceLocation target;
+    private final ResourceLocation pool;
+    private final String finalState;
+    private final JigsawBlockEntity.JointType joint;
 
     @Environment(EnvType.CLIENT)
     public ServerboundSetJigsawBlockPacket(BlockPos blockPos, ResourceLocation resourceLocation, ResourceLocation resourceLocation2, ResourceLocation resourceLocation3, String string, JigsawBlockEntity.JointType jointType) {
@@ -30,16 +26,16 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
         this.joint = jointType;
     }
 
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public ServerboundSetJigsawBlockPacket(FriendlyByteBuf friendlyByteBuf) {
         this.pos = friendlyByteBuf.readBlockPos();
         this.name = friendlyByteBuf.readResourceLocation();
         this.target = friendlyByteBuf.readResourceLocation();
         this.pool = friendlyByteBuf.readResourceLocation();
-        this.finalState = friendlyByteBuf.readUtf(32767);
-        this.joint = (JigsawBlockEntity.JointType)JigsawBlockEntity.JointType.byName(friendlyByteBuf.readUtf(32767)).orElse(JigsawBlockEntity.JointType.ALIGNED);
+        this.finalState = friendlyByteBuf.readUtf();
+        this.joint = (JigsawBlockEntity.JointType)JigsawBlockEntity.JointType.byName(friendlyByteBuf.readUtf()).orElse(JigsawBlockEntity.JointType.ALIGNED);
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeBlockPos(this.pos);
         friendlyByteBuf.writeResourceLocation(this.name);
         friendlyByteBuf.writeResourceLocation(this.target);

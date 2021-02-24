@@ -9,8 +9,9 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.WorldGenerationContext;
 
-public class DecorationContext {
+public class DecorationContext implements WorldGenerationContext {
     private final WorldGenLevel level;
     private final ChunkGenerator generator;
 

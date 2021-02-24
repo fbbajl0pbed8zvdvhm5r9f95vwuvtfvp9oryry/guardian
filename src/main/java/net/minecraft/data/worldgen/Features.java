@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ClampedNormalFloat;
 import net.minecraft.util.UniformFloat;
 import net.minecraft.util.UniformInt;
 import net.minecraft.world.level.block.Blocks;
@@ -202,6 +203,14 @@ public class Features {
     public static final ConfiguredFeature<?, ?> RED_MUSHROOM_GIANT;
     public static final ConfiguredFeature<?, ?> BROWN_MUSHROOM_SWAMP;
     public static final ConfiguredFeature<?, ?> RED_MUSHROOM_SWAMP;
+    public static final ImmutableList<OreConfiguration.TargetBlockState> ORE_IRON_TARGET_LIST;
+    public static final ImmutableList<OreConfiguration.TargetBlockState> ORE_REDSTONE_TARGET_LIST;
+    public static final ImmutableList<OreConfiguration.TargetBlockState> ORE_GOLD_TARGET_LIST;
+    public static final ImmutableList<OreConfiguration.TargetBlockState> ORE_DIAMOND_TARGET_LIST;
+    public static final ImmutableList<OreConfiguration.TargetBlockState> ORE_LAPIS_TARGET_LIST;
+    public static final OreConfiguration ORE_COAL_CONFIG;
+    public static final OreConfiguration ORE_IRON_CONFIG;
+    public static final OreConfiguration ORE_REDSTONE_CONFIG;
     public static final ConfiguredFeature<?, ?> ORE_MAGMA;
     public static final ConfiguredFeature<?, ?> ORE_SOUL_SAND;
     public static final ConfiguredFeature<?, ?> ORE_GOLD_DELTAS;
@@ -215,10 +224,12 @@ public class Features {
     public static final ConfiguredFeature<?, ?> ORE_GRANITE;
     public static final ConfiguredFeature<?, ?> ORE_DIORITE;
     public static final ConfiguredFeature<?, ?> ORE_ANDESITE;
+    public static final ConfiguredFeature<?, ?> ORE_TUFF;
     public static final ConfiguredFeature<?, ?> ORE_COAL_UPPER;
     public static final ConfiguredFeature<?, ?> ORE_COAL_LOWER;
-    public static final ConfiguredFeature<?, ?> ORE_IRON_LOWER;
     public static final ConfiguredFeature<?, ?> ORE_IRON_UPPER;
+    public static final ConfiguredFeature<?, ?> ORE_IRON_MIDDLE;
+    public static final ConfiguredFeature<?, ?> ORE_IRON_LOWER;
     public static final ConfiguredFeature<?, ?> ORE_GOLD_EXTRA;
     public static final ConfiguredFeature<?, ?> ORE_GOLD;
     public static final ConfiguredFeature<?, ?> ORE_REDSTONE;
@@ -361,7 +372,7 @@ public class Features {
         SPRING_CLOSED = register("spring_closed", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.SPRING.configured(Features.Configs.CLOSED_NETHER_SPRING_CONFIG).range(Features.Decorators.RANGE_10_10)).squared()).count(16));
         SPRING_CLOSED_DOUBLE = register("spring_closed_double", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.SPRING.configured(Features.Configs.CLOSED_NETHER_SPRING_CONFIG).range(Features.Decorators.RANGE_10_10)).squared()).count(32));
         SPRING_OPEN = register("spring_open", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.SPRING.configured(new SpringConfiguration(Features.States.LAVA_STATE, false, 4, 1, ImmutableSet.of(Blocks.NETHERRACK))).range(Features.Decorators.RANGE_4_4)).squared()).count(8));
-        SPRING_WATER = register("spring_water", (ConfiguredFeature)((ConfiguredFeature)Feature.SPRING.configured(new SpringConfiguration(Features.States.WATER_STATE, true, 4, 1, ImmutableSet.of(Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE))).decorated(FeatureDecorator.RANGE_BIASED_TO_BOTTOM.configured(new BiasedRangeDecoratorConfiguration(VerticalAnchor.bottom(), VerticalAnchor.top(), 8))).squared()).count(50));
+        SPRING_WATER = register("spring_water", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.SPRING.configured(new SpringConfiguration(Features.States.WATER_STATE, true, 4, 1, ImmutableSet.of(Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE, Blocks.DEEPSLATE, Blocks.TUFF))).range(VerticalAnchor.bottom(), VerticalAnchor.top())).squared()).count(50));
         PILE_HAY = register("pile_hay", Feature.BLOCK_PILE.configured(new BlockPileConfiguration(new RotatedBlockProvider(Blocks.HAY_BLOCK))));
         PILE_MELON = register("pile_melon", Feature.BLOCK_PILE.configured(new BlockPileConfiguration(new SimpleStateProvider(Features.States.MELON))));
         PILE_SNOW = register("pile_snow", Feature.BLOCK_PILE.configured(new BlockPileConfiguration(new SimpleStateProvider(Features.States.SNOW))));
@@ -411,6 +422,14 @@ public class Features {
         RED_MUSHROOM_GIANT = register("red_mushroom_giant", (ConfiguredFeature)RED_MUSHROOM_TAIGA.count(3));
         BROWN_MUSHROOM_SWAMP = register("brown_mushroom_swamp", (ConfiguredFeature)BROWN_MUSHROOM_TAIGA.count(8));
         RED_MUSHROOM_SWAMP = register("red_mushroom_swamp", (ConfiguredFeature)RED_MUSHROOM_TAIGA.count(8));
+        ORE_IRON_TARGET_LIST = ImmutableList.of(OreConfiguration.target(OreConfiguration.Predicates.STONE_ORE_REPLACEABLES, Features.States.IRON_ORE), OreConfiguration.target(OreConfiguration.Predicates.DEEPSLATE_ORE_REPLACEABLES, Features.States.DEEPSLATE_IRON_ORE));
+        ORE_REDSTONE_TARGET_LIST = ImmutableList.of(OreConfiguration.target(OreConfiguration.Predicates.STONE_ORE_REPLACEABLES, Features.States.REDSTONE_ORE), OreConfiguration.target(OreConfiguration.Predicates.DEEPSLATE_ORE_REPLACEABLES, Features.States.DEEPSLATE_REDSTONE_ORE));
+        ORE_GOLD_TARGET_LIST = ImmutableList.of(OreConfiguration.target(OreConfiguration.Predicates.STONE_ORE_REPLACEABLES, Features.States.GOLD_ORE), OreConfiguration.target(OreConfiguration.Predicates.DEEPSLATE_ORE_REPLACEABLES, Features.States.DEEPSLATE_GOLD_ORE));
+        ORE_DIAMOND_TARGET_LIST = ImmutableList.of(OreConfiguration.target(OreConfiguration.Predicates.STONE_ORE_REPLACEABLES, Features.States.DIAMOND_ORE), OreConfiguration.target(OreConfiguration.Predicates.DEEPSLATE_ORE_REPLACEABLES, Features.States.DEEPSLATE_DIAMOND_ORE));
+        ORE_LAPIS_TARGET_LIST = ImmutableList.of(OreConfiguration.target(OreConfiguration.Predicates.STONE_ORE_REPLACEABLES, Features.States.LAPIS_ORE), OreConfiguration.target(OreConfiguration.Predicates.DEEPSLATE_ORE_REPLACEABLES, Features.States.DEEPSLATE_LAPIS_ORE));
+        ORE_COAL_CONFIG = new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.COAL_ORE, 17);
+        ORE_IRON_CONFIG = new OreConfiguration(ORE_IRON_TARGET_LIST, 9);
+        ORE_REDSTONE_CONFIG = new OreConfiguration(ORE_REDSTONE_TARGET_LIST, 8);
         ORE_MAGMA = register("ore_magma", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NETHERRACK, Features.States.MAGMA_BLOCK, 33)).range(VerticalAnchor.absolute(27), VerticalAnchor.absolute(36))).squared()).count(4));
         ORE_SOUL_SAND = register("ore_soul_sand", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NETHERRACK, Features.States.SOUL_SAND, 12)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(31))).squared()).count(12));
         ORE_GOLD_DELTAS = register("ore_gold_deltas", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NETHERRACK, Features.States.NETHER_GOLD_ORE, 10)).range(Features.Decorators.RANGE_10_10)).squared()).count(20));
@@ -423,28 +442,30 @@ public class Features {
         ORE_GRAVEL = register("ore_gravel", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.GRAVEL, 33)).range(VerticalAnchor.absolute(0), VerticalAnchor.top())).squared()).count(12));
         ORE_GRANITE = register("ore_granite", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.GRANITE, 64)).range(VerticalAnchor.absolute(0), VerticalAnchor.absolute(79))).squared()).count(2));
         ORE_DIORITE = register("ore_diorite", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.DIORITE, 64)).range(VerticalAnchor.absolute(0), VerticalAnchor.absolute(79))).squared()).count(2));
-        ORE_ANDESITE = register("ore_andesite", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.ANDESITE, 64)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(79))).squared()).count(4));
-        ORE_COAL_UPPER = register("ore_coal_upper", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.COAL_ORE, 17)).range(VerticalAnchor.absolute(136), VerticalAnchor.top())).squared()).count(30));
-        ORE_COAL_LOWER = register("ore_coal_lower", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.COAL_ORE, 17)).depthAverage(VerticalAnchor.absolute(96), 96)).squared()).count(20));
-        ORE_IRON_LOWER = register("ore_iron_lower", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.IRON_ORE, 9)).depthAverage(VerticalAnchor.absolute(32), 48)).squared()).count(20));
-        ORE_IRON_UPPER = register("ore_iron_upper", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.IRON_ORE, 9)).depthAverage(VerticalAnchor.absolute(256), 128)).squared()).count(40));
-        ORE_GOLD_EXTRA = register("ore_gold_extra", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.GOLD_ORE, 9)).range(VerticalAnchor.absolute(32), VerticalAnchor.absolute(79))).squared()).count(20));
-        ORE_GOLD = register("ore_gold", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.GOLD_ORE, 9)).depthAverage(VerticalAnchor.absolute(-16), 48)).squared()).count(4));
-        ORE_REDSTONE = register("ore_redstone", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.REDSTONE_ORE, 8)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(15))).squared()).count(6));
-        ORE_REDSTONE_LOWER = register("ore_redstone_lower", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.REDSTONE_ORE, 8)).depthAverage(VerticalAnchor.bottom(), 32)).squared()).count(12));
-        ORE_DIAMOND = register("ore_diamond", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.DIAMOND_ORE, 8)).depthAverage(VerticalAnchor.bottom(), 80)).squared()).count(4));
-        ORE_LAPIS = register("ore_lapis", (ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.LAPIS_ORE, 7)).depthAverage(VerticalAnchor.absolute(0), 32)).squared());
-        ORE_LAPIS_BURIED = register("ore_lapis_buried", (ConfiguredFeature)((ConfiguredFeature)Feature.NO_SURFACE_ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.LAPIS_ORE, 7)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(64))).squared());
+        ORE_ANDESITE = register("ore_andesite", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.ANDESITE, 64)).range(VerticalAnchor.absolute(0), VerticalAnchor.absolute(79))).squared()).count(2));
+        ORE_TUFF = register("ore_tuff", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.TUFF, 64)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(0))).squared()).count(2));
+        ORE_COAL_UPPER = register("ore_coal_upper", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(ORE_COAL_CONFIG).range(VerticalAnchor.absolute(136), VerticalAnchor.top())).squared()).count(30));
+        ORE_COAL_LOWER = register("ore_coal_lower", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(ORE_COAL_CONFIG).depthAverage(VerticalAnchor.absolute(96), 96)).squared()).count(20));
+        ORE_IRON_UPPER = register("ore_iron_upper", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(ORE_IRON_CONFIG).depthAverage(VerticalAnchor.absolute(256), 128)).squared()).count(40));
+        ORE_IRON_MIDDLE = register("ore_iron_middle", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(ORE_IRON_CONFIG).depthAverage(VerticalAnchor.absolute(32), 48)).squared()).count(10));
+        ORE_IRON_LOWER = register("ore_iron_lower", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(ORE_IRON_TARGET_LIST, 4)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(-8))).squared()).count(4));
+        ORE_GOLD_EXTRA = register("ore_gold_extra", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(ORE_GOLD_TARGET_LIST, 9)).range(VerticalAnchor.absolute(32), VerticalAnchor.absolute(79))).squared()).count(20));
+        ORE_GOLD = register("ore_gold", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(ORE_GOLD_TARGET_LIST, 9, 0.5F)).depthAverage(VerticalAnchor.absolute(-16), 48)).squared()).count(6));
+        ORE_REDSTONE = register("ore_redstone", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(ORE_REDSTONE_CONFIG).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(15))).squared()).count(6));
+        ORE_REDSTONE_LOWER = register("ore_redstone_lower", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(ORE_REDSTONE_CONFIG).depthAverage(VerticalAnchor.bottom(), 32)).squared()).count(12));
+        ORE_DIAMOND = register("ore_diamond", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(ORE_DIAMOND_TARGET_LIST, 8, 0.5F)).depthAverage(VerticalAnchor.bottom(), 80)).squared()).count(4));
+        ORE_LAPIS = register("ore_lapis", (ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(ORE_LAPIS_TARGET_LIST, 7)).depthAverage(VerticalAnchor.absolute(0), 32)).squared());
+        ORE_LAPIS_BURIED = register("ore_lapis_buried", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.SCATTERED_ORE.configured(new OreConfiguration(ORE_LAPIS_TARGET_LIST, 7, 1.0F)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(64))).squared()).count(2));
         ORE_INFESTED = register("ore_infested", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.INFESTED_STONE, 9)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(63))).squared()).count(14));
         ORE_EMERALD = register("ore_emerald", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.EMERALD_ORE.configured(new ReplaceBlockConfiguration(Features.States.STONE, Features.States.EMERALD_ORE)).depthAverage(VerticalAnchor.absolute(256), 224)).squared()).count(UniformInt.of(6, 16)));
-        ORE_DEBRIS_LARGE = register("ore_debris_large", (ConfiguredFeature)((ConfiguredFeature)Feature.NO_SURFACE_ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NETHER_ORE_REPLACEABLES, Features.States.ANCIENT_DEBRIS, 3)).depthAverage(VerticalAnchor.absolute(16), 8)).squared());
-        ORE_DEBRIS_SMALL = register("ore_debris_small", (ConfiguredFeature)((ConfiguredFeature)Feature.NO_SURFACE_ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NETHER_ORE_REPLACEABLES, Features.States.ANCIENT_DEBRIS, 2)).range(Features.Decorators.RANGE_8_8)).squared());
-        ORE_COPPER = register("ore_copper", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.COPPER_ORE, 10)).depthAverage(VerticalAnchor.absolute(48), 48)).squared()).count(20));
-        DRIPSTONE_CLUSTER_FEATURE = register("dripstone_cluster", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.DRIPSTONE_CLUSTER.configured(new DripstoneClusterConfiguration(12, UniformInt.of(3, 3), UniformInt.of(2, 6), 1, 3, UniformInt.of(2, 2), UniformFloat.of(0.3F, 0.4F), UniformFloat.of(0.1F, 0.9F), 0.1F, 0.3F, 0.1F, 3, 8)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(59))).squared()).count(UniformInt.of(10, 10)));
+        ORE_DEBRIS_LARGE = register("ore_debris_large", (ConfiguredFeature)((ConfiguredFeature)Feature.SCATTERED_ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NETHER_ORE_REPLACEABLES, Features.States.ANCIENT_DEBRIS, 3, 1.0F)).depthAverage(VerticalAnchor.absolute(16), 8)).squared());
+        ORE_DEBRIS_SMALL = register("ore_debris_small", (ConfiguredFeature)((ConfiguredFeature)Feature.SCATTERED_ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NETHER_ORE_REPLACEABLES, Features.States.ANCIENT_DEBRIS, 2, 1.0F)).range(Features.Decorators.RANGE_8_8)).squared());
+        ORE_COPPER = register("ore_copper", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.COPPER_ORE, 10)).depthAverage(VerticalAnchor.absolute(48), 48)).squared()).count(10));
+        DRIPSTONE_CLUSTER_FEATURE = register("dripstone_cluster", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.DRIPSTONE_CLUSTER.configured(new DripstoneClusterConfiguration(12, UniformInt.of(3, 3), UniformInt.of(2, 6), 1, 3, UniformInt.of(2, 2), UniformFloat.of(0.3F, 0.4F), ClampedNormalFloat.of(0.1F, 0.3F, 0.1F, 0.9F), 0.1F, 3, 8)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(59))).squared()).count(UniformInt.of(10, 10)));
         LARGE_DRIPSTONE_FEATURE = register("large_dripstone", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.LARGE_DRIPSTONE.configured(new LargeDripstoneConfiguration(30, UniformInt.of(3, 16), UniformFloat.of(0.4F, 1.6F), 0.33F, UniformFloat.of(0.3F, 0.6F), UniformFloat.of(0.4F, 0.6F), UniformFloat.of(0.0F, 0.3F), 4, 0.6F)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(59))).squared()).count(UniformInt.of(2, 8)));
         SMALL_DRIPSTONE_FEATURE = register("small_dripstone", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.SMALL_DRIPSTONE.configured(new SmallDripstoneConfiguration(5, 10, 2, 0.2F)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(59))).squared()).count(UniformInt.of(40, 80)));
         UNDERWATER_MAGMA = register("underwater_magma", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.UNDERWATER_MAGMA.configured(new UnderwaterMagmaConfiguration(5, 1, 0.5F)).squared()).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(39))).count(UniformInt.of(4, 6)));
-        GLOW_LICHEN = register("glow_lichen", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.GLOW_LICHEN.configured(new GlowLichenConfiguration(20, false, true, true, 0.5F, ImmutableList.of(Blocks.STONE.defaultBlockState(), Blocks.ANDESITE.defaultBlockState(), Blocks.DIORITE.defaultBlockState(), Blocks.GRANITE.defaultBlockState(), Blocks.DRIPSTONE_BLOCK.defaultBlockState(), Blocks.CALCITE.defaultBlockState(), Blocks.TUFF.defaultBlockState(), Blocks.GRIMSTONE.defaultBlockState()))).squared()).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(54))).count(UniformInt.of(20, 20)));
+        GLOW_LICHEN = register("glow_lichen", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.GLOW_LICHEN.configured(new GlowLichenConfiguration(20, false, true, true, 0.5F, ImmutableList.of(Blocks.STONE.defaultBlockState(), Blocks.ANDESITE.defaultBlockState(), Blocks.DIORITE.defaultBlockState(), Blocks.GRANITE.defaultBlockState(), Blocks.DRIPSTONE_BLOCK.defaultBlockState(), Blocks.CALCITE.defaultBlockState(), Blocks.TUFF.defaultBlockState(), Blocks.DEEPSLATE.defaultBlockState()))).squared()).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(54))).count(UniformInt.of(40, 20)));
         CRIMSON_FUNGI = register("crimson_fungi", Feature.HUGE_FUNGUS.configured(HugeFungusConfiguration.HUGE_CRIMSON_FUNGI_NOT_PLANTED_CONFIG).decorated(FeatureDecorator.COUNT_MULTILAYER.configured(new CountConfiguration(8))));
         CRIMSON_FUNGI_PLANTED = register("crimson_fungi_planted", Feature.HUGE_FUNGUS.configured(HugeFungusConfiguration.HUGE_CRIMSON_FUNGI_PLANTED_CONFIG));
         WARPED_FUNGI = register("warped_fungi", Feature.HUGE_FUNGUS.configured(HugeFungusConfiguration.HUGE_WARPED_FUNGI_NOT_PLANTED_CONFIG).decorated(FeatureDecorator.COUNT_MULTILAYER.configured(new CountConfiguration(8))));
@@ -524,7 +545,7 @@ public class Features {
         }, () -> {
             return HUGE_BROWN_MUSHROOM;
         })).decorated(Features.Decorators.HEIGHTMAP_SQUARE));
-        AMETHYST_GEODE = register("amethyst_geode", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.GEODE.configured(new GeodeConfiguration(new GeodeBlockSettings(new SimpleStateProvider(Features.States.AIR), new SimpleStateProvider(Features.States.AMETHYST_BLOCK), new SimpleStateProvider(Features.States.BUDDING_AMETHYST), new SimpleStateProvider(Features.States.CALCITE), new SimpleStateProvider(Features.States.TUFF), ImmutableList.of(Blocks.SMALL_AMETHYST_BUD.defaultBlockState(), Blocks.MEDIUM_AMETHYST_BUD.defaultBlockState(), Blocks.LARGE_AMETHYST_BUD.defaultBlockState(), Blocks.AMETHYST_CLUSTER.defaultBlockState())), new GeodeLayerSettings(1.7, 2.2, 3.2, 4.2), new GeodeCrackSettings(0.95, 2.0, 2), 0.35, 0.083, true, 4, 7, 3, 5, 1, 3, -16, 16, 0.05)).range(VerticalAnchor.aboveBottom(6), VerticalAnchor.absolute(46))).squared()).rarity(30));
+        AMETHYST_GEODE = register("amethyst_geode", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.GEODE.configured(new GeodeConfiguration(new GeodeBlockSettings(new SimpleStateProvider(Features.States.AIR), new SimpleStateProvider(Features.States.AMETHYST_BLOCK), new SimpleStateProvider(Features.States.BUDDING_AMETHYST), new SimpleStateProvider(Features.States.CALCITE), new SimpleStateProvider(Features.States.SMOOTH_BASALT), ImmutableList.of(Blocks.SMALL_AMETHYST_BUD.defaultBlockState(), Blocks.MEDIUM_AMETHYST_BUD.defaultBlockState(), Blocks.LARGE_AMETHYST_BUD.defaultBlockState(), Blocks.AMETHYST_CLUSTER.defaultBlockState())), new GeodeLayerSettings(1.7, 2.2, 3.2, 4.2), new GeodeCrackSettings(0.95, 2.0, 2), 0.35, 0.083, true, 4, 7, 3, 5, 1, 3, -16, 16, 0.05, 1)).range(VerticalAnchor.aboveBottom(6), VerticalAnchor.absolute(46))).squared()).rarity(30));
     }
 
     public static final class Configs {
@@ -551,7 +572,7 @@ public class Features {
             SWEET_BERRY_BUSH_CONFIG = (new RandomPatchConfiguration.GrassConfigurationBuilder(new SimpleStateProvider(Features.States.SWEET_BERRY_BUSH), SimpleBlockPlacer.INSTANCE)).tries(64).whitelist(ImmutableSet.of(Features.States.GRASS_BLOCK.getBlock())).noProjection().build();
             TALL_GRASS_CONFIG = (new RandomPatchConfiguration.GrassConfigurationBuilder(new SimpleStateProvider(Features.States.TALL_GRASS), new DoublePlantPlacer())).tries(64).noProjection().build();
             SUGAR_CANE_CONFIG = (new RandomPatchConfiguration.GrassConfigurationBuilder(new SimpleStateProvider(Features.States.SUGAR_CANE), new ColumnPlacer(2, 2))).tries(20).xspread(4).yspread(0).zspread(4).noProjection().needWater().build();
-            LAVA_SPRING_CONFIG = new SpringConfiguration(Features.States.LAVA_STATE, true, 4, 1, ImmutableSet.of(Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE));
+            LAVA_SPRING_CONFIG = new SpringConfiguration(Features.States.LAVA_STATE, true, 4, 1, ImmutableSet.of(Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE, Blocks.DEEPSLATE, Blocks.TUFF));
             CLOSED_NETHER_SPRING_CONFIG = new SpringConfiguration(Features.States.LAVA_STATE, false, 5, 0, ImmutableSet.of(Blocks.NETHERRACK));
             CRIMSON_FOREST_CONFIG = new BlockPileConfiguration((new WeightedStateProvider()).add(Features.States.CRIMSON_ROOTS, 87).add(Features.States.CRIMSON_FUNGUS, 11).add(Features.States.WARPED_FUNGUS, 1));
             WARPED_FOREST_CONFIG = new BlockPileConfiguration((new WeightedStateProvider()).add(Features.States.WARPED_ROOTS, 85).add(Features.States.CRIMSON_ROOTS, 1).add(Features.States.WARPED_FUNGUS, 13).add(Features.States.CRIMSON_FUNGUS, 1));
@@ -623,10 +644,15 @@ public class Features {
         protected static final BlockState COAL_ORE;
         protected static final BlockState COPPER_ORE;
         protected static final BlockState IRON_ORE;
+        protected static final BlockState DEEPSLATE_IRON_ORE;
         protected static final BlockState GOLD_ORE;
+        protected static final BlockState DEEPSLATE_GOLD_ORE;
         protected static final BlockState REDSTONE_ORE;
+        protected static final BlockState DEEPSLATE_REDSTONE_ORE;
         protected static final BlockState DIAMOND_ORE;
+        protected static final BlockState DEEPSLATE_DIAMOND_ORE;
         protected static final BlockState LAPIS_ORE;
+        protected static final BlockState DEEPSLATE_LAPIS_ORE;
         protected static final BlockState STONE;
         protected static final BlockState EMERALD_ORE;
         protected static final BlockState INFESTED_STONE;
@@ -649,6 +675,7 @@ public class Features {
         protected static final BlockState AMETHYST_BLOCK;
         protected static final BlockState BUDDING_AMETHYST;
         protected static final BlockState CALCITE;
+        protected static final BlockState SMOOTH_BASALT;
         protected static final BlockState TUFF;
 
         static {
@@ -715,10 +742,15 @@ public class Features {
             COAL_ORE = Blocks.COAL_ORE.defaultBlockState();
             COPPER_ORE = Blocks.COPPER_ORE.defaultBlockState();
             IRON_ORE = Blocks.IRON_ORE.defaultBlockState();
+            DEEPSLATE_IRON_ORE = Blocks.DEEPSLATE_IRON_ORE.defaultBlockState();
             GOLD_ORE = Blocks.GOLD_ORE.defaultBlockState();
+            DEEPSLATE_GOLD_ORE = Blocks.DEEPSLATE_GOLD_ORE.defaultBlockState();
             REDSTONE_ORE = Blocks.REDSTONE_ORE.defaultBlockState();
+            DEEPSLATE_REDSTONE_ORE = Blocks.DEEPSLATE_REDSTONE_ORE.defaultBlockState();
             DIAMOND_ORE = Blocks.DIAMOND_ORE.defaultBlockState();
+            DEEPSLATE_DIAMOND_ORE = Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState();
             LAPIS_ORE = Blocks.LAPIS_ORE.defaultBlockState();
+            DEEPSLATE_LAPIS_ORE = Blocks.LAPIS_ORE.defaultBlockState();
             STONE = Blocks.STONE.defaultBlockState();
             EMERALD_ORE = Blocks.EMERALD_ORE.defaultBlockState();
             INFESTED_STONE = Blocks.INFESTED_STONE.defaultBlockState();
@@ -741,6 +773,7 @@ public class Features {
             AMETHYST_BLOCK = Blocks.AMETHYST_BLOCK.defaultBlockState();
             BUDDING_AMETHYST = Blocks.BUDDING_AMETHYST.defaultBlockState();
             CALCITE = Blocks.CALCITE.defaultBlockState();
+            SMOOTH_BASALT = Blocks.SMOOTH_BASALT.defaultBlockState();
             TUFF = Blocks.TUFF.defaultBlockState();
         }
     }

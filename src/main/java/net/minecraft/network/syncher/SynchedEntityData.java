@@ -1,12 +1,15 @@
 package net.minecraft.network.syncher;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -24,9 +27,9 @@ import org.apache.logging.log4j.Logger;
 
 public class SynchedEntityData {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Map<Class<? extends Entity>, Integer> ENTITY_ID_POOL = Maps.newHashMap();
+    private static final Object2IntMap<Class<? extends Entity>> ENTITY_ID_POOL = new Object2IntOpenHashMap();
     private final Entity entity;
-    private final Map<Integer, DataItem<?>> itemsById = Maps.newHashMap();
+    private final Int2ObjectMap<DataItem<?>> itemsById = new Int2ObjectOpenHashMap();
     private final ReadWriteLock lock = new ReentrantReadWriteLock();
     private boolean isEmpty = true;
     private boolean isDirty;
@@ -48,7 +51,7 @@ public class SynchedEntityData {
 
         int k;
         if (ENTITY_ID_POOL.containsKey(class_)) {
-            k = (Integer)ENTITY_ID_POOL.get(class_) + 1;
+            k = ENTITY_ID_POOL.getInt(class_) + 1;
         } else {
             int j = 0;
             Class<?> class_3 = class_;
@@ -56,7 +59,7 @@ public class SynchedEntityData {
             while(class_3 != Entity.class) {
                 class_3 = class_3.getSuperclass();
                 if (ENTITY_ID_POOL.containsKey(class_3)) {
-                    j = (Integer)ENTITY_ID_POOL.get(class_3) + 1;
+                    j = ENTITY_ID_POOL.getInt(class_3) + 1;
                     break;
                 }
             }
@@ -130,12 +133,13 @@ public class SynchedEntityData {
         return this.isDirty;
     }
 
-    public static void pack(List<DataItem<?>> list, FriendlyByteBuf friendlyByteBuf) {
+    public static void pack(@Nullable List<DataItem<?>> list, FriendlyByteBuf friendlyByteBuf) {
         if (list != null) {
-            int i = 0;
+            Iterator var2 = list.iterator();
 
-            for(int j = list.size(); i < j; ++i) {
-                writeDataItem(friendlyByteBuf, (DataItem)list.get(i));
+            while(var2.hasNext()) {
+                DataItem<?> dataItem = (DataItem)var2.next();
+                writeDataItem(friendlyByteBuf, dataItem);
             }
         }
 
@@ -147,7 +151,7 @@ public class SynchedEntityData {
         List<DataItem<?>> list = null;
         if (this.isDirty) {
             this.lock.readLock().lock();
-            Iterator var2 = this.itemsById.values().iterator();
+            ObjectIterator var2 = this.itemsById.values().iterator();
 
             while(var2.hasNext()) {
                 DataItem<?> dataItem = (DataItem)var2.next();
@@ -174,7 +178,7 @@ public class SynchedEntityData {
         this.lock.readLock().lock();
 
         DataItem dataItem;
-        for(Iterator var2 = this.itemsById.values().iterator(); var2.hasNext(); list.add(dataItem.copy())) {
+        for(ObjectIterator var2 = this.itemsById.values().iterator(); var2.hasNext(); list.add(dataItem.copy())) {
             dataItem = (DataItem)var2.next();
             if (list == null) {
                 list = Lists.newArrayList();
@@ -257,7 +261,7 @@ public class SynchedEntityData {
     public void clearDirty() {
         this.isDirty = false;
         this.lock.readLock().lock();
-        Iterator var1 = this.itemsById.values().iterator();
+        ObjectIterator var1 = this.itemsById.values().iterator();
 
         while(var1.hasNext()) {
             DataItem<?> dataItem = (DataItem)var1.next();

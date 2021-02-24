@@ -1,6 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
@@ -9,20 +8,15 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 
 public class ServerboundContainerClickPacket implements Packet<ServerGamePacketListener> {
-    private int containerId;
-    private int slotNum;
-    private int buttonNum;
-    private short uid;
-    private ItemStack itemStack;
-    private ClickType clickType;
-
-    public ServerboundContainerClickPacket() {
-        this.itemStack = ItemStack.EMPTY;
-    }
+    private final int containerId;
+    private final int slotNum;
+    private final int buttonNum;
+    private final short uid;
+    private final ItemStack itemStack;
+    private final ClickType clickType;
 
     @Environment(EnvType.CLIENT)
     public ServerboundContainerClickPacket(int i, int j, int k, ClickType clickType, ItemStack itemStack, short s) {
-        this.itemStack = ItemStack.EMPTY;
         this.containerId = i;
         this.slotNum = j;
         this.buttonNum = k;
@@ -35,7 +29,7 @@ public class ServerboundContainerClickPacket implements Packet<ServerGamePacketL
         serverGamePacketListener.handleContainerClick(this);
     }
 
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public ServerboundContainerClickPacket(FriendlyByteBuf friendlyByteBuf) {
         this.containerId = friendlyByteBuf.readByte();
         this.slotNum = friendlyByteBuf.readShort();
         this.buttonNum = friendlyByteBuf.readByte();
@@ -44,7 +38,7 @@ public class ServerboundContainerClickPacket implements Packet<ServerGamePacketL
         this.itemStack = friendlyByteBuf.readItem();
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeByte(this.containerId);
         friendlyByteBuf.writeShort(this.slotNum);
         friendlyByteBuf.writeByte(this.buttonNum);

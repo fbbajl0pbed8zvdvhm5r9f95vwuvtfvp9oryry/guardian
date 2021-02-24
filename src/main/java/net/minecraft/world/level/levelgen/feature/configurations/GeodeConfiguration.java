@@ -1,6 +1,6 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
-import com.mojang.datafixers.util.Function15;
+import com.mojang.datafixers.util.Function16;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.levelgen.GeodeBlockSettings;
@@ -40,7 +40,9 @@ public class GeodeConfiguration implements FeatureConfiguration {
             return geodeConfiguration.maxGenOffset;
         }), CHANCE_RANGE.fieldOf("noise_multiplier").orElse(0.05).forGetter((geodeConfiguration) -> {
             return geodeConfiguration.noiseMultiplier;
-        })).apply(instance, (Function15)(GeodeConfiguration::new));
+        }), Codec.INT.fieldOf("invalid_blocks_threshold").forGetter((geodeConfiguration) -> {
+            return geodeConfiguration.invalidBlocksThreshold;
+        })).apply(instance, (Function16)(GeodeConfiguration::new));
     });
     public final GeodeBlockSettings geodeBlockSettings;
     public final GeodeLayerSettings geodeLayerSettings;
@@ -57,8 +59,9 @@ public class GeodeConfiguration implements FeatureConfiguration {
     public final int minGenOffset;
     public final int maxGenOffset;
     public final double noiseMultiplier;
+    public final int invalidBlocksThreshold;
 
-    public GeodeConfiguration(GeodeBlockSettings geodeBlockSettings, GeodeLayerSettings geodeLayerSettings, GeodeCrackSettings geodeCrackSettings, double d, double e, boolean bl, int i, int j, int k, int l, int m, int n, int o, int p, double f) {
+    public GeodeConfiguration(GeodeBlockSettings geodeBlockSettings, GeodeLayerSettings geodeLayerSettings, GeodeCrackSettings geodeCrackSettings, double d, double e, boolean bl, int i, int j, int k, int l, int m, int n, int o, int p, double f, int q) {
         this.geodeBlockSettings = geodeBlockSettings;
         this.geodeLayerSettings = geodeLayerSettings;
         this.geodeCrackSettings = geodeCrackSettings;
@@ -74,6 +77,7 @@ public class GeodeConfiguration implements FeatureConfiguration {
         this.minGenOffset = o;
         this.maxGenOffset = p;
         this.noiseMultiplier = f;
+        this.invalidBlocksThreshold = q;
     }
 }
 

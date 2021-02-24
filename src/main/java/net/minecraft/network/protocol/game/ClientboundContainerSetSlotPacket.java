@@ -1,6 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
@@ -8,35 +7,30 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.item.ItemStack;
 
 public class ClientboundContainerSetSlotPacket implements Packet<ClientGamePacketListener> {
-    private int containerId;
-    private int slot;
-    private ItemStack itemStack;
-
-    public ClientboundContainerSetSlotPacket() {
-        this.itemStack = ItemStack.EMPTY;
-    }
+    private final int containerId;
+    private final int slot;
+    private final ItemStack itemStack;
 
     public ClientboundContainerSetSlotPacket(int i, int j, ItemStack itemStack) {
-        this.itemStack = ItemStack.EMPTY;
         this.containerId = i;
         this.slot = j;
         this.itemStack = itemStack.copy();
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleContainerSetSlot(this);
-    }
-
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public ClientboundContainerSetSlotPacket(FriendlyByteBuf friendlyByteBuf) {
         this.containerId = friendlyByteBuf.readByte();
         this.slot = friendlyByteBuf.readShort();
         this.itemStack = friendlyByteBuf.readItem();
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeByte(this.containerId);
         friendlyByteBuf.writeShort(this.slot);
         friendlyByteBuf.writeItem(this.itemStack);
+    }
+
+    public void handle(ClientGamePacketListener clientGamePacketListener) {
+        clientGamePacketListener.handleContainerSetSlot(this);
     }
 
     @Environment(EnvType.CLIENT)

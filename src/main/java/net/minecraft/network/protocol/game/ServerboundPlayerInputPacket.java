@@ -1,19 +1,15 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundPlayerInputPacket implements Packet<ServerGamePacketListener> {
-    private float xxa;
-    private float zza;
-    private boolean isJumping;
-    private boolean isShiftKeyDown;
-
-    public ServerboundPlayerInputPacket() {
-    }
+    private final float xxa;
+    private final float zza;
+    private final boolean isJumping;
+    private final boolean isShiftKeyDown;
 
     @Environment(EnvType.CLIENT)
     public ServerboundPlayerInputPacket(float f, float g, boolean bl, boolean bl2) {
@@ -23,7 +19,7 @@ public class ServerboundPlayerInputPacket implements Packet<ServerGamePacketList
         this.isShiftKeyDown = bl2;
     }
 
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public ServerboundPlayerInputPacket(FriendlyByteBuf friendlyByteBuf) {
         this.xxa = friendlyByteBuf.readFloat();
         this.zza = friendlyByteBuf.readFloat();
         byte b = friendlyByteBuf.readByte();
@@ -31,7 +27,7 @@ public class ServerboundPlayerInputPacket implements Packet<ServerGamePacketList
         this.isShiftKeyDown = (b & 2) > 0;
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeFloat(this.xxa);
         friendlyByteBuf.writeFloat(this.zza);
         byte b = 0;

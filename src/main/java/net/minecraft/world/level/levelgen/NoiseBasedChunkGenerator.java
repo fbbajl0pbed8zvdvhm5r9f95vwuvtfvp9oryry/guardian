@@ -113,7 +113,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         Cavifier cavifier = noiseGeneratorSettings.isNoiseCavesEnabled() ? new Cavifier(worldgenRandom, noiseSettings.minY() / this.cellHeight) : null;
         this.sampler = new NoiseSampler(biomeSource, this.cellWidth, this.cellHeight, this.cellCountY, noiseSettings, blendedNoise, simplexNoise2, perlinNoise, cavifier);
         this.aquifersEnabled = noiseGeneratorSettings.isAquifersEnabled();
-        this.baseStoneSource = new DepthBasedReplacingBaseStoneSource(l, this.defaultBlock, Blocks.GRIMSTONE.defaultBlockState());
+        this.baseStoneSource = new DepthBasedReplacingBaseStoneSource(l, this.defaultBlock, Blocks.DEEPSLATE.defaultBlockState());
     }
 
     protected Codec<? extends ChunkGenerator> codec() {

@@ -11,6 +11,7 @@ public class ModelTemplates {
     public static final ModelTemplate CUBE_MIRRORED_ALL;
     public static final ModelTemplate CUBE_COLUMN;
     public static final ModelTemplate CUBE_COLUMN_HORIZONTAL;
+    public static final ModelTemplate CUBE_COLUMN_MIRRORED;
     public static final ModelTemplate CUBE_TOP;
     public static final ModelTemplate CUBE_BOTTOM_TOP;
     public static final ModelTemplate CUBE_ORIENTABLE;
@@ -134,6 +135,7 @@ public class ModelTemplates {
         CUBE_MIRRORED_ALL = create("cube_mirrored_all", "_mirrored", TextureSlot.ALL);
         CUBE_COLUMN = create("cube_column", TextureSlot.END, TextureSlot.SIDE);
         CUBE_COLUMN_HORIZONTAL = create("cube_column_horizontal", "_horizontal", TextureSlot.END, TextureSlot.SIDE);
+        CUBE_COLUMN_MIRRORED = create("cube_column_mirrored", "_mirrored", TextureSlot.END, TextureSlot.SIDE);
         CUBE_TOP = create("cube_top", TextureSlot.TOP, TextureSlot.SIDE);
         CUBE_BOTTOM_TOP = create("cube_bottom_top", TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
         CUBE_ORIENTABLE = create("orientable", TextureSlot.TOP, TextureSlot.FRONT, TextureSlot.SIDE);

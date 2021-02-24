@@ -54,10 +54,11 @@ public class BlockFamilies {
     public static final BlockFamily SMOOTH_RED_SANDSTONE;
     public static final BlockFamily STONE;
     public static final BlockFamily STONE_BRICK;
-    public static final BlockFamily GRIMSTONE;
-    public static final BlockFamily POLISHED_GRIMSTONE;
-    public static final BlockFamily GRIMSTONE_TILES;
-    public static final BlockFamily GRIMSTONE_BRICKS;
+    public static final BlockFamily DEEPSLATE;
+    public static final BlockFamily COBBLED_DEEPSLATE;
+    public static final BlockFamily POLISHED_DEEPSLATE;
+    public static final BlockFamily DEEPSLATE_TILES;
+    public static final BlockFamily DEEPSLATE_BRICKS;
 
     private static BlockFamily.Builder familyBuilder(Block block) {
         BlockFamily.Builder builder = new BlockFamily.Builder(block);
@@ -119,10 +120,11 @@ public class BlockFamilies {
         SMOOTH_RED_SANDSTONE = familyBuilder(Blocks.SMOOTH_RED_SANDSTONE).slab(Blocks.SMOOTH_RED_SANDSTONE_SLAB).stairs(Blocks.SMOOTH_RED_SANDSTONE_STAIRS).getFamily();
         STONE = familyBuilder(Blocks.STONE).slab(Blocks.STONE_SLAB).pressurePlate(Blocks.STONE_PRESSURE_PLATE).button(Blocks.STONE_BUTTON).stairs(Blocks.STONE_STAIRS).getFamily();
         STONE_BRICK = familyBuilder(Blocks.STONE_BRICKS).wall(Blocks.STONE_BRICK_WALL).stairs(Blocks.STONE_BRICK_STAIRS).slab(Blocks.STONE_BRICK_SLAB).chiseled(Blocks.CHISELED_STONE_BRICKS).dontGenerateRecipe().getFamily();
-        GRIMSTONE = familyBuilder(Blocks.GRIMSTONE).slab(Blocks.GRIMSTONE_SLAB).stairs(Blocks.GRIMSTONE_STAIRS).chiseled(Blocks.CHISELED_GRIMSTONE).polished(Blocks.POLISHED_GRIMSTONE).wall(Blocks.GRIMSTONE_WALL).getFamily();
-        POLISHED_GRIMSTONE = familyBuilder(Blocks.POLISHED_GRIMSTONE).slab(Blocks.POLISHED_GRIMSTONE_SLAB).stairs(Blocks.POLISHED_GRIMSTONE_STAIRS).wall(Blocks.POLISHED_GRIMSTONE_WALL).getFamily();
-        GRIMSTONE_TILES = familyBuilder(Blocks.GRIMSTONE_TILES).slab(Blocks.GRIMSTONE_TILE_SLAB).stairs(Blocks.GRIMSTONE_TILE_STAIRS).wall(Blocks.GRIMSTONE_TILE_WALL).getFamily();
-        GRIMSTONE_BRICKS = familyBuilder(Blocks.GRIMSTONE_BRICKS).slab(Blocks.GRIMSTONE_BRICK_SLAB).stairs(Blocks.GRIMSTONE_BRICK_STAIRS).wall(Blocks.GRIMSTONE_BRICK_WALL).getFamily();
+        DEEPSLATE = familyBuilder(Blocks.DEEPSLATE).getFamily();
+        COBBLED_DEEPSLATE = familyBuilder(Blocks.COBBLED_DEEPSLATE).slab(Blocks.COBBLED_DEEPSLATE_SLAB).stairs(Blocks.COBBLED_DEEPSLATE_STAIRS).chiseled(Blocks.CHISELED_DEEPSLATE).polished(Blocks.POLISHED_DEEPSLATE).wall(Blocks.COBBLED_DEEPSLATE_WALL).getFamily();
+        POLISHED_DEEPSLATE = familyBuilder(Blocks.POLISHED_DEEPSLATE).slab(Blocks.POLISHED_DEEPSLATE_SLAB).stairs(Blocks.POLISHED_DEEPSLATE_STAIRS).wall(Blocks.POLISHED_DEEPSLATE_WALL).getFamily();
+        DEEPSLATE_TILES = familyBuilder(Blocks.DEEPSLATE_TILES).slab(Blocks.DEEPSLATE_TILE_SLAB).stairs(Blocks.DEEPSLATE_TILE_STAIRS).wall(Blocks.DEEPSLATE_TILE_WALL).getFamily();
+        DEEPSLATE_BRICKS = familyBuilder(Blocks.DEEPSLATE_BRICKS).slab(Blocks.DEEPSLATE_BRICK_SLAB).stairs(Blocks.DEEPSLATE_BRICK_STAIRS).wall(Blocks.DEEPSLATE_BRICK_WALL).getFamily();
     }
 }
 

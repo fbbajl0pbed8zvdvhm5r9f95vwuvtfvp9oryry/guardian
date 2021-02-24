@@ -13,8 +13,8 @@ import com.mojang.brigadier.tree.RootCommandNode;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -29,52 +29,39 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ClientboundCommandsPacket implements Packet<ClientGamePacketListener> {
-    private RootCommandNode<SharedSuggestionProvider> root;
-
-    public ClientboundCommandsPacket() {
-    }
+    private final RootCommandNode<SharedSuggestionProvider> root;
 
     public ClientboundCommandsPacket(RootCommandNode<SharedSuggestionProvider> rootCommandNode) {
         this.root = rootCommandNode;
     }
 
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        Entry[] entrys = new Entry[friendlyByteBuf.readVarInt()];
-
-        for(int i = 0; i < entrys.length; ++i) {
-            entrys[i] = readNode(friendlyByteBuf);
-        }
-
-        resolveEntries(entrys);
-        this.root = (RootCommandNode)entrys[friendlyByteBuf.readVarInt()].node;
+    public ClientboundCommandsPacket(FriendlyByteBuf friendlyByteBuf) {
+        List<Entry> list = friendlyByteBuf.readList(ClientboundCommandsPacket::readNode);
+        resolveEntries(list);
+        int i = friendlyByteBuf.readVarInt();
+        this.root = (RootCommandNode)((Entry)list.get(i)).node;
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public void write(FriendlyByteBuf friendlyByteBuf) {
         Object2IntMap<CommandNode<SharedSuggestionProvider>> object2IntMap = enumerateNodes(this.root);
-        CommandNode<SharedSuggestionProvider>[] commandNodes = getNodesInIdOrder(object2IntMap);
-        friendlyByteBuf.writeVarInt(commandNodes.length);
-        CommandNode[] var4 = commandNodes;
-        int var5 = commandNodes.length;
-
-        for(int var6 = 0; var6 < var5; ++var6) {
-            CommandNode<SharedSuggestionProvider> commandNode = var4[var6];
-            writeNode(friendlyByteBuf, commandNode, object2IntMap);
-        }
-
+        List<CommandNode<SharedSuggestionProvider>> list = getNodesInIdOrder(object2IntMap);
+        friendlyByteBuf.writeCollection(list, (friendlyByteBufx, commandNode) -> {
+            writeNode(friendlyByteBufx, commandNode, object2IntMap);
+        });
         friendlyByteBuf.writeVarInt(object2IntMap.get(this.root));
     }
 
-    private static void resolveEntries(Entry[] entrys) {
-        List<Entry> list = Lists.newArrayList((Object[])entrys);
+    private static void resolveEntries(List<Entry> list) {
+        List<Entry> list2 = Lists.newArrayList((Iterable)list);
 
         boolean bl;
         do {
-            if (list.isEmpty()) {
+            if (list2.isEmpty()) {
                 return;
             }
 
-            bl = list.removeIf((entry) -> {
-                return entry.build(entrys);
+            bl = list2.removeIf((entry) -> {
+                return entry.build(list);
             });
         } while(bl);
 
@@ -101,15 +88,17 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         return object2IntMap;
     }
 
-    private static CommandNode<SharedSuggestionProvider>[] getNodesInIdOrder(Object2IntMap<CommandNode<SharedSuggestionProvider>> object2IntMap) {
-        CommandNode<SharedSuggestionProvider>[] commandNodes = (CommandNode[])(new CommandNode[object2IntMap.size()]);
+    private static List<CommandNode<SharedSuggestionProvider>> getNodesInIdOrder(Object2IntMap<CommandNode<SharedSuggestionProvider>> object2IntMap) {
+        ObjectArrayList<CommandNode<SharedSuggestionProvider>> objectArrayList = new ObjectArrayList(object2IntMap.size());
+        objectArrayList.size(object2IntMap.size());
+        ObjectIterator var2 = Object2IntMaps.fastIterable(object2IntMap).iterator();
 
-        Object2IntMap.Entry entry;
-        for(ObjectIterator var2 = Object2IntMaps.fastIterable(object2IntMap).iterator(); var2.hasNext(); commandNodes[entry.getIntValue()] = (CommandNode)entry.getKey()) {
-            entry = (Object2IntMap.Entry)var2.next();
+        while(var2.hasNext()) {
+            Object2IntMap.Entry<CommandNode<SharedSuggestionProvider>> entry = (Object2IntMap.Entry)var2.next();
+            objectArrayList.set(entry.getIntValue(), entry.getKey());
         }
 
-        return commandNodes;
+        return objectArrayList;
     }
 
     private static Entry readNode(FriendlyByteBuf friendlyByteBuf) {
@@ -124,7 +113,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     private static ArgumentBuilder<SharedSuggestionProvider, ?> createBuilder(FriendlyByteBuf friendlyByteBuf, byte b) {
         int i = b & 3;
         if (i == 2) {
-            String string = friendlyByteBuf.readUtf(32767);
+            String string = friendlyByteBuf.readUtf();
             ArgumentType<?> argumentType = ArgumentTypes.deserialize(friendlyByteBuf);
             if (argumentType == null) {
                 return null;
@@ -137,7 +126,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
                 return requiredArgumentBuilder;
             }
         } else {
-            return i == 1 ? LiteralArgumentBuilder.literal(friendlyByteBuf.readUtf(32767)) : null;
+            return i == 1 ? LiteralArgumentBuilder.literal(friendlyByteBuf.readUtf()) : null;
         }
     }
 
@@ -217,17 +206,17 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
             this.children = is;
         }
 
-        public boolean build(Entry[] entrys) {
+        public boolean build(List<Entry> list) {
             if (this.node == null) {
                 if (this.builder == null) {
                     this.node = new RootCommandNode();
                 } else {
                     if ((this.flags & 8) != 0) {
-                        if (entrys[this.redirect].node == null) {
+                        if (((Entry)list.get(this.redirect)).node == null) {
                             return false;
                         }
 
-                        this.builder.redirect(entrys[this.redirect].node);
+                        this.builder.redirect(((Entry)list.get(this.redirect)).node);
                     }
 
                     if ((this.flags & 4) != 0) {
@@ -247,7 +236,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
             int j;
             for(var4 = 0; var4 < var3; ++var4) {
                 j = var2[var4];
-                if (entrys[j].node == null) {
+                if (((Entry)list.get(j)).node == null) {
                     return false;
                 }
             }
@@ -257,7 +246,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
 
             for(var4 = 0; var4 < var3; ++var4) {
                 j = var2[var4];
-                CommandNode<SharedSuggestionProvider> commandNode = entrys[j].node;
+                CommandNode<SharedSuggestionProvider> commandNode = ((Entry)list.get(j)).node;
                 if (!(commandNode instanceof RootCommandNode)) {
                     this.node.addChild(commandNode);
                 }

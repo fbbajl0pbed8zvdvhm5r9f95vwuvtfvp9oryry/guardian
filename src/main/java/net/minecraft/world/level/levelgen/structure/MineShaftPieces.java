@@ -132,7 +132,7 @@ public class MineShaftPieces {
         }
 
         public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-            if (this.edgesLiquidOrFloatingInAir(worldGenLevel, boundingBox)) {
+            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
                 return false;
             } else {
                 this.generateBox(worldGenLevel, boundingBox, 0, 5, 0, 2, 7, 1, CAVE_AIR, CAVE_AIR, false);
@@ -248,7 +248,7 @@ public class MineShaftPieces {
         }
 
         public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-            if (this.edgesLiquidOrFloatingInAir(worldGenLevel, boundingBox)) {
+            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
                 return false;
             } else {
                 BlockState blockState = this.type.getPlanksState();
@@ -442,7 +442,7 @@ public class MineShaftPieces {
         }
 
         public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-            if (this.edgesLiquidOrFloatingInAir(worldGenLevel, boundingBox)) {
+            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
                 return false;
             } else {
                 int i = false;
@@ -724,7 +724,7 @@ public class MineShaftPieces {
         }
 
         public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-            if (this.edgesLiquidOrFloatingInAir(worldGenLevel, boundingBox)) {
+            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
                 return false;
             } else {
                 this.generateBox(worldGenLevel, boundingBox, this.boundingBox.x0, this.boundingBox.y0, this.boundingBox.z0, this.boundingBox.x1, this.boundingBox.y0, this.boundingBox.z1, Blocks.DIRT.defaultBlockState(), CAVE_AIR, true);
@@ -798,7 +798,7 @@ public class MineShaftPieces {
             return true;
         }
 
-        protected boolean edgesLiquidOrFloatingInAir(BlockGetter blockGetter, BoundingBox boundingBox) {
+        protected boolean edgesLiquid(BlockGetter blockGetter, BoundingBox boundingBox) {
             int i = Math.max(this.boundingBox.x0 - 1, boundingBox.x0);
             int j = Math.max(this.boundingBox.y0 - 1, boundingBox.y0);
             int k = Math.max(this.boundingBox.z0 - 1, boundingBox.z0);
@@ -806,49 +806,46 @@ public class MineShaftPieces {
             int m = Math.min(this.boundingBox.y1 + 1, boundingBox.y1);
             int n = Math.min(this.boundingBox.z1 + 1, boundingBox.z1);
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-            if (this.air(blockGetter, mutableBlockPos, i, j, k) && this.air(blockGetter, mutableBlockPos, i, j, n) && this.air(blockGetter, mutableBlockPos, l, j, k) && this.air(blockGetter, mutableBlockPos, l, j, n)) {
-                return true;
-            } else {
-                int s;
-                int t;
-                for(s = i; s <= l; ++s) {
-                    for(t = k; t <= n; ++t) {
-                        if (blockGetter.getBlockState(mutableBlockPos.set(s, j, t)).getMaterial().isLiquid()) {
-                            return true;
-                        }
 
-                        if (blockGetter.getBlockState(mutableBlockPos.set(s, m, t)).getMaterial().isLiquid()) {
-                            return true;
-                        }
+            int s;
+            int t;
+            for(s = i; s <= l; ++s) {
+                for(t = k; t <= n; ++t) {
+                    if (blockGetter.getBlockState(mutableBlockPos.set(s, j, t)).getMaterial().isLiquid()) {
+                        return true;
+                    }
+
+                    if (blockGetter.getBlockState(mutableBlockPos.set(s, m, t)).getMaterial().isLiquid()) {
+                        return true;
                     }
                 }
-
-                for(s = i; s <= l; ++s) {
-                    for(t = j; t <= m; ++t) {
-                        if (blockGetter.getBlockState(mutableBlockPos.set(s, t, k)).getMaterial().isLiquid()) {
-                            return true;
-                        }
-
-                        if (blockGetter.getBlockState(mutableBlockPos.set(s, t, n)).getMaterial().isLiquid()) {
-                            return true;
-                        }
-                    }
-                }
-
-                for(s = k; s <= n; ++s) {
-                    for(t = j; t <= m; ++t) {
-                        if (blockGetter.getBlockState(mutableBlockPos.set(i, t, s)).getMaterial().isLiquid()) {
-                            return true;
-                        }
-
-                        if (blockGetter.getBlockState(mutableBlockPos.set(l, t, s)).getMaterial().isLiquid()) {
-                            return true;
-                        }
-                    }
-                }
-
-                return false;
             }
+
+            for(s = i; s <= l; ++s) {
+                for(t = j; t <= m; ++t) {
+                    if (blockGetter.getBlockState(mutableBlockPos.set(s, t, k)).getMaterial().isLiquid()) {
+                        return true;
+                    }
+
+                    if (blockGetter.getBlockState(mutableBlockPos.set(s, t, n)).getMaterial().isLiquid()) {
+                        return true;
+                    }
+                }
+            }
+
+            for(s = k; s <= n; ++s) {
+                for(t = j; t <= m; ++t) {
+                    if (blockGetter.getBlockState(mutableBlockPos.set(i, t, s)).getMaterial().isLiquid()) {
+                        return true;
+                    }
+
+                    if (blockGetter.getBlockState(mutableBlockPos.set(l, t, s)).getMaterial().isLiquid()) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         protected void setPlanksBlock(WorldGenLevel worldGenLevel, BoundingBox boundingBox, BlockState blockState, int i, int j, int k) {
@@ -860,11 +857,6 @@ public class MineShaftPieces {
                 }
 
             }
-        }
-
-        private boolean air(BlockGetter blockGetter, BlockPos.MutableBlockPos mutableBlockPos, int i, int j, int k) {
-            mutableBlockPos.set(i, j, k);
-            return blockGetter.getBlockState(mutableBlockPos).isAir();
         }
     }
 }

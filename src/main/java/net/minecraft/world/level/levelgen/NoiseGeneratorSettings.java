@@ -20,7 +20,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatur
 
 public final class NoiseGeneratorSettings {
     public static final Codec<NoiseGeneratorSettings> DIRECT_CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(StructureSettings.CODEC.fieldOf("structures").forGetter(NoiseGeneratorSettings::structureSettings), NoiseSettings.CODEC.fieldOf("noise").forGetter(NoiseGeneratorSettings::noiseSettings), BlockState.CODEC.fieldOf("default_block").forGetter(NoiseGeneratorSettings::getDefaultBlock), BlockState.CODEC.fieldOf("default_fluid").forGetter(NoiseGeneratorSettings::getDefaultFluid), Codec.INT.fieldOf("bedrock_roof_position").forGetter(NoiseGeneratorSettings::getBedrockRoofPosition), Codec.INT.fieldOf("bedrock_floor_position").forGetter(NoiseGeneratorSettings::getBedrockFloorPosition), Codec.INT.fieldOf("sea_level").forGetter(NoiseGeneratorSettings::seaLevel), Codec.BOOL.fieldOf("disable_mob_generation").forGetter(NoiseGeneratorSettings::disableMobGeneration), Codec.BOOL.fieldOf("aquifers_enabled").forGetter(NoiseGeneratorSettings::isAquifersEnabled), Codec.BOOL.fieldOf("noise_caves_enabled").forGetter(NoiseGeneratorSettings::isNoiseCavesEnabled), Codec.BOOL.fieldOf("grimstone_enabled").forGetter(NoiseGeneratorSettings::isGrimstoneEnabled)).apply(instance, (Function11)(NoiseGeneratorSettings::new));
+        return instance.group(StructureSettings.CODEC.fieldOf("structures").forGetter(NoiseGeneratorSettings::structureSettings), NoiseSettings.CODEC.fieldOf("noise").forGetter(NoiseGeneratorSettings::noiseSettings), BlockState.CODEC.fieldOf("default_block").forGetter(NoiseGeneratorSettings::getDefaultBlock), BlockState.CODEC.fieldOf("default_fluid").forGetter(NoiseGeneratorSettings::getDefaultFluid), Codec.INT.fieldOf("bedrock_roof_position").forGetter(NoiseGeneratorSettings::getBedrockRoofPosition), Codec.INT.fieldOf("bedrock_floor_position").forGetter(NoiseGeneratorSettings::getBedrockFloorPosition), Codec.INT.fieldOf("sea_level").forGetter(NoiseGeneratorSettings::seaLevel), Codec.BOOL.fieldOf("disable_mob_generation").forGetter(NoiseGeneratorSettings::disableMobGeneration), Codec.BOOL.fieldOf("aquifers_enabled").forGetter(NoiseGeneratorSettings::isAquifersEnabled), Codec.BOOL.fieldOf("noise_caves_enabled").forGetter(NoiseGeneratorSettings::isNoiseCavesEnabled), Codec.BOOL.fieldOf("deepslate_enabled").forGetter(NoiseGeneratorSettings::isDeepslateEnabled)).apply(instance, (Function11)(NoiseGeneratorSettings::new));
     });
     public static final Codec<Supplier<NoiseGeneratorSettings>> CODEC;
     private final StructureSettings structureSettings;
@@ -33,7 +33,7 @@ public final class NoiseGeneratorSettings {
     private final boolean disableMobGeneration;
     private final boolean aquifersEnabled;
     private final boolean noiseCavesEnabled;
-    private final boolean grimstoneEnabled;
+    private final boolean deepslateEnabled;
     public static final ResourceKey<NoiseGeneratorSettings> OVERWORLD;
     public static final ResourceKey<NoiseGeneratorSettings> AMPLIFIED;
     public static final ResourceKey<NoiseGeneratorSettings> NETHER;
@@ -53,7 +53,7 @@ public final class NoiseGeneratorSettings {
         this.disableMobGeneration = bl;
         this.aquifersEnabled = bl2;
         this.noiseCavesEnabled = bl3;
-        this.grimstoneEnabled = bl4;
+        this.deepslateEnabled = bl4;
     }
 
     public StructureSettings structureSettings() {
@@ -97,8 +97,8 @@ public final class NoiseGeneratorSettings {
         return this.noiseCavesEnabled;
     }
 
-    protected boolean isGrimstoneEnabled() {
-        return this.grimstoneEnabled;
+    protected boolean isDeepslateEnabled() {
+        return this.deepslateEnabled;
     }
 
     public boolean stable(ResourceKey<NoiseGeneratorSettings> resourceKey) {

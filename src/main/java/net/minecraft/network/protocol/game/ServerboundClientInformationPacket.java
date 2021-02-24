@@ -1,6 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
@@ -9,16 +8,13 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;
 
 public class ServerboundClientInformationPacket implements Packet<ServerGamePacketListener> {
-    private String language;
-    private int viewDistance;
-    private ChatVisiblity chatVisibility;
-    private boolean chatColors;
-    private int modelCustomisation;
-    private HumanoidArm mainHand;
-    private boolean textFilteringEnabled;
-
-    public ServerboundClientInformationPacket() {
-    }
+    private final String language;
+    private final int viewDistance;
+    private final ChatVisiblity chatVisibility;
+    private final boolean chatColors;
+    private final int modelCustomisation;
+    private final HumanoidArm mainHand;
+    private final boolean textFilteringEnabled;
 
     @Environment(EnvType.CLIENT)
     public ServerboundClientInformationPacket(String string, int i, ChatVisiblity chatVisiblity, boolean bl, int j, HumanoidArm humanoidArm, boolean bl2) {
@@ -31,7 +27,7 @@ public class ServerboundClientInformationPacket implements Packet<ServerGamePack
         this.textFilteringEnabled = bl2;
     }
 
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public ServerboundClientInformationPacket(FriendlyByteBuf friendlyByteBuf) {
         this.language = friendlyByteBuf.readUtf(16);
         this.viewDistance = friendlyByteBuf.readByte();
         this.chatVisibility = (ChatVisiblity)friendlyByteBuf.readEnum(ChatVisiblity.class);
@@ -41,7 +37,7 @@ public class ServerboundClientInformationPacket implements Packet<ServerGamePack
         this.textFilteringEnabled = friendlyByteBuf.readBoolean();
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeUtf(this.language);
         friendlyByteBuf.writeByte(this.viewDistance);
         friendlyByteBuf.writeEnum(this.chatVisibility);

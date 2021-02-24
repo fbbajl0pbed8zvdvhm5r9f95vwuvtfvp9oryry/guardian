@@ -1,8 +1,6 @@
 package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.Sets;
-import java.io.IOException;
-import java.util.Iterator;
 import java.util.Set;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -18,25 +16,22 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 
 public class ClientboundLoginPacket implements Packet<ClientGamePacketListener> {
-    private int playerId;
-    private long seed;
-    private boolean hardcore;
-    private GameType gameType;
+    private final int playerId;
+    private final long seed;
+    private final boolean hardcore;
+    private final GameType gameType;
     @Nullable
-    private GameType previousGameType;
-    private Set<ResourceKey<Level>> levels;
-    private RegistryAccess.RegistryHolder registryHolder;
-    private DimensionType dimensionType;
-    private ResourceKey<Level> dimension;
-    private int maxPlayers;
-    private int chunkRadius;
-    private boolean reducedDebugInfo;
-    private boolean showDeathScreen;
-    private boolean isDebug;
-    private boolean isFlat;
-
-    public ClientboundLoginPacket() {
-    }
+    private final GameType previousGameType;
+    private final Set<ResourceKey<Level>> levels;
+    private final RegistryAccess.RegistryHolder registryHolder;
+    private final DimensionType dimensionType;
+    private final ResourceKey<Level> dimension;
+    private final int maxPlayers;
+    private final int chunkRadius;
+    private final boolean reducedDebugInfo;
+    private final boolean showDeathScreen;
+    private final boolean isDebug;
+    private final boolean isFlat;
 
     public ClientboundLoginPacket(int i, GameType gameType, @Nullable GameType gameType2, long l, boolean bl, Set<ResourceKey<Level>> set, RegistryAccess.RegistryHolder registryHolder, DimensionType dimensionType, ResourceKey<Level> resourceKey, int j, int k, boolean bl2, boolean bl3, boolean bl4, boolean bl5) {
         this.playerId = i;
@@ -56,18 +51,14 @@ public class ClientboundLoginPacket implements Packet<ClientGamePacketListener> 
         this.isFlat = bl5;
     }
 
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public ClientboundLoginPacket(FriendlyByteBuf friendlyByteBuf) {
         this.playerId = friendlyByteBuf.readInt();
         this.hardcore = friendlyByteBuf.readBoolean();
         this.gameType = GameType.byId(friendlyByteBuf.readByte());
         this.previousGameType = GameType.byNullableId(friendlyByteBuf.readByte());
-        int i = friendlyByteBuf.readVarInt();
-        this.levels = Sets.newHashSet();
-
-        for(int j = 0; j < i; ++j) {
-            this.levels.add(ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBuf.readResourceLocation()));
-        }
-
+        this.levels = (Set)friendlyByteBuf.readCollection(Sets::newHashSetWithExpectedSize, (friendlyByteBufx) -> {
+            return ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBufx.readResourceLocation());
+        });
         this.registryHolder = (RegistryAccess.RegistryHolder)friendlyByteBuf.readWithCodec(RegistryAccess.RegistryHolder.NETWORK_CODEC);
         this.dimensionType = (DimensionType)((Supplier)friendlyByteBuf.readWithCodec(DimensionType.CODEC)).get();
         this.dimension = ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBuf.readResourceLocation());
@@ -80,19 +71,14 @@ public class ClientboundLoginPacket implements Packet<ClientGamePacketListener> 
         this.isFlat = friendlyByteBuf.readBoolean();
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeInt(this.playerId);
         friendlyByteBuf.writeBoolean(this.hardcore);
         friendlyByteBuf.writeByte(this.gameType.getId());
         friendlyByteBuf.writeByte(GameType.getNullableId(this.previousGameType));
-        friendlyByteBuf.writeVarInt(this.levels.size());
-        Iterator var2 = this.levels.iterator();
-
-        while(var2.hasNext()) {
-            ResourceKey<Level> resourceKey = (ResourceKey)var2.next();
-            friendlyByteBuf.writeResourceLocation(resourceKey.location());
-        }
-
+        friendlyByteBuf.writeCollection(this.levels, (friendlyByteBufx, resourceKey) -> {
+            friendlyByteBufx.writeResourceLocation(resourceKey.location());
+        });
         friendlyByteBuf.writeWithCodec(RegistryAccess.RegistryHolder.NETWORK_CODEC, this.registryHolder);
         friendlyByteBuf.writeWithCodec(DimensionType.CODEC, () -> {
             return this.dimensionType;
@@ -131,6 +117,7 @@ public class ClientboundLoginPacket implements Packet<ClientGamePacketListener> 
         return this.gameType;
     }
 
+    @Nullable
     @Environment(EnvType.CLIENT)
     public GameType getPreviousGameType() {
         return this.previousGameType;

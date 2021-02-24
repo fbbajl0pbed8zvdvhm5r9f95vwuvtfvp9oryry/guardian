@@ -1,6 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
@@ -9,15 +8,26 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 
 public class ClientboundPlaceGhostRecipePacket implements Packet<ClientGamePacketListener> {
-    private int containerId;
-    private ResourceLocation recipe;
-
-    public ClientboundPlaceGhostRecipePacket() {
-    }
+    private final int containerId;
+    private final ResourceLocation recipe;
 
     public ClientboundPlaceGhostRecipePacket(int i, Recipe<?> recipe) {
         this.containerId = i;
         this.recipe = recipe.getId();
+    }
+
+    public ClientboundPlaceGhostRecipePacket(FriendlyByteBuf friendlyByteBuf) {
+        this.containerId = friendlyByteBuf.readByte();
+        this.recipe = friendlyByteBuf.readResourceLocation();
+    }
+
+    public void write(FriendlyByteBuf friendlyByteBuf) {
+        friendlyByteBuf.writeByte(this.containerId);
+        friendlyByteBuf.writeResourceLocation(this.recipe);
+    }
+
+    public void handle(ClientGamePacketListener clientGamePacketListener) {
+        clientGamePacketListener.handlePlaceRecipe(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -28,20 +38,6 @@ public class ClientboundPlaceGhostRecipePacket implements Packet<ClientGamePacke
     @Environment(EnvType.CLIENT)
     public int getContainerId() {
         return this.containerId;
-    }
-
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        this.containerId = friendlyByteBuf.readByte();
-        this.recipe = friendlyByteBuf.readResourceLocation();
-    }
-
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
-        friendlyByteBuf.writeByte(this.containerId);
-        friendlyByteBuf.writeResourceLocation(this.recipe);
-    }
-
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handlePlaceRecipe(this);
     }
 }
 

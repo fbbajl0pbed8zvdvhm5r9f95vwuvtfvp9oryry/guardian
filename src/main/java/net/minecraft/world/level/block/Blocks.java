@@ -70,7 +70,9 @@ public class Blocks {
     public static final Block RED_SAND;
     public static final Block GRAVEL;
     public static final Block GOLD_ORE;
+    public static final Block DEEPSLATE_GOLD_ORE;
     public static final Block IRON_ORE;
+    public static final Block DEEPSLATE_IRON_ORE;
     public static final Block COAL_ORE;
     public static final Block NETHER_GOLD_ORE;
     public static final Block OAK_LOG;
@@ -109,6 +111,7 @@ public class Blocks {
     public static final Block WET_SPONGE;
     public static final Block GLASS;
     public static final Block LAPIS_ORE;
+    public static final Block DEEPSLATE_LAPIS_ORE;
     public static final Block LAPIS_BLOCK;
     public static final Block DISPENSER;
     public static final Block SANDSTONE;
@@ -190,6 +193,7 @@ public class Blocks {
     public static final Block CHEST;
     public static final Block REDSTONE_WIRE;
     public static final Block DIAMOND_ORE;
+    public static final Block DEEPSLATE_DIAMOND_ORE;
     public static final Block DIAMOND_BLOCK;
     public static final Block CRAFTING_TABLE;
     public static final Block WHEAT;
@@ -221,6 +225,7 @@ public class Blocks {
     public static final Block ACACIA_PRESSURE_PLATE;
     public static final Block DARK_OAK_PRESSURE_PLATE;
     public static final Block REDSTONE_ORE;
+    public static final Block DEEPSLATE_REDSTONE_ORE;
     public static final Block REDSTONE_TORCH;
     public static final Block REDSTONE_WALL_TORCH;
     public static final Block STONE_BUTTON;
@@ -896,23 +901,25 @@ public class Blocks {
     public static final Block SMALL_DRIPLEAF;
     public static final Block ROOTED_DIRT;
     public static final Block HANGING_ROOTS;
-    public static final Block GRIMSTONE;
-    public static final Block GRIMSTONE_STAIRS;
-    public static final Block GRIMSTONE_SLAB;
-    public static final Block GRIMSTONE_WALL;
-    public static final Block POLISHED_GRIMSTONE;
-    public static final Block POLISHED_GRIMSTONE_STAIRS;
-    public static final Block POLISHED_GRIMSTONE_SLAB;
-    public static final Block POLISHED_GRIMSTONE_WALL;
-    public static final Block GRIMSTONE_TILES;
-    public static final Block GRIMSTONE_TILE_STAIRS;
-    public static final Block GRIMSTONE_TILE_SLAB;
-    public static final Block GRIMSTONE_TILE_WALL;
-    public static final Block GRIMSTONE_BRICKS;
-    public static final Block GRIMSTONE_BRICK_STAIRS;
-    public static final Block GRIMSTONE_BRICK_SLAB;
-    public static final Block GRIMSTONE_BRICK_WALL;
-    public static final Block CHISELED_GRIMSTONE;
+    public static final Block DEEPSLATE;
+    public static final Block COBBLED_DEEPSLATE;
+    public static final Block COBBLED_DEEPSLATE_STAIRS;
+    public static final Block COBBLED_DEEPSLATE_SLAB;
+    public static final Block COBBLED_DEEPSLATE_WALL;
+    public static final Block POLISHED_DEEPSLATE;
+    public static final Block POLISHED_DEEPSLATE_STAIRS;
+    public static final Block POLISHED_DEEPSLATE_SLAB;
+    public static final Block POLISHED_DEEPSLATE_WALL;
+    public static final Block DEEPSLATE_TILES;
+    public static final Block DEEPSLATE_TILE_STAIRS;
+    public static final Block DEEPSLATE_TILE_SLAB;
+    public static final Block DEEPSLATE_TILE_WALL;
+    public static final Block DEEPSLATE_BRICKS;
+    public static final Block DEEPSLATE_BRICK_STAIRS;
+    public static final Block DEEPSLATE_BRICK_SLAB;
+    public static final Block DEEPSLATE_BRICK_WALL;
+    public static final Block CHISELED_DEEPSLATE;
+    public static final Block SMOOTH_BASALT;
 
     private static ToIntFunction<BlockState> litBlockEmission(int i) {
         return (blockState) -> {
@@ -1035,7 +1042,9 @@ public class Blocks {
         RED_SAND = register("red_sand", new SandBlock(11098145, BlockBehaviour.Properties.of(Material.SAND, MaterialColor.COLOR_ORANGE).strength(0.5F).sound(SoundType.SAND)));
         GRAVEL = register("gravel", new GravelBlock(BlockBehaviour.Properties.of(Material.SAND, MaterialColor.STONE).strength(0.6F).sound(SoundType.GRAVEL)));
         GOLD_ORE = register("gold_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F)));
+        DEEPSLATE_GOLD_ORE = register("deepslate_gold_ore", new OreBlock(BlockBehaviour.Properties.copy(GOLD_ORE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE)));
         IRON_ORE = register("iron_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F)));
+        DEEPSLATE_IRON_ORE = register("deepslate_iron_ore", new OreBlock(BlockBehaviour.Properties.copy(IRON_ORE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE)));
         COAL_ORE = register("coal_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), IntRange.of(0, 2)));
         NETHER_GOLD_ORE = register("nether_gold_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.NETHER).requiresCorrectToolForDrops().strength(3.0F, 3.0F).sound(SoundType.NETHER_GOLD_ORE), IntRange.of(0, 1)));
         OAK_LOG = register("oak_log", log(MaterialColor.WOOD, MaterialColor.PODZOL));
@@ -1074,6 +1083,7 @@ public class Blocks {
         WET_SPONGE = register("wet_sponge", new WetSpongeBlock(BlockBehaviour.Properties.of(Material.SPONGE).strength(0.6F).sound(SoundType.GRASS)));
         GLASS = register("glass", new GlassBlock(BlockBehaviour.Properties.of(Material.GLASS).strength(0.3F).sound(SoundType.GLASS).noOcclusion().isValidSpawn(Blocks::never).isRedstoneConductor(Blocks::never).isSuffocating(Blocks::never).isViewBlocking(Blocks::never)));
         LAPIS_ORE = register("lapis_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), IntRange.of(2, 5)));
+        DEEPSLATE_LAPIS_ORE = register("deepslate_lapis_ore", new OreBlock(BlockBehaviour.Properties.copy(LAPIS_ORE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE), IntRange.of(2, 5)));
         LAPIS_BLOCK = register("lapis_block", new Block(BlockBehaviour.Properties.of(Material.METAL, MaterialColor.LAPIS).requiresCorrectToolForDrops().strength(3.0F, 3.0F)));
         DISPENSER = register("dispenser", new DispenserBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.5F)));
         SANDSTONE = register("sandstone", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.SAND).requiresCorrectToolForDrops().strength(0.8F)));
@@ -1171,6 +1181,7 @@ public class Blocks {
         }));
         REDSTONE_WIRE = register("redstone_wire", new RedStoneWireBlock(BlockBehaviour.Properties.of(Material.DECORATION).noCollission().instabreak()));
         DIAMOND_ORE = register("diamond_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), IntRange.of(3, 7)));
+        DEEPSLATE_DIAMOND_ORE = register("deepslate_diamond_ore", new OreBlock(BlockBehaviour.Properties.copy(DIAMOND_ORE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE), IntRange.of(3, 7)));
         DIAMOND_BLOCK = register("diamond_block", new Block(BlockBehaviour.Properties.of(Material.METAL, MaterialColor.DIAMOND).requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.METAL)));
         CRAFTING_TABLE = register("crafting_table", new CraftingTableBlock(BlockBehaviour.Properties.of(Material.WOOD).strength(2.5F).sound(SoundType.WOOD)));
         WHEAT = register("wheat", new CropBlock(BlockBehaviour.Properties.of(Material.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.CROP)));
@@ -1202,6 +1213,7 @@ public class Blocks {
         ACACIA_PRESSURE_PLATE = register("acacia_pressure_plate", new PressurePlateBlock(PressurePlateBlock.Sensitivity.EVERYTHING, BlockBehaviour.Properties.of(Material.WOOD, ACACIA_PLANKS.defaultMaterialColor()).noCollission().strength(0.5F).sound(SoundType.WOOD)));
         DARK_OAK_PRESSURE_PLATE = register("dark_oak_pressure_plate", new PressurePlateBlock(PressurePlateBlock.Sensitivity.EVERYTHING, BlockBehaviour.Properties.of(Material.WOOD, DARK_OAK_PLANKS.defaultMaterialColor()).noCollission().strength(0.5F).sound(SoundType.WOOD)));
         REDSTONE_ORE = register("redstone_ore", new RedStoneOreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().randomTicks().lightLevel(litBlockEmission(9)).strength(3.0F, 3.0F)));
+        DEEPSLATE_REDSTONE_ORE = register("deepslate_redstone_ore", new RedStoneOreBlock(BlockBehaviour.Properties.copy(REDSTONE_ORE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE)));
         REDSTONE_TORCH = register("redstone_torch", new RedstoneTorchBlock(BlockBehaviour.Properties.of(Material.DECORATION).noCollission().instabreak().lightLevel(litBlockEmission(7)).sound(SoundType.WOOD)));
         REDSTONE_WALL_TORCH = register("redstone_wall_torch", new RedstoneWallTorchBlock(BlockBehaviour.Properties.of(Material.DECORATION).noCollission().instabreak().lightLevel(litBlockEmission(7)).sound(SoundType.WOOD).dropsLike(REDSTONE_TORCH)));
         STONE_BUTTON = register("stone_button", new StoneButtonBlock(BlockBehaviour.Properties.of(Material.DECORATION).noCollission().strength(0.5F)));
@@ -1947,23 +1959,25 @@ public class Blocks {
         SMALL_DRIPLEAF = register("small_dripleaf", new SmallDripleafBlock(BlockBehaviour.Properties.of(Material.PLANT, MaterialColor.COLOR_GREEN).strength(0.1F).noCollission().instabreak().sound(SoundType.SMALL_DRIPLEAF)));
         ROOTED_DIRT = register("rooted_dirt", new Block(BlockBehaviour.Properties.of(Material.DIRT, MaterialColor.DIRT).strength(0.1F).sound(SoundType.ROOTED_DIRT)));
         HANGING_ROOTS = register("hanging_roots", new HangingRootsBlock(BlockBehaviour.Properties.of(Material.DIRT, MaterialColor.DIRT).noCollission().instabreak().strength(0.1F).sound(SoundType.HANGING_ROOTS)));
-        GRIMSTONE = register("grimstone", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.STONE).requiresCorrectToolForDrops().strength(3.0F, 6.0F)));
-        GRIMSTONE_STAIRS = register("grimstone_stairs", new StairBlock(GRIMSTONE.defaultBlockState(), BlockBehaviour.Properties.copy(GRIMSTONE)));
-        GRIMSTONE_SLAB = register("grimstone_slab", new SlabBlock(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.STONE).requiresCorrectToolForDrops().strength(3.5F, 6.0F)));
-        GRIMSTONE_WALL = register("grimstone_wall", new WallBlock(BlockBehaviour.Properties.copy(GRIMSTONE)));
-        POLISHED_GRIMSTONE = register("polished_grimstone", new Block(BlockBehaviour.Properties.copy(GRIMSTONE).strength(3.5F, 6.0F)));
-        POLISHED_GRIMSTONE_STAIRS = register("polished_grimstone_stairs", new StairBlock(POLISHED_GRIMSTONE.defaultBlockState(), BlockBehaviour.Properties.copy(POLISHED_GRIMSTONE)));
-        POLISHED_GRIMSTONE_SLAB = register("polished_grimstone_slab", new SlabBlock(BlockBehaviour.Properties.copy(POLISHED_GRIMSTONE)));
-        POLISHED_GRIMSTONE_WALL = register("polished_grimstone_wall", new WallBlock(BlockBehaviour.Properties.copy(POLISHED_GRIMSTONE)));
-        GRIMSTONE_TILES = register("grimstone_tiles", new Block(BlockBehaviour.Properties.copy(GRIMSTONE).strength(1.5F, 6.0F)));
-        GRIMSTONE_TILE_STAIRS = register("grimstone_tile_stairs", new StairBlock(GRIMSTONE_TILES.defaultBlockState(), BlockBehaviour.Properties.copy(GRIMSTONE_TILES)));
-        GRIMSTONE_TILE_SLAB = register("grimstone_tile_slab", new SlabBlock(BlockBehaviour.Properties.copy(GRIMSTONE_TILES)));
-        GRIMSTONE_TILE_WALL = register("grimstone_tile_wall", new WallBlock(BlockBehaviour.Properties.copy(GRIMSTONE_TILES)));
-        GRIMSTONE_BRICKS = register("grimstone_bricks", new Block(BlockBehaviour.Properties.copy(GRIMSTONE).strength(1.5F, 6.0F)));
-        GRIMSTONE_BRICK_STAIRS = register("grimstone_brick_stairs", new StairBlock(GRIMSTONE_BRICKS.defaultBlockState(), BlockBehaviour.Properties.copy(GRIMSTONE_BRICKS)));
-        GRIMSTONE_BRICK_SLAB = register("grimstone_brick_slab", new SlabBlock(BlockBehaviour.Properties.copy(GRIMSTONE_BRICKS)));
-        GRIMSTONE_BRICK_WALL = register("grimstone_brick_wall", new WallBlock(BlockBehaviour.Properties.copy(GRIMSTONE_BRICKS)));
-        CHISELED_GRIMSTONE = register("chiseled_grimstone", new Block(BlockBehaviour.Properties.copy(GRIMSTONE).strength(1.5F, 6.0F)));
+        DEEPSLATE = register("deepslate", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.STONE).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.DEEPSLATE)));
+        COBBLED_DEEPSLATE = register("cobbled_deepslate", new Block(BlockBehaviour.Properties.copy(DEEPSLATE)));
+        COBBLED_DEEPSLATE_STAIRS = register("cobbled_deepslate_stairs", new StairBlock(COBBLED_DEEPSLATE.defaultBlockState(), BlockBehaviour.Properties.copy(COBBLED_DEEPSLATE)));
+        COBBLED_DEEPSLATE_SLAB = register("cobbled_deepslate_slab", new SlabBlock(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.STONE).requiresCorrectToolForDrops().strength(3.5F, 6.0F)));
+        COBBLED_DEEPSLATE_WALL = register("cobbled_deepslate_wall", new WallBlock(BlockBehaviour.Properties.copy(COBBLED_DEEPSLATE)));
+        POLISHED_DEEPSLATE = register("polished_deepslate", new Block(BlockBehaviour.Properties.copy(COBBLED_DEEPSLATE).strength(3.5F, 6.0F).sound(SoundType.POLISHED_DEEPSLATE)));
+        POLISHED_DEEPSLATE_STAIRS = register("polished_deepslate_stairs", new StairBlock(POLISHED_DEEPSLATE.defaultBlockState(), BlockBehaviour.Properties.copy(POLISHED_DEEPSLATE)));
+        POLISHED_DEEPSLATE_SLAB = register("polished_deepslate_slab", new SlabBlock(BlockBehaviour.Properties.copy(POLISHED_DEEPSLATE)));
+        POLISHED_DEEPSLATE_WALL = register("polished_deepslate_wall", new WallBlock(BlockBehaviour.Properties.copy(POLISHED_DEEPSLATE)));
+        DEEPSLATE_TILES = register("deepslate_tiles", new Block(BlockBehaviour.Properties.copy(COBBLED_DEEPSLATE).strength(1.5F, 6.0F).sound(SoundType.DEEPSLATE_TILES)));
+        DEEPSLATE_TILE_STAIRS = register("deepslate_tile_stairs", new StairBlock(DEEPSLATE_TILES.defaultBlockState(), BlockBehaviour.Properties.copy(DEEPSLATE_TILES)));
+        DEEPSLATE_TILE_SLAB = register("deepslate_tile_slab", new SlabBlock(BlockBehaviour.Properties.copy(DEEPSLATE_TILES)));
+        DEEPSLATE_TILE_WALL = register("deepslate_tile_wall", new WallBlock(BlockBehaviour.Properties.copy(DEEPSLATE_TILES)));
+        DEEPSLATE_BRICKS = register("deepslate_bricks", new Block(BlockBehaviour.Properties.copy(COBBLED_DEEPSLATE).strength(1.5F, 6.0F).sound(SoundType.DEEPSLATE_BRICKS)));
+        DEEPSLATE_BRICK_STAIRS = register("deepslate_brick_stairs", new StairBlock(DEEPSLATE_BRICKS.defaultBlockState(), BlockBehaviour.Properties.copy(DEEPSLATE_BRICKS)));
+        DEEPSLATE_BRICK_SLAB = register("deepslate_brick_slab", new SlabBlock(BlockBehaviour.Properties.copy(DEEPSLATE_BRICKS)));
+        DEEPSLATE_BRICK_WALL = register("deepslate_brick_wall", new WallBlock(BlockBehaviour.Properties.copy(DEEPSLATE_BRICKS)));
+        CHISELED_DEEPSLATE = register("chiseled_deepslate", new Block(BlockBehaviour.Properties.copy(COBBLED_DEEPSLATE).strength(1.5F, 6.0F).sound(SoundType.DEEPSLATE_BRICKS)));
+        SMOOTH_BASALT = register("smooth_basalt", new Block(BlockBehaviour.Properties.copy(BASALT)));
         Iterator var0 = Registry.BLOCK.iterator();
 
         while(var0.hasNext()) {

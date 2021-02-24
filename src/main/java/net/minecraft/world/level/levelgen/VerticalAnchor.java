@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import java.util.function.Function;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.placement.DecorationContext;
 
 public abstract class VerticalAnchor {
     public static final Codec<VerticalAnchor> CODEC;
@@ -51,7 +50,7 @@ public abstract class VerticalAnchor {
         return this.value;
     }
 
-    public abstract int resolveY(DecorationContext var1);
+    public abstract int resolveY(WorldGenerationContext var1);
 
     static {
         CODEC = ExtraCodecs.xor(VerticalAnchor.Absolute.CODEC, ExtraCodecs.xor(VerticalAnchor.AboveBottom.CODEC, VerticalAnchor.BelowTop.CODEC)).xmap(VerticalAnchor::merge, VerticalAnchor::split);
@@ -66,8 +65,8 @@ public abstract class VerticalAnchor {
             super(i);
         }
 
-        public int resolveY(DecorationContext decorationContext) {
-            return decorationContext.getGenDepth() - 1 + decorationContext.getMinGenY() - this.value();
+        public int resolveY(WorldGenerationContext worldGenerationContext) {
+            return worldGenerationContext.getGenDepth() - 1 + worldGenerationContext.getMinGenY() - this.value();
         }
 
         static {
@@ -82,8 +81,8 @@ public abstract class VerticalAnchor {
             super(i);
         }
 
-        public int resolveY(DecorationContext decorationContext) {
-            return decorationContext.getMinGenY() + this.value();
+        public int resolveY(WorldGenerationContext worldGenerationContext) {
+            return worldGenerationContext.getMinGenY() + this.value();
         }
 
         static {
@@ -98,7 +97,7 @@ public abstract class VerticalAnchor {
             super(i);
         }
 
-        public int resolveY(DecorationContext decorationContext) {
+        public int resolveY(WorldGenerationContext worldGenerationContext) {
             return this.value();
         }
 

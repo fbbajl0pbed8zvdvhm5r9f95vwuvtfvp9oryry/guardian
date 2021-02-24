@@ -1,6 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -9,12 +8,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
 public class ServerboundPlayerActionPacket implements Packet<ServerGamePacketListener> {
-    private BlockPos pos;
-    private Direction direction;
-    private Action action;
-
-    public ServerboundPlayerActionPacket() {
-    }
+    private final BlockPos pos;
+    private final Direction direction;
+    private final Action action;
 
     @Environment(EnvType.CLIENT)
     public ServerboundPlayerActionPacket(Action action, BlockPos blockPos, Direction direction) {
@@ -23,13 +19,13 @@ public class ServerboundPlayerActionPacket implements Packet<ServerGamePacketLis
         this.direction = direction;
     }
 
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public ServerboundPlayerActionPacket(FriendlyByteBuf friendlyByteBuf) {
         this.action = (Action)friendlyByteBuf.readEnum(Action.class);
         this.pos = friendlyByteBuf.readBlockPos();
         this.direction = Direction.from3DDataValue(friendlyByteBuf.readUnsignedByte());
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeEnum(this.action);
         friendlyByteBuf.writeBlockPos(this.pos);
         friendlyByteBuf.writeByte(this.direction.get3DDataValue());

@@ -217,29 +217,26 @@ public class PackSelectionScreen extends Screen {
             PackResources packResources = pack.open();
             Throwable var4 = null;
 
-            ResourceLocation var10;
+            Object string;
             try {
                 InputStream inputStream = packResources.getRootResource("pack.png");
                 Throwable var6 = null;
 
                 try {
-                    Object string;
-                    try {
-                        if (inputStream == null) {
-                            string = DEFAULT_ICON;
-                            return (ResourceLocation)string;
-                        }
-
+                    if (inputStream != null) {
                         string = pack.getId();
                         ResourceLocation resourceLocation = new ResourceLocation("minecraft", "pack/" + Util.sanitizeName((String)string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars((CharSequence)string) + "/icon");
                         NativeImage nativeImage = NativeImage.read(inputStream);
                         textureManager.register((ResourceLocation)resourceLocation, (AbstractTexture)(new DynamicTexture(nativeImage)));
-                        var10 = resourceLocation;
-                    } catch (Throwable var40) {
-                        string = var40;
-                        var6 = var40;
-                        throw var40;
+                        ResourceLocation var10 = resourceLocation;
+                        return var10;
                     }
+
+                    string = DEFAULT_ICON;
+                } catch (Throwable var40) {
+                    string = var40;
+                    var6 = var40;
+                    throw var40;
                 } finally {
                     if (inputStream != null) {
                         if (var6 != null) {
@@ -272,7 +269,7 @@ public class PackSelectionScreen extends Screen {
 
             }
 
-            return var10;
+            return (ResourceLocation)string;
         } catch (FileNotFoundException var44) {
         } catch (Exception var45) {
             LOGGER.warn((String)"Failed to load icon from pack {}", (Object)pack.getId(), (Object)var45);

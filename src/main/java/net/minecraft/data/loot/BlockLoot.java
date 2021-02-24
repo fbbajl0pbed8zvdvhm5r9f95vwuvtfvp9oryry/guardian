@@ -160,6 +160,14 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         return LootTable.lootTable().withPool((LootPool.Builder)applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(block).apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY)).apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("Lock", "BlockEntityTag.Lock").copy("LootTable", "BlockEntityTag.LootTable").copy("LootTableSeed", "BlockEntityTag.LootTableSeed")).apply(SetContainerContents.setContents().withEntry(DynamicLoot.dynamicEntry(ShulkerBoxBlock.CONTENTS))))));
     }
 
+    private static LootTable.Builder createLapisOreDrops(Block block) {
+        return createSilkTouchDispatchTable(block, (LootPoolEntryContainer.Builder)applyExplosionDecay(block, LootItem.lootTableItem(Items.LAPIS_LAZULI).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 9.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));
+    }
+
+    private static LootTable.Builder createRedstoneOreDrops(Block block) {
+        return createSilkTouchDispatchTable(block, (LootPoolEntryContainer.Builder)applyExplosionDecay(block, LootItem.lootTableItem(Items.REDSTONE).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 5.0F))).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))));
+    }
+
     private static LootTable.Builder createBannerDrop(Block block) {
         return LootTable.lootTable().withPool((LootPool.Builder)applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(block).apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY)).apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY).copy("Patterns", "BlockEntityTag.Patterns")))));
     }
@@ -258,7 +266,9 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.SAND);
         this.dropSelf(Blocks.RED_SAND);
         this.dropSelf(Blocks.GOLD_ORE);
+        this.dropSelf(Blocks.DEEPSLATE_GOLD_ORE);
         this.dropSelf(Blocks.IRON_ORE);
+        this.dropSelf(Blocks.DEEPSLATE_IRON_ORE);
         this.dropSelf(Blocks.OAK_LOG);
         this.dropSelf(Blocks.SPRUCE_LOG);
         this.dropSelf(Blocks.BIRCH_LOG);
@@ -369,6 +379,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.SOUL_SOIL);
         this.dropSelf(Blocks.BASALT);
         this.dropSelf(Blocks.POLISHED_BASALT);
+        this.dropSelf(Blocks.SMOOTH_BASALT);
         this.dropSelf(Blocks.SOUL_TORCH);
         this.dropSelf(Blocks.CARVED_PUMPKIN);
         this.dropSelf(Blocks.JACK_O_LANTERN);
@@ -673,19 +684,19 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.BIG_DRIPLEAF);
         this.dropSelf(Blocks.MOSS_BLOCK);
         this.dropSelf(Blocks.ROOTED_DIRT);
-        this.dropSelf(Blocks.GRIMSTONE);
-        this.dropSelf(Blocks.GRIMSTONE_STAIRS);
-        this.dropSelf(Blocks.GRIMSTONE_WALL);
-        this.dropSelf(Blocks.POLISHED_GRIMSTONE);
-        this.dropSelf(Blocks.POLISHED_GRIMSTONE_STAIRS);
-        this.dropSelf(Blocks.POLISHED_GRIMSTONE_WALL);
-        this.dropSelf(Blocks.GRIMSTONE_TILES);
-        this.dropSelf(Blocks.GRIMSTONE_TILE_STAIRS);
-        this.dropSelf(Blocks.GRIMSTONE_TILE_WALL);
-        this.dropSelf(Blocks.GRIMSTONE_BRICKS);
-        this.dropSelf(Blocks.GRIMSTONE_BRICK_STAIRS);
-        this.dropSelf(Blocks.GRIMSTONE_BRICK_WALL);
-        this.dropSelf(Blocks.CHISELED_GRIMSTONE);
+        this.dropSelf(Blocks.COBBLED_DEEPSLATE);
+        this.dropSelf(Blocks.COBBLED_DEEPSLATE_STAIRS);
+        this.dropSelf(Blocks.COBBLED_DEEPSLATE_WALL);
+        this.dropSelf(Blocks.POLISHED_DEEPSLATE);
+        this.dropSelf(Blocks.POLISHED_DEEPSLATE_STAIRS);
+        this.dropSelf(Blocks.POLISHED_DEEPSLATE_WALL);
+        this.dropSelf(Blocks.DEEPSLATE_TILES);
+        this.dropSelf(Blocks.DEEPSLATE_TILE_STAIRS);
+        this.dropSelf(Blocks.DEEPSLATE_TILE_WALL);
+        this.dropSelf(Blocks.DEEPSLATE_BRICKS);
+        this.dropSelf(Blocks.DEEPSLATE_BRICK_STAIRS);
+        this.dropSelf(Blocks.DEEPSLATE_BRICK_WALL);
+        this.dropSelf(Blocks.CHISELED_DEEPSLATE);
         this.dropOther(Blocks.FARMLAND, Blocks.DIRT);
         this.dropOther(Blocks.TRIPWIRE, Items.STRING);
         this.dropOther(Blocks.DIRT_PATH, Blocks.DIRT);
@@ -696,6 +707,9 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropOther(Blocks.POWDER_SNOW_CAULDRON, Blocks.CAULDRON);
         this.add(Blocks.STONE, (blockx) -> {
             return createSingleItemTableWithSilkTouch(blockx, Blocks.COBBLESTONE);
+        });
+        this.add(Blocks.DEEPSLATE, (blockx) -> {
+            return createSingleItemTableWithSilkTouch(blockx, Blocks.COBBLED_DEEPSLATE);
         });
         this.add(Blocks.GRASS_BLOCK, (blockx) -> {
             return createSingleItemTableWithSilkTouch(blockx, Blocks.DIRT);
@@ -816,10 +830,10 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB, BlockLoot::createSlabItemTable);
         this.add(Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB, BlockLoot::createSlabItemTable);
         this.add(Blocks.WAXED_CUT_COPPER_SLAB, BlockLoot::createSlabItemTable);
-        this.add(Blocks.GRIMSTONE_SLAB, BlockLoot::createSlabItemTable);
-        this.add(Blocks.POLISHED_GRIMSTONE_SLAB, BlockLoot::createSlabItemTable);
-        this.add(Blocks.GRIMSTONE_TILE_SLAB, BlockLoot::createSlabItemTable);
-        this.add(Blocks.GRIMSTONE_BRICK_SLAB, BlockLoot::createSlabItemTable);
+        this.add(Blocks.COBBLED_DEEPSLATE_SLAB, BlockLoot::createSlabItemTable);
+        this.add(Blocks.POLISHED_DEEPSLATE_SLAB, BlockLoot::createSlabItemTable);
+        this.add(Blocks.DEEPSLATE_TILE_SLAB, BlockLoot::createSlabItemTable);
+        this.add(Blocks.DEEPSLATE_BRICK_SLAB, BlockLoot::createSlabItemTable);
         this.add(Blocks.ACACIA_DOOR, BlockLoot::createDoorTable);
         this.add(Blocks.BIRCH_DOOR, BlockLoot::createDoorTable);
         this.add(Blocks.DARK_OAK_DOOR, BlockLoot::createDoorTable);
@@ -1030,12 +1044,14 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.DIAMOND_ORE, (blockx) -> {
             return createOreDrop(blockx, Items.DIAMOND);
         });
+        this.add(Blocks.DEEPSLATE_DIAMOND_ORE, (blockx) -> {
+            return createOreDrop(blockx, Items.DIAMOND);
+        });
         this.add(Blocks.NETHER_GOLD_ORE, (blockx) -> {
             return createSilkTouchDispatchTable(blockx, (LootPoolEntryContainer.Builder)applyExplosionDecay(blockx, LootItem.lootTableItem(Items.GOLD_NUGGET).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 6.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));
         });
-        this.add(Blocks.LAPIS_ORE, (blockx) -> {
-            return createSilkTouchDispatchTable(blockx, (LootPoolEntryContainer.Builder)applyExplosionDecay(blockx, LootItem.lootTableItem(Items.LAPIS_LAZULI).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 9.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));
-        });
+        this.add(Blocks.LAPIS_ORE, BlockLoot::createLapisOreDrops);
+        this.add(Blocks.DEEPSLATE_LAPIS_ORE, BlockLoot::createLapisOreDrops);
         this.add(Blocks.COBWEB, (blockx) -> {
             return createSilkTouchOrShearsDispatchTable(blockx, (LootPoolEntryContainer.Builder)applyExplosionCondition(blockx, LootItem.lootTableItem(Items.STRING)));
         });
@@ -1078,9 +1094,8 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.MELON, (blockx) -> {
             return createSilkTouchDispatchTable(blockx, (LootPoolEntryContainer.Builder)applyExplosionDecay(blockx, LootItem.lootTableItem(Items.MELON_SLICE).apply(SetItemCountFunction.setCount(UniformGenerator.between(3.0F, 7.0F))).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE)).apply(LimitCount.limitCount(IntRange.upperBound(9)))));
         });
-        this.add(Blocks.REDSTONE_ORE, (blockx) -> {
-            return createSilkTouchDispatchTable(blockx, (LootPoolEntryContainer.Builder)applyExplosionDecay(blockx, LootItem.lootTableItem(Items.REDSTONE).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 5.0F))).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE))));
-        });
+        this.add(Blocks.REDSTONE_ORE, BlockLoot::createRedstoneOreDrops);
+        this.add(Blocks.DEEPSLATE_REDSTONE_ORE, BlockLoot::createRedstoneOreDrops);
         this.add(Blocks.SEA_LANTERN, (blockx) -> {
             return createSilkTouchDispatchTable(blockx, (LootPoolEntryContainer.Builder)applyExplosionDecay(blockx, LootItem.lootTableItem(Items.PRISMARINE_CRYSTALS).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F))).apply(ApplyBonusCount.addUniformBonusCount(Enchantments.BLOCK_FORTUNE)).apply(LimitCount.limitCount(IntRange.range(1, 5)))));
         });

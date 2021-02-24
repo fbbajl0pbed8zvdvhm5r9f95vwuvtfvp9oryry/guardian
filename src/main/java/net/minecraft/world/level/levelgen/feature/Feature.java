@@ -1,7 +1,10 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LevelSimulatedReader;
@@ -90,7 +93,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<LayerConfiguration> FILL_LAYER;
     public static final BonusChestFeature BONUS_CHEST;
     public static final Feature<NoneFeatureConfiguration> BASALT_PILLAR;
-    public static final Feature<OreConfiguration> NO_SURFACE_ORE;
+    public static final Feature<OreConfiguration> SCATTERED_ORE;
     public static final Feature<RandomFeatureConfiguration> RANDOM_SELECTOR;
     public static final Feature<SimpleRandomFeatureConfiguration> SIMPLE_RANDOM_SELECTOR;
     public static final Feature<RandomBooleanFeatureConfiguration> RANDOM_BOOLEAN_SELECTOR;
@@ -143,6 +146,26 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         return levelSimulatedReader.isStateAtPosition(blockPos, BlockBehaviour.BlockStateBase::isAir);
     }
 
+    public static boolean checkNeighbors(Function<BlockPos, BlockState> function, BlockPos blockPos, Predicate<BlockState> predicate) {
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        Direction[] var4 = Direction.values();
+        int var5 = var4.length;
+
+        for(int var6 = 0; var6 < var5; ++var6) {
+            Direction direction = var4[var6];
+            mutableBlockPos.setWithOffset(blockPos, direction);
+            if (predicate.test(function.apply(mutableBlockPos))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static boolean isAdjacentToAir(Function<BlockPos, BlockState> function, BlockPos blockPos) {
+        return checkNeighbors(function, blockPos, BlockBehaviour.BlockStateBase::isAir);
+    }
+
     static {
         NO_OP = register("no_op", new NoOpFeature(NoneFeatureConfiguration.CODEC));
         TREE = register("tree", new TreeFeature(TreeConfiguration.CODEC));
@@ -193,7 +216,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         FILL_LAYER = register("fill_layer", new FillLayerFeature(LayerConfiguration.CODEC));
         BONUS_CHEST = (BonusChestFeature)register("bonus_chest", new BonusChestFeature(NoneFeatureConfiguration.CODEC));
         BASALT_PILLAR = register("basalt_pillar", new BasaltPillarFeature(NoneFeatureConfiguration.CODEC));
-        NO_SURFACE_ORE = register("no_surface_ore", new NoSurfaceOreFeature(OreConfiguration.CODEC));
+        SCATTERED_ORE = register("scattered_ore", new ScatteredOreFeature(OreConfiguration.CODEC));
         RANDOM_SELECTOR = register("random_selector", new RandomSelectorFeature(RandomFeatureConfiguration.CODEC));
         SIMPLE_RANDOM_SELECTOR = register("simple_random_selector", new SimpleRandomSelectorFeature(SimpleRandomFeatureConfiguration.CODEC));
         RANDOM_BOOLEAN_SELECTOR = register("random_boolean_selector", new RandomBooleanSelectorFeature(RandomBooleanFeatureConfiguration.CODEC));

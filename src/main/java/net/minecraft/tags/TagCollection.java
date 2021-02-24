@@ -118,35 +118,11 @@ public interface TagCollection<T> {
         }
 
         public void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeVarInt(this.tags.size());
-            Iterator var2 = this.tags.entrySet().iterator();
-
-            while(var2.hasNext()) {
-                Map.Entry<ResourceLocation, IntList> entry = (Map.Entry)var2.next();
-                friendlyByteBuf.writeResourceLocation((ResourceLocation)entry.getKey());
-                friendlyByteBuf.writeVarInt(((IntList)entry.getValue()).size());
-                ((IntList)entry.getValue()).forEach(friendlyByteBuf::writeVarInt);
-            }
-
+            friendlyByteBuf.writeMap(this.tags, FriendlyByteBuf::writeResourceLocation, FriendlyByteBuf::writeIntIdList);
         }
 
         public static NetworkPayload read(FriendlyByteBuf friendlyByteBuf) {
-            Map<ResourceLocation, IntList> map = Maps.newHashMap();
-            int i = friendlyByteBuf.readVarInt();
-
-            for(int j = 0; j < i; ++j) {
-                ResourceLocation resourceLocation = friendlyByteBuf.readResourceLocation();
-                int k = friendlyByteBuf.readVarInt();
-                IntList intList = new IntArrayList(k);
-
-                for(int l = 0; l < k; ++l) {
-                    intList.add(friendlyByteBuf.readVarInt());
-                }
-
-                map.put(resourceLocation, intList);
-            }
-
-            return new NetworkPayload(map);
+            return new NetworkPayload(friendlyByteBuf.readMap(FriendlyByteBuf::readResourceLocation, FriendlyByteBuf::readIntIdList));
         }
     }
 }

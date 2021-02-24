@@ -411,7 +411,7 @@ public class ChunkSerializer {
 
         while(var5.hasNext()) {
             Map.Entry<StructureFeature<?>, StructureStart<?>> entry = (Map.Entry)var5.next();
-            compoundTag2.put(((StructureFeature)entry.getKey()).getFeatureName(), ((StructureStart)entry.getValue()).createTag(chunkPos.x, chunkPos.z));
+            compoundTag2.put(((StructureFeature)entry.getKey()).getFeatureName(), ((StructureStart)entry.getValue()).createTag(chunkPos));
         }
 
         compoundTag.put("Starts", compoundTag2);

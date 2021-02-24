@@ -1,13 +1,11 @@
 package net.minecraft.advancements;
 
-import com.google.common.base.Functions;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -64,19 +62,21 @@ public class AdvancementList {
     }
 
     public void add(Map<ResourceLocation, Advancement.Builder> map) {
-        Function<ResourceLocation, Advancement> function = Functions.forMap(this.advancements, (Object)null);
+        Map<ResourceLocation, Advancement.Builder> map2 = Maps.newHashMap(map);
 
         label42:
-        while(!map.isEmpty()) {
+        while(!map2.isEmpty()) {
             boolean bl = false;
-            Iterator<Map.Entry<ResourceLocation, Advancement.Builder>> iterator = map.entrySet().iterator();
+            Iterator<Map.Entry<ResourceLocation, Advancement.Builder>> iterator = map2.entrySet().iterator();
 
             Map.Entry entry2;
             while(iterator.hasNext()) {
                 entry2 = (Map.Entry)iterator.next();
                 ResourceLocation resourceLocation = (ResourceLocation)entry2.getKey();
                 Advancement.Builder builder = (Advancement.Builder)entry2.getValue();
-                if (builder.canBuild(function)) {
+                Map var10001 = this.advancements;
+                var10001.getClass();
+                if (builder.canBuild(var10001::get)) {
                     Advancement advancement = builder.build(resourceLocation);
                     this.advancements.put(resourceLocation, advancement);
                     bl = true;
@@ -96,7 +96,7 @@ public class AdvancementList {
             }
 
             if (!bl) {
-                iterator = map.entrySet().iterator();
+                iterator = map2.entrySet().iterator();
 
                 while(true) {
                     if (!iterator.hasNext()) {

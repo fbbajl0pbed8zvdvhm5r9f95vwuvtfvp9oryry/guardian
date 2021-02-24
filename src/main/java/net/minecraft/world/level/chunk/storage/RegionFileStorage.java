@@ -53,12 +53,12 @@ public final class RegionFileStorage implements AutoCloseable {
 
         CompoundTag var5;
         try {
-            if (dataInputStream == null) {
-                var5 = null;
+            if (dataInputStream != null) {
+                var5 = NbtIo.read((DataInput)dataInputStream);
                 return var5;
             }
 
-            var5 = NbtIo.read((DataInput)dataInputStream);
+            var5 = null;
         } catch (Throwable var15) {
             var4 = var15;
             throw var15;

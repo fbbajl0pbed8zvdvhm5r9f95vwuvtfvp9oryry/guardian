@@ -2,7 +2,6 @@ package net.minecraft.network.protocol.status;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
@@ -14,20 +13,17 @@ import net.minecraft.util.LowerCaseEnumTypeAdapterFactory;
 
 public class ClientboundStatusResponsePacket implements Packet<ClientStatusPacketListener> {
     private static final Gson GSON = (new GsonBuilder()).registerTypeAdapter(ServerStatus.Version.class, new ServerStatus.Version.Serializer()).registerTypeAdapter(ServerStatus.Players.class, new ServerStatus.Players.Serializer()).registerTypeAdapter(ServerStatus.class, new ServerStatus.Serializer()).registerTypeHierarchyAdapter(Component.class, new Component.Serializer()).registerTypeHierarchyAdapter(Style.class, new Style.Serializer()).registerTypeAdapterFactory(new LowerCaseEnumTypeAdapterFactory()).create();
-    private ServerStatus status;
-
-    public ClientboundStatusResponsePacket() {
-    }
+    private final ServerStatus status;
 
     public ClientboundStatusResponsePacket(ServerStatus serverStatus) {
         this.status = serverStatus;
     }
 
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public ClientboundStatusResponsePacket(FriendlyByteBuf friendlyByteBuf) {
         this.status = (ServerStatus)GsonHelper.fromJson(GSON, friendlyByteBuf.readUtf(32767), ServerStatus.class);
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeUtf(GSON.toJson((Object)this.status));
     }
 

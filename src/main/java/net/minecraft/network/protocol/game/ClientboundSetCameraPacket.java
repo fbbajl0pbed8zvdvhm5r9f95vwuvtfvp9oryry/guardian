@@ -1,6 +1,5 @@
 package net.minecraft.network.protocol.game;
 
-import java.io.IOException;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,20 +9,17 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
 public class ClientboundSetCameraPacket implements Packet<ClientGamePacketListener> {
-    public int cameraId;
-
-    public ClientboundSetCameraPacket() {
-    }
+    private final int cameraId;
 
     public ClientboundSetCameraPacket(Entity entity) {
         this.cameraId = entity.getId();
     }
 
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public ClientboundSetCameraPacket(FriendlyByteBuf friendlyByteBuf) {
         this.cameraId = friendlyByteBuf.readVarInt();
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeVarInt(this.cameraId);
     }
 

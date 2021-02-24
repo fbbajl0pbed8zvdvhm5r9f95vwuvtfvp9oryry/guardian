@@ -1,9 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.Lists;
-import java.io.IOException;
 import java.util.BitSet;
-import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -17,23 +15,26 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 
 public class ClientboundLightUpdatePacket implements Packet<ClientGamePacketListener> {
-    private int x;
-    private int z;
-    private BitSet skyYMask = new BitSet();
-    private BitSet blockYMask = new BitSet();
-    private BitSet emptySkyYMask = new BitSet();
-    private BitSet emptyBlockYMask = new BitSet();
-    private final List<byte[]> skyUpdates = Lists.newArrayList();
-    private final List<byte[]> blockUpdates = Lists.newArrayList();
-    private boolean trustEdges;
-
-    public ClientboundLightUpdatePacket() {
-    }
+    private final int x;
+    private final int z;
+    private final BitSet skyYMask;
+    private final BitSet blockYMask;
+    private final BitSet emptySkyYMask;
+    private final BitSet emptyBlockYMask;
+    private final List<byte[]> skyUpdates;
+    private final List<byte[]> blockUpdates;
+    private final boolean trustEdges;
 
     public ClientboundLightUpdatePacket(ChunkPos chunkPos, LevelLightEngine levelLightEngine, @Nullable BitSet bitSet, @Nullable BitSet bitSet2, boolean bl) {
         this.x = chunkPos.x;
         this.z = chunkPos.z;
         this.trustEdges = bl;
+        this.skyYMask = new BitSet();
+        this.blockYMask = new BitSet();
+        this.emptySkyYMask = new BitSet();
+        this.emptyBlockYMask = new BitSet();
+        this.skyUpdates = Lists.newArrayList();
+        this.blockUpdates = Lists.newArrayList();
 
         for(int i = 0; i < levelLightEngine.getLightSectionCount(); ++i) {
             if (bitSet == null || bitSet.get(i)) {
@@ -60,7 +61,7 @@ public class ClientboundLightUpdatePacket implements Packet<ClientGamePacketList
 
     }
 
-    public void read(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public ClientboundLightUpdatePacket(FriendlyByteBuf friendlyByteBuf) {
         this.x = friendlyByteBuf.readVarInt();
         this.z = friendlyByteBuf.readVarInt();
         this.trustEdges = friendlyByteBuf.readBoolean();
@@ -68,22 +69,15 @@ public class ClientboundLightUpdatePacket implements Packet<ClientGamePacketList
         this.blockYMask = friendlyByteBuf.readBitSet();
         this.emptySkyYMask = friendlyByteBuf.readBitSet();
         this.emptyBlockYMask = friendlyByteBuf.readBitSet();
-        int i = friendlyByteBuf.readVarInt();
-
-        int k;
-        for(k = 0; k < i; ++k) {
-            this.skyUpdates.add(friendlyByteBuf.readByteArray(2048));
-        }
-
-        k = friendlyByteBuf.readVarInt();
-
-        for(int l = 0; l < k; ++l) {
-            this.blockUpdates.add(friendlyByteBuf.readByteArray(2048));
-        }
-
+        this.skyUpdates = friendlyByteBuf.readList((friendlyByteBufx) -> {
+            return friendlyByteBufx.readByteArray(2048);
+        });
+        this.blockUpdates = friendlyByteBuf.readList((friendlyByteBufx) -> {
+            return friendlyByteBufx.readByteArray(2048);
+        });
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) throws IOException {
+    public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeVarInt(this.x);
         friendlyByteBuf.writeVarInt(this.z);
         friendlyByteBuf.writeBoolean(this.trustEdges);
@@ -91,23 +85,8 @@ public class ClientboundLightUpdatePacket implements Packet<ClientGamePacketList
         friendlyByteBuf.writeBitSet(this.blockYMask);
         friendlyByteBuf.writeBitSet(this.emptySkyYMask);
         friendlyByteBuf.writeBitSet(this.emptyBlockYMask);
-        friendlyByteBuf.writeVarInt(this.skyUpdates.size());
-        Iterator var2 = this.skyUpdates.iterator();
-
-        byte[] cs;
-        while(var2.hasNext()) {
-            cs = (byte[])var2.next();
-            friendlyByteBuf.writeByteArray(cs);
-        }
-
-        friendlyByteBuf.writeVarInt(this.blockUpdates.size());
-        var2 = this.blockUpdates.iterator();
-
-        while(var2.hasNext()) {
-            cs = (byte[])var2.next();
-            friendlyByteBuf.writeByteArray(cs);
-        }
-
+        friendlyByteBuf.writeCollection(this.skyUpdates, FriendlyByteBuf::writeByteArray);
+        friendlyByteBuf.writeCollection(this.blockUpdates, FriendlyByteBuf::writeByteArray);
     }
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {

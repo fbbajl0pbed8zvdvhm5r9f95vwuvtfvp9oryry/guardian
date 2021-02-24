@@ -69,19 +69,31 @@ public class BlockModelGenerators {
     private final BiConsumer<ResourceLocation, Supplier<JsonElement>> modelOutput;
     private final Consumer<Item> skippedAutoModelsOutput;
     private final List<Block> nonOrientableTrapdoor;
-    private final List<Block> mirroredFullBlocks;
+    private final Map<Block, MirroredModelFactory> mirroredModels;
     private final Map<Block, TexturedModel> texturedModels;
     private static final Map<BlockFamily.Variant, BiConsumer<BlockFamilyProvider, Block>> SHAPE_CONSUMERS;
     public static final Map<BooleanProperty, Function<ResourceLocation, Variant>> MULTIFACE_GENERATOR;
 
     public BlockModelGenerators(Consumer<BlockStateGenerator> consumer, BiConsumer<ResourceLocation, Supplier<JsonElement>> biConsumer, Consumer<Item> consumer2) {
         this.nonOrientableTrapdoor = ImmutableList.of(Blocks.OAK_TRAPDOOR, Blocks.DARK_OAK_TRAPDOOR, Blocks.IRON_TRAPDOOR);
-        this.mirroredFullBlocks = ImmutableList.of(Blocks.STONE, Blocks.GRIMSTONE);
+        ImmutableMap.Builder var10001 = ImmutableMap.builder();
+        Block var10002 = Blocks.STONE;
+        ModelTemplate var10003 = ModelTemplates.CUBE_MIRRORED_ALL;
+        var10003.getClass();
+        var10001 = var10001.put(var10002, var10003::create);
+        var10002 = Blocks.COBBLED_DEEPSLATE;
+        var10003 = ModelTemplates.CUBE_MIRRORED_ALL;
+        var10003.getClass();
+        var10001 = var10001.put(var10002, var10003::create);
+        var10002 = Blocks.DEEPSLATE;
+        var10003 = ModelTemplates.CUBE_COLUMN_MIRRORED;
+        var10003.getClass();
+        this.mirroredModels = var10001.put(var10002, var10003::create).build();
         this.texturedModels = ImmutableMap.builder().put(Blocks.SANDSTONE, TexturedModel.TOP_BOTTOM_WITH_WALL.get(Blocks.SANDSTONE)).put(Blocks.RED_SANDSTONE, TexturedModel.TOP_BOTTOM_WITH_WALL.get(Blocks.RED_SANDSTONE)).put(Blocks.SMOOTH_SANDSTONE, TexturedModel.createAllSame(TextureMapping.getBlockTexture(Blocks.SANDSTONE, "_top"))).put(Blocks.SMOOTH_RED_SANDSTONE, TexturedModel.createAllSame(TextureMapping.getBlockTexture(Blocks.RED_SANDSTONE, "_top"))).put(Blocks.CUT_SANDSTONE, TexturedModel.COLUMN.get(Blocks.SANDSTONE).updateTextures((textureMapping) -> {
             textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CUT_SANDSTONE));
         })).put(Blocks.CUT_RED_SANDSTONE, TexturedModel.COLUMN.get(Blocks.RED_SANDSTONE).updateTextures((textureMapping) -> {
             textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CUT_RED_SANDSTONE));
-        })).put(Blocks.QUARTZ_BLOCK, TexturedModel.COLUMN.get(Blocks.QUARTZ_BLOCK)).put(Blocks.SMOOTH_QUARTZ, TexturedModel.createAllSame(TextureMapping.getBlockTexture(Blocks.QUARTZ_BLOCK, "_bottom"))).put(Blocks.BLACKSTONE, TexturedModel.COLUMN_WITH_WALL.get(Blocks.BLACKSTONE)).build();
+        })).put(Blocks.QUARTZ_BLOCK, TexturedModel.COLUMN.get(Blocks.QUARTZ_BLOCK)).put(Blocks.SMOOTH_QUARTZ, TexturedModel.createAllSame(TextureMapping.getBlockTexture(Blocks.QUARTZ_BLOCK, "_bottom"))).put(Blocks.BLACKSTONE, TexturedModel.COLUMN_WITH_WALL.get(Blocks.BLACKSTONE)).put(Blocks.DEEPSLATE, TexturedModel.COLUMN_WITH_WALL.get(Blocks.DEEPSLATE)).build();
         this.blockStateOutput = consumer;
         this.modelOutput = biConsumer;
         this.skippedAutoModelsOutput = consumer2;
@@ -1309,20 +1321,25 @@ public class BlockModelGenerators {
         this.createTrivialBlock(Blocks.COAL_ORE, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.COAL_BLOCK, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.DIAMOND_ORE, TexturedModel.CUBE);
+        this.createTrivialBlock(Blocks.DEEPSLATE_DIAMOND_ORE, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.DIAMOND_BLOCK, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.EMERALD_ORE, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.EMERALD_BLOCK, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.GOLD_ORE, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.NETHER_GOLD_ORE, TexturedModel.CUBE);
+        this.createTrivialBlock(Blocks.DEEPSLATE_GOLD_ORE, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.GOLD_BLOCK, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.IRON_ORE, TexturedModel.CUBE);
+        this.createTrivialBlock(Blocks.DEEPSLATE_IRON_ORE, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.IRON_BLOCK, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.ANCIENT_DEBRIS, TexturedModel.COLUMN);
         this.createTrivialBlock(Blocks.NETHERITE_BLOCK, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.LAPIS_ORE, TexturedModel.CUBE);
+        this.createTrivialBlock(Blocks.DEEPSLATE_LAPIS_ORE, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.LAPIS_BLOCK, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.NETHER_QUARTZ_ORE, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.REDSTONE_ORE, TexturedModel.CUBE);
+        this.createTrivialBlock(Blocks.DEEPSLATE_REDSTONE_ORE, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.REDSTONE_BLOCK, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.GILDED_BLACKSTONE, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.BLUE_ICE, TexturedModel.CUBE);
@@ -1370,7 +1387,7 @@ public class BlockModelGenerators {
         this.createTrivialBlock(Blocks.CALCITE, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.TUFF, TexturedModel.CUBE);
         this.createTrivialBlock(Blocks.DRIPSTONE_BLOCK, TexturedModel.CUBE);
-        this.createTrivialBlock(Blocks.CHISELED_GRIMSTONE, TexturedModel.CUBE);
+        this.createTrivialBlock(Blocks.CHISELED_DEEPSLATE, TexturedModel.CUBE);
         this.createPetrifiedOakSlab();
         this.createTrivialCube(Blocks.COPPER_ORE);
         this.createTrivialCube(Blocks.COPPER_BLOCK);
@@ -1449,6 +1466,7 @@ public class BlockModelGenerators {
         this.createAxisAlignedPillarBlockCustomModel(Blocks.CHAIN, ModelLocationUtils.getModelLocation(Blocks.CHAIN));
         this.createAxisAlignedPillarBlock(Blocks.BASALT, TexturedModel.COLUMN);
         this.createAxisAlignedPillarBlock(Blocks.POLISHED_BASALT, TexturedModel.COLUMN);
+        this.createTrivialCube(Blocks.SMOOTH_BASALT);
         this.createAxisAlignedPillarBlock(Blocks.BONE_BLOCK, TexturedModel.COLUMN);
         this.createRotatedVariantBlock(Blocks.DIRT);
         this.createRotatedVariantBlock(Blocks.SAND);
@@ -1833,8 +1851,8 @@ public class BlockModelGenerators {
 
         public BlockFamilyProvider fullBlock(Block block, ModelTemplate modelTemplate) {
             this.fullBlock = modelTemplate.create(block, this.mapping, BlockModelGenerators.this.modelOutput);
-            if (BlockModelGenerators.this.mirroredFullBlocks.contains(block)) {
-                ResourceLocation resourceLocation = ModelTemplates.CUBE_MIRRORED_ALL.create(block, this.mapping, BlockModelGenerators.this.modelOutput);
+            if (BlockModelGenerators.this.mirroredModels.containsKey(block)) {
+                ResourceLocation resourceLocation = ((MirroredModelFactory)BlockModelGenerators.this.mirroredModels.get(block)).create(block, this.mapping, BlockModelGenerators.this.modelOutput);
                 BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createRotatedVariant(block, this.fullBlock, resourceLocation));
             } else {
                 BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block, this.fullBlock));
@@ -1970,6 +1988,11 @@ public class BlockModelGenerators {
             });
             return this;
         }
+    }
+
+    @FunctionalInterface
+    interface MirroredModelFactory {
+        ResourceLocation create(Block var1, TextureMapping var2, BiConsumer<ResourceLocation, Supplier<JsonElement>> var3);
     }
 }
 

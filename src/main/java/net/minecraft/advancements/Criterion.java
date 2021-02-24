@@ -55,26 +55,13 @@ public class Criterion {
     }
 
     public static Map<String, Criterion> criteriaFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-        Map<String, Criterion> map = Maps.newHashMap();
-        int i = friendlyByteBuf.readVarInt();
-
-        for(int j = 0; j < i; ++j) {
-            map.put(friendlyByteBuf.readUtf(32767), criterionFromNetwork(friendlyByteBuf));
-        }
-
-        return map;
+        return friendlyByteBuf.readMap(FriendlyByteBuf::readUtf, Criterion::criterionFromNetwork);
     }
 
     public static void serializeToNetwork(Map<String, Criterion> map, FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(map.size());
-        Iterator var2 = map.entrySet().iterator();
-
-        while(var2.hasNext()) {
-            Map.Entry<String, Criterion> entry = (Map.Entry)var2.next();
-            friendlyByteBuf.writeUtf((String)entry.getKey());
-            ((Criterion)entry.getValue()).serializeToNetwork(friendlyByteBuf);
-        }
-
+        friendlyByteBuf.writeMap(map, FriendlyByteBuf::writeUtf, (friendlyByteBufx, criterion) -> {
+            criterion.serializeToNetwork(friendlyByteBufx);
+        });
     }
 
     @Nullable
