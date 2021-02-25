@@ -15,7 +15,7 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5414$class_5748;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.Registry;
 
@@ -55,10 +55,13 @@ public interface TagGroup<T> {
         return list;
     }
 
-    default class_5414$class_5748 toPacket(Registry<T> registry) {
+    /**
+     * Serializes this tag group.
+     */
+    default TagGroup.Serialized serialize(Registry<T> registry) {
         Map<Identifier, Tag<T>> map = this.getTags();
         Map<Identifier, IntList> map2 = Maps.newHashMapWithExpectedSize(map.size());
-        map.forEach((identifier, tag) -> {
+        map.forEach((id, tag) -> {
             List<T> list = tag.values();
             IntList intList = new IntArrayList(list.size());
 
@@ -66,26 +69,29 @@ public interface TagGroup<T> {
                 intList.add(registry.getRawId(object));
             }
 
-            map2.put(identifier, intList);
+            map2.put(id, intList);
         });
-        return new class_5414$class_5748(map2);
+        return new TagGroup.Serialized(map2);
     }
 
     static <T> TagGroup<T> createEmpty() {
         return create(ImmutableBiMap.of());
     }
 
+    /**
+     * Deserializes a serialized tag group.
+     */
     @Environment(EnvType.CLIENT)
-    static <T> TagGroup<T> method_33155(class_5414$class_5748 lvt0, Registry<? extends T> registry) {
-        Map<Identifier, Tag<T>> map = Maps.newHashMapWithExpectedSize(class_5414$class_5748.method_33158(lvt0).size());
-        class_5414$class_5748.method_33158(lvt0).forEach((identifier, intList) -> {
+    static <T> TagGroup<T> deserialize(TagGroup.Serialized serialized, Registry<? extends T> registry) {
+        Map<Identifier, Tag<T>> map = Maps.newHashMapWithExpectedSize(serialized.contents.size());
+        serialized.contents.forEach((id, entries) -> {
             Builder<T> builder = ImmutableSet.builder();
 
-            for (int i : intList) {
+            for (int i : entries) {
                 builder.add((T)registry.get(i));
             }
 
-            map.put(identifier, Tag.of(builder.build()));
+            map.put(id, Tag.of(builder.build()));
         });
         return create(map);
     }
@@ -111,6 +117,32 @@ public interface TagGroup<T> {
                 return biMap;
             }
         };
+    }
+
+    /**
+     * A serialization-friendly POJO representation of a {@linkplain
+     * TagGroup tag group}. This allows easy transport of tag groups
+     * over Minecraft network protocol.
+     * 
+     * <p>This stores tag entries with raw integer IDs and requires a registry
+     * for raw ID access to {@linkplain TagGroup#serialize(Registry) serialize}
+     * or {@linkplain TagGroup#deserialize(TagGroup.Serialized, Registry)
+     * deserialize} tag groups.
+     */
+    class Serialized {
+        private final Map<Identifier, IntList> contents;
+
+        private Serialized(Map<Identifier, IntList> contents) {
+            this.contents = contents;
+        }
+
+        public void writeBuf(PacketByteBuf buf) {
+            buf.writeMap(this.contents, PacketByteBuf::writeIdentifier, PacketByteBuf::writeIntList);
+        }
+
+        public static TagGroup.Serialized fromBuf(PacketByteBuf buf) {
+            return new TagGroup.Serialized(buf.readMap(PacketByteBuf::readIdentifier, PacketByteBuf::readIntList));
+        }
     }
 }
 

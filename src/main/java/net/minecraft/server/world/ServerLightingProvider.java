@@ -158,7 +158,7 @@ public class ServerLightingProvider extends LightingProvider implements AutoClos
 
             super.setColumnEnabled(chunkPos, true);
             if (!excludeBlocks) {
-                chunk.getLightSourcesStream().forEach(blockPos -> super.addLightSource(blockPos, chunk.getLuminance(blockPos)));
+                chunk.getLightSourcesStream().forEach(pos -> super.addLightSource(pos, chunk.getLuminance(pos)));
             }
 
             this.chunkStorage.releaseLightTicket(chunkPos);

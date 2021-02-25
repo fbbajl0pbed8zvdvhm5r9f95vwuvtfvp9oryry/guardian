@@ -8,8 +8,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.class_3505$class_5751;
-import net.minecraft.class_5415$class_5749;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloadListener;
 import net.minecraft.util.Identifier;
@@ -42,20 +40,20 @@ public class TagManagerLoader implements ResourceReloadListener {
         Executor prepareExecutor,
         Executor applyExecutor
     ) {
-        List<class_3505$class_5751<?>> list = Lists.newArrayList();
+        List<TagManagerLoader.RequiredGroup<?>> list = Lists.newArrayList();
         RequiredTagListRegistry.forEach(requiredTagList -> {
-            class_3505$class_5751<?> lvt5 = this.method_33178(manager, prepareExecutor, requiredTagList);
-            if (lvt5 != null) {
-                list.add(lvt5);
+            TagManagerLoader.RequiredGroup<?> requiredGroup = this.buildRequiredGroup(manager, prepareExecutor, requiredTagList);
+            if (requiredGroup != null) {
+                list.add(requiredGroup);
             }
         });
-        return CompletableFuture.allOf(list.stream().map(lvt0 -> class_3505$class_5751.method_33184(lvt0)).toArray(CompletableFuture[]::new))
+        return CompletableFuture.allOf(list.stream().map(requiredGroup -> requiredGroup.groupLoadFuture).toArray(CompletableFuture[]::new))
             .thenCompose(synchronizer::whenPrepared)
             .thenAcceptAsync(
                 void_ -> {
-                    class_5415$class_5749 lvt3 = new class_5415$class_5749();
-                    list.forEach(lvt1 -> lvt1.method_33183(lvt3));
-                    TagManager tagManager = lvt3.method_33171();
+                    TagManager.Builder builder = new TagManager.Builder();
+                    list.forEach(requiredGroup -> requiredGroup.addTo(builder));
+                    TagManager tagManager = builder.build();
                     Multimap<RegistryKey<? extends Registry<?>>, Identifier> multimap = RequiredTagListRegistry.getMissingTags(tagManager);
                     if (!multimap.isEmpty()) {
                         throw new IllegalStateException(
@@ -72,18 +70,32 @@ public class TagManagerLoader implements ResourceReloadListener {
     }
 
     @Nullable
-    private <T> class_3505$class_5751<T> method_33178(ResourceManager resourceManager, Executor executor, RequiredTagList<T> requiredTagList) {
-        Optional<? extends Registry<T>> optional = this.registryManager.getOptional(requiredTagList.getRegistryKey());
+    private <T> TagManagerLoader.RequiredGroup<T> buildRequiredGroup(ResourceManager resourceManager, Executor prepareExecutor, RequiredTagList<T> requirement) {
+        Optional<? extends Registry<T>> optional = this.registryManager.getOptional(requirement.getRegistryKey());
         if (optional.isPresent()) {
             Registry<T> registry = (Registry<T>)optional.get();
-            TagGroupLoader<T> tagGroupLoader = new TagGroupLoader<>(registry::getOrEmpty, requiredTagList.method_33149());
+            TagGroupLoader<T> tagGroupLoader = new TagGroupLoader<>(registry::getOrEmpty, requirement.getDataType());
             CompletableFuture<? extends TagGroup<T>> completableFuture = CompletableFuture.supplyAsync(
-                () -> tagGroupLoader.method_33176(resourceManager), executor
+                () -> tagGroupLoader.load(resourceManager), prepareExecutor
             );
-            return new class_3505$class_5751<>(requiredTagList, completableFuture);
+            return new TagManagerLoader.RequiredGroup<>(requirement, completableFuture);
         } else {
-            LOGGER.warn("Can't find registry for {}", requiredTagList.getRegistryKey());
+            LOGGER.warn("Can't find registry for {}", requirement.getRegistryKey());
             return null;
+        }
+    }
+
+    static class RequiredGroup<T> {
+        private final RequiredTagList<T> requirement;
+        private final CompletableFuture<? extends TagGroup<T>> groupLoadFuture;
+
+        private RequiredGroup(RequiredTagList<T> requirement, CompletableFuture<? extends TagGroup<T>> groupLoadFuture) {
+            this.requirement = requirement;
+            this.groupLoadFuture = groupLoadFuture;
+        }
+
+        public void addTo(TagManager.Builder builder) {
+            builder.add(this.requirement.getRegistryKey(), (TagGroup<T>)this.groupLoadFuture.join());
         }
     }
 }

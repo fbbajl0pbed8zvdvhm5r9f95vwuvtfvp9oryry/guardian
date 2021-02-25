@@ -9,9 +9,6 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5414$class_5748;
-import net.minecraft.class_5415$class_5749;
-import net.minecraft.class_5415$class_5750;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.DynamicRegistryManager;
@@ -38,40 +35,40 @@ public class TagManager {
         return (TagGroup<T>)this.tagGroups.getOrDefault(registryKey, TagGroup.createEmpty());
     }
 
-    public <T, E extends Exception> Tag<T> getTag(RegistryKey<? extends Registry<T>> registryKey, Identifier id, Function<Identifier, E> function) throws E {
+    public <T, E extends Exception> Tag<T> getTag(RegistryKey<? extends Registry<T>> registryKey, Identifier id, Function<Identifier, E> exceptionFactory) throws E {
         TagGroup<T> tagGroup = this.getTagGroup(registryKey);
         if (tagGroup == null) {
-            throw function.apply(id);
+            throw exceptionFactory.apply(id);
         } else {
             Tag<T> tag = tagGroup.getTag(id);
             if (tag == null) {
-                throw function.apply(id);
+                throw exceptionFactory.apply(id);
             } else {
                 return tag;
             }
         }
     }
 
-    public <T, E extends Exception> Identifier getTagId(RegistryKey<? extends Registry<T>> registryKey, Tag<T> tag, Supplier<E> supplier) throws E {
+    public <T, E extends Exception> Identifier getTagId(RegistryKey<? extends Registry<T>> registryKey, Tag<T> tag, Supplier<E> exceptionSupplier) throws E {
         TagGroup<T> tagGroup = this.getTagGroup(registryKey);
         if (tagGroup == null) {
-            throw supplier.get();
+            throw exceptionSupplier.get();
         } else {
             Identifier identifier = tagGroup.getUncheckedTagId(tag);
             if (identifier == null) {
-                throw supplier.get();
+                throw exceptionSupplier.get();
             } else {
                 return identifier;
             }
         }
     }
 
-    public void method_33161(class_5415$class_5750 lvt1) {
-        this.tagGroups.forEach((registryKey, tagGroup) -> method_33162(lvt1, (RegistryKey<? extends Registry<?>>)registryKey, (TagGroup<?>)tagGroup));
+    public void accept(TagManager.Visitor visitor) {
+        this.tagGroups.forEach((type, group) -> offerTo(visitor, (RegistryKey<? extends Registry<?>>)type, (TagGroup<?>)group));
     }
 
-    private static <T> void method_33162(class_5415$class_5750 lvt0, RegistryKey<? extends Registry<?>> registryKey, TagGroup<?> tagGroup) {
-        lvt0.method_33173(registryKey, tagGroup);
+    private static <T> void offerTo(TagManager.Visitor visitor, RegistryKey<? extends Registry<?>> type, TagGroup<?> group) {
+        visitor.visit(type, group);
     }
 
     public void apply() {
@@ -79,16 +76,16 @@ public class TagManager {
         Blocks.refreshShapeCache();
     }
 
-    public Map<RegistryKey<? extends Registry<?>>, class_5414$class_5748> toPacket(final DynamicRegistryManager dynamicRegistryManager) {
-        final Map<RegistryKey<? extends Registry<?>>, class_5414$class_5748> map = Maps.newHashMap();
-        this.method_33161(new class_5415$class_5750() {
+    public Map<RegistryKey<? extends Registry<?>>, TagGroup.Serialized> toPacket(final DynamicRegistryManager registryManager) {
+        final Map<RegistryKey<? extends Registry<?>>, TagGroup.Serialized> map = Maps.newHashMap();
+        this.accept(new TagManager.Visitor() {
             @Override
-            public <T> void method_33173(RegistryKey<? extends Registry<T>> registryKey, TagGroup<T> tagGroup) {
-                Optional<? extends Registry<T>> optional = dynamicRegistryManager.getOptional(registryKey);
+            public <T> void visit(RegistryKey<? extends Registry<T>> type, TagGroup<T> group) {
+                Optional<? extends Registry<T>> optional = registryManager.getOptional(type);
                 if (optional.isPresent()) {
-                    map.put(registryKey, tagGroup.toPacket((Registry<T>)optional.get()));
+                    map.put(type, group.serialize((Registry<T>)optional.get()));
                 } else {
-                    TagManager.LOGGER.error("Unknown registry {}", registryKey);
+                    TagManager.LOGGER.error("Unknown registry {}", type);
                 }
             }
         });
@@ -96,25 +93,40 @@ public class TagManager {
     }
 
     @Environment(EnvType.CLIENT)
-    public static TagManager fromPacket(DynamicRegistryManager dynamicRegistryManager, Map<RegistryKey<? extends Registry<?>>, class_5414$class_5748> map) {
-        class_5415$class_5749 lvt2 = new class_5415$class_5749();
-        map.forEach((registryKey, lvt3) -> method_33163(dynamicRegistryManager, lvt2, (RegistryKey<? extends Registry<?>>)registryKey, lvt3));
-        return lvt2.method_33171();
+    public static TagManager fromPacket(DynamicRegistryManager registryManager, Map<RegistryKey<? extends Registry<?>>, TagGroup.Serialized> groups) {
+        TagManager.Builder builder = new TagManager.Builder();
+        groups.forEach((type, group) -> tryAdd(registryManager, builder, (RegistryKey<? extends Registry<?>>)type, group));
+        return builder.build();
     }
 
     @Environment(EnvType.CLIENT)
-    private static <T> void method_33163(
-        DynamicRegistryManager dynamicRegistryManager,
-        class_5415$class_5749 lvt1,
-        RegistryKey<? extends Registry<? extends T>> registryKey,
-        class_5414$class_5748 lvt3
+    private static <T> void tryAdd(
+        DynamicRegistryManager registryManager, TagManager.Builder builder, RegistryKey<? extends Registry<? extends T>> type, TagGroup.Serialized group
     ) {
-        Optional<? extends Registry<? extends T>> optional = dynamicRegistryManager.getOptional(registryKey);
+        Optional<? extends Registry<? extends T>> optional = registryManager.getOptional(type);
         if (optional.isPresent()) {
-            lvt1.method_33172(registryKey, TagGroup.method_33155(lvt3, (Registry<? extends T>)optional.get()));
+            builder.add(type, TagGroup.deserialize(group, (Registry<? extends T>)optional.get()));
         } else {
-            LOGGER.error("Unknown registry {}", registryKey);
+            LOGGER.error("Unknown registry {}", type);
         }
+    }
+
+    public static class Builder {
+        private final ImmutableMap.Builder<RegistryKey<? extends Registry<?>>, TagGroup<?>> groups = ImmutableMap.builder();
+
+        public <T> TagManager.Builder add(RegistryKey<? extends Registry<? extends T>> type, TagGroup<T> tagGroup) {
+            this.groups.put(type, tagGroup);
+            return this;
+        }
+
+        public TagManager build() {
+            return new TagManager(this.groups.build());
+        }
+    }
+
+    @FunctionalInterface
+    interface Visitor {
+        <T> void visit(RegistryKey<? extends Registry<T>> type, TagGroup<T> group);
     }
 }
 

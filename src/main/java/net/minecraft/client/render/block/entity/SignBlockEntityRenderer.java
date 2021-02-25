@@ -84,7 +84,7 @@ public class SignBlockEntityRenderer implements BlockEntityRenderer<SignBlockEnt
         int p = (int)(NativeImage.getBlue(m) * 0.4);
         int q = NativeImage.getAbgrColor(0, p, o, n);
         int r = 20;
-        OrderedText[] orderedTexts = signBlockEntity.method_33829(MinecraftClient.getInstance().method_33883(), text -> {
+        OrderedText[] orderedTexts = signBlockEntity.updateSign(MinecraftClient.getInstance().shouldFilterText(), text -> {
             List<OrderedText> list = this.textRenderer.wrapLines(text, 90);
             return list.isEmpty() ? OrderedText.EMPTY : list.get(0);
         });

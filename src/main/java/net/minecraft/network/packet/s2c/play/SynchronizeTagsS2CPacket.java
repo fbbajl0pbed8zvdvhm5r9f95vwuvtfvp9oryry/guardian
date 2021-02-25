@@ -3,32 +3,28 @@ package net.minecraft.network.packet.s2c.play;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5414$class_5748;
 import net.minecraft.network.Packet;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.tag.TagGroup;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.registry.RegistryKey;
 
 public class SynchronizeTagsS2CPacket implements Packet<ClientPlayPacketListener> {
-    private final Map<RegistryKey<? extends Registry<?>>, class_5414$class_5748> tagManager;
+    private final Map<RegistryKey<? extends Registry<?>>, TagGroup.Serialized> groups;
 
-    public SynchronizeTagsS2CPacket(Map<RegistryKey<? extends Registry<?>>, class_5414$class_5748> map) {
-        this.tagManager = map;
+    public SynchronizeTagsS2CPacket(Map<RegistryKey<? extends Registry<?>>, TagGroup.Serialized> groups) {
+        this.groups = groups;
     }
 
-    public SynchronizeTagsS2CPacket(PacketByteBuf packetByteBuf) {
-        this.tagManager = packetByteBuf.method_34067(
-            packetByteBufx -> RegistryKey.ofRegistry(packetByteBufx.readIdentifier()), class_5414$class_5748::method_33160
-        );
+    public SynchronizeTagsS2CPacket(PacketByteBuf buf) {
+        this.groups = buf.readMap(bufx -> RegistryKey.ofRegistry(bufx.readIdentifier()), TagGroup.Serialized::fromBuf);
     }
 
     @Override
     public void write(PacketByteBuf buf) {
-        buf.method_34063(
-            this.tagManager,
-            (packetByteBuf, registryKey) -> packetByteBuf.writeIdentifier(registryKey.getValue()),
-            (packetByteBuf, lvt1) -> lvt1.method_33159(packetByteBuf)
+        buf.writeMap(
+            this.groups, (bufx, registryKey) -> bufx.writeIdentifier(registryKey.getValue()), (bufx, serializedGroup) -> serializedGroup.writeBuf(bufx)
         );
     }
 
@@ -37,8 +33,8 @@ public class SynchronizeTagsS2CPacket implements Packet<ClientPlayPacketListener
     }
 
     @Environment(EnvType.CLIENT)
-    public Map<RegistryKey<? extends Registry<?>>, class_5414$class_5748> getTagManager() {
-        return this.tagManager;
+    public Map<RegistryKey<? extends Registry<?>>, TagGroup.Serialized> getGroups() {
+        return this.groups;
     }
 }
 

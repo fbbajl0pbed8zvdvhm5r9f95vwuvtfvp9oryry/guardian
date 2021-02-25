@@ -55,7 +55,7 @@ public class GeodeFeature extends Feature<GeodeFeatureConfig> {
             int q = geodeFeatureConfig.minOuterWallDistance + random.nextInt(geodeFeatureConfig.maxOuterWallDistance - geodeFeatureConfig.minOuterWallDistance);
             BlockPos blockPos2 = blockPos.add(o, p, q);
             BlockState blockState = structureWorldAccess.getBlockState(blockPos2);
-            if ((blockState.isAir() || blockState.isOf(Blocks.WATER) || blockState.isOf(Blocks.LAVA)) && ++m > geodeFeatureConfig.field_29062) {
+            if ((blockState.isAir() || blockState.isOf(Blocks.WATER) || blockState.isOf(Blocks.LAVA)) && ++m > geodeFeatureConfig.invalidBlocksThreshold) {
                 return false;
             }
 

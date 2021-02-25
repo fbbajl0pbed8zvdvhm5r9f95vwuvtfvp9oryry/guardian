@@ -30,7 +30,7 @@ public class NbtIo {
 
     public static CompoundTag readCompressed(InputStream stream) throws IOException {
         try (DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream)))) {
-            return read(dataInputStream, PositionTracker.DEFAULT);
+            return read(dataInputStream, NbtTagSizeTracker.EMPTY);
         }
     }
 
@@ -67,15 +67,15 @@ public class NbtIo {
             FileInputStream fileInputStream = new FileInputStream(file);
             DataInputStream dataInputStream = new DataInputStream(fileInputStream);
         ) {
-            return read(dataInputStream, PositionTracker.DEFAULT);
+            return read(dataInputStream, NbtTagSizeTracker.EMPTY);
         }
     }
 
     public static CompoundTag read(DataInput input) throws IOException {
-        return read(input, PositionTracker.DEFAULT);
+        return read(input, NbtTagSizeTracker.EMPTY);
     }
 
-    public static CompoundTag read(DataInput input, PositionTracker tracker) throws IOException {
+    public static CompoundTag read(DataInput input, NbtTagSizeTracker tracker) throws IOException {
         Tag tag = read(input, 0, tracker);
         if (tag instanceof CompoundTag) {
             return (CompoundTag)tag;
@@ -96,7 +96,7 @@ public class NbtIo {
         }
     }
 
-    private static Tag read(DataInput input, int depth, PositionTracker tracker) throws IOException {
+    private static Tag read(DataInput input, int depth, NbtTagSizeTracker tracker) throws IOException {
         byte b = input.readByte();
         if (b == 0) {
             return EndTag.INSTANCE;

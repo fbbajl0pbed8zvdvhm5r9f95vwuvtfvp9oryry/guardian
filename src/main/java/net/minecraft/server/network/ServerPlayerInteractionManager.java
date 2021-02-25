@@ -2,7 +2,6 @@ package net.minecraft.server.network;
 
 import java.util.Objects;
 import javax.annotation.Nullable;
-import net.minecraft.class_2703$class_5893;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -66,7 +65,7 @@ public class ServerPlayerInteractionManager {
         this.gameMode = gameMode;
         gameMode.setAbilities(this.player.getAbilities());
         this.player.sendAbilitiesUpdate();
-        this.player.server.getPlayerManager().sendToAll(new PlayerListS2CPacket(class_2703$class_5893.field_29137, this.player));
+        this.player.server.getPlayerManager().sendToAll(new PlayerListS2CPacket(PlayerListS2CPacket.Action.UPDATE_GAME_MODE, this.player));
         this.world.updateSleepingPlayers();
     }
 

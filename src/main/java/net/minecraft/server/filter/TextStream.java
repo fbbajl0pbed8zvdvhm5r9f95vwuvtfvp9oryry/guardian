@@ -3,10 +3,9 @@ package net.minecraft.server.filter;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.class_5513$class_5837;
 
 public interface TextStream {
-    TextStream field_28862 = new TextStream() {
+    TextStream UNFILTERED = new TextStream() {
         @Override
         public void onConnect() {
         }
@@ -16,13 +15,13 @@ public interface TextStream {
         }
 
         @Override
-        public CompletableFuture<class_5513$class_5837> filterText(String text) {
-            return CompletableFuture.completedFuture(class_5513$class_5837.method_33802(text));
+        public CompletableFuture<TextStream.Message> filterText(String text) {
+            return CompletableFuture.completedFuture(TextStream.Message.permitted(text));
         }
 
         @Override
-        public CompletableFuture<List<class_5513$class_5837>> filterTexts(List<String> texts) {
-            return CompletableFuture.completedFuture(texts.stream().map(class_5513$class_5837::method_33802).collect(ImmutableList.toImmutableList()));
+        public CompletableFuture<List<TextStream.Message>> filterTexts(List<String> texts) {
+            return CompletableFuture.completedFuture(texts.stream().map(TextStream.Message::permitted).collect(ImmutableList.toImmutableList()));
         }
     };
 
@@ -30,8 +29,35 @@ public interface TextStream {
 
     void onDisconnect();
 
-    CompletableFuture<class_5513$class_5837> filterText(String text);
+    CompletableFuture<TextStream.Message> filterText(String text);
 
-    CompletableFuture<List<class_5513$class_5837>> filterTexts(List<String> texts);
+    CompletableFuture<List<TextStream.Message>> filterTexts(List<String> texts);
+
+    class Message {
+        public static final TextStream.Message EMPTY = new TextStream.Message("", "");
+        private final String raw;
+        private final String filtered;
+
+        public Message(String raw, String filtered) {
+            this.raw = raw;
+            this.filtered = filtered;
+        }
+
+        public String getRaw() {
+            return this.raw;
+        }
+
+        public String getFiltered() {
+            return this.filtered;
+        }
+
+        public static TextStream.Message permitted(String text) {
+            return new TextStream.Message(text, text);
+        }
+
+        public static TextStream.Message censored(String raw) {
+            return new TextStream.Message(raw, "");
+        }
+    }
 }
 

@@ -4,9 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.BitSet;
 import java.util.Random;
 import java.util.function.Function;
-import net.minecraft.class_2939$class_5874;
-import net.minecraft.class_5871;
-import net.minecraft.class_5873;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -14,43 +11,45 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
 
-public class CaveCarver extends Carver<class_5871> {
-    public CaveCarver(Codec<class_5871> codec) {
+public class CaveCarver extends Carver<CarverConfig> {
+    public CaveCarver(Codec<CarverConfig> codec) {
         super(codec);
     }
 
     @Override
-    public boolean shouldCarve(class_5871 probabilityConfig, Random random) {
-        return random.nextFloat() <= probabilityConfig.probability;
+    public boolean shouldCarve(CarverConfig config, Random random) {
+        return random.nextFloat() <= config.probability;
     }
 
     @Override
     public boolean carve(
-        class_5873 lvt1,
-        class_5871 probabilityConfig,
+        CarverContext context,
+        CarverConfig config,
         Chunk chunk,
-        Function<BlockPos, Biome> function,
+        Function<BlockPos, Biome> posToBiome,
         Random random,
-        int chunkZ,
-        ChunkPos chunkPos,
-        BitSet bitSet
+        int seaLevel,
+        ChunkPos pos,
+        BitSet carvingMask
     ) {
         int i = ChunkSectionPos.getBlockCoord(this.getBranchFactor() * 2 - 1);
         int j = random.nextInt(random.nextInt(random.nextInt(this.getMaxCaveCount()) + 1) + 1);
 
         for (int k = 0; k < j; k++) {
-            double d = chunkPos.method_33939(random.nextInt(16));
-            double e = this.getCaveY(lvt1, random);
-            double f = chunkPos.method_33941(random.nextInt(16));
+            double d = pos.getOffsetX(random.nextInt(16));
+            double e = this.getCaveY(context, random);
+            double f = pos.getOffsetZ(random.nextInt(16));
             double g = MathHelper.nextBetween(random, 0.2F, 1.8F);
             double h = MathHelper.nextBetween(random, 0.2F, 1.8F);
             double l = MathHelper.nextBetween(random, -1.0F, 0.0F);
-            class_2939$class_5874 lvt24 = (lvt2, ex, fx, gx, ix) -> method_33974(ex, fx, gx, l);
+            Carver.SkipPredicate skipPredicate = (contextx, scaledRelativeX, scaledRelativeY, scaledRelativeZ, y) -> isPositionExcluded(
+                scaledRelativeX, scaledRelativeY, scaledRelativeZ, l
+            );
             int m = 1;
             if (random.nextInt(4) == 0) {
                 double n = MathHelper.nextBetween(random, 0.1F, 0.9F);
                 float o = 1.0F + random.nextFloat() * 6.0F;
-                this.carveCave(lvt1, probabilityConfig, chunk, function, random.nextLong(), chunkZ, d, e, f, o, n, bitSet, lvt24);
+                this.carveCave(context, config, chunk, posToBiome, random.nextLong(), seaLevel, d, e, f, o, n, carvingMask, skipPredicate);
                 m += random.nextInt(4);
             }
 
@@ -61,12 +60,12 @@ public class CaveCarver extends Carver<class_5871> {
                 int t = i - random.nextInt(i / 4);
                 int u = 0;
                 this.carveTunnels(
-                    lvt1,
-                    probabilityConfig,
+                    context,
+                    config,
                     chunk,
-                    function,
+                    posToBiome,
                     random.nextLong(),
-                    chunkZ,
+                    seaLevel,
                     d,
                     e,
                     f,
@@ -78,8 +77,8 @@ public class CaveCarver extends Carver<class_5871> {
                     0,
                     t,
                     this.getTunnelSystemHeightWidthRatio(),
-                    bitSet,
-                    lvt24
+                    carvingMask,
+                    skipPredicate
                 );
             }
         }
@@ -104,131 +103,135 @@ public class CaveCarver extends Carver<class_5871> {
         return 1.0;
     }
 
-    protected int getCaveY(class_5873 lvt1, Random random) {
-        int i = lvt1.getMinY() + 8;
+    protected int getCaveY(CarverContext context, Random random) {
+        int i = context.getMinY() + 8;
         int j = 126;
         return i > 126 ? i : MathHelper.nextBetween(random, i, 126);
     }
 
     protected void carveCave(
-        class_5873 lvt1,
-        class_5871 probabilityConfig,
+        CarverContext context,
+        CarverConfig config,
         Chunk chunk,
-        Function<BlockPos, Biome> function,
-        long l,
-        int mainChunkZ,
+        Function<BlockPos, Biome> posToBiome,
+        long seed,
+        int seaLevel,
         double x,
         double y,
         double z,
         float yaw,
         double yawPitchRatio,
         BitSet carvingMask,
-        class_2939$class_5874 lvt18
+        Carver.SkipPredicate skipPredicate
     ) {
         double d = 1.5 + MathHelper.sin((float) (Math.PI / 2)) * yaw;
         double e = d * yawPitchRatio;
-        this.method_33978(lvt1, probabilityConfig, chunk, function, l, mainChunkZ, x + 1.0, y, z, d, e, carvingMask, lvt18);
+        this.carveRegion(context, config, chunk, posToBiome, seed, seaLevel, x + 1.0, y, z, d, e, carvingMask, skipPredicate);
     }
 
     protected void carveTunnels(
-        class_5873 lvt1,
-        class_5871 probabilityConfig,
+        CarverContext context,
+        CarverConfig config,
         Chunk chunk,
-        Function<BlockPos, Biome> function,
-        long l,
-        int mainChunkZ,
-        double d,
-        double e,
-        double f,
-        double g,
-        double h,
-        float i,
-        float j,
-        float k,
-        int m,
-        int n,
-        double o,
-        BitSet bitSet,
-        class_2939$class_5874 lvt26
+        Function<BlockPos, Biome> posToBiome,
+        long seed,
+        int seaLevel,
+        double x,
+        double y,
+        double z,
+        double horizontalScale,
+        double verticalScale,
+        float width,
+        float yaw,
+        float pitch,
+        int branchStartIndex,
+        int branchCount,
+        double yawPitchRatio,
+        BitSet carvingMask,
+        Carver.SkipPredicate skipPredicate
     ) {
-        Random random = new Random(l);
-        int p = random.nextInt(n / 2) + n / 4;
+        Random random = new Random(seed);
+        int i = random.nextInt(branchCount / 2) + branchCount / 4;
         boolean bl = random.nextInt(6) == 0;
-        float q = 0.0F;
-        float r = 0.0F;
+        float f = 0.0F;
+        float g = 0.0F;
 
-        for (int s = m; s < n; s++) {
-            double t = 1.5 + MathHelper.sin((float) Math.PI * s / n) * i;
-            double u = t * o;
-            float v = MathHelper.cos(k);
-            d += MathHelper.cos(j) * v;
-            e += MathHelper.sin(k);
-            f += MathHelper.sin(j) * v;
-            k *= bl ? 0.92F : 0.7F;
-            k += r * 0.1F;
-            j += q * 0.1F;
-            r *= 0.9F;
-            q *= 0.75F;
-            r += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
-            q += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
-            if (s == p && i > 1.0F) {
+        for (int j = branchStartIndex; j < branchCount; j++) {
+            double d = 1.5 + MathHelper.sin((float) Math.PI * j / branchCount) * width;
+            double e = d * yawPitchRatio;
+            float h = MathHelper.cos(pitch);
+            x += MathHelper.cos(yaw) * h;
+            y += MathHelper.sin(pitch);
+            z += MathHelper.sin(yaw) * h;
+            pitch *= bl ? 0.92F : 0.7F;
+            pitch += g * 0.1F;
+            yaw += f * 0.1F;
+            g *= 0.9F;
+            f *= 0.75F;
+            g += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
+            f += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
+            if (j == i && width > 1.0F) {
                 this.carveTunnels(
-                    lvt1,
-                    probabilityConfig,
+                    context,
+                    config,
                     chunk,
-                    function,
+                    posToBiome,
                     random.nextLong(),
-                    mainChunkZ,
-                    d,
-                    e,
-                    f,
-                    g,
-                    h,
+                    seaLevel,
+                    x,
+                    y,
+                    z,
+                    horizontalScale,
+                    verticalScale,
                     random.nextFloat() * 0.5F + 0.5F,
-                    j - (float) (Math.PI / 2),
-                    k / 3.0F,
-                    s,
-                    n,
+                    yaw - (float) (Math.PI / 2),
+                    pitch / 3.0F,
+                    j,
+                    branchCount,
                     1.0,
-                    bitSet,
-                    lvt26
+                    carvingMask,
+                    skipPredicate
                 );
                 this.carveTunnels(
-                    lvt1,
-                    probabilityConfig,
+                    context,
+                    config,
                     chunk,
-                    function,
+                    posToBiome,
                     random.nextLong(),
-                    mainChunkZ,
-                    d,
-                    e,
-                    f,
-                    g,
-                    h,
+                    seaLevel,
+                    x,
+                    y,
+                    z,
+                    horizontalScale,
+                    verticalScale,
                     random.nextFloat() * 0.5F + 0.5F,
-                    j + (float) (Math.PI / 2),
-                    k / 3.0F,
-                    s,
-                    n,
+                    yaw + (float) (Math.PI / 2),
+                    pitch / 3.0F,
+                    j,
+                    branchCount,
                     1.0,
-                    bitSet,
-                    lvt26
+                    carvingMask,
+                    skipPredicate
                 );
                 return;
             }
 
             if (random.nextInt(4) != 0) {
-                if (!method_33976(chunk.getPos(), d, f, s, n, i)) {
+                if (!canCarveBranch(chunk.getPos(), x, z, j, branchCount, width)) {
                     return;
                 }
 
-                this.method_33978(lvt1, probabilityConfig, chunk, function, l, mainChunkZ, d, e, f, t * g, u * h, bitSet, lvt26);
+                this.carveRegion(
+                    context, config, chunk, posToBiome, seed, seaLevel, x, y, z, d * horizontalScale, e * verticalScale, carvingMask, skipPredicate
+                );
             }
         }
     }
 
-    private static boolean method_33974(double d, double e, double f, double g) {
-        return e <= g ? true : d * d + e * e + f * f >= 1.0;
+    private static boolean isPositionExcluded(double scaledRelativeX, double scaledRelativeY, double scaledRelativeZ, double floorY) {
+        return scaledRelativeY <= floorY
+            ? true
+            : scaledRelativeX * scaledRelativeX + scaledRelativeY * scaledRelativeY + scaledRelativeZ * scaledRelativeZ >= 1.0;
     }
 }
 

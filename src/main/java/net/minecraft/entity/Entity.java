@@ -630,7 +630,7 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
             float i = this.getVelocityMultiplier();
             this.setVelocity(this.getVelocity().multiply(i, 1.0, i));
             if (this.world
-                    .method_29556(this.getBoundingBox().contract(1.0E-6))
+                    .getStatesInBoxIfLoaded(this.getBoundingBox().contract(1.0E-6))
                     .noneMatch(blockStatex -> blockStatex.isIn(BlockTags.FIRE) || blockStatex.isOf(Blocks.LAVA))
                 && this.fireTicks <= 0) {
                 this.setFireTicks(-this.getBurningDuration());
@@ -1221,7 +1221,7 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
     }
 
     public float getBrightnessAtEyes() {
-        return this.world.method_33598(this.getBlockX(), this.getBlockZ())
+        return this.world.isPosLoaded(this.getBlockX(), this.getBlockZ())
             ? this.world.getBrightness(new BlockPos(this.getX(), this.getEyeY(), this.getZ()))
             : 0.0F;
     }
@@ -2874,7 +2874,7 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
     }
 
     public boolean updateMovementInFluid(Tag<Fluid> tag, double d) {
-        if (this.method_33724()) {
+        if (this.isRegionUnloaded()) {
             return false;
         }
 
@@ -2940,7 +2940,15 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
         return bl2;
     }
 
-    public boolean method_33724() {
+    /**
+     * Returns whether any part of this entity's bounding box is in an unloaded
+     * region of the world the entity is in.
+     * 
+     * @implSpec This implementation expands this entity's bounding box by 1 in
+     * each axis and checks whether the expanded box's smallest enclosing
+     * axis-aligned integer box is fully loaded in the world.
+     */
+    public boolean isRegionUnloaded() {
         Box box = this.getBoundingBox().expand(1.0);
         int i = MathHelper.floor(box.minX);
         int j = MathHelper.ceil(box.maxX);
@@ -2955,7 +2963,21 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
         return this.fluidHeight.getDouble(fluid);
     }
 
-    public double method_29241() {
+    /**
+     * Returns the minimum submerged height of this entity in fluid so that it
+     * would be affected by fluid physics.
+     * 
+     * @apiNote This is also used by living entities for checking whether to
+     * start swimming.
+     * 
+     * @implSpec This implementation returns {@code 0.4} if its
+     * {@linkplain #getStandingEyeHeight standing eye height} is larger than
+     * {@code 0.4}; otherwise it returns {@code 0.0} for shorter entities.
+     * 
+     * @implNote The swim height of 0 allows short entities like baby animals
+     * to start swimming to avoid suffocation.
+     */
+    public double getSwimHeight() {
         return this.getStandingEyeHeight() < 0.4 ? 0.0 : 0.4;
     }
 
@@ -2982,7 +3004,7 @@ public abstract class Entity implements Nameable, EntityLike, CommandOutput {
         return this.blockPos;
     }
 
-    public BlockPos method_33575() {
+    public BlockPos getCameraBlockPos() {
         return new BlockPos(this.getCameraPosVec(1.0F));
     }
 

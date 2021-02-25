@@ -1,13 +1,9 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2824$class_5906;
-import net.minecraft.class_2824$class_5907;
-import net.minecraft.class_2824$class_5908;
-import net.minecraft.class_2824$class_5909;
-import net.minecraft.class_2824$class_5910;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.Packet;
 import net.minecraft.network.PacketByteBuf;
@@ -18,58 +14,58 @@ import net.minecraft.util.math.Vec3d;
 
 public class PlayerInteractEntityC2SPacket implements Packet<ServerPlayPacketListener> {
     private final int entityId;
-    private final class_2824$class_5906 type;
+    private final PlayerInteractEntityC2SPacket.InteractTypeHandler type;
     private final boolean playerSneaking;
-    private static final class_2824$class_5906 field_29170 = new class_2824$class_5906() {
+    private static final PlayerInteractEntityC2SPacket.InteractTypeHandler ATTACK = new PlayerInteractEntityC2SPacket.InteractTypeHandler() {
         @Override
-        public class_2824$class_5907 method_34211() {
-            return class_2824$class_5907.field_29172;
+        public PlayerInteractEntityC2SPacket.InteractType getType() {
+            return PlayerInteractEntityC2SPacket.InteractType.ATTACK;
         }
 
         @Override
-        public void method_34213(class_2824$class_5908 lvt1) {
-            lvt1.method_34218();
+        public void handle(PlayerInteractEntityC2SPacket.Handler handler) {
+            handler.attack();
         }
 
         @Override
-        public void method_34212(PacketByteBuf packetByteBuf) {
+        public void write(PacketByteBuf buf) {
         }
     };
 
     @Environment(EnvType.CLIENT)
-    private PlayerInteractEntityC2SPacket(int i, boolean bl, class_2824$class_5906 lvt3) {
-        this.entityId = i;
-        this.type = lvt3;
-        this.playerSneaking = bl;
+    private PlayerInteractEntityC2SPacket(int entityId, boolean playerSneaking, PlayerInteractEntityC2SPacket.InteractTypeHandler type) {
+        this.entityId = entityId;
+        this.type = type;
+        this.playerSneaking = playerSneaking;
     }
 
     @Environment(EnvType.CLIENT)
-    public static PlayerInteractEntityC2SPacket method_34206(Entity entity, boolean bl) {
-        return new PlayerInteractEntityC2SPacket(entity.getId(), bl, field_29170);
+    public static PlayerInteractEntityC2SPacket attack(Entity entity, boolean playerSneaking) {
+        return new PlayerInteractEntityC2SPacket(entity.getId(), playerSneaking, ATTACK);
     }
 
     @Environment(EnvType.CLIENT)
-    public static PlayerInteractEntityC2SPacket method_34207(Entity entity, boolean bl, Hand hand) {
-        return new PlayerInteractEntityC2SPacket(entity.getId(), bl, new class_2824$class_5909(hand));
+    public static PlayerInteractEntityC2SPacket interact(Entity entity, boolean playerSneaking, Hand hand) {
+        return new PlayerInteractEntityC2SPacket(entity.getId(), playerSneaking, new PlayerInteractEntityC2SPacket.InteractHandler(hand));
     }
 
     @Environment(EnvType.CLIENT)
-    public static PlayerInteractEntityC2SPacket method_34208(Entity entity, boolean bl, Hand hand, Vec3d vec3d) {
-        return new PlayerInteractEntityC2SPacket(entity.getId(), bl, new class_2824$class_5910(hand, vec3d));
+    public static PlayerInteractEntityC2SPacket interactAt(Entity entity, boolean playerSneaking, Hand hand, Vec3d pos) {
+        return new PlayerInteractEntityC2SPacket(entity.getId(), playerSneaking, new PlayerInteractEntityC2SPacket.InteractAtHandler(hand, pos));
     }
 
-    public PlayerInteractEntityC2SPacket(PacketByteBuf packetByteBuf) {
-        this.entityId = packetByteBuf.readVarInt();
-        class_2824$class_5907 enum_ = packetByteBuf.readEnumConstant(class_2824$class_5907.class);
-        this.type = (class_2824$class_5906)class_2824$class_5907.method_34215(enum_).apply(packetByteBuf);
-        this.playerSneaking = packetByteBuf.readBoolean();
+    public PlayerInteractEntityC2SPacket(PacketByteBuf buf) {
+        this.entityId = buf.readVarInt();
+        PlayerInteractEntityC2SPacket.InteractType interactType = buf.readEnumConstant(PlayerInteractEntityC2SPacket.InteractType.class);
+        this.type = interactType.handlerGetter.apply(buf);
+        this.playerSneaking = buf.readBoolean();
     }
 
     @Override
     public void write(PacketByteBuf buf) {
         buf.writeVarInt(this.entityId);
-        buf.writeEnumConstant(this.type.method_34211());
-        this.type.method_34212(buf);
+        buf.writeEnumConstant(this.type.getType());
+        this.type.write(buf);
         buf.writeBoolean(this.playerSneaking);
     }
 
@@ -78,16 +74,106 @@ public class PlayerInteractEntityC2SPacket implements Packet<ServerPlayPacketLis
     }
 
     @Nullable
-    public Entity getEntity(ServerWorld serverWorld) {
-        return serverWorld.method_31424(this.entityId);
+    public Entity getEntity(ServerWorld world) {
+        return world.getDragonPart(this.entityId);
     }
 
     public boolean isPlayerSneaking() {
         return this.playerSneaking;
     }
 
-    public void method_34209(class_2824$class_5908 lvt1) {
-        this.type.method_34213(lvt1);
+    public void handle(PlayerInteractEntityC2SPacket.Handler handler) {
+        this.type.handle(handler);
+    }
+
+    public interface Handler {
+        void interact(Hand hand);
+
+        void interactAt(Hand hand, Vec3d pos);
+
+        void attack();
+    }
+
+    static class InteractAtHandler implements PlayerInteractEntityC2SPacket.InteractTypeHandler {
+        private final Hand hand;
+        private final Vec3d pos;
+
+        @Environment(EnvType.CLIENT)
+        private InteractAtHandler(Hand hand, Vec3d pos) {
+            this.hand = hand;
+            this.pos = pos;
+        }
+
+        private InteractAtHandler(PacketByteBuf buf) {
+            this.pos = new Vec3d(buf.readFloat(), buf.readFloat(), buf.readFloat());
+            this.hand = buf.readEnumConstant(Hand.class);
+        }
+
+        @Override
+        public PlayerInteractEntityC2SPacket.InteractType getType() {
+            return PlayerInteractEntityC2SPacket.InteractType.INTERACT_AT;
+        }
+
+        @Override
+        public void handle(PlayerInteractEntityC2SPacket.Handler handler) {
+            handler.interactAt(this.hand, this.pos);
+        }
+
+        @Override
+        public void write(PacketByteBuf buf) {
+            buf.writeFloat((float)this.pos.x);
+            buf.writeFloat((float)this.pos.y);
+            buf.writeFloat((float)this.pos.z);
+            buf.writeEnumConstant(this.hand);
+        }
+    }
+
+    static class InteractHandler implements PlayerInteractEntityC2SPacket.InteractTypeHandler {
+        private final Hand hand;
+
+        @Environment(EnvType.CLIENT)
+        private InteractHandler(Hand hand) {
+            this.hand = hand;
+        }
+
+        private InteractHandler(PacketByteBuf buf) {
+            this.hand = buf.readEnumConstant(Hand.class);
+        }
+
+        @Override
+        public PlayerInteractEntityC2SPacket.InteractType getType() {
+            return PlayerInteractEntityC2SPacket.InteractType.INTERACT;
+        }
+
+        @Override
+        public void handle(PlayerInteractEntityC2SPacket.Handler handler) {
+            handler.interact(this.hand);
+        }
+
+        @Override
+        public void write(PacketByteBuf buf) {
+            buf.writeEnumConstant(this.hand);
+        }
+    }
+
+    enum InteractType {
+        INTERACT(packetByteBuf -> new PlayerInteractEntityC2SPacket.InteractHandler(packetByteBuf)),
+        ATTACK(packetByteBuf -> PlayerInteractEntityC2SPacket.ATTACK),
+        INTERACT_AT(packetByteBuf -> new PlayerInteractEntityC2SPacket.InteractAtHandler(packetByteBuf));
+
+        private final Function<PacketByteBuf, PlayerInteractEntityC2SPacket.InteractTypeHandler> handlerGetter;
+
+        InteractType(Function<PacketByteBuf, PlayerInteractEntityC2SPacket.InteractTypeHandler> handlerGetter) {
+            this.handlerGetter = handlerGetter;
+        }
+    }
+
+    interface InteractTypeHandler {
+        PlayerInteractEntityC2SPacket.InteractType getType();
+
+        void handle(PlayerInteractEntityC2SPacket.Handler handler);
+
+        void write(PacketByteBuf buf);
     }
 }
 
