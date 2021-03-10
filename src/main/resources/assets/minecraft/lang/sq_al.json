@@ -4117,6 +4117,7 @@
   "selectWorld.mapType.normal": "Normal",
   "selectWorld.moreWorldOptions": "Më shumë opsione...",
   "selectWorld.newWorld": "Botë e re",
+  "selectWorld.pre_worldheight": "Ngarkim i botëve të vjetra është me aftësi të kufizuara përkohësisht.",
   "selectWorld.recreate": "Ri-krijo",
   "selectWorld.recreate.customized.text": "Botët e ndryshuar nuk mbështeten më në këtë version të Minecraft-it. Mund të përpiqemi ta rikrijojmë atë me farën dhe vetitë e njëjta, por çdo përshtatje e terrenit do të humbasë. Na vjen keq për bezdi!",
   "selectWorld.recreate.customized.title": "Botët e ndryshuar nuk mbështeten më",

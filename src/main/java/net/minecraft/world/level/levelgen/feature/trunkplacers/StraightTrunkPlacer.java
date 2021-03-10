@@ -36,7 +36,7 @@ public class StraightTrunkPlacer extends TrunkPlacer {
         BoundingBox boundingBox,
         TreeConfiguration treeConfiguration
     ) {
-        setDirtAt(levelSimulatedRW, blockPos.below());
+        setDirtAt(levelSimulatedRW, random, blockPos.below(), treeConfiguration);
 
         for (int j = 0; j < i; j++) {
             placeLog(levelSimulatedRW, random, blockPos.above(j), set, boundingBox, treeConfiguration);

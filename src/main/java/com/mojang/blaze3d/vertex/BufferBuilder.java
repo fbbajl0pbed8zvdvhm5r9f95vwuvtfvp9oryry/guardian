@@ -247,6 +247,16 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
 
         this.vertices++;
         this.ensureVertexCapacity();
+        if (this.mode == VertexFormat.Mode.LINES || this.mode == VertexFormat.Mode.LINE_STRIP) {
+            int i = this.format.getVertexSize();
+            ((Buffer)this.buffer).position(this.nextElementByte);
+            ByteBuffer byteBuffer = this.buffer.duplicate();
+            ((Buffer)byteBuffer).position(this.nextElementByte - i).limit(this.nextElementByte);
+            this.buffer.put(byteBuffer);
+            this.nextElementByte += i;
+            this.vertices++;
+            this.ensureVertexCapacity();
+        }
     }
 
     @Override

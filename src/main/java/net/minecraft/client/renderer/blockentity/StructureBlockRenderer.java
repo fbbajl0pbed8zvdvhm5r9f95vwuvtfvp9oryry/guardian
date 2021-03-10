@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
@@ -23,27 +24,27 @@ public class StructureBlockRenderer implements BlockEntityRenderer<StructureBloc
     public void render(StructureBlockEntity structureBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
         if (Minecraft.getInstance().player.canUseGameMasterBlocks() || Minecraft.getInstance().player.isSpectator()) {
             BlockPos blockPos = structureBlockEntity.getStructurePos();
-            BlockPos blockPos2 = structureBlockEntity.getStructureSize();
-            if (blockPos2.getX() >= 1 && blockPos2.getY() >= 1 && blockPos2.getZ() >= 1) {
+            Vec3i vec3i = structureBlockEntity.getStructureSize();
+            if (vec3i.getX() >= 1 && vec3i.getY() >= 1 && vec3i.getZ() >= 1) {
                 if (structureBlockEntity.getMode() == StructureMode.SAVE || structureBlockEntity.getMode() == StructureMode.LOAD) {
                     double d = blockPos.getX();
                     double e = blockPos.getZ();
                     double g = blockPos.getY();
-                    double h = g + blockPos2.getY();
+                    double h = g + vec3i.getY();
                     double k;
                     double l;
                     switch (structureBlockEntity.getMirror()) {
                         case LEFT_RIGHT:
-                            k = blockPos2.getX();
-                            l = -blockPos2.getZ();
+                            k = vec3i.getX();
+                            l = -vec3i.getZ();
                             break;
                         case FRONT_BACK:
-                            k = -blockPos2.getX();
-                            l = blockPos2.getZ();
+                            k = -vec3i.getX();
+                            l = vec3i.getZ();
                             break;
                         default:
-                            k = blockPos2.getX();
-                            l = blockPos2.getZ();
+                            k = vec3i.getX();
+                            l = vec3i.getZ();
                     }
 
                     double cb;

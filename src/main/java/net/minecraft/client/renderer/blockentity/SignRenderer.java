@@ -91,7 +91,7 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
         for (int s = 0; s < 4; s++) {
             FormattedCharSequence formattedCharSequence = formattedCharSequences[s];
             float t = -this.font.width(formattedCharSequence) / 2;
-            int u = blockState.getValue(SignBlock.LIT) ? 15728880 : i;
+            int u = signBlockEntity.hasGlowingText() ? 15728880 : i;
             this.font.drawInBatch(formattedCharSequence, t, s * 10 - 20, q, false, poseStack.last().pose(), multiBufferSource, false, 0, u);
         }
 

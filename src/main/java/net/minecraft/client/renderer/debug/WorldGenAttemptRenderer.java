@@ -34,7 +34,6 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
 
     @Override
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
-        RenderSystem.pushMatrix();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
@@ -63,7 +62,6 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
 
         tesselator.end();
         RenderSystem.enableTexture();
-        RenderSystem.popMatrix();
     }
 }
 

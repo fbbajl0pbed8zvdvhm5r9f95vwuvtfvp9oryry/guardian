@@ -142,8 +142,7 @@ public class PlayerTabOverlay extends GuiComponent {
             int bb = t + z * s + z * 5;
             int cb = u + ab * 9;
             fill(poseStack, bb, cb, bb + s, cb + 8, x);
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.enableAlphaTest();
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             if (y < list.size()) {
@@ -154,7 +153,7 @@ public class PlayerTabOverlay extends GuiComponent {
                     boolean bl2 = player != null
                         && player.isModelPartShown(PlayerModelPart.CAPE)
                         && ("Dinnerbone".equals(gameProfile.getName()) || "Grumm".equals(gameProfile.getName()));
-                    this.minecraft.getTextureManager().bind(playerInfo2.getSkinLocation());
+                    RenderSystem.setShaderTexture(0, playerInfo2.getSkinLocation());
                     int db = 8 + (bl2 ? 8 : 0);
                     int eb = 8 * (bl2 ? -1 : 1);
                     GuiComponent.blit(poseStack, bb, cb, 8, 8, 8.0F, db, 8, eb, 64, 64);
@@ -195,8 +194,8 @@ public class PlayerTabOverlay extends GuiComponent {
     }
 
     protected void renderPingIcon(PoseStack poseStack, int i, int j, int k, PlayerInfo playerInfo) {
-        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(GUI_ICONS_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
         int l = 0;
         int m;
         if (playerInfo.getLatency() < 0) {
@@ -221,7 +220,7 @@ public class PlayerTabOverlay extends GuiComponent {
     private void renderTablistScore(Objective objective, int i, String string, int j, int k, PlayerInfo playerInfo, PoseStack poseStack) {
         int l = objective.getScoreboard().getOrCreatePlayerScore(string, objective).getScore();
         if (objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS) {
-            this.minecraft.getTextureManager().bind(GUI_ICONS_LOCATION);
+            RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
             long m = Util.getMillis();
             if (this.visibilityId == playerInfo.getRenderVisibilityId()) {
                 if (l < playerInfo.getLastHealth()) {
