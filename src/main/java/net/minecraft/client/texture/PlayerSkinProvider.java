@@ -60,12 +60,8 @@ public class PlayerSkinProvider {
     private Identifier loadSkin(MinecraftProfileTexture profileTexture, Type type, @Nullable PlayerSkinProvider.SkinTextureAvailableCallback callback) {
         String string = Hashing.sha1().hashUnencodedChars(profileTexture.getHash()).toString();
         Identifier identifier = new Identifier("skins/" + string);
-        AbstractTexture abstractTexture = this.textureManager.getTexture(identifier);
-        if (abstractTexture != null) {
-            if (callback != null) {
-                callback.onSkinTextureAvailable(type, identifier, profileTexture);
-            }
-        } else {
+        AbstractTexture abstractTexture = this.textureManager.method_34590(identifier, MissingSprite.getMissingSpriteTexture());
+        if (abstractTexture == MissingSprite.getMissingSpriteTexture()) {
             File file = new File(this.skinCacheDir, string.length() > 2 ? string.substring(0, 2) : "xx");
             File file2 = new File(file, string);
             PlayerSkinTexture playerSkinTexture = new PlayerSkinTexture(
@@ -76,6 +72,8 @@ public class PlayerSkinProvider {
                 }
             );
             this.textureManager.registerTexture(identifier, playerSkinTexture);
+        } else if (callback != null) {
+            callback.onSkinTextureAvailable(type, identifier, profileTexture);
         }
 
         return identifier;

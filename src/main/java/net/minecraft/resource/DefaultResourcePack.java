@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -25,6 +26,8 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.resource.metadata.PackResourceMetadata;
 import net.minecraft.resource.metadata.ResourceMetadataReader;
 import net.minecraft.util.Identifier;
@@ -32,11 +35,11 @@ import net.minecraft.util.Util;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class DefaultResourcePack implements ResourcePack {
+public class DefaultResourcePack implements ResourcePack, ResourceFactory {
     public static Path resourcePath;
     private static final Logger LOGGER = LogManager.getLogger();
     public static Class<?> resourceClass;
-    private static final Map<ResourceType, FileSystem> typeToFileSystem = Util.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<ResourceType, FileSystem> typeToFileSystem = Util.make(Maps.newHashMap(), map -> {
         synchronized (DefaultResourcePack.class) {
             for (ResourceType resourceType : ResourceType.values()) {
                 URL uRL = DefaultResourcePack.class.getResource("/" + resourceType.getDirectory() + "/.mcassetsroot");
@@ -51,7 +54,7 @@ public class DefaultResourcePack implements ResourcePack {
                             fileSystem = FileSystems.newFileSystem(uRI, Collections.emptyMap());
                         }
 
-                        hashMap.put(resourceType, fileSystem);
+                        map.put(resourceType, fileSystem);
                     }
                 } catch (URISyntaxException | IOException exception) {
                     LOGGER.error("Couldn't get a list of all vanilla resources", exception);
@@ -148,15 +151,13 @@ public class DefaultResourcePack implements ResourcePack {
         return set;
     }
 
-    private static void getIdentifiers(
-        Collection<Identifier> collection, int maxDepth, String namespace, Path path, String searchLocation, Predicate<String> predicate
-    ) throws IOException {
-        Path path2 = path.resolve(namespace);
+    private static void getIdentifiers(Collection<Identifier> results, int maxDepth, String namespace, Path root, String prefix, Predicate<String> pathFilter) throws IOException {
+        Path path = root.resolve(namespace);
 
-        try (Stream<Path> stream = Files.walk(path2.resolve(searchLocation), maxDepth)) {
-            stream.filter(pathx -> !pathx.endsWith(".mcmeta") && Files.isRegularFile(pathx) && predicate.test(pathx.getFileName().toString()))
-                .map(path2x -> new Identifier(namespace, path2.relativize(path2x).toString().replaceAll("\\\\", "/")))
-                .forEach(collection::add);
+        try (Stream<Path> stream = Files.walk(path.resolve(prefix), maxDepth)) {
+            stream.filter(pathx -> !pathx.endsWith(".mcmeta") && Files.isRegularFile(pathx) && pathFilter.test(pathx.getFileName().toString()))
+                .map(pathx -> new Identifier(namespace, path.relativize(pathx).toString().replaceAll("\\\\", "/")))
+                .forEach(results::add);
         }
     }
 
@@ -240,6 +241,50 @@ public class DefaultResourcePack implements ResourcePack {
 
     @Override
     public void close() {
+    }
+
+    @Override
+    public Resource getResource(final Identifier id) throws IOException {
+        return new Resource() {
+            @Nullable
+            InputStream stream;
+
+            @Override
+            public void close() throws IOException {
+                if (this.stream != null) {
+                    this.stream.close();
+                }
+            }
+
+            @Environment(EnvType.CLIENT)
+            @Override
+            public Identifier getId() {
+                return id;
+            }
+
+            @Override
+            public InputStream getInputStream() {
+                try {
+                    this.stream = DefaultResourcePack.this.open(ResourceType.CLIENT_RESOURCES, id);
+                } catch (IOException iOException) {
+                    throw new UncheckedIOException("Could not get client resource from vanilla pack", iOException);
+                }
+
+                return this.stream;
+            }
+
+            @Override
+            public String getResourcePackName() {
+                return id.toString();
+            }
+
+            @Nullable
+            @Environment(EnvType.CLIENT)
+            @Override
+            public <T> T getMetadata(ResourceMetadataReader<T> metaReader) {
+                return null;
+            }
+        };
     }
 }
 

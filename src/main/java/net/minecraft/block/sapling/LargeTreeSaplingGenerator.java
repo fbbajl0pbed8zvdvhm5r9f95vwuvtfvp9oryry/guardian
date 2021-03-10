@@ -35,7 +35,6 @@ public abstract class LargeTreeSaplingGenerator extends SaplingGenerator {
             return false;
         }
 
-        configuredFeature.config.ignoreFluidCheck();
         BlockState blockState = Blocks.AIR.getDefaultState();
         world.setBlockState(pos.add(i, 0, j), blockState, 4);
         world.setBlockState(pos.add(i + 1, 0, j), blockState, 4);

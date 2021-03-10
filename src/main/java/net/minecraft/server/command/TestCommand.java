@@ -49,6 +49,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.Heightmap;
 import org.apache.commons.io.IOUtils;
 
@@ -246,7 +247,7 @@ public class TestCommand {
             BlockPos blockPos2 = new BlockPos(
                 blockPos.getX(), source.getWorld().getTopPosition(Heightmap.Type.WORLD_SURFACE, blockPos).getY(), blockPos.getZ() + 3
             );
-            StructureTestUtil.createTestArea(structure.toLowerCase(), blockPos2, new BlockPos(x, y, z), BlockRotation.NONE, serverWorld);
+            StructureTestUtil.createTestArea(structure.toLowerCase(), blockPos2, new Vec3i(x, y, z), BlockRotation.NONE, serverWorld);
 
             for (int i = 0; i < x; i++) {
                 for (int j = 0; j < z; j++) {

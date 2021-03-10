@@ -58,7 +58,7 @@ public class CartographyTableScreenHandler extends ScreenHandler {
             }
 
             @Override
-            public ItemStack onTakeItem(PlayerEntity player, ItemStack stack) {
+            public void onTakeItem(PlayerEntity player, ItemStack stack) {
                 CartographyTableScreenHandler.this.slots.get(0).takeStack(1);
                 CartographyTableScreenHandler.this.slots.get(1).takeStack(1);
                 stack.getItem().onCraft(stack, player.world, player);
@@ -69,7 +69,7 @@ public class CartographyTableScreenHandler extends ScreenHandler {
                         CartographyTableScreenHandler.this.lastTakeResultTime = l;
                     }
                 });
-                return super.onTakeItem(player, stack);
+                super.onTakeItem(player, stack);
             }
         });
 

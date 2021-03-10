@@ -66,7 +66,7 @@ public class RealmsConnection {
                         RealmsConnection.this.connection.send(new LoginHelloC2SPacket(minecraftClient.getSession().getProfile()));
                         minecraftClient.setCurrentServerEntry(realmsServer.createServerInfo(string));
                     } catch (UnknownHostException unknownHostException) {
-                        minecraftClient.getResourcePackDownloader().clear();
+                        minecraftClient.getResourcePackProvider().clear();
                         if (RealmsConnection.this.aborted) {
                             return;
                         }
@@ -79,7 +79,7 @@ public class RealmsConnection {
                         );
                         minecraftClient.execute(() -> minecraftClient.openScreen(disconnectedRealmsScreen));
                     } catch (Exception exception) {
-                        minecraftClient.getResourcePackDownloader().clear();
+                        minecraftClient.getResourcePackProvider().clear();
                         if (RealmsConnection.this.aborted) {
                             return;
                         }

@@ -23,7 +23,6 @@ public abstract class SaplingGenerator {
         }
 
         world.setBlockState(pos, Blocks.AIR.getDefaultState(), 4);
-        configuredFeature.config.ignoreFluidCheck();
         if (configuredFeature.generate(world, chunkGenerator, random, pos)) {
             return true;
         }

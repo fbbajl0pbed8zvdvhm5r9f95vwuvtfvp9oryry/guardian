@@ -42,8 +42,8 @@ public enum ModelRotation implements ModelBakeSettings {
 
     ModelRotation(int x, int y) {
         this.index = getIndex(x, y);
-        Quaternion quaternion = new Quaternion(new Vec3f(0.0F, 1.0F, 0.0F), -y, true);
-        quaternion.hamiltonProduct(new Quaternion(new Vec3f(1.0F, 0.0F, 0.0F), -x, true));
+        Quaternion quaternion = Vec3f.POSITIVE_Y.getDegreesQuaternion(-y);
+        quaternion.hamiltonProduct(Vec3f.POSITIVE_X.getDegreesQuaternion(-x));
         DirectionTransformation directionTransformation = DirectionTransformation.IDENTITY;
 
         for (int i = 0; i < y; i += 90) {

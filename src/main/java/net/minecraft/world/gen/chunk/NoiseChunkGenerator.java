@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.chunk;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -23,6 +24,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.NoiseInterpolator;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.util.math.noise.InterpolatedNoiseSampler;
 import net.minecraft.util.math.noise.NoiseSampler;
@@ -151,8 +153,13 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
 
     private double[] sampleNoiseColumn(int x, int z, int minY, int noiseSizeY) {
         double[] ds = new double[noiseSizeY + 1];
-        this.noiseColumnSampler.sampleNoiseColumn(ds, x, z, this.settings.get().getGenerationShapeConfig(), this.getSeaLevel(), minY, noiseSizeY);
+        this.sampleNoiseColumn(ds, x, z, minY, noiseSizeY);
         return ds;
+    }
+
+    private void sampleNoiseColumn(double[] buffer, int x, int z, int minY, int noiseSizeY) {
+        GenerationShapeConfig generationShapeConfig = this.settings.get().getGenerationShapeConfig();
+        this.noiseColumnSampler.sampleNoiseColumn(buffer, x, z, generationShapeConfig, this.getSeaLevel(), minY, noiseSizeY);
     }
 
     @Override
@@ -247,6 +254,8 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
         BlockState blockState;
         if (d > 0.0) {
             blockState = blockInterpolator.sample(x, y, z, this.settings.get());
+        } else if (this.hasAquifers && y < this.getMinimumY() + 9) {
+            blockState = Blocks.LAVA.getDefaultState();
         } else {
             int i = aquiferSampler == null ? this.getSeaLevel() : aquiferSampler.getWaterLevel();
             if (y < i) {
@@ -366,79 +375,57 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                 j, k, this.edgeDensityNoise, this.waterLevelNoise, this.settings.get(), this.noiseColumnSampler, noiseSizeY * this.verticalNoiseResolution
             )
             : null;
-        double[][][] ds = new double[2][this.noiseSizeZ + 1][noiseSizeY + 1];
-
-        for (int n = 0; n < this.noiseSizeZ + 1; n++) {
-            ds[0][n] = new double[noiseSizeY + 1];
-            double[] es = ds[0][n];
-            int o = j * this.noiseSizeX;
-            int p = k * this.noiseSizeZ + n;
-            this.noiseColumnSampler.sampleNoiseColumn(es, o, p, generationShapeConfig, this.getSeaLevel(), minY, noiseSizeY);
-            ds[1][n] = new double[noiseSizeY + 1];
-        }
-
+        NoiseInterpolator noiseInterpolator = new NoiseInterpolator(this.noiseSizeX, noiseSizeY, this.noiseSizeZ, j, k, minY, this::sampleNoiseColumn);
+        List<NoiseInterpolator> list = ImmutableList.of(noiseInterpolator);
+        list.forEach(NoiseInterpolator::sampleStartNoise);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int q = 0; q < this.noiseSizeX; q++) {
-            int r = j * this.noiseSizeX + q + 1;
+        for (int n = 0; n < this.noiseSizeX; n++) {
+            int o = n;
+            list.forEach(noiseInterpolatorx -> noiseInterpolatorx.sampleEndNoise(o));
 
-            for (int s = 0; s < this.noiseSizeZ + 1; s++) {
-                double[] fs = ds[1][s];
-                int t = k * this.noiseSizeZ + s;
-                this.noiseColumnSampler.sampleNoiseColumn(fs, r, t, generationShapeConfig, this.getSeaLevel(), minY, noiseSizeY);
-            }
-
-            for (int u = 0; u < this.noiseSizeZ; u++) {
+            for (int p = 0; p < this.noiseSizeZ; p++) {
                 ChunkSection chunkSection = chunk.getSection(chunk.countVerticalSections() - 1);
 
-                for (int v = noiseSizeY - 1; v >= 0; v--) {
-                    double d = ds[0][u][v];
-                    double e = ds[0][u + 1][v];
-                    double f = ds[1][u][v];
-                    double g = ds[1][u + 1][v];
-                    double h = ds[0][u][v + 1];
-                    double w = ds[0][u + 1][v + 1];
-                    double x = ds[1][u][v + 1];
-                    double y = ds[1][u + 1][v + 1];
+                for (int q = noiseSizeY - 1; q >= 0; q--) {
+                    int r = p;
+                    int s = q;
+                    list.forEach(noiseInterpolatorx -> noiseInterpolatorx.sampleNoiseCorners(s, r));
 
-                    for (int z = this.verticalNoiseResolution - 1; z >= 0; z--) {
-                        int ab = v * this.verticalNoiseResolution + z + i;
-                        int bb = ab & 15;
-                        int cb = chunk.getSectionIndex(ab);
-                        if (chunk.getSectionIndex(chunkSection.getYOffset()) != cb) {
-                            chunkSection = chunk.getSection(cb);
+                    for (int t = this.verticalNoiseResolution - 1; t >= 0; t--) {
+                        int u = q * this.verticalNoiseResolution + t + i;
+                        int v = u & 15;
+                        int w = chunk.getSectionIndex(u);
+                        if (chunk.getSectionIndex(chunkSection.getYOffset()) != w) {
+                            chunkSection = chunk.getSection(w);
                         }
 
-                        double db = (double)z / this.verticalNoiseResolution;
-                        double eb = MathHelper.lerp(db, d, h);
-                        double fb = MathHelper.lerp(db, f, x);
-                        double gb = MathHelper.lerp(db, e, w);
-                        double hb = MathHelper.lerp(db, g, y);
+                        double d = (double)t / this.verticalNoiseResolution;
+                        list.forEach(noiseInterpolatorx -> noiseInterpolatorx.sampleNoiseY(d));
 
-                        for (int ib = 0; ib < this.horizontalNoiseResolution; ib++) {
-                            int jb = l + q * this.horizontalNoiseResolution + ib;
-                            int kb = jb & 15;
-                            double lb = (double)ib / this.horizontalNoiseResolution;
-                            double mb = MathHelper.lerp(lb, eb, fb);
-                            double nb = MathHelper.lerp(lb, gb, hb);
+                        for (int x = 0; x < this.horizontalNoiseResolution; x++) {
+                            int y = l + n * this.horizontalNoiseResolution + x;
+                            int z = y & 15;
+                            double e = (double)x / this.horizontalNoiseResolution;
+                            list.forEach(noiseInterpolatorx -> noiseInterpolatorx.sampleNoiseX(e));
 
-                            for (int ob = 0; ob < this.horizontalNoiseResolution; ob++) {
-                                int pb = m + u * this.horizontalNoiseResolution + ob;
-                                int qb = pb & 15;
-                                double rb = (double)ob / this.horizontalNoiseResolution;
-                                double sb = MathHelper.lerp(rb, mb, nb);
-                                BlockState blockState = this.getBlockState(structureWeightSampler, aquiferSampler, this.blockInterpolator, jb, ab, pb, sb);
+                            for (int ab = 0; ab < this.horizontalNoiseResolution; ab++) {
+                                int bb = m + p * this.horizontalNoiseResolution + ab;
+                                int cb = bb & 15;
+                                double f = (double)ab / this.horizontalNoiseResolution;
+                                double g = noiseInterpolator.sampleNoise(f);
+                                BlockState blockState = this.getBlockState(structureWeightSampler, aquiferSampler, this.blockInterpolator, y, u, bb, g);
                                 if (blockState != AIR) {
                                     if (blockState.getLuminance() != 0 && chunk instanceof ProtoChunk) {
-                                        mutable.set(jb, ab, pb);
+                                        mutable.set(y, u, bb);
                                         ((ProtoChunk)chunk).addLightSource(mutable);
                                     }
 
-                                    chunkSection.setBlockState(kb, bb, qb, blockState, false);
-                                    heightmap.trackUpdate(kb, ab, qb, blockState);
-                                    heightmap2.trackUpdate(kb, ab, qb, blockState);
+                                    chunkSection.setBlockState(z, v, cb, blockState, false);
+                                    heightmap.trackUpdate(z, u, cb, blockState);
+                                    heightmap2.trackUpdate(z, u, cb, blockState);
                                     if (aquiferSampler != null && aquiferSampler.needsFluidTick() && !blockState.getFluidState().isEmpty()) {
-                                        mutable.set(jb, ab, pb);
+                                        mutable.set(y, u, bb);
                                         chunk.getFluidTickScheduler().schedule(mutable, blockState.getFluidState().getFluid(), 0);
                                     }
                                 }
@@ -448,16 +435,10 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                 }
             }
 
-            this.swapElements(ds);
+            list.forEach(NoiseInterpolator::swapBuffers);
         }
 
         return chunk;
-    }
-
-    public <T> void swapElements(T[] array) {
-        T object = array[0];
-        array[0] = array[1];
-        array[1] = object;
     }
 
     @Override

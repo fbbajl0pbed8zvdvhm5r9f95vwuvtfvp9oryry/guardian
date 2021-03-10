@@ -181,7 +181,7 @@ public abstract class Carver<C extends CarverConfig> {
             return false;
         }
 
-        if (pos.getY() < context.getMinY() + 11 && !isDebug(config)) {
+        if (pos.getY() < context.getMinY() + 9 && !isDebug(config)) {
             chunk.setBlockState(pos, LAVA.getBlockState(), false);
         } else {
             chunk.setBlockState(pos, getState(config), false);

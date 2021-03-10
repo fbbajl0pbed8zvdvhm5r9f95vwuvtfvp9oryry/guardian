@@ -86,7 +86,7 @@ public class FindPointOfInterestTask extends Task<PathAwareEntity> {
             retryMarker.method_29926(l);
             return true;
         };
-        Set<BlockPos> set = pointOfInterestStorage.method_30957(
+        Set<BlockPos> set = pointOfInterestStorage.getSortedPositions(
                 this.poiType.getCompletionCondition(), predicate, pathAwareEntity.getBlockPos(), 48, PointOfInterestStorage.OccupationStatus.HAS_SPACE
             )
             .limit(5L)

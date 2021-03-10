@@ -55,7 +55,7 @@ public class CraftingScreenHandler extends AbstractRecipeScreenHandler<CraftingI
     }
 
     protected static void updateResult(
-        int syncId, World world, PlayerEntity player, CraftingInventory craftingInventory, CraftingResultInventory resultInventory
+        ScreenHandler screenHandler, World world, PlayerEntity player, CraftingInventory craftingInventory, CraftingResultInventory resultInventory
     ) {
         if (!world.isClient) {
             ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)player;
@@ -69,13 +69,14 @@ public class CraftingScreenHandler extends AbstractRecipeScreenHandler<CraftingI
             }
 
             resultInventory.setStack(0, itemStack);
-            serverPlayerEntity.networkHandler.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(syncId, 0, itemStack));
+            screenHandler.setPreviousTrackedSlot(0, itemStack);
+            serverPlayerEntity.networkHandler.sendPacket(new ScreenHandlerSlotUpdateS2CPacket(screenHandler.syncId, 0, itemStack));
         }
     }
 
     @Override
     public void onContentChanged(Inventory inventory) {
-        this.context.run((world, blockPos) -> updateResult(this.syncId, world, this.player, this.input, this.result));
+        this.context.run((world, blockPos) -> updateResult(this, world, this.player, this.input, this.result));
     }
 
     @Override
@@ -143,9 +144,9 @@ public class CraftingScreenHandler extends AbstractRecipeScreenHandler<CraftingI
                 return ItemStack.EMPTY;
             }
 
-            ItemStack itemStack3 = slot.onTakeItem(player, itemStack2);
+            slot.onTakeItem(player, itemStack2);
             if (index == 0) {
-                player.dropItem(itemStack3, false);
+                player.dropItem(itemStack2, false);
             }
         }
 

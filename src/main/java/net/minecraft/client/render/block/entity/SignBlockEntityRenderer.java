@@ -92,7 +92,7 @@ public class SignBlockEntityRenderer implements BlockEntityRenderer<SignBlockEnt
         for (int s = 0; s < 4; s++) {
             OrderedText orderedText = orderedTexts[s];
             float t = -this.textRenderer.getWidth(orderedText) / 2;
-            int u = blockState.get(AbstractSignBlock.LIT) ? 15728880 : i;
+            int u = signBlockEntity.isGlowingText() ? 15728880 : i;
             this.textRenderer.draw(orderedText, t, s * 10 - 20, q, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, u);
         }
 

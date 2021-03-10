@@ -15,7 +15,7 @@ import net.minecraft.util.math.floatprovider.ClampedNormalFloatProvider;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.minecraft.world.gen.feature.util.DripstoneColumn;
+import net.minecraft.world.gen.feature.util.CaveSurface;
 import net.minecraft.world.gen.feature.util.DripstoneHelper;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
@@ -63,7 +63,7 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterFeatureConf
         float density,
         DripstoneClusterFeatureConfig config
     ) {
-        Optional<DripstoneColumn> optional = DripstoneColumn.create(
+        Optional<CaveSurface> optional = CaveSurface.create(
             world, pos, config.floorToCeilingSearchRange, DripstoneHelper::canGenerate, DripstoneHelper::canReplaceOrLava
         );
         if (optional.isPresent()) {
@@ -71,16 +71,16 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterFeatureConf
             OptionalInt optionalInt2 = optional.get().getFloorHeight();
             if (optionalInt.isPresent() || optionalInt2.isPresent()) {
                 boolean bl = random.nextFloat() < wetness;
-                DripstoneColumn dripstoneColumn;
+                CaveSurface caveSurface;
                 if (bl && optionalInt2.isPresent() && this.canWaterSpawn(world, pos.withY(optionalInt2.getAsInt()))) {
                     int i = optionalInt2.getAsInt();
-                    dripstoneColumn = optional.get().withFloor(OptionalInt.of(i - 1));
+                    caveSurface = optional.get().withFloor(OptionalInt.of(i - 1));
                     world.setBlockState(pos.withY(i), Blocks.WATER.getDefaultState(), 2);
                 } else {
-                    dripstoneColumn = optional.get();
+                    caveSurface = optional.get();
                 }
 
-                OptionalInt optionalInt3 = dripstoneColumn.getFloorHeight();
+                OptionalInt optionalInt3 = caveSurface.getFloorHeight();
                 boolean bl2 = random.nextDouble() < dripstoneChance;
                 int m;
                 if (optionalInt.isPresent() && bl2 && !this.isLava(world, pos.withY(optionalInt.getAsInt()))) {
@@ -127,8 +127,8 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterFeatureConf
                 boolean bl4 = random.nextBoolean()
                     && x > 0
                     && y > 0
-                    && dripstoneColumn.getOptionalHeight().isPresent()
-                    && x + y == dripstoneColumn.getOptionalHeight().getAsInt();
+                    && caveSurface.getOptionalHeight().isPresent()
+                    && x + y == caveSurface.getOptionalHeight().getAsInt();
                 if (optionalInt.isPresent()) {
                     DripstoneHelper.generatePointedDripstone(world, pos.withY(optionalInt.getAsInt() - 1), Direction.DOWN, x, bl4);
                 }

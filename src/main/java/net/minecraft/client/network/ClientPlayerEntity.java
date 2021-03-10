@@ -318,7 +318,6 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     public void closeScreen() {
-        this.getInventory().setCursorStack(ItemStack.EMPTY);
         super.closeHandledScreen();
         this.client.openScreen(null);
     }
@@ -631,7 +630,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         return this.client.getCameraEntity() == this;
     }
 
-    public void method_33689() {
+    public void init() {
         this.setPose(EntityPose.STANDING);
         if (this.world != null) {
             for (double d = this.getY(); d > this.world.getBottomY() && d < this.world.getTopY(); d++) {

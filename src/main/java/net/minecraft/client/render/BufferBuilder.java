@@ -247,6 +247,16 @@ public class BufferBuilder extends FixedColorVertexConsumer implements BufferVer
 
         this.vertexCount++;
         this.grow();
+        if (this.drawMode == VertexFormat.DrawMode.LINES || this.drawMode == VertexFormat.DrawMode.LINE_STRIP) {
+            int i = this.format.getVertexSize();
+            ((Buffer)this.buffer).position(this.elementOffset);
+            ByteBuffer byteBuffer = this.buffer.duplicate();
+            ((Buffer)byteBuffer).position(this.elementOffset - i).limit(this.elementOffset);
+            this.buffer.put(byteBuffer);
+            this.elementOffset += i;
+            this.vertexCount++;
+            this.grow();
+        }
     }
 
     @Override

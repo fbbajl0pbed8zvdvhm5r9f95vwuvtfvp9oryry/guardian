@@ -14,7 +14,7 @@ import net.minecraft.world.gen.foliage.FoliagePlacer;
 
 public class StraightTrunkPlacer extends TrunkPlacer {
     public static final Codec<StraightTrunkPlacer> CODEC = RecordCodecBuilder.create(
-        instance -> method_28904(instance).apply(instance, StraightTrunkPlacer::new)
+        instance -> fillTrunkPlacerFields(instance).apply(instance, StraightTrunkPlacer::new)
     );
 
     public StraightTrunkPlacer(int i, int j, int k) {
@@ -30,7 +30,7 @@ public class StraightTrunkPlacer extends TrunkPlacer {
     public List<FoliagePlacer.TreeNode> generate(
         ModifiableTestableWorld world, Random random, int trunkHeight, BlockPos pos, Set<BlockPos> placedStates, BlockBox box, TreeFeatureConfig config
     ) {
-        setToDirt(world, pos.down());
+        setToDirt(world, random, pos.down(), config);
 
         for (int i = 0; i < trunkHeight; i++) {
             getAndSetState(world, random, pos.up(i), placedStates, box, config);

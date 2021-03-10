@@ -138,14 +138,14 @@ public class NoiseColumnSampler {
             int kb = jb + minY;
             double lb = this.noise.sample(x, kb, z, eb, fb, gb, hb);
             double mb = this.getOffset(kb, d, e, ib) + lb;
-            mb = this.sampleNoiseCaves(x * this.horizontalNoiseResolution, kb * this.verticalNoiseResolution, z * this.horizontalNoiseResolution, lb, mb);
+            mb = this.sampleNoiseCaves(x * this.horizontalNoiseResolution, kb * this.verticalNoiseResolution, z * this.horizontalNoiseResolution, mb);
             mb = this.applySlides(mb, kb);
             buffer[jb] = mb;
         }
     }
 
-    private double sampleNoiseCaves(int x, int y, int z, double noise, double offset) {
-        return this.noiseCaveSampler != null ? this.noiseCaveSampler.sample(x, y, z, noise, offset) : offset;
+    private double sampleNoiseCaves(int x, int y, int z, double noise) {
+        return this.noiseCaveSampler != null ? this.noiseCaveSampler.sample(x, y, z, noise) : noise;
     }
 
     /**

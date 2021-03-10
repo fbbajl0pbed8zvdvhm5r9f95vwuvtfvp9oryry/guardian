@@ -18,15 +18,17 @@ public interface BufferVertexConsumer extends VertexConsumer {
 
     @Override
     default VertexConsumer vertex(double x, double y, double z) {
-        if (this.getCurrentElement().getFormat() != VertexFormatElement.Format.FLOAT) {
+        if (this.getCurrentElement().getType() != VertexFormatElement.Type.POSITION) {
+            return this;
+        } else if (this.getCurrentElement().getFormat() == VertexFormatElement.Format.FLOAT && this.getCurrentElement().method_34451() == 3) {
+            this.putFloat(0, (float)x);
+            this.putFloat(4, (float)y);
+            this.putFloat(8, (float)z);
+            this.nextElement();
+            return this;
+        } else {
             throw new IllegalStateException();
         }
-
-        this.putFloat(0, (float)x);
-        this.putFloat(4, (float)y);
-        this.putFloat(8, (float)z);
-        this.nextElement();
-        return this;
     }
 
     @Override
@@ -34,32 +36,30 @@ public interface BufferVertexConsumer extends VertexConsumer {
         VertexFormatElement vertexFormatElement = this.getCurrentElement();
         if (vertexFormatElement.getType() != VertexFormatElement.Type.COLOR) {
             return this;
-        }
-
-        if (vertexFormatElement.getFormat() != VertexFormatElement.Format.UBYTE) {
+        } else if (vertexFormatElement.getFormat() == VertexFormatElement.Format.UBYTE && vertexFormatElement.method_34451() == 4) {
+            this.putByte(0, (byte)red);
+            this.putByte(1, (byte)green);
+            this.putByte(2, (byte)blue);
+            this.putByte(3, (byte)alpha);
+            this.nextElement();
+            return this;
+        } else {
             throw new IllegalStateException();
         }
-
-        this.putByte(0, (byte)red);
-        this.putByte(1, (byte)green);
-        this.putByte(2, (byte)blue);
-        this.putByte(3, (byte)alpha);
-        this.nextElement();
-        return this;
     }
 
     @Override
     default VertexConsumer texture(float u, float v) {
         VertexFormatElement vertexFormatElement = this.getCurrentElement();
         if (vertexFormatElement.getType() == VertexFormatElement.Type.UV && vertexFormatElement.getIndex() == 0) {
-            if (vertexFormatElement.getFormat() != VertexFormatElement.Format.FLOAT) {
+            if (vertexFormatElement.getFormat() == VertexFormatElement.Format.FLOAT && vertexFormatElement.method_34451() == 2) {
+                this.putFloat(0, u);
+                this.putFloat(4, v);
+                this.nextElement();
+                return this;
+            } else {
                 throw new IllegalStateException();
             }
-
-            this.putFloat(0, u);
-            this.putFloat(4, v);
-            this.nextElement();
-            return this;
         } else {
             return this;
         }
@@ -79,16 +79,14 @@ public interface BufferVertexConsumer extends VertexConsumer {
         VertexFormatElement vertexFormatElement = this.getCurrentElement();
         if (vertexFormatElement.getType() != VertexFormatElement.Type.UV || vertexFormatElement.getIndex() != index) {
             return this;
-        }
-
-        if (vertexFormatElement.getFormat() != VertexFormatElement.Format.SHORT) {
+        } else if (vertexFormatElement.getFormat() == VertexFormatElement.Format.SHORT && vertexFormatElement.method_34451() == 2) {
+            this.putShort(0, u);
+            this.putShort(2, v);
+            this.nextElement();
+            return this;
+        } else {
             throw new IllegalStateException();
         }
-
-        this.putShort(0, u);
-        this.putShort(2, v);
-        this.nextElement();
-        return this;
     }
 
     @Override
@@ -96,17 +94,15 @@ public interface BufferVertexConsumer extends VertexConsumer {
         VertexFormatElement vertexFormatElement = this.getCurrentElement();
         if (vertexFormatElement.getType() != VertexFormatElement.Type.NORMAL) {
             return this;
-        }
-
-        if (vertexFormatElement.getFormat() != VertexFormatElement.Format.BYTE) {
+        } else if (vertexFormatElement.getFormat() == VertexFormatElement.Format.BYTE && vertexFormatElement.method_34451() == 3) {
+            this.putByte(0, method_24212(x));
+            this.putByte(1, method_24212(y));
+            this.putByte(2, method_24212(z));
+            this.nextElement();
+            return this;
+        } else {
             throw new IllegalStateException();
         }
-
-        this.putByte(0, method_24212(x));
-        this.putByte(1, method_24212(y));
-        this.putByte(2, method_24212(z));
-        this.nextElement();
-        return this;
     }
 
     static byte method_24212(float f) {

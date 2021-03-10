@@ -43,7 +43,7 @@ public class FillCommand {
                                         .executes(
                                             commandContext -> execute(
                                                 commandContext.getSource(),
-                                                new BlockBox(
+                                                BlockBox.create(
                                                     BlockPosArgumentType.getLoadedBlockPos(commandContext, "from"),
                                                     BlockPosArgumentType.getLoadedBlockPos(commandContext, "to")
                                                 ),
@@ -57,7 +57,7 @@ public class FillCommand {
                                                 .executes(
                                                     commandContext -> execute(
                                                         commandContext.getSource(),
-                                                        new BlockBox(
+                                                        BlockBox.create(
                                                             BlockPosArgumentType.getLoadedBlockPos(commandContext, "from"),
                                                             BlockPosArgumentType.getLoadedBlockPos(commandContext, "to")
                                                         ),
@@ -71,7 +71,7 @@ public class FillCommand {
                                                         .executes(
                                                             commandContext -> execute(
                                                                 commandContext.getSource(),
-                                                                new BlockBox(
+                                                                BlockBox.create(
                                                                     BlockPosArgumentType.getLoadedBlockPos(commandContext, "from"),
                                                                     BlockPosArgumentType.getLoadedBlockPos(commandContext, "to")
                                                                 ),
@@ -87,7 +87,7 @@ public class FillCommand {
                                                 .executes(
                                                     commandContext -> execute(
                                                         commandContext.getSource(),
-                                                        new BlockBox(
+                                                        BlockBox.create(
                                                             BlockPosArgumentType.getLoadedBlockPos(commandContext, "from"),
                                                             BlockPosArgumentType.getLoadedBlockPos(commandContext, "to")
                                                         ),
@@ -102,7 +102,7 @@ public class FillCommand {
                                                 .executes(
                                                     commandContext -> execute(
                                                         commandContext.getSource(),
-                                                        new BlockBox(
+                                                        BlockBox.create(
                                                             BlockPosArgumentType.getLoadedBlockPos(commandContext, "from"),
                                                             BlockPosArgumentType.getLoadedBlockPos(commandContext, "to")
                                                         ),
@@ -117,7 +117,7 @@ public class FillCommand {
                                                 .executes(
                                                     commandContext -> execute(
                                                         commandContext.getSource(),
-                                                        new BlockBox(
+                                                        BlockBox.create(
                                                             BlockPosArgumentType.getLoadedBlockPos(commandContext, "from"),
                                                             BlockPosArgumentType.getLoadedBlockPos(commandContext, "to")
                                                         ),
@@ -132,7 +132,7 @@ public class FillCommand {
                                                 .executes(
                                                     commandContext -> execute(
                                                         commandContext.getSource(),
-                                                        new BlockBox(
+                                                        BlockBox.create(
                                                             BlockPosArgumentType.getLoadedBlockPos(commandContext, "from"),
                                                             BlockPosArgumentType.getLoadedBlockPos(commandContext, "to")
                                                         ),

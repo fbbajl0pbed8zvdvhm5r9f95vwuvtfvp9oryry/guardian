@@ -5,13 +5,39 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5944;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.util.Window;
 
 @Environment(EnvType.CLIENT)
 public class BufferRenderer {
-    private static int field_27364;
-    private static int field_27365;
+    private static int currentVertexArrayObject;
+    private static int currentVertexBufferObject;
+    private static int currentElementBufferObject;
+    @Nullable
+    private static VertexFormat field_29334;
+
+    public static void unbindAll() {
+        if (field_29334 != null) {
+            field_29334.endDrawing();
+            field_29334 = null;
+        }
+
+        GlStateManager.bindBuffer(34963, 0);
+        currentElementBufferObject = 0;
+        GlStateManager.bindBuffer(34962, 0);
+        currentVertexBufferObject = 0;
+        GlStateManager.bindVertexArray(0);
+        currentVertexArrayObject = 0;
+    }
+
+    public static void unbindElementBuffer() {
+        GlStateManager.bindBuffer(34963, 0);
+        currentElementBufferObject = 0;
+    }
 
     public static void draw(BufferBuilder bufferBuilder) {
         if (!RenderSystem.isOnRenderThreadOrInit()) {
@@ -19,7 +45,7 @@ public class BufferRenderer {
                 () -> {
                     Pair<BufferBuilder.DrawArrayParameters, ByteBuffer> pairx = bufferBuilder.popData();
                     BufferBuilder.DrawArrayParameters drawArrayParametersx = pairx.getFirst();
-                    draw(
+                    method_34422(
                         pairx.getSecond(),
                         drawArrayParametersx.getMode(),
                         drawArrayParametersx.getVertexFormat(),
@@ -33,7 +59,7 @@ public class BufferRenderer {
         } else {
             Pair<BufferBuilder.DrawArrayParameters, ByteBuffer> pair = bufferBuilder.popData();
             BufferBuilder.DrawArrayParameters drawArrayParameters = pair.getFirst();
-            draw(
+            method_34422(
                 pair.getSecond(),
                 drawArrayParameters.getMode(),
                 drawArrayParameters.getVertexFormat(),
@@ -45,44 +71,144 @@ public class BufferRenderer {
         }
     }
 
-    private static void draw(
-        ByteBuffer buffer, VertexFormat.DrawMode drawMode, VertexFormat vertexFormat, int i, VertexFormat.IntType intType, int j, boolean bl
+    private static void method_34422(
+        ByteBuffer byteBuffer, VertexFormat.DrawMode drawMode, VertexFormat vertexFormat, int i, VertexFormat.IntType intType, int j, boolean bl
     ) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
-        ((Buffer)buffer).clear();
+        ((Buffer)byteBuffer).clear();
         if (i > 0) {
-            if (field_27364 == 0) {
-                field_27364 = GlStateManager.genBuffers();
-            }
-
             int k = i * vertexFormat.getVertexSize();
-            GlStateManager.bindBuffer(34962, field_27364);
-            ((Buffer)buffer).position(0);
-            ((Buffer)buffer).limit(k);
-            GlStateManager.bufferData(34962, buffer, 35044);
-            int l;
+            method_34421(vertexFormat);
+            ((Buffer)byteBuffer).position(0);
+            ((Buffer)byteBuffer).limit(k);
+            GlStateManager.bufferData(34962, byteBuffer, 35048);
+            int m;
             if (bl) {
                 RenderSystem.IndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(drawMode, j);
-                GlStateManager.bindBuffer(34963, indexBuffer.getId());
-                l = indexBuffer.getVertexFormat().field_27374;
-            } else {
-                if (field_27365 == 0) {
-                    field_27365 = GlStateManager.genBuffers();
+                int l = indexBuffer.getId();
+                if (l != currentElementBufferObject) {
+                    GlStateManager.bindBuffer(34963, l);
+                    currentElementBufferObject = l;
                 }
 
-                GlStateManager.bindBuffer(34963, field_27365);
-                ((Buffer)buffer).position(k);
-                ((Buffer)buffer).limit(k + j * intType.size);
-                GlStateManager.bufferData(34963, buffer, 35044);
-                l = intType.field_27374;
+                m = indexBuffer.getVertexFormat().field_27374;
+            } else {
+                int n = vertexFormat.method_34448();
+                if (n != currentElementBufferObject) {
+                    GlStateManager.bindBuffer(34963, n);
+                    currentElementBufferObject = n;
+                }
+
+                ((Buffer)byteBuffer).position(k);
+                ((Buffer)byteBuffer).limit(k + j * intType.size);
+                GlStateManager.bufferData(34963, byteBuffer, 35048);
+                m = intType.field_27374;
             }
 
-            vertexFormat.startDrawing(0L);
-            GlStateManager.drawElements(drawMode.mode, j, l, 0L);
-            vertexFormat.endDrawing();
-            ((Buffer)buffer).position(0);
-            GlStateManager.bindBuffer(34963, 0);
-            GlStateManager.bindBuffer(34962, 0);
+            class_5944 glProgram = RenderSystem.getShader();
+
+            for (int p = 0; p < 8; p++) {
+                int q = RenderSystem.getShaderTexture(p);
+                glProgram.method_34583("Sampler" + p, q);
+            }
+
+            if (glProgram.field_29470 != null) {
+                glProgram.field_29470.set(RenderSystem.getModelViewMatrix());
+            }
+
+            if (glProgram.field_29471 != null) {
+                glProgram.field_29471.set(RenderSystem.getProjectionMatrix());
+            }
+
+            if (glProgram.field_29474 != null) {
+                glProgram.field_29474.set(RenderSystem.getShaderColor());
+            }
+
+            if (glProgram.field_29477 != null) {
+                glProgram.field_29477.set(RenderSystem.getShaderFogStart());
+            }
+
+            if (glProgram.field_29478 != null) {
+                glProgram.field_29478.set(RenderSystem.getShaderFogEnd());
+            }
+
+            if (glProgram.field_29479 != null) {
+                glProgram.field_29479.set(RenderSystem.getShaderFogColor());
+            }
+
+            if (glProgram.field_29472 != null) {
+                glProgram.field_29472.set(RenderSystem.getTextureMatrix());
+            }
+
+            if (glProgram.field_29481 != null) {
+                glProgram.field_29481.set(RenderSystem.getShaderGameTime());
+            }
+
+            if (glProgram.field_29473 != null) {
+                Window window = MinecraftClient.getInstance().getWindow();
+                glProgram.field_29473.set(window.getFramebufferWidth(), window.getFramebufferHeight());
+            }
+
+            if (glProgram.field_29480 != null && (drawMode == VertexFormat.DrawMode.LINES || drawMode == VertexFormat.DrawMode.LINE_STRIP)) {
+                glProgram.field_29480.set(RenderSystem.getShaderLineWidth());
+            }
+
+            RenderSystem.setupShaderLights(glProgram);
+            glProgram.method_34586();
+            GlStateManager.drawElements(drawMode.mode, j, m, 0L);
+            glProgram.method_34585();
+            ((Buffer)byteBuffer).position(0);
+        }
+    }
+
+    public static void method_34424(BufferBuilder bufferBuilder) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        Pair<BufferBuilder.DrawArrayParameters, ByteBuffer> pair = bufferBuilder.popData();
+        BufferBuilder.DrawArrayParameters drawArrayParameters = pair.getFirst();
+        ByteBuffer byteBuffer = pair.getSecond();
+        VertexFormat vertexFormat = drawArrayParameters.getVertexFormat();
+        int i = drawArrayParameters.getCount();
+        ((Buffer)byteBuffer).clear();
+        if (i > 0) {
+            int j = i * vertexFormat.getVertexSize();
+            method_34421(vertexFormat);
+            ((Buffer)byteBuffer).position(0);
+            ((Buffer)byteBuffer).limit(j);
+            GlStateManager.bufferData(34962, byteBuffer, 35048);
+            RenderSystem.IndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(drawArrayParameters.getMode(), drawArrayParameters.method_31955());
+            int k = indexBuffer.getId();
+            if (k != currentElementBufferObject) {
+                GlStateManager.bindBuffer(34963, k);
+                currentElementBufferObject = k;
+            }
+
+            int l = indexBuffer.getVertexFormat().field_27374;
+            GlStateManager.drawElements(drawArrayParameters.getMode().mode, drawArrayParameters.method_31955(), l, 0L);
+            ((Buffer)byteBuffer).position(0);
+        }
+    }
+
+    private static void method_34421(VertexFormat vertexFormat) {
+        int i = vertexFormat.method_34446();
+        int j = vertexFormat.method_34447();
+        boolean bl = vertexFormat != field_29334;
+        if (bl) {
+            unbindAll();
+        }
+
+        if (i != currentVertexArrayObject) {
+            GlStateManager.bindVertexArray(i);
+            currentVertexArrayObject = i;
+        }
+
+        if (j != currentVertexBufferObject) {
+            GlStateManager.bindBuffer(34962, j);
+            currentVertexBufferObject = j;
+        }
+
+        if (bl) {
+            vertexFormat.startDrawing();
+            field_29334 = vertexFormat;
         }
     }
 }

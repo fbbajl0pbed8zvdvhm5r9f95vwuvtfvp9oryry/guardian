@@ -34,7 +34,6 @@ public class PlayerInventory implements Inventory, Nameable {
     private final List<DefaultedList<ItemStack>> combinedInventory = ImmutableList.of(this.main, this.armor, this.offHand);
     public int selectedSlot;
     public final PlayerEntity player;
-    private ItemStack cursorStack = ItemStack.EMPTY;
     private int changeCount;
 
     public PlayerInventory(PlayerEntity player) {
@@ -170,9 +169,10 @@ public class PlayerInventory implements Inventory, Nameable {
         boolean bl = maxCount == 0;
         i += Inventories.remove(this, shouldRemove, maxCount - i, bl);
         i += Inventories.remove(craftingInventory, shouldRemove, maxCount - i, bl);
-        i += Inventories.remove(this.cursorStack, shouldRemove, maxCount - i, bl);
-        if (this.cursorStack.isEmpty()) {
-            this.cursorStack = ItemStack.EMPTY;
+        ItemStack itemStack = this.player.currentScreenHandler.getCursorStack();
+        i += Inventories.remove(itemStack, shouldRemove, maxCount - i, bl);
+        if (itemStack.isEmpty()) {
+            this.player.currentScreenHandler.setCursorStack(ItemStack.EMPTY);
         }
 
         return i;
@@ -537,22 +537,14 @@ public class PlayerInventory implements Inventory, Nameable {
         this.changeCount++;
     }
 
-    public void setCursorStack(ItemStack stack) {
-        this.cursorStack = stack;
+    @Override
+    public boolean canPlayerUse(PlayerEntity player) {
+        return this.player.isRemoved() ? false : !(player.squaredDistanceTo(this.player) > 64.0);
     }
 
     @Environment(EnvType.CLIENT)
     public int getChangeCount() {
         return this.changeCount;
-    }
-
-    public ItemStack getCursorStack() {
-        return this.cursorStack;
-    }
-
-    @Override
-    public boolean canPlayerUse(PlayerEntity player) {
-        return this.player.isRemoved() ? false : !(player.squaredDistanceTo(this.player) > 64.0);
     }
 
     public boolean contains(ItemStack stack) {

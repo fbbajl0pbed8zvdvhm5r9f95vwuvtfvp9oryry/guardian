@@ -16,7 +16,7 @@ import net.minecraft.util.Identifier;
 /**
  * Provides resource loading capabilities to Minecraft.
  */
-public interface ResourceManager {
+public interface ResourceManager extends ResourceFactory {
     /**
      * Gets a set of all namespaces offered by the resource packs loaded by this manager.
      */
@@ -24,17 +24,15 @@ public interface ResourceManager {
     Set<String> getAllNamespaces();
 
     /**
-     * Finds and returns the corresponding resource for a resource's identifier.
+     * Checks whether any of the currently-loaded resource packs contain an entry for the given id.
      * 
-     * <p>Starts by scanning each resource pack from highest priority to lowest. If no resource packs were found
-     * to contain the requested entry, will throw a {@code FileNotFoundException}.
-     * 
-     * @throws java.io.FileNotFoundException if the identified resource could not be found, or could not be loaded.
-     * @throws IOException if the identified resource was found but a stream to it could not be opened.
+     * <p>Starts by querying the resource pack with the highest priority to lowest until it finds one that
+     * responds to the requested identifier.
      * 
      * @param id the resource identifier to search for
      */
-    Resource getResource(Identifier id) throws IOException;
+    @Environment(EnvType.CLIENT)
+    boolean containsResource(Identifier id);
 
     /**
      * Gets all of the available resources to the corresponding resource identifier.
@@ -48,17 +46,6 @@ public interface ResourceManager {
      * @param id the resource identifier to search for
      */
     List<Resource> getAllResources(Identifier id) throws IOException;
-
-    /**
-     * Checks whether any of the currently-loaded resource packs contain an entry for the given id.
-     * 
-     * <p>Starts by querying the resource pack with the highest priority to lowest until it finds one that
-     * responds to the requested identifier.
-     * 
-     * @param id the resource identifier to search for
-     */
-    @Environment(EnvType.CLIENT)
-    boolean containsResource(Identifier id);
 
     /**
      * Returns a sorted list of identifiers matching a path predicate.

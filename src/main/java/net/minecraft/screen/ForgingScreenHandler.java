@@ -24,7 +24,7 @@ public abstract class ForgingScreenHandler extends ScreenHandler {
 
     protected abstract boolean canTakeOutput(PlayerEntity player, boolean present);
 
-    protected abstract ItemStack onTakeOutput(PlayerEntity player, ItemStack stack);
+    protected abstract void onTakeOutput(PlayerEntity player, ItemStack stack);
 
     protected abstract boolean canUse(BlockState state);
 
@@ -46,8 +46,8 @@ public abstract class ForgingScreenHandler extends ScreenHandler {
             }
 
             @Override
-            public ItemStack onTakeItem(PlayerEntity player, ItemStack stack) {
-                return ForgingScreenHandler.this.onTakeOutput(player, stack);
+            public void onTakeItem(PlayerEntity player, ItemStack stack) {
+                ForgingScreenHandler.this.onTakeOutput(player, stack);
             }
         });
 
@@ -81,7 +81,7 @@ public abstract class ForgingScreenHandler extends ScreenHandler {
     @Override
     public boolean canUse(PlayerEntity player) {
         return this.context
-            .run(
+            .get(
                 (world, blockPos) -> !this.canUse(world.getBlockState(blockPos))
                     ? false
                     : player.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= 64.0,
