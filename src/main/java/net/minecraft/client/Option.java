@@ -2,7 +2,6 @@ package net.minecraft.client;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Window;
 import java.util.Arrays;
 import java.util.List;
@@ -309,7 +308,7 @@ public abstract class Option {
         GRAPHICS = CycleOption.create("options.graphics", Arrays.asList(GraphicsStatus.values()), (List)Stream.of(GraphicsStatus.values()).filter((graphicsStatus) -> {
             return graphicsStatus != GraphicsStatus.FABULOUS;
         }).collect(Collectors.toList()), () -> {
-            return !GlStateManager.supportsFramebufferBlit() || Minecraft.getInstance().getGpuWarnlistManager().isSkippingFabulous();
+            return Minecraft.getInstance().getGpuWarnlistManager().isSkippingFabulous();
         }, (graphicsStatus) -> {
             MutableComponent mutableComponent = new TranslatableComponent(graphicsStatus.getKey());
             return (Component)(graphicsStatus == GraphicsStatus.FABULOUS ? mutableComponent.withStyle(ChatFormatting.ITALIC) : mutableComponent);

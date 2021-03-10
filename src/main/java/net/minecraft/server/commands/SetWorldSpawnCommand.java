@@ -17,9 +17,9 @@ public class SetWorldSpawnCommand {
         })).executes((commandContext) -> {
             return setSpawn((CommandSourceStack)commandContext.getSource(), new BlockPos(((CommandSourceStack)commandContext.getSource()).getPosition()), 0.0F);
         })).then(((RequiredArgumentBuilder)Commands.argument("pos", BlockPosArgument.blockPos()).executes((commandContext) -> {
-            return setSpawn((CommandSourceStack)commandContext.getSource(), BlockPosArgument.getOrLoadBlockPos(commandContext, "pos"), 0.0F);
+            return setSpawn((CommandSourceStack)commandContext.getSource(), BlockPosArgument.getSpawnablePos(commandContext, "pos"), 0.0F);
         })).then(Commands.argument("angle", AngleArgument.angle()).executes((commandContext) -> {
-            return setSpawn((CommandSourceStack)commandContext.getSource(), BlockPosArgument.getOrLoadBlockPos(commandContext, "pos"), AngleArgument.getAngle(commandContext, "angle"));
+            return setSpawn((CommandSourceStack)commandContext.getSource(), BlockPosArgument.getSpawnablePos(commandContext, "pos"), AngleArgument.getAngle(commandContext, "angle"));
         }))));
     }
 

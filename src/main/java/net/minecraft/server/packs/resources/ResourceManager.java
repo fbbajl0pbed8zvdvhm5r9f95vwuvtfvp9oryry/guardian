@@ -14,16 +14,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 
-public interface ResourceManager {
+public interface ResourceManager extends ResourceProvider {
     @Environment(EnvType.CLIENT)
     Set<String> getNamespaces();
 
-    Resource getResource(ResourceLocation var1) throws IOException;
-
-    List<Resource> getResources(ResourceLocation var1) throws IOException;
-
     @Environment(EnvType.CLIENT)
     boolean hasResource(ResourceLocation var1);
+
+    List<Resource> getResources(ResourceLocation var1) throws IOException;
 
     Collection<ResourceLocation> listResources(String var1, Predicate<String> var2);
 

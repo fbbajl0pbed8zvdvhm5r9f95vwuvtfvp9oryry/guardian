@@ -6,6 +6,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -16,6 +17,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -108,11 +110,20 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
             } else {
                 ChunkPos chunkPos = new ChunkPos(compoundTag.getInt("ChunkX"), compoundTag.getInt("ChunkZ"));
                 int i = compoundTag.getInt("references");
-                BoundingBox boundingBox = compoundTag.contains("BB") ? new BoundingBox(compoundTag.getIntArray("BB")) : BoundingBox.getUnknownBox();
+                BoundingBox boundingBox2;
+                if (compoundTag.contains("BB")) {
+                    DataResult var10000 = BoundingBox.CODEC.parse(NbtOps.INSTANCE, compoundTag.get("BB"));
+                    Logger var10001 = LOGGER;
+                    var10001.getClass();
+                    boundingBox2 = (BoundingBox)var10000.resultOrPartial(var10001::error).orElse(new BoundingBox(BlockPos.ZERO));
+                } else {
+                    boundingBox2 = BoundingBox.getUnknownBox();
+                }
+
                 ListTag listTag = compoundTag.getList("Children", 10);
 
                 try {
-                    StructureStart<?> structureStart = structureFeature.createStart(chunkPos, boundingBox, i, l);
+                    StructureStart<?> structureStart = structureFeature.createStart(chunkPos, boundingBox2, i, l);
 
                     for(int j = 0; j < listTag.size(); ++j) {
                         CompoundTag compoundTag2 = listTag.getCompound(j);

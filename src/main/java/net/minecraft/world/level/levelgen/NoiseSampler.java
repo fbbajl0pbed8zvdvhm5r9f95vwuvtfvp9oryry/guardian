@@ -120,15 +120,15 @@ public class NoiseSampler {
             int nb = mb + l;
             double ob = this.blendedNoise.sampleAndClampNoise(i, nb, j, hb, ib, jb, kb);
             double pb = this.computeInitialDensity(nb, fb, gb, lb) + ob;
-            pb = this.cavify(i * this.cellWidth, nb * this.cellHeight, j * this.cellWidth, ob, pb);
+            pb = this.cavify(i * this.cellWidth, nb * this.cellHeight, j * this.cellWidth, pb);
             pb = this.applySlide(pb, nb);
             ds[mb] = pb;
         }
 
     }
 
-    private double cavify(int i, int j, int k, double d, double e) {
-        return this.cavifier != null ? this.cavifier.cavify(i, j, k, d, e) : e;
+    private double cavify(int i, int j, int k, double d) {
+        return this.cavifier != null ? this.cavifier.cavify(i, j, k, d) : d;
     }
 
     private double computeInitialDensity(int i, double d, double e, double f) {

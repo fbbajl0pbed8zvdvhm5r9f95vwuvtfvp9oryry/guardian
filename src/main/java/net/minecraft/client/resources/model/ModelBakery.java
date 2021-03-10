@@ -152,6 +152,7 @@ public class ModelBakery {
 
         profilerFiller.popPush("special");
         this.loadTopLevel(new ModelResourceLocation("minecraft:trident_in_hand#inventory"));
+        this.loadTopLevel(new ModelResourceLocation("minecraft:spyglass_in_hand#inventory"));
         profilerFiller.popPush("textures");
         Set<Pair<String, String>> set = Sets.newLinkedHashSet();
         Set<Material> set2 = (Set)this.topLevelModels.values().stream().flatMap((unbakedModel) -> {
@@ -188,7 +189,7 @@ public class ModelBakery {
             TextureAtlas.Preparations preparations = (TextureAtlas.Preparations)pair.getSecond();
             textureAtlas.reload(preparations);
             textureManager.register((ResourceLocation)textureAtlas.location(), (AbstractTexture)textureAtlas);
-            textureManager.bind(textureAtlas.location());
+            textureManager.bindForSetup(textureAtlas.location());
             textureAtlas.updateFilter(preparations);
         }
 
@@ -331,9 +332,9 @@ public class ModelBakery {
                 });
                 boolean var25 = false;
 
-                label97: {
+                label98: {
                     try {
-                        label112: {
+                        label107: {
                             List list3;
                             try {
                                 var25 = true;
@@ -371,7 +372,7 @@ public class ModelBakery {
                             } catch (IOException var26) {
                                 LOGGER.warn((String)"Exception loading blockstate definition: {}: {}", (Object)resourceLocation4, (Object)var26);
                                 var25 = false;
-                                break label112;
+                                break label107;
                             }
 
                             Iterator var14 = list3.iterator();
@@ -414,7 +415,7 @@ public class ModelBakery {
                             }
 
                             var25 = false;
-                            break label97;
+                            break label98;
                         }
                     } catch (BlockStateDefinitionException var27) {
                         throw var27;
@@ -588,12 +589,12 @@ public class ModelBakery {
         BlockModel blockModel;
         try {
             String string = resourceLocation.getPath();
-            if (!"builtin/generated".equals(string)) {
-                if ("builtin/entity".equals(string)) {
-                    blockModel = BLOCK_ENTITY_MARKER;
-                    return blockModel;
-                }
+            if ("builtin/generated".equals(string)) {
+                blockModel = GENERATION_MARKER;
+                return blockModel;
+            }
 
+            if (!"builtin/entity".equals(string)) {
                 if (string.startsWith("builtin/")) {
                     String string2 = string.substring("builtin/".length());
                     String string3 = (String)BUILTIN_MODELS.get(string2);
@@ -613,7 +614,7 @@ public class ModelBakery {
                 return var11;
             }
 
-            blockModel = GENERATION_MARKER;
+            blockModel = BLOCK_ENTITY_MARKER;
         } finally {
             IOUtils.closeQuietly((Reader)reader);
             IOUtils.closeQuietly((Closeable)resource);

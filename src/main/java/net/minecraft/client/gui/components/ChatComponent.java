@@ -50,13 +50,13 @@ public class ChatComponent extends GuiComponent {
                     bl = true;
                 }
 
-                double d = this.getScale();
-                int l = Mth.ceil((double)this.getWidth() / d);
-                RenderSystem.pushMatrix();
-                RenderSystem.translatef(2.0F, 8.0F, 0.0F);
-                RenderSystem.scaled(d, d, 1.0);
-                double e = this.minecraft.options.chatOpacity * 0.8999999761581421 + 0.10000000149011612;
-                double f = this.minecraft.options.textBackgroundOpacity;
+                float f = (float)this.getScale();
+                int l = Mth.ceil((float)this.getWidth() / f);
+                poseStack.pushPose();
+                poseStack.translate(2.0, 8.0, 0.0);
+                poseStack.scale(f, f, 1.0F);
+                double d = this.minecraft.options.chatOpacity * 0.8999999761581421 + 0.10000000149011612;
+                double e = this.minecraft.options.textBackgroundOpacity;
                 double g = 9.0 * (this.minecraft.options.chatLineSpacing + 1.0);
                 double h = -8.0 * (this.minecraft.options.chatLineSpacing + 1.0) + 4.0 * this.minecraft.options.chatLineSpacing;
                 int m = 0;
@@ -71,8 +71,8 @@ public class ChatComponent extends GuiComponent {
                         y = i - guiMessage.getAddedTime();
                         if (y < 200 || bl) {
                             double p = bl ? 1.0 : getTimeFactor(y);
-                            bb = (int)(255.0 * p * e);
-                            cb = (int)(255.0 * p * f);
+                            bb = (int)(255.0 * p * d);
+                            cb = (int)(255.0 * p * e);
                             ++m;
                             if (bb > 3) {
                                 int s = false;
@@ -83,7 +83,6 @@ public class ChatComponent extends GuiComponent {
                                 RenderSystem.enableBlend();
                                 poseStack.translate(0.0, 0.0, 50.0);
                                 this.minecraft.font.drawShadow(poseStack, (FormattedCharSequence)guiMessage.getMessage(), 0.0F, (float)((int)(t + h)), 16777215 + (bb << 24));
-                                RenderSystem.disableAlphaTest();
                                 RenderSystem.disableBlend();
                                 poseStack.popPose();
                             }
@@ -93,8 +92,8 @@ public class ChatComponent extends GuiComponent {
 
                 int x;
                 if (!this.chatQueue.isEmpty()) {
-                    n = (int)(128.0 * e);
-                    x = (int)(255.0 * f);
+                    n = (int)(128.0 * d);
+                    x = (int)(255.0 * e);
                     poseStack.pushPose();
                     poseStack.translate(0.0, 0.0, 50.0);
                     fill(poseStack, -2, 0, l + 4, 9, x << 24);
@@ -102,14 +101,12 @@ public class ChatComponent extends GuiComponent {
                     poseStack.translate(0.0, 0.0, 50.0);
                     this.minecraft.font.drawShadow(poseStack, (Component)(new TranslatableComponent("chat.queue", new Object[]{this.chatQueue.size()})), 0.0F, 1.0F, 16777215 + (n << 24));
                     poseStack.popPose();
-                    RenderSystem.disableAlphaTest();
                     RenderSystem.disableBlend();
                 }
 
                 if (bl) {
                     this.minecraft.font.getClass();
                     int w = 9;
-                    RenderSystem.translatef(-3.0F, 0.0F, 0.0F);
                     x = k * w + k;
                     y = m * w + m;
                     int z = this.chatScrollbarPos * y / k;
@@ -122,7 +119,7 @@ public class ChatComponent extends GuiComponent {
                     }
                 }
 
-                RenderSystem.popMatrix();
+                poseStack.popPose();
             }
         }
     }

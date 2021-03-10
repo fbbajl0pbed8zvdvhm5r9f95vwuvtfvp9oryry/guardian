@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.kinds.App;
 import com.mojang.serialization.Codec;
@@ -131,8 +132,13 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
 
     private double[] makeAndFillNoiseColumn(int i, int j, int k, int l) {
         double[] ds = new double[l + 1];
-        this.sampler.fillNoiseColumn(ds, i, j, ((NoiseGeneratorSettings)this.settings.get()).noiseSettings(), this.getSeaLevel(), k, l);
+        this.fillNoiseColumn(ds, i, j, k, l);
         return ds;
+    }
+
+    private void fillNoiseColumn(double[] ds, int i, int j, int k, int l) {
+        NoiseSettings noiseSettings = ((NoiseGeneratorSettings)this.settings.get()).noiseSettings();
+        this.sampler.fillNoiseColumn(ds, i, j, noiseSettings, this.getSeaLevel(), k, l);
     }
 
     public int getBaseHeight(int i, int j, Heightmap.Types types, LevelHeightAccessor levelHeightAccessor) {
@@ -207,19 +213,21 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
             e += aquifer.getLastBarrierDensity();
         }
 
-        BlockState blockState3;
+        BlockState blockState4;
         if (e > 0.0) {
-            blockState3 = baseStoneSource.getBaseStone(i, j, k, (NoiseGeneratorSettings)this.settings.get());
+            blockState4 = baseStoneSource.getBaseStone(i, j, k, (NoiseGeneratorSettings)this.settings.get());
+        } else if (this.aquifersEnabled && j < this.getMinY() + 9) {
+            blockState4 = Blocks.LAVA.defaultBlockState();
         } else {
             int l = aquifer == null ? this.getSeaLevel() : aquifer.getLastWaterLevel();
             if (j < l) {
-                blockState3 = this.defaultFluid;
+                blockState4 = this.defaultFluid;
             } else {
-                blockState3 = AIR;
+                blockState4 = AIR;
             }
         }
 
-        return blockState3;
+        return blockState4;
     }
 
     public void buildSurfaceAndBedrock(WorldGenRegion worldGenRegion, ChunkAccess chunkAccess) {
@@ -336,82 +344,62 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         int o = chunkPos.getMinBlockZ();
         Beardifier beardifier = new Beardifier(structureFeatureManager, chunkAccess);
         Aquifer aquifer = this.aquifersEnabled ? new Aquifer(l, m, this.barrierNoise, this.waterLevelNoise, (NoiseGeneratorSettings)this.settings.get(), this.sampler, j * this.cellHeight) : null;
-        double[][][] ds = new double[2][this.cellCountZ + 1][j + 1];
-
-        int t;
-        int w;
-        for(int p = 0; p < this.cellCountZ + 1; ++p) {
-            ds[0][p] = new double[j + 1];
-            double[] es = ds[0][p];
-            t = l * this.cellCountX;
-            w = m * this.cellCountZ + p;
-            this.sampler.fillNoiseColumn(es, t, w, noiseSettings, this.getSeaLevel(), i, j);
-            ds[1][p] = new double[j + 1];
-        }
-
+        NoiseInterpolator noiseInterpolator = new NoiseInterpolator(this.cellCountX, j, this.cellCountZ, l, m, i, this::fillNoiseColumn);
+        List<NoiseInterpolator> list = ImmutableList.of(noiseInterpolator);
+        list.forEach(NoiseInterpolator::initializeForFirstCellX);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        for(int s = 0; s < this.cellCountX; ++s) {
-            t = l * this.cellCountX + s + 1;
+        for(int p = 0; p < this.cellCountX; ++p) {
+            list.forEach((noiseInterpolatorx) -> {
+                noiseInterpolatorx.advanceCellX(p);
+            });
 
-            int x;
-            for(w = 0; w < this.cellCountZ + 1; ++w) {
-                double[] fs = ds[1][w];
-                x = m * this.cellCountZ + w;
-                this.sampler.fillNoiseColumn(fs, t, x, noiseSettings, this.getSeaLevel(), i, j);
-            }
-
-            for(w = 0; w < this.cellCountZ; ++w) {
+            for(int r = 0; r < this.cellCountZ; ++r) {
                 LevelChunkSection levelChunkSection = chunkAccess.getOrCreateSection(chunkAccess.getSectionsCount() - 1);
 
-                for(x = j - 1; x >= 0; --x) {
-                    double d = ds[0][w][x];
-                    double e = ds[0][w + 1][x];
-                    double f = ds[1][w][x];
-                    double g = ds[1][w + 1][x];
-                    double h = ds[0][w][x + 1];
-                    double y = ds[0][w + 1][x + 1];
-                    double z = ds[1][w][x + 1];
-                    double ab = ds[1][w + 1][x + 1];
+                for(int s = j - 1; s >= 0; --s) {
+                    list.forEach((noiseInterpolatorx) -> {
+                        noiseInterpolatorx.selectCellYZ(s, r);
+                    });
 
-                    for(int bb = this.cellHeight - 1; bb >= 0; --bb) {
-                        int cb = x * this.cellHeight + bb + k;
-                        int db = cb & 15;
-                        int eb = chunkAccess.getSectionIndex(cb);
-                        if (chunkAccess.getSectionIndex(levelChunkSection.bottomBlockY()) != eb) {
-                            levelChunkSection = chunkAccess.getOrCreateSection(eb);
+                    for(int v = this.cellHeight - 1; v >= 0; --v) {
+                        int w = s * this.cellHeight + v + k;
+                        int x = w & 15;
+                        int y = chunkAccess.getSectionIndex(w);
+                        if (chunkAccess.getSectionIndex(levelChunkSection.bottomBlockY()) != y) {
+                            levelChunkSection = chunkAccess.getOrCreateSection(y);
                         }
 
-                        double fb = (double)bb / (double)this.cellHeight;
-                        double gb = Mth.lerp(fb, d, h);
-                        double hb = Mth.lerp(fb, f, z);
-                        double ib = Mth.lerp(fb, e, y);
-                        double jb = Mth.lerp(fb, g, ab);
+                        double d = (double)v / (double)this.cellHeight;
+                        list.forEach((noiseInterpolatorx) -> {
+                            noiseInterpolatorx.updateForY(d);
+                        });
 
-                        for(int kb = 0; kb < this.cellWidth; ++kb) {
-                            int lb = n + s * this.cellWidth + kb;
-                            int mb = lb & 15;
-                            double nb = (double)kb / (double)this.cellWidth;
-                            double ob = Mth.lerp(nb, gb, hb);
-                            double pb = Mth.lerp(nb, ib, jb);
+                        for(int z = 0; z < this.cellWidth; ++z) {
+                            int ab = n + p * this.cellWidth + z;
+                            int bb = ab & 15;
+                            double e = (double)z / (double)this.cellWidth;
+                            list.forEach((noiseInterpolatorx) -> {
+                                noiseInterpolatorx.updateForX(e);
+                            });
 
-                            for(int qb = 0; qb < this.cellWidth; ++qb) {
-                                int rb = o + w * this.cellWidth + qb;
-                                int sb = rb & 15;
-                                double tb = (double)qb / (double)this.cellWidth;
-                                double ub = Mth.lerp(tb, ob, pb);
-                                BlockState blockState = this.updateNoiseAndGenerateBaseState(beardifier, aquifer, this.baseStoneSource, lb, cb, rb, ub);
+                            for(int cb = 0; cb < this.cellWidth; ++cb) {
+                                int db = o + r * this.cellWidth + cb;
+                                int eb = db & 15;
+                                double f = (double)cb / (double)this.cellWidth;
+                                double g = noiseInterpolator.calculateValue(f);
+                                BlockState blockState = this.updateNoiseAndGenerateBaseState(beardifier, aquifer, this.baseStoneSource, ab, w, db, g);
                                 if (blockState != AIR) {
                                     if (blockState.getLightEmission() != 0 && chunkAccess instanceof ProtoChunk) {
-                                        mutableBlockPos.set(lb, cb, rb);
+                                        mutableBlockPos.set(ab, w, db);
                                         ((ProtoChunk)chunkAccess).addLight(mutableBlockPos);
                                     }
 
-                                    levelChunkSection.setBlockState(mb, db, sb, blockState, false);
-                                    heightmap.update(mb, cb, sb, blockState);
-                                    heightmap2.update(mb, cb, sb, blockState);
+                                    levelChunkSection.setBlockState(bb, x, eb, blockState, false);
+                                    heightmap.update(bb, w, eb, blockState);
+                                    heightmap2.update(bb, w, eb, blockState);
                                     if (aquifer != null && aquifer.shouldScheduleWaterUpdate() && !blockState.getFluidState().isEmpty()) {
-                                        mutableBlockPos.set(lb, cb, rb);
+                                        mutableBlockPos.set(ab, w, db);
                                         chunkAccess.getLiquidTicks().scheduleTick(mutableBlockPos, blockState.getFluidState().getType(), 0);
                                     }
                                 }
@@ -421,16 +409,10 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                 }
             }
 
-            this.swapFirstTwoElements(ds);
+            list.forEach(NoiseInterpolator::swapSlices);
         }
 
         return chunkAccess;
-    }
-
-    public <T> void swapFirstTwoElements(T[] objects) {
-        T object = objects[0];
-        objects[0] = objects[1];
-        objects[1] = object;
     }
 
     public int getGenDepth() {

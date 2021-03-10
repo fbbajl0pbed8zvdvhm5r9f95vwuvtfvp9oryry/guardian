@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -18,15 +17,11 @@ import net.minecraft.world.item.ItemStack;
 public class LecternScreen extends BookViewScreen implements MenuAccess<LecternMenu> {
     private final LecternMenu menu;
     private final ContainerListener listener = new ContainerListener() {
-        public void refreshContainer(AbstractContainerMenu abstractContainerMenu, NonNullList<ItemStack> nonNullList) {
-            LecternScreen.this.bookChanged();
-        }
-
         public void slotChanged(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
             LecternScreen.this.bookChanged();
         }
 
-        public void setContainerData(AbstractContainerMenu abstractContainerMenu, int i, int j) {
+        public void dataChanged(AbstractContainerMenu abstractContainerMenu, int i, int j) {
             if (i == 0) {
                 LecternScreen.this.pageChanged();
             }
@@ -103,6 +98,10 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
 
     private void pageChanged() {
         this.setPage(this.menu.getPage());
+    }
+
+    protected void closeScreen() {
+        this.minecraft.player.closeContainer();
     }
 }
 

@@ -27,10 +27,9 @@ public class FurnaceResultSlot extends Slot {
         return super.remove(i);
     }
 
-    public ItemStack onTake(Player player, ItemStack itemStack) {
+    public void onTake(Player player, ItemStack itemStack) {
         this.checkTakeAchievements(itemStack);
         super.onTake(player, itemStack);
-        return itemStack;
     }
 
     protected void onQuickCraft(ItemStack itemStack, int i) {

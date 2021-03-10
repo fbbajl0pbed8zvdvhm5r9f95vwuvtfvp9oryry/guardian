@@ -63,15 +63,15 @@ public class Aquifer {
         long s = 0L;
         long t = 0L;
 
-        int u;
-        int v;
-        int w;
-        for(u = 0; u <= 1; ++u) {
-            for(v = -1; v <= 1; ++v) {
-                for(w = 0; w <= 1; ++w) {
-                    int x = l + u;
-                    int y = m + v;
-                    int z = n + w;
+        int ib;
+        int jb;
+        int kb;
+        for(ib = 0; ib <= 1; ++ib) {
+            for(jb = -1; jb <= 1; ++jb) {
+                for(kb = 0; kb <= 1; ++kb) {
+                    int x = l + ib;
+                    int y = m + jb;
+                    int z = n + kb;
                     int ab = this.getIndex(x, y, z);
                     long bb = this.aquiferLocationCache[ab];
                     long db;
@@ -107,19 +107,21 @@ public class Aquifer {
             }
         }
 
-        u = this.getWaterLevel(r);
-        v = this.getWaterLevel(s);
-        w = this.getWaterLevel(t);
+        ib = this.getWaterLevel(r);
+        jb = this.getWaterLevel(s);
+        kb = this.getWaterLevel(t);
         double d = this.similarity(o, p);
         double e = this.similarity(o, q);
         double f = this.similarity(p, q);
-        this.lastWaterLevel = u;
+        this.lastWaterLevel = ib;
         this.shouldScheduleWaterUpdate = d > 0.0;
-        if (d > -1.0) {
+        if (this.lastWaterLevel >= j && j <= 9) {
+            this.lastBarrierDensity = 1.0;
+        } else if (d > -1.0) {
             double g = 1.0 + (this.barrierNoise.getValue((double)i, (double)j, (double)k) + 0.1) / 4.0;
-            double h = this.calculatePressure(j, g, u, v);
-            double lb = this.calculatePressure(j, g, u, w);
-            double mb = this.calculatePressure(j, g, v, w);
+            double h = this.calculatePressure(j, g, ib, jb);
+            double lb = this.calculatePressure(j, g, ib, kb);
+            double mb = this.calculatePressure(j, g, jb, kb);
             double nb = Math.max(0.0, d);
             double ob = Math.max(0.0, e);
             double pb = Math.max(0.0, f);

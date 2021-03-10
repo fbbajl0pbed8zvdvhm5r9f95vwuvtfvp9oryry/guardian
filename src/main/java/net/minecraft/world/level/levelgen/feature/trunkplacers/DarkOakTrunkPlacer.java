@@ -31,10 +31,10 @@ public class DarkOakTrunkPlacer extends TrunkPlacer {
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(LevelSimulatedRW levelSimulatedRW, Random random, int i, BlockPos blockPos, Set<BlockPos> set, BoundingBox boundingBox, TreeConfiguration treeConfiguration) {
         List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
         BlockPos blockPos2 = blockPos.below();
-        setDirtAt(levelSimulatedRW, blockPos2);
-        setDirtAt(levelSimulatedRW, blockPos2.east());
-        setDirtAt(levelSimulatedRW, blockPos2.south());
-        setDirtAt(levelSimulatedRW, blockPos2.south().east());
+        setDirtAt(levelSimulatedRW, random, blockPos2, treeConfiguration);
+        setDirtAt(levelSimulatedRW, random, blockPos2.east(), treeConfiguration);
+        setDirtAt(levelSimulatedRW, random, blockPos2.south(), treeConfiguration);
+        setDirtAt(levelSimulatedRW, random, blockPos2.south().east(), treeConfiguration);
         Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         int j = i - random.nextInt(4);
         int k = 2 - random.nextInt(3);

@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -40,7 +39,7 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         this.resourceManager = resourceManager;
     }
 
-    public void bind(ResourceLocation resourceLocation) {
+    public void bindForSetup(ResourceLocation resourceLocation) {
         if (!RenderSystem.isOnRenderThread()) {
             RenderSystem.recordRenderCall(() -> {
                 this._bind(resourceLocation);
@@ -110,9 +109,18 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         }
     }
 
-    @Nullable
     public AbstractTexture getTexture(ResourceLocation resourceLocation) {
-        return (AbstractTexture)this.byPath.get(resourceLocation);
+        AbstractTexture abstractTexture = (AbstractTexture)this.byPath.get(resourceLocation);
+        if (abstractTexture == null) {
+            abstractTexture = new SimpleTexture(resourceLocation);
+            this.register((ResourceLocation)resourceLocation, (AbstractTexture)abstractTexture);
+        }
+
+        return (AbstractTexture)abstractTexture;
+    }
+
+    public AbstractTexture getTexture(ResourceLocation resourceLocation, AbstractTexture abstractTexture) {
+        return (AbstractTexture)this.byPath.getOrDefault(resourceLocation, abstractTexture);
     }
 
     public ResourceLocation register(String string, DynamicTexture dynamicTexture) {
@@ -158,8 +166,8 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
     }
 
     public void release(ResourceLocation resourceLocation) {
-        AbstractTexture abstractTexture = this.getTexture(resourceLocation);
-        if (abstractTexture != null) {
+        AbstractTexture abstractTexture = this.getTexture(resourceLocation, MissingTextureAtlasSprite.getTexture());
+        if (abstractTexture != MissingTextureAtlasSprite.getTexture()) {
             TextureUtil.releaseTextureId(abstractTexture.getId());
         }
 

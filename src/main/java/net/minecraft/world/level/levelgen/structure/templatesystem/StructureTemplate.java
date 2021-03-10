@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
@@ -16,6 +17,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.IdMapper;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.IntTag;
@@ -51,15 +53,15 @@ import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
 public class StructureTemplate {
     private final List<Palette> palettes = Lists.newArrayList();
     private final List<StructureEntityInfo> entityInfoList = Lists.newArrayList();
-    private BlockPos size;
+    private Vec3i size;
     private String author;
 
     public StructureTemplate() {
-        this.size = BlockPos.ZERO;
+        this.size = Vec3i.ZERO;
         this.author = "?";
     }
 
-    public BlockPos getSize() {
+    public Vec3i getSize() {
         return this.size;
     }
 
@@ -71,20 +73,20 @@ public class StructureTemplate {
         return this.author;
     }
 
-    public void fillFromWorld(Level level, BlockPos blockPos, BlockPos blockPos2, boolean bl, @Nullable Block block) {
-        if (blockPos2.getX() >= 1 && blockPos2.getY() >= 1 && blockPos2.getZ() >= 1) {
-            BlockPos blockPos3 = blockPos.offset(blockPos2).offset(-1, -1, -1);
+    public void fillFromWorld(Level level, BlockPos blockPos, Vec3i vec3i, boolean bl, @Nullable Block block) {
+        if (vec3i.getX() >= 1 && vec3i.getY() >= 1 && vec3i.getZ() >= 1) {
+            BlockPos blockPos2 = blockPos.offset(vec3i).offset(-1, -1, -1);
             List<StructureBlockInfo> list = Lists.newArrayList();
             List<StructureBlockInfo> list2 = Lists.newArrayList();
             List<StructureBlockInfo> list3 = Lists.newArrayList();
-            BlockPos blockPos4 = new BlockPos(Math.min(blockPos.getX(), blockPos3.getX()), Math.min(blockPos.getY(), blockPos3.getY()), Math.min(blockPos.getZ(), blockPos3.getZ()));
-            BlockPos blockPos5 = new BlockPos(Math.max(blockPos.getX(), blockPos3.getX()), Math.max(blockPos.getY(), blockPos3.getY()), Math.max(blockPos.getZ(), blockPos3.getZ()));
-            this.size = blockPos2;
-            Iterator var12 = BlockPos.betweenClosed(blockPos4, blockPos5).iterator();
+            BlockPos blockPos3 = new BlockPos(Math.min(blockPos.getX(), blockPos2.getX()), Math.min(blockPos.getY(), blockPos2.getY()), Math.min(blockPos.getZ(), blockPos2.getZ()));
+            BlockPos blockPos4 = new BlockPos(Math.max(blockPos.getX(), blockPos2.getX()), Math.max(blockPos.getY(), blockPos2.getY()), Math.max(blockPos.getZ(), blockPos2.getZ()));
+            this.size = vec3i;
+            Iterator var12 = BlockPos.betweenClosed(blockPos3, blockPos4).iterator();
 
             while(true) {
+                BlockPos blockPos5;
                 BlockPos blockPos6;
-                BlockPos blockPos7;
                 BlockState blockState;
                 do {
                     if (!var12.hasNext()) {
@@ -92,7 +94,7 @@ public class StructureTemplate {
                         this.palettes.clear();
                         this.palettes.add(new Palette(list4));
                         if (bl) {
-                            this.fillEntityList(level, blockPos4, blockPos5.offset(1, 1, 1));
+                            this.fillEntityList(level, blockPos3, blockPos4.offset(1, 1, 1));
                         } else {
                             this.entityInfoList.clear();
                         }
@@ -100,21 +102,21 @@ public class StructureTemplate {
                         return;
                     }
 
-                    blockPos6 = (BlockPos)var12.next();
-                    blockPos7 = blockPos6.subtract(blockPos4);
-                    blockState = level.getBlockState(blockPos6);
+                    blockPos5 = (BlockPos)var12.next();
+                    blockPos6 = blockPos5.subtract(blockPos3);
+                    blockState = level.getBlockState(blockPos5);
                 } while(block != null && blockState.is(block));
 
-                BlockEntity blockEntity = level.getBlockEntity(blockPos6);
+                BlockEntity blockEntity = level.getBlockEntity(blockPos5);
                 StructureBlockInfo structureBlockInfo2;
                 if (blockEntity != null) {
                     CompoundTag compoundTag = blockEntity.save(new CompoundTag());
                     compoundTag.remove("x");
                     compoundTag.remove("y");
                     compoundTag.remove("z");
-                    structureBlockInfo2 = new StructureBlockInfo(blockPos7, blockState, compoundTag.copy());
+                    structureBlockInfo2 = new StructureBlockInfo(blockPos6, blockState, compoundTag.copy());
                 } else {
-                    structureBlockInfo2 = new StructureBlockInfo(blockPos7, blockState, (CompoundTag)null);
+                    structureBlockInfo2 = new StructureBlockInfo(blockPos6, blockState, (CompoundTag)null);
                 }
 
                 addToLists(structureBlockInfo2, list, list2, list3);
@@ -456,11 +458,11 @@ public class StructureTemplate {
         }
     }
 
-    public BlockPos getSize(Rotation rotation) {
+    public Vec3i getSize(Rotation rotation) {
         switch (rotation) {
             case COUNTERCLOCKWISE_90:
             case CLOCKWISE_90:
-                return new BlockPos(this.size.getZ(), this.size.getY(), this.size.getX());
+                return new Vec3i(this.size.getZ(), this.size.getY(), this.size.getX());
             default:
                 return this.size;
         }
@@ -558,53 +560,15 @@ public class StructureTemplate {
     }
 
     public BoundingBox getBoundingBox(BlockPos blockPos, Rotation rotation, BlockPos blockPos2, Mirror mirror) {
-        BlockPos blockPos3 = this.getSize(rotation);
-        int i = blockPos2.getX();
-        int j = blockPos2.getZ();
-        int k = blockPos3.getX() - 1;
-        int l = blockPos3.getY() - 1;
-        int m = blockPos3.getZ() - 1;
-        BoundingBox boundingBox = new BoundingBox(0, 0, 0, 0, 0, 0);
-        switch (rotation) {
-            case COUNTERCLOCKWISE_90:
-                boundingBox = new BoundingBox(i - j, 0, i + j - m, i - j + k, l, i + j);
-                break;
-            case CLOCKWISE_90:
-                boundingBox = new BoundingBox(i + j - k, 0, j - i, i + j, l, j - i + m);
-                break;
-            case CLOCKWISE_180:
-                boundingBox = new BoundingBox(i + i - k, 0, j + j - m, i + i, l, j + j);
-                break;
-            case NONE:
-                boundingBox = new BoundingBox(0, 0, 0, k, l, m);
-        }
-
-        switch (mirror) {
-            case LEFT_RIGHT:
-                this.mirrorAABB(rotation, m, k, boundingBox, Direction.NORTH, Direction.SOUTH);
-                break;
-            case FRONT_BACK:
-                this.mirrorAABB(rotation, k, m, boundingBox, Direction.WEST, Direction.EAST);
-            case NONE:
-        }
-
-        boundingBox.move(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-        return boundingBox;
+        return getBoundingBox(blockPos, rotation, blockPos2, mirror, this.size);
     }
 
-    private void mirrorAABB(Rotation rotation, int i, int j, BoundingBox boundingBox, Direction direction, Direction direction2) {
-        BlockPos blockPos = BlockPos.ZERO;
-        if (rotation != Rotation.CLOCKWISE_90 && rotation != Rotation.COUNTERCLOCKWISE_90) {
-            if (rotation == Rotation.CLOCKWISE_180) {
-                blockPos = blockPos.relative(direction2, i);
-            } else {
-                blockPos = blockPos.relative(direction, i);
-            }
-        } else {
-            blockPos = blockPos.relative(rotation.rotate(direction), j);
-        }
-
-        boundingBox.move(blockPos.getX(), 0, blockPos.getZ());
+    @VisibleForTesting
+    protected static BoundingBox getBoundingBox(BlockPos blockPos, Rotation rotation, BlockPos blockPos2, Mirror mirror, Vec3i vec3i) {
+        Vec3i vec3i2 = vec3i.offset(-1, -1, -1);
+        BlockPos blockPos3 = transform(BlockPos.ZERO, mirror, rotation, blockPos2);
+        BlockPos blockPos4 = transform(BlockPos.ZERO.offset(vec3i2), mirror, rotation, blockPos2);
+        return BoundingBox.createProper(blockPos3, blockPos4).move(blockPos);
     }
 
     public CompoundTag save(CompoundTag compoundTag) {
@@ -698,7 +662,7 @@ public class StructureTemplate {
         this.palettes.clear();
         this.entityInfoList.clear();
         ListTag listTag = compoundTag.getList("size", 3);
-        this.size = new BlockPos(listTag.getInt(0), listTag.getInt(1), listTag.getInt(2));
+        this.size = new Vec3i(listTag.getInt(0), listTag.getInt(1), listTag.getInt(2));
         ListTag listTag2 = compoundTag.getList("blocks", 10);
         ListTag listTag4;
         int j;

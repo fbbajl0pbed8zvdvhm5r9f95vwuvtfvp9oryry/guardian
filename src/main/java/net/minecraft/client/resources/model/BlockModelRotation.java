@@ -45,8 +45,8 @@ public enum BlockModelRotation implements ModelState {
 
     private BlockModelRotation(int i, int j) {
         this.index = getIndex(i, j);
-        Quaternion quaternion = new Quaternion(new Vector3f(0.0F, 1.0F, 0.0F), (float)(-j), true);
-        quaternion.mul(new Quaternion(new Vector3f(1.0F, 0.0F, 0.0F), (float)(-i), true));
+        Quaternion quaternion = Vector3f.YP.rotationDegrees((float)(-j));
+        quaternion.mul(Vector3f.XP.rotationDegrees((float)(-i)));
         OctahedralGroup octahedralGroup = OctahedralGroup.IDENTITY;
 
         int l;

@@ -9,6 +9,7 @@ public class BlockStateProviderType<P extends BlockStateProvider> {
     public static final BlockStateProviderType<PlainFlowerProvider> PLAIN_FLOWER_PROVIDER;
     public static final BlockStateProviderType<ForestFlowerProvider> FOREST_FLOWER_PROVIDER;
     public static final BlockStateProviderType<RotatedBlockProvider> ROTATED_BLOCK_PROVIDER;
+    public static final BlockStateProviderType<RandomizedIntStateProvider> RANDOMIZED_INT_STATE_PROVIDER;
     private final Codec<P> codec;
 
     private static <P extends BlockStateProvider> BlockStateProviderType<P> register(String string, Codec<P> codec) {
@@ -29,6 +30,7 @@ public class BlockStateProviderType<P extends BlockStateProvider> {
         PLAIN_FLOWER_PROVIDER = register("plain_flower_provider", PlainFlowerProvider.CODEC);
         FOREST_FLOWER_PROVIDER = register("forest_flower_provider", ForestFlowerProvider.CODEC);
         ROTATED_BLOCK_PROVIDER = register("rotated_block_provider", RotatedBlockProvider.CODEC);
+        RANDOMIZED_INT_STATE_PROVIDER = register("randomized_int_state_provider", RandomizedIntStateProvider.CODEC);
     }
 }
 

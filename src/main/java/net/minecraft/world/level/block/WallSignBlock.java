@@ -26,7 +26,7 @@ public class WallSignBlock extends SignBlock {
 
     public WallSignBlock(BlockBehaviour.Properties properties, WoodType woodType) {
         super(properties, woodType);
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(WATERLOGGED, false)).setValue(LIT, false));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(WATERLOGGED, false));
     }
 
     public String getDescriptionId() {
@@ -78,7 +78,7 @@ public class WallSignBlock extends SignBlock {
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, WATERLOGGED, LIT);
+        builder.add(FACING, WATERLOGGED);
     }
 
     static {

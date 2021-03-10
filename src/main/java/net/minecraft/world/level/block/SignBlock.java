@@ -31,7 +31,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED;
-    public static final BooleanProperty LIT;
     protected static final VoxelShape SHAPE;
     private final WoodType type;
 
@@ -66,38 +65,38 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
         boolean bl2 = itemStack.is(Items.GLOW_INK_SAC);
         boolean bl3 = itemStack.is(Items.INK_SAC);
         boolean bl4 = (bl2 || bl || bl3) && player.getAbilities().mayBuild;
-        boolean bl5 = (Boolean)blockState.getValue(LIT);
-        if (bl2 && bl5 || bl3 && !bl5) {
-            return InteractionResult.PASS;
-        } else if (level.isClientSide) {
+        if (level.isClientSide) {
             return bl4 ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
         } else {
             BlockEntity blockEntity = level.getBlockEntity(blockPos);
-            if (blockEntity instanceof SignBlockEntity) {
-                SignBlockEntity signBlockEntity = (SignBlockEntity)blockEntity;
-                if (bl4) {
-                    boolean bl8;
-                    if (bl2) {
-                        level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.GLOW_INK_SAC_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
-                        level.setBlockAndUpdate(blockPos, (BlockState)blockState.setValue(LIT, true));
-                        bl8 = true;
-                    } else if (bl3) {
-                        level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.INK_SAC_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
-                        level.setBlockAndUpdate(blockPos, (BlockState)blockState.setValue(LIT, false));
-                        bl8 = true;
-                    } else {
-                        level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
-                        bl8 = signBlockEntity.setColor(((DyeItem)itemStack.getItem()).getDyeColor());
-                    }
-
-                    if (bl8 && !player.isCreative()) {
-                        itemStack.shrink(1);
-                    }
-                }
-
-                return signBlockEntity.executeClickCommands((ServerPlayer)player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
-            } else {
+            if (!(blockEntity instanceof SignBlockEntity)) {
                 return InteractionResult.PASS;
+            } else {
+                SignBlockEntity signBlockEntity = (SignBlockEntity)blockEntity;
+                boolean bl5 = signBlockEntity.hasGlowingText();
+                if ((!bl2 || !bl5) && (!bl3 || bl5)) {
+                    if (bl4) {
+                        boolean bl8;
+                        if (bl2) {
+                            level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.GLOW_INK_SAC_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                            bl8 = signBlockEntity.setHasGlowingText(true);
+                        } else if (bl3) {
+                            level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.INK_SAC_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                            bl8 = signBlockEntity.setHasGlowingText(false);
+                        } else {
+                            level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                            bl8 = signBlockEntity.setColor(((DyeItem)itemStack.getItem()).getDyeColor());
+                        }
+
+                        if (bl8 && !player.isCreative()) {
+                            itemStack.shrink(1);
+                        }
+                    }
+
+                    return signBlockEntity.executeClickCommands((ServerPlayer)player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+                } else {
+                    return InteractionResult.PASS;
+                }
             }
         }
     }
@@ -113,7 +112,6 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
 
     static {
         WATERLOGGED = BlockStateProperties.WATERLOGGED;
-        LIT = BlockStateProperties.LIT;
         SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);
     }
 }

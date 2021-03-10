@@ -20,7 +20,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -84,39 +83,16 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         int j = treeConfiguration.foliagePlacer.foliageHeight(random, i, treeConfiguration);
         int k = i - j;
         int l = treeConfiguration.foliagePlacer.foliageRadius(random, k);
-        BlockPos blockPos3;
-        int r;
-        if (!treeConfiguration.fromSapling) {
-            int m = worldGenLevel.getHeightmapPos(Heightmap.Types.OCEAN_FLOOR, blockPos).getY();
-            r = worldGenLevel.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY();
-            if (r - m > treeConfiguration.maxWaterDepth) {
-                return false;
-            }
-
-            int q;
-            if (treeConfiguration.heightmap == Heightmap.Types.OCEAN_FLOOR) {
-                q = m;
-            } else if (treeConfiguration.heightmap == Heightmap.Types.WORLD_SURFACE) {
-                q = r;
-            } else {
-                q = worldGenLevel.getHeightmapPos(treeConfiguration.heightmap, blockPos).getY();
-            }
-
-            blockPos3 = new BlockPos(blockPos.getX(), q, blockPos.getZ());
-        } else {
-            blockPos3 = blockPos;
-        }
-
-        if (blockPos3.getY() >= worldGenLevel.getMinBuildHeight() + 1 && blockPos3.getY() + i + 1 <= worldGenLevel.getMaxBuildHeight()) {
-            if (!isGrassOrDirtOrFarmland(worldGenLevel, blockPos3.below())) {
+        if (blockPos.getY() >= worldGenLevel.getMinBuildHeight() + 1 && blockPos.getY() + i + 1 <= worldGenLevel.getMaxBuildHeight()) {
+            if (!isGrassOrDirtOrFarmland(worldGenLevel, blockPos.below())) {
                 return false;
             } else {
                 OptionalInt optionalInt = treeConfiguration.minimumSize.minClippedHeight();
-                r = this.getMaxFreeTreeHeight(worldGenLevel, i, blockPos3, treeConfiguration);
-                if (r >= i || optionalInt.isPresent() && r >= optionalInt.getAsInt()) {
-                    List<FoliagePlacer.FoliageAttachment> list = treeConfiguration.trunkPlacer.placeTrunk(worldGenLevel, random, r, blockPos3, set, boundingBox, treeConfiguration);
+                int m = this.getMaxFreeTreeHeight(worldGenLevel, i, blockPos, treeConfiguration);
+                if (m >= i || optionalInt.isPresent() && m >= optionalInt.getAsInt()) {
+                    List<FoliagePlacer.FoliageAttachment> list = treeConfiguration.trunkPlacer.placeTrunk(worldGenLevel, random, m, blockPos, set, boundingBox, treeConfiguration);
                     list.forEach((foliageAttachment) -> {
-                        treeConfiguration.foliagePlacer.createFoliage(worldGenLevel, random, treeConfiguration, r, foliageAttachment, j, l, set2, boundingBox);
+                        treeConfiguration.foliagePlacer.createFoliage(worldGenLevel, random, treeConfiguration, m, foliageAttachment, j, l, set2, boundingBox);
                     });
                     return true;
                 } else {

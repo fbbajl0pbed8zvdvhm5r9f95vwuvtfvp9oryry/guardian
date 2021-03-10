@@ -1,11 +1,16 @@
 package net.minecraft.client.renderer;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Matrix4f;
+import com.mojang.math.Vector3f;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
+import org.apache.commons.lang3.tuple.Triple;
 
 @Environment(EnvType.CLIENT)
 public abstract class RenderStateShard {
@@ -59,24 +65,65 @@ public abstract class RenderStateShard {
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();
     });
-    protected static final AlphaStateShard NO_ALPHA = new AlphaStateShard(0.0F);
-    protected static final AlphaStateShard DEFAULT_ALPHA = new AlphaStateShard(0.003921569F);
-    protected static final AlphaStateShard MIDWAY_ALPHA = new AlphaStateShard(0.5F);
-    protected static final ShadeModelStateShard FLAT_SHADE = new ShadeModelStateShard(false);
-    protected static final ShadeModelStateShard SMOOTH_SHADE = new ShadeModelStateShard(true);
+    protected static final ShaderStateShard NO_SHADER = new ShaderStateShard();
+    protected static final ShaderStateShard BLOCK_SHADER = new ShaderStateShard(GameRenderer::getBlockShader);
+    protected static final ShaderStateShard NEW_ENTITY_SHADER = new ShaderStateShard(GameRenderer::getNewEntityShader);
+    protected static final ShaderStateShard POSITION_COLOR_LIGHTMAP_SHADER = new ShaderStateShard(GameRenderer::getPositionColorLightmapShader);
+    protected static final ShaderStateShard POSITION_SHADER = new ShaderStateShard(GameRenderer::getPositionShader);
+    protected static final ShaderStateShard POSITION_COLOR_TEX_SHADER = new ShaderStateShard(GameRenderer::getPositionColorTexShader);
+    protected static final ShaderStateShard POSITION_TEX_SHADER = new ShaderStateShard(GameRenderer::getPositionTexShader);
+    protected static final ShaderStateShard POSITION_COLOR_TEX_LIGHTMAP_SHADER = new ShaderStateShard(GameRenderer::getPositionColorTexLightmapShader);
+    protected static final ShaderStateShard POSITION_COLOR_SHADER = new ShaderStateShard(GameRenderer::getPositionColorShader);
+    protected static final ShaderStateShard RENDERTYPE_SOLID_SHADER = new ShaderStateShard(GameRenderer::getRendertypeSolidShader);
+    protected static final ShaderStateShard RENDERTYPE_CUTOUT_MIPPED_SHADER = new ShaderStateShard(GameRenderer::getRendertypeCutoutMippedShader);
+    protected static final ShaderStateShard RENDERTYPE_CUTOUT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeCutoutShader);
+    protected static final ShaderStateShard RENDERTYPE_TRANSLUCENT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeTranslucentShader);
+    protected static final ShaderStateShard RENDERTYPE_TRANSLUCENT_MOVING_BLOCK_SHADER = new ShaderStateShard(GameRenderer::getRendertypeTranslucentMovingBlockShader);
+    protected static final ShaderStateShard RENDERTYPE_TRANSLUCENT_NO_CRUMBLING_SHADER = new ShaderStateShard(GameRenderer::getRendertypeTranslucentNoCrumblingShader);
+    protected static final ShaderStateShard RENDERTYPE_ARMOR_CUTOUT_NO_CULL_SHADER = new ShaderStateShard(GameRenderer::getRendertypeArmorCutoutNoCullShader);
+    protected static final ShaderStateShard RENDERTYPE_ENTITY_SOLID_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEntitySolidShader);
+    protected static final ShaderStateShard RENDERTYPE_ENTITY_CUTOUT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEntityCutoutShader);
+    protected static final ShaderStateShard RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEntityCutoutNoCullShader);
+    protected static final ShaderStateShard RENDERTYPE_ENTITY_CUTOUT_NO_CULL_Z_OFFSET_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEntityCutoutNoCullZOffsetShader);
+    protected static final ShaderStateShard RENDERTYPE_ITEM_ENTITY_TRANSLUCENT_CULL_SHADER = new ShaderStateShard(GameRenderer::getRendertypeItemEntityTranslucentCullShader);
+    protected static final ShaderStateShard RENDERTYPE_ENTITY_TRANSLUCENT_CULL_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEntityTranslucentCullShader);
+    protected static final ShaderStateShard RENDERTYPE_ENTITY_TRANSLUCENT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEntityTranslucentShader);
+    protected static final ShaderStateShard RENDERTYPE_ENTITY_SMOOTH_CUTOUT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEntitySmoothCutoutShader);
+    protected static final ShaderStateShard RENDERTYPE_BEACON_BEAM_SHADER = new ShaderStateShard(GameRenderer::getRendertypeBeaconBeamShader);
+    protected static final ShaderStateShard RENDERTYPE_ENTITY_DECAL_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEntityDecalShader);
+    protected static final ShaderStateShard RENDERTYPE_ENTITY_NO_OUTLINE_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEntityNoOutlineShader);
+    protected static final ShaderStateShard RENDERTYPE_ENTITY_SHADOW_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEntityShadowShader);
+    protected static final ShaderStateShard RENDERTYPE_ENTITY_ALPHA_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEntityAlphaShader);
+    protected static final ShaderStateShard RENDERTYPE_EYES_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEyesShader);
+    protected static final ShaderStateShard RENDERTYPE_ENERGY_SWIRL_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEnergySwirlShader);
+    protected static final ShaderStateShard RENDERTYPE_LEASH_SHADER = new ShaderStateShard(GameRenderer::getRendertypeLeashShader);
+    protected static final ShaderStateShard RENDERTYPE_WATER_MASK_SHADER = new ShaderStateShard(GameRenderer::getRendertypeWaterMaskShader);
+    protected static final ShaderStateShard RENDERTYPE_OUTLINE_SHADER = new ShaderStateShard(GameRenderer::getRendertypeOutlineShader);
+    protected static final ShaderStateShard RENDERTYPE_ARMOR_GLINT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeArmorGlintShader);
+    protected static final ShaderStateShard RENDERTYPE_ARMOR_ENTITY_GLINT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeArmorEntityGlintShader);
+    protected static final ShaderStateShard RENDERTYPE_GLINT_TRANSLUCENT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeGlintTranslucentShader);
+    protected static final ShaderStateShard RENDERTYPE_GLINT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeGlintShader);
+    protected static final ShaderStateShard RENDERTYPE_GLINT_DIRECT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeGlintDirectShader);
+    protected static final ShaderStateShard RENDERTYPE_ENTITY_GLINT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEntityGlintShader);
+    protected static final ShaderStateShard RENDERTYPE_ENTITY_GLINT_DIRECT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEntityGlintDirectShader);
+    protected static final ShaderStateShard RENDERTYPE_CRUMBLING_SHADER = new ShaderStateShard(GameRenderer::getRendertypeCrumblingShader);
+    protected static final ShaderStateShard RENDERTYPE_TEXT_SHADER = new ShaderStateShard(GameRenderer::getRendertypeTextShader);
+    protected static final ShaderStateShard RENDERTYPE_TEXT_SEE_THROUGH_SHADER = new ShaderStateShard(GameRenderer::getRendertypeTextSeeThroughShader);
+    protected static final ShaderStateShard RENDERTYPE_LIGHTNING_SHADER = new ShaderStateShard(GameRenderer::getRendertypeLightningShader);
+    protected static final ShaderStateShard RENDERTYPE_TRIPWIRE_SHADER = new ShaderStateShard(GameRenderer::getRendertypeTripwireShader);
+    protected static final ShaderStateShard RENDERTYPE_END_PORTAL_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEndPortalShader);
+    protected static final ShaderStateShard RENDERTYPE_END_GATEWAY_SHADER = new ShaderStateShard(GameRenderer::getRendertypeEndGatewayShader);
+    protected static final ShaderStateShard RENDERTYPE_LINES_SHADER = new ShaderStateShard(GameRenderer::getRendertypeLinesShader);
     protected static final TextureStateShard BLOCK_SHEET_MIPPED;
     protected static final TextureStateShard BLOCK_SHEET;
-    protected static final TextureStateShard NO_TEXTURE;
+    protected static final EmptyTextureStateShard NO_TEXTURE;
     protected static final TexturingStateShard DEFAULT_TEXTURING;
-    protected static final TexturingStateShard OUTLINE_TEXTURING;
     protected static final TexturingStateShard GLINT_TEXTURING;
     protected static final TexturingStateShard ENTITY_GLINT_TEXTURING;
     protected static final LightmapStateShard LIGHTMAP;
     protected static final LightmapStateShard NO_LIGHTMAP;
     protected static final OverlayStateShard OVERLAY;
     protected static final OverlayStateShard NO_OVERLAY;
-    protected static final DiffuseLightingStateShard DIFFUSE_LIGHTING;
-    protected static final DiffuseLightingStateShard NO_DIFFUSE_LIGHTING;
     protected static final CullStateShard CULL;
     protected static final CullStateShard NO_CULL;
     protected static final DepthTestStateShard NO_DEPTH_TEST;
@@ -88,9 +135,6 @@ public abstract class RenderStateShard {
     protected static final LayeringStateShard NO_LAYERING;
     protected static final LayeringStateShard POLYGON_OFFSET_LAYERING;
     protected static final LayeringStateShard VIEW_OFFSET_Z_LAYERING;
-    protected static final FogStateShard NO_FOG;
-    protected static final FogStateShard FOG;
-    protected static final FogStateShard BLACK_FOG;
     protected static final OutputStateShard MAIN_TARGET;
     protected static final OutputStateShard OUTLINE_TARGET;
     protected static final OutputStateShard TRANSLUCENT_TARGET;
@@ -125,6 +169,10 @@ public abstract class RenderStateShard {
         }
     }
 
+    protected boolean valueEquals(RenderStateShard renderStateShard) {
+        return this.name.equals(renderStateShard.name);
+    }
+
     public int hashCode() {
         return this.name.hashCode();
     }
@@ -134,50 +182,36 @@ public abstract class RenderStateShard {
     }
 
     private static void setupGlintTexturing(float f) {
-        RenderSystem.matrixMode(5890);
-        RenderSystem.pushMatrix();
-        RenderSystem.loadIdentity();
         long l = Util.getMillis() * 8L;
         float g = (float)(l % 110000L) / 110000.0F;
         float h = (float)(l % 30000L) / 30000.0F;
-        RenderSystem.translatef(-g, h, 0.0F);
-        RenderSystem.rotatef(10.0F, 0.0F, 0.0F, 1.0F);
-        RenderSystem.scalef(f, f, f);
-        RenderSystem.matrixMode(5888);
+        Matrix4f matrix4f = Matrix4f.createTranslateMatrix(-g, h, 0.0F);
+        matrix4f.multiply(Vector3f.ZP.rotationDegrees(10.0F));
+        matrix4f.multiply(Matrix4f.createScaleMatrix(f, f, f));
+        RenderSystem.setTextureMatrix(matrix4f);
     }
 
     static {
         BLOCK_SHEET_MIPPED = new TextureStateShard(TextureAtlas.LOCATION_BLOCKS, false, true);
         BLOCK_SHEET = new TextureStateShard(TextureAtlas.LOCATION_BLOCKS, false, false);
-        NO_TEXTURE = new TextureStateShard();
+        NO_TEXTURE = new EmptyTextureStateShard();
         DEFAULT_TEXTURING = new TexturingStateShard("default_texturing", () -> {
         }, () -> {
-        });
-        OUTLINE_TEXTURING = new TexturingStateShard("outline_texturing", () -> {
-            RenderSystem.setupOutline();
-        }, () -> {
-            RenderSystem.teardownOutline();
         });
         GLINT_TEXTURING = new TexturingStateShard("glint_texturing", () -> {
             setupGlintTexturing(8.0F);
         }, () -> {
-            RenderSystem.matrixMode(5890);
-            RenderSystem.popMatrix();
-            RenderSystem.matrixMode(5888);
+            RenderSystem.resetTextureMatrix();
         });
         ENTITY_GLINT_TEXTURING = new TexturingStateShard("entity_glint_texturing", () -> {
             setupGlintTexturing(0.16F);
         }, () -> {
-            RenderSystem.matrixMode(5890);
-            RenderSystem.popMatrix();
-            RenderSystem.matrixMode(5888);
+            RenderSystem.resetTextureMatrix();
         });
         LIGHTMAP = new LightmapStateShard(true);
         NO_LIGHTMAP = new LightmapStateShard(false);
         OVERLAY = new OverlayStateShard(true);
         NO_OVERLAY = new OverlayStateShard(false);
-        DIFFUSE_LIGHTING = new DiffuseLightingStateShard(true);
-        NO_DIFFUSE_LIGHTING = new DiffuseLightingStateShard(false);
         CULL = new CullStateShard(true);
         NO_CULL = new CullStateShard(false);
         NO_DEPTH_TEST = new DepthTestStateShard("always", 519);
@@ -197,24 +231,14 @@ public abstract class RenderStateShard {
             RenderSystem.disablePolygonOffset();
         });
         VIEW_OFFSET_Z_LAYERING = new LayeringStateShard("view_offset_z_layering", () -> {
-            RenderSystem.pushMatrix();
-            RenderSystem.scalef(0.99975586F, 0.99975586F, 0.99975586F);
-        }, RenderSystem::popMatrix);
-        NO_FOG = new FogStateShard("no_fog", () -> {
+            PoseStack poseStack = RenderSystem.getModelViewStack();
+            poseStack.pushPose();
+            poseStack.scale(0.99975586F, 0.99975586F, 0.99975586F);
+            RenderSystem.applyModelViewMatrix();
         }, () -> {
-        });
-        FOG = new FogStateShard("fog", () -> {
-            FogRenderer.levelFogColor();
-            RenderSystem.enableFog();
-        }, () -> {
-            RenderSystem.disableFog();
-        });
-        BLACK_FOG = new FogStateShard("black_fog", () -> {
-            RenderSystem.fog(2918, 0.0F, 0.0F, 0.0F, 1.0F);
-            RenderSystem.enableFog();
-        }, () -> {
-            FogRenderer.levelFogColor();
-            RenderSystem.disableFog();
+            PoseStack poseStack = RenderSystem.getModelViewStack();
+            poseStack.popPose();
+            RenderSystem.applyModelViewMatrix();
         });
         MAIN_TARGET = new OutputStateShard("main_target", () -> {
         }, () -> {
@@ -327,13 +351,6 @@ public abstract class RenderStateShard {
     @Environment(EnvType.CLIENT)
     public static class OutputStateShard extends RenderStateShard {
         public OutputStateShard(String string, Runnable runnable, Runnable runnable2) {
-            super(string, runnable, runnable2);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class FogStateShard extends RenderStateShard {
-        public FogStateShard(String string, Runnable runnable, Runnable runnable2) {
             super(string, runnable, runnable2);
         }
     }
@@ -455,23 +472,6 @@ public abstract class RenderStateShard {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class DiffuseLightingStateShard extends BooleanStateShard {
-        public DiffuseLightingStateShard(boolean bl) {
-            super("diffuse_lighting", () -> {
-                if (bl) {
-                    Lighting.turnBackOn();
-                }
-
-            }, () -> {
-                if (bl) {
-                    Lighting.turnOff();
-                }
-
-            }, bl);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     public static class OverlayStateShard extends BooleanStateShard {
         public OverlayStateShard(boolean bl) {
             super("overlay", () -> {
@@ -535,63 +535,15 @@ public abstract class RenderStateShard {
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class PortalTexturingStateShard extends TexturingStateShard {
-        private final int iteration;
-
-        public PortalTexturingStateShard(int i) {
-            super("portal_texturing", () -> {
-                RenderSystem.matrixMode(5890);
-                RenderSystem.pushMatrix();
-                RenderSystem.loadIdentity();
-                RenderSystem.translatef(0.5F, 0.5F, 0.0F);
-                RenderSystem.scalef(0.5F, 0.5F, 1.0F);
-                RenderSystem.translatef(17.0F / (float)i, (2.0F + (float)i / 1.5F) * ((float)(Util.getMillis() % 800000L) / 800000.0F), 0.0F);
-                RenderSystem.rotatef(((float)(i * i) * 4321.0F + (float)i * 9.0F) * 2.0F, 0.0F, 0.0F, 1.0F);
-                RenderSystem.scalef(4.5F - (float)i / 4.0F, 4.5F - (float)i / 4.0F, 1.0F);
-                RenderSystem.mulTextureByProjModelView();
-                RenderSystem.matrixMode(5888);
-                RenderSystem.setupEndPortalTexGen();
-            }, () -> {
-                RenderSystem.matrixMode(5890);
-                RenderSystem.popMatrix();
-                RenderSystem.matrixMode(5888);
-                RenderSystem.clearTexGen();
-            });
-            this.iteration = i;
-        }
-
-        public boolean equals(Object object) {
-            if (this == object) {
-                return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                PortalTexturingStateShard portalTexturingStateShard = (PortalTexturingStateShard)object;
-                return this.iteration == portalTexturingStateShard.iteration;
-            } else {
-                return false;
-            }
-        }
-
-        public int hashCode() {
-            return Integer.hashCode(this.iteration);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     public static final class OffsetTexturingStateShard extends TexturingStateShard {
         private final float uOffset;
         private final float vOffset;
 
         public OffsetTexturingStateShard(float f, float g) {
             super("offset_texturing", () -> {
-                RenderSystem.matrixMode(5890);
-                RenderSystem.pushMatrix();
-                RenderSystem.loadIdentity();
-                RenderSystem.translatef(f, g, 0.0F);
-                RenderSystem.matrixMode(5888);
+                RenderSystem.setTextureMatrix(Matrix4f.createTranslateMatrix(f, g, 0.0F));
             }, () -> {
-                RenderSystem.matrixMode(5890);
-                RenderSystem.popMatrix();
-                RenderSystem.matrixMode(5888);
+                RenderSystem.resetTextureMatrix();
             });
             this.uOffset = f;
             this.vOffset = g;
@@ -621,33 +573,22 @@ public abstract class RenderStateShard {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class TextureStateShard extends RenderStateShard {
+    public static class TextureStateShard extends EmptyTextureStateShard {
         private final Optional<ResourceLocation> texture;
         private final boolean blur;
         private final boolean mipmap;
 
         public TextureStateShard(ResourceLocation resourceLocation, boolean bl, boolean bl2) {
-            super("texture", () -> {
+            super(() -> {
                 RenderSystem.enableTexture();
                 TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-                textureManager.bind(resourceLocation);
                 textureManager.getTexture(resourceLocation).setFilter(bl, bl2);
+                RenderSystem.setShaderTexture(0, resourceLocation);
             }, () -> {
             });
             this.texture = Optional.of(resourceLocation);
             this.blur = bl;
             this.mipmap = bl2;
-        }
-
-        public TextureStateShard() {
-            super("texture", () -> {
-                RenderSystem.disableTexture();
-            }, () -> {
-                RenderSystem.enableTexture();
-            });
-            this.texture = Optional.empty();
-            this.blur = false;
-            this.mipmap = false;
         }
 
         public boolean equals(Object object) {
@@ -669,84 +610,111 @@ public abstract class RenderStateShard {
             return this.name + '[' + this.texture + "(blur=" + this.blur + ", mipmap=" + this.mipmap + ")]";
         }
 
-        protected Optional<ResourceLocation> texture() {
+        protected Optional<ResourceLocation> cutoutTexture() {
             return this.texture;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class ShadeModelStateShard extends RenderStateShard {
-        private final boolean smooth;
+    public static class MultiTextureStateShard extends EmptyTextureStateShard {
+        private final Optional<ResourceLocation> cutoutTexture;
 
-        public ShadeModelStateShard(boolean bl) {
-            super("shade_model", () -> {
-                RenderSystem.shadeModel(bl ? 7425 : 7424);
+        private MultiTextureStateShard(ImmutableList<Triple<ResourceLocation, Boolean, Boolean>> immutableList) {
+            super(() -> {
+                int i = 0;
+                UnmodifiableIterator var2 = immutableList.iterator();
+
+                while(var2.hasNext()) {
+                    Triple<ResourceLocation, Boolean, Boolean> triple = (Triple)var2.next();
+                    TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+                    textureManager.getTexture((ResourceLocation)triple.getLeft()).setFilter((Boolean)triple.getMiddle(), (Boolean)triple.getRight());
+                    RenderSystem.setShaderTexture(i++, (ResourceLocation)triple.getLeft());
+                }
+
             }, () -> {
-                RenderSystem.shadeModel(7424);
             });
-            this.smooth = bl;
+            this.cutoutTexture = immutableList.stream().findFirst().map(Triple::getLeft);
+        }
+
+        protected Optional<ResourceLocation> cutoutTexture() {
+            return this.cutoutTexture;
+        }
+
+        public static Builder builder() {
+            return new Builder();
+        }
+
+        @Environment(EnvType.CLIENT)
+        public static final class Builder {
+            private final ImmutableList.Builder<Triple<ResourceLocation, Boolean, Boolean>> builder = new ImmutableList.Builder();
+
+            public Builder add(ResourceLocation resourceLocation, boolean bl, boolean bl2) {
+                this.builder.add((Object)Triple.of(resourceLocation, bl, bl2));
+                return this;
+            }
+
+            public MultiTextureStateShard build() {
+                return new MultiTextureStateShard(this.builder.build());
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class EmptyTextureStateShard extends RenderStateShard {
+        public EmptyTextureStateShard(Runnable runnable, Runnable runnable2) {
+            super("texture", runnable, runnable2);
+        }
+
+        private EmptyTextureStateShard() {
+            super("texture", () -> {
+            }, () -> {
+            });
+        }
+
+        protected Optional<ResourceLocation> cutoutTexture() {
+            return Optional.empty();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class ShaderStateShard extends RenderStateShard {
+        private final Optional<Supplier<ShaderInstance>> shader;
+
+        public ShaderStateShard(Supplier<ShaderInstance> supplier) {
+            super("shader", () -> {
+                RenderSystem.setShader(supplier);
+            }, () -> {
+            });
+            this.shader = Optional.of(supplier);
+        }
+
+        public ShaderStateShard() {
+            super("shader", () -> {
+                RenderSystem.setShader(() -> {
+                    return null;
+                });
+            }, () -> {
+            });
+            this.shader = Optional.empty();
         }
 
         public boolean equals(Object object) {
             if (this == object) {
                 return true;
             } else if (object != null && this.getClass() == object.getClass()) {
-                ShadeModelStateShard shadeModelStateShard = (ShadeModelStateShard)object;
-                return this.smooth == shadeModelStateShard.smooth;
+                ShaderStateShard shaderStateShard = (ShaderStateShard)object;
+                return this.shader.equals(shaderStateShard.shader);
             } else {
                 return false;
             }
         }
 
         public int hashCode() {
-            return Boolean.hashCode(this.smooth);
+            return this.shader.hashCode();
         }
 
         public String toString() {
-            return this.name + '[' + (this.smooth ? "smooth" : "flat") + ']';
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class AlphaStateShard extends RenderStateShard {
-        private final float cutoff;
-
-        public AlphaStateShard(float f) {
-            super("alpha", () -> {
-                if (f > 0.0F) {
-                    RenderSystem.enableAlphaTest();
-                    RenderSystem.alphaFunc(516, f);
-                } else {
-                    RenderSystem.disableAlphaTest();
-                }
-
-            }, () -> {
-                RenderSystem.disableAlphaTest();
-                RenderSystem.defaultAlphaFunc();
-            });
-            this.cutoff = f;
-        }
-
-        public boolean equals(@Nullable Object object) {
-            if (this == object) {
-                return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                if (!super.equals(object)) {
-                    return false;
-                } else {
-                    return this.cutoff == ((AlphaStateShard)object).cutoff;
-                }
-            } else {
-                return false;
-            }
-        }
-
-        public int hashCode() {
-            return Objects.hash(new Object[]{super.hashCode(), this.cutoff});
-        }
-
-        public String toString() {
-            return this.name + '[' + this.cutoff + ']';
+            return this.name + '[' + this.shader + "]";
         }
     }
 

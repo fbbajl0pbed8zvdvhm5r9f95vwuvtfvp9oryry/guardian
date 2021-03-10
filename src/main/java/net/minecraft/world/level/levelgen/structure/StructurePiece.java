@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.google.common.collect.ImmutableSet;
+import com.mojang.serialization.DataResult;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
@@ -10,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
@@ -32,8 +34,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.NoiseEffect;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.material.FluidState;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class StructurePiece {
+    private static final Logger LOGGER = LogManager.getLogger();
     protected static final BlockState CAVE_AIR;
     protected BoundingBox boundingBox;
     @Nullable
@@ -52,7 +57,10 @@ public abstract class StructurePiece {
     public StructurePiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
         this(structurePieceType, compoundTag.getInt("GD"));
         if (compoundTag.contains("BB")) {
-            this.boundingBox = new BoundingBox(compoundTag.getIntArray("BB"));
+            DataResult var10001 = BoundingBox.CODEC.parse(NbtOps.INSTANCE, compoundTag.get("BB"));
+            Logger var10002 = LOGGER;
+            var10002.getClass();
+            this.boundingBox = (BoundingBox)var10001.resultOrPartial(var10002::error).orElse(new BoundingBox(BlockPos.ZERO));
         }
 
         int i = compoundTag.getInt("O");
@@ -62,7 +70,12 @@ public abstract class StructurePiece {
     public final CompoundTag createTag() {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("id", Registry.STRUCTURE_PIECE.getKey(this.getType()).toString());
-        compoundTag.put("BB", this.boundingBox.createTag());
+        DataResult var10000 = BoundingBox.CODEC.encodeStart(NbtOps.INSTANCE, this.boundingBox);
+        Logger var10001 = LOGGER;
+        var10001.getClass();
+        var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
+            compoundTag.put("BB", tag);
+        });
         Direction direction = this.getOrientation();
         compoundTag.putInt("O", direction == null ? -1 : direction.get2DDataValue());
         compoundTag.putInt("GD", this.genDepth);

@@ -43,7 +43,7 @@ public class AnvilMenu extends ItemCombinerMenu {
         return (player.getAbilities().instabuild || player.experienceLevel >= this.cost.get()) && this.cost.get() > 0;
     }
 
-    protected ItemStack onTake(Player player, ItemStack itemStack) {
+    protected void onTake(Player player, ItemStack itemStack) {
         if (!player.getAbilities().instabuild) {
             player.giveExperienceLevels(-this.cost.get());
         }
@@ -78,7 +78,6 @@ public class AnvilMenu extends ItemCombinerMenu {
             }
 
         });
-        return itemStack;
     }
 
     public void createResult() {

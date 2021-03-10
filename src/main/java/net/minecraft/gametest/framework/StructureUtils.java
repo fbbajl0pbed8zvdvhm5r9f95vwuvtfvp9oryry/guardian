@@ -17,6 +17,7 @@ import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
@@ -71,7 +72,7 @@ public class StructureUtils {
         BlockPos blockPos = structureBlockEntity.getBlockPos();
         BlockPos blockPos2 = blockPos.offset(structureBlockEntity.getStructureSize().offset(-1, -1, -1));
         BlockPos blockPos3 = StructureTemplate.transform(blockPos2, Mirror.NONE, structureBlockEntity.getRotation(), blockPos);
-        return new BoundingBox(blockPos, blockPos3);
+        return BoundingBox.createProper(blockPos, blockPos3);
     }
 
     public static void addCommandBlockAndButtonToStartTest(BlockPos blockPos, BlockPos blockPos2, Rotation rotation, ServerLevel serverLevel) {
@@ -83,39 +84,39 @@ public class StructureUtils {
         serverLevel.setBlockAndUpdate(blockPos4, Blocks.STONE_BUTTON.defaultBlockState().rotate(rotation));
     }
 
-    public static void createNewEmptyStructureBlock(String string, BlockPos blockPos, BlockPos blockPos2, Rotation rotation, ServerLevel serverLevel) {
-        BoundingBox boundingBox = getStructureBoundingBox(blockPos, blockPos2, rotation);
+    public static void createNewEmptyStructureBlock(String string, BlockPos blockPos, Vec3i vec3i, Rotation rotation, ServerLevel serverLevel) {
+        BoundingBox boundingBox = getStructureBoundingBox(blockPos, vec3i, rotation);
         clearSpaceForStructure(boundingBox, blockPos.getY(), serverLevel);
         serverLevel.setBlockAndUpdate(blockPos, Blocks.STRUCTURE_BLOCK.defaultBlockState());
         StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(blockPos);
         structureBlockEntity.setIgnoreEntities(false);
         structureBlockEntity.setStructureName(new ResourceLocation(string));
-        structureBlockEntity.setStructureSize(blockPos2);
+        structureBlockEntity.setStructureSize(vec3i);
         structureBlockEntity.setMode(StructureMode.SAVE);
         structureBlockEntity.setShowBoundingBox(true);
     }
 
     public static StructureBlockEntity spawnStructure(String string, BlockPos blockPos, Rotation rotation, int i, ServerLevel serverLevel, boolean bl) {
-        BlockPos blockPos2 = getStructureTemplate(string, serverLevel).getSize();
-        BoundingBox boundingBox = getStructureBoundingBox(blockPos, blockPos2, rotation);
-        BlockPos blockPos7;
+        Vec3i vec3i = getStructureTemplate(string, serverLevel).getSize();
+        BoundingBox boundingBox = getStructureBoundingBox(blockPos, vec3i, rotation);
+        BlockPos blockPos6;
         if (rotation == Rotation.NONE) {
-            blockPos7 = blockPos;
+            blockPos6 = blockPos;
         } else if (rotation == Rotation.CLOCKWISE_90) {
-            blockPos7 = blockPos.offset(blockPos2.getZ() - 1, 0, 0);
+            blockPos6 = blockPos.offset(vec3i.getZ() - 1, 0, 0);
         } else if (rotation == Rotation.CLOCKWISE_180) {
-            blockPos7 = blockPos.offset(blockPos2.getX() - 1, 0, blockPos2.getZ() - 1);
+            blockPos6 = blockPos.offset(vec3i.getX() - 1, 0, vec3i.getZ() - 1);
         } else {
             if (rotation != Rotation.COUNTERCLOCKWISE_90) {
                 throw new IllegalArgumentException("Invalid rotation: " + rotation);
             }
 
-            blockPos7 = blockPos.offset(0, 0, blockPos2.getX() - 1);
+            blockPos6 = blockPos.offset(0, 0, vec3i.getX() - 1);
         }
 
         forceLoadChunks(blockPos, serverLevel);
         clearSpaceForStructure(boundingBox, blockPos.getY(), serverLevel);
-        StructureBlockEntity structureBlockEntity = createStructureBlock(string, blockPos7, rotation, serverLevel, bl);
+        StructureBlockEntity structureBlockEntity = createStructureBlock(string, blockPos6, rotation, serverLevel, bl);
         serverLevel.getBlockTicks().fetchTicksInArea(boundingBox, true, false);
         serverLevel.clearBlockEvents(boundingBox);
         return structureBlockEntity;
@@ -148,15 +149,13 @@ public class StructureUtils {
         list.forEach(Entity::discard);
     }
 
-    public static BoundingBox getStructureBoundingBox(BlockPos blockPos, BlockPos blockPos2, Rotation rotation) {
-        BlockPos blockPos3 = blockPos.offset(blockPos2).offset(-1, -1, -1);
-        BlockPos blockPos4 = StructureTemplate.transform(blockPos3, Mirror.NONE, rotation, blockPos);
-        BoundingBox boundingBox = BoundingBox.createProper(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos4.getX(), blockPos4.getY(), blockPos4.getZ());
+    public static BoundingBox getStructureBoundingBox(BlockPos blockPos, Vec3i vec3i, Rotation rotation) {
+        BlockPos blockPos2 = blockPos.offset(vec3i).offset(-1, -1, -1);
+        BlockPos blockPos3 = StructureTemplate.transform(blockPos2, Mirror.NONE, rotation, blockPos);
+        BoundingBox boundingBox = BoundingBox.createProper(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos3.getX(), blockPos3.getY(), blockPos3.getZ());
         int i = Math.min(boundingBox.x0, boundingBox.x1);
         int j = Math.min(boundingBox.z0, boundingBox.z1);
-        BlockPos blockPos5 = new BlockPos(blockPos.getX() - i, 0, blockPos.getZ() - j);
-        boundingBox.move(blockPos5);
-        return boundingBox;
+        return boundingBox.move(blockPos.getX() - i, 0, blockPos.getZ() - j);
     }
 
     public static Optional<BlockPos> findStructureBlockContainingPos(BlockPos blockPos, int i, ServerLevel serverLevel) {
@@ -220,12 +219,12 @@ public class StructureUtils {
         structureBlockEntity.setIgnoreEntities(false);
         structureBlockEntity.setStructureName(new ResourceLocation(string));
         structureBlockEntity.loadStructure(serverLevel, bl);
-        if (structureBlockEntity.getStructureSize() != BlockPos.ZERO) {
+        if (structureBlockEntity.getStructureSize() != Vec3i.ZERO) {
             return structureBlockEntity;
         } else {
             StructureTemplate structureTemplate = getStructureTemplate(string, serverLevel);
             structureBlockEntity.loadStructure(serverLevel, bl, structureTemplate);
-            if (structureBlockEntity.getStructureSize() == BlockPos.ZERO) {
+            if (structureBlockEntity.getStructureSize() == Vec3i.ZERO) {
                 throw new RuntimeException("Failed to load structure " + string);
             } else {
                 return structureBlockEntity;

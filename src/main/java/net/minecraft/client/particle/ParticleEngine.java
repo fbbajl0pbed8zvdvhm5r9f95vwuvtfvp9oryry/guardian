@@ -35,6 +35,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -404,46 +405,44 @@ public class ParticleEngine implements PreparableReloadListener {
 
     public void render(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, LightTexture lightTexture, Camera camera, float f) {
         lightTexture.turnOnLightLayer();
-        RenderSystem.enableAlphaTest();
-        RenderSystem.defaultAlphaFunc();
         RenderSystem.enableDepthTest();
-        RenderSystem.enableFog();
-        RenderSystem.pushMatrix();
-        RenderSystem.multMatrix(poseStack.last().pose());
-        Iterator var6 = RENDER_ORDER.iterator();
+        PoseStack poseStack2 = RenderSystem.getModelViewStack();
+        poseStack2.pushPose();
+        poseStack2.mulPoseMatrix(poseStack.last().pose());
+        RenderSystem.applyModelViewMatrix();
+        Iterator var7 = RENDER_ORDER.iterator();
 
         while(true) {
             ParticleRenderType particleRenderType;
             Iterable iterable;
             do {
-                if (!var6.hasNext()) {
-                    RenderSystem.popMatrix();
+                if (!var7.hasNext()) {
+                    poseStack2.popPose();
+                    RenderSystem.applyModelViewMatrix();
                     RenderSystem.depthMask(true);
-                    RenderSystem.depthFunc(515);
                     RenderSystem.disableBlend();
-                    RenderSystem.defaultAlphaFunc();
                     lightTexture.turnOffLightLayer();
-                    RenderSystem.disableFog();
                     return;
                 }
 
-                particleRenderType = (ParticleRenderType)var6.next();
+                particleRenderType = (ParticleRenderType)var7.next();
                 iterable = (Iterable)this.particles.get(particleRenderType);
             } while(iterable == null);
 
-            RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShader(GameRenderer::getParticleShader);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuilder();
             particleRenderType.begin(bufferBuilder, this.textureManager);
-            Iterator var11 = iterable.iterator();
+            Iterator var12 = iterable.iterator();
 
-            while(var11.hasNext()) {
-                Particle particle = (Particle)var11.next();
+            while(var12.hasNext()) {
+                Particle particle = (Particle)var12.next();
 
                 try {
                     particle.render(bufferBuilder, camera, f);
-                } catch (Throwable var16) {
-                    CrashReport crashReport = CrashReport.forThrowable(var16, "Rendering Particle");
+                } catch (Throwable var17) {
+                    CrashReport crashReport = CrashReport.forThrowable(var17, "Rendering Particle");
                     CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being rendered");
                     crashReportCategory.setDetail("Particle", particle::toString);
                     crashReportCategory.setDetail("Particle Type", particleRenderType::toString);

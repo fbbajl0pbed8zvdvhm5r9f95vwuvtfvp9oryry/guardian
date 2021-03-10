@@ -37,6 +37,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddPlayerPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundChatPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
@@ -103,6 +104,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
+import net.minecraft.world.inventory.ContainerSynchronizer;
 import net.minecraft.world.inventory.HorseInventoryMenu;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.item.ComplexItem;
@@ -136,7 +138,7 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ServerPlayer extends Player implements ContainerListener {
+public class ServerPlayer extends Player {
     private static final Logger LOGGER = LogManager.getLogger();
     public ServerGamePacketListenerImpl connection;
     public final MinecraftServer server;
@@ -175,8 +177,9 @@ public class ServerPlayer extends Player implements ContainerListener {
     private float respawnAngle;
     private final TextFilter textFilter;
     private boolean textFilteringEnabled;
+    private final ContainerSynchronizer containerSynchronizer;
+    private final ContainerListener containerListener;
     private int containerCounter;
-    public boolean ignoreSlotUpdateHack;
     public int latency;
     public boolean wonGame;
 
@@ -189,6 +192,50 @@ public class ServerPlayer extends Player implements ContainerListener {
         this.lastSectionPos = SectionPos.of(0, 0, 0);
         this.respawnDimension = Level.OVERWORLD;
         this.textFilteringEnabled = true;
+        this.containerSynchronizer = new ContainerSynchronizer() {
+            public void sendInitialData(AbstractContainerMenu abstractContainerMenu, NonNullList<ItemStack> nonNullList, ItemStack itemStack, int[] is) {
+                ServerPlayer.this.connection.send(new ClientboundContainerSetContentPacket(abstractContainerMenu.containerId, nonNullList));
+                this.broadcastCarriedItem(itemStack);
+
+                for(int i = 0; i < is.length; ++i) {
+                    this.broadcastDataValue(abstractContainerMenu, i, is[i]);
+                }
+
+            }
+
+            public void sendSlotChange(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
+                ServerPlayer.this.connection.send(new ClientboundContainerSetSlotPacket(abstractContainerMenu.containerId, i, itemStack));
+            }
+
+            public void sendCarriedChange(AbstractContainerMenu abstractContainerMenu, ItemStack itemStack) {
+                this.broadcastCarriedItem(itemStack);
+            }
+
+            public void sendDataChange(AbstractContainerMenu abstractContainerMenu, int i, int j) {
+                this.broadcastDataValue(abstractContainerMenu, i, j);
+            }
+
+            private void broadcastDataValue(AbstractContainerMenu abstractContainerMenu, int i, int j) {
+                ServerPlayer.this.connection.send(new ClientboundContainerSetDataPacket(abstractContainerMenu.containerId, i, j));
+            }
+
+            private void broadcastCarriedItem(ItemStack itemStack) {
+                ServerPlayer.this.connection.send(new ClientboundContainerSetSlotPacket(-1, -1, itemStack));
+            }
+        };
+        this.containerListener = new ContainerListener() {
+            public void slotChanged(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
+                if (!(abstractContainerMenu.getSlot(i) instanceof ResultSlot)) {
+                    if (abstractContainerMenu == ServerPlayer.this.inventoryMenu) {
+                        CriteriaTriggers.INVENTORY_CHANGED.trigger(ServerPlayer.this, ServerPlayer.this.getInventory(), itemStack);
+                    }
+
+                }
+            }
+
+            public void dataChanged(AbstractContainerMenu abstractContainerMenu, int i, int j) {
+            }
+        };
         this.textFilter = minecraftServer.createTextFilterForPlayer(this);
         this.gameMode = minecraftServer.createGameModeForPlayer(this);
         this.server = minecraftServer;
@@ -336,8 +383,13 @@ public class ServerPlayer extends Player implements ContainerListener {
         this.lastSentExp = -1;
     }
 
-    public void initMenu() {
-        this.containerMenu.addSlotListener(this);
+    private void initMenu(AbstractContainerMenu abstractContainerMenu) {
+        abstractContainerMenu.addSlotListener(this.containerListener);
+        abstractContainerMenu.setSynchronizer(this.containerSynchronizer);
+    }
+
+    public void initInventoryMenu() {
+        this.initMenu(this.inventoryMenu);
     }
 
     public void onEnterCombat() {
@@ -871,6 +923,7 @@ public class ServerPlayer extends Player implements ContainerListener {
 
     public void openTextEdit(SignBlockEntity signBlockEntity) {
         signBlockEntity.setAllowedPlayerEditor(this);
+        this.connection.send(new ClientboundBlockUpdatePacket(this.level, signBlockEntity.getBlockPos()));
         this.connection.send(new ClientboundOpenSignEditorPacket(signBlockEntity.getBlockPos()));
     }
 
@@ -896,7 +949,7 @@ public class ServerPlayer extends Player implements ContainerListener {
                 return OptionalInt.empty();
             } else {
                 this.connection.send(new ClientboundOpenScreenPacket(abstractContainerMenu.containerId, abstractContainerMenu.getType(), menuProvider.getDisplayName()));
-                abstractContainerMenu.addSlotListener(this);
+                this.initMenu(abstractContainerMenu);
                 this.containerMenu = abstractContainerMenu;
                 return OptionalInt.of(this.containerCounter);
             }
@@ -915,7 +968,7 @@ public class ServerPlayer extends Player implements ContainerListener {
         this.nextContainerCounter();
         this.connection.send(new ClientboundHorseScreenOpenPacket(this.containerCounter, container.getContainerSize(), abstractHorse.getId()));
         this.containerMenu = new HorseInventoryMenu(this.containerCounter, this.getInventory(), container, abstractHorse);
-        this.containerMenu.addSlotListener(this);
+        this.initMenu(this.containerMenu);
     }
 
     public void openItemGui(ItemStack itemStack, InteractionHand interactionHand) {
@@ -934,44 +987,14 @@ public class ServerPlayer extends Player implements ContainerListener {
         this.broadcast(commandBlockEntity);
     }
 
-    public void slotChanged(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
-        if (!(abstractContainerMenu.getSlot(i) instanceof ResultSlot)) {
-            if (abstractContainerMenu == this.inventoryMenu) {
-                CriteriaTriggers.INVENTORY_CHANGED.trigger(this, this.getInventory(), itemStack);
-            }
-
-            if (!this.ignoreSlotUpdateHack) {
-                this.connection.send(new ClientboundContainerSetSlotPacket(abstractContainerMenu.containerId, i, itemStack));
-            }
-        }
-    }
-
-    public void refreshContainer(AbstractContainerMenu abstractContainerMenu) {
-        this.refreshContainer(abstractContainerMenu, abstractContainerMenu.getItems());
-    }
-
-    public void refreshContainer(AbstractContainerMenu abstractContainerMenu, NonNullList<ItemStack> nonNullList) {
-        this.connection.send(new ClientboundContainerSetContentPacket(abstractContainerMenu.containerId, nonNullList));
-        this.connection.send(new ClientboundContainerSetSlotPacket(-1, -1, this.getInventory().getCarried()));
-    }
-
-    public void setContainerData(AbstractContainerMenu abstractContainerMenu, int i, int j) {
-        this.connection.send(new ClientboundContainerSetDataPacket(abstractContainerMenu.containerId, i, j));
-    }
-
     public void closeContainer() {
         this.connection.send(new ClientboundContainerClosePacket(this.containerMenu.containerId));
         this.doCloseContainer();
     }
 
-    public void broadcastCarriedItem() {
-        if (!this.ignoreSlotUpdateHack) {
-            this.connection.send(new ClientboundContainerSetSlotPacket(-1, -1, this.getInventory().getCarried()));
-        }
-    }
-
     public void doCloseContainer() {
         this.containerMenu.removed(this);
+        this.inventoryMenu.transferState(this.containerMenu);
         this.containerMenu = this.inventoryMenu;
     }
 

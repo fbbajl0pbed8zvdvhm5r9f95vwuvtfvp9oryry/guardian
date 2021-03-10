@@ -1,15 +1,16 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.google.common.collect.Lists;
+import com.mojang.serialization.DataResult;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -21,8 +22,11 @@ import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.MineshaftConfiguration;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class StructureStart<C extends FeatureConfiguration> {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final StructureStart<?> INVALID_START;
     private final StructureFeature<C> feature;
     protected final List<StructurePiece> pieces = Lists.newArrayList();
@@ -54,13 +58,13 @@ public abstract class StructureStart<C extends FeatureConfiguration> {
         synchronized(this.pieces) {
             if (!this.pieces.isEmpty()) {
                 BoundingBox boundingBox2 = ((StructurePiece)this.pieces.get(0)).boundingBox;
-                Vec3i vec3i = boundingBox2.getCenter();
-                BlockPos blockPos = new BlockPos(vec3i.getX(), boundingBox2.y0, vec3i.getZ());
+                BlockPos blockPos = boundingBox2.getCenter();
+                BlockPos blockPos2 = new BlockPos(blockPos.getX(), boundingBox2.y0, blockPos.getZ());
                 Iterator<StructurePiece> iterator = this.pieces.iterator();
 
                 while(iterator.hasNext()) {
                     StructurePiece structurePiece = (StructurePiece)iterator.next();
-                    if (structurePiece.getBoundingBox().intersects(boundingBox) && !structurePiece.postProcess(worldGenLevel, structureFeatureManager, chunkGenerator, random, boundingBox, chunkPos, blockPos)) {
+                    if (structurePiece.getBoundingBox().intersects(boundingBox) && !structurePiece.postProcess(worldGenLevel, structureFeatureManager, chunkGenerator, random, boundingBox, chunkPos, blockPos2)) {
                         iterator.remove();
                     }
                 }
@@ -88,7 +92,12 @@ public abstract class StructureStart<C extends FeatureConfiguration> {
             compoundTag.putInt("ChunkX", chunkPos.x);
             compoundTag.putInt("ChunkZ", chunkPos.z);
             compoundTag.putInt("references", this.references);
-            compoundTag.put("BB", this.boundingBox.createTag());
+            DataResult var10000 = BoundingBox.CODEC.encodeStart(NbtOps.INSTANCE, this.boundingBox);
+            Logger var10001 = LOGGER;
+            var10001.getClass();
+            var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
+                compoundTag.put("BB", tag);
+            });
             ListTag listTag = new ListTag();
             synchronized(this.pieces) {
                 Iterator var5 = this.pieces.iterator();

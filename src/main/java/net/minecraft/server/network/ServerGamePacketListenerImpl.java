@@ -7,8 +7,9 @@ import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
-import it.unimi.dsi.fastutil.ints.Int2ShortMap;
-import it.unimi.dsi.fastutil.ints.Int2ShortOpenHashMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
+import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -32,7 +33,6 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -46,7 +46,6 @@ import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundChatPacket;
 import net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket;
-import net.minecraft.network.protocol.game.ClientboundContainerAckPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.game.ClientboundKeepAlivePacket;
@@ -62,7 +61,6 @@ import net.minecraft.network.protocol.game.ServerboundChatPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
-import net.minecraft.network.protocol.game.ServerboundContainerAckPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
@@ -126,7 +124,6 @@ import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.BeaconMenu;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.inventory.RecipeBookMenu;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -168,7 +165,6 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     private long keepAliveChallenge;
     private int chatSpamTickCount;
     private int dropSpamTickCount;
-    private final Int2ShortMap expectedAcks = new Int2ShortOpenHashMap();
     private double firstGoodX;
     private double firstGoodY;
     private double firstGoodZ;
@@ -1291,36 +1287,22 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     public void handleContainerClick(ServerboundContainerClickPacket serverboundContainerClickPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundContainerClickPacket, this, (ServerLevel)this.player.getLevel());
         this.player.resetLastActionTime();
-        if (this.player.containerMenu.containerId == serverboundContainerClickPacket.getContainerId() && this.player.containerMenu.isSynched(this.player)) {
+        if (this.player.containerMenu.containerId == serverboundContainerClickPacket.getContainerId()) {
             if (this.player.isSpectator()) {
-                NonNullList<ItemStack> nonNullList = NonNullList.create();
-
-                for(int i = 0; i < this.player.containerMenu.slots.size(); ++i) {
-                    nonNullList.add(((Slot)this.player.containerMenu.slots.get(i)).getItem());
-                }
-
-                this.player.refreshContainer(this.player.containerMenu, nonNullList);
+                this.player.containerMenu.sendAllDataToRemote();
             } else {
-                ItemStack itemStack = this.player.containerMenu.clicked(serverboundContainerClickPacket.getSlotNum(), serverboundContainerClickPacket.getButtonNum(), serverboundContainerClickPacket.getClickType(), this.player);
-                if (ItemStack.matches(serverboundContainerClickPacket.getItem(), itemStack)) {
-                    this.player.connection.send(new ClientboundContainerAckPacket(serverboundContainerClickPacket.getContainerId(), serverboundContainerClickPacket.getUid(), true));
-                    this.player.ignoreSlotUpdateHack = true;
-                    this.player.containerMenu.broadcastChanges();
-                    this.player.broadcastCarriedItem();
-                    this.player.ignoreSlotUpdateHack = false;
-                } else {
-                    this.expectedAcks.put(this.player.containerMenu.containerId, serverboundContainerClickPacket.getUid());
-                    this.player.connection.send(new ClientboundContainerAckPacket(serverboundContainerClickPacket.getContainerId(), serverboundContainerClickPacket.getUid(), false));
-                    this.player.containerMenu.setSynched(this.player, false);
-                    NonNullList<ItemStack> nonNullList2 = NonNullList.create();
+                this.player.containerMenu.suppressRemoteUpdates();
+                this.player.containerMenu.clicked(serverboundContainerClickPacket.getSlotNum(), serverboundContainerClickPacket.getButtonNum(), serverboundContainerClickPacket.getClickType(), this.player);
+                ObjectIterator var2 = Int2ObjectMaps.fastIterable(serverboundContainerClickPacket.getChangedSlots()).iterator();
 
-                    for(int j = 0; j < this.player.containerMenu.slots.size(); ++j) {
-                        ItemStack itemStack2 = ((Slot)this.player.containerMenu.slots.get(j)).getItem();
-                        nonNullList2.add(itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2);
-                    }
-
-                    this.player.refreshContainer(this.player.containerMenu, nonNullList2);
+                while(var2.hasNext()) {
+                    Int2ObjectMap.Entry<ItemStack> entry = (Int2ObjectMap.Entry)var2.next();
+                    this.player.containerMenu.setRemoteSlot(entry.getIntKey(), (ItemStack)entry.getValue());
                 }
+
+                this.player.containerMenu.setRemoteCarried(serverboundContainerClickPacket.getCarriedItem());
+                this.player.containerMenu.resumeRemoteUpdates();
+                this.player.containerMenu.broadcastChanges();
             }
         }
 
@@ -1329,7 +1311,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     public void handlePlaceRecipe(ServerboundPlaceRecipePacket serverboundPlaceRecipePacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundPlaceRecipePacket, this, (ServerLevel)this.player.getLevel());
         this.player.resetLastActionTime();
-        if (!this.player.isSpectator() && this.player.containerMenu.containerId == serverboundPlaceRecipePacket.getContainerId() && this.player.containerMenu.isSynched(this.player) && this.player.containerMenu instanceof RecipeBookMenu) {
+        if (!this.player.isSpectator() && this.player.containerMenu.containerId == serverboundPlaceRecipePacket.getContainerId() && this.player.containerMenu instanceof RecipeBookMenu) {
             this.server.getRecipeManager().byKey(serverboundPlaceRecipePacket.getRecipe()).ifPresent((recipe) -> {
                 ((RecipeBookMenu)this.player.containerMenu).handlePlacement(serverboundPlaceRecipePacket.isShiftDown(), recipe, this.player);
             });
@@ -1339,7 +1321,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     public void handleContainerButtonClick(ServerboundContainerButtonClickPacket serverboundContainerButtonClickPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundContainerButtonClickPacket, this, (ServerLevel)this.player.getLevel());
         this.player.resetLastActionTime();
-        if (this.player.containerMenu.containerId == serverboundContainerButtonClickPacket.getContainerId() && this.player.containerMenu.isSynched(this.player) && !this.player.isSpectator()) {
+        if (this.player.containerMenu.containerId == serverboundContainerButtonClickPacket.getContainerId() && !this.player.isSpectator()) {
             this.player.containerMenu.clickMenuButton(this.player, serverboundContainerButtonClickPacket.getButtonId());
             this.player.containerMenu.broadcastChanges();
         }
@@ -1373,21 +1355,11 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
                     this.player.inventoryMenu.setItem(serverboundSetCreativeModeSlotPacket.getSlotNum(), itemStack);
                 }
 
-                this.player.inventoryMenu.setSynched(this.player, true);
                 this.player.inventoryMenu.broadcastChanges();
             } else if (bl && bl3 && this.dropSpamTickCount < 200) {
                 this.dropSpamTickCount += 20;
                 this.player.drop(itemStack, true);
             }
-        }
-
-    }
-
-    public void handleContainerAck(ServerboundContainerAckPacket serverboundContainerAckPacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundContainerAckPacket, this, (ServerLevel)this.player.getLevel());
-        int i = this.player.containerMenu.containerId;
-        if (i == serverboundContainerAckPacket.getContainerId() && this.expectedAcks.getOrDefault(i, (short)(serverboundContainerAckPacket.getUid() + 1)) == serverboundContainerAckPacket.getUid() && !this.player.containerMenu.isSynched(this.player) && !this.player.isSpectator()) {
-            this.player.containerMenu.setSynched(this.player, true);
         }
 
     }

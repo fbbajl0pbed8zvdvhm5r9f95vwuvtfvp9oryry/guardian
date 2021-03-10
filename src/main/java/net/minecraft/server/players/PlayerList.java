@@ -254,7 +254,7 @@ public abstract class PlayerList {
             }
         }
 
-        serverPlayer.initMenu();
+        serverPlayer.initInventoryMenu();
     }
 
     protected void updateEntireScoreboard(ServerScoreboard serverScoreboard, ServerPlayer serverPlayer) {
@@ -487,7 +487,7 @@ public abstract class PlayerList {
         serverLevel2.addRespawnedPlayer(serverPlayer2);
         this.players.add(serverPlayer2);
         this.playersByUUID.put(serverPlayer2.getUUID(), serverPlayer2);
-        serverPlayer2.initMenu();
+        serverPlayer2.initInventoryMenu();
         serverPlayer2.setHealth(serverPlayer2.getHealth());
         if (bl3) {
             serverPlayer2.connection.send(new ClientboundSoundPacket(SoundEvents.RESPAWN_ANCHOR_DEPLETE, SoundSource.BLOCKS, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), 1.0F, 1.0F));
@@ -696,7 +696,7 @@ public abstract class PlayerList {
     }
 
     public void sendAllPlayerInfo(ServerPlayer serverPlayer) {
-        serverPlayer.refreshContainer(serverPlayer.inventoryMenu);
+        serverPlayer.inventoryMenu.sendAllDataToRemote();
         serverPlayer.resetSentInfo();
         serverPlayer.connection.send(new ClientboundSetCarriedItemPacket(serverPlayer.getInventory().selected));
     }

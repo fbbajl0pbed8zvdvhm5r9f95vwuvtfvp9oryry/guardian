@@ -35,7 +35,7 @@ public class SmithingMenu extends ItemCombinerMenu {
         return this.selectedRecipe != null && this.selectedRecipe.matches(this.inputSlots, this.level);
     }
 
-    protected ItemStack onTake(Player player, ItemStack itemStack) {
+    protected void onTake(Player player, ItemStack itemStack) {
         itemStack.onCraftedBy(player.level, player, itemStack.getCount());
         this.resultSlots.awardUsedRecipes(player);
         this.shrinkStackInSlot(0);
@@ -43,7 +43,6 @@ public class SmithingMenu extends ItemCombinerMenu {
         this.access.execute((level, blockPos) -> {
             level.levelEvent(1044, blockPos, 0);
         });
-        return itemStack;
     }
 
     private void shrinkStackInSlot(int i) {

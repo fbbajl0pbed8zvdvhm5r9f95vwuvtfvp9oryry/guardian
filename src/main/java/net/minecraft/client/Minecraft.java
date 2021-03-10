@@ -20,12 +20,14 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.WindowEventHandler;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Function4;
+import com.mojang.math.Matrix4f;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
@@ -506,6 +508,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.setScreen(new TitleScreen(true));
         }
 
+        this.gameRenderer.preloadUiShader(this.getClientPackSource().getVanillaPack());
         LoadingOverlay.registerTextures(this);
         List<PackResources> list = this.resourcePackRepository.openAllSelected();
         this.setOverlay(new LoadingOverlay(this, this.resourceManager.createReload(Util.backgroundExecutor(), this, RESOURCE_RELOAD_INITIAL_TASK, list), (optional) -> {
@@ -856,6 +859,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         this.screen = (Screen)screen;
+        BufferUploader.reset();
         if (screen != null) {
             this.mouseHandler.releaseMouse();
             KeyMapping.releaseAll();
@@ -953,13 +957,13 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         int k;
         if (bl) {
-            k = this.timer.advanceTime(Util.getMillis());
+            int i = this.timer.advanceTime(Util.getMillis());
             this.profiler.push("scheduledExecutables");
             this.runAllTasks();
             this.profiler.pop();
             this.profiler.push("tick");
 
-            for(int j = 0; j < Math.min(10, k); ++j) {
+            for(k = 0; k < Math.min(10, i); ++k) {
                 this.profiler.incrementCounter("clientTick");
                 this.tick();
             }
@@ -973,8 +977,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.soundManager.updateSource(this.gameRenderer.getMainCamera());
         this.profiler.pop();
         this.profiler.push("render");
-        RenderSystem.pushMatrix();
+        PoseStack poseStack = RenderSystem.getModelViewStack();
+        poseStack.pushPose();
+        RenderSystem.applyModelViewMatrix();
         RenderSystem.clear(16640, ON_OSX);
+        this.mainRenderTarget.clearChannels[0] = 0.1F;
+        this.mainRenderTarget.clearChannels[1] = 0.2F;
+        this.mainRenderTarget.clearChannels[2] = 0.3F;
+        this.mainRenderTarget.clear(ON_OSX);
         this.mainRenderTarget.bindWrite(true);
         FogRenderer.setupNoFog();
         this.profiler.push("display");
@@ -997,10 +1007,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         this.profiler.push("blit");
         this.mainRenderTarget.unbindWrite();
-        RenderSystem.popMatrix();
-        RenderSystem.pushMatrix();
+        poseStack.popPose();
+        poseStack.pushPose();
+        RenderSystem.applyModelViewMatrix();
         this.mainRenderTarget.blitToScreen(this.window.getWidth(), this.window.getHeight());
-        RenderSystem.popMatrix();
+        poseStack.popPose();
+        RenderSystem.applyModelViewMatrix();
         this.profiler.popPush("updateDisplay");
         this.window.updateDisplay();
         k = this.getFramerateLimit();
@@ -1148,12 +1160,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         List<ResultField> list = profileResults.getTimes(this.debugPath);
         ResultField resultField = (ResultField)list.remove(0);
         RenderSystem.clear(256, ON_OSX);
-        RenderSystem.matrixMode(5889);
-        RenderSystem.loadIdentity();
-        RenderSystem.ortho(0.0, (double)this.window.getWidth(), (double)this.window.getHeight(), 0.0, 1000.0, 3000.0);
-        RenderSystem.matrixMode(5888);
-        RenderSystem.loadIdentity();
-        RenderSystem.translatef(0.0F, 0.0F, -2000.0F);
+        Matrix4f matrix4f = Matrix4f.orthographic(0.0F, (float)this.window.getWidth(), 0.0F, (float)this.window.getHeight(), 1000.0F, 3000.0F);
+        RenderSystem.setProjectionMatrix(matrix4f);
+        PoseStack poseStack2 = RenderSystem.getModelViewStack();
+        poseStack2.setIdentity();
+        poseStack2.translate(0.0, 0.0, -2000.0);
+        RenderSystem.applyModelViewMatrix();
         RenderSystem.lineWidth(1.0F);
         RenderSystem.disableTexture();
         Tesselator tesselator = Tesselator.getInstance();
@@ -1173,8 +1185,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         ResultField resultField2;
         int v;
-        for(Iterator var12 = list.iterator(); var12.hasNext(); d += resultField2.percentage) {
-            resultField2 = (ResultField)var12.next();
+        for(Iterator var14 = list.iterator(); var14.hasNext(); d += resultField2.percentage) {
+            resultField2 = (ResultField)var14.next();
             int l = Mth.floor(resultField2.percentage / 4.0) + 1;
             bufferBuilder.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
             v = resultField2.getColor();
@@ -1739,11 +1751,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 this.singleplayerServer = (IntegratedServer)MinecraftServer.spin((thread) -> {
                     return new IntegratedServer(thread, this, registryHolder, levelStorageAccess2, serverStem2.packRepository(), serverStem2.serverResources(), worldData, minecraftSessionService, gameProfileRepository, gameProfileCache, (i) -> {
                         StoringChunkProgressListener storingChunkProgressListener = new StoringChunkProgressListener(i + 0);
-                        storingChunkProgressListener.start();
                         this.progressListener.set(storingChunkProgressListener);
-                        Queue var10003 = this.progressTasks;
-                        var10003.getClass();
-                        return new ProcessorChunkProgressListener(storingChunkProgressListener, var10003::add);
+                        Queue var10001 = this.progressTasks;
+                        var10001.getClass();
+                        return ProcessorChunkProgressListener.createStarted(storingChunkProgressListener, var10001::add);
                     });
                 });
                 this.isLocalServer = true;

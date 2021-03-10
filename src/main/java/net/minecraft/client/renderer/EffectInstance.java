@@ -9,6 +9,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.shaders.AbstractUniform;
 import com.mojang.blaze3d.shaders.BlendMode;
 import com.mojang.blaze3d.shaders.Effect;
+import com.mojang.blaze3d.shaders.EffectProgram;
 import com.mojang.blaze3d.shaders.Program;
 import com.mojang.blaze3d.shaders.ProgramManager;
 import com.mojang.blaze3d.shaders.Uniform;
@@ -18,6 +19,7 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.InvalidClassException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
@@ -54,8 +56,8 @@ public class EffectInstance implements Effect, AutoCloseable {
     private final BlendMode blend;
     private final List<Integer> attributes;
     private final List<String> attributeNames;
-    private final Program vertexProgram;
-    private final Program fragmentProgram;
+    private final EffectProgram vertexProgram;
+    private final EffectProgram fragmentProgram;
 
     public EffectInstance(ResourceManager resourceManager, String string) throws IOException {
         ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + string + ".json");
@@ -130,7 +132,7 @@ public class EffectInstance implements Effect, AutoCloseable {
                 this.vertexProgram = getOrCreate(resourceManager, Program.Type.VERTEX, string2);
                 this.fragmentProgram = getOrCreate(resourceManager, Program.Type.FRAGMENT, string3);
                 this.programId = ProgramManager.createProgram();
-                ProgramManager.linkProgram(this);
+                ProgramManager.linkShader(this);
                 this.updateLocations();
                 if (this.attributeNames != null) {
                     var31 = this.attributeNames.iterator();
@@ -159,20 +161,27 @@ public class EffectInstance implements Effect, AutoCloseable {
         this.markDirty();
     }
 
-    public static Program getOrCreate(ResourceManager resourceManager, Program.Type type, String string) throws IOException {
+    public static EffectProgram getOrCreate(ResourceManager resourceManager, Program.Type type, String string) throws IOException {
         Program program = (Program)type.getPrograms().get(string);
-        if (program == null) {
-            ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + string + type.getExtension());
-            Resource resource = resourceManager.getResource(resourceLocation);
+        if (program != null && !(program instanceof EffectProgram)) {
+            throw new InvalidClassException("Program is not of type EffectProgram");
+        } else {
+            EffectProgram effectProgram3;
+            if (program == null) {
+                ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + string + type.getExtension());
+                Resource resource = resourceManager.getResource(resourceLocation);
 
-            try {
-                program = Program.compileShader(type, string, resource.getInputStream(), resource.getSourceName());
-            } finally {
-                IOUtils.closeQuietly((Closeable)resource);
+                try {
+                    effectProgram3 = EffectProgram.compileShader(type, string, resource.getInputStream(), resource.getSourceName());
+                } finally {
+                    IOUtils.closeQuietly((Closeable)resource);
+                }
+            } else {
+                effectProgram3 = (EffectProgram)program;
             }
-        }
 
-        return program;
+            return effectProgram3;
+        }
     }
 
     public static BlendMode parseBlendNode(JsonObject jsonObject) {
@@ -418,6 +427,11 @@ public class EffectInstance implements Effect, AutoCloseable {
 
     public Program getFragmentProgram() {
         return this.fragmentProgram;
+    }
+
+    public void attachToProgram() {
+        this.fragmentProgram.attachToEffect(this);
+        this.vertexProgram.attachToEffect(this);
     }
 
     public int getId() {

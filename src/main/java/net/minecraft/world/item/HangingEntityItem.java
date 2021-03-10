@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.decoration.Painting;
@@ -42,7 +43,7 @@ public class HangingEntityItem extends Item {
                     return InteractionResult.sidedSuccess(level.isClientSide);
                 }
 
-                hangingEntity4 = new ItemFrame(EntityType.GLOW_ITEM_FRAME, level, blockPos2, direction);
+                hangingEntity4 = new GlowItemFrame(level, blockPos2, direction);
             }
 
             CompoundTag compoundTag = itemStack.getTag();

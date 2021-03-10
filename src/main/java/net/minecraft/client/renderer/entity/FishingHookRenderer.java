@@ -89,13 +89,12 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             float ab = (float)(t - x);
             float bb = (float)(u - y) + w;
             float cb = (float)(v - z);
-            VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(RenderType.lines());
-            Matrix4f matrix4f2 = poseStack.last().pose();
+            VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(RenderType.lineStrip());
+            PoseStack.Pose pose2 = poseStack.last();
             int db = true;
 
-            for(int eb = 0; eb < 16; ++eb) {
-                stringVertex(ab, bb, cb, vertexConsumer2, matrix4f2, fraction(eb, 16));
-                stringVertex(ab, bb, cb, vertexConsumer2, matrix4f2, fraction(eb + 1, 16));
+            for(int eb = 0; eb <= 16; ++eb) {
+                stringVertex(ab, bb, cb, vertexConsumer2, pose2, fraction(eb, 16), fraction(eb + 1, 17));
             }
 
             poseStack.popPose();
@@ -111,8 +110,18 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
         vertexConsumer.vertex(matrix4f, f - 0.5F, (float)j - 0.5F, 0.0F).color(255, 255, 255, 255).uv((float)k, (float)l).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(i).normal(matrix3f, 0.0F, 1.0F, 0.0F).endVertex();
     }
 
-    private static void stringVertex(float f, float g, float h, VertexConsumer vertexConsumer, Matrix4f matrix4f, float i) {
-        vertexConsumer.vertex(matrix4f, f * i, g * (i * i + i) * 0.5F + 0.25F, h * i).color(0, 0, 0, 255).endVertex();
+    private static void stringVertex(float f, float g, float h, VertexConsumer vertexConsumer, PoseStack.Pose pose, float i, float j) {
+        float k = f * i;
+        float l = g * (i * i + i) * 0.5F + 0.25F;
+        float m = h * i;
+        float n = f * j - k;
+        float o = g * (j * j + j) * 0.5F + 0.25F - l;
+        float p = h * j - m;
+        float q = Mth.sqrt(n * n + o * o + p * p);
+        n /= q;
+        o /= q;
+        p /= q;
+        vertexConsumer.vertex(pose.pose(), k, l, m).color(0, 0, 0, 255).normal(pose.normal(), n, o, p).endVertex();
     }
 
     public ResourceLocation getTextureLocation(FishingHook fishingHook) {

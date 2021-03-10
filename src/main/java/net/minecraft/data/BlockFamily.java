@@ -9,7 +9,7 @@ import org.apache.commons.lang3.StringUtils;
 
 public class BlockFamily {
     private final Block baseBlock;
-    private final Map<Variant, Block> shapes;
+    private final Map<Variant, Block> variants;
     private boolean generateModel;
     private boolean generateRecipe;
     @Nullable
@@ -18,7 +18,7 @@ public class BlockFamily {
     private String recipeUnlockedBy;
 
     private BlockFamily(Block block) {
-        this.shapes = Maps.newHashMap();
+        this.variants = Maps.newHashMap();
         this.generateModel = true;
         this.generateRecipe = true;
         this.baseBlock = block;
@@ -28,12 +28,12 @@ public class BlockFamily {
         return this.baseBlock;
     }
 
-    public Map<Variant, Block> getShapes() {
-        return this.shapes;
+    public Map<Variant, Block> getVariants() {
+        return this.variants;
     }
 
     public Block get(Variant variant) {
-        return (Block)this.shapes.get(variant);
+        return (Block)this.variants.get(variant);
     }
 
     public boolean shouldGenerateModel() {
@@ -64,63 +64,68 @@ public class BlockFamily {
         }
 
         public Builder button(Block block) {
-            this.family.shapes.put(BlockFamily.Variant.BUTTON, block);
+            this.family.variants.put(BlockFamily.Variant.BUTTON, block);
             return this;
         }
 
         public Builder chiseled(Block block) {
-            this.family.shapes.put(BlockFamily.Variant.CHISELED, block);
+            this.family.variants.put(BlockFamily.Variant.CHISELED, block);
+            return this;
+        }
+
+        public Builder cracked(Block block) {
+            this.family.variants.put(BlockFamily.Variant.CRACKED, block);
             return this;
         }
 
         public Builder door(Block block) {
-            this.family.shapes.put(BlockFamily.Variant.DOOR, block);
+            this.family.variants.put(BlockFamily.Variant.DOOR, block);
             return this;
         }
 
         public Builder fence(Block block) {
-            this.family.shapes.put(BlockFamily.Variant.FENCE, block);
+            this.family.variants.put(BlockFamily.Variant.FENCE, block);
             return this;
         }
 
         public Builder fenceGate(Block block) {
-            this.family.shapes.put(BlockFamily.Variant.FENCE_GATE, block);
+            this.family.variants.put(BlockFamily.Variant.FENCE_GATE, block);
             return this;
         }
 
         public Builder sign(Block block, Block block2) {
-            this.family.shapes.put(BlockFamily.Variant.SIGN, block);
-            this.family.shapes.put(BlockFamily.Variant.WALL_SIGN, block2);
+            this.family.variants.put(BlockFamily.Variant.SIGN, block);
+            this.family.variants.put(BlockFamily.Variant.WALL_SIGN, block2);
             return this;
         }
 
         public Builder slab(Block block) {
-            this.family.shapes.put(BlockFamily.Variant.SLAB, block);
+            this.family.variants.put(BlockFamily.Variant.SLAB, block);
             return this;
         }
 
         public Builder stairs(Block block) {
-            this.family.shapes.put(BlockFamily.Variant.STAIRS, block);
+            this.family.variants.put(BlockFamily.Variant.STAIRS, block);
             return this;
         }
 
         public Builder pressurePlate(Block block) {
-            this.family.shapes.put(BlockFamily.Variant.PRESSURE_PLATE, block);
+            this.family.variants.put(BlockFamily.Variant.PRESSURE_PLATE, block);
             return this;
         }
 
         public Builder polished(Block block) {
-            this.family.shapes.put(BlockFamily.Variant.POLISHED, block);
+            this.family.variants.put(BlockFamily.Variant.POLISHED, block);
             return this;
         }
 
         public Builder trapdoor(Block block) {
-            this.family.shapes.put(BlockFamily.Variant.TRAPDOOR, block);
+            this.family.variants.put(BlockFamily.Variant.TRAPDOOR, block);
             return this;
         }
 
         public Builder wall(Block block) {
-            this.family.shapes.put(BlockFamily.Variant.WALL, block);
+            this.family.variants.put(BlockFamily.Variant.WALL, block);
             return this;
         }
 
@@ -148,6 +153,7 @@ public class BlockFamily {
     public static enum Variant {
         BUTTON("button"),
         CHISELED("chiseled"),
+        CRACKED("cracked"),
         DOOR("door"),
         FENCE("fence"),
         FENCE_GATE("fence_gate"),

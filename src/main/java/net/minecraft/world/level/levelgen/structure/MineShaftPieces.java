@@ -1,14 +1,16 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.google.common.collect.Lists;
+import com.mojang.serialization.DataResult;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.MinecartChest;
@@ -32,8 +34,12 @@ import net.minecraft.world.level.levelgen.feature.MineshaftFeature;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class MineShaftPieces {
+    private static final Logger LOGGER = LogManager.getLogger();
+
     private static MineShaftPiece createRandomShaftPiece(List<StructurePiece> list, Random random, int i, int j, int k, @Nullable Direction direction, int l, MineshaftFeature.Type type) {
         int m = random.nextInt(100);
         BoundingBox boundingBox2;
@@ -651,12 +657,12 @@ public class MineShaftPieces {
 
         public MineShaftRoom(StructureManager structureManager, CompoundTag compoundTag) {
             super(StructurePieceType.MINE_SHAFT_ROOM, compoundTag);
-            ListTag listTag = compoundTag.getList("Entrances", 11);
-
-            for(int i = 0; i < listTag.size(); ++i) {
-                this.childEntranceBoxes.add(new BoundingBox(listTag.getIntArray(i)));
-            }
-
+            DataResult var10000 = BoundingBox.CODEC.listOf().parse(NbtOps.INSTANCE, compoundTag.getList("Entrances", 11));
+            Logger var10001 = MineShaftPieces.LOGGER;
+            var10001.getClass();
+            Optional var3 = var10000.resultOrPartial(var10001::error);
+            List var4 = this.childEntranceBoxes;
+            var3.ifPresent(var4::addAll);
         }
 
         public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
@@ -754,15 +760,12 @@ public class MineShaftPieces {
 
         protected void addAdditionalSaveData(CompoundTag compoundTag) {
             super.addAdditionalSaveData(compoundTag);
-            ListTag listTag = new ListTag();
-            Iterator var3 = this.childEntranceBoxes.iterator();
-
-            while(var3.hasNext()) {
-                BoundingBox boundingBox = (BoundingBox)var3.next();
-                listTag.add(boundingBox.createTag());
-            }
-
-            compoundTag.put("Entrances", listTag);
+            DataResult var10000 = BoundingBox.CODEC.listOf().encodeStart(NbtOps.INSTANCE, this.childEntranceBoxes);
+            Logger var10001 = MineShaftPieces.LOGGER;
+            var10001.getClass();
+            var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
+                compoundTag.put("Entrances", tag);
+            });
         }
     }
 

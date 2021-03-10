@@ -30,6 +30,7 @@ public abstract class AbstractTexture implements AutoCloseable {
             l = 9728;
         }
 
+        this.bind();
         GlStateManager._texParameter(3553, 10241, k);
         GlStateManager._texParameter(3553, 10240, l);
     }

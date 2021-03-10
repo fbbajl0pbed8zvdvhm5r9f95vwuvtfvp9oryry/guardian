@@ -140,18 +140,6 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    private static void setClamp(boolean bl) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
-        if (bl) {
-            GlStateManager._texParameter(3553, 10242, 10496);
-            GlStateManager._texParameter(3553, 10243, 10496);
-        } else {
-            GlStateManager._texParameter(3553, 10242, 10497);
-            GlStateManager._texParameter(3553, 10243, 10497);
-        }
-
-    }
-
     private static void setFilter(boolean bl, boolean bl2) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
         if (bl) {
@@ -276,7 +264,6 @@ public final class NativeImage implements AutoCloseable {
         RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
         this.checkAllocated();
         setFilter(bl, bl3);
-        setClamp(bl2);
         if (n == this.getWidth()) {
             GlStateManager._pixelStore(3314, 0);
         } else {
@@ -421,13 +408,13 @@ public final class NativeImage implements AutoCloseable {
                 LOGGER.warn((String)"Dropping image height from {} to {} to fit the size into 32-bit signed int", (Object)this.getHeight(), (Object)i);
             }
 
-            if (STBImageWrite.nstbi_write_png_to_func(writeCallback.address(), 0L, this.getWidth(), i, this.format.components(), this.pixels, 0) != 0) {
-                writeCallback.throwIfException();
-                var4 = true;
+            if (STBImageWrite.nstbi_write_png_to_func(writeCallback.address(), 0L, this.getWidth(), i, this.format.components(), this.pixels, 0) == 0) {
+                var4 = false;
                 return var4;
             }
 
-            var4 = false;
+            writeCallback.throwIfException();
+            var4 = true;
         } finally {
             writeCallback.free();
         }

@@ -114,17 +114,13 @@ public class ItemCommands {
 
         while(var5.hasNext()) {
             Entity entity = (Entity)var5.next();
-            if (entity instanceof ServerPlayer) {
-                ((ServerPlayer)entity).inventoryMenu.broadcastChanges();
-            }
-
             SlotAccess slotAccess = entity.getSlot(i);
             if (slotAccess != SlotAccess.NULL) {
                 ItemStack itemStack = applyModifier(commandSourceStack, lootItemFunction, slotAccess.get().copy());
                 if (slotAccess.set(itemStack)) {
                     map.put(entity, itemStack);
                     if (entity instanceof ServerPlayer) {
-                        ((ServerPlayer)entity).inventoryMenu.broadcastChanges();
+                        ((ServerPlayer)entity).containerMenu.broadcastChanges();
                     }
                 }
             }
@@ -170,15 +166,11 @@ public class ItemCommands {
 
         while(var5.hasNext()) {
             Entity entity = (Entity)var5.next();
-            if (entity instanceof ServerPlayer) {
-                ((ServerPlayer)entity).inventoryMenu.broadcastChanges();
-            }
-
             SlotAccess slotAccess = entity.getSlot(i);
             if (slotAccess != SlotAccess.NULL && slotAccess.set(itemStack.copy())) {
                 list.add(entity);
                 if (entity instanceof ServerPlayer) {
-                    ((ServerPlayer)entity).inventoryMenu.broadcastChanges();
+                    ((ServerPlayer)entity).containerMenu.broadcastChanges();
                 }
             }
         }

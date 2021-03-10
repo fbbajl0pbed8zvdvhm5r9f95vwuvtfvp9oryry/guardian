@@ -137,22 +137,22 @@ public class FaceBakery {
             Vector3f vector3f9;
             switch (blockElementRotation.axis) {
                 case X:
-                    vector3f8 = new Vector3f(1.0F, 0.0F, 0.0F);
+                    vector3f8 = Vector3f.XP;
                     vector3f9 = new Vector3f(0.0F, 1.0F, 1.0F);
                     break;
                 case Y:
-                    vector3f8 = new Vector3f(0.0F, 1.0F, 0.0F);
+                    vector3f8 = Vector3f.YP;
                     vector3f9 = new Vector3f(1.0F, 0.0F, 1.0F);
                     break;
                 case Z:
-                    vector3f8 = new Vector3f(0.0F, 0.0F, 1.0F);
+                    vector3f8 = Vector3f.ZP;
                     vector3f9 = new Vector3f(1.0F, 1.0F, 0.0F);
                     break;
                 default:
                     throw new IllegalArgumentException("There are only 3 axes");
             }
 
-            Quaternion quaternion = new Quaternion(vector3f8, blockElementRotation.angle, true);
+            Quaternion quaternion = vector3f8.rotationDegrees(blockElementRotation.angle);
             if (blockElementRotation.rescale) {
                 if (Math.abs(blockElementRotation.angle) == 22.5F) {
                     vector3f9.mul(RESCALE_22_5);

@@ -23,9 +23,6 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
 
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         RenderSystem.enableDepthTest();
-        RenderSystem.shadeModel(7425);
-        RenderSystem.enableAlphaTest();
-        RenderSystem.defaultAlphaFunc();
         Entity entity = this.minecraft.gameRenderer.getMainCamera().getEntity();
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
@@ -37,7 +34,7 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
         double i = (double)chunkPos.getMinBlockX() - d;
         double j = (double)chunkPos.getMinBlockZ() - f;
         RenderSystem.lineWidth(1.0F);
-        bufferBuilder.begin(VertexFormat.Mode.LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 
         int s;
         int r;
@@ -86,7 +83,7 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         tesselator.end();
         RenderSystem.lineWidth(2.0F);
-        bufferBuilder.begin(VertexFormat.Mode.LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        bufferBuilder.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 
         for(s = 0; s <= 16; s += 16) {
             for(r = 0; r <= 16; r += 16) {
@@ -112,7 +109,6 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
         RenderSystem.lineWidth(1.0F);
         RenderSystem.enableBlend();
         RenderSystem.enableTexture();
-        RenderSystem.shadeModel(7424);
     }
 }
 

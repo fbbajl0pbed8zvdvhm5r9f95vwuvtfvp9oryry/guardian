@@ -32,51 +32,59 @@ public class GiveCommand {
     }
 
     private static int giveItem(CommandSourceStack commandSourceStack, ItemInput itemInput, Collection<ServerPlayer> collection, int i) throws CommandSyntaxException {
-        Iterator var4 = collection.iterator();
+        int j = itemInput.getItem().getMaxStackSize();
+        int k = j * 100;
+        if (i > k) {
+            String string = itemInput.getItem().getDescriptionId();
+            commandSourceStack.sendFailure(new TranslatableComponent("commands.give.failed.toomanyitems", new Object[]{k, string}));
+            return 0;
+        } else {
+            Iterator var6 = collection.iterator();
 
-        label40:
-        while(var4.hasNext()) {
-            ServerPlayer serverPlayer = (ServerPlayer)var4.next();
-            int j = i;
+            label44:
+            while(var6.hasNext()) {
+                ServerPlayer serverPlayer = (ServerPlayer)var6.next();
+                int l = i;
 
-            while(true) {
                 while(true) {
-                    if (j <= 0) {
-                        continue label40;
-                    }
-
-                    int k = Math.min(itemInput.getItem().getMaxStackSize(), j);
-                    j -= k;
-                    ItemStack itemStack = itemInput.createItemStack(k, false);
-                    boolean bl = serverPlayer.getInventory().add(itemStack);
-                    ItemEntity itemEntity;
-                    if (bl && itemStack.isEmpty()) {
-                        itemStack.setCount(1);
-                        itemEntity = serverPlayer.drop(itemStack, false);
-                        if (itemEntity != null) {
-                            itemEntity.makeFakeItem();
+                    while(true) {
+                        if (l <= 0) {
+                            continue label44;
                         }
 
-                        serverPlayer.level.playSound((Player)null, serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, ((serverPlayer.getRandom().nextFloat() - serverPlayer.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
-                        serverPlayer.inventoryMenu.broadcastChanges();
-                    } else {
-                        itemEntity = serverPlayer.drop(itemStack, false);
-                        if (itemEntity != null) {
-                            itemEntity.setNoPickUpDelay();
-                            itemEntity.setOwner(serverPlayer.getUUID());
+                        int m = Math.min(j, l);
+                        l -= m;
+                        ItemStack itemStack = itemInput.createItemStack(m, false);
+                        boolean bl = serverPlayer.getInventory().add(itemStack);
+                        ItemEntity itemEntity;
+                        if (bl && itemStack.isEmpty()) {
+                            itemStack.setCount(1);
+                            itemEntity = serverPlayer.drop(itemStack, false);
+                            if (itemEntity != null) {
+                                itemEntity.makeFakeItem();
+                            }
+
+                            serverPlayer.level.playSound((Player)null, serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, ((serverPlayer.getRandom().nextFloat() - serverPlayer.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                            serverPlayer.containerMenu.broadcastChanges();
+                        } else {
+                            itemEntity = serverPlayer.drop(itemStack, false);
+                            if (itemEntity != null) {
+                                itemEntity.setNoPickUpDelay();
+                                itemEntity.setOwner(serverPlayer.getUUID());
+                            }
                         }
                     }
                 }
             }
-        }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.give.success.single", new Object[]{i, itemInput.createItemStack(i, false).getDisplayName(), ((ServerPlayer)collection.iterator().next()).getDisplayName()}), true);
-        } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.give.success.single", new Object[]{i, itemInput.createItemStack(i, false).getDisplayName(), collection.size()}), true);
-        }
+            if (collection.size() == 1) {
+                commandSourceStack.sendSuccess(new TranslatableComponent("commands.give.success.single", new Object[]{i, itemInput.createItemStack(i, false).getDisplayName(), ((ServerPlayer)collection.iterator().next()).getDisplayName()}), true);
+            } else {
+                commandSourceStack.sendSuccess(new TranslatableComponent("commands.give.success.single", new Object[]{i, itemInput.createItemStack(i, false).getDisplayName(), collection.size()}), true);
+            }
 
-        return collection.size();
+            return collection.size();
+        }
     }
 }
 

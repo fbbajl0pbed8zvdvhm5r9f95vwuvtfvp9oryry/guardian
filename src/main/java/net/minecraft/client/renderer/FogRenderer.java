@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
@@ -184,8 +183,7 @@ public class FogRenderer {
     }
 
     public static void setupNoFog() {
-        RenderSystem.fogDensity(0.0F);
-        RenderSystem.fogMode(GlStateManager.FogMode.EXP2);
+        RenderSystem.setShaderFogStart(Float.MAX_VALUE);
     }
 
     public static void setupFog(Camera camera, FogMode fogMode, float f, boolean bl) {
@@ -203,9 +201,6 @@ public class FogRenderer {
                     v += 0.005F;
                 }
             }
-
-            RenderSystem.fogDensity(v);
-            RenderSystem.fogMode(GlStateManager.FogMode.EXP2);
         } else {
             float y;
             if (fogType == FogType.LAVA) {
@@ -240,16 +235,14 @@ public class FogRenderer {
                 y = f;
             }
 
-            RenderSystem.fogStart(v);
-            RenderSystem.fogEnd(y);
-            RenderSystem.fogMode(GlStateManager.FogMode.LINEAR);
-            RenderSystem.setupNvFogDistance();
+            RenderSystem.setShaderFogStart(v);
+            RenderSystem.setShaderFogEnd(y);
         }
 
     }
 
     public static void levelFogColor() {
-        RenderSystem.fog(2918, fogRed, fogGreen, fogBlue, 1.0F);
+        RenderSystem.setShaderFogColor(fogRed, fogGreen, fogBlue);
     }
 
     @Environment(EnvType.CLIENT)

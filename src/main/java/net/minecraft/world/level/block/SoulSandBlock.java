@@ -34,7 +34,7 @@ public class SoulSandBlock extends Block {
     }
 
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
-        BubbleColumnBlock.growColumn(serverLevel, blockPos.above(), false);
+        BubbleColumnBlock.updateColumn(serverLevel, blockPos.above(), blockState);
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {

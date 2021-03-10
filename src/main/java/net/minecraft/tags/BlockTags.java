@@ -51,6 +51,9 @@ public final class BlockTags {
     public static final Tag.Named<Block> DIAMOND_ORES;
     public static final Tag.Named<Block> REDSTONE_ORES;
     public static final Tag.Named<Block> LAPIS_ORES;
+    public static final Tag.Named<Block> COAL_ORES;
+    public static final Tag.Named<Block> EMERALD_ORES;
+    public static final Tag.Named<Block> COPPER_ORES;
     public static final Tag.Named<Block> NON_FLAMMABLE_WOOD;
     public static final Tag.Named<Block> CANDLES;
     public static final Tag.Named<Block> FLOWER_POTS;
@@ -106,7 +109,7 @@ public final class BlockTags {
     public static final Tag.Named<Block> DRIPSTONE_REPLACEABLE;
     public static final Tag.Named<Block> CAVE_VINES;
     public static final Tag.Named<Block> LUSH_PLANTS_REPLACEABLE;
-    public static final Tag.Named<Block> AZALEA_LOG_REPLACEABLE;
+    public static final Tag.Named<Block> LUSH_GROUND_REPLACEABLE;
 
     private static Tag.Named<Block> bind(String string) {
         return HELPER.bind(string);
@@ -164,6 +167,9 @@ public final class BlockTags {
         DIAMOND_ORES = bind("diamond_ores");
         REDSTONE_ORES = bind("redstone_ores");
         LAPIS_ORES = bind("lapis_ores");
+        COAL_ORES = bind("coal_ores");
+        EMERALD_ORES = bind("emerald_ores");
+        COPPER_ORES = bind("copper_ores");
         NON_FLAMMABLE_WOOD = bind("non_flammable_wood");
         CANDLES = bind("candles");
         FLOWER_POTS = bind("flower_pots");
@@ -219,7 +225,7 @@ public final class BlockTags {
         DRIPSTONE_REPLACEABLE = bind("dripstone_replaceable_blocks");
         CAVE_VINES = bind("cave_vines");
         LUSH_PLANTS_REPLACEABLE = bind("lush_plants_replaceable");
-        AZALEA_LOG_REPLACEABLE = bind("azalea_log_replaceable");
+        LUSH_GROUND_REPLACEABLE = bind("lush_ground_replaceable");
     }
 }
 

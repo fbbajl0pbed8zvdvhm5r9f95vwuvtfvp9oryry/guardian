@@ -34,7 +34,6 @@ public class Inventory implements Container, Nameable {
     private final List<NonNullList<ItemStack>> compartments;
     public int selected;
     public final Player player;
-    private ItemStack carried;
     private int timesChanged;
 
     public Inventory(Player player) {
@@ -42,7 +41,6 @@ public class Inventory implements Container, Nameable {
         this.armor = NonNullList.withSize(4, ItemStack.EMPTY);
         this.offhand = NonNullList.withSize(1, ItemStack.EMPTY);
         this.compartments = ImmutableList.of(this.items, this.armor, this.offhand);
-        this.carried = ItemStack.EMPTY;
         this.player = player;
     }
 
@@ -168,9 +166,10 @@ public class Inventory implements Container, Nameable {
         boolean bl = i == 0;
         j += ContainerHelper.clearOrCountMatchingItems((Container)this, predicate, i - j, bl);
         j += ContainerHelper.clearOrCountMatchingItems(container, predicate, i - j, bl);
-        j += ContainerHelper.clearOrCountMatchingItems(this.carried, predicate, i - j, bl);
-        if (this.carried.isEmpty()) {
-            this.carried = ItemStack.EMPTY;
+        ItemStack itemStack = this.player.containerMenu.getCarried();
+        j += ContainerHelper.clearOrCountMatchingItems(itemStack, predicate, i - j, bl);
+        if (itemStack.isEmpty()) {
+            this.player.containerMenu.setCarried(ItemStack.EMPTY);
         }
 
         return j;
@@ -566,25 +565,17 @@ public class Inventory implements Container, Nameable {
         ++this.timesChanged;
     }
 
-    public void setCarried(ItemStack itemStack) {
-        this.carried = itemStack;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getTimesChanged() {
-        return this.timesChanged;
-    }
-
-    public ItemStack getCarried() {
-        return this.carried;
-    }
-
     public boolean stillValid(Player player) {
         if (this.player.isRemoved()) {
             return false;
         } else {
             return !(player.distanceToSqr(this.player) > 64.0);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getTimesChanged() {
+        return this.timesChanged;
     }
 
     public boolean contains(ItemStack itemStack) {

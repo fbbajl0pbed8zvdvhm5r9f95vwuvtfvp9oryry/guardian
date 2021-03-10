@@ -57,8 +57,8 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
         VertexConsumer vertexConsumer4;
         if (enderDragon.dragonDeathTime > 0) {
             float k = (float)enderDragon.dragonDeathTime / 200.0F;
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.dragonExplosionAlpha(DRAGON_EXPLODING_LOCATION, k));
-            this.model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.dragonExplosionAlpha(DRAGON_EXPLODING_LOCATION));
+            this.model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, k);
             VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(DECAL);
             this.model.renderToBuffer(poseStack, vertexConsumer2, i, OverlayTexture.pack(0.0F, bl), 1.0F, 1.0F, 1.0F, 1.0F);
         } else {
@@ -292,7 +292,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
                 o = (float)((double)o + Math.sin((double)this.neck.xRot) * 10.0);
                 p = (float)((double)p - Math.cos((double)this.neck.yRot) * Math.cos((double)this.neck.xRot) * 10.0);
                 n = (float)((double)n - Math.sin((double)this.neck.yRot) * Math.cos((double)this.neck.xRot) * 10.0);
-                this.neck.render(poseStack, vertexConsumer, i, j);
+                this.neck.render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, k);
             }
 
             this.head.y = o;
@@ -302,13 +302,13 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
             this.head.yRot = Mth.rotWrap(fs[0] - ds[0]) * 0.017453292F;
             this.head.xRot = Mth.rotWrap((double)this.entity.getHeadPartYOffset(6, ds, fs)) * 0.017453292F * 1.5F * 5.0F;
             this.head.zRot = -Mth.rotWrap(fs[0] - (double)s) * 0.017453292F;
-            this.head.render(poseStack, vertexConsumer, i, j);
+            this.head.render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, k);
             poseStack.pushPose();
             poseStack.translate(0.0, 1.0, 0.0);
             poseStack.mulPose(Vector3f.ZP.rotationDegrees(-r * 1.5F));
             poseStack.translate(0.0, -1.0, 0.0);
             this.body.zRot = 0.0F;
-            this.body.render(poseStack, vertexConsumer, i, j);
+            this.body.render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, k);
             float w = l * 6.2831855F;
             this.leftWing.xRot = 0.125F - (float)Math.cos((double)w) * 0.2F;
             this.leftWing.yRot = -0.25F;
@@ -318,8 +318,8 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
             this.rightWing.yRot = -this.leftWing.yRot;
             this.rightWing.zRot = -this.leftWing.zRot;
             this.rightWingTip.zRot = -this.leftWingTip.zRot;
-            this.renderSide(poseStack, vertexConsumer, i, j, m, this.leftWing, this.leftFrontLeg, this.leftFrontLegTip, this.leftFrontFoot, this.leftRearLeg, this.leftRearLegTip, this.leftRearFoot);
-            this.renderSide(poseStack, vertexConsumer, i, j, m, this.rightWing, this.rightFrontLeg, this.rightFrontLegTip, this.rightFrontFoot, this.rightRearLeg, this.rightRearLegTip, this.rightRearFoot);
+            this.renderSide(poseStack, vertexConsumer, i, j, m, this.leftWing, this.leftFrontLeg, this.leftFrontLegTip, this.leftFrontFoot, this.leftRearLeg, this.leftRearLegTip, this.leftRearFoot, k);
+            this.renderSide(poseStack, vertexConsumer, i, j, m, this.rightWing, this.rightFrontLeg, this.rightFrontLegTip, this.rightFrontFoot, this.rightRearLeg, this.rightRearLegTip, this.rightRearFoot, k);
             poseStack.popPose();
             x = -((float)Math.sin((double)(l * 6.2831855F))) * 0.0F;
             t = l * 6.2831855F;
@@ -340,22 +340,22 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
                 o = (float)((double)o + Math.sin((double)this.neck.xRot) * 10.0);
                 p = (float)((double)p - Math.cos((double)this.neck.yRot) * Math.cos((double)this.neck.xRot) * 10.0);
                 n = (float)((double)n - Math.sin((double)this.neck.yRot) * Math.cos((double)this.neck.xRot) * 10.0);
-                this.neck.render(poseStack, vertexConsumer, i, j);
+                this.neck.render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, k);
             }
 
             poseStack.popPose();
         }
 
-        private void renderSide(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, ModelPart modelPart, ModelPart modelPart2, ModelPart modelPart3, ModelPart modelPart4, ModelPart modelPart5, ModelPart modelPart6, ModelPart modelPart7) {
+        private void renderSide(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, float f, ModelPart modelPart, ModelPart modelPart2, ModelPart modelPart3, ModelPart modelPart4, ModelPart modelPart5, ModelPart modelPart6, ModelPart modelPart7, float g) {
             modelPart5.xRot = 1.0F + f * 0.1F;
             modelPart6.xRot = 0.5F + f * 0.1F;
             modelPart7.xRot = 0.75F + f * 0.1F;
             modelPart2.xRot = 1.3F + f * 0.1F;
             modelPart3.xRot = -0.5F - f * 0.1F;
             modelPart4.xRot = 0.75F + f * 0.1F;
-            modelPart.render(poseStack, vertexConsumer, i, j);
-            modelPart2.render(poseStack, vertexConsumer, i, j);
-            modelPart5.render(poseStack, vertexConsumer, i, j);
+            modelPart.render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, g);
+            modelPart2.render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, g);
+            modelPart5.render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, g);
         }
     }
 }
