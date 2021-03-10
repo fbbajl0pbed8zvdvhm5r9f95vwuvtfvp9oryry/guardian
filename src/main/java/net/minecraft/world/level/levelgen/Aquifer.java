@@ -114,7 +114,9 @@ public class Aquifer {
         double f = this.similarity(p, q);
         this.lastWaterLevel = ib;
         this.shouldScheduleWaterUpdate = d > 0.0;
-        if (d > -1.0) {
+        if (this.lastWaterLevel >= j && j <= 9) {
+            this.lastBarrierDensity = 1.0;
+        } else if (d > -1.0) {
             double g = 1.0 + (this.barrierNoise.getValue(i, j, k) + 0.1) / 4.0;
             double h = this.calculatePressure(j, g, ib, jb);
             double lb = this.calculatePressure(j, g, ib, kb);

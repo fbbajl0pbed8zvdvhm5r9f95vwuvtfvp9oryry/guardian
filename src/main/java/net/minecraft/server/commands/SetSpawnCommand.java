@@ -43,7 +43,7 @@ public class SetSpawnCommand {
                                     commandContext -> setSpawn(
                                         commandContext.getSource(),
                                         EntityArgument.getPlayers(commandContext, "targets"),
-                                        BlockPosArgument.getOrLoadBlockPos(commandContext, "pos"),
+                                        BlockPosArgument.getSpawnablePos(commandContext, "pos"),
                                         0.0F
                                     )
                                 )
@@ -53,7 +53,7 @@ public class SetSpawnCommand {
                                             commandContext -> setSpawn(
                                                 commandContext.getSource(),
                                                 EntityArgument.getPlayers(commandContext, "targets"),
-                                                BlockPosArgument.getOrLoadBlockPos(commandContext, "pos"),
+                                                BlockPosArgument.getSpawnablePos(commandContext, "pos"),
                                                 AngleArgument.getAngle(commandContext, "angle")
                                             )
                                         )

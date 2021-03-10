@@ -39,8 +39,8 @@ public class CaveWorldCarver extends WorldCarver<CarverConfiguration> {
             double d = chunkPos.getBlockX(random.nextInt(16));
             double e = this.getCaveY(carvingContext, random);
             double f = chunkPos.getBlockZ(random.nextInt(16));
-            double g = Mth.randomBetween(random, 0.2F, 1.8F);
-            double h = Mth.randomBetween(random, 0.2F, 1.8F);
+            double g = Mth.randomBetween(random, 0.3F, 1.7F);
+            double h = Mth.randomBetween(random, 0.3F, 1.7F);
             double m = Mth.randomBetween(random, -1.0F, 0.0F);
             WorldCarver.CarveSkipChecker carveSkipChecker = (carvingContextx, ex, fx, gx, ix) -> shouldSkip(ex, fx, gx, m);
             int n = 1;
