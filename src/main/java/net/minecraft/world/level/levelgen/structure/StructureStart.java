@@ -11,6 +11,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -85,7 +86,7 @@ public abstract class StructureStart<C extends FeatureConfiguration> {
 
     }
 
-    public CompoundTag createTag(ChunkPos chunkPos) {
+    public CompoundTag createTag(ServerLevel serverLevel, ChunkPos chunkPos) {
         CompoundTag compoundTag = new CompoundTag();
         if (this.isValid()) {
             compoundTag.putString("id", Registry.STRUCTURE_FEATURE.getKey(this.getFeature()).toString());
@@ -100,15 +101,15 @@ public abstract class StructureStart<C extends FeatureConfiguration> {
             });
             ListTag listTag = new ListTag();
             synchronized(this.pieces) {
-                Iterator var5 = this.pieces.iterator();
+                Iterator var6 = this.pieces.iterator();
 
                 while(true) {
-                    if (!var5.hasNext()) {
+                    if (!var6.hasNext()) {
                         break;
                     }
 
-                    StructurePiece structurePiece = (StructurePiece)var5.next();
-                    listTag.add(structurePiece.createTag());
+                    StructurePiece structurePiece = (StructurePiece)var6.next();
+                    listTag.add(structurePiece.createTag(serverLevel));
                 }
             }
 

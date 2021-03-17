@@ -183,7 +183,7 @@ public class ChunkSerializer {
 
         Heightmap.primeHeightmaps((ChunkAccess)chunkAccess2, enumSet);
         CompoundTag compoundTag5 = compoundTag2.getCompound("Structures");
-        ((ChunkAccess)chunkAccess2).setAllStarts(unpackStructureStart(structureManager, compoundTag5, serverLevel.getSeed()));
+        ((ChunkAccess)chunkAccess2).setAllStarts(unpackStructureStart(serverLevel, compoundTag5, serverLevel.getSeed()));
         ((ChunkAccess)chunkAccess2).setAllReferences(unpackStructureReferences(chunkPos, compoundTag5));
         if (compoundTag2.getBoolean("shouldSave")) {
             ((ChunkAccess)chunkAccess2).setUnsaved(true);
@@ -362,7 +362,7 @@ public class ChunkSerializer {
         }
 
         compoundTag2.put("Heightmaps", compoundTag6);
-        compoundTag2.put("Structures", packStructureData(chunkPos, chunkAccess.getAllStarts(), chunkAccess.getAllReferences()));
+        compoundTag2.put("Structures", packStructureData(serverLevel, chunkPos, chunkAccess.getAllStarts(), chunkAccess.getAllReferences()));
         return compoundTag;
     }
 
@@ -404,22 +404,22 @@ public class ChunkSerializer {
 
     }
 
-    private static CompoundTag packStructureData(ChunkPos chunkPos, Map<StructureFeature<?>, StructureStart<?>> map, Map<StructureFeature<?>, LongSet> map2) {
+    private static CompoundTag packStructureData(ServerLevel serverLevel, ChunkPos chunkPos, Map<StructureFeature<?>, StructureStart<?>> map, Map<StructureFeature<?>, LongSet> map2) {
         CompoundTag compoundTag = new CompoundTag();
         CompoundTag compoundTag2 = new CompoundTag();
-        Iterator var5 = map.entrySet().iterator();
+        Iterator var6 = map.entrySet().iterator();
 
-        while(var5.hasNext()) {
-            Map.Entry<StructureFeature<?>, StructureStart<?>> entry = (Map.Entry)var5.next();
-            compoundTag2.put(((StructureFeature)entry.getKey()).getFeatureName(), ((StructureStart)entry.getValue()).createTag(chunkPos));
+        while(var6.hasNext()) {
+            Map.Entry<StructureFeature<?>, StructureStart<?>> entry = (Map.Entry)var6.next();
+            compoundTag2.put(((StructureFeature)entry.getKey()).getFeatureName(), ((StructureStart)entry.getValue()).createTag(serverLevel, chunkPos));
         }
 
         compoundTag.put("Starts", compoundTag2);
         CompoundTag compoundTag3 = new CompoundTag();
-        Iterator var9 = map2.entrySet().iterator();
+        Iterator var10 = map2.entrySet().iterator();
 
-        while(var9.hasNext()) {
-            Map.Entry<StructureFeature<?>, LongSet> entry2 = (Map.Entry)var9.next();
+        while(var10.hasNext()) {
+            Map.Entry<StructureFeature<?>, LongSet> entry2 = (Map.Entry)var10.next();
             compoundTag3.put(((StructureFeature)entry2.getKey()).getFeatureName(), new LongArrayTag((LongSet)entry2.getValue()));
         }
 
@@ -427,7 +427,7 @@ public class ChunkSerializer {
         return compoundTag;
     }
 
-    private static Map<StructureFeature<?>, StructureStart<?>> unpackStructureStart(StructureManager structureManager, CompoundTag compoundTag, long l) {
+    private static Map<StructureFeature<?>, StructureStart<?>> unpackStructureStart(ServerLevel serverLevel, CompoundTag compoundTag, long l) {
         Map<StructureFeature<?>, StructureStart<?>> map = Maps.newHashMap();
         CompoundTag compoundTag2 = compoundTag.getCompound("Starts");
         Iterator var6 = compoundTag2.getAllKeys().iterator();
@@ -439,7 +439,7 @@ public class ChunkSerializer {
             if (structureFeature == null) {
                 LOGGER.error((String)"Unknown structure start: {}", (Object)string2);
             } else {
-                StructureStart<?> structureStart = StructureFeature.loadStaticStart(structureManager, compoundTag2.getCompound(string), l);
+                StructureStart<?> structureStart = StructureFeature.loadStaticStart(serverLevel, compoundTag2.getCompound(string), l);
                 if (structureStart != null) {
                     map.put(structureFeature, structureStart);
                 }

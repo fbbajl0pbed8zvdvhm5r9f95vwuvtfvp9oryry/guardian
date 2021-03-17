@@ -59,7 +59,7 @@ public class SystemToast implements Toast {
         }
 
         RenderSystem.setShaderTexture(0, TEXTURE);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         int i = this.width();
         int j = true;
         int p;

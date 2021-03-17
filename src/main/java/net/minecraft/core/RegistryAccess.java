@@ -134,23 +134,19 @@ public abstract class RegistryAccess {
 
     }
 
-    public static void load(RegistryHolder registryHolder, RegistryReadOps<?> registryReadOps) {
+    public static void load(RegistryAccess registryAccess, RegistryReadOps<?> registryReadOps) {
         Iterator var2 = REGISTRIES.values().iterator();
 
         while(var2.hasNext()) {
             RegistryData<?> registryData = (RegistryData)var2.next();
-            readRegistry(registryReadOps, registryHolder, registryData);
+            readRegistry(registryReadOps, registryAccess, registryData);
         }
 
     }
 
-    private static <E> void readRegistry(RegistryReadOps<?> registryReadOps, RegistryHolder registryHolder, RegistryData<E> registryData) {
+    private static <E> void readRegistry(RegistryReadOps<?> registryReadOps, RegistryAccess registryAccess, RegistryData<E> registryData) {
         ResourceKey<? extends Registry<E>> resourceKey = registryData.key();
-        MappedRegistry<E> mappedRegistry = (MappedRegistry)Optional.ofNullable(registryHolder.registries.get(resourceKey)).map((mappedRegistryx) -> {
-            return mappedRegistryx;
-        }).orElseThrow(() -> {
-            return new IllegalStateException("Missing registry: " + resourceKey);
-        });
+        MappedRegistry<E> mappedRegistry = (MappedRegistry)registryAccess.ownedRegistryOrThrow(resourceKey);
         DataResult<MappedRegistry<E>> dataResult = registryReadOps.decodeElements(mappedRegistry, registryData.key(), registryData.codec());
         dataResult.error().ifPresent((partialResult) -> {
             LOGGER.error((String)"Error loading registry data: {}", (Object)partialResult.message());

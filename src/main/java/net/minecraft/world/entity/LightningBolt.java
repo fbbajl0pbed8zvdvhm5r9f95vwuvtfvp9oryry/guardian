@@ -2,11 +2,14 @@ package net.minecraft.world.entity;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -21,6 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightningRodBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
@@ -64,13 +68,14 @@ public class LightningBolt extends Entity {
 
     public void tick() {
         super.tick();
-        if (this.life == 2) {
+        if (this.life == 2 && !this.level.isClientSide) {
             Difficulty difficulty = this.level.getDifficulty();
             if (difficulty == Difficulty.NORMAL || difficulty == Difficulty.HARD) {
                 this.spawnFire(4);
             }
 
             this.powerLightningRod();
+            clearCopperOnLightningStrike(this.level, this.blockPosition().below());
             this.level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 10000.0F, 0.8F + this.random.nextFloat() * 0.2F);
             this.level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.WEATHER, 2.0F, 0.5F + this.random.nextFloat() * 0.2F);
             this.gameEvent(GameEvent.LIGHTNING_STRIKE);
@@ -126,6 +131,66 @@ public class LightningBolt extends Entity {
             }
 
         }
+    }
+
+    private static void clearCopperOnLightningStrike(Level level, BlockPos blockPos) {
+        BlockState blockState = level.getBlockState(blockPos);
+        BlockPos blockPos3;
+        BlockState blockState3;
+        if (blockState.is(Blocks.LIGHTNING_ROD)) {
+            blockPos3 = blockPos.relative(((Direction)blockState.getValue(LightningRodBlock.FACING)).getOpposite());
+            blockState3 = level.getBlockState(blockPos3);
+        } else {
+            blockPos3 = blockPos;
+            blockState3 = blockState;
+        }
+
+        if (blockState3.getBlock() instanceof WeatheringCopper) {
+            level.setBlockAndUpdate(blockPos3, WeatheringCopper.getFirst(level.getBlockState(blockPos3)));
+            BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+            int i = level.random.nextInt(3) + 3;
+
+            for(int j = 0; j < i; ++j) {
+                int k = level.random.nextInt(8) + 1;
+                randomWalkCleaningCopper(level, blockPos3, mutableBlockPos, k);
+            }
+
+        }
+    }
+
+    private static void randomWalkCleaningCopper(Level level, BlockPos blockPos, BlockPos.MutableBlockPos mutableBlockPos, int i) {
+        mutableBlockPos.set(blockPos);
+
+        for(int j = 0; j < i; ++j) {
+            Optional<BlockPos> optional = randomStepCleaningCopper(level, mutableBlockPos);
+            if (!optional.isPresent()) {
+                break;
+            }
+
+            mutableBlockPos.set((Vec3i)optional.get());
+        }
+
+    }
+
+    private static Optional<BlockPos> randomStepCleaningCopper(Level level, BlockPos blockPos) {
+        Iterator var2 = BlockPos.randomInCube(level.random, 10, blockPos, 1).iterator();
+
+        BlockPos blockPos2;
+        BlockState blockState;
+        do {
+            if (!var2.hasNext()) {
+                return Optional.empty();
+            }
+
+            blockPos2 = (BlockPos)var2.next();
+            blockState = level.getBlockState(blockPos2);
+        } while(!(blockState.getBlock() instanceof WeatheringCopper));
+
+        WeatheringCopper.getPrevious(blockState).ifPresent((blockStatex) -> {
+            level.setBlockAndUpdate(blockPos2, blockStatex);
+        });
+        level.levelEvent(3002, blockPos2, -1);
+        return Optional.of(blockPos2);
     }
 
     @Environment(EnvType.CLIENT)

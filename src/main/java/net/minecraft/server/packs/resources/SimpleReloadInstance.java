@@ -91,11 +91,6 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean isApplying() {
-        return this.allPreparations.isDone();
-    }
-
-    @Environment(EnvType.CLIENT)
     public boolean isDone() {
         return this.allDone.isDone();
     }

@@ -18,9 +18,5 @@ public class TridentChannelingEnchantment extends Enchantment {
     public int getMaxLevel() {
         return 1;
     }
-
-    public boolean checkCompatibility(Enchantment enchantment) {
-        return super.checkCompatibility(enchantment);
-    }
 }
 

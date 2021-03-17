@@ -8,6 +8,8 @@ import java.util.Queue;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public interface StrictQueue<T, F> {
     @Nullable
@@ -16,6 +18,9 @@ public interface StrictQueue<T, F> {
     boolean push(T var1);
 
     boolean isEmpty();
+
+    @Environment(EnvType.CLIENT)
+    int size();
 
     public static final class FixedPriorityQueue implements StrictQueue<IntRunnable, Runnable> {
         private final List<Queue<Runnable>> queueList;
@@ -51,6 +56,18 @@ public interface StrictQueue<T, F> {
 
         public boolean isEmpty() {
             return this.queueList.stream().allMatch(Collection::isEmpty);
+        }
+
+        @Environment(EnvType.CLIENT)
+        public int size() {
+            int i = 0;
+
+            Queue queue;
+            for(Iterator var2 = this.queueList.iterator(); var2.hasNext(); i += queue.size()) {
+                queue = (Queue)var2.next();
+            }
+
+            return i;
         }
     }
 
@@ -90,6 +107,11 @@ public interface StrictQueue<T, F> {
 
         public boolean isEmpty() {
             return this.queue.isEmpty();
+        }
+
+        @Environment(EnvType.CLIENT)
+        public int size() {
+            return this.queue.size();
         }
     }
 }

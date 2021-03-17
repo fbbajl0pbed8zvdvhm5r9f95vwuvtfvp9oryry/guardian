@@ -1072,9 +1072,9 @@ public class Items {
     public static final Item AMETHYST_CLUSTER;
     public static final Item SPYGLASS;
     public static final Item COPPER_BLOCK;
-    public static final Item EXPOSED_COPPER_BLOCK;
-    public static final Item WEATHERED_COPPER_BLOCK;
-    public static final Item OXIDIZED_COPPER_BLOCK;
+    public static final Item EXPOSED_COPPER;
+    public static final Item WEATHERED_COPPER;
+    public static final Item OXIDIZED_COPPER;
     public static final Item CUT_COPPER;
     public static final Item EXPOSED_CUT_COPPER;
     public static final Item WEATHERED_CUT_COPPER;
@@ -1087,7 +1087,7 @@ public class Items {
     public static final Item EXPOSED_CUT_COPPER_SLAB;
     public static final Item WEATHERED_CUT_COPPER_SLAB;
     public static final Item OXIDIZED_CUT_COPPER_SLAB;
-    public static final Item WAXED_COPPER;
+    public static final Item WAXED_COPPER_BLOCK;
     public static final Item WAXED_EXPOSED_COPPER;
     public static final Item WAXED_WEATHERED_COPPER;
     public static final Item WAXED_CUT_COPPER;
@@ -2138,11 +2138,11 @@ public class Items {
         LANTERN = registerBlock(Blocks.LANTERN, CreativeModeTab.TAB_DECORATIONS);
         SOUL_LANTERN = registerBlock(Blocks.SOUL_LANTERN, CreativeModeTab.TAB_DECORATIONS);
         SWEET_BERRIES = registerItem((String)"sweet_berries", new ItemNameBlockItem(Blocks.SWEET_BERRY_BUSH, (new Item.Properties()).tab(CreativeModeTab.TAB_FOOD).food(Foods.SWEET_BERRIES)));
-        GLOW_BERRIES = registerItem((String)"glow_berries", new ItemNameBlockItem(Blocks.CAVE_VINES_HEAD, (new Item.Properties()).food(Foods.GLOW_BERRIES).tab(CreativeModeTab.TAB_FOOD)));
+        GLOW_BERRIES = registerItem((String)"glow_berries", new ItemNameBlockItem(Blocks.CAVE_VINES, (new Item.Properties()).food(Foods.GLOW_BERRIES).tab(CreativeModeTab.TAB_FOOD)));
         CAMPFIRE = registerBlock(Blocks.CAMPFIRE, CreativeModeTab.TAB_DECORATIONS);
         SOUL_CAMPFIRE = registerBlock(Blocks.SOUL_CAMPFIRE, CreativeModeTab.TAB_DECORATIONS);
         SHROOMLIGHT = registerBlock(Blocks.SHROOMLIGHT, CreativeModeTab.TAB_DECORATIONS);
-        HONEYCOMB = registerItem("honeycomb", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
+        HONEYCOMB = registerItem((String)"honeycomb", new HoneycombItem((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         BEE_NEST = registerBlock(Blocks.BEE_NEST, CreativeModeTab.TAB_DECORATIONS);
         BEEHIVE = registerBlock(Blocks.BEEHIVE, CreativeModeTab.TAB_DECORATIONS);
         HONEY_BOTTLE = registerItem((String)"honey_bottle", new HoneyBottleItem((new Item.Properties()).craftRemainder(GLASS_BOTTLE).food(Foods.HONEY_BOTTLE).tab(CreativeModeTab.TAB_FOOD).stacksTo(16)));
@@ -2190,9 +2190,9 @@ public class Items {
         AMETHYST_CLUSTER = registerBlock(Blocks.AMETHYST_CLUSTER, CreativeModeTab.TAB_DECORATIONS);
         SPYGLASS = registerItem((String)"spyglass", new SpyglassItem((new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS).stacksTo(1)));
         COPPER_BLOCK = registerBlock(Blocks.COPPER_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        EXPOSED_COPPER_BLOCK = registerBlock(Blocks.EXPOSED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WEATHERED_COPPER_BLOCK = registerBlock(Blocks.WEATHERED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        OXIDIZED_COPPER_BLOCK = registerBlock(Blocks.OXIDIZED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        EXPOSED_COPPER = registerBlock(Blocks.EXPOSED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WEATHERED_COPPER = registerBlock(Blocks.WEATHERED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        OXIDIZED_COPPER = registerBlock(Blocks.OXIDIZED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CUT_COPPER = registerBlock(Blocks.CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
         EXPOSED_CUT_COPPER = registerBlock(Blocks.EXPOSED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WEATHERED_CUT_COPPER = registerBlock(Blocks.WEATHERED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -2205,7 +2205,7 @@ public class Items {
         EXPOSED_CUT_COPPER_SLAB = registerBlock(Blocks.EXPOSED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WEATHERED_CUT_COPPER_SLAB = registerBlock(Blocks.WEATHERED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         OXIDIZED_CUT_COPPER_SLAB = registerBlock(Blocks.OXIDIZED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_COPPER = registerBlock(Blocks.WAXED_COPPER_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_COPPER_BLOCK = registerBlock(Blocks.WAXED_COPPER_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WAXED_EXPOSED_COPPER = registerBlock(Blocks.WAXED_EXPOSED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WAXED_WEATHERED_COPPER = registerBlock(Blocks.WAXED_WEATHERED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WAXED_CUT_COPPER = registerBlock(Blocks.WAXED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);

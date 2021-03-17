@@ -1,10 +1,13 @@
 package net.minecraft.world.level.block;
 
+import java.util.Optional;
 import java.util.Random;
+import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -17,7 +20,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements BonemealableBlock, SimpleWaterloggedBlock {
     private static final BooleanProperty WATERLOGGED;
     private static final VoxelShape NORTH_SHAPE;
     private static final VoxelShape SOUTH_SHAPE;
@@ -79,6 +82,33 @@ public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements 
             serverLevel.destroyBlock(blockPos, true);
         }
 
+    }
+
+    public boolean isValidBonemealTarget(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, boolean bl) {
+        Optional<BlockPos> optional = BlockUtil.getTopConnectedBlock(blockGetter, blockPos, blockState.getBlock(), Direction.UP, Blocks.BIG_DRIPLEAF);
+        if (!optional.isPresent()) {
+            return false;
+        } else {
+            BlockPos blockPos2 = ((BlockPos)optional.get()).above();
+            BlockState blockState2 = blockGetter.getBlockState(blockPos2);
+            return BigDripleafBlock.canPlaceAt(blockGetter, blockPos2, blockState2);
+        }
+    }
+
+    public boolean isBonemealSuccess(Level level, Random random, BlockPos blockPos, BlockState blockState) {
+        return true;
+    }
+
+    public void performBonemeal(ServerLevel serverLevel, Random random, BlockPos blockPos, BlockState blockState) {
+        Optional<BlockPos> optional = BlockUtil.getTopConnectedBlock(serverLevel, blockPos, blockState.getBlock(), Direction.UP, Blocks.BIG_DRIPLEAF);
+        if (optional.isPresent()) {
+            BlockPos blockPos2 = (BlockPos)optional.get();
+            BlockPos blockPos3 = blockPos2.above();
+            FluidState fluidState = serverLevel.getFluidState(blockPos3);
+            Direction direction = (Direction)blockState.getValue(FACING);
+            place(serverLevel, blockPos2, blockState.getFluidState(), direction);
+            BigDripleafBlock.place(serverLevel, blockPos3, fluidState, direction);
+        }
     }
 
     static {

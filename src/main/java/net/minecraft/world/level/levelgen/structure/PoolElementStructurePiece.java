@@ -10,6 +10,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryReadOps;
+import net.minecraft.resources.RegistryWriteOps;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -42,30 +47,32 @@ public class PoolElementStructurePiece extends StructurePiece {
         this.boundingBox = boundingBox;
     }
 
-    public PoolElementStructurePiece(StructureManager structureManager, CompoundTag compoundTag) {
+    public PoolElementStructurePiece(ServerLevel serverLevel, CompoundTag compoundTag) {
         super(StructurePieceType.JIGSAW, compoundTag);
-        this.structureManager = structureManager;
+        this.structureManager = serverLevel.getStructureManager();
         this.position = new BlockPos(compoundTag.getInt("PosX"), compoundTag.getInt("PosY"), compoundTag.getInt("PosZ"));
         this.groundLevelDelta = compoundTag.getInt("ground_level_delta");
-        DataResult var10001 = StructurePoolElement.CODEC.parse(NbtOps.INSTANCE, compoundTag.getCompound("pool_element"));
+        RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(NbtOps.INSTANCE, (ResourceManager)serverLevel.getServer().getResourceManager(), serverLevel.getServer().registryAccess());
+        DataResult var10001 = StructurePoolElement.CODEC.parse(registryReadOps, compoundTag.getCompound("pool_element"));
         Logger var10002 = LOGGER;
         var10002.getClass();
         this.element = (StructurePoolElement)var10001.resultOrPartial(var10002::error).orElse(EmptyPoolElement.INSTANCE);
         this.rotation = Rotation.valueOf(compoundTag.getString("rotation"));
-        this.boundingBox = this.element.getBoundingBox(structureManager, this.position, this.rotation);
+        this.boundingBox = this.element.getBoundingBox(this.structureManager, this.position, this.rotation);
         ListTag listTag = compoundTag.getList("junctions", 10);
         this.junctions.clear();
         listTag.forEach((tag) -> {
-            this.junctions.add(JigsawJunction.deserialize(new Dynamic(NbtOps.INSTANCE, tag)));
+            this.junctions.add(JigsawJunction.deserialize(new Dynamic(registryReadOps, tag)));
         });
     }
 
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+    protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
         compoundTag.putInt("PosX", this.position.getX());
         compoundTag.putInt("PosY", this.position.getY());
         compoundTag.putInt("PosZ", this.position.getZ());
         compoundTag.putInt("ground_level_delta", this.groundLevelDelta);
-        DataResult var10000 = StructurePoolElement.CODEC.encodeStart(NbtOps.INSTANCE, this.element);
+        RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, serverLevel.getServer().registryAccess());
+        DataResult var10000 = StructurePoolElement.CODEC.encodeStart(registryWriteOps, this.element);
         Logger var10001 = LOGGER;
         var10001.getClass();
         var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
@@ -73,11 +80,11 @@ public class PoolElementStructurePiece extends StructurePiece {
         });
         compoundTag.putString("rotation", this.rotation.name());
         ListTag listTag = new ListTag();
-        Iterator var3 = this.junctions.iterator();
+        Iterator var5 = this.junctions.iterator();
 
-        while(var3.hasNext()) {
-            JigsawJunction jigsawJunction = (JigsawJunction)var3.next();
-            listTag.add(jigsawJunction.serialize(NbtOps.INSTANCE).getValue());
+        while(var5.hasNext()) {
+            JigsawJunction jigsawJunction = (JigsawJunction)var5.next();
+            listTag.add(jigsawJunction.serialize(registryWriteOps).getValue());
         }
 
         compoundTag.put("junctions", listTag);

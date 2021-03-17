@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import java.util.Random;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -43,7 +44,9 @@ public class GlowLichenBlock extends MultifaceBlock implements BonemealableBlock
     }
 
     public boolean isValidBonemealTarget(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, boolean bl) {
-        return true;
+        return Stream.of(DIRECTIONS).anyMatch((direction) -> {
+            return this.canSpread(blockState, blockGetter, blockPos, direction.getOpposite());
+        });
     }
 
     public boolean isBonemealSuccess(Level level, Random random, BlockPos blockPos, BlockState blockState) {

@@ -18,30 +18,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class CaveVinesHeadBlock extends GrowingPlantHeadBlock implements BonemealableBlock, CaveVinesBlock {
-    public CaveVinesHeadBlock(BlockBehaviour.Properties properties) {
-        super(properties, Direction.DOWN, SHAPE, false, 0.1);
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(AGE, 0)).setValue(BERRIES, false));
+public class CaveVinesPlantBlock extends GrowingPlantBodyBlock implements BonemealableBlock, CaveVines {
+    public CaveVinesPlantBlock(BlockBehaviour.Properties properties) {
+        super(properties, Direction.DOWN, SHAPE, false);
+        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(BERRIES, false));
     }
 
-    protected int getBlocksToGrowWhenBonemealed(Random random) {
-        return 1;
+    protected GrowingPlantHeadBlock getHeadBlock() {
+        return (GrowingPlantHeadBlock)Blocks.CAVE_VINES;
     }
 
-    protected boolean canGrowInto(BlockState blockState) {
-        return blockState.isAir();
-    }
-
-    protected Block getBodyBlock() {
-        return Blocks.CAVE_VINES_BODY;
-    }
-
-    protected BlockState updateBodyAfterConvertedFromHead(BlockState blockState, BlockState blockState2) {
+    protected BlockState updateHeadAfterConvertedFromBody(BlockState blockState, BlockState blockState2) {
         return (BlockState)blockState2.setValue(BERRIES, blockState.getValue(BERRIES));
-    }
-
-    protected BlockState getGrowIntoState(BlockState blockState, Random random) {
-        return (BlockState)super.getGrowIntoState(blockState, random).setValue(BERRIES, random.nextFloat() < 0.11F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -50,11 +38,10 @@ public class CaveVinesHeadBlock extends GrowingPlantHeadBlock implements Bonemea
     }
 
     public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
-        return CaveVinesBlock.use(blockState, level, blockPos);
+        return CaveVines.use(blockState, level, blockPos);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder);
         builder.add(BERRIES);
     }
 

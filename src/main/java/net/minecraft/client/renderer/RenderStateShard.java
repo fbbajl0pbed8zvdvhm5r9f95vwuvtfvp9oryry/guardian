@@ -11,7 +11,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -156,25 +155,6 @@ public abstract class RenderStateShard {
 
     public void clearRenderState() {
         this.clearState.run();
-    }
-
-    public boolean equals(@Nullable Object object) {
-        if (this == object) {
-            return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            RenderStateShard renderStateShard = (RenderStateShard)object;
-            return this.name.equals(renderStateShard.name);
-        } else {
-            return false;
-        }
-    }
-
-    protected boolean valueEquals(RenderStateShard renderStateShard) {
-        return this.name.equals(renderStateShard.name);
-    }
-
-    public int hashCode() {
-        return this.name.hashCode();
     }
 
     public String toString() {
@@ -329,20 +309,6 @@ public abstract class RenderStateShard {
             this.width = optionalDouble;
         }
 
-        public boolean equals(@Nullable Object object) {
-            if (this == object) {
-                return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                return !super.equals(object) ? false : Objects.equals(this.width, ((LineStateShard)object).width);
-            } else {
-                return false;
-            }
-        }
-
-        public int hashCode() {
-            return Objects.hash(new Object[]{super.hashCode(), this.width});
-        }
-
         public String toString() {
             return this.name + '[' + (this.width.isPresent() ? this.width.getAsDouble() : "window_scale") + ']';
         }
@@ -391,21 +357,6 @@ public abstract class RenderStateShard {
             this.writeDepth = bl2;
         }
 
-        public boolean equals(Object object) {
-            if (this == object) {
-                return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                WriteMaskStateShard writeMaskStateShard = (WriteMaskStateShard)object;
-                return this.writeColor == writeMaskStateShard.writeColor && this.writeDepth == writeMaskStateShard.writeDepth;
-            } else {
-                return false;
-            }
-        }
-
-        public int hashCode() {
-            return Objects.hash(new Object[]{this.writeColor, this.writeDepth});
-        }
-
         public String toString() {
             return this.name + "[writeColor=" + this.writeColor + ", writeDepth=" + this.writeDepth + ']';
         }
@@ -414,7 +365,6 @@ public abstract class RenderStateShard {
     @Environment(EnvType.CLIENT)
     public static class DepthTestStateShard extends RenderStateShard {
         private final String functionName;
-        private final int function;
 
         public DepthTestStateShard(String string, int i) {
             super("depth_test", () -> {
@@ -431,22 +381,6 @@ public abstract class RenderStateShard {
 
             });
             this.functionName = string;
-            this.function = i;
-        }
-
-        public boolean equals(Object object) {
-            if (this == object) {
-                return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                DepthTestStateShard depthTestStateShard = (DepthTestStateShard)object;
-                return this.function == depthTestStateShard.function;
-            } else {
-                return false;
-            }
-        }
-
-        public int hashCode() {
-            return Integer.hashCode(this.function);
         }
 
         public String toString() {
@@ -514,21 +448,6 @@ public abstract class RenderStateShard {
             this.enabled = bl;
         }
 
-        public boolean equals(Object object) {
-            if (this == object) {
-                return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                BooleanStateShard booleanStateShard = (BooleanStateShard)object;
-                return this.enabled == booleanStateShard.enabled;
-            } else {
-                return false;
-            }
-        }
-
-        public int hashCode() {
-            return Boolean.hashCode(this.enabled);
-        }
-
         public String toString() {
             return this.name + '[' + this.enabled + ']';
         }
@@ -536,32 +455,12 @@ public abstract class RenderStateShard {
 
     @Environment(EnvType.CLIENT)
     public static final class OffsetTexturingStateShard extends TexturingStateShard {
-        private final float uOffset;
-        private final float vOffset;
-
         public OffsetTexturingStateShard(float f, float g) {
             super("offset_texturing", () -> {
                 RenderSystem.setTextureMatrix(Matrix4f.createTranslateMatrix(f, g, 0.0F));
             }, () -> {
                 RenderSystem.resetTextureMatrix();
             });
-            this.uOffset = f;
-            this.vOffset = g;
-        }
-
-        public boolean equals(Object object) {
-            if (this == object) {
-                return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                OffsetTexturingStateShard offsetTexturingStateShard = (OffsetTexturingStateShard)object;
-                return Float.compare(offsetTexturingStateShard.uOffset, this.uOffset) == 0 && Float.compare(offsetTexturingStateShard.vOffset, this.vOffset) == 0;
-            } else {
-                return false;
-            }
-        }
-
-        public int hashCode() {
-            return Objects.hash(new Object[]{this.uOffset, this.vOffset});
         }
     }
 
@@ -589,21 +488,6 @@ public abstract class RenderStateShard {
             this.texture = Optional.of(resourceLocation);
             this.blur = bl;
             this.mipmap = bl2;
-        }
-
-        public boolean equals(Object object) {
-            if (this == object) {
-                return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                TextureStateShard textureStateShard = (TextureStateShard)object;
-                return this.texture.equals(textureStateShard.texture) && this.blur == textureStateShard.blur && this.mipmap == textureStateShard.mipmap;
-            } else {
-                return false;
-            }
-        }
-
-        public int hashCode() {
-            return this.texture.hashCode();
         }
 
         public String toString() {
@@ -696,21 +580,6 @@ public abstract class RenderStateShard {
             }, () -> {
             });
             this.shader = Optional.empty();
-        }
-
-        public boolean equals(Object object) {
-            if (this == object) {
-                return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                ShaderStateShard shaderStateShard = (ShaderStateShard)object;
-                return this.shader.equals(shaderStateShard.shader);
-            } else {
-                return false;
-            }
-        }
-
-        public int hashCode() {
-            return this.shader.hashCode();
         }
 
         public String toString() {

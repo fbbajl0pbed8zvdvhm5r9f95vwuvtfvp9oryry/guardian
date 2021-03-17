@@ -162,6 +162,8 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         add(map, (ItemLike)Blocks.FLETCHING_TABLE, 300);
         add(map, (ItemLike)Blocks.SMITHING_TABLE, 300);
         add(map, (ItemLike)Blocks.COMPOSTER, 300);
+        add(map, (ItemLike)Blocks.AZALEA, 100);
+        add(map, (ItemLike)Blocks.FLOWERING_AZALEA, 100);
         return map;
     }
 
@@ -236,11 +238,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         }
 
         ItemStack itemStack = (ItemStack)abstractFurnaceBlockEntity.items.get(1);
-        if (!abstractFurnaceBlockEntity.isLit() && (itemStack.isEmpty() || ((ItemStack)abstractFurnaceBlockEntity.items.get(0)).isEmpty())) {
-            if (!abstractFurnaceBlockEntity.isLit() && abstractFurnaceBlockEntity.cookingProgress > 0) {
-                abstractFurnaceBlockEntity.cookingProgress = Mth.clamp(abstractFurnaceBlockEntity.cookingProgress - 2, 0, abstractFurnaceBlockEntity.cookingTotalTime);
-            }
-        } else {
+        if (abstractFurnaceBlockEntity.isLit() || !itemStack.isEmpty() && !((ItemStack)abstractFurnaceBlockEntity.items.get(0)).isEmpty()) {
             Recipe<?> recipe = (Recipe)level.getRecipeManager().getRecipeFor(abstractFurnaceBlockEntity.recipeType, abstractFurnaceBlockEntity, level).orElse((Object)null);
             int i = abstractFurnaceBlockEntity.getMaxStackSize();
             if (!abstractFurnaceBlockEntity.isLit() && canBurn(recipe, abstractFurnaceBlockEntity.items, i)) {
@@ -273,6 +271,8 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
             } else {
                 abstractFurnaceBlockEntity.cookingProgress = 0;
             }
+        } else if (!abstractFurnaceBlockEntity.isLit() && abstractFurnaceBlockEntity.cookingProgress > 0) {
+            abstractFurnaceBlockEntity.cookingProgress = Mth.clamp(abstractFurnaceBlockEntity.cookingProgress - 2, 0, abstractFurnaceBlockEntity.cookingTotalTime);
         }
 
         if (bl != abstractFurnaceBlockEntity.isLit()) {

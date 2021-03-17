@@ -173,8 +173,8 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
         int l = k + 6;
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         if (this.renderBackground) {
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
             RenderSystem.setShaderTexture(0, GuiComponent.BACKGROUND_LOCATION);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             float g = 32.0F;
@@ -215,24 +215,24 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
             RenderSystem.enableBlend();
             RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
             RenderSystem.disableTexture();
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-            RenderSystem.setShaderTexture(0, WHITE_TEXTURE_LOCATION);
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
             int p = true;
-            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            bufferBuilder.vertex((double)this.x0, (double)(this.y0 + 4), 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 0).endVertex();
-            bufferBuilder.vertex((double)this.x1, (double)(this.y0 + 4), 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 0).endVertex();
-            bufferBuilder.vertex((double)this.x1, (double)this.y0, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex((double)this.x0, (double)this.y0, 0.0).uv(0.0F, 0.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex((double)this.x0, (double)this.y1, 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex((double)this.x1, (double)this.y1, 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex((double)this.x1, (double)(this.y1 - 4), 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 0).endVertex();
-            bufferBuilder.vertex((double)this.x0, (double)(this.y1 - 4), 0.0).uv(0.0F, 0.0F).color(0, 0, 0, 0).endVertex();
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            bufferBuilder.vertex((double)this.x0, (double)(this.y0 + 4), 0.0).color(0, 0, 0, 0).endVertex();
+            bufferBuilder.vertex((double)this.x1, (double)(this.y0 + 4), 0.0).color(0, 0, 0, 0).endVertex();
+            bufferBuilder.vertex((double)this.x1, (double)this.y0, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex((double)this.x0, (double)this.y0, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex((double)this.x0, (double)this.y1, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex((double)this.x1, (double)this.y1, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex((double)this.x1, (double)(this.y1 - 4), 0.0).color(0, 0, 0, 0).endVertex();
+            bufferBuilder.vertex((double)this.x0, (double)(this.y1 - 4), 0.0).color(0, 0, 0, 0).endVertex();
             tesselator.end();
         }
 
         int q = this.getMaxScroll();
         if (q > 0) {
             RenderSystem.disableTexture();
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
             int r = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / (float)this.getMaxPosition());
             r = Mth.clamp(r, 32, this.y1 - this.y0 - 8);
             int s = (int)this.getScrollAmount() * (this.y1 - this.y0 - r) / q + this.y0;
@@ -240,19 +240,19 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
                 s = this.y0;
             }
 
-            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            bufferBuilder.vertex((double)k, (double)this.y1, 0.0).uv(0.0F, 1.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex((double)l, (double)this.y1, 0.0).uv(1.0F, 1.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex((double)l, (double)this.y0, 0.0).uv(1.0F, 0.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex((double)k, (double)this.y0, 0.0).uv(0.0F, 0.0F).color(0, 0, 0, 255).endVertex();
-            bufferBuilder.vertex((double)k, (double)(s + r), 0.0).uv(0.0F, 1.0F).color(128, 128, 128, 255).endVertex();
-            bufferBuilder.vertex((double)l, (double)(s + r), 0.0).uv(1.0F, 1.0F).color(128, 128, 128, 255).endVertex();
-            bufferBuilder.vertex((double)l, (double)s, 0.0).uv(1.0F, 0.0F).color(128, 128, 128, 255).endVertex();
-            bufferBuilder.vertex((double)k, (double)s, 0.0).uv(0.0F, 0.0F).color(128, 128, 128, 255).endVertex();
-            bufferBuilder.vertex((double)k, (double)(s + r - 1), 0.0).uv(0.0F, 1.0F).color(192, 192, 192, 255).endVertex();
-            bufferBuilder.vertex((double)(l - 1), (double)(s + r - 1), 0.0).uv(1.0F, 1.0F).color(192, 192, 192, 255).endVertex();
-            bufferBuilder.vertex((double)(l - 1), (double)s, 0.0).uv(1.0F, 0.0F).color(192, 192, 192, 255).endVertex();
-            bufferBuilder.vertex((double)k, (double)s, 0.0).uv(0.0F, 0.0F).color(192, 192, 192, 255).endVertex();
+            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            bufferBuilder.vertex((double)k, (double)this.y1, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex((double)l, (double)this.y1, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex((double)l, (double)this.y0, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex((double)k, (double)this.y0, 0.0).color(0, 0, 0, 255).endVertex();
+            bufferBuilder.vertex((double)k, (double)(s + r), 0.0).color(128, 128, 128, 255).endVertex();
+            bufferBuilder.vertex((double)l, (double)(s + r), 0.0).color(128, 128, 128, 255).endVertex();
+            bufferBuilder.vertex((double)l, (double)s, 0.0).color(128, 128, 128, 255).endVertex();
+            bufferBuilder.vertex((double)k, (double)s, 0.0).color(128, 128, 128, 255).endVertex();
+            bufferBuilder.vertex((double)k, (double)(s + r - 1), 0.0).color(192, 192, 192, 255).endVertex();
+            bufferBuilder.vertex((double)(l - 1), (double)(s + r - 1), 0.0).color(192, 192, 192, 255).endVertex();
+            bufferBuilder.vertex((double)(l - 1), (double)s, 0.0).color(192, 192, 192, 255).endVertex();
+            bufferBuilder.vertex((double)k, (double)s, 0.0).color(192, 192, 192, 255).endVertex();
             tesselator.end();
         }
 

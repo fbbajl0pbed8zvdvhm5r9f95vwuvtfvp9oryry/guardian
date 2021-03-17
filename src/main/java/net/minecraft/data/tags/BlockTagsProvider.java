@@ -56,7 +56,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.ICE).add((Object[])(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.FROSTED_ICE));
         this.tag(BlockTags.VALID_SPAWN).add((Object[])(Blocks.GRASS_BLOCK, Blocks.PODZOL));
         this.tag(BlockTags.LEAVES).add((Object[])(Blocks.JUNGLE_LEAVES, Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.ACACIA_LEAVES, Blocks.BIRCH_LEAVES, Blocks.AZALEA_LEAVES, Blocks.AZALEA_LEAVES_FLOWERS));
-        this.tag(BlockTags.IMPERMEABLE).add((Object[])(Blocks.GLASS, Blocks.WHITE_STAINED_GLASS, Blocks.ORANGE_STAINED_GLASS, Blocks.MAGENTA_STAINED_GLASS, Blocks.LIGHT_BLUE_STAINED_GLASS, Blocks.YELLOW_STAINED_GLASS, Blocks.LIME_STAINED_GLASS, Blocks.PINK_STAINED_GLASS, Blocks.GRAY_STAINED_GLASS, Blocks.LIGHT_GRAY_STAINED_GLASS, Blocks.CYAN_STAINED_GLASS, Blocks.PURPLE_STAINED_GLASS, Blocks.BLUE_STAINED_GLASS, Blocks.BROWN_STAINED_GLASS, Blocks.GREEN_STAINED_GLASS, Blocks.RED_STAINED_GLASS, Blocks.BLACK_STAINED_GLASS));
+        this.tag(BlockTags.IMPERMEABLE).add((Object[])(Blocks.GLASS, Blocks.WHITE_STAINED_GLASS, Blocks.ORANGE_STAINED_GLASS, Blocks.MAGENTA_STAINED_GLASS, Blocks.LIGHT_BLUE_STAINED_GLASS, Blocks.YELLOW_STAINED_GLASS, Blocks.LIME_STAINED_GLASS, Blocks.PINK_STAINED_GLASS, Blocks.GRAY_STAINED_GLASS, Blocks.LIGHT_GRAY_STAINED_GLASS, Blocks.CYAN_STAINED_GLASS, Blocks.PURPLE_STAINED_GLASS, Blocks.BLUE_STAINED_GLASS, Blocks.BROWN_STAINED_GLASS, Blocks.GREEN_STAINED_GLASS, Blocks.RED_STAINED_GLASS, Blocks.BLACK_STAINED_GLASS, Blocks.TINTED_GLASS));
         this.tag(BlockTags.WOODEN_TRAPDOORS).add((Object[])(Blocks.ACACIA_TRAPDOOR, Blocks.BIRCH_TRAPDOOR, Blocks.DARK_OAK_TRAPDOOR, Blocks.JUNGLE_TRAPDOOR, Blocks.OAK_TRAPDOOR, Blocks.SPRUCE_TRAPDOOR, Blocks.CRIMSON_TRAPDOOR, Blocks.WARPED_TRAPDOOR));
         this.tag(BlockTags.TRAPDOORS).addTag(BlockTags.WOODEN_TRAPDOORS).add((Object)Blocks.IRON_TRAPDOOR);
         this.tag(BlockTags.UNDERWATER_BONEMEALS).add((Object)Blocks.SEAGRASS).addTag(BlockTags.CORALS).addTag(BlockTags.WALL_CORALS);
@@ -82,7 +82,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.BEACON_BASE_BLOCKS).add((Object[])(Blocks.NETHERITE_BLOCK, Blocks.EMERALD_BLOCK, Blocks.DIAMOND_BLOCK, Blocks.GOLD_BLOCK, Blocks.IRON_BLOCK));
         this.tag(BlockTags.SOUL_SPEED_BLOCKS).add((Object[])(Blocks.SOUL_SAND, Blocks.SOUL_SOIL));
         this.tag(BlockTags.WALL_POST_OVERRIDE).add((Object[])(Blocks.TORCH, Blocks.SOUL_TORCH, Blocks.REDSTONE_TORCH, Blocks.TRIPWIRE)).addTag(BlockTags.SIGNS).addTag(BlockTags.BANNERS).addTag(BlockTags.PRESSURE_PLATES);
-        this.tag(BlockTags.CLIMBABLE).add((Object[])(Blocks.LADDER, Blocks.VINE, Blocks.SCAFFOLDING, Blocks.WEEPING_VINES, Blocks.WEEPING_VINES_PLANT, Blocks.TWISTING_VINES, Blocks.TWISTING_VINES_PLANT));
+        this.tag(BlockTags.CLIMBABLE).add((Object[])(Blocks.LADDER, Blocks.VINE, Blocks.SCAFFOLDING, Blocks.WEEPING_VINES, Blocks.WEEPING_VINES_PLANT, Blocks.TWISTING_VINES, Blocks.TWISTING_VINES_PLANT, Blocks.CAVE_VINES, Blocks.CAVE_VINES_PLANT));
         this.tag(BlockTags.PIGLIN_REPELLENTS).add((Object)Blocks.SOUL_FIRE).add((Object)Blocks.SOUL_TORCH).add((Object)Blocks.SOUL_LANTERN).add((Object)Blocks.SOUL_WALL_TORCH).add((Object)Blocks.SOUL_CAMPFIRE);
         this.tag(BlockTags.HOGLIN_REPELLENTS).add((Object)Blocks.WARPED_FUNGUS).add((Object)Blocks.POTTED_WARPED_FUNGUS).add((Object)Blocks.NETHER_PORTAL).add((Object)Blocks.RESPAWN_ANCHOR);
         this.tag(BlockTags.GOLD_ORES).add((Object[])(Blocks.GOLD_ORE, Blocks.NETHER_GOLD_ORE, Blocks.DEEPSLATE_GOLD_ORE));
@@ -105,8 +105,8 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.INFINIBURN_OVERWORLD).add((Object[])(Blocks.NETHERRACK, Blocks.MAGMA_BLOCK));
         this.tag(BlockTags.INFINIBURN_NETHER).addTag(BlockTags.INFINIBURN_OVERWORLD);
         this.tag(BlockTags.INFINIBURN_END).addTag(BlockTags.INFINIBURN_OVERWORLD).add((Object)Blocks.BEDROCK);
-        this.tag(BlockTags.STONE_ORE_REPLACEABLES).add((Object)Blocks.STONE).add((Object)Blocks.GRANITE).add((Object)Blocks.DIORITE).add((Object)Blocks.ANDESITE).add((Object)Blocks.TUFF);
-        this.tag(BlockTags.DEEPSLATE_ORE_REPLACEABLES).add((Object)Blocks.DEEPSLATE);
+        this.tag(BlockTags.STONE_ORE_REPLACEABLES).add((Object)Blocks.STONE).add((Object)Blocks.GRANITE).add((Object)Blocks.DIORITE).add((Object)Blocks.ANDESITE);
+        this.tag(BlockTags.DEEPSLATE_ORE_REPLACEABLES).add((Object)Blocks.DEEPSLATE).add((Object)Blocks.TUFF);
         this.tag(BlockTags.BASE_STONE_OVERWORLD).add((Object)Blocks.STONE).add((Object)Blocks.GRANITE).add((Object)Blocks.DIORITE).add((Object)Blocks.ANDESITE).add((Object)Blocks.TUFF).add((Object)Blocks.DEEPSLATE);
         this.tag(BlockTags.BASE_STONE_NETHER).add((Object)Blocks.NETHERRACK).add((Object)Blocks.BASALT).add((Object)Blocks.BLACKSTONE);
         this.tag(BlockTags.CANDLES).add((Object[])(Blocks.CANDLE, Blocks.WHITE_CANDLE, Blocks.ORANGE_CANDLE, Blocks.MAGENTA_CANDLE, Blocks.LIGHT_BLUE_CANDLE, Blocks.YELLOW_CANDLE, Blocks.LIME_CANDLE, Blocks.PINK_CANDLE, Blocks.GRAY_CANDLE, Blocks.LIGHT_GRAY_CANDLE, Blocks.CYAN_CANDLE, Blocks.PURPLE_CANDLE, Blocks.BLUE_CANDLE, Blocks.BROWN_CANDLE, Blocks.GREEN_CANDLE, Blocks.RED_CANDLE, Blocks.BLACK_CANDLE));
@@ -115,7 +115,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.CAULDRONS).add((Object[])(Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.LAVA_CAULDRON, Blocks.POWDER_SNOW_CAULDRON));
         this.tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add((Object[])(Blocks.SNOW, Blocks.POWDER_SNOW));
         this.tag(BlockTags.DRIPSTONE_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD).add((Object)Blocks.DIRT);
-        this.tag(BlockTags.CAVE_VINES).add((Object)Blocks.CAVE_VINES_BODY).add((Object)Blocks.CAVE_VINES_HEAD);
+        this.tag(BlockTags.CAVE_VINES).add((Object)Blocks.CAVE_VINES_PLANT).add((Object)Blocks.CAVE_VINES);
         this.tag(BlockTags.LUSH_PLANTS_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD).addTag(BlockTags.CAVE_VINES).add((Object)Blocks.DIRT).add((Object)Blocks.GRAVEL).add((Object)Blocks.SAND);
         this.tag(BlockTags.LUSH_GROUND_REPLACEABLE).addTag(BlockTags.LUSH_PLANTS_REPLACEABLE).add((Object)Blocks.CLAY).add((Object)Blocks.MOSS_BLOCK);
         this.tag(BlockTags.OCCLUDES_VIBRATION_SIGNALS).addTag(BlockTags.WOOL);

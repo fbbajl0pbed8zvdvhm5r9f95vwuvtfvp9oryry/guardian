@@ -12,7 +12,6 @@ import net.minecraft.world.level.chunk.ChunkStatus;
 public class ProcessorChunkProgressListener implements ChunkProgressListener {
     private final ChunkProgressListener delegate;
     private final ProcessorMailbox<Runnable> mailbox;
-    private volatile boolean isRunning;
 
     private ProcessorChunkProgressListener(ChunkProgressListener chunkProgressListener, Executor executor) {
         this.delegate = chunkProgressListener;
@@ -26,35 +25,25 @@ public class ProcessorChunkProgressListener implements ChunkProgressListener {
     }
 
     public void updateSpawnPos(ChunkPos chunkPos) {
-        if (this.isRunning) {
-            this.mailbox.tell(() -> {
-                this.delegate.updateSpawnPos(chunkPos);
-            });
-        }
+        this.mailbox.tell(() -> {
+            this.delegate.updateSpawnPos(chunkPos);
+        });
     }
 
     public void onStatusChange(ChunkPos chunkPos, @Nullable ChunkStatus chunkStatus) {
-        if (this.isRunning) {
-            this.mailbox.tell(() -> {
-                this.delegate.onStatusChange(chunkPos, chunkStatus);
-            });
-        }
+        this.mailbox.tell(() -> {
+            this.delegate.onStatusChange(chunkPos, chunkStatus);
+        });
     }
 
     public void start() {
-        if (!this.isRunning) {
-            this.isRunning = true;
-            ChunkProgressListener var10001 = this.delegate;
-            this.mailbox.tell(var10001::start);
-        }
+        ChunkProgressListener var10001 = this.delegate;
+        this.mailbox.tell(var10001::start);
     }
 
     public void stop() {
-        if (this.isRunning) {
-            this.isRunning = false;
-            ChunkProgressListener var10001 = this.delegate;
-            this.mailbox.tell(var10001::stop);
-        }
+        ChunkProgressListener var10001 = this.delegate;
+        this.mailbox.tell(var10001::stop);
     }
 }
 

@@ -450,7 +450,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
             blockPos2 = this.findLightningTargetAround(this.getBlockRandomPos(j, 0, k, 15));
             if (this.isRainingAt(blockPos2)) {
                 DifficultyInstance difficultyInstance = this.getCurrentDifficultyAt(blockPos2);
-                boolean bl2 = this.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) && this.random.nextDouble() < (double)difficultyInstance.getEffectiveDifficulty() * 0.01;
+                boolean bl2 = this.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) && this.random.nextDouble() < (double)difficultyInstance.getEffectiveDifficulty() * 0.01 && !this.getBlockState(blockPos2.below()).is(Blocks.LIGHTNING_ROD);
                 if (bl2) {
                     SkeletonHorse skeletonHorse = (SkeletonHorse)EntityType.SKELETON_HORSE.create(this);
                     skeletonHorse.setTrap(true);
@@ -525,21 +525,12 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private Optional<BlockPos> findLightningRod(BlockPos blockPos) {
         Optional<BlockPos> optional = this.getPoiManager().findClosest((poiType) -> {
             return poiType == PoiType.LIGHTNING_ROD;
+        }, (blockPosx) -> {
+            return blockPosx.getY() == this.getLevel().getHeight(Heightmap.Types.WORLD_SURFACE, blockPosx.getX(), blockPosx.getZ()) - 1;
         }, blockPos, 128, PoiManager.Occupancy.ANY);
-        if (optional.isPresent()) {
-            BlockPos blockPos2 = (BlockPos)optional.get();
-            int i = this.getLevel().getHeight(Heightmap.Types.WORLD_SURFACE, blockPos2.getX(), blockPos2.getZ()) - 1;
-            if (blockPos2.getY() == i) {
-                return Optional.of(blockPos2.above(1));
-            }
-
-            BlockPos blockPos3 = new BlockPos(blockPos2.getX(), i, blockPos2.getZ());
-            if (this.getLevel().getBlockState(blockPos3).is(Blocks.LIGHTNING_ROD)) {
-                return Optional.of(blockPos3.above(1));
-            }
-        }
-
-        return Optional.empty();
+        return optional.map((blockPosx) -> {
+            return blockPosx.above(1);
+        });
     }
 
     protected BlockPos findLightningTargetAround(BlockPos blockPos) {
@@ -1187,8 +1178,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var152) {
-                        var4.addSuppressed(var152);
+                    } catch (Throwable var154) {
+                        var4.addSuppressed(var154);
                     }
                 } else {
                     writer.close();
@@ -1236,8 +1227,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var172 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var149) {
-                        var172.addSuppressed(var149);
+                    } catch (Throwable var150) {
+                        var172.addSuppressed(var150);
                     }
                 } else {
                     writer3.close();
@@ -1260,8 +1251,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var175 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var154) {
-                        var175.addSuppressed(var154);
+                    } catch (Throwable var149) {
+                        var175.addSuppressed(var149);
                     }
                 } else {
                     writer4.close();
@@ -1284,8 +1275,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var150) {
-                        var8.addSuppressed(var150);
+                    } catch (Throwable var152) {
+                        var8.addSuppressed(var152);
                     }
                 } else {
                     writer5.close();

@@ -120,9 +120,7 @@ public interface CauldronInteraction {
     InteractionResult interact(BlockState var1, Level var2, BlockPos var3, Player var4, InteractionHand var5, ItemStack var6);
 
     static void bootStrap() {
-        EMPTY.put(Items.WATER_BUCKET, FILL_WATER);
-        EMPTY.put(Items.LAVA_BUCKET, FILL_LAVA);
-        EMPTY.put(Items.POWDER_SNOW_BUCKET, FILL_POWDER_SNOW);
+        addDefaultInteractions(EMPTY);
         EMPTY.put(Items.POTION, (blockState, level, blockPos, player, interactionHand, itemStack) -> {
             if (PotionUtils.getPotion(itemStack) != Potions.WATER) {
                 return InteractionResult.PASS;
@@ -138,9 +136,7 @@ public interface CauldronInteraction {
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
         });
-        WATER.put(Items.LAVA_BUCKET, FILL_LAVA);
-        WATER.put(Items.WATER_BUCKET, FILL_WATER);
-        WATER.put(Items.POWDER_SNOW_BUCKET, FILL_POWDER_SNOW);
+        addDefaultInteractions(WATER);
         WATER.put(Items.BUCKET, (blockState, level, blockPos, player, interactionHand, itemStack) -> {
             return fillBucket(blockState, level, blockPos, player, interactionHand, itemStack, new ItemStack(Items.WATER_BUCKET), (blockStatex) -> {
                 return (Integer)blockStatex.getValue(LayeredCauldronBlock.LEVEL) == 3;
@@ -214,15 +210,19 @@ public interface CauldronInteraction {
                 return true;
             }, SoundEvents.BUCKET_FILL_LAVA);
         });
-        LAVA.put(Items.WATER_BUCKET, FILL_WATER);
-        LAVA.put(Items.POWDER_SNOW_BUCKET, FILL_POWDER_SNOW);
+        addDefaultInteractions(LAVA);
         POWDER_SNOW.put(Items.BUCKET, (blockState, level, blockPos, player, interactionHand, itemStack) -> {
             return fillBucket(blockState, level, blockPos, player, interactionHand, itemStack, new ItemStack(Items.POWDER_SNOW_BUCKET), (blockStatex) -> {
                 return (Integer)blockStatex.getValue(LayeredCauldronBlock.LEVEL) == 3;
             }, SoundEvents.BUCKET_FILL_POWDER_SNOW);
         });
-        POWDER_SNOW.put(Items.WATER_BUCKET, FILL_WATER);
-        POWDER_SNOW.put(Items.LAVA_BUCKET, FILL_LAVA);
+        addDefaultInteractions(POWDER_SNOW);
+    }
+
+    static void addDefaultInteractions(Map<Item, CauldronInteraction> map) {
+        map.put(Items.LAVA_BUCKET, FILL_LAVA);
+        map.put(Items.WATER_BUCKET, FILL_WATER);
+        map.put(Items.POWDER_SNOW_BUCKET, FILL_POWDER_SNOW);
     }
 
     static InteractionResult fillBucket(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, ItemStack itemStack, ItemStack itemStack2, Predicate<BlockState> predicate, SoundEvent soundEvent) {

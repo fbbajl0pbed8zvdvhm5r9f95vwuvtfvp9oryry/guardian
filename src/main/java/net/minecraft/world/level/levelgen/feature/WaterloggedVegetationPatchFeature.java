@@ -45,7 +45,7 @@ public class WaterloggedVegetationPatchFeature extends VegetationPatchFeature {
     }
 
     private static boolean isExposed(WorldGenLevel worldGenLevel, Set<BlockPos> set, BlockPos blockPos, BlockPos.MutableBlockPos mutableBlockPos) {
-        return isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.NORTH) || isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.EAST) || isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.SOUTH) || isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.WEST);
+        return isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.NORTH) || isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.EAST) || isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.SOUTH) || isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.WEST) || isExposedDirection(worldGenLevel, blockPos, mutableBlockPos, Direction.DOWN);
     }
 
     private static boolean isExposedDirection(WorldGenLevel worldGenLevel, BlockPos blockPos, BlockPos.MutableBlockPos mutableBlockPos, Direction direction) {

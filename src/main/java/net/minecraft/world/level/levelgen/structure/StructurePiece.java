@@ -13,6 +13,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelReader;
@@ -67,7 +68,7 @@ public abstract class StructurePiece {
         this.setOrientation(i == -1 ? null : Direction.from2DDataValue(i));
     }
 
-    public final CompoundTag createTag() {
+    public final CompoundTag createTag(ServerLevel serverLevel) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("id", Registry.STRUCTURE_PIECE.getKey(this.getType()).toString());
         DataResult var10000 = BoundingBox.CODEC.encodeStart(NbtOps.INSTANCE, this.boundingBox);
@@ -79,11 +80,11 @@ public abstract class StructurePiece {
         Direction direction = this.getOrientation();
         compoundTag.putInt("O", direction == null ? -1 : direction.get2DDataValue());
         compoundTag.putInt("GD", this.genDepth);
-        this.addAdditionalSaveData(compoundTag);
+        this.addAdditionalSaveData(serverLevel, compoundTag);
         return compoundTag;
     }
 
-    protected abstract void addAdditionalSaveData(CompoundTag var1);
+    protected abstract void addAdditionalSaveData(ServerLevel var1, CompoundTag var2);
 
     public NoiseEffect getNoiseEffect() {
         return NoiseEffect.BEARD;

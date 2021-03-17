@@ -157,11 +157,6 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         }
 
         @Environment(EnvType.CLIENT)
-        public boolean isApplying() {
-            return false;
-        }
-
-        @Environment(EnvType.CLIENT)
         public boolean isDone() {
             return true;
         }

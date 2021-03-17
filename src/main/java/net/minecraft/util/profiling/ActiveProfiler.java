@@ -148,14 +148,16 @@ public class ActiveProfiler implements ProfileCollector {
         return new FilledProfileResults(this.entries, this.startTimeNano, this.startTimeTicks, this.getRealTime.getAsLong(), this.getTickTime.getAsInt());
     }
 
-    static class PathEntry implements ProfilerPathEntry {
+    @Nullable
+    @Environment(EnvType.CLIENT)
+    public PathEntry getEntry(String string) {
+        return (PathEntry)this.entries.get(string);
+    }
+
+    public static class PathEntry implements ProfilerPathEntry {
         private long duration;
         private long count;
-        private final Object2LongOpenHashMap<String> counters;
-
-        private PathEntry() {
-            this.counters = new Object2LongOpenHashMap();
-        }
+        private final Object2LongOpenHashMap<String> counters = new Object2LongOpenHashMap();
 
         public long getDuration() {
             return this.duration;

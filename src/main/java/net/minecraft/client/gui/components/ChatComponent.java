@@ -53,7 +53,7 @@ public class ChatComponent extends GuiComponent {
                 float f = (float)this.getScale();
                 int l = Mth.ceil((float)this.getWidth() / f);
                 poseStack.pushPose();
-                poseStack.translate(2.0, 8.0, 0.0);
+                poseStack.translate(4.0, 8.0, 0.0);
                 poseStack.scale(f, f, 1.0F);
                 double d = this.minecraft.options.chatOpacity * 0.8999999761581421 + 0.10000000149011612;
                 double e = this.minecraft.options.textBackgroundOpacity;
@@ -79,7 +79,7 @@ public class ChatComponent extends GuiComponent {
                                 double t = (double)(-n) * g;
                                 poseStack.pushPose();
                                 poseStack.translate(0.0, 0.0, 50.0);
-                                fill(poseStack, -2, (int)(t - g), 0 + l + 4, (int)t, cb << 24);
+                                fill(poseStack, -4, (int)(t - g), 0 + l + 4, (int)t, cb << 24);
                                 RenderSystem.enableBlend();
                                 poseStack.translate(0.0, 0.0, 50.0);
                                 this.minecraft.font.drawShadow(poseStack, (FormattedCharSequence)guiMessage.getMessage(), 0.0F, (float)((int)(t + h)), 16777215 + (bb << 24));
@@ -107,13 +107,14 @@ public class ChatComponent extends GuiComponent {
                 if (bl) {
                     this.minecraft.font.getClass();
                     int w = 9;
-                    x = k * w + k;
-                    y = m * w + m;
+                    x = k * w;
+                    y = m * w;
                     int z = this.chatScrollbarPos * y / k;
                     int ab = y * y / x;
                     if (x != y) {
                         bb = z > 0 ? 170 : 96;
                         cb = this.newMessageSinceScroll ? 13382451 : 3355562;
+                        poseStack.translate(-4.0, 0.0, 0.0);
                         fill(poseStack, 0, -z, 2, -z - ab, cb + (bb << 24));
                         fill(poseStack, 2, -z, 1, -z - ab, 13421772 + (bb << 24));
                     }

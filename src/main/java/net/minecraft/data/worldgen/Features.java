@@ -15,10 +15,12 @@ import net.minecraft.util.ClampedNormalFloat;
 import net.minecraft.util.UniformFloat;
 import net.minecraft.util.UniformInt;
 import net.minecraft.world.entity.ai.behavior.WeightedList;
+import net.minecraft.world.level.block.BigDripleafBlock;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CaveVinesBodyBlock;
-import net.minecraft.world.level.block.CaveVinesHeadBlock;
+import net.minecraft.world.level.block.CaveVinesBlock;
+import net.minecraft.world.level.block.CaveVinesPlantBlock;
 import net.minecraft.world.level.block.HugeMushroomBlock;
+import net.minecraft.world.level.block.SmallDripleafBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -32,7 +34,6 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FossilFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.HugeFungusConfiguration;
-import net.minecraft.world.level.levelgen.feature.WeightedConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.blockplacers.ColumnPlacer;
 import net.minecraft.world.level.levelgen.feature.blockplacers.DoublePlantPlacer;
 import net.minecraft.world.level.levelgen.feature.blockplacers.SimpleBlockPlacer;
@@ -343,7 +344,7 @@ public class Features {
     public static final ConfiguredFeature<VegetationPatchConfiguration, ?> MOSS_PATCH;
     public static final ConfiguredFeature<VegetationPatchConfiguration, ?> MOSS_PATCH_BONEMEAL;
     public static final ConfiguredFeature<?, ?> LUSH_CAVES_VEGETATION;
-    public static final ConfiguredFeature<RandomFeatureConfiguration, ?> DRIPLEAF;
+    public static final ConfiguredFeature<SimpleRandomFeatureConfiguration, ?> DRIPLEAF;
     public static final ConfiguredFeature<?, ?> CLAY_WITH_DRIPLEAVES;
     public static final ConfiguredFeature<?, ?> CLAY_POOL_WITH_DRIPLEAVES;
     public static final ConfiguredFeature<?, ?> LUSH_CAVES_CLAY;
@@ -353,8 +354,12 @@ public class Features {
     public static final ConfiguredFeature<?, ?> CLASSIC_VINES_CAVE_FEATURE;
     public static final ConfiguredFeature<?, ?> AMETHYST_GEODE;
 
-    private static final ConfiguredFeature<GrowingPlantConfiguration, ?> makeDripleaf(Direction direction) {
+    private static ConfiguredFeature<GrowingPlantConfiguration, ?> makeDripleaf(Direction direction) {
         return Feature.GROWING_PLANT.configured(new GrowingPlantConfiguration((new WeightedList()).add(UniformInt.of(1, 4), 2).add(UniformInt.fixed(1), 1), Direction.UP, new SimpleStateProvider((BlockState)Blocks.BIG_DRIPLEAF_STEM.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, direction)), new SimpleStateProvider((BlockState)Blocks.BIG_DRIPLEAF.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, direction)), true));
+    }
+
+    private static ConfiguredFeature<SimpleBlockConfiguration, ?> makeSmallDripleaf() {
+        return Feature.SIMPLE_BLOCK.configured(new SimpleBlockConfiguration((new WeightedStateProvider()).add(Features.States.SMALL_DRIPLEAF_EAST, 1).add(Features.States.SMALL_DRIPLEAF_WEST, 1).add(Features.States.SMALL_DRIPLEAF_NORTH, 1).add(Features.States.SMALL_DRIPLEAF_SOUTH, 1)));
     }
 
     private static <FC extends FeatureConfiguration> ConfiguredFeature<FC, ?> register(String string, ConfiguredFeature<FC, ?> configuredFeature) {
@@ -503,7 +508,7 @@ public class Features {
         ORE_GOLD = register("ore_gold", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(ORE_GOLD_TARGET_LIST, 9, 0.5F)).depthAverage(VerticalAnchor.absolute(-16), 48)).squared()).count(4));
         ORE_REDSTONE = register("ore_redstone", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(ORE_REDSTONE_CONFIG).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(15))).squared()).count(4));
         ORE_REDSTONE_LOWER = register("ore_redstone_lower", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(ORE_REDSTONE_CONFIG).depthAverage(VerticalAnchor.bottom(), 32)).squared()).count(8));
-        ORE_DIAMOND = register("ore_diamond", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(ORE_DIAMOND_TARGET_LIST, 4, 0.5F)).depthAverage(VerticalAnchor.bottom(), 80)).squared()).count(5));
+        ORE_DIAMOND = register("ore_diamond", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(ORE_DIAMOND_TARGET_LIST, 4, 0.5F)).depthAverage(VerticalAnchor.bottom(), 80)).squared()).count(6));
         ORE_LAPIS = register("ore_lapis", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(ORE_LAPIS_TARGET_LIST, 7)).depthAverage(VerticalAnchor.absolute(0), 32)).squared()).count(2));
         ORE_LAPIS_BURIED = register("ore_lapis_buried", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.SCATTERED_ORE.configured(new OreConfiguration(ORE_LAPIS_TARGET_LIST, 7, 1.0F)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(64))).squared()).count(4));
         ORE_INFESTED = register("ore_infested", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(ORE_INFESTED_TARGET_LIST, 9)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(63))).squared()).count(14));
@@ -601,8 +606,8 @@ public class Features {
         ROOTED_AZALEA_TREES = register("rooted_azalea_trees", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ROOT_SYSTEM.configured(new RootSystemConfiguration(() -> {
             return AZALEA_TREE;
         }, 3, 3, BlockTags.LUSH_GROUND_REPLACEABLE.getName(), new SimpleStateProvider(Blocks.ROOTED_DIRT.defaultBlockState()), 20, 100, 3, 2, new SimpleStateProvider(Blocks.HANGING_ROOTS.defaultBlockState()), 20)).decorated(FeatureDecorator.CAVE_SURFACE.configured(new CaveDecoratorConfiguration(CaveSurface.CEILING, 12))).range(Features.Decorators.RANGE_BOTTOM_TO_60)).squared()).rarity(2));
-        CAVE_VINES_BODY_PROVIDER = (new WeightedStateProvider()).add(Blocks.CAVE_VINES_BODY.defaultBlockState(), 4).add((BlockState)Blocks.CAVE_VINES_BODY.defaultBlockState().setValue(CaveVinesBodyBlock.BERRIES, true), 1);
-        CAVE_VINES_HEAD_PROVIDER = new RandomizedIntStateProvider((new WeightedStateProvider()).add(Blocks.CAVE_VINES_HEAD.defaultBlockState(), 4).add((BlockState)Blocks.CAVE_VINES_HEAD.defaultBlockState().setValue(CaveVinesBodyBlock.BERRIES, true), 1), CaveVinesHeadBlock.AGE, UniformInt.of(17, 8));
+        CAVE_VINES_BODY_PROVIDER = (new WeightedStateProvider()).add(Blocks.CAVE_VINES_PLANT.defaultBlockState(), 4).add((BlockState)Blocks.CAVE_VINES_PLANT.defaultBlockState().setValue(CaveVinesPlantBlock.BERRIES, true), 1);
+        CAVE_VINES_HEAD_PROVIDER = new RandomizedIntStateProvider((new WeightedStateProvider()).add(Blocks.CAVE_VINES.defaultBlockState(), 4).add((BlockState)Blocks.CAVE_VINES.defaultBlockState().setValue(CaveVinesPlantBlock.BERRIES, true), 1), CaveVinesBlock.AGE, UniformInt.of(17, 8));
         CAVE_VINE = register("cave_vine", Feature.GROWING_PLANT.configured(new GrowingPlantConfiguration((new WeightedList()).add(UniformInt.of(1, 19), 2).add(UniformInt.of(1, 2), 3).add(UniformInt.of(1, 6), 10), Direction.DOWN, CAVE_VINES_BODY_PROVIDER, CAVE_VINES_HEAD_PROVIDER, false)));
         CAVE_VINE_IN_MOSS = register("cave_vine_in_moss", Feature.GROWING_PLANT.configured(new GrowingPlantConfiguration((new WeightedList()).add(UniformInt.of(1, 3), 5).add(UniformInt.of(2, 6), 1), Direction.DOWN, CAVE_VINES_BODY_PROVIDER, CAVE_VINES_HEAD_PROVIDER, false)));
         CAVE_VINES = register("cave_vines", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)CAVE_VINE.decorated(FeatureDecorator.CAVE_SURFACE.configured(new CaveDecoratorConfiguration(CaveSurface.CEILING, 12))).range(Features.Decorators.RANGE_BOTTOM_TO_60)).squared()).count(60));
@@ -614,7 +619,15 @@ public class Features {
             return MOSS_VEGETATION;
         }, CaveSurface.FLOOR, UniformInt.fixed(1), 0.0F, 5, 0.8F, UniformInt.of(1, 2), 0.0F)));
         LUSH_CAVES_VEGETATION = register("lush_caves_vegetation", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)MOSS_PATCH.decorated(FeatureDecorator.CAVE_SURFACE.configured(new CaveDecoratorConfiguration(CaveSurface.FLOOR, 12))).range(Features.Decorators.RANGE_BOTTOM_TO_60)).squared()).count(40));
-        DRIPLEAF = register("dripleaf", Feature.RANDOM_SELECTOR.configured(new RandomFeatureConfiguration(ImmutableList.of(new WeightedConfiguredFeature(Feature.SIMPLE_BLOCK.configured(new SimpleBlockConfiguration(new SimpleStateProvider(Blocks.SMALL_DRIPLEAF.defaultBlockState()))), 0.5F), new WeightedConfiguredFeature(makeDripleaf(Direction.EAST), 0.25F), new WeightedConfiguredFeature(makeDripleaf(Direction.SOUTH), 0.33333334F), new WeightedConfiguredFeature(makeDripleaf(Direction.WEST), 0.5F)), makeDripleaf(Direction.NORTH))));
+        DRIPLEAF = register("dripleaf", Feature.SIMPLE_RANDOM_SELECTOR.configured(new SimpleRandomFeatureConfiguration(ImmutableList.of(Features::makeSmallDripleaf, () -> {
+            return makeDripleaf(Direction.EAST);
+        }, () -> {
+            return makeDripleaf(Direction.WEST);
+        }, () -> {
+            return makeDripleaf(Direction.SOUTH);
+        }, () -> {
+            return makeDripleaf(Direction.NORTH);
+        }))));
         CLAY_WITH_DRIPLEAVES = register("clay_with_dripleaves", Feature.VEGETATION_PATCH.configured(new VegetationPatchConfiguration(BlockTags.LUSH_GROUND_REPLACEABLE.getName(), new SimpleStateProvider(Blocks.CLAY.defaultBlockState()), () -> {
             return DRIPLEAF;
         }, CaveSurface.FLOOR, UniformInt.fixed(3), 0.8F, 2, 0.05F, UniformInt.of(4, 3), 0.7F)));
@@ -766,6 +779,14 @@ public class Features {
         protected static final BlockState SMOOTH_BASALT;
         protected static final BlockState TUFF;
         protected static final BlockState SPORE_BLOSSOM;
+        protected static final BlockState SMALL_DRIPLEAF_EAST;
+        protected static final BlockState SMALL_DRIPLEAF_WEST;
+        protected static final BlockState SMALL_DRIPLEAF_NORTH;
+        protected static final BlockState SMALL_DRIPLEAF_SOUTH;
+        protected static final BlockState BIG_DRIPLEAF_EAST;
+        protected static final BlockState BIG_DRIPLEAF_WEST;
+        protected static final BlockState BIG_DRIPLEAF_NORTH;
+        protected static final BlockState BIG_DRIPLEAF_SOUTH;
 
         static {
             GRASS = Blocks.GRASS.defaultBlockState();
@@ -866,6 +887,14 @@ public class Features {
             SMOOTH_BASALT = Blocks.SMOOTH_BASALT.defaultBlockState();
             TUFF = Blocks.TUFF.defaultBlockState();
             SPORE_BLOSSOM = Blocks.SPORE_BLOSSOM.defaultBlockState();
+            SMALL_DRIPLEAF_EAST = (BlockState)Blocks.SMALL_DRIPLEAF.defaultBlockState().setValue(SmallDripleafBlock.FACING, Direction.EAST);
+            SMALL_DRIPLEAF_WEST = (BlockState)Blocks.SMALL_DRIPLEAF.defaultBlockState().setValue(SmallDripleafBlock.FACING, Direction.WEST);
+            SMALL_DRIPLEAF_NORTH = (BlockState)Blocks.SMALL_DRIPLEAF.defaultBlockState().setValue(SmallDripleafBlock.FACING, Direction.NORTH);
+            SMALL_DRIPLEAF_SOUTH = (BlockState)Blocks.SMALL_DRIPLEAF.defaultBlockState().setValue(SmallDripleafBlock.FACING, Direction.SOUTH);
+            BIG_DRIPLEAF_EAST = (BlockState)Blocks.BIG_DRIPLEAF.defaultBlockState().setValue(BigDripleafBlock.FACING, Direction.EAST);
+            BIG_DRIPLEAF_WEST = (BlockState)Blocks.BIG_DRIPLEAF.defaultBlockState().setValue(BigDripleafBlock.FACING, Direction.WEST);
+            BIG_DRIPLEAF_NORTH = (BlockState)Blocks.BIG_DRIPLEAF.defaultBlockState().setValue(BigDripleafBlock.FACING, Direction.NORTH);
+            BIG_DRIPLEAF_SOUTH = (BlockState)Blocks.BIG_DRIPLEAF.defaultBlockState().setValue(BigDripleafBlock.FACING, Direction.SOUTH);
         }
     }
 

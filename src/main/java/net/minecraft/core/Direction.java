@@ -408,7 +408,7 @@ public enum Direction implements StringRepresentable {
             }
         };
 
-        private static final Axis[] VALUES = values();
+        public static final Axis[] VALUES = values();
         public static final Codec<Axis> CODEC = StringRepresentable.fromEnum(Axis::values, Axis::byName);
         private static final Map<String, Axis> BY_NAME = (Map)Arrays.stream(VALUES).collect(Collectors.toMap(Axis::getName, (axis) -> {
             return axis;

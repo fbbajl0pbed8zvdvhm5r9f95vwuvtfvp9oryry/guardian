@@ -5,6 +5,8 @@ import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.collect.Table;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +36,7 @@ public abstract class AbstractContainerMenu {
     private final List<DataSlot> dataSlots = Lists.newArrayList();
     private ItemStack carried;
     private final NonNullList<ItemStack> remoteSlots;
+    private final IntList remoteDataSlots;
     private ItemStack remoteCarried;
     @Nullable
     private final MenuType<?> menuType;
@@ -49,6 +52,7 @@ public abstract class AbstractContainerMenu {
     protected AbstractContainerMenu(@Nullable MenuType<?> menuType, int i) {
         this.carried = ItemStack.EMPTY;
         this.remoteSlots = NonNullList.create();
+        this.remoteDataSlots = new IntArrayList();
         this.remoteCarried = ItemStack.EMPTY;
         this.quickcraftType = -1;
         this.quickcraftSlots = Sets.newHashSet();
@@ -95,6 +99,7 @@ public abstract class AbstractContainerMenu {
 
     protected DataSlot addDataSlot(DataSlot dataSlot) {
         this.dataSlots.add(dataSlot);
+        this.remoteDataSlots.add(0);
         return dataSlot;
     }
 
@@ -118,16 +123,22 @@ public abstract class AbstractContainerMenu {
     }
 
     public void sendAllDataToRemote() {
-        int i = 0;
+        int k = 0;
 
-        for(int j = this.slots.size(); i < j; ++i) {
-            this.remoteSlots.set(i, ((Slot)this.slots.get(i)).getItem().copy());
+        int l;
+        for(l = this.slots.size(); k < l; ++k) {
+            this.remoteSlots.set(k, ((Slot)this.slots.get(k)).getItem().copy());
         }
 
         this.remoteCarried = this.getCarried().copy();
+        k = 0;
+
+        for(l = this.dataSlots.size(); k < l; ++k) {
+            this.remoteDataSlots.set(k, ((DataSlot)this.dataSlots.get(k)).get());
+        }
+
         if (this.synchronizer != null) {
-            int[] is = this.dataSlots.stream().mapToInt(DataSlot::get).toArray();
-            this.synchronizer.sendInitialData(this, this.remoteSlots, this.remoteCarried, is);
+            this.synchronizer.sendInitialData(this, this.remoteSlots, this.remoteCarried, this.remoteDataSlots.toIntArray());
         }
 
     }
@@ -164,19 +175,17 @@ public abstract class AbstractContainerMenu {
 
         for(j = 0; j < this.dataSlots.size(); ++j) {
             DataSlot dataSlot = (DataSlot)this.dataSlots.get(j);
+            int k = dataSlot.get();
             if (dataSlot.checkAndClearUpdateFlag()) {
-                int k = dataSlot.get();
                 Iterator var4 = this.containerListeners.iterator();
 
                 while(var4.hasNext()) {
                     ContainerListener containerListener = (ContainerListener)var4.next();
                     containerListener.dataChanged(this, j, k);
                 }
-
-                if (!this.suppressRemoteUpdates && this.synchronizer != null) {
-                    this.synchronizer.sendDataChange(this, j, k);
-                }
             }
+
+            this.synchronizeDataSlotToRemote(j, k);
         }
 
     }
@@ -204,6 +213,19 @@ public abstract class AbstractContainerMenu {
                 this.remoteSlots.set(i, itemStack3);
                 if (this.synchronizer != null) {
                     this.synchronizer.sendSlotChange(this, i, itemStack3);
+                }
+            }
+
+        }
+    }
+
+    private void synchronizeDataSlotToRemote(int i, int j) {
+        if (!this.suppressRemoteUpdates) {
+            int k = this.remoteDataSlots.getInt(i);
+            if (k != j) {
+                this.remoteDataSlots.set(i, j);
+                if (this.synchronizer != null) {
+                    this.synchronizer.sendDataChange(this, i, j);
                 }
             }
 
@@ -542,16 +564,16 @@ public abstract class AbstractContainerMenu {
         this.getSlot(i).set(itemStack);
     }
 
-    public void setData(int i, int j) {
-        ((DataSlot)this.dataSlots.get(i)).set(j);
-    }
-
     @Environment(EnvType.CLIENT)
     public void setAll(List<ItemStack> list) {
         for(int i = 0; i < list.size(); ++i) {
             this.getSlot(i).set((ItemStack)list.get(i));
         }
 
+    }
+
+    public void setData(int i, int j) {
+        ((DataSlot)this.dataSlots.get(i)).set(j);
     }
 
     public abstract boolean stillValid(Player var1);
@@ -649,11 +671,6 @@ public abstract class AbstractContainerMenu {
         return i & 3;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static int getQuickcraftMask(int i, int j) {
-        return i & 3 | (j & 3) << 2;
-    }
-
     public static boolean isValidQuickcraftType(int i, Player player) {
         if (i == 0) {
             return true;
@@ -662,6 +679,11 @@ public abstract class AbstractContainerMenu {
         } else {
             return i == 2 && player.getAbilities().instabuild;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int getQuickcraftMask(int i, int j) {
+        return i & 3 | (j & 3) << 2;
     }
 
     protected void resetQuickCraft() {

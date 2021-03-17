@@ -7,7 +7,6 @@ import com.mojang.datafixers.util.Function6;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +20,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.data.worldgen.Features;
 import net.minecraft.data.worldgen.StructureFeatures;
 import net.minecraft.resources.RegistryLookupCodec;
-import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.Biomes;
@@ -40,7 +38,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatur
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class FlatLevelGeneratorSettings implements LevelHeightAccessor {
+public class FlatLevelGeneratorSettings {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Codec<FlatLevelGeneratorSettings> CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(RegistryLookupCodec.create(Registry.BIOME_REGISTRY).forGetter((flatLevelGeneratorSettings) -> {
@@ -75,7 +73,7 @@ public class FlatLevelGeneratorSettings implements LevelHeightAccessor {
     private final StructureSettings structureSettings;
     private final List<FlatLayerInfo> layersInfo;
     private Supplier<Biome> biome;
-    private final BlockState[] layers;
+    private final List<BlockState> layers;
     private boolean voidGen;
     private boolean decoration;
     private boolean addLakes;
@@ -115,7 +113,7 @@ public class FlatLevelGeneratorSettings implements LevelHeightAccessor {
         this.biome = () -> {
             return (Biome)registry.getOrThrow(Biomes.PLAINS);
         };
-        this.layers = new BlockState[this.getHeight()];
+        this.layers = Lists.newArrayList();
     }
 
     @Environment(EnvType.CLIENT)
@@ -172,12 +170,13 @@ public class FlatLevelGeneratorSettings implements LevelHeightAccessor {
 
         boolean bl = (!this.voidGen || this.biomes.getResourceKey(biome).equals(Optional.of(Biomes.THE_VOID))) && this.decoration;
         int i;
+        List list3;
         if (bl) {
-            List<List<Supplier<ConfiguredFeature<?, ?>>>> list = biomeGenerationSettings.features();
+            list3 = biomeGenerationSettings.features();
 
-            for(i = 0; i < list.size(); ++i) {
+            for(i = 0; i < list3.size(); ++i) {
                 if (i != GenerationStep.Decoration.UNDERGROUND_STRUCTURES.ordinal() && i != GenerationStep.Decoration.SURFACE_STRUCTURES.ordinal()) {
-                    List<Supplier<ConfiguredFeature<?, ?>>> list2 = (List)list.get(i);
+                    List<Supplier<ConfiguredFeature<?, ?>>> list2 = (List)list3.get(i);
                     Iterator var8 = list2.iterator();
 
                     while(var8.hasNext()) {
@@ -188,14 +187,13 @@ public class FlatLevelGeneratorSettings implements LevelHeightAccessor {
             }
         }
 
-        BlockState[] blockStates = this.getLayers();
+        list3 = this.getLayers();
 
-        for(i = 0; i < blockStates.length; ++i) {
-            BlockState blockState = blockStates[i];
-            if (blockState != null && !Heightmap.Types.MOTION_BLOCKING.isOpaque().test(blockState)) {
-                this.layers[i] = null;
-                int k = this.getMinBuildHeight() + i;
-                builder.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, Feature.FILL_LAYER.configured(new LayerConfiguration(k, blockState)));
+        for(i = 0; i < list3.size(); ++i) {
+            BlockState blockState = (BlockState)list3.get(i);
+            if (!Heightmap.Types.MOTION_BLOCKING.isOpaque().test(blockState)) {
+                list3.set(i, (Object)null);
+                builder.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, Feature.FILL_LAYER.configured(new LayerConfiguration(i, blockState)));
             }
         }
 
@@ -219,35 +217,25 @@ public class FlatLevelGeneratorSettings implements LevelHeightAccessor {
         this.biome = supplier;
     }
 
-    public BlockState[] getLayers() {
+    public List<BlockState> getLayers() {
         return this.layers;
     }
 
     public void updateLayers() {
-        Arrays.fill(this.layers, 0, this.layers.length, (Object)null);
-        int i = this.getMinBuildHeight();
+        this.layers.clear();
+        Iterator var1 = this.layersInfo.iterator();
 
-        FlatLayerInfo flatLayerInfo;
-        for(Iterator var2 = this.layersInfo.iterator(); var2.hasNext(); i += flatLayerInfo.getHeight()) {
-            flatLayerInfo = (FlatLayerInfo)var2.next();
-            flatLayerInfo.setStart(i);
-        }
+        while(var1.hasNext()) {
+            FlatLayerInfo flatLayerInfo = (FlatLayerInfo)var1.next();
 
-        this.voidGen = true;
-        Iterator var5 = this.layersInfo.iterator();
-
-        while(var5.hasNext()) {
-            FlatLayerInfo flatLayerInfo2 = (FlatLayerInfo)var5.next();
-
-            for(int j = flatLayerInfo2.getStart(); j < flatLayerInfo2.getStart() + flatLayerInfo2.getHeight(); ++j) {
-                BlockState blockState = flatLayerInfo2.getBlockState();
-                if (!blockState.is(Blocks.AIR)) {
-                    this.voidGen = false;
-                    this.layers[this.getLayerIndex(j)] = blockState;
-                }
+            for(int i = 0; i < flatLayerInfo.getHeight(); ++i) {
+                this.layers.add(flatLayerInfo.getBlockState());
             }
         }
 
+        this.voidGen = this.layers.stream().anyMatch((blockState) -> {
+            return !blockState.is(Blocks.AIR);
+        });
     }
 
     public static FlatLevelGeneratorSettings getDefault(Registry<Biome> registry) {
@@ -261,18 +249,6 @@ public class FlatLevelGeneratorSettings implements LevelHeightAccessor {
         flatLevelGeneratorSettings.getLayersInfo().add(new FlatLayerInfo(1, Blocks.GRASS_BLOCK));
         flatLevelGeneratorSettings.updateLayers();
         return flatLevelGeneratorSettings;
-    }
-
-    public int getLayerIndex(int i) {
-        return i - this.getMinBuildHeight();
-    }
-
-    public int getMinBuildHeight() {
-        return 0;
-    }
-
-    public int getHeight() {
-        return 256;
     }
 }
 

@@ -64,7 +64,7 @@ public class DebugCommand {
         } else {
             ProfileResults profileResults = minecraftServer.finishProfiling();
             File file = new File(minecraftServer.getFile("debug"), "profile-results-" + (new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date()) + ".txt");
-            profileResults.saveResults(file);
+            profileResults.saveResults(file.toPath());
             float f = (float)profileResults.getNanoDuration() / 1.0E9F;
             float g = (float)profileResults.getTickDuration() / f;
             commandSourceStack.sendSuccess(new TranslatableComponent("commands.debug.stopped", new Object[]{String.format(Locale.ROOT, "%.2f", f), profileResults.getTickDuration(), String.format("%.2f", g)}), true);

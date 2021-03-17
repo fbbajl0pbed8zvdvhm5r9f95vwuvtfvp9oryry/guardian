@@ -143,6 +143,18 @@ public class ChunkRenderDispatcher {
         return String.format("pC: %03d, pU: %02d, aB: %02d", this.toBatchCount, this.toUpload.size(), this.freeBufferCount);
     }
 
+    public int getToBatchCount() {
+        return this.toBatchCount;
+    }
+
+    public int getToUpload() {
+        return this.toUpload.size();
+    }
+
+    public int getFreeBufferCount() {
+        return this.freeBufferCount;
+    }
+
     public void setCamera(Vec3 vec3) {
         this.camera = vec3;
     }
@@ -256,6 +268,7 @@ public class ChunkRenderDispatcher {
 
     @Environment(EnvType.CLIENT)
     public class RenderChunk {
+        public final int index;
         public final AtomicReference<CompiledChunk> compiled;
         @Nullable
         private RebuildTask lastRebuildTask;
@@ -270,7 +283,7 @@ public class ChunkRenderDispatcher {
         private final BlockPos.MutableBlockPos[] relativeOrigins;
         private boolean playerChanged;
 
-        public RenderChunk() {
+        public RenderChunk(int i) {
             this.compiled = new AtomicReference(ChunkRenderDispatcher.CompiledChunk.UNCOMPILED);
             this.globalBlockEntities = Sets.newHashSet();
             this.buffers = (Map)RenderType.chunkBufferLayers().stream().collect(Collectors.toMap((renderType) -> {
@@ -287,6 +300,7 @@ public class ChunkRenderDispatcher {
                 }
 
             });
+            this.index = i;
         }
 
         private boolean doesChunkExistAt(BlockPos blockPos) {

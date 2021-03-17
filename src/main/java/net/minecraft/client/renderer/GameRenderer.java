@@ -683,14 +683,14 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
 
             CrashReport crashReport2;
             CrashReportCategory crashReportCategory2;
-            if (this.minecraft.overlay != null) {
+            if (this.minecraft.getOverlay() != null) {
                 try {
-                    this.minecraft.overlay.render(poseStack2, i, j, this.minecraft.getDeltaFrameTime());
+                    this.minecraft.getOverlay().render(poseStack2, i, j, this.minecraft.getDeltaFrameTime());
                 } catch (Throwable var15) {
                     crashReport2 = CrashReport.forThrowable(var15, "Rendering overlay");
                     crashReportCategory2 = crashReport2.addCategory("Overlay render details");
                     crashReportCategory2.setDetail("Overlay name", () -> {
-                        return this.minecraft.overlay.getClass().getCanonicalName();
+                        return this.minecraft.getOverlay().getClass().getCanonicalName();
                     });
                     throw new ReportedException(crashReport2);
                 }
@@ -902,6 +902,7 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
         RenderSystem.setShaderColor(g, h, k, 1.0F);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, NAUSEA_LOCATION);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();

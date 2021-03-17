@@ -432,7 +432,7 @@ public class ShaderInstance implements Shader, AutoCloseable {
             String string2 = uniform.getName();
             int m = Uniform.glGetUniformLocation(this.programId, string2);
             if (m == -1) {
-                LOGGER.warn((String)"Could not find uniform named {} in the specified shader program.", (Object)string2);
+                LOGGER.warn((String)"Shader {} could not find uniform named {} in the specified shader program.", (Object)this.name, (Object)string2);
             } else {
                 this.uniformLocations.add(m);
                 uniform.setLocation(m);

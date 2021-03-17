@@ -3,14 +3,17 @@ package net.minecraft.world.level.block;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.util.Pair;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -40,7 +43,7 @@ public class MultifaceBlock extends Block {
     private static final VoxelShape SOUTH_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
     private static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION;
     private static final Map<Direction, VoxelShape> SHAPE_BY_DIRECTION;
-    private static final Direction[] DIRECTIONS;
+    protected static final Direction[] DIRECTIONS;
     private final ImmutableMap<BlockState, VoxelShape> shapesCache;
     private final boolean canRotate;
     private final boolean canMirrorX;
@@ -115,7 +118,7 @@ public class MultifaceBlock extends Block {
     }
 
     @Nullable
-    public BlockState getStateForPlacement(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, Direction direction) {
+    public BlockState getStateForPlacement(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
         if (!this.isFaceSupported(direction)) {
             return null;
         } else {
@@ -133,7 +136,7 @@ public class MultifaceBlock extends Block {
             }
 
             BlockPos blockPos2 = blockPos.relative(direction);
-            return canAttachTo(levelAccessor, direction, blockPos2, levelAccessor.getBlockState(blockPos2)) ? (BlockState)blockState4.setValue(getFaceProperty(direction), true) : null;
+            return canAttachTo(blockGetter, direction, blockPos2, blockGetter.getBlockState(blockPos2)) ? (BlockState)blockState4.setValue(getFaceProperty(direction), true) : null;
         }
     }
 
@@ -191,25 +194,54 @@ public class MultifaceBlock extends Block {
     }
 
     public boolean spreadFromFaceTowardDirection(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, Direction direction, Direction direction2) {
-        if (direction2.getAxis() != direction.getAxis() && hasFace(blockState, direction) && !hasFace(blockState, direction2)) {
-            if (this.spreadToFace(levelAccessor, blockPos, direction2)) {
-                return true;
-            } else {
-                return this.spreadToFace(levelAccessor, blockPos.relative(direction2), direction) ? true : this.spreadToFace(levelAccessor, blockPos.relative(direction2).relative(direction), direction2.getOpposite());
-            }
+        Optional<Pair<BlockPos, Direction>> optional = this.getSpreadFromFaceTowardDirection(blockState, levelAccessor, blockPos, direction, direction2);
+        if (optional.isPresent()) {
+            Pair<BlockPos, Direction> pair = (Pair)optional.get();
+            return this.spreadToFace(levelAccessor, (BlockPos)pair.getFirst(), (Direction)pair.getSecond());
         } else {
             return false;
         }
     }
 
-    private boolean spreadToFace(LevelAccessor levelAccessor, BlockPos blockPos, Direction direction) {
-        BlockState blockState = levelAccessor.getBlockState(blockPos);
+    protected boolean canSpread(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
+        return Stream.of(DIRECTIONS).anyMatch((direction2) -> {
+            return this.getSpreadFromFaceTowardDirection(blockState, blockGetter, blockPos, direction, direction2).isPresent();
+        });
+    }
+
+    private Optional<Pair<BlockPos, Direction>> getSpreadFromFaceTowardDirection(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction, Direction direction2) {
+        if (direction2.getAxis() != direction.getAxis() && hasFace(blockState, direction) && !hasFace(blockState, direction2)) {
+            if (this.canSpreadToFace(blockGetter, blockPos, direction2)) {
+                return Optional.of(Pair.of(blockPos, direction2));
+            } else {
+                BlockPos blockPos2 = blockPos.relative(direction2);
+                if (this.canSpreadToFace(blockGetter, blockPos2, direction)) {
+                    return Optional.of(Pair.of(blockPos2, direction));
+                } else {
+                    BlockPos blockPos3 = blockPos2.relative(direction);
+                    Direction direction3 = direction2.getOpposite();
+                    return this.canSpreadToFace(blockGetter, blockPos3, direction3) ? Optional.of(Pair.of(blockPos3, direction3)) : Optional.empty();
+                }
+            }
+        } else {
+            return Optional.empty();
+        }
+    }
+
+    private boolean canSpreadToFace(BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
+        BlockState blockState = blockGetter.getBlockState(blockPos);
         if (!this.canSpreadInto(blockState)) {
             return false;
         } else {
-            BlockState blockState2 = this.getStateForPlacement(blockState, levelAccessor, blockPos, direction);
-            return blockState2 != null ? levelAccessor.setBlock(blockPos, blockState2, 2) : false;
+            BlockState blockState2 = this.getStateForPlacement(blockState, blockGetter, blockPos, direction);
+            return blockState2 != null;
         }
+    }
+
+    private boolean spreadToFace(LevelAccessor levelAccessor, BlockPos blockPos, Direction direction) {
+        BlockState blockState = levelAccessor.getBlockState(blockPos);
+        BlockState blockState2 = this.getStateForPlacement(blockState, levelAccessor, blockPos, direction);
+        return blockState2 != null ? levelAccessor.setBlock(blockPos, blockState2, 2) : false;
     }
 
     private boolean canSpreadInto(BlockState blockState) {

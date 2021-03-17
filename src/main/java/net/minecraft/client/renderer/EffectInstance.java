@@ -346,7 +346,7 @@ public class EffectInstance implements Effect, AutoCloseable {
             String string2 = uniform.getName();
             int l = Uniform.glGetUniformLocation(this.programId, string2);
             if (l == -1) {
-                LOGGER.warn((String)"Could not find uniform named {} in the specified shader program.", (Object)string2);
+                LOGGER.warn((String)"Shader {} could not find uniform named {} in the specified shader program.", (Object)this.name, (Object)string2);
             } else {
                 this.uniformLocations.add(l);
                 uniform.setLocation(l);
