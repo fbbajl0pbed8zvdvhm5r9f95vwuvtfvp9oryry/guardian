@@ -186,21 +186,26 @@ public class FogRenderer {
         FogType fogType = camera.getFluidInCamera();
         Entity entity = camera.getEntity();
         if (fogType == FogType.WATER) {
-            float g = 1.0F;
-            g = 0.05F;
+            float g = f;
+            LocalPlayer localPlayer = (LocalPlayer)entity;
             if (entity instanceof LocalPlayer) {
-                LocalPlayer localPlayer = (LocalPlayer)entity;
-                g -= localPlayer.getWaterVision() * localPlayer.getWaterVision() * 0.03F;
+                g *= Math.max(0.25F, localPlayer.getWaterVision());
                 Biome biome = localPlayer.level.getBiome(localPlayer.blockPosition());
                 if (biome.getBiomeCategory() == Biome.BiomeCategory.SWAMP) {
-                    g += 0.005F;
+                    g *= 0.85F;
                 }
             }
+
+            RenderSystem.setShaderFogStart(-8.0F);
+            RenderSystem.setShaderFogEnd(g * 0.5F);
         } else {
             float h;
             float i;
             if (fogType == FogType.LAVA) {
-                if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.FIRE_RESISTANCE)) {
+                if (entity.isSpectator()) {
+                    h = -8.0F;
+                    i = f * 0.5F;
+                } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.FIRE_RESISTANCE)) {
                     h = 0.0F;
                     i = 3.0F;
                 } else {
@@ -208,18 +213,23 @@ public class FogRenderer {
                     i = 1.0F;
                 }
             } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.BLINDNESS)) {
-                int l = ((LivingEntity)entity).getEffect(MobEffects.BLINDNESS).getDuration();
-                float m = Mth.lerp(Math.min(1.0F, l / 20.0F), f, 5.0F);
+                int n = ((LivingEntity)entity).getEffect(MobEffects.BLINDNESS).getDuration();
+                float o = Mth.lerp(Math.min(1.0F, n / 20.0F), f, 5.0F);
                 if (fogMode == FogRenderer.FogMode.FOG_SKY) {
                     h = 0.0F;
-                    i = m * 0.8F;
+                    i = o * 0.8F;
                 } else {
-                    h = m * 0.25F;
-                    i = m;
+                    h = o * 0.25F;
+                    i = o;
                 }
             } else if (fogType == FogType.POWDER_SNOW) {
-                h = 0.0F;
-                i = 2.0F;
+                if (entity.isSpectator()) {
+                    h = -8.0F;
+                    i = f * 0.5F;
+                } else {
+                    h = 0.0F;
+                    i = 2.0F;
+                }
             } else if (bl) {
                 h = f * 0.05F;
                 i = Math.min(f, 192.0F) * 0.5F;

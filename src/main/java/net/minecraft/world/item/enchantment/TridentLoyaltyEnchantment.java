@@ -21,10 +21,5 @@ public class TridentLoyaltyEnchantment extends Enchantment {
     public int getMaxLevel() {
         return 3;
     }
-
-    @Override
-    public boolean checkCompatibility(Enchantment enchantment) {
-        return super.checkCompatibility(enchantment);
-    }
 }
 

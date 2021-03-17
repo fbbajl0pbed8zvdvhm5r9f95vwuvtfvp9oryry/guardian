@@ -122,13 +122,13 @@ public class LevelSummary implements Comparable<LevelSummary> {
         return this.locked;
     }
 
-    public boolean isPreWorldheight() {
+    public boolean isIncompatibleWorldHeight() {
         return this.levelVersion.minecraftVersion() <= 2692;
     }
 
     @Environment(EnvType.CLIENT)
     public boolean isDisabled() {
-        return this.isLocked() || this.isPreWorldheight();
+        return this.isLocked() || this.isIncompatibleWorldHeight();
     }
 
     @Environment(EnvType.CLIENT)
@@ -146,7 +146,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
             return new TranslatableComponent("selectWorld.locked").withStyle(ChatFormatting.RED);
         }
 
-        if (this.isPreWorldheight()) {
+        if (this.isIncompatibleWorldHeight()) {
             return new TranslatableComponent("selectWorld.pre_worldheight").withStyle(ChatFormatting.RED);
         }
 
