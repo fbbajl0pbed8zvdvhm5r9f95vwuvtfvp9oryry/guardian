@@ -20,7 +20,7 @@ import net.minecraft.item.FishingRodItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
@@ -175,7 +175,7 @@ public class ModelPredicateProviderRegistry {
                         } else if (entity2 instanceof ItemFrameEntity) {
                             e = this.getItemFrameAngleOffset((ItemFrameEntity)entity2);
                         } else if (entity2 instanceof ItemEntity) {
-                            e = 180.0F - ((ItemEntity)entity2).method_27314(0.5F) / (float) (Math.PI * 2) * 360.0F;
+                            e = 180.0F - ((ItemEntity)entity2).getRotation(0.5F) / (float) (Math.PI * 2) * 360.0F;
                         } else if (entity != null) {
                             e = entity.bodyYaw;
                         }
@@ -214,7 +214,7 @@ public class ModelPredicateProviderRegistry {
                 }
 
                 @Nullable
-                private BlockPos getLodestonePos(World world, CompoundTag tag) {
+                private BlockPos getLodestonePos(World world, NbtCompound tag) {
                     boolean bl = tag.contains("LodestonePos");
                     boolean bl2 = tag.contains("LodestoneDimension");
                     if (bl && bl2) {

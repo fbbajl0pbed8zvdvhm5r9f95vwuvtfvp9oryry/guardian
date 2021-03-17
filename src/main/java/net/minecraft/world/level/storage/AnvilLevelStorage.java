@@ -8,10 +8,10 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.resource.DataPackSettings;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.ProgressListener;
@@ -34,14 +34,14 @@ import org.apache.logging.log4j.Logger;
 public class AnvilLevelStorage {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    static boolean convertLevel(LevelStorage.Session session, ProgressListener progressListener) {
+    static boolean convertLevel(LevelStorage.Session storageSession, ProgressListener progressListener) {
         progressListener.progressStagePercentage(0);
         List<File> list = Lists.newArrayList();
         List<File> list2 = Lists.newArrayList();
         List<File> list3 = Lists.newArrayList();
-        File file = session.getWorldDirectory(World.OVERWORLD);
-        File file2 = session.getWorldDirectory(World.NETHER);
-        File file3 = session.getWorldDirectory(World.END);
+        File file = storageSession.getWorldDirectory(World.OVERWORLD);
+        File file2 = storageSession.getWorldDirectory(World.NETHER);
+        File file3 = storageSession.getWorldDirectory(World.END);
         LOGGER.info("Scanning folders...");
         addRegionFiles(file, list);
         if (file2.exists()) {
@@ -55,8 +55,8 @@ public class AnvilLevelStorage {
         int i = list.size() + list2.size() + list3.size();
         LOGGER.info("Total conversion count is {}", i);
         DynamicRegistryManager.Impl impl = DynamicRegistryManager.create();
-        RegistryOps<Tag> registryOps = RegistryOps.of(NbtOps.INSTANCE, ResourceManager.Empty.INSTANCE, impl);
-        SaveProperties saveProperties = session.readLevelProperties(registryOps, DataPackSettings.SAFE_MODE);
+        RegistryOps<NbtElement> registryOps = RegistryOps.of(NbtOps.INSTANCE, ResourceManager.Empty.INSTANCE, impl);
+        SaveProperties saveProperties = storageSession.readLevelProperties(registryOps, DataPackSettings.SAFE_MODE);
         long l = saveProperties != null ? saveProperties.getGeneratorOptions().getSeed() : 0L;
         Registry<Biome> registry = impl.get(Registry.BIOME_KEY);
         BiomeSource biomeSource;
@@ -79,13 +79,13 @@ public class AnvilLevelStorage {
             i,
             progressListener
         );
-        makeMcrLevelDatBackup(session);
-        session.backupLevelDataFile(impl, saveProperties);
+        makeMcrLevelDatBackup(storageSession);
+        storageSession.backupLevelDataFile(impl, saveProperties);
         return true;
     }
 
-    private static void makeMcrLevelDatBackup(LevelStorage.Session session) {
-        File file = session.getDirectory(WorldSavePath.LEVEL_DAT).toFile();
+    private static void makeMcrLevelDatBackup(LevelStorage.Session storageSession) {
+        File file = storageSession.getDirectory(WorldSavePath.LEVEL_DAT).toFile();
         if (!file.exists()) {
             LOGGER.warn("Unable to create level.dat_mcr backup");
         } else {
@@ -97,10 +97,16 @@ public class AnvilLevelStorage {
     }
 
     private static void convertRegions(
-        DynamicRegistryManager.Impl impl, File file, Iterable<File> iterable, BiomeSource biomeSource, int i, int j, ProgressListener progressListener
+        DynamicRegistryManager.Impl registryManager,
+        File directory,
+        Iterable<File> files,
+        BiomeSource biomeSource,
+        int i,
+        int j,
+        ProgressListener progressListener
     ) {
-        for (File file2 : iterable) {
-            convertRegion(impl, file, file2, biomeSource, i, j, progressListener);
+        for (File file : files) {
+            convertRegion(registryManager, directory, file, biomeSource, i, j, progressListener);
             i++;
             int k = (int)Math.round(100.0 * i / j);
             progressListener.progressStagePercentage(k);
@@ -108,40 +114,40 @@ public class AnvilLevelStorage {
     }
 
     private static void convertRegion(
-        DynamicRegistryManager.Impl impl, File file, File file2, BiomeSource biomeSource, int i, int j, ProgressListener progressListener
+        DynamicRegistryManager.Impl registryManager, File directory, File file, BiomeSource biomeSource, int i, int j, ProgressListener progressListener
     ) {
-        String string = file2.getName();
+        String string = file.getName();
 
         try (
-            RegionFile regionFile = new RegionFile(file2, file, true);
-            RegionFile regionFile2 = new RegionFile(new File(file, string.substring(0, string.length() - ".mcr".length()) + ".mca"), file, true);
+            RegionFile regionFile = new RegionFile(file, directory, true);
+            RegionFile regionFile2 = new RegionFile(new File(directory, string.substring(0, string.length() - ".mcr".length()) + ".mca"), directory, true);
         ) {
             for (int k = 0; k < 32; k++) {
                 for (int l = 0; l < 32; l++) {
                     ChunkPos chunkPos = new ChunkPos(k, l);
                     if (regionFile.hasChunk(chunkPos) && !regionFile2.hasChunk(chunkPos)) {
-                        CompoundTag compoundTag;
+                        NbtCompound nbtCompound;
                         try (DataInputStream dataInputStream = regionFile.getChunkInputStream(chunkPos)) {
                             if (dataInputStream == null) {
                                 LOGGER.warn("Failed to fetch input stream for chunk {}", chunkPos);
                                 continue;
                             }
 
-                            compoundTag = NbtIo.read(dataInputStream);
+                            nbtCompound = NbtIo.read(dataInputStream);
                         } catch (IOException iOException) {
                             LOGGER.warn("Failed to read data for chunk {}", chunkPos, iOException);
                             continue;
                         }
 
-                        CompoundTag compoundTag4 = compoundTag.getCompound("Level");
-                        AlphaChunkIo.AlphaChunk alphaChunk = AlphaChunkIo.readAlphaChunk(compoundTag4);
-                        CompoundTag compoundTag5 = new CompoundTag();
-                        CompoundTag compoundTag6 = new CompoundTag();
-                        compoundTag5.put("Level", compoundTag6);
-                        AlphaChunkIo.convertAlphaChunk(impl, alphaChunk, compoundTag6, biomeSource);
+                        NbtCompound nbtCompound4 = nbtCompound.getCompound("Level");
+                        AlphaChunkIo.AlphaChunk alphaChunk = AlphaChunkIo.readAlphaChunk(nbtCompound4);
+                        NbtCompound nbtCompound5 = new NbtCompound();
+                        NbtCompound nbtCompound6 = new NbtCompound();
+                        nbtCompound5.put("Level", nbtCompound6);
+                        AlphaChunkIo.convertAlphaChunk(registryManager, alphaChunk, nbtCompound6, biomeSource);
 
                         try (DataOutputStream dataOutputStream = regionFile2.getChunkOutputStream(chunkPos)) {
-                            NbtIo.write(compoundTag5, dataOutputStream);
+                            NbtIo.write(nbtCompound5, dataOutputStream);
                         }
                     }
                 }
@@ -153,15 +159,15 @@ public class AnvilLevelStorage {
                 }
             }
         } catch (IOException iOException2) {
-            LOGGER.error("Failed to upgrade region file {}", file2, iOException2);
+            LOGGER.error("Failed to upgrade region file {}", file, iOException2);
         }
     }
 
-    private static void addRegionFiles(File file, Collection<File> collection) {
-        File file2 = new File(file, "region");
-        File[] files = file2.listFiles((filex, string) -> string.endsWith(".mcr"));
-        if (files != null) {
-            Collections.addAll(collection, files);
+    private static void addRegionFiles(File worldDirectory, Collection<File> files) {
+        File file = new File(worldDirectory, "region");
+        File[] files2 = file.listFiles((filex, string) -> string.endsWith(".mcr"));
+        if (files2 != null) {
+            Collections.addAll(files, files2);
         }
     }
 }

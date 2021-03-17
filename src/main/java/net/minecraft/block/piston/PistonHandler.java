@@ -51,7 +51,7 @@ public class PistonHandler {
 
             for (int i = 0; i < this.movedBlocks.size(); i++) {
                 BlockPos blockPos = this.movedBlocks.get(i);
-                if (isBlockSticky(this.world.getBlockState(blockPos)) && !this.canMoveAdjacentBlock(blockPos)) {
+                if (isBlockSticky(this.world.getBlockState(blockPos)) && !this.tryMoveAdjacentBlock(blockPos)) {
                     return false;
                 }
             }
@@ -128,7 +128,7 @@ public class PistonHandler {
 
                 for (int n = 0; n <= m + j; n++) {
                     BlockPos blockPos3 = this.movedBlocks.get(n);
-                    if (isBlockSticky(this.world.getBlockState(blockPos3)) && !this.canMoveAdjacentBlock(blockPos3)) {
+                    if (isBlockSticky(this.world.getBlockState(blockPos3)) && !this.tryMoveAdjacentBlock(blockPos3)) {
                         return false;
                     }
                 }
@@ -173,7 +173,7 @@ public class PistonHandler {
         this.movedBlocks.addAll(list3);
     }
 
-    private boolean canMoveAdjacentBlock(BlockPos pos) {
+    private boolean tryMoveAdjacentBlock(BlockPos pos) {
         BlockState blockState = this.world.getBlockState(pos);
 
         for (Direction direction : Direction.values()) {

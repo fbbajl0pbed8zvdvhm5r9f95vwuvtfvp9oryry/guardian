@@ -9,6 +9,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.yarn.constants.SetBlockStateFlags;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.OperatorBlock;
@@ -31,6 +32,7 @@ import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInteractItemC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.screen.slot.Slot;
@@ -120,7 +122,7 @@ public class ClientPlayerInteractionManager {
 
         block.onBreak(world, pos, blockState, this.client.player);
         FluidState fluidState = world.getFluidState(pos);
-        boolean bl = world.setBlockState(pos, fluidState.getBlockState(), 11);
+        boolean bl = world.setBlockState(pos, fluidState.getBlockState(), SetBlockStateFlags.DEFAULT | SetBlockStateFlags.REDRAW_ON_MAIN_THREAD);
         if (bl) {
             block.onBroken(world, pos, blockState);
         }
@@ -320,13 +322,14 @@ public class ClientPlayerInteractionManager {
         }
 
         this.syncSelectedSlot();
+        this.networkHandler
+            .sendPacket(new PlayerMoveC2SPacket.Full(player.getX(), player.getY(), player.getZ(), player.yaw, player.pitch, player.isOnGround()));
         this.networkHandler.sendPacket(new PlayerInteractItemC2SPacket(hand));
         ItemStack itemStack = player.getStackInHand(hand);
         if (player.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
             return ActionResult.PASS;
         }
 
-        int i = itemStack.getCount();
         TypedActionResult<ItemStack> typedActionResult = itemStack.use(world, player, hand);
         ItemStack itemStack2 = typedActionResult.getValue();
         if (itemStack2 != itemStack) {

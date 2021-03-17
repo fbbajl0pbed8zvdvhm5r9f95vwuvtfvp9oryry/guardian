@@ -19,7 +19,7 @@ public class LandingPhase extends AbstractPhase {
 
     @Override
     public void clientTick() {
-        Vec3d vec3d = this.dragon.method_6834(1.0F).normalize();
+        Vec3d vec3d = this.dragon.getRotationVectorFromPhase(1.0F).normalize();
         vec3d.rotateY((float) (-Math.PI / 4));
         double d = this.dragon.partHead.getX();
         double e = this.dragon.partHead.getBodyY(0.5);
@@ -45,7 +45,7 @@ public class LandingPhase extends AbstractPhase {
         }
 
         if (this.target.squaredDistanceTo(this.dragon.getX(), this.dragon.getY(), this.dragon.getZ()) < 1.0) {
-            this.dragon.getPhaseManager().create(PhaseType.SITTING_FLAMING).method_6857();
+            this.dragon.getPhaseManager().create(PhaseType.SITTING_FLAMING).reset();
             this.dragon.getPhaseManager().setPhase(PhaseType.SITTING_SCANNING);
         }
     }
@@ -56,7 +56,7 @@ public class LandingPhase extends AbstractPhase {
     }
 
     @Override
-    public float method_6847() {
+    public float getYawAcceleration() {
         float f = MathHelper.sqrt(Entity.squaredHorizontalLength(this.dragon.getVelocity())) + 1.0F;
         float g = Math.min(f, 40.0F);
         return g / f;
@@ -69,7 +69,7 @@ public class LandingPhase extends AbstractPhase {
 
     @Nullable
     @Override
-    public Vec3d getTarget() {
+    public Vec3d getPathTarget() {
         return this.target;
     }
 

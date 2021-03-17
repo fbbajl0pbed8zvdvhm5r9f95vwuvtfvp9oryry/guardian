@@ -8,7 +8,6 @@ import java.nio.ByteBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_5944;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.Window;
 
@@ -105,58 +104,58 @@ public class BufferRenderer {
                 m = intType.field_27374;
             }
 
-            class_5944 glProgram = RenderSystem.getShader();
+            Shader shader = RenderSystem.getShader();
 
             for (int p = 0; p < 8; p++) {
                 int q = RenderSystem.getShaderTexture(p);
-                glProgram.method_34583("Sampler" + p, q);
+                shader.method_34583("Sampler" + p, q);
             }
 
-            if (glProgram.field_29470 != null) {
-                glProgram.field_29470.set(RenderSystem.getModelViewMatrix());
+            if (shader.field_29470 != null) {
+                shader.field_29470.set(RenderSystem.getModelViewMatrix());
             }
 
-            if (glProgram.field_29471 != null) {
-                glProgram.field_29471.set(RenderSystem.getProjectionMatrix());
+            if (shader.field_29471 != null) {
+                shader.field_29471.set(RenderSystem.getProjectionMatrix());
             }
 
-            if (glProgram.field_29474 != null) {
-                glProgram.field_29474.set(RenderSystem.getShaderColor());
+            if (shader.field_29474 != null) {
+                shader.field_29474.set(RenderSystem.getShaderColor());
             }
 
-            if (glProgram.field_29477 != null) {
-                glProgram.field_29477.set(RenderSystem.getShaderFogStart());
+            if (shader.field_29477 != null) {
+                shader.field_29477.set(RenderSystem.getShaderFogStart());
             }
 
-            if (glProgram.field_29478 != null) {
-                glProgram.field_29478.set(RenderSystem.getShaderFogEnd());
+            if (shader.field_29478 != null) {
+                shader.field_29478.set(RenderSystem.getShaderFogEnd());
             }
 
-            if (glProgram.field_29479 != null) {
-                glProgram.field_29479.set(RenderSystem.getShaderFogColor());
+            if (shader.field_29479 != null) {
+                shader.field_29479.set(RenderSystem.getShaderFogColor());
             }
 
-            if (glProgram.field_29472 != null) {
-                glProgram.field_29472.set(RenderSystem.getTextureMatrix());
+            if (shader.field_29472 != null) {
+                shader.field_29472.set(RenderSystem.getTextureMatrix());
             }
 
-            if (glProgram.field_29481 != null) {
-                glProgram.field_29481.set(RenderSystem.getShaderGameTime());
+            if (shader.field_29481 != null) {
+                shader.field_29481.set(RenderSystem.getShaderGameTime());
             }
 
-            if (glProgram.field_29473 != null) {
+            if (shader.field_29473 != null) {
                 Window window = MinecraftClient.getInstance().getWindow();
-                glProgram.field_29473.set(window.getFramebufferWidth(), window.getFramebufferHeight());
+                shader.field_29473.set(window.getFramebufferWidth(), window.getFramebufferHeight());
             }
 
-            if (glProgram.field_29480 != null && (drawMode == VertexFormat.DrawMode.LINES || drawMode == VertexFormat.DrawMode.LINE_STRIP)) {
-                glProgram.field_29480.set(RenderSystem.getShaderLineWidth());
+            if (shader.field_29480 != null && (drawMode == VertexFormat.DrawMode.LINES || drawMode == VertexFormat.DrawMode.LINE_STRIP)) {
+                shader.field_29480.set(RenderSystem.getShaderLineWidth());
             }
 
-            RenderSystem.setupShaderLights(glProgram);
-            glProgram.method_34586();
+            RenderSystem.setupShaderLights(shader);
+            shader.method_34586();
             GlStateManager.drawElements(drawMode.mode, j, m, 0L);
-            glProgram.method_34585();
+            shader.method_34585();
             ((Buffer)byteBuffer).position(0);
         }
     }

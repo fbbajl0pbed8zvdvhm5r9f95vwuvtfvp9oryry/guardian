@@ -2,6 +2,7 @@ package net.minecraft.world;
 
 import java.util.Comparator;
 import java.util.Optional;
+import net.fabricmc.yarn.constants.SetBlockStateFlags;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.NetherPortalBlock;
@@ -136,7 +137,7 @@ public class PortalForcer {
             for (int s = -1; s < 4; s++) {
                 if (r == -1 || r == 2 || s == -1 || s == 3) {
                     mutable.set(blockPos2, r * direction.getOffsetX(), s, r * direction.getOffsetZ());
-                    this.world.setBlockState(mutable, Blocks.OBSIDIAN.getDefaultState(), 3);
+                    this.world.setBlockState(mutable, Blocks.OBSIDIAN.getDefaultState(), SetBlockStateFlags.DEFAULT);
                 }
             }
         }
@@ -146,7 +147,7 @@ public class PortalForcer {
         for (int t = 0; t < 2; t++) {
             for (int u = 0; u < 3; u++) {
                 mutable.set(blockPos2, t * direction.getOffsetX(), u, t * direction.getOffsetZ());
-                this.world.setBlockState(mutable, blockState2, 18);
+                this.world.setBlockState(mutable, blockState2, SetBlockStateFlags.NOTIFY_LISTENERS | SetBlockStateFlags.FORCE_STATE);
             }
         }
 

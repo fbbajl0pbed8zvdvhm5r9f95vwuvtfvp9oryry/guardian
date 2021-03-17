@@ -13,8 +13,8 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.ScreenHandlerSlotUpdateS2CPacket;
 import net.minecraft.recipe.RecipeFinder;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -395,46 +395,46 @@ public class PlayerInventory implements Inventory, Nameable {
         return this.main.get(this.selectedSlot).getMiningSpeedMultiplier(block);
     }
 
-    public ListTag serialize(ListTag tag) {
+    public NbtList serialize(NbtList tag) {
         for (int i = 0; i < this.main.size(); i++) {
             if (!this.main.get(i).isEmpty()) {
-                CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putByte("Slot", (byte)i);
-                this.main.get(i).writeNbt(compoundTag);
-                tag.add(compoundTag);
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putByte("Slot", (byte)i);
+                this.main.get(i).writeNbt(nbtCompound);
+                tag.add(nbtCompound);
             }
         }
 
         for (int j = 0; j < this.armor.size(); j++) {
             if (!this.armor.get(j).isEmpty()) {
-                CompoundTag compoundTag2 = new CompoundTag();
-                compoundTag2.putByte("Slot", (byte)(j + 100));
-                this.armor.get(j).writeNbt(compoundTag2);
-                tag.add(compoundTag2);
+                NbtCompound nbtCompound2 = new NbtCompound();
+                nbtCompound2.putByte("Slot", (byte)(j + 100));
+                this.armor.get(j).writeNbt(nbtCompound2);
+                tag.add(nbtCompound2);
             }
         }
 
         for (int k = 0; k < this.offHand.size(); k++) {
             if (!this.offHand.get(k).isEmpty()) {
-                CompoundTag compoundTag3 = new CompoundTag();
-                compoundTag3.putByte("Slot", (byte)(k + 150));
-                this.offHand.get(k).writeNbt(compoundTag3);
-                tag.add(compoundTag3);
+                NbtCompound nbtCompound3 = new NbtCompound();
+                nbtCompound3.putByte("Slot", (byte)(k + 150));
+                this.offHand.get(k).writeNbt(nbtCompound3);
+                tag.add(nbtCompound3);
             }
         }
 
         return tag;
     }
 
-    public void deserialize(ListTag tag) {
+    public void deserialize(NbtList tag) {
         this.main.clear();
         this.armor.clear();
         this.offHand.clear();
 
         for (int i = 0; i < tag.size(); i++) {
-            CompoundTag compoundTag = tag.getCompound(i);
-            int j = compoundTag.getByte("Slot") & 255;
-            ItemStack itemStack = ItemStack.fromNbt(compoundTag);
+            NbtCompound nbtCompound = tag.getCompound(i);
+            int j = nbtCompound.getByte("Slot") & 255;
+            ItemStack itemStack = ItemStack.fromNbt(nbtCompound);
             if (!itemStack.isEmpty()) {
                 if (j >= 0 && j < this.main.size()) {
                     this.main.set(j, itemStack);

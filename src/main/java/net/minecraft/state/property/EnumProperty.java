@@ -45,11 +45,11 @@ public class EnumProperty<T extends Enum<T> & StringIdentifiable> extends Proper
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
-        } else if (object instanceof EnumProperty && super.equals(object)) {
-            EnumProperty<?> enumProperty = (EnumProperty<?>)object;
+        } else if (o instanceof EnumProperty && super.equals(o)) {
+            EnumProperty<?> enumProperty = (EnumProperty<?>)o;
             return this.values.equals(enumProperty.values) && this.byName.equals(enumProperty.byName);
         } else {
             return false;

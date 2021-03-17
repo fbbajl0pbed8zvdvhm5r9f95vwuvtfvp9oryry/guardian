@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
+import net.fabricmc.yarn.constants.SetBlockStateFlags;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.state.property.Properties;
@@ -39,7 +40,7 @@ public class WaterloggedVegetationPatchFeature extends VegetationPatchFeature {
         }
 
         for (BlockPos blockPos2 : set2) {
-            world.setBlockState(blockPos2, Blocks.WATER.getDefaultState(), 2);
+            world.setBlockState(blockPos2, Blocks.WATER.getDefaultState(), SetBlockStateFlags.NOTIFY_LISTENERS);
         }
 
         return set2;
@@ -49,7 +50,8 @@ public class WaterloggedVegetationPatchFeature extends VegetationPatchFeature {
         return isSolidBlockSide(world, pos, mutablePos, Direction.NORTH)
             || isSolidBlockSide(world, pos, mutablePos, Direction.EAST)
             || isSolidBlockSide(world, pos, mutablePos, Direction.SOUTH)
-            || isSolidBlockSide(world, pos, mutablePos, Direction.WEST);
+            || isSolidBlockSide(world, pos, mutablePos, Direction.WEST)
+            || isSolidBlockSide(world, pos, mutablePos, Direction.DOWN);
     }
 
     private static boolean isSolidBlockSide(StructureWorldAccess world, BlockPos pos, BlockPos.Mutable mutablePos, Direction direction) {
@@ -64,7 +66,7 @@ public class WaterloggedVegetationPatchFeature extends VegetationPatchFeature {
         if (super.generateVegetationFeature(world, config, generator, random, pos.down())) {
             BlockState blockState = world.getBlockState(pos);
             if (blockState.contains(Properties.WATERLOGGED) && !blockState.get(Properties.WATERLOGGED)) {
-                world.setBlockState(pos, blockState.with(Properties.WATERLOGGED, true), 2);
+                world.setBlockState(pos, blockState.with(Properties.WATERLOGGED, true), SetBlockStateFlags.NOTIFY_LISTENERS);
             }
 
             return true;

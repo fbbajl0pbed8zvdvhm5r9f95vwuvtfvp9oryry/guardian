@@ -5,6 +5,8 @@ import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.collect.Table;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -39,6 +41,7 @@ public abstract class ScreenHandler {
     private final List<Property> properties = Lists.newArrayList();
     private ItemStack cursorStack = ItemStack.EMPTY;
     private final DefaultedList<ItemStack> previousTrackedStacks = DefaultedList.of();
+    private final IntList field_29559 = new IntArrayList();
     private ItemStack previousCursorStack = ItemStack.EMPTY;
     @Nullable
     private final ScreenHandlerType<?> type;
@@ -107,6 +110,7 @@ public abstract class ScreenHandler {
 
     protected Property addProperty(Property property) {
         this.properties.add(property);
+        this.field_29559.add(0);
         return property;
     }
 
@@ -136,9 +140,14 @@ public abstract class ScreenHandler {
         }
 
         this.previousCursorStack = this.getCursorStack().copy();
+        i = 0;
+
+        for (int l = this.properties.size(); i < l; i++) {
+            this.field_29559.set(i, this.properties.get(i).get());
+        }
+
         if (this.syncHandler != null) {
-            int[] is = this.properties.stream().mapToInt(Property::get).toArray();
-            this.syncHandler.updateState(this, this.previousTrackedStacks, this.previousCursorStack, is);
+            this.syncHandler.updateState(this, this.previousTrackedStacks, this.previousCursorStack, this.field_29559.toIntArray());
         }
     }
 
@@ -173,17 +182,14 @@ public abstract class ScreenHandler {
 
         for (int j = 0; j < this.properties.size(); j++) {
             Property property = this.properties.get(j);
+            int k = property.get();
             if (property.hasChanged()) {
-                int k = property.get();
-
                 for (ScreenHandlerListener screenHandlerListener : this.listeners) {
                     screenHandlerListener.onPropertyUpdate(this, j, k);
                 }
-
-                if (!this.disableSync && this.syncHandler != null) {
-                    this.syncHandler.updateProperty(this, j, k);
-                }
             }
+
+            this.method_34715(j, k);
         }
     }
 
@@ -207,6 +213,18 @@ public abstract class ScreenHandler {
                 this.previousTrackedStacks.set(slot, itemStack2);
                 if (this.syncHandler != null) {
                     this.syncHandler.updateSlot(this, slot, itemStack2);
+                }
+            }
+        }
+    }
+
+    private void method_34715(int i, int j) {
+        if (!this.disableSync) {
+            int k = this.field_29559.getInt(i);
+            if (k != j) {
+                this.field_29559.set(i, j);
+                if (this.syncHandler != null) {
+                    this.syncHandler.updateProperty(this, i, j);
                 }
             }
         }
@@ -533,15 +551,15 @@ public abstract class ScreenHandler {
         this.getSlot(slot).setStack(stack);
     }
 
-    public void setProperty(int id, int value) {
-        this.properties.get(id).set(value);
-    }
-
     @Environment(EnvType.CLIENT)
     public void updateSlotStacks(List<ItemStack> stacks) {
         for (int i = 0; i < stacks.size(); i++) {
             this.getSlot(i).setStack(stacks.get(i));
         }
+    }
+
+    public void setProperty(int id, int value) {
+        this.properties.get(id).set(value);
     }
 
     public abstract boolean canUse(PlayerEntity player);
@@ -621,17 +639,17 @@ public abstract class ScreenHandler {
         return quickCraftData & 3;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static int packQuickCraftData(int quickCraftStage, int buttonId) {
-        return quickCraftStage & 3 | (buttonId & 3) << 2;
-    }
-
     public static boolean shouldQuickCraftContinue(int stage, PlayerEntity player) {
         if (stage == 0) {
             return true;
         } else {
             return stage == 1 ? true : stage == 2 && player.getAbilities().creativeMode;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int packQuickCraftData(int quickCraftStage, int buttonId) {
+        return quickCraftStage & 3 | (buttonId & 3) << 2;
     }
 
     protected void endQuickCraft() {

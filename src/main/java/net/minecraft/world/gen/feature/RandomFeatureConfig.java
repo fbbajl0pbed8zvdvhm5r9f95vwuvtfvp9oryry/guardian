@@ -27,9 +27,10 @@ public class RandomFeatureConfig implements FeatureConfig {
     }
 
     @Override
-    public Stream<ConfiguredFeature<?, ?>> method_30649() {
+    public Stream<ConfiguredFeature<?, ?>> getDecoratedFeatures() {
         return Stream.concat(
-            this.features.stream().flatMap(randomFeatureEntry -> randomFeatureEntry.feature.get().method_30648()), this.defaultFeature.get().method_30648()
+            this.features.stream().flatMap(randomFeatureEntry -> randomFeatureEntry.feature.get().getDecoratedFeatures()),
+            this.defaultFeature.get().getDecoratedFeatures()
         );
     }
 }

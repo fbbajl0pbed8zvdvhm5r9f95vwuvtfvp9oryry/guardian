@@ -39,8 +39,8 @@ public class CaveCarver extends Carver<CarverConfig> {
             double d = pos.getOffsetX(random.nextInt(16));
             double e = this.getCaveY(context, random);
             double f = pos.getOffsetZ(random.nextInt(16));
-            double g = MathHelper.nextBetween(random, 0.3F, 1.7F);
-            double h = MathHelper.nextBetween(random, 0.3F, 1.7F);
+            double g = MathHelper.nextBetween(random, 0.3F, 1.8F);
+            double h = MathHelper.nextBetween(random, 0.3F, 1.8F);
             double l = MathHelper.nextBetween(random, -1.0F, 0.0F);
             Carver.SkipPredicate skipPredicate = (contextx, scaledRelativeX, scaledRelativeY, scaledRelativeZ, y) -> isPositionExcluded(
                 scaledRelativeX, scaledRelativeY, scaledRelativeZ, l

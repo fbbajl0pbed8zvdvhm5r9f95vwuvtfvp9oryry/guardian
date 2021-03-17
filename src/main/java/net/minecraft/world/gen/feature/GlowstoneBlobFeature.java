@@ -2,6 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
+import net.fabricmc.yarn.constants.SetBlockStateFlags;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
@@ -28,7 +29,7 @@ public class GlowstoneBlobFeature extends Feature<DefaultFeatureConfig> {
             return false;
         }
 
-        structureWorldAccess.setBlockState(blockPos, Blocks.GLOWSTONE.getDefaultState(), 2);
+        structureWorldAccess.setBlockState(blockPos, Blocks.GLOWSTONE.getDefaultState(), SetBlockStateFlags.NOTIFY_LISTENERS);
 
         for (int i = 0; i < 1500; i++) {
             BlockPos blockPos2 = blockPos.add(random.nextInt(8) - random.nextInt(8), -random.nextInt(12), random.nextInt(8) - random.nextInt(8));
@@ -46,7 +47,7 @@ public class GlowstoneBlobFeature extends Feature<DefaultFeatureConfig> {
                 }
 
                 if (j == 1) {
-                    structureWorldAccess.setBlockState(blockPos2, Blocks.GLOWSTONE.getDefaultState(), 2);
+                    structureWorldAccess.setBlockState(blockPos2, Blocks.GLOWSTONE.getDefaultState(), SetBlockStateFlags.NOTIFY_LISTENERS);
                 }
             }
         }

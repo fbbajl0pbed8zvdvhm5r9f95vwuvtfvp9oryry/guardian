@@ -139,7 +139,7 @@ public class AdvancementWidget extends DrawableHelper {
                 advancementObtainedStatus = AdvancementObtainedStatus.UNOBTAINED;
             }
 
-            RenderSystem.setShader(GameRenderer::method_34542);
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, WIDGETS_TEXTURE);
             this.drawTexture(
                 matrices,
@@ -198,7 +198,7 @@ public class AdvancementWidget extends DrawableHelper {
         }
 
         int m = this.width - l;
-        RenderSystem.setShader(GameRenderer::method_34542);
+        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, WIDGETS_TEXTURE);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();

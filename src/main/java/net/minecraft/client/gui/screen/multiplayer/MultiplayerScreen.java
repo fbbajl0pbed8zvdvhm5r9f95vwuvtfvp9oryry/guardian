@@ -21,6 +21,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class MultiplayerScreen extends Screen {
@@ -191,13 +192,13 @@ public class MultiplayerScreen extends Screen {
             return true;
         }
 
-        if (keyCode == 294) {
+        if (keyCode == GLFW.GLFW_KEY_F5) {
             this.refresh();
             return true;
         }
 
         if (this.serverListWidget.getSelected() != null) {
-            if (keyCode != 257 && keyCode != 335) {
+            if (keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_KP_ENTER) {
                 return this.serverListWidget.keyPressed(keyCode, scanCode, modifiers);
             }
 

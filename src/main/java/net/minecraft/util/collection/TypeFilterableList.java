@@ -89,7 +89,7 @@ public class TypeFilterableList<T> extends AbstractCollection<T> {
         }
 
         List<? extends T> list = this.elementsByType
-            .computeIfAbsent(type, class_ -> this.allElements.stream().filter(class_::isInstance).collect(Collectors.toList()));
+            .computeIfAbsent(type, typeClass -> this.allElements.stream().filter(typeClass::isInstance).collect(Collectors.toList()));
         return (Collection<S>)Collections.unmodifiableCollection(list);
     }
 

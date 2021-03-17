@@ -182,21 +182,26 @@ public class BackgroundRenderer {
         CameraSubmersionType cameraSubmersionType = camera.getSubmersionType();
         Entity entity = camera.getFocusedEntity();
         if (cameraSubmersionType == CameraSubmersionType.WATER) {
-            float f = 1.0F;
-            f = 0.05F;
+            float f = viewDistance;
+            ClientPlayerEntity clientPlayerEntity = (ClientPlayerEntity)entity;
             if (entity instanceof ClientPlayerEntity) {
-                ClientPlayerEntity clientPlayerEntity = (ClientPlayerEntity)entity;
-                f -= clientPlayerEntity.getUnderwaterVisibility() * clientPlayerEntity.getUnderwaterVisibility() * 0.03F;
+                f *= Math.max(0.25F, clientPlayerEntity.getUnderwaterVisibility());
                 Biome biome = clientPlayerEntity.world.getBiome(clientPlayerEntity.getBlockPos());
                 if (biome.getCategory() == Biome.Category.SWAMP) {
-                    f += 0.005F;
+                    f *= 0.85F;
                 }
             }
+
+            RenderSystem.setShaderFogStart(-8.0F);
+            RenderSystem.setShaderFogEnd(f * 0.5F);
         } else {
             float g;
             float h;
             if (cameraSubmersionType == CameraSubmersionType.LAVA) {
-                if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.FIRE_RESISTANCE)) {
+                if (entity.isSpectator()) {
+                    g = -8.0F;
+                    h = viewDistance * 0.5F;
+                } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.FIRE_RESISTANCE)) {
                     g = 0.0F;
                     h = 3.0F;
                 } else {
@@ -204,18 +209,23 @@ public class BackgroundRenderer {
                     h = 1.0F;
                 }
             } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
-                int k = ((LivingEntity)entity).getStatusEffect(StatusEffects.BLINDNESS).getDuration();
-                float l = MathHelper.lerp(Math.min(1.0F, k / 20.0F), viewDistance, 5.0F);
+                int m = ((LivingEntity)entity).getStatusEffect(StatusEffects.BLINDNESS).getDuration();
+                float n = MathHelper.lerp(Math.min(1.0F, m / 20.0F), viewDistance, 5.0F);
                 if (fogType == BackgroundRenderer.FogType.FOG_SKY) {
                     g = 0.0F;
-                    h = l * 0.8F;
+                    h = n * 0.8F;
                 } else {
-                    g = l * 0.25F;
-                    h = l;
+                    g = n * 0.25F;
+                    h = n;
                 }
             } else if (cameraSubmersionType == CameraSubmersionType.POWDER_SNOW) {
-                g = 0.0F;
-                h = 2.0F;
+                if (entity.isSpectator()) {
+                    g = -8.0F;
+                    h = viewDistance * 0.5F;
+                } else {
+                    g = 0.0F;
+                    h = 2.0F;
+                }
             } else if (thickFog) {
                 g = viewDistance * 0.05F;
                 h = Math.min(viewDistance, 192.0F) * 0.5F;

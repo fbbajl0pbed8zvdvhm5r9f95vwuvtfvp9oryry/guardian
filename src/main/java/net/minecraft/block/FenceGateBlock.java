@@ -1,5 +1,7 @@
 package net.minecraft.block;
 
+import net.fabricmc.yarn.constants.SetBlockStateFlags;
+import net.fabricmc.yarn.constants.WorldEvents;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
@@ -121,7 +123,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (state.get(OPEN)) {
             state = state.with(OPEN, false);
-            world.setBlockState(pos, state, 10);
+            world.setBlockState(pos, state, SetBlockStateFlags.NOTIFY_LISTENERS | SetBlockStateFlags.REDRAW_ON_MAIN_THREAD);
         } else {
             Direction direction = player.getHorizontalFacing();
             if (state.get(FACING) == direction.getOpposite()) {
@@ -129,11 +131,11 @@ public class FenceGateBlock extends HorizontalFacingBlock {
             }
 
             state = state.with(OPEN, true);
-            world.setBlockState(pos, state, 10);
+            world.setBlockState(pos, state, SetBlockStateFlags.NOTIFY_LISTENERS | SetBlockStateFlags.REDRAW_ON_MAIN_THREAD);
         }
 
         boolean bl = state.get(OPEN);
-        world.syncWorldEvent(player, bl ? 1008 : 1014, pos, 0);
+        world.syncWorldEvent(player, bl ? WorldEvents.FENCE_GATE_OPENS : WorldEvents.FENCE_GATE_CLOSES, pos, 0);
         world.emitGameEvent(player, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         return ActionResult.success(world.isClient);
     }
@@ -143,9 +145,9 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         if (!world.isClient) {
             boolean bl = world.isReceivingRedstonePower(pos);
             if (state.get(POWERED) != bl) {
-                world.setBlockState(pos, state.with(POWERED, bl).with(OPEN, bl), 2);
+                world.setBlockState(pos, state.with(POWERED, bl).with(OPEN, bl), SetBlockStateFlags.NOTIFY_LISTENERS);
                 if (state.get(OPEN) != bl) {
-                    world.syncWorldEvent(null, bl ? 1008 : 1014, pos, 0);
+                    world.syncWorldEvent(null, bl ? WorldEvents.FENCE_GATE_OPENS : WorldEvents.FENCE_GATE_CLOSES, pos, 0);
                     world.emitGameEvent(bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
                 }
             }

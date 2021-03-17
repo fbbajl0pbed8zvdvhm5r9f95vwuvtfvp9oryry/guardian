@@ -24,6 +24,7 @@ import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
+import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class StructureBlockScreen extends Screen {
@@ -440,7 +441,7 @@ public class StructureBlockScreen extends Screen {
             return true;
         }
 
-        if (keyCode != 257 && keyCode != 335) {
+        if (keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_KP_ENTER) {
             return false;
         }
 

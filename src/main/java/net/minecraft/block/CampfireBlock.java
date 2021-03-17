@@ -5,6 +5,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.yarn.constants.SetBlockStateFlags;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
@@ -206,7 +207,7 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
                 extinguish(null, world, pos, state);
             }
 
-            world.setBlockState(pos, state.with(WATERLOGGED, true).with(LIT, false), 3);
+            world.setBlockState(pos, state.with(WATERLOGGED, true).with(LIT, false), SetBlockStateFlags.DEFAULT);
             world.getFluidTickScheduler().schedule(pos, fluidState.getFluid(), fluidState.getFluid().getTickRate(world));
             return true;
         } else {
@@ -221,7 +222,7 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
             boolean bl = entity == null || entity instanceof PlayerEntity || world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
             if (bl && !state.get(LIT) && !state.get(WATERLOGGED)) {
                 BlockPos blockPos = hit.getBlockPos();
-                world.setBlockState(blockPos, state.with(Properties.LIT, true), 11);
+                world.setBlockState(blockPos, state.with(Properties.LIT, true), SetBlockStateFlags.DEFAULT | SetBlockStateFlags.REDRAW_ON_MAIN_THREAD);
             }
         }
     }
@@ -317,9 +318,7 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
     }
 
     public static boolean canBeLit(BlockState state) {
-        return state.isIn(BlockTags.CAMPFIRES, abstractBlockState -> abstractBlockState.contains(WATERLOGGED) && abstractBlockState.contains(LIT))
-            && !state.get(WATERLOGGED)
-            && !state.get(LIT);
+        return state.isIn(BlockTags.CAMPFIRES, statex -> statex.contains(WATERLOGGED) && statex.contains(LIT)) && !state.get(WATERLOGGED) && !state.get(LIT);
     }
 }
 

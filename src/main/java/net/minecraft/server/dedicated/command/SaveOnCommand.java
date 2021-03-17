@@ -11,26 +11,24 @@ public class SaveOnCommand {
     private static final SimpleCommandExceptionType ALREADY_ON_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.save.alreadyOn"));
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        dispatcher.register(
-            CommandManager.literal("save-on").requires(serverCommandSource -> serverCommandSource.hasPermissionLevel(4)).executes(commandContext -> {
-                ServerCommandSource serverCommandSource = commandContext.getSource();
-                boolean bl = false;
+        dispatcher.register(CommandManager.literal("save-on").requires(source -> source.hasPermissionLevel(4)).executes(context -> {
+            ServerCommandSource serverCommandSource = context.getSource();
+            boolean bl = false;
 
-                for (ServerWorld serverWorld : serverCommandSource.getMinecraftServer().getWorlds()) {
-                    if (serverWorld != null && serverWorld.savingDisabled) {
-                        serverWorld.savingDisabled = false;
-                        bl = true;
-                    }
+            for (ServerWorld serverWorld : serverCommandSource.getMinecraftServer().getWorlds()) {
+                if (serverWorld != null && serverWorld.savingDisabled) {
+                    serverWorld.savingDisabled = false;
+                    bl = true;
                 }
+            }
 
-                if (!bl) {
-                    throw ALREADY_ON_EXCEPTION.create();
-                }
+            if (!bl) {
+                throw ALREADY_ON_EXCEPTION.create();
+            }
 
-                serverCommandSource.sendFeedback(new TranslatableText("commands.save.enabled"), true);
-                return 1;
-            })
-        );
+            serverCommandSource.sendFeedback(new TranslatableText("commands.save.enabled"), true);
+            return 1;
+        }));
     }
 }
 

@@ -7,13 +7,11 @@ import net.minecraft.text.TranslatableText;
 
 public class StopCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        dispatcher.register(
-            CommandManager.literal("stop").requires(serverCommandSource -> serverCommandSource.hasPermissionLevel(4)).executes(commandContext -> {
-                commandContext.getSource().sendFeedback(new TranslatableText("commands.stop.stopping"), true);
-                commandContext.getSource().getMinecraftServer().stop(false);
-                return 1;
-            })
-        );
+        dispatcher.register(CommandManager.literal("stop").requires(source -> source.hasPermissionLevel(4)).executes(context -> {
+            context.getSource().sendFeedback(new TranslatableText("commands.stop.stopping"), true);
+            context.getSource().getMinecraftServer().stop(false);
+            return 1;
+        }));
     }
 }
 

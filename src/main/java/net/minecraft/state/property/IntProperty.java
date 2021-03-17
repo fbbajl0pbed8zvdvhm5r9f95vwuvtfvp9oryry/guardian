@@ -34,11 +34,11 @@ public class IntProperty extends Property<Integer> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
-        } else if (object instanceof IntProperty && super.equals(object)) {
-            IntProperty intProperty = (IntProperty)object;
+        } else if (o instanceof IntProperty && super.equals(o)) {
+            IntProperty intProperty = (IntProperty)o;
             return this.values.equals(intProperty.values);
         } else {
             return false;

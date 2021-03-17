@@ -321,7 +321,7 @@ public class JsonGlProgram implements class_5936, AutoCloseable {
             String string2 = glUniform.getName();
             int l = GlUniform.getUniformLocation(this.programRef, string2);
             if (l == -1) {
-                LOGGER.warn("Could not find uniform named {} in the specified shader program.", string2);
+                LOGGER.warn("Shader {} could not find uniform named {} in the specified shader program.", this.name, string2);
             } else {
                 this.uniformLocs.add(l);
                 glUniform.setLoc(l);

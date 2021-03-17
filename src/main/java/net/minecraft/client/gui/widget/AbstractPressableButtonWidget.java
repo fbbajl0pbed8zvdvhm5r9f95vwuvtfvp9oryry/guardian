@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractPressableButtonWidget extends AbstractButtonWidget {
@@ -24,7 +25,7 @@ public abstract class AbstractPressableButtonWidget extends AbstractButtonWidget
             return false;
         }
 
-        if (keyCode != 257 && keyCode != 32 && keyCode != 335) {
+        if (keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_SPACE && keyCode != GLFW.GLFW_KEY_KP_ENTER) {
             return false;
         }
 

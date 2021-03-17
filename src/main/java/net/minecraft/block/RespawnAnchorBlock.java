@@ -6,6 +6,7 @@ import java.util.Optional;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.yarn.constants.SetBlockStateFlags;
 import net.minecraft.entity.Dismounting;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.pathing.NavigationType;
@@ -138,7 +139,7 @@ public class RespawnAnchorBlock extends Block {
 
     private void explode(BlockState state, World world, final BlockPos explodedPos) {
         world.removeBlock(explodedPos, false);
-        boolean bl = Direction.Type.HORIZONTAL.stream().map(explodedPos::offset).anyMatch(blockPos -> hasStillWater(blockPos, world));
+        boolean bl = Direction.Type.HORIZONTAL.stream().map(explodedPos::offset).anyMatch(pos -> hasStillWater(pos, world));
         final boolean bl2 = bl || world.getFluidState(explodedPos.up()).isIn(FluidTags.WATER);
         ExplosionBehavior explosionBehavior = new ExplosionBehavior() {
             @Override
@@ -166,7 +167,7 @@ public class RespawnAnchorBlock extends Block {
     }
 
     public static void charge(World world, BlockPos pos, BlockState state) {
-        world.setBlockState(pos, state.with(CHARGES, state.get(CHARGES) + 1), 3);
+        world.setBlockState(pos, state.with(CHARGES, state.get(CHARGES) + 1), SetBlockStateFlags.DEFAULT);
         world.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 

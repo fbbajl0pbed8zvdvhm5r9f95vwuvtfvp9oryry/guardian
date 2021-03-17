@@ -13,7 +13,7 @@ import net.minecraft.loot.function.SetCountLootFunction;
 import net.minecraft.loot.function.SetNbtLootFunction;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
 import net.minecraft.loot.provider.number.UniformLootNumberProvider;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 
@@ -32,7 +32,7 @@ public class BarterLootTableGenerator implements Consumer<BiConsumer<Identifier,
                                 .weight(8)
                                 .apply(
                                     SetNbtLootFunction.builder(
-                                        Util.make(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:fire_resistance"))
+                                        Util.make(new NbtCompound(), nbtCompound -> nbtCompound.putString("Potion", "minecraft:fire_resistance"))
                                     )
                                 )
                         )
@@ -41,7 +41,7 @@ public class BarterLootTableGenerator implements Consumer<BiConsumer<Identifier,
                                 .weight(8)
                                 .apply(
                                     SetNbtLootFunction.builder(
-                                        Util.make(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:fire_resistance"))
+                                        Util.make(new NbtCompound(), nbtCompound -> nbtCompound.putString("Potion", "minecraft:fire_resistance"))
                                     )
                                 )
                         )
@@ -49,7 +49,7 @@ public class BarterLootTableGenerator implements Consumer<BiConsumer<Identifier,
                             ItemEntry.builder(Items.POTION)
                                 .weight(10)
                                 .apply(
-                                    SetNbtLootFunction.builder(Util.make(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:water")))
+                                    SetNbtLootFunction.builder(Util.make(new NbtCompound(), nbtCompound -> nbtCompound.putString("Potion", "minecraft:water")))
                                 )
                         )
                         .with(

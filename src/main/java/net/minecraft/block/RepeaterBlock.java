@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.fabricmc.yarn.constants.SetBlockStateFlags;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.particle.DustParticleEffect;
@@ -34,7 +35,7 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
             return ActionResult.PASS;
         }
 
-        world.setBlockState(pos, state.cycle(DELAY), 3);
+        world.setBlockState(pos, state.cycle(DELAY), SetBlockStateFlags.DEFAULT);
         return ActionResult.success(world.isClient);
     }
 

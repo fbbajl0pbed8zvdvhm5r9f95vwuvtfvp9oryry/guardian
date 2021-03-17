@@ -63,16 +63,16 @@ public abstract class Property<T extends Comparable<T>> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
 
-        if (!(object instanceof Property)) {
+        if (!(o instanceof Property)) {
             return false;
         }
 
-        Property<?> property = (Property<?>)object;
+        Property<?> property = (Property<?>)o;
         return this.type.equals(property.type) && this.name.equals(property.name);
     }
 
@@ -116,16 +116,16 @@ public abstract class Property<T extends Comparable<T>> {
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(Object o) {
+            if (this == o) {
                 return true;
             }
 
-            if (!(object instanceof Property.Value)) {
+            if (!(o instanceof Property.Value)) {
                 return false;
             }
 
-            Property.Value<?> value = (Property.Value<?>)object;
+            Property.Value<?> value = (Property.Value<?>)o;
             return this.property == value.property && this.value.equals(value.value);
         }
 

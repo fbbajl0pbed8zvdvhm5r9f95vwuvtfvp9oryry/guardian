@@ -2,6 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
+import net.fabricmc.yarn.constants.SetBlockStateFlags;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Material;
@@ -76,16 +77,18 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                         if (v == k || w == -1 || x == p || v == l || w == 4 || x == q) {
                             if (blockPos3.getY() >= structureWorldAccess.getBottomY()
                                 && !structureWorldAccess.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
-                                structureWorldAccess.setBlockState(blockPos3, AIR, 2);
+                                structureWorldAccess.setBlockState(blockPos3, AIR, SetBlockStateFlags.NOTIFY_LISTENERS);
                             } else if (blockState.getMaterial().isSolid() && !blockState.isOf(Blocks.CHEST)) {
                                 if (w == -1 && random.nextInt(4) != 0) {
-                                    structureWorldAccess.setBlockState(blockPos3, Blocks.MOSSY_COBBLESTONE.getDefaultState(), 2);
+                                    structureWorldAccess.setBlockState(
+                                        blockPos3, Blocks.MOSSY_COBBLESTONE.getDefaultState(), SetBlockStateFlags.NOTIFY_LISTENERS
+                                    );
                                 } else {
-                                    structureWorldAccess.setBlockState(blockPos3, Blocks.COBBLESTONE.getDefaultState(), 2);
+                                    structureWorldAccess.setBlockState(blockPos3, Blocks.COBBLESTONE.getDefaultState(), SetBlockStateFlags.NOTIFY_LISTENERS);
                                 }
                             }
                         } else if (!blockState.isOf(Blocks.CHEST) && !blockState.isOf(Blocks.SPAWNER)) {
-                            structureWorldAccess.setBlockState(blockPos3, AIR, 2);
+                            structureWorldAccess.setBlockState(blockPos3, AIR, SetBlockStateFlags.NOTIFY_LISTENERS);
                         }
                     }
                 }
@@ -108,7 +111,9 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
 
                         if (db == 1) {
                             structureWorldAccess.setBlockState(
-                                blockPos4, StructurePiece.orientateChest(structureWorldAccess, blockPos4, Blocks.CHEST.getDefaultState()), 2
+                                blockPos4,
+                                StructurePiece.orientateChest(structureWorldAccess, blockPos4, Blocks.CHEST.getDefaultState()),
+                                SetBlockStateFlags.NOTIFY_LISTENERS
                             );
                             LootableContainerBlockEntity.setLootTable(structureWorldAccess, random, blockPos4, LootTables.SIMPLE_DUNGEON_CHEST);
                             break;
@@ -117,7 +122,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                 }
             }
 
-            structureWorldAccess.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), 2);
+            structureWorldAccess.setBlockState(blockPos, Blocks.SPAWNER.getDefaultState(), SetBlockStateFlags.NOTIFY_LISTENERS);
             BlockEntity blockEntity = structureWorldAccess.getBlockEntity(blockPos);
             if (blockEntity instanceof MobSpawnerBlockEntity) {
                 ((MobSpawnerBlockEntity)blockEntity).getLogic().setEntityId(this.getMobSpawnerEntity(random));

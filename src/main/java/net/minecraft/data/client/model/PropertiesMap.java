@@ -38,8 +38,8 @@ public final class PropertiesMap {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object || object instanceof PropertiesMap && this.values.equals(((PropertiesMap)object).values);
+    public boolean equals(Object o) {
+        return this == o || o instanceof PropertiesMap && this.values.equals(((PropertiesMap)o).values);
     }
 
     @Override

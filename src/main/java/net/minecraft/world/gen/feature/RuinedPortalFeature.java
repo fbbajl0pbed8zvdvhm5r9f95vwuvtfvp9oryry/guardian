@@ -58,65 +58,62 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalFeatureCon
         return biome.getTemperature(pos) < 0.15F;
     }
 
-    private static int method_27211(
+    private static int getFloorHeight(
         Random random,
         ChunkGenerator chunkGenerator,
         RuinedPortalStructurePiece.VerticalPlacement verticalPlacement,
-        boolean bl,
-        int i,
-        int j,
-        BlockBox blockBox,
-        HeightLimitView heightLimitView
+        boolean airPocket,
+        int height,
+        int blockCountY,
+        BlockBox box,
+        HeightLimitView world
     ) {
-        int k;
+        int i;
         if (verticalPlacement == RuinedPortalStructurePiece.VerticalPlacement.IN_NETHER) {
-            if (bl) {
-                k = MathHelper.nextBetween(random, 32, 100);
+            if (airPocket) {
+                i = MathHelper.nextBetween(random, 32, 100);
             } else if (random.nextFloat() < 0.5F) {
-                k = MathHelper.nextBetween(random, 27, 29);
+                i = MathHelper.nextBetween(random, 27, 29);
             } else {
-                k = MathHelper.nextBetween(random, 29, 100);
+                i = MathHelper.nextBetween(random, 29, 100);
             }
         } else if (verticalPlacement == RuinedPortalStructurePiece.VerticalPlacement.IN_MOUNTAIN) {
-            int n = i - j;
-            k = choosePlacementHeight(random, 70, n);
+            int l = height - blockCountY;
+            i = choosePlacementHeight(random, 70, l);
         } else if (verticalPlacement == RuinedPortalStructurePiece.VerticalPlacement.UNDERGROUND) {
-            int p = i - j;
-            k = choosePlacementHeight(random, 15, p);
+            int n = height - blockCountY;
+            i = choosePlacementHeight(random, 15, n);
         } else if (verticalPlacement == RuinedPortalStructurePiece.VerticalPlacement.PARTLY_BURIED) {
-            k = i - j + MathHelper.nextBetween(random, 2, 8);
+            i = height - blockCountY + MathHelper.nextBetween(random, 2, 8);
         } else {
-            k = i;
+            i = height;
         }
 
         List<BlockPos> list = ImmutableList.of(
-            new BlockPos(blockBox.minX, 0, blockBox.minZ),
-            new BlockPos(blockBox.maxX, 0, blockBox.minZ),
-            new BlockPos(blockBox.minX, 0, blockBox.maxZ),
-            new BlockPos(blockBox.maxX, 0, blockBox.maxZ)
+            new BlockPos(box.minX, 0, box.minZ), new BlockPos(box.maxX, 0, box.minZ), new BlockPos(box.minX, 0, box.maxZ), new BlockPos(box.maxX, 0, box.maxZ)
         );
         List<VerticalBlockSample> list2 = list.stream()
-            .map(blockPos -> chunkGenerator.getColumnSample(blockPos.getX(), blockPos.getZ(), heightLimitView))
+            .map(blockPos -> chunkGenerator.getColumnSample(blockPos.getX(), blockPos.getZ(), world))
             .collect(Collectors.toList());
         Heightmap.Type type = verticalPlacement == RuinedPortalStructurePiece.VerticalPlacement.ON_OCEAN_FLOOR
             ? Heightmap.Type.OCEAN_FLOOR_WG
             : Heightmap.Type.WORLD_SURFACE_WG;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        int t;
-        for (t = k; t > 15; t--) {
-            int u = 0;
-            mutable.set(0, t, 0);
+        int r;
+        for (r = i; r > 15; r--) {
+            int s = 0;
+            mutable.set(0, r, 0);
 
             for (VerticalBlockSample verticalBlockSample : list2) {
                 BlockState blockState = verticalBlockSample.getState(mutable);
-                if (type.getBlockPredicate().test(blockState) && ++u == 3) {
-                    return t;
+                if (type.getBlockPredicate().test(blockState) && ++s == 3) {
+                    return r;
                 }
             }
         }
 
-        return t;
+        return r;
     }
 
     private static int choosePlacementHeight(Random random, int min, int max) {
@@ -198,7 +195,7 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalFeatureCon
             int i = blockPos3.getX();
             int j = blockPos3.getZ();
             int k = chunkGenerator.getHeight(i, j, RuinedPortalStructurePiece.getHeightmapType(verticalPlacement), heightLimitView) - 1;
-            int l = RuinedPortalFeature.method_27211(
+            int l = RuinedPortalFeature.getFloorHeight(
                 this.random, chunkGenerator, verticalPlacement, properties.airPocket, k, blockBox.getBlockCountY(), blockBox, heightLimitView
             );
             BlockPos blockPos4 = new BlockPos(blockPos2.getX(), l, blockPos2.getZ());

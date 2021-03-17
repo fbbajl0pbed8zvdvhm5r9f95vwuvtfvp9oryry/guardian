@@ -30,11 +30,11 @@ public class BooleanProperty extends Property<Boolean> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
-        } else if (object instanceof BooleanProperty && super.equals(object)) {
-            BooleanProperty booleanProperty = (BooleanProperty)object;
+        } else if (o instanceof BooleanProperty && super.equals(o)) {
+            BooleanProperty booleanProperty = (BooleanProperty)o;
             return this.values.equals(booleanProperty.values);
         } else {
             return false;

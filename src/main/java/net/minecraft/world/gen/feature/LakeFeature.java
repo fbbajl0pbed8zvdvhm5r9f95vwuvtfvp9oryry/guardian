@@ -2,6 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Random;
+import net.fabricmc.yarn.constants.SetBlockStateFlags;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Material;
@@ -95,7 +96,9 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
             for (int w = 0; w < 16; w++) {
                 for (int x = 0; x < 8; x++) {
                     if (bls[(v * 16 + w) * 8 + x]) {
-                        structureWorldAccess.setBlockState(blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : singleStateFeatureConfig.state, 2);
+                        structureWorldAccess.setBlockState(
+                            blockPos.add(v, x, w), x >= 4 ? CAVE_AIR : singleStateFeatureConfig.state, SetBlockStateFlags.NOTIFY_LISTENERS
+                        );
                     }
                 }
             }
@@ -110,9 +113,9 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                             && structureWorldAccess.getLightLevel(LightType.SKY, blockPos.add(y, ab, z)) > 0) {
                             Biome biome = structureWorldAccess.getBiome(blockPos2);
                             if (biome.getGenerationSettings().getSurfaceConfig().getTopMaterial().isOf(Blocks.MYCELIUM)) {
-                                structureWorldAccess.setBlockState(blockPos2, Blocks.MYCELIUM.getDefaultState(), 2);
+                                structureWorldAccess.setBlockState(blockPos2, Blocks.MYCELIUM.getDefaultState(), SetBlockStateFlags.NOTIFY_LISTENERS);
                             } else {
-                                structureWorldAccess.setBlockState(blockPos2, Blocks.GRASS_BLOCK.getDefaultState(), 2);
+                                structureWorldAccess.setBlockState(blockPos2, Blocks.GRASS_BLOCK.getDefaultState(), SetBlockStateFlags.NOTIFY_LISTENERS);
                             }
                         }
                     }
@@ -134,7 +137,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                                     || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]
                             );
                         if (bl2 && (db < 4 || random.nextInt(2) != 0) && structureWorldAccess.getBlockState(blockPos.add(bb, db, cb)).getMaterial().isSolid()) {
-                            structureWorldAccess.setBlockState(blockPos.add(bb, db, cb), Blocks.STONE.getDefaultState(), 2);
+                            structureWorldAccess.setBlockState(blockPos.add(bb, db, cb), Blocks.STONE.getDefaultState(), SetBlockStateFlags.NOTIFY_LISTENERS);
                         }
                     }
                 }
@@ -147,7 +150,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                     int gb = 4;
                     BlockPos blockPos3 = blockPos.add(eb, 4, fb);
                     if (structureWorldAccess.getBiome(blockPos3).canSetIce(structureWorldAccess, blockPos3, false)) {
-                        structureWorldAccess.setBlockState(blockPos3, Blocks.ICE.getDefaultState(), 2);
+                        structureWorldAccess.setBlockState(blockPos3, Blocks.ICE.getDefaultState(), SetBlockStateFlags.NOTIFY_LISTENERS);
                     }
                 }
             }

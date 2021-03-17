@@ -55,6 +55,7 @@ import net.minecraft.world.level.storage.LevelStorage;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class CreateWorldScreen extends Screen {
@@ -372,7 +373,7 @@ public class CreateWorldScreen extends Screen {
             return true;
         }
 
-        if (keyCode != 257 && keyCode != 335) {
+        if (keyCode != GLFW.GLFW_KEY_ENTER && keyCode != GLFW.GLFW_KEY_KP_ENTER) {
             return false;
         }
 

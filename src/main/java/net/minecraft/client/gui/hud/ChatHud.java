@@ -52,7 +52,7 @@ public class ChatHud extends DrawableHelper {
                 float f = (float)this.getChatScale();
                 int k = MathHelper.ceil(this.getWidth() / f);
                 matrices.push();
-                matrices.translate(2.0, 8.0, 0.0);
+                matrices.translate(4.0, 8.0, 0.0);
                 matrices.scale(f, f, 1.0F);
                 double d = this.client.options.chatOpacity * 0.9F + 0.1F;
                 double e = this.client.options.textBackgroundOpacity;
@@ -74,7 +74,7 @@ public class ChatHud extends DrawableHelper {
                                 double s = -m * g;
                                 matrices.push();
                                 matrices.translate(0.0, 0.0, 50.0);
-                                fill(matrices, -2, (int)(s - g), 0 + k + 4, (int)s, q << 24);
+                                fill(matrices, -4, (int)(s - g), 0 + k + 4, (int)s, q << 24);
                                 RenderSystem.enableBlend();
                                 matrices.translate(0.0, 0.0, 50.0);
                                 this.client.textRenderer.drawWithShadow(matrices, chatHudLine.getText(), 0.0F, (int)(s + h), 16777215 + (p << 24));
@@ -102,13 +102,14 @@ public class ChatHud extends DrawableHelper {
 
                 if (bl) {
                     int v = 9;
-                    int w = j * v + j;
-                    int x = l * v + l;
+                    int w = j * v;
+                    int x = l * v;
                     int y = this.scrolledLines * x / j;
                     int z = x * x / w;
                     if (w != x) {
                         int ab = y > 0 ? 170 : 96;
                         int bb = this.hasUnreadNewMessages ? 13382451 : 3355562;
+                        matrices.translate(-4.0, 0.0, 0.0);
                         fill(matrices, 0, -y, 2, -y - z, bb + (ab << 24));
                         fill(matrices, 2, -y, 1, -y - z, 13421772 + (ab << 24));
                     }
