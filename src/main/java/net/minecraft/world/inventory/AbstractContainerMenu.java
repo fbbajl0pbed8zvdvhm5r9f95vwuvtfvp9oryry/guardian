@@ -5,6 +5,8 @@ import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.collect.Table;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -33,6 +35,7 @@ public abstract class AbstractContainerMenu {
     private final List<DataSlot> dataSlots = Lists.newArrayList();
     private ItemStack carried = ItemStack.EMPTY;
     private final NonNullList<ItemStack> remoteSlots = NonNullList.create();
+    private final IntList remoteDataSlots = new IntArrayList();
     private ItemStack remoteCarried = ItemStack.EMPTY;
     @Nullable
     private final MenuType<?> menuType;
@@ -91,6 +94,7 @@ public abstract class AbstractContainerMenu {
 
     protected DataSlot addDataSlot(DataSlot dataSlot) {
         this.dataSlots.add(dataSlot);
+        this.remoteDataSlots.add(0);
         return dataSlot;
     }
 
@@ -120,9 +124,14 @@ public abstract class AbstractContainerMenu {
         }
 
         this.remoteCarried = this.getCarried().copy();
+        i = 0;
+
+        for (int l = this.dataSlots.size(); i < l; i++) {
+            this.remoteDataSlots.set(i, this.dataSlots.get(i).get());
+        }
+
         if (this.synchronizer != null) {
-            int[] is = this.dataSlots.stream().mapToInt(DataSlot::get).toArray();
-            this.synchronizer.sendInitialData(this, this.remoteSlots, this.remoteCarried, is);
+            this.synchronizer.sendInitialData(this, this.remoteSlots, this.remoteCarried, this.remoteDataSlots.toIntArray());
         }
     }
 
@@ -154,17 +163,14 @@ public abstract class AbstractContainerMenu {
 
         for (int j = 0; j < this.dataSlots.size(); j++) {
             DataSlot dataSlot = this.dataSlots.get(j);
+            int k = dataSlot.get();
             if (dataSlot.checkAndClearUpdateFlag()) {
-                int k = dataSlot.get();
-
                 for (ContainerListener containerListener : this.containerListeners) {
                     containerListener.dataChanged(this, j, k);
                 }
-
-                if (!this.suppressRemoteUpdates && this.synchronizer != null) {
-                    this.synchronizer.sendDataChange(this, j, k);
-                }
             }
+
+            this.synchronizeDataSlotToRemote(j, k);
         }
     }
 
@@ -188,6 +194,18 @@ public abstract class AbstractContainerMenu {
                 this.remoteSlots.set(i, itemStack3);
                 if (this.synchronizer != null) {
                     this.synchronizer.sendSlotChange(this, i, itemStack3);
+                }
+            }
+        }
+    }
+
+    private void synchronizeDataSlotToRemote(int i, int j) {
+        if (!this.suppressRemoteUpdates) {
+            int k = this.remoteDataSlots.getInt(i);
+            if (k != j) {
+                this.remoteDataSlots.set(i, j);
+                if (this.synchronizer != null) {
+                    this.synchronizer.sendDataChange(this, i, j);
                 }
             }
         }
@@ -502,15 +520,15 @@ public abstract class AbstractContainerMenu {
         this.getSlot(i).set(itemStack);
     }
 
-    public void setData(int i, int j) {
-        this.dataSlots.get(i).set(j);
-    }
-
     @Environment(EnvType.CLIENT)
     public void setAll(List<ItemStack> list) {
         for (int i = 0; i < list.size(); i++) {
             this.getSlot(i).set(list.get(i));
         }
+    }
+
+    public void setData(int i, int j) {
+        this.dataSlots.get(i).set(j);
     }
 
     public abstract boolean stillValid(Player player);
@@ -590,17 +608,17 @@ public abstract class AbstractContainerMenu {
         return i & 3;
     }
 
-    @Environment(EnvType.CLIENT)
-    public static int getQuickcraftMask(int i, int j) {
-        return i & 3 | (j & 3) << 2;
-    }
-
     public static boolean isValidQuickcraftType(int i, Player player) {
         if (i == 0) {
             return true;
         } else {
             return i == 1 ? true : i == 2 && player.getAbilities().instabuild;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int getQuickcraftMask(int i, int j) {
+        return i & 3 | (j & 3) << 2;
     }
 
     protected void resetQuickCraft() {
