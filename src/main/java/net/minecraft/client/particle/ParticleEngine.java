@@ -65,6 +65,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 @Environment(EnvType.CLIENT)
 public class ParticleEngine implements PreparableReloadListener {
+    private static final int MAX_PARTICLES_PER_LAYER = 16384;
     private static final List<ParticleRenderType> RENDER_ORDER;
     protected ClientLevel level;
     private final Map<ParticleRenderType, Queue<Particle>> particles = Maps.newIdentityHashMap();
@@ -88,7 +89,8 @@ public class ParticleEngine implements PreparableReloadListener {
     private void registerProviders() {
         this.register(ParticleTypes.AMBIENT_ENTITY_EFFECT, (SpriteParticleRegistration)(SpellParticle.AmbientMobProvider::new));
         this.register(ParticleTypes.ANGRY_VILLAGER, (SpriteParticleRegistration)(HeartParticle.AngryVillagerProvider::new));
-        this.register(ParticleTypes.BARRIER, (ParticleProvider)(new BarrierParticle.Provider()));
+        this.register(ParticleTypes.BARRIER, (ParticleProvider)(new StationaryItemParticle.BarrierProvider()));
+        this.register(ParticleTypes.LIGHT, (ParticleProvider)(new StationaryItemParticle.LightProvider()));
         this.register(ParticleTypes.BLOCK, (ParticleProvider)(new TerrainParticle.Provider()));
         this.register(ParticleTypes.BUBBLE, (SpriteParticleRegistration)(BubbleParticle.Provider::new));
         this.register(ParticleTypes.BUBBLE_COLUMN_UP, (SpriteParticleRegistration)(BubbleColumnUpParticle.Provider::new));

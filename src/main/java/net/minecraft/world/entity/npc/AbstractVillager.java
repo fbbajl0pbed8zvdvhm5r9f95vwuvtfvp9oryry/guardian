@@ -4,8 +4,6 @@ import com.google.common.collect.Sets;
 import java.util.Iterator;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
@@ -38,8 +36,10 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
 
-public abstract class AbstractVillager extends AgeableMob implements Npc, Merchant {
+public abstract class AbstractVillager extends AgeableMob implements InventoryCarrier, Npc, Merchant {
     private static final EntityDataAccessor<Integer> DATA_UNHAPPY_COUNTER;
+    public static final int VILLAGER_SLOT_OFFSET = 300;
+    private static final int VILLAGER_INVENTORY_SIZE = 8;
     @Nullable
     private Player tradingPlayer;
     @Nullable
@@ -103,7 +103,6 @@ public abstract class AbstractVillager extends AgeableMob implements Npc, Mercha
         return this.offers;
     }
 
-    @Environment(EnvType.CLIENT)
     public void overrideOffers(@Nullable MerchantOffers merchantOffers) {
     }
 
@@ -180,11 +179,6 @@ public abstract class AbstractVillager extends AgeableMob implements Npc, Mercha
         this.stopTrading();
     }
 
-    public boolean canBeLeashed(Player player) {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
     protected void addParticlesAroundSelf(ParticleOptions particleOptions) {
         for(int i = 0; i < 5; ++i) {
             double d = this.random.nextGaussian() * 0.02;
@@ -193,6 +187,10 @@ public abstract class AbstractVillager extends AgeableMob implements Npc, Mercha
             this.level.addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 1.0, this.getRandomZ(1.0), d, e, f);
         }
 
+    }
+
+    public boolean canBeLeashed(Player player) {
+        return false;
     }
 
     public SimpleContainer getInventory() {
@@ -235,15 +233,14 @@ public abstract class AbstractVillager extends AgeableMob implements Npc, Mercha
 
     }
 
-    static {
-        DATA_UNHAPPY_COUNTER = SynchedEntityData.defineId(AbstractVillager.class, EntityDataSerializers.INT);
-    }
-
-    @Environment(EnvType.CLIENT)
     public Vec3 getRopeHoldPosition(float f) {
         float g = Mth.lerp(f, this.yBodyRotO, this.yBodyRot) * 0.017453292F;
         Vec3 vec3 = new Vec3(0.0, this.getBoundingBox().getYsize() - 1.0, 0.2);
         return this.getPosition(f).add(vec3.yRot(-g));
+    }
+
+    static {
+        DATA_UNHAPPY_COUNTER = SynchedEntityData.defineId(AbstractVillager.class, EntityDataSerializers.INT);
     }
 }
 

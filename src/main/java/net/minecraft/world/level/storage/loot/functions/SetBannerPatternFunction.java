@@ -49,6 +49,10 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_BANNER_PATTERN;
     }
 
+    public static Builder setBannerPattern(boolean bl) {
+        return new Builder(bl);
+    }
+
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetBannerPatternFunction> {
         public void serialize(JsonObject jsonObject, SetBannerPatternFunction setBannerPatternFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)setBannerPatternFunction, jsonSerializationContext);
@@ -86,6 +90,29 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
 
             boolean bl = GsonHelper.getAsBoolean(jsonObject, "append");
             return new SetBannerPatternFunction(lootItemConditions, builder.build(), bl);
+        }
+    }
+
+    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
+        private final ImmutableList.Builder<Pair<BannerPattern, DyeColor>> patterns;
+        private final boolean append;
+
+        private Builder(boolean bl) {
+            this.patterns = ImmutableList.builder();
+            this.append = bl;
+        }
+
+        protected Builder getThis() {
+            return this;
+        }
+
+        public LootItemFunction build() {
+            return new SetBannerPatternFunction(this.getConditions(), this.patterns.build(), this.append);
+        }
+
+        public Builder addPattern(BannerPattern bannerPattern, DyeColor dyeColor) {
+            this.patterns.add((Object)Pair.of(bannerPattern, dyeColor));
+            return this;
         }
     }
 }

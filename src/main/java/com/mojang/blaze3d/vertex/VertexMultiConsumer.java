@@ -1,12 +1,115 @@
 package com.mojang.blaze3d.vertex;
 
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class VertexMultiConsumer {
+    public static VertexConsumer create() {
+        throw new IllegalArgumentException();
+    }
+
+    public static VertexConsumer create(VertexConsumer vertexConsumer) {
+        return vertexConsumer;
+    }
+
     public static VertexConsumer create(VertexConsumer vertexConsumer, VertexConsumer vertexConsumer2) {
         return new Double(vertexConsumer, vertexConsumer2);
+    }
+
+    public static VertexConsumer create(VertexConsumer... vertexConsumers) {
+        return new Multiple(vertexConsumers);
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Multiple implements VertexConsumer {
+        private final VertexConsumer[] delegates;
+
+        public Multiple(VertexConsumer[] vertexConsumers) {
+            for(int i = 0; i < vertexConsumers.length; ++i) {
+                for(int j = i + 1; j < vertexConsumers.length; ++j) {
+                    if (vertexConsumers[i] == vertexConsumers[j]) {
+                        throw new IllegalArgumentException("Duplicate delegates");
+                    }
+                }
+            }
+
+            this.delegates = vertexConsumers;
+        }
+
+        private void forEach(Consumer<VertexConsumer> consumer) {
+            VertexConsumer[] var2 = this.delegates;
+            int var3 = var2.length;
+
+            for(int var4 = 0; var4 < var3; ++var4) {
+                VertexConsumer vertexConsumer = var2[var4];
+                consumer.accept(vertexConsumer);
+            }
+
+        }
+
+        public VertexConsumer vertex(double d, double e, double f) {
+            this.forEach((vertexConsumer) -> {
+                vertexConsumer.vertex(d, e, f);
+            });
+            return this;
+        }
+
+        public VertexConsumer color(int i, int j, int k, int l) {
+            this.forEach((vertexConsumer) -> {
+                vertexConsumer.color(i, j, k, l);
+            });
+            return this;
+        }
+
+        public VertexConsumer uv(float f, float g) {
+            this.forEach((vertexConsumer) -> {
+                vertexConsumer.uv(f, g);
+            });
+            return this;
+        }
+
+        public VertexConsumer overlayCoords(int i, int j) {
+            this.forEach((vertexConsumer) -> {
+                vertexConsumer.overlayCoords(i, j);
+            });
+            return this;
+        }
+
+        public VertexConsumer uv2(int i, int j) {
+            this.forEach((vertexConsumer) -> {
+                vertexConsumer.uv2(i, j);
+            });
+            return this;
+        }
+
+        public VertexConsumer normal(float f, float g, float h) {
+            this.forEach((vertexConsumer) -> {
+                vertexConsumer.normal(f, g, h);
+            });
+            return this;
+        }
+
+        public void vertex(float f, float g, float h, float i, float j, float k, float l, float m, float n, int o, int p, float q, float r, float s) {
+            this.forEach((vertexConsumer) -> {
+                vertexConsumer.vertex(f, g, h, i, j, k, l, m, n, o, p, q, r, s);
+            });
+        }
+
+        public void endVertex() {
+            this.forEach(VertexConsumer::endVertex);
+        }
+
+        public void defaultColor(int i, int j, int k, int l) {
+            this.forEach((vertexConsumer) -> {
+                vertexConsumer.defaultColor(i, j, k, l);
+            });
+        }
+
+        public void unsetDefaultColor() {
+            this.forEach(VertexConsumer::unsetDefaultColor);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -67,6 +170,16 @@ public class VertexMultiConsumer {
         public void endVertex() {
             this.first.endVertex();
             this.second.endVertex();
+        }
+
+        public void defaultColor(int i, int j, int k, int l) {
+            this.first.defaultColor(i, j, k, l);
+            this.second.defaultColor(i, j, k, l);
+        }
+
+        public void unsetDefaultColor() {
+            this.first.unsetDefaultColor();
+            this.second.unsetDefaultColor();
         }
     }
 }

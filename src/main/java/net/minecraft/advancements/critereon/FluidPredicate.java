@@ -94,5 +94,40 @@ public class FluidPredicate {
     static {
         ANY = new FluidPredicate((Tag)null, (Fluid)null, StatePropertiesPredicate.ANY);
     }
+
+    public static class Builder {
+        @Nullable
+        private Fluid fluid;
+        @Nullable
+        private Tag<Fluid> fluids;
+        private StatePropertiesPredicate properties;
+
+        private Builder() {
+            this.properties = StatePropertiesPredicate.ANY;
+        }
+
+        public static Builder fluid() {
+            return new Builder();
+        }
+
+        public Builder of(Fluid fluid) {
+            this.fluid = fluid;
+            return this;
+        }
+
+        public Builder of(Tag<Fluid> tag) {
+            this.fluids = tag;
+            return this;
+        }
+
+        public Builder setProperties(StatePropertiesPredicate statePropertiesPredicate) {
+            this.properties = statePropertiesPredicate;
+            return this;
+        }
+
+        public FluidPredicate build() {
+            return new FluidPredicate(this.fluids, this.fluid, this.properties);
+        }
+    }
 }
 

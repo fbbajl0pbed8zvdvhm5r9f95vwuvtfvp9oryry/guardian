@@ -14,8 +14,6 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.critereon.DeserializationContext;
 import net.minecraft.network.FriendlyByteBuf;
@@ -95,7 +93,6 @@ public class Advancement {
         return this.criteria;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getMaxCriteraRequired() {
         return this.requirements.length;
     }
@@ -208,6 +205,11 @@ public class Advancement {
 
         public Builder requirements(RequirementsStrategy requirementsStrategy) {
             this.requirementsStrategy = requirementsStrategy;
+            return this;
+        }
+
+        public Builder requirements(String[][] strings) {
+            this.requirements = strings;
             return this;
         }
 

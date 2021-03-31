@@ -1,8 +1,6 @@
 package net.minecraft.server.level.progress;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.Mth;
@@ -36,12 +34,11 @@ public class LoggerChunkProgressListener implements ChunkProgressListener {
         int i = this.getProgress();
         if (Util.getMillis() > this.nextTickTime) {
             this.nextTickTime += 500L;
-            LOGGER.info((new TranslatableComponent("menu.preparingSpawn", new Object[]{Mth.clamp(i, 0, 100)})).getString());
+            LOGGER.info((new TranslatableComponent("menu.preparingSpawn", new Object[]{Mth.clamp((int)i, (int)0, (int)100)})).getString());
         }
 
     }
 
-    @Environment(EnvType.CLIENT)
     public void start() {
     }
 

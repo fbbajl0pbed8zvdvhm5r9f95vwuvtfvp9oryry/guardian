@@ -27,6 +27,10 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 public class LecternBlockEntity extends BlockEntity implements Clearable, MenuProvider {
+    public static final int DATA_PAGE = 0;
+    public static final int NUM_DATA = 1;
+    public static final int SLOT_BOOK = 0;
+    public static final int NUM_SLOTS = 1;
     private final Container bookAccess = new Container() {
         public int getContainerSize() {
             return 1;
@@ -141,7 +145,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     private void setPage(int i) {
-        int j = Mth.clamp(i, 0, this.pageCount - 1);
+        int j = Mth.clamp((int)i, (int)0, (int)(this.pageCount - 1));
         if (j != this.page) {
             this.page = j;
             this.setChanged();
@@ -195,7 +199,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         }
 
         this.pageCount = WrittenBookItem.getPageCount(this.book);
-        this.page = Mth.clamp(compoundTag.getInt("Page"), 0, this.pageCount - 1);
+        this.page = Mth.clamp((int)compoundTag.getInt("Page"), (int)0, (int)(this.pageCount - 1));
     }
 
     public CompoundTag save(CompoundTag compoundTag) {

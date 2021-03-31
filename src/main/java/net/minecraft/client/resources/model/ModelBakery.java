@@ -80,11 +80,18 @@ public class ModelBakery {
     public static final Material BANNER_BASE;
     public static final Material SHIELD_BASE;
     public static final Material NO_PATTERN_SHIELD;
+    public static final int DESTROY_STAGE_COUNT = 10;
     public static final List<ResourceLocation> DESTROY_STAGES;
     public static final List<ResourceLocation> BREAKING_LOCATIONS;
     public static final List<RenderType> DESTROY_TYPES;
     private static final Set<Material> UNREFERENCED_TEXTURES;
+    static final int SINGLETON_MODEL_GROUP = -1;
+    private static final int INVISIBLE_MODEL_GROUP = 0;
     private static final Logger LOGGER;
+    private static final String BUILTIN_SLASH = "builtin/";
+    private static final String BUILTIN_SLASH_GENERATED = "builtin/generated";
+    private static final String BUILTIN_BLOCK_ENTITY = "builtin/entity";
+    private static final String MISSING_MODEL_NAME = "missing";
     public static final ModelResourceLocation MISSING_MODEL_LOCATION;
     private static final String MISSING_MODEL_LOCATION_STRING;
     @VisibleForTesting
@@ -332,9 +339,9 @@ public class ModelBakery {
                 });
                 boolean var25 = false;
 
-                label98: {
+                label97: {
                     try {
-                        label107: {
+                        label112: {
                             List list3;
                             try {
                                 var25 = true;
@@ -372,7 +379,7 @@ public class ModelBakery {
                             } catch (IOException var26) {
                                 LOGGER.warn((String)"Exception loading blockstate definition: {}: {}", (Object)resourceLocation4, (Object)var26);
                                 var25 = false;
-                                break label107;
+                                break label112;
                             }
 
                             Iterator var14 = list3.iterator();
@@ -415,7 +422,7 @@ public class ModelBakery {
                             }
 
                             var25 = false;
-                            break label98;
+                            break label97;
                         }
                     } catch (BlockStateDefinitionException var27) {
                         throw var27;
@@ -586,41 +593,42 @@ public class ModelBakery {
         Reader reader = null;
         Resource resource = null;
 
-        BlockModel blockModel;
+        BlockModel var11;
         try {
             String string = resourceLocation.getPath();
+            BlockModel blockModel;
             if ("builtin/generated".equals(string)) {
                 blockModel = GENERATION_MARKER;
                 return blockModel;
             }
 
-            if (!"builtin/entity".equals(string)) {
-                if (string.startsWith("builtin/")) {
-                    String string2 = string.substring("builtin/".length());
-                    String string3 = (String)BUILTIN_MODELS.get(string2);
-                    if (string3 == null) {
-                        throw new FileNotFoundException(resourceLocation.toString());
-                    }
-
-                    reader = new StringReader(string3);
-                } else {
-                    resource = this.resourceManager.getResource(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
-                    reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-                }
-
-                blockModel = BlockModel.fromStream((Reader)reader);
-                blockModel.name = resourceLocation.toString();
-                BlockModel var11 = blockModel;
-                return var11;
+            if ("builtin/entity".equals(string)) {
+                blockModel = BLOCK_ENTITY_MARKER;
+                return blockModel;
             }
 
-            blockModel = BLOCK_ENTITY_MARKER;
+            if (string.startsWith("builtin/")) {
+                String string2 = string.substring("builtin/".length());
+                String string3 = (String)BUILTIN_MODELS.get(string2);
+                if (string3 == null) {
+                    throw new FileNotFoundException(resourceLocation.toString());
+                }
+
+                reader = new StringReader(string3);
+            } else {
+                resource = this.resourceManager.getResource(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
+                reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+            }
+
+            blockModel = BlockModel.fromStream((Reader)reader);
+            blockModel.name = resourceLocation.toString();
+            var11 = blockModel;
         } finally {
             IOUtils.closeQuietly((Reader)reader);
             IOUtils.closeQuietly((Closeable)resource);
         }
 
-        return blockModel;
+        return var11;
     }
 
     public Map<ResourceLocation, BakedModel> getBakedTopLevelModels() {

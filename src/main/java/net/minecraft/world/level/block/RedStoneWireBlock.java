@@ -10,8 +10,6 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,11 +44,17 @@ public class RedStoneWireBlock extends Block {
     public static final EnumProperty<RedstoneSide> WEST;
     public static final IntegerProperty POWER;
     public static final Map<Direction, EnumProperty<RedstoneSide>> PROPERTY_BY_DIRECTION;
+    protected static final int H = 1;
+    protected static final int W = 3;
+    protected static final int E = 13;
+    protected static final int N = 3;
+    protected static final int S = 13;
     private static final VoxelShape SHAPE_DOT;
     private static final Map<Direction, VoxelShape> SHAPES_FLOOR;
     private static final Map<Direction, VoxelShape> SHAPES_UP;
     private static final Map<BlockState, VoxelShape> SHAPES_CACHE;
     private static final Vec3[] COLORS;
+    private static final float PARTICLE_DENSITY = 0.2F;
     private final BlockState crossState;
     private boolean shouldSignal = true;
 
@@ -167,7 +171,7 @@ public class RedStoneWireBlock extends Block {
         while(var7.hasNext()) {
             Direction direction = (Direction)var7.next();
             RedstoneSide redstoneSide = (RedstoneSide)blockState.getValue((Property)PROPERTY_BY_DIRECTION.get(direction));
-            if (redstoneSide != RedstoneSide.NONE && !levelAccessor.getBlockState(mutableBlockPos.setWithOffset(blockPos, direction)).is(this)) {
+            if (redstoneSide != RedstoneSide.NONE && !levelAccessor.getBlockState(mutableBlockPos.setWithOffset(blockPos, (Direction)direction)).is(this)) {
                 mutableBlockPos.move(Direction.DOWN);
                 BlockState blockState2 = levelAccessor.getBlockState(mutableBlockPos);
                 if (!blockState2.is(Blocks.OBSERVER)) {
@@ -176,7 +180,7 @@ public class RedStoneWireBlock extends Block {
                     updateOrDestroy(blockState2, blockState3, levelAccessor, mutableBlockPos, i, j);
                 }
 
-                mutableBlockPos.setWithOffset(blockPos, direction).move(Direction.UP);
+                mutableBlockPos.setWithOffset(blockPos, (Direction)direction).move(Direction.UP);
                 BlockState blockState4 = levelAccessor.getBlockState(mutableBlockPos);
                 if (!blockState4.is(Blocks.OBSERVER)) {
                     BlockPos blockPos3 = mutableBlockPos.relative(direction.getOpposite());
@@ -398,13 +402,11 @@ public class RedStoneWireBlock extends Block {
         return this.shouldSignal;
     }
 
-    @Environment(EnvType.CLIENT)
     public static int getColorForPower(int i) {
         Vec3 vec3 = COLORS[i];
         return Mth.color((float)vec3.x(), (float)vec3.y(), (float)vec3.z());
     }
 
-    @Environment(EnvType.CLIENT)
     private void spawnParticlesAlongLine(Level level, Random random, BlockPos blockPos, Vec3 vec3, Direction direction, Direction direction2, float f, float g) {
         float h = g - f;
         if (!(random.nextFloat() >= 0.2F * h)) {
@@ -417,7 +419,6 @@ public class RedStoneWireBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
         int i = (Integer)blockState.getValue(POWER);
         if (i != 0) {

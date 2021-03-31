@@ -19,6 +19,14 @@ public class RangedAttribute extends Attribute {
         }
     }
 
+    public double getMinValue() {
+        return this.minValue;
+    }
+
+    public double getMaxValue() {
+        return this.maxValue;
+    }
+
     public double sanitizeValue(double d) {
         d = Mth.clamp(d, this.minValue, this.maxValue);
         return d;

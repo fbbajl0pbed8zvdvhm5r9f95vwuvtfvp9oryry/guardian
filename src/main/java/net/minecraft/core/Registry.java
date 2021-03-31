@@ -9,13 +9,12 @@ import com.mojang.serialization.Keyable;
 import com.mojang.serialization.Lifecycle;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,7 +25,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.StatType;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.FloatProviderType;
+import net.minecraft.util.valueproviders.FloatProviderType;
+import net.minecraft.util.valueproviders.IntProviderType;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -77,6 +77,7 @@ import net.minecraft.world.level.levelgen.feature.structures.StructurePoolElemen
 import net.minecraft.world.level.levelgen.feature.structures.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
+import net.minecraft.world.level.levelgen.heightproviders.HeightProviderType;
 import net.minecraft.world.level.levelgen.placement.FeatureDecorator;
 import net.minecraft.world.level.levelgen.structure.templatesystem.PosRuleTestType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTestType;
@@ -181,6 +182,12 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final Registry<LootNumberProviderType> LOOT_NUMBER_PROVIDER_TYPE;
     public static final Registry<LootNbtProviderType> LOOT_NBT_PROVIDER_TYPE;
     public static final Registry<LootScoreProviderType> LOOT_SCORE_PROVIDER_TYPE;
+    public static final ResourceKey<Registry<FloatProviderType<?>>> FLOAT_PROVIDER_TYPE_REGISTRY;
+    public static final Registry<FloatProviderType<?>> FLOAT_PROVIDER_TYPES;
+    public static final ResourceKey<Registry<IntProviderType<?>>> INT_PROVIDER_TYPE_REGISTRY;
+    public static final Registry<IntProviderType<?>> INT_PROVIDER_TYPES;
+    public static final ResourceKey<Registry<HeightProviderType<?>>> HEIGHT_PROVIDER_TYPE_REGISTRY;
+    public static final Registry<HeightProviderType<?>> HEIGHT_PROVIDER_TYPES;
     public static final ResourceKey<Registry<NoiseGeneratorSettings>> NOISE_GENERATOR_SETTINGS_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredSurfaceBuilder<?>>> CONFIGURED_SURFACE_BUILDER_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredWorldCarver<?>>> CONFIGURED_CARVER_REGISTRY;
@@ -191,8 +198,6 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final ResourceKey<Registry<Biome>> BIOME_REGISTRY;
     public static final ResourceKey<Registry<SurfaceBuilder<?>>> SURFACE_BUILDER_REGISTRY;
     public static final Registry<SurfaceBuilder<?>> SURFACE_BUILDER;
-    public static final ResourceKey<Registry<FloatProviderType<?>>> FLOAT_PROVIDER_TYPE_REGISTRY;
-    public static final Registry<FloatProviderType<?>> FLOAT_PROVIDER_TYPES;
     public static final ResourceKey<Registry<WorldCarver<?>>> CARVER_REGISTRY;
     public static final Registry<WorldCarver<?>> CARVER;
     public static final ResourceKey<Registry<Feature<?>>> FEATURE_REGISTRY;
@@ -328,7 +333,6 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         return Optional.ofNullable(this.get(resourceLocation));
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<T> getOptional(@Nullable ResourceKey<T> resourceKey) {
         return Optional.ofNullable(this.get(resourceKey));
     }
@@ -346,11 +350,16 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
 
     public abstract Set<Map.Entry<ResourceKey<T>, T>> entrySet();
 
+    @Nullable
+    public abstract T getRandom(Random var1);
+
     public Stream<T> stream() {
         return StreamSupport.stream(this.spliterator(), false);
     }
 
     public abstract boolean containsKey(ResourceLocation var1);
+
+    public abstract boolean containsKey(ResourceKey<T> var1);
 
     public static <T> T register(Registry<? super T> registry, String string, T object) {
         return register(registry, new ResourceLocation(string), object);
@@ -509,6 +518,18 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         LOOT_SCORE_PROVIDER_TYPE = registerSimple(LOOT_SCORE_PROVIDER_REGISTRY, () -> {
             return ScoreboardNameProviders.CONTEXT;
         });
+        FLOAT_PROVIDER_TYPE_REGISTRY = createRegistryKey("float_provider_type");
+        FLOAT_PROVIDER_TYPES = registerSimple(FLOAT_PROVIDER_TYPE_REGISTRY, () -> {
+            return FloatProviderType.CONSTANT;
+        });
+        INT_PROVIDER_TYPE_REGISTRY = createRegistryKey("int_provider_type");
+        INT_PROVIDER_TYPES = registerSimple(INT_PROVIDER_TYPE_REGISTRY, () -> {
+            return IntProviderType.CONSTANT;
+        });
+        HEIGHT_PROVIDER_TYPE_REGISTRY = createRegistryKey("height_provider_type");
+        HEIGHT_PROVIDER_TYPES = registerSimple(HEIGHT_PROVIDER_TYPE_REGISTRY, () -> {
+            return HeightProviderType.CONSTANT;
+        });
         NOISE_GENERATOR_SETTINGS_REGISTRY = createRegistryKey("worldgen/noise_settings");
         CONFIGURED_SURFACE_BUILDER_REGISTRY = createRegistryKey("worldgen/configured_surface_builder");
         CONFIGURED_CARVER_REGISTRY = createRegistryKey("worldgen/configured_carver");
@@ -520,10 +541,6 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         SURFACE_BUILDER_REGISTRY = createRegistryKey("worldgen/surface_builder");
         SURFACE_BUILDER = registerSimple(SURFACE_BUILDER_REGISTRY, () -> {
             return SurfaceBuilder.DEFAULT;
-        });
-        FLOAT_PROVIDER_TYPE_REGISTRY = createRegistryKey("worldgen/float_provider_type");
-        FLOAT_PROVIDER_TYPES = registerSimple(FLOAT_PROVIDER_TYPE_REGISTRY, () -> {
-            return FloatProviderType.CONSTANT;
         });
         CARVER_REGISTRY = createRegistryKey("worldgen/carver");
         CARVER = registerSimple(CARVER_REGISTRY, () -> {

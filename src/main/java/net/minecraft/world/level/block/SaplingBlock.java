@@ -16,6 +16,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SaplingBlock extends BushBlock implements BonemealableBlock {
     public static final IntegerProperty STAGE;
+    protected static final float AABB_OFFSET = 6.0F;
     protected static final VoxelShape SHAPE;
     private final AbstractTreeGrower treeGrower;
 

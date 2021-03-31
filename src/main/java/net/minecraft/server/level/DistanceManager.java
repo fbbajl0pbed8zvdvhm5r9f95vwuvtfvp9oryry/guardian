@@ -16,6 +16,11 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -31,7 +36,9 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class DistanceManager {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int ENTITY_TICKING_RANGE = 2;
     private static final int PLAYER_TICKET_LEVEL;
+    private static final int INITIAL_TICKET_LIST_CAPACITY = 4;
     private final Long2ObjectMap<ObjectSet<ServerPlayer>> playersPerChunk = new Long2ObjectOpenHashMap();
     private final Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> tickets = new Long2ObjectOpenHashMap();
     private final ChunkTicketTracker ticketTracker = new ChunkTicketTracker();
@@ -239,6 +246,47 @@ public abstract class DistanceManager {
         return this.ticketThrottler.getDebugStatus();
     }
 
+    private void dumpTickets(String string) {
+        try {
+            FileOutputStream fileOutputStream = new FileOutputStream(new File(string));
+            Throwable var3 = null;
+
+            try {
+                ObjectIterator var4 = this.tickets.long2ObjectEntrySet().iterator();
+
+                while(var4.hasNext()) {
+                    Long2ObjectMap.Entry<SortedArraySet<Ticket<?>>> entry = (Long2ObjectMap.Entry)var4.next();
+                    ChunkPos chunkPos = new ChunkPos(entry.getLongKey());
+                    Iterator var7 = ((SortedArraySet)entry.getValue()).iterator();
+
+                    while(var7.hasNext()) {
+                        Ticket<?> ticket = (Ticket)var7.next();
+                        fileOutputStream.write(("" + chunkPos.x + "\t" + chunkPos.z + "\t" + ticket.getType() + "\t" + ticket.getTicketLevel() + "\t\n").getBytes(StandardCharsets.UTF_8));
+                    }
+                }
+            } catch (Throwable var17) {
+                var3 = var17;
+                throw var17;
+            } finally {
+                if (fileOutputStream != null) {
+                    if (var3 != null) {
+                        try {
+                            fileOutputStream.close();
+                        } catch (Throwable var16) {
+                            var3.addSuppressed(var16);
+                        }
+                    } else {
+                        fileOutputStream.close();
+                    }
+                }
+
+            }
+        } catch (IOException var19) {
+            LOGGER.error((Object)var19);
+        }
+
+    }
+
     static {
         PLAYER_TICKET_LEVEL = 33 + ChunkStatus.getDistance(ChunkStatus.FULL) - 2;
     }
@@ -414,6 +462,43 @@ public abstract class DistanceManager {
 
         public void runAllUpdates() {
             this.runUpdates(Integer.MAX_VALUE);
+        }
+
+        private void dumpChunks(String string) {
+            try {
+                FileOutputStream fileOutputStream = new FileOutputStream(new File(string));
+                Throwable var3 = null;
+
+                try {
+                    ObjectIterator var4 = this.chunks.long2ByteEntrySet().iterator();
+
+                    while(var4.hasNext()) {
+                        Long2ByteMap.Entry entry = (Long2ByteMap.Entry)var4.next();
+                        ChunkPos chunkPos = new ChunkPos(entry.getLongKey());
+                        String string2 = Byte.toString(entry.getByteValue());
+                        fileOutputStream.write(("" + chunkPos.x + "\t" + chunkPos.z + "\t" + string2 + "\n").getBytes(StandardCharsets.UTF_8));
+                    }
+                } catch (Throwable var16) {
+                    var3 = var16;
+                    throw var16;
+                } finally {
+                    if (fileOutputStream != null) {
+                        if (var3 != null) {
+                            try {
+                                fileOutputStream.close();
+                            } catch (Throwable var15) {
+                                var3.addSuppressed(var15);
+                            }
+                        } else {
+                            fileOutputStream.close();
+                        }
+                    }
+
+                }
+            } catch (IOException var18) {
+                DistanceManager.LOGGER.error((Object)var18);
+            }
+
         }
     }
 }

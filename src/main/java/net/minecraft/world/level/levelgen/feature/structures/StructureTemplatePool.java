@@ -31,6 +31,7 @@ import org.apache.logging.log4j.Logger;
 
 public class StructureTemplatePool {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int SIZE_UNSET = Integer.MIN_VALUE;
     public static final Codec<StructureTemplatePool> DIRECT_CODEC = RecordCodecBuilder.create((instance) -> {
         RecordCodecBuilder var10001 = ResourceLocation.CODEC.fieldOf("name").forGetter(StructureTemplatePool::getName);
         RecordCodecBuilder var10002 = ResourceLocation.CODEC.fieldOf("fallback").forGetter(StructureTemplatePool::getFallback);
@@ -87,7 +88,9 @@ public class StructureTemplatePool {
 
     public int getMaxSize(StructureManager structureManager) {
         if (this.maxSize == Integer.MIN_VALUE) {
-            this.maxSize = this.templates.stream().mapToInt((structurePoolElement) -> {
+            this.maxSize = this.templates.stream().filter((structurePoolElement) -> {
+                return structurePoolElement != EmptyPoolElement.INSTANCE;
+            }).mapToInt((structurePoolElement) -> {
                 return structurePoolElement.getBoundingBox(structureManager, BlockPos.ZERO, Rotation.NONE).getYSpan();
             }).max().orElse(0);
         }

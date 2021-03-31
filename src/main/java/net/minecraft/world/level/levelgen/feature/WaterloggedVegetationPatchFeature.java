@@ -49,7 +49,7 @@ public class WaterloggedVegetationPatchFeature extends VegetationPatchFeature {
     }
 
     private static boolean isExposedDirection(WorldGenLevel worldGenLevel, BlockPos blockPos, BlockPos.MutableBlockPos mutableBlockPos, Direction direction) {
-        mutableBlockPos.setWithOffset(blockPos, direction);
+        mutableBlockPos.setWithOffset(blockPos, (Direction)direction);
         return !worldGenLevel.getBlockState(mutableBlockPos).isFaceSturdy(worldGenLevel, mutableBlockPos, direction.getOpposite());
     }
 

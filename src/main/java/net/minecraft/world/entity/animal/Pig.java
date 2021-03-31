@@ -2,8 +2,6 @@ package net.minecraft.world.entity.animal;
 
 import com.google.common.collect.UnmodifiableIterator;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -254,7 +252,6 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
         return FOOD_ITEMS.test(itemStack);
     }
 
-    @Environment(EnvType.CLIENT)
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, (double)(0.6F * this.getEyeHeight()), (double)(this.getBbWidth() * 0.4F));
     }

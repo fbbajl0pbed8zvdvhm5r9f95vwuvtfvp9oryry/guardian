@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.npc;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -15,8 +16,6 @@ import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
@@ -90,12 +89,24 @@ import org.apache.logging.log4j.Logger;
 
 public class Villager extends AbstractVillager implements ReputationEventHandler, VillagerDataHolder {
     private static final EntityDataAccessor<VillagerData> DATA_VILLAGER_DATA;
+    public static final int BREEDING_FOOD_THRESHOLD = 12;
     public static final Map<Item, Integer> FOOD_POINTS;
+    private static final int TRADES_PER_LEVEL = 2;
     private static final Set<Item> WANTED_ITEMS;
+    private static final int MAX_GOSSIP_TOPICS = 10;
+    private static final int GOSSIP_COOLDOWN = 1200;
+    private static final int GOSSIP_DECAY_INTERVAL = 24000;
+    private static final int REPUTATION_CHANGE_PER_EVENT = 25;
+    private static final int HOW_FAR_AWAY_TO_TALK_TO_OTHER_VILLAGERS_ABOUT_GOLEMS = 10;
+    private static final int HOW_MANY_VILLAGERS_NEED_TO_AGREE_TO_SPAWN_A_GOLEM = 5;
+    private static final long TIME_SINCE_SLEEPING_FOR_GOLEM_SPAWNING = 24000L;
+    @VisibleForTesting
+    public static final float SPEED_MODIFIER = 0.5F;
     private int updateMerchantTimer;
     private boolean increaseProfessionLevelOnUpdate;
     @Nullable
     private Player lastTradedPlayer;
+    private boolean chasing;
     private byte foodLevel;
     private final GossipContainer gossips;
     private long lastGossipTime;
@@ -530,6 +541,14 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
 
     }
 
+    public void setChasing(boolean bl) {
+        this.chasing = bl;
+    }
+
+    public boolean isChasing() {
+        return this.chasing;
+    }
+
     public void setLastHurtByMob(@Nullable LivingEntity livingEntity) {
         if (livingEntity != null && this.level instanceof ServerLevel) {
             ((ServerLevel)this.level).onReputationEvent(ReputationEventType.VILLAGER_HURT, livingEntity, this);
@@ -656,7 +675,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return new TranslatableComponent(this.getType().getDescriptionId() + '.' + Registry.VILLAGER_PROFESSION.getKey(this.getVillagerData().getProfession()).getPath());
     }
 
-    @Environment(EnvType.CLIENT)
     public void handleEntityEvent(byte b) {
         if (b == 12) {
             this.addParticlesAroundSelf(ParticleTypes.HEART);

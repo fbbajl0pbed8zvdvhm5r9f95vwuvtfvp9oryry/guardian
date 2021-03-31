@@ -179,8 +179,20 @@ public abstract class MinMaxBounds<T extends Number> {
             this.maxSq = squareOpt(float_2);
         }
 
+        public static Floats exactly(float f) {
+            return new Floats(f, f);
+        }
+
+        public static Floats between(float f, float g) {
+            return new Floats(f, g);
+        }
+
         public static Floats atLeast(float f) {
             return new Floats(f, (Float)null);
+        }
+
+        public static Floats atMost(float f) {
+            return new Floats((Float)null, f);
         }
 
         public boolean matches(float f) {
@@ -242,8 +254,16 @@ public abstract class MinMaxBounds<T extends Number> {
             return new Ints(i, i);
         }
 
+        public static Ints between(int i, int j) {
+            return new Ints(i, j);
+        }
+
         public static Ints atLeast(int i) {
             return new Ints(i, (Integer)null);
+        }
+
+        public static Ints atMost(int i) {
+            return new Ints((Integer)null, i);
         }
 
         public boolean matches(int i) {
@@ -251,6 +271,14 @@ public abstract class MinMaxBounds<T extends Number> {
                 return false;
             } else {
                 return this.max == null || (Integer)this.max >= i;
+            }
+        }
+
+        public boolean matchesSqr(long l) {
+            if (this.minSq != null && this.minSq > l) {
+                return false;
+            } else {
+                return this.maxSq == null || this.maxSq >= l;
             }
         }
 

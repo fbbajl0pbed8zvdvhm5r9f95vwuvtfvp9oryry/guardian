@@ -28,6 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class FarmBlock extends Block {
     public static final IntegerProperty MOISTURE;
     protected static final VoxelShape SHAPE;
+    public static final int MAX_MOISTURE = 7;
 
     protected FarmBlock(BlockBehaviour.Properties properties) {
         super(properties);

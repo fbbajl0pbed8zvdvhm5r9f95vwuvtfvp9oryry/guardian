@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.IntSupplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -26,8 +27,19 @@ import net.minecraft.util.Mth;
 @Environment(EnvType.CLIENT)
 public class LoadingOverlay extends Overlay {
     private static final ResourceLocation MOJANG_STUDIOS_LOGO_LOCATION = new ResourceLocation("textures/gui/title/mojangstudios.png");
-    private static final int BRAND_BACKGROUND = FastColor.ARGB32.color(255, 239, 50, 61);
-    private static final int BRAND_BACKGROUND_NO_ALPHA;
+    private static final int LOGO_BACKGROUND_COLOR = FastColor.ARGB32.color(255, 239, 50, 61);
+    private static final int LOGO_BACKGROUND_COLOR_DARK = FastColor.ARGB32.color(255, 0, 0, 0);
+    private static final IntSupplier BRAND_BACKGROUND = () -> {
+        return Minecraft.getInstance().options.darkMojangStudiosBackground ? LOGO_BACKGROUND_COLOR_DARK : LOGO_BACKGROUND_COLOR;
+    };
+    private static final int LOGO_SCALE = 240;
+    private static final float LOGO_QUARTER_FLOAT = 60.0F;
+    private static final int LOGO_QUARTER = 60;
+    private static final int LOGO_HALF = 120;
+    private static final float LOGO_OVERLAP = 0.0625F;
+    private static final float SMOOTHING = 0.95F;
+    public static final long FADE_OUT_TIME = 1000L;
+    public static final long FADE_IN_TIME = 500L;
     private final Minecraft minecraft;
     private final ReloadInstance reload;
     private final Consumer<Optional<Throwable>> onFinish;
@@ -45,6 +57,10 @@ public class LoadingOverlay extends Overlay {
 
     public static void registerTextures(Minecraft minecraft) {
         minecraft.getTextureManager().register((ResourceLocation)MOJANG_STUDIOS_LOGO_LOCATION, (AbstractTexture)(new LogoTexture()));
+    }
+
+    private static int replaceAlpha(int i, int j) {
+        return i & 16777215 | j << 24;
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
@@ -65,7 +81,7 @@ public class LoadingOverlay extends Overlay {
             }
 
             p = Mth.ceil((1.0F - Mth.clamp(g - 1.0F, 0.0F, 1.0F)) * 255.0F);
-            fill(poseStack, 0, 0, k, l, BRAND_BACKGROUND_NO_ALPHA | p << 24);
+            fill(poseStack, 0, 0, k, l, replaceAlpha(BRAND_BACKGROUND.getAsInt(), p));
             r = 1.0F - Mth.clamp(g - 1.0F, 0.0F, 1.0F);
         } else if (this.fadeIn) {
             if (this.minecraft.screen != null && h < 1.0F) {
@@ -73,10 +89,10 @@ public class LoadingOverlay extends Overlay {
             }
 
             p = Mth.ceil(Mth.clamp((double)h, 0.15, 1.0) * 255.0);
-            fill(poseStack, 0, 0, k, l, BRAND_BACKGROUND_NO_ALPHA | p << 24);
+            fill(poseStack, 0, 0, k, l, replaceAlpha(BRAND_BACKGROUND.getAsInt(), p));
             r = Mth.clamp(h, 0.0F, 1.0F);
         } else {
-            fill(poseStack, 0, 0, k, l, BRAND_BACKGROUND);
+            fill(poseStack, 0, 0, k, l, BRAND_BACKGROUND.getAsInt());
             r = 1.0F;
         }
 
@@ -136,10 +152,6 @@ public class LoadingOverlay extends Overlay {
 
     public boolean isPauseScreen() {
         return true;
-    }
-
-    static {
-        BRAND_BACKGROUND_NO_ALPHA = BRAND_BACKGROUND & 16777215;
     }
 
     @Environment(EnvType.CLIENT)

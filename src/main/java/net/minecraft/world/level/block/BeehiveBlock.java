@@ -4,8 +4,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -58,6 +56,8 @@ public class BeehiveBlock extends BaseEntityBlock {
     private static final Direction[] SPAWN_DIRECTIONS;
     public static final DirectionProperty FACING;
     public static final IntegerProperty HONEY_LEVEL;
+    public static final int MAX_HONEY_LEVELS = 5;
+    private static final int SHEARED_HONEYCOMB_COUNT = 3;
 
     public BeehiveBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -176,7 +176,6 @@ public class BeehiveBlock extends BaseEntityBlock {
         level.setBlock(blockPos, (BlockState)blockState.setValue(HONEY_LEVEL, 0), 3);
     }
 
-    @Environment(EnvType.CLIENT)
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
         if ((Integer)blockState.getValue(HONEY_LEVEL) >= 5) {
             for(int i = 0; i < random.nextInt(1) + 1; ++i) {
@@ -186,7 +185,6 @@ public class BeehiveBlock extends BaseEntityBlock {
 
     }
 
-    @Environment(EnvType.CLIENT)
     private void trySpawnDripParticles(Level level, BlockPos blockPos, BlockState blockState) {
         if (blockState.getFluidState().isEmpty() && !(level.random.nextFloat() < 0.3F)) {
             VoxelShape voxelShape = blockState.getCollisionShape(level, blockPos);
@@ -209,12 +207,10 @@ public class BeehiveBlock extends BaseEntityBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     private void spawnParticle(Level level, BlockPos blockPos, VoxelShape voxelShape, double d) {
         this.spawnFluidParticle(level, (double)blockPos.getX() + voxelShape.min(Direction.Axis.X), (double)blockPos.getX() + voxelShape.max(Direction.Axis.X), (double)blockPos.getZ() + voxelShape.min(Direction.Axis.Z), (double)blockPos.getZ() + voxelShape.max(Direction.Axis.Z), d);
     }
 
-    @Environment(EnvType.CLIENT)
     private void spawnFluidParticle(Level level, double d, double e, double f, double g, double h) {
         level.addParticle(ParticleTypes.DRIPPING_HONEY, Mth.lerp(level.random.nextDouble(), d, e), h, Mth.lerp(level.random.nextDouble(), f, g), 0.0, 0.0, 0.0);
     }

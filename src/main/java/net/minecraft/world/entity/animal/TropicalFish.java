@@ -2,8 +2,6 @@ package net.minecraft.world.entity.animal;
 
 import java.util.Locale;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -24,10 +22,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 
 public class TropicalFish extends AbstractSchoolingFish {
+    public static final String BUCKET_VARIANT_TAG = "BucketVariantTag";
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT;
+    public static final int BASE_SMALL = 0;
+    public static final int BASE_LARGE = 1;
+    private static final int BASES = 2;
     private static final ResourceLocation[] BASE_TEXTURE_LOCATIONS;
     private static final ResourceLocation[] PATTERN_A_TEXTURE_LOCATIONS;
     private static final ResourceLocation[] PATTERN_B_TEXTURE_LOCATIONS;
+    private static final int PATTERNS = 6;
+    private static final int COLORS = 15;
     public static final int[] COMMON_VARIANTS;
     private boolean isSchool = true;
 
@@ -39,22 +43,18 @@ public class TropicalFish extends AbstractSchoolingFish {
         super(entityType, level);
     }
 
-    @Environment(EnvType.CLIENT)
     public static String getPredefinedName(int i) {
         return "entity.minecraft.tropical_fish.predefined." + i;
     }
 
-    @Environment(EnvType.CLIENT)
     public static DyeColor getBaseColor(int i) {
         return DyeColor.byId(getBaseColorIdx(i));
     }
 
-    @Environment(EnvType.CLIENT)
     public static DyeColor getPatternColor(int i) {
         return DyeColor.byId(getPatternColorIdx(i));
     }
 
-    @Environment(EnvType.CLIENT)
     public static String getFishTypeName(int i) {
         int j = getBaseVariant(i);
         int k = getPatternVariant(i);
@@ -88,13 +88,18 @@ public class TropicalFish extends AbstractSchoolingFish {
         return (Integer)this.entityData.get(DATA_ID_TYPE_VARIANT);
     }
 
-    protected void saveToBucketTag(ItemStack itemStack) {
+    public void saveToBucketTag(ItemStack itemStack) {
         super.saveToBucketTag(itemStack);
         CompoundTag compoundTag = itemStack.getOrCreateTag();
         compoundTag.putInt("BucketVariantTag", this.getVariant());
     }
 
-    protected ItemStack getBucketItemStack() {
+    public void loadFromBucketTag(CompoundTag compoundTag) {
+        super.loadFromBucketTag(compoundTag);
+        this.setVariant(compoundTag.getInt("BucketVariantTag"));
+    }
+
+    public ItemStack getBucketItemStack() {
         return new ItemStack(Items.TROPICAL_FISH_BUCKET);
     }
 
@@ -114,47 +119,38 @@ public class TropicalFish extends AbstractSchoolingFish {
         return SoundEvents.TROPICAL_FISH_FLOP;
     }
 
-    @Environment(EnvType.CLIENT)
     private static int getBaseColorIdx(int i) {
         return (i & 16711680) >> 16;
     }
 
-    @Environment(EnvType.CLIENT)
     public float[] getBaseColor() {
         return DyeColor.byId(getBaseColorIdx(this.getVariant())).getTextureDiffuseColors();
     }
 
-    @Environment(EnvType.CLIENT)
     private static int getPatternColorIdx(int i) {
         return (i & -16777216) >> 24;
     }
 
-    @Environment(EnvType.CLIENT)
     public float[] getPatternColor() {
         return DyeColor.byId(getPatternColorIdx(this.getVariant())).getTextureDiffuseColors();
     }
 
-    @Environment(EnvType.CLIENT)
     public static int getBaseVariant(int i) {
         return Math.min(i & 255, 1);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getBaseVariant() {
         return getBaseVariant(this.getVariant());
     }
 
-    @Environment(EnvType.CLIENT)
     private static int getPatternVariant(int i) {
         return Math.min((i & '\uff00') >> 8, 5);
     }
 
-    @Environment(EnvType.CLIENT)
     public ResourceLocation getPatternTextureLocation() {
         return getBaseVariant(this.getVariant()) == 0 ? PATTERN_A_TEXTURE_LOCATIONS[getPatternVariant(this.getVariant())] : PATTERN_B_TEXTURE_LOCATIONS[getPatternVariant(this.getVariant())];
     }
 
-    @Environment(EnvType.CLIENT)
     public ResourceLocation getBaseTextureLocation() {
         return BASE_TEXTURE_LOCATIONS[getBaseVariant(this.getVariant())];
     }
@@ -162,8 +158,7 @@ public class TropicalFish extends AbstractSchoolingFish {
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
         SpawnGroupData spawnGroupData = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
-        if (compoundTag != null && compoundTag.contains("BucketVariantTag", 3)) {
-            this.setVariant(compoundTag.getInt("BucketVariantTag"));
+        if (mobSpawnType == MobSpawnType.BUCKET) {
             return (SpawnGroupData)spawnGroupData;
         } else {
             int n;
@@ -250,12 +245,10 @@ public class TropicalFish extends AbstractSchoolingFish {
             return this.index;
         }
 
-        @Environment(EnvType.CLIENT)
         public static String getPatternName(int i, int j) {
             return VALUES[j + 6 * i].getName();
         }
 
-        @Environment(EnvType.CLIENT)
         public String getName() {
             return this.name().toLowerCase(Locale.ROOT);
         }

@@ -9,8 +9,6 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
@@ -75,6 +73,15 @@ import net.minecraft.world.level.storage.loot.LootContext;
 
 public abstract class Mob extends LivingEntity {
     private static final EntityDataAccessor<Byte> DATA_MOB_FLAGS_ID;
+    private static final int MOB_FLAG_NO_AI = 1;
+    private static final int MOB_FLAG_LEFTHANDED = 2;
+    private static final int MOB_FLAG_AGGRESSIVE = 4;
+    public static final float MAX_WEARING_ARMOR_CHANCE = 0.15F;
+    public static final float MAX_PICKUP_LOOT_CHANCE = 0.55F;
+    public static final float MAX_ENCHANTED_ARMOR_CHANCE = 0.5F;
+    public static final float MAX_ENCHANTED_WEAPON_CHANCE = 0.25F;
+    public static final String LEASH_TAG = "Leash";
+    private static final int PICKUP_REACH = 1;
     public int ambientSoundTime;
     protected int xpReward;
     protected LookControl lookControl;
@@ -292,7 +299,6 @@ public abstract class Mob extends LivingEntity {
 
     }
 
-    @Environment(EnvType.CLIENT)
     public void handleEntityEvent(byte b) {
         if (b == 20) {
             this.spawnAnim();
@@ -1118,6 +1124,10 @@ public abstract class Mob extends LivingEntity {
         return this.restrictRadius;
     }
 
+    public void clearRestriction() {
+        this.restrictRadius = -1.0F;
+    }
+
     public boolean hasRestriction() {
         return this.restrictRadius != -1.0F;
     }
@@ -1227,6 +1237,11 @@ public abstract class Mob extends LivingEntity {
 
     }
 
+    public void setDelayedLeashHolderId(int i) {
+        this.delayedLeashHolderId = i;
+        this.dropLeash(false, false);
+    }
+
     public boolean startRiding(Entity entity, boolean bl) {
         boolean bl2 = super.startRiding(entity, bl);
         if (bl2 && this.isLeashed()) {
@@ -1234,12 +1249,6 @@ public abstract class Mob extends LivingEntity {
         }
 
         return bl2;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setDelayedLeashHolderId(int i) {
-        this.delayedLeashHolderId = i;
-        this.dropLeash(false, false);
     }
 
     private void restoreLeashFromSave() {
@@ -1384,13 +1393,17 @@ public abstract class Mob extends LivingEntity {
 
     }
 
+    public void removeFreeWill() {
+        this.goalSelector.removeAllGoals();
+        this.getBrain().removeAllBehaviors();
+    }
+
     protected void removeAfterChangingDimensions() {
         super.removeAfterChangingDimensions();
         this.dropLeash(true, false);
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public ItemStack getPickResult() {
         SpawnEggItem spawnEggItem = SpawnEggItem.byId(this.getType());
         return spawnEggItem == null ? null : new ItemStack(spawnEggItem);

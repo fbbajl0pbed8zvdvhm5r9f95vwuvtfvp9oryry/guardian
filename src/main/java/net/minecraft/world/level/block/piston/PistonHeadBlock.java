@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block.piston;
 
 import java.util.Arrays;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -31,12 +29,16 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class PistonHeadBlock extends DirectionalBlock {
     public static final EnumProperty<PistonType> TYPE;
     public static final BooleanProperty SHORT;
+    public static final float PLATFORM = 4.0F;
     protected static final VoxelShape EAST_AABB;
     protected static final VoxelShape WEST_AABB;
     protected static final VoxelShape SOUTH_AABB;
     protected static final VoxelShape NORTH_AABB;
     protected static final VoxelShape UP_AABB;
     protected static final VoxelShape DOWN_AABB;
+    protected static final float AABB_OFFSET = 2.0F;
+    protected static final float EDGE_MIN = 6.0F;
+    protected static final float EDGE_MAX = 10.0F;
     protected static final VoxelShape UP_ARM_AABB;
     protected static final VoxelShape DOWN_ARM_AABB;
     protected static final VoxelShape SOUTH_ARM_AABB;
@@ -135,7 +137,6 @@ public class PistonHeadBlock extends DirectionalBlock {
 
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(blockState.getValue(TYPE) == PistonType.STICKY ? Blocks.STICKY_PISTON : Blocks.PISTON);
     }

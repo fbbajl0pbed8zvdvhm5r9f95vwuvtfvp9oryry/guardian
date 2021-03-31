@@ -2,7 +2,9 @@ package net.minecraft.nbt;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Splitter;
+import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Lists;
 import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
@@ -11,6 +13,7 @@ import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
@@ -34,6 +37,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.StateHolder;
+import net.minecraft.world.level.material.FluidState;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -52,9 +56,19 @@ public final class NbtUtils {
     }).thenComparingDouble((listTag) -> {
         return listTag.getDouble(2);
     });
+    public static final String SNBT_DATA_TAG = "data";
+    private static final char PROPERTIES_START = '{';
+    private static final char PROPERTIES_END = '}';
+    private static final String ELEMENT_SEPARATOR = ",";
+    private static final char KEY_VALUE_SEPARATOR = ':';
     private static final Splitter COMMA_SPLITTER = Splitter.on(",");
     private static final Splitter COLON_SPLITTER = Splitter.on(':').limit(2);
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int INDENT = 2;
+    private static final int NOT_FOUND = -1;
+
+    private NbtUtils() {
+    }
 
     @Nullable
     public static GameProfile readGameProfile(CompoundTag compoundTag) {
@@ -271,8 +285,238 @@ public final class NbtUtils {
         return compoundTag;
     }
 
+    public static CompoundTag writeFluidState(FluidState fluidState) {
+        CompoundTag compoundTag = new CompoundTag();
+        compoundTag.putString("Name", Registry.FLUID.getKey(fluidState.getType()).toString());
+        ImmutableMap<net.minecraft.world.level.block.state.properties.Property<?>, Comparable<?>> immutableMap = fluidState.getValues();
+        if (!immutableMap.isEmpty()) {
+            CompoundTag compoundTag2 = new CompoundTag();
+            UnmodifiableIterator var4 = immutableMap.entrySet().iterator();
+
+            while(var4.hasNext()) {
+                Map.Entry<net.minecraft.world.level.block.state.properties.Property<?>, Comparable<?>> entry = (Map.Entry)var4.next();
+                net.minecraft.world.level.block.state.properties.Property<?> property = (net.minecraft.world.level.block.state.properties.Property)entry.getKey();
+                compoundTag2.putString(property.getName(), getName(property, (Comparable)entry.getValue()));
+            }
+
+            compoundTag.put("Properties", compoundTag2);
+        }
+
+        return compoundTag;
+    }
+
     private static <T extends Comparable<T>> String getName(net.minecraft.world.level.block.state.properties.Property<T> property, Comparable<?> comparable) {
         return property.getName(comparable);
+    }
+
+    public static String prettyPrint(Tag tag) {
+        return prettyPrint(tag, false);
+    }
+
+    public static String prettyPrint(Tag tag, boolean bl) {
+        return prettyPrint(new StringBuilder(), tag, 0, bl).toString();
+    }
+
+    public static StringBuilder prettyPrint(StringBuilder stringBuilder, Tag tag, int i, boolean bl) {
+        int var9;
+        int x;
+        int o;
+        int k;
+        String string2;
+        int r;
+        switch (tag.getId()) {
+            case 0:
+                break;
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 8:
+                stringBuilder.append(tag);
+                break;
+            case 7:
+                ByteArrayTag byteArrayTag = (ByteArrayTag)tag;
+                byte[] bs = byteArrayTag.getAsByteArray();
+                o = bs.length;
+                indent(i, stringBuilder).append("byte[").append(o).append("] {\n");
+                if (!bl) {
+                    indent(i + 1, stringBuilder).append(" // Skipped, supply withBinaryBlobs true");
+                } else {
+                    indent(i + 1, stringBuilder);
+
+                    for(k = 0; k < bs.length; ++k) {
+                        if (k != 0) {
+                            stringBuilder.append(',');
+                        }
+
+                        if (k % 16 == 0 && k / 16 > 0) {
+                            stringBuilder.append('\n');
+                            if (k < bs.length) {
+                                indent(i + 1, stringBuilder);
+                            }
+                        } else if (k != 0) {
+                            stringBuilder.append(' ');
+                        }
+
+                        stringBuilder.append(String.format("0x%02X", bs[k] & 255));
+                    }
+                }
+
+                stringBuilder.append('\n');
+                indent(i, stringBuilder).append('}');
+                break;
+            case 9:
+                ListTag listTag = (ListTag)tag;
+                int l = listTag.size();
+                int m = listTag.getElementType();
+                string2 = m == 0 ? "undefined" : TagTypes.getType(m).getPrettyName();
+                indent(i, stringBuilder).append("list<").append(string2).append(">[").append(l).append("] [");
+                if (l != 0) {
+                    stringBuilder.append('\n');
+                }
+
+                for(r = 0; r < l; ++r) {
+                    if (r != 0) {
+                        stringBuilder.append(",\n");
+                    }
+
+                    indent(i + 1, stringBuilder);
+                    prettyPrint(stringBuilder, listTag.get(r), i + 1, bl);
+                }
+
+                if (l != 0) {
+                    stringBuilder.append('\n');
+                }
+
+                indent(i, stringBuilder).append(']');
+                break;
+            case 10:
+                CompoundTag compoundTag = (CompoundTag)tag;
+                List<String> list = Lists.newArrayList((Iterable)compoundTag.getAllKeys());
+                Collections.sort(list);
+                indent(i, stringBuilder).append('{');
+                if (stringBuilder.length() - stringBuilder.lastIndexOf("\n") > 2 * (i + 1)) {
+                    stringBuilder.append('\n');
+                    indent(i + 1, stringBuilder);
+                }
+
+                o = list.stream().mapToInt(String::length).max().orElse(0);
+                string2 = Strings.repeat(" ", o);
+
+                for(r = 0; r < list.size(); ++r) {
+                    if (r != 0) {
+                        stringBuilder.append(",\n");
+                    }
+
+                    String string3 = (String)list.get(r);
+                    indent(i + 1, stringBuilder).append('"').append(string3).append('"').append(string2, 0, string2.length() - string3.length()).append(": ");
+                    prettyPrint(stringBuilder, compoundTag.get(string3), i + 1, bl);
+                }
+
+                if (!list.isEmpty()) {
+                    stringBuilder.append('\n');
+                }
+
+                indent(i, stringBuilder).append('}');
+                break;
+            case 11:
+                IntArrayTag intArrayTag = (IntArrayTag)tag;
+                int[] is = intArrayTag.getAsIntArray();
+                o = 0;
+                int[] var7 = is;
+                r = is.length;
+
+                for(var9 = 0; var9 < r; ++var9) {
+                    x = var7[var9];
+                    o = Math.max(o, String.format("%X", x).length());
+                }
+
+                k = is.length;
+                indent(i, stringBuilder).append("int[").append(k).append("] {\n");
+                if (!bl) {
+                    indent(i + 1, stringBuilder).append(" // Skipped, supply withBinaryBlobs true");
+                } else {
+                    indent(i + 1, stringBuilder);
+
+                    for(r = 0; r < is.length; ++r) {
+                        if (r != 0) {
+                            stringBuilder.append(',');
+                        }
+
+                        if (r % 16 == 0 && r / 16 > 0) {
+                            stringBuilder.append('\n');
+                            if (r < is.length) {
+                                indent(i + 1, stringBuilder);
+                            }
+                        } else if (r != 0) {
+                            stringBuilder.append(' ');
+                        }
+
+                        stringBuilder.append(String.format("0x%0" + o + "X", is[r]));
+                    }
+                }
+
+                stringBuilder.append('\n');
+                indent(i, stringBuilder).append('}');
+                break;
+            case 12:
+                LongArrayTag longArrayTag = (LongArrayTag)tag;
+                long[] ls = longArrayTag.getAsLongArray();
+                long u = 0L;
+                long[] var8 = ls;
+                var9 = ls.length;
+
+                for(x = 0; x < var9; ++x) {
+                    long v = var8[x];
+                    u = Math.max(u, (long)String.format("%X", v).length());
+                }
+
+                long w = (long)ls.length;
+                indent(i, stringBuilder).append("long[").append(w).append("] {\n");
+                if (!bl) {
+                    indent(i + 1, stringBuilder).append(" // Skipped, supply withBinaryBlobs true");
+                } else {
+                    indent(i + 1, stringBuilder);
+
+                    for(x = 0; x < ls.length; ++x) {
+                        if (x != 0) {
+                            stringBuilder.append(',');
+                        }
+
+                        if (x % 16 == 0 && x / 16 > 0) {
+                            stringBuilder.append('\n');
+                            if (x < ls.length) {
+                                indent(i + 1, stringBuilder);
+                            }
+                        } else if (x != 0) {
+                            stringBuilder.append(' ');
+                        }
+
+                        stringBuilder.append(String.format("0x%0" + u + "X", ls[x]));
+                    }
+                }
+
+                stringBuilder.append('\n');
+                indent(i, stringBuilder).append('}');
+                break;
+            default:
+                stringBuilder.append("<UNKNOWN :(>");
+        }
+
+        return stringBuilder;
+    }
+
+    private static StringBuilder indent(int i, StringBuilder stringBuilder) {
+        int j = stringBuilder.lastIndexOf("\n") + 1;
+        int k = stringBuilder.length() - j;
+
+        for(int l = 0; l < 2 * i - k; ++l) {
+            stringBuilder.append(' ');
+        }
+
+        return stringBuilder;
     }
 
     public static CompoundTag update(DataFixer dataFixer, DataFixTypes dataFixTypes, CompoundTag compoundTag, int i) {

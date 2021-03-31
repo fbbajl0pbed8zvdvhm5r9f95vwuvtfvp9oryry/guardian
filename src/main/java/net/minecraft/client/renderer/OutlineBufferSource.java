@@ -67,6 +67,9 @@ public class OutlineBufferSource implements MultiBufferSource {
         public void defaultColor(int i, int j, int k, int l) {
         }
 
+        public void unsetDefaultColor() {
+        }
+
         public VertexConsumer vertex(double d, double e, double f) {
             this.x = d;
             this.y = e;

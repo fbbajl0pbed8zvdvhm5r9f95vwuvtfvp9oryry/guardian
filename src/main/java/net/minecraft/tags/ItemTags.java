@@ -75,6 +75,9 @@ public final class ItemTags {
     public static final Tag.Named<Item> OCCLUDES_VIBRATION_SIGNALS;
     public static final Tag.Named<Item> CLUSTER_MAX_HARVESTABLES;
 
+    private ItemTags() {
+    }
+
     private static Tag.Named<Item> bind(String string) {
         return HELPER.bind(string);
     }

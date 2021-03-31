@@ -4,10 +4,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.OptionalInt;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.api.EnvironmentInterface;
-import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -33,10 +29,6 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-@EnvironmentInterfaces({@EnvironmentInterface(
-    value = EnvType.CLIENT,
-    itf = ItemSupplier.class
-)})
 public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     private static final EntityDataAccessor<ItemStack> DATA_ID_FIREWORKS_ITEM;
     private static final EntityDataAccessor<OptionalInt> DATA_ATTACHED_TO_TARGET;
@@ -90,12 +82,10 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         this.entityData.define(DATA_SHOT_AT_ANGLE, false);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean shouldRenderAtSqrDistance(double d) {
         return d < 4096.0 && !this.isAttachedToEntity();
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean shouldRender(double d, double e, double f) {
         return super.shouldRender(d, e, f) && !this.isAttachedToEntity();
     }
@@ -248,7 +238,6 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         return (Boolean)this.entityData.get(DATA_SHOT_AT_ANGLE);
     }
 
-    @Environment(EnvType.CLIENT)
     public void handleEntityEvent(byte b) {
         if (b == 17 && this.level.isClientSide) {
             if (!this.hasExplosion()) {
@@ -293,7 +282,6 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
 
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemStack getItem() {
         ItemStack itemStack = (ItemStack)this.entityData.get(DATA_ID_FIREWORKS_ITEM);
         return itemStack.isEmpty() ? new ItemStack(Items.FIREWORK_ROCKET) : itemStack;

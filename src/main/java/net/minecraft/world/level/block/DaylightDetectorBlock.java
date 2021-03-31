@@ -58,7 +58,7 @@ public class DaylightDetectorBlock extends BaseEntityBlock {
             i = Math.round((float)i * Mth.cos(f));
         }
 
-        i = Mth.clamp(i, 0, 15);
+        i = Mth.clamp((int)i, (int)0, (int)15);
         if ((Integer)blockState.getValue(POWER) != i) {
             level.setBlock(blockPos, (BlockState)blockState.setValue(POWER, i), 3);
         }

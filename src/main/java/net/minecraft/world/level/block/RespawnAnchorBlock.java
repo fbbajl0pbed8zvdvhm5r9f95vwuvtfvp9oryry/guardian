@@ -5,8 +5,6 @@ import com.google.common.collect.UnmodifiableIterator;
 import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Stream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -41,6 +39,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class RespawnAnchorBlock extends Block {
+    public static final int MIN_CHARGES = 0;
+    public static final int MAX_CHARGES = 4;
     public static final IntegerProperty CHARGE;
     private static final ImmutableList<Vec3i> RESPAWN_HORIZONTAL_OFFSETS;
     private static final ImmutableList<Vec3i> RESPAWN_OFFSETS;
@@ -133,7 +133,6 @@ public class RespawnAnchorBlock extends Block {
         level.playSound((Player)null, (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
-    @Environment(EnvType.CLIENT)
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
         if ((Integer)blockState.getValue(CHARGE) != 0) {
             if (random.nextInt(100) == 0) {

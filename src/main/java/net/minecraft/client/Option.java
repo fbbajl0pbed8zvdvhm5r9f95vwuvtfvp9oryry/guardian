@@ -27,10 +27,11 @@ import net.minecraft.world.entity.player.ChatVisiblity;
 
 @Environment(EnvType.CLIENT)
 public abstract class Option {
+    protected static final int OPTIONS_TOOLTIP_WIDTH = 200;
     public static final ProgressOption BIOME_BLEND_RADIUS = new ProgressOption("options.biomeBlendRadius", 0.0, 7.0, 1.0F, (options) -> {
         return (double)options.biomeBlendRadius;
     }, (options, double_) -> {
-        options.biomeBlendRadius = Mth.clamp((int)double_, 0, 7);
+        options.biomeBlendRadius = Mth.clamp((int)((int)double_), (int)0, (int)7);
         Minecraft.getInstance().levelRenderer.allChanged();
     }, (options, progressOption) -> {
         double d = progressOption.get(options);
@@ -270,6 +271,8 @@ public abstract class Option {
     public static final CycleOption<Boolean> TOUCHSCREEN;
     public static final CycleOption<Boolean> USE_FULLSCREEN;
     public static final CycleOption<Boolean> VIEW_BOBBING;
+    private static final Component ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND;
+    public static final CycleOption<Boolean> DARK_MOJANG_STUDIOS_BACKGROUND_COLOR;
     private final Component caption;
 
     public Option(String string) {
@@ -509,6 +512,12 @@ public abstract class Option {
             return options.bobView;
         }, (options, option, boolean_) -> {
             options.bobView = boolean_;
+        });
+        ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND = new TranslatableComponent("options.darkMojangStudiosBackgroundColor.tooltip");
+        DARK_MOJANG_STUDIOS_BACKGROUND_COLOR = CycleOption.createOnOff("options.darkMojangStudiosBackgroundColor", ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND, (options) -> {
+            return options.darkMojangStudiosBackground;
+        }, (options, option, boolean_) -> {
+            options.darkMojangStudiosBackground = boolean_;
         });
     }
 }

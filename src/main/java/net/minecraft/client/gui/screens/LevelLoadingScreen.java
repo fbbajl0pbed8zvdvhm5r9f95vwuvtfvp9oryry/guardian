@@ -15,6 +15,7 @@ import net.minecraft.world.level.chunk.ChunkStatus;
 
 @Environment(EnvType.CLIENT)
 public class LevelLoadingScreen extends Screen {
+    private static final long NARRATION_DELAY_MS = 2000L;
     private final StoringChunkProgressListener progressListener;
     private long lastNarration = -1L;
     private static final Object2IntMap<ChunkStatus> COLORS = (Object2IntMap)Util.make(new Object2IntOpenHashMap(), (object2IntOpenHashMap) -> {
@@ -49,7 +50,7 @@ public class LevelLoadingScreen extends Screen {
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
-        String string = Mth.clamp(this.progressListener.getProgress(), 0, 100) + "%";
+        String string = Mth.clamp((int)this.progressListener.getProgress(), (int)0, (int)100) + "%";
         long l = Util.getMillis();
         if (l - this.lastNarration > 2000L) {
             this.lastNarration = l;

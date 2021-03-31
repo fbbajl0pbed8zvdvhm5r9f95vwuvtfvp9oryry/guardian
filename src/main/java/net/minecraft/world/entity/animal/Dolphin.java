@@ -7,8 +7,6 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -76,6 +74,8 @@ public class Dolphin extends WaterAnimal {
     private static final EntityDataAccessor<Boolean> GOT_FISH;
     private static final EntityDataAccessor<Integer> MOISTNESS_LEVEL;
     private static final TargetingConditions SWIM_WITH_PLAYER_TARGETING;
+    public static final int TOTAL_AIR_SUPPLY = 4800;
+    private static final int TOTAL_MOISTNESS_LEVEL = 2400;
     public static final Predicate<ItemEntity> ALLOWED_ITEMS;
 
     public Dolphin(EntityType<? extends Dolphin> entityType, Level level) {
@@ -266,7 +266,6 @@ public class Dolphin extends WaterAnimal {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public void handleEntityEvent(byte b) {
         if (b == 38) {
             this.addParticlesAroundSelf(ParticleTypes.HAPPY_VILLAGER);
@@ -276,7 +275,6 @@ public class Dolphin extends WaterAnimal {
 
     }
 
-    @Environment(EnvType.CLIENT)
     private void addParticlesAroundSelf(ParticleOptions particleOptions) {
         for(int i = 0; i < 7; ++i) {
             double d = this.random.nextGaussian() * 0.01;

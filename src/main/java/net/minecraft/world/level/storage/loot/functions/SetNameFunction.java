@@ -69,6 +69,18 @@ public class SetNameFunction extends LootItemConditionalFunction {
         return itemStack;
     }
 
+    public static LootItemConditionalFunction.Builder<?> setName(Component component) {
+        return simpleBuilder((lootItemConditions) -> {
+            return new SetNameFunction(lootItemConditions, component, (LootContext.EntityTarget)null);
+        });
+    }
+
+    public static LootItemConditionalFunction.Builder<?> setName(Component component, LootContext.EntityTarget entityTarget) {
+        return simpleBuilder((lootItemConditions) -> {
+            return new SetNameFunction(lootItemConditions, component, entityTarget);
+        });
+    }
+
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetNameFunction> {
         public void serialize(JsonObject jsonObject, SetNameFunction setNameFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)setNameFunction, jsonSerializationContext);

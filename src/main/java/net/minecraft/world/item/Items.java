@@ -31,6 +31,7 @@ public class Items {
     public static final Item DIRT;
     public static final Item COARSE_DIRT;
     public static final Item PODZOL;
+    public static final Item ROOTED_DIRT;
     public static final Item CRIMSON_NYLIUM;
     public static final Item WARPED_NYLIUM;
     public static final Item COBBLESTONE;
@@ -164,7 +165,6 @@ public class Items {
     public static final Item KELP;
     public static final Item MOSS_CARPET;
     public static final Item MOSS_BLOCK;
-    public static final Item ROOTED_DIRT;
     public static final Item HANGING_ROOTS;
     public static final Item BIG_DRIPLEAF;
     public static final Item SMALL_DRIPLEAF;
@@ -348,6 +348,7 @@ public class Items {
     public static final Item RED_TERRACOTTA;
     public static final Item BLACK_TERRACOTTA;
     public static final Item BARRIER;
+    public static final Item LIGHT;
     public static final Item HAY_BLOCK;
     public static final Item WHITE_CARPET;
     public static final Item ORANGE_CARPET;
@@ -848,6 +849,7 @@ public class Items {
     public static final Item FOX_SPAWN_EGG;
     public static final Item GHAST_SPAWN_EGG;
     public static final Item GLOW_SQUID_SPAWN_EGG;
+    public static final Item GOAT_SPAWN_EGG;
     public static final Item GUARDIAN_SPAWN_EGG;
     public static final Item HOGLIN_SPAWN_EGG;
     public static final Item HORSE_SPAWN_EGG;
@@ -1111,6 +1113,19 @@ public class Items {
         return registerBlock(new BlockItem(block, (new Item.Properties()).tab(creativeModeTab)));
     }
 
+    private static Item registerBlock(Block block, CreativeModeTab creativeModeTab, Block... blocks) {
+        BlockItem blockItem = new BlockItem(block, (new Item.Properties()).tab(creativeModeTab));
+        Block[] var4 = blocks;
+        int var5 = blocks.length;
+
+        for(int var6 = 0; var6 < var5; ++var6) {
+            Block block2 = var4[var6];
+            Item.BY_BLOCK.put(block2, blockItem);
+        }
+
+        return registerBlock(blockItem);
+    }
+
     private static Item registerBlock(BlockItem blockItem) {
         return registerBlock(blockItem.getBlock(), (Item)blockItem);
     }
@@ -1149,6 +1164,7 @@ public class Items {
         DIRT = registerBlock(Blocks.DIRT, CreativeModeTab.TAB_BUILDING_BLOCKS);
         COARSE_DIRT = registerBlock(Blocks.COARSE_DIRT, CreativeModeTab.TAB_BUILDING_BLOCKS);
         PODZOL = registerBlock(Blocks.PODZOL, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        ROOTED_DIRT = registerBlock(Blocks.ROOTED_DIRT, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRIMSON_NYLIUM = registerBlock(Blocks.CRIMSON_NYLIUM, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WARPED_NYLIUM = registerBlock(Blocks.WARPED_NYLIUM, CreativeModeTab.TAB_BUILDING_BLOCKS);
         COBBLESTONE = registerBlock(Blocks.COBBLESTONE, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1282,7 +1298,6 @@ public class Items {
         KELP = registerBlock(Blocks.KELP, CreativeModeTab.TAB_DECORATIONS);
         MOSS_CARPET = registerBlock(Blocks.MOSS_CARPET, CreativeModeTab.TAB_DECORATIONS);
         MOSS_BLOCK = registerBlock(Blocks.MOSS_BLOCK, CreativeModeTab.TAB_DECORATIONS);
-        ROOTED_DIRT = registerBlock(Blocks.ROOTED_DIRT, CreativeModeTab.TAB_DECORATIONS);
         HANGING_ROOTS = registerBlock(Blocks.HANGING_ROOTS, CreativeModeTab.TAB_DECORATIONS);
         BIG_DRIPLEAF = registerBlock(Blocks.BIG_DRIPLEAF, CreativeModeTab.TAB_DECORATIONS);
         SMALL_DRIPLEAF = registerBlock(Blocks.SMALL_DRIPLEAF, CreativeModeTab.TAB_DECORATIONS);
@@ -1466,6 +1481,7 @@ public class Items {
         RED_TERRACOTTA = registerBlock(Blocks.RED_TERRACOTTA, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BLACK_TERRACOTTA = registerBlock(Blocks.BLACK_TERRACOTTA, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BARRIER = registerBlock(Blocks.BARRIER);
+        LIGHT = registerBlock(Blocks.LIGHT);
         HAY_BLOCK = registerBlock(Blocks.HAY_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WHITE_CARPET = registerBlock(Blocks.WHITE_CARPET, CreativeModeTab.TAB_DECORATIONS);
         ORANGE_CARPET = registerBlock(Blocks.ORANGE_CARPET, CreativeModeTab.TAB_DECORATIONS);
@@ -1943,7 +1959,7 @@ public class Items {
         BLAZE_POWDER = registerItem("blaze_powder", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_BREWING)));
         MAGMA_CREAM = registerItem("magma_cream", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_BREWING)));
         BREWING_STAND = registerBlock(Blocks.BREWING_STAND, CreativeModeTab.TAB_BREWING);
-        CAULDRON = registerBlock(Blocks.CAULDRON, CreativeModeTab.TAB_BREWING);
+        CAULDRON = registerBlock(Blocks.CAULDRON, CreativeModeTab.TAB_BREWING, Blocks.WATER_CAULDRON, Blocks.LAVA_CAULDRON, Blocks.POWDER_SNOW_CAULDRON);
         ENDER_EYE = registerItem((String)"ender_eye", new EnderEyeItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         GLISTERING_MELON_SLICE = registerItem("glistering_melon_slice", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_BREWING)));
         AXOLOTL_SPAWN_EGG = registerItem((String)"axolotl_spawn_egg", new SpawnEggItem(EntityType.AXOLOTL, 16499171, 10890612, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
@@ -1966,6 +1982,7 @@ public class Items {
         FOX_SPAWN_EGG = registerItem((String)"fox_spawn_egg", new SpawnEggItem(EntityType.FOX, 14005919, 13396256, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         GHAST_SPAWN_EGG = registerItem((String)"ghast_spawn_egg", new SpawnEggItem(EntityType.GHAST, 16382457, 12369084, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         GLOW_SQUID_SPAWN_EGG = registerItem((String)"glow_squid_spawn_egg", new SpawnEggItem(EntityType.GLOW_SQUID, 611926, 8778172, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
+        GOAT_SPAWN_EGG = registerItem((String)"goat_spawn_egg", new SpawnEggItem(EntityType.GOAT, 10851452, 5589310, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         GUARDIAN_SPAWN_EGG = registerItem((String)"guardian_spawn_egg", new SpawnEggItem(EntityType.GUARDIAN, 5931634, 15826224, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         HOGLIN_SPAWN_EGG = registerItem((String)"hoglin_spawn_egg", new SpawnEggItem(EntityType.HOGLIN, 13004373, 6251620, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         HORSE_SPAWN_EGG = registerItem((String)"horse_spawn_egg", new SpawnEggItem(EntityType.HORSE, 12623485, 15656192, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));

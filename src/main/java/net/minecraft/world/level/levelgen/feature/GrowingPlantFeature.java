@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.UniformInt;
+import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.GrowingPlantConfiguration;
@@ -18,7 +18,7 @@ public class GrowingPlantFeature extends Feature<GrowingPlantConfiguration> {
         LevelAccessor levelAccessor = featurePlaceContext.level();
         GrowingPlantConfiguration growingPlantConfiguration = (GrowingPlantConfiguration)featurePlaceContext.config();
         Random random = featurePlaceContext.random();
-        int i = ((UniformInt)growingPlantConfiguration.heightDistribution.getOne(random)).sample(random);
+        int i = ((IntProvider)growingPlantConfiguration.heightDistribution.getRandomValue(random).orElseThrow(IllegalStateException::new)).sample(random);
         BlockPos.MutableBlockPos mutableBlockPos = featurePlaceContext.origin().mutable();
         BlockPos.MutableBlockPos mutableBlockPos2 = mutableBlockPos.mutable().move(growingPlantConfiguration.direction);
         BlockState blockState = levelAccessor.getBlockState(mutableBlockPos);

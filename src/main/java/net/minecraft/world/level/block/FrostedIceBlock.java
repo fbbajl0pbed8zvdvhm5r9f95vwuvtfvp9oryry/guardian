@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -17,7 +15,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 public class FrostedIceBlock extends IceBlock {
+    public static final int MAX_AGE = 3;
     public static final IntegerProperty AGE;
+    private static final int NEIGHBORS_TO_AGE = 4;
+    private static final int NEIGHBORS_TO_MELT = 2;
 
     public FrostedIceBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -36,7 +37,7 @@ public class FrostedIceBlock extends IceBlock {
 
             for(int var8 = 0; var8 < var7; ++var8) {
                 Direction direction = var6[var8];
-                mutableBlockPos.setWithOffset(blockPos, direction);
+                mutableBlockPos.setWithOffset(blockPos, (Direction)direction);
                 BlockState blockState2 = serverLevel.getBlockState(mutableBlockPos);
                 if (blockState2.is(this) && !this.slightlyMelt(blockState2, serverLevel, mutableBlockPos)) {
                     serverLevel.getBlockTicks().scheduleTick(mutableBlockPos, this, Mth.nextInt(random, 20, 40));
@@ -75,7 +76,7 @@ public class FrostedIceBlock extends IceBlock {
 
         for(int var8 = 0; var8 < var7; ++var8) {
             Direction direction = var6[var8];
-            mutableBlockPos.setWithOffset(blockPos, direction);
+            mutableBlockPos.setWithOffset(blockPos, (Direction)direction);
             if (blockGetter.getBlockState(mutableBlockPos).is(this)) {
                 ++j;
                 if (j >= i) {
@@ -91,7 +92,6 @@ public class FrostedIceBlock extends IceBlock {
         builder.add(AGE);
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
         return ItemStack.EMPTY;
     }

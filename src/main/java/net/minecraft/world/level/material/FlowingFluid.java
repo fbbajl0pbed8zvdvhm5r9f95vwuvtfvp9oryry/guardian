@@ -32,6 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public abstract class FlowingFluid extends Fluid {
     public static final BooleanProperty FALLING;
     public static final IntegerProperty LEVEL;
+    private static final int CACHE_SIZE = 200;
     private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey>> OCCLUSION_CACHE;
     private final Map<FluidState, VoxelShape> shapes = Maps.newIdentityHashMap();
 
@@ -47,7 +48,7 @@ public abstract class FlowingFluid extends Fluid {
 
         while(var9.hasNext()) {
             Direction direction = (Direction)var9.next();
-            mutableBlockPos.setWithOffset(blockPos, direction);
+            mutableBlockPos.setWithOffset(blockPos, (Direction)direction);
             FluidState fluidState2 = blockGetter.getFluidState(mutableBlockPos);
             if (this.affectsFlow(fluidState2)) {
                 float f = fluidState2.getOwnHeight();
@@ -85,7 +86,7 @@ public abstract class FlowingFluid extends Fluid {
                 }
 
                 direction2 = (Direction)var17.next();
-                mutableBlockPos.setWithOffset(blockPos, direction2);
+                mutableBlockPos.setWithOffset(blockPos, (Direction)direction2);
             } while(!this.isSolidFace(blockGetter, mutableBlockPos, direction2) && !this.isSolidFace(blockGetter, mutableBlockPos.above(), direction2));
 
             vec3 = vec3.normalize().add(0.0, -6.0, 0.0);
@@ -186,11 +187,7 @@ public abstract class FlowingFluid extends Fluid {
             return this.getFlowing(8, true);
         } else {
             int k = i - this.getDropOff(levelReader);
-            if (k <= 0) {
-                return Fluids.EMPTY.defaultFluidState();
-            } else {
-                return this.getFlowing(k, false);
-            }
+            return k <= 0 ? Fluids.EMPTY.defaultFluidState() : this.getFlowing(k, false);
         }
     }
 
@@ -439,6 +436,8 @@ public abstract class FlowingFluid extends Fluid {
     public float getOwnHeight(FluidState fluidState) {
         return (float)fluidState.getAmount() / 9.0F;
     }
+
+    public abstract int getAmount(FluidState var1);
 
     public VoxelShape getShape(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos) {
         return fluidState.getAmount() == 9 && hasSameAbove(fluidState, blockGetter, blockPos) ? Shapes.block() : (VoxelShape)this.shapes.computeIfAbsent(fluidState, (fluidStatex) -> {

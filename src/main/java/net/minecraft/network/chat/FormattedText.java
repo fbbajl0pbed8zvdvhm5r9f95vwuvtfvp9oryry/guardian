@@ -4,8 +4,6 @@ import com.google.common.collect.ImmutableList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.Unit;
 
 public interface FormattedText {
@@ -15,7 +13,6 @@ public interface FormattedText {
             return Optional.empty();
         }
 
-        @Environment(EnvType.CLIENT)
         public <T> Optional<T> visit(StyledContentConsumer<T> styledContentConsumer, Style style) {
             return Optional.empty();
         }
@@ -23,7 +20,6 @@ public interface FormattedText {
 
     <T> Optional<T> visit(ContentConsumer<T> var1);
 
-    @Environment(EnvType.CLIENT)
     <T> Optional<T> visit(StyledContentConsumer<T> var1, Style var2);
 
     static FormattedText of(final String string) {
@@ -32,23 +28,12 @@ public interface FormattedText {
                 return contentConsumer.accept(string);
             }
 
-            @Environment(EnvType.CLIENT)
             public <T> Optional<T> visit(StyledContentConsumer<T> styledContentConsumer, Style style) {
                 return styledContentConsumer.accept(style, string);
             }
         };
     }
 
-    default String getString() {
-        StringBuilder stringBuilder = new StringBuilder();
-        this.visit((string) -> {
-            stringBuilder.append(string);
-            return Optional.empty();
-        });
-        return stringBuilder.toString();
-    }
-
-    @Environment(EnvType.CLIENT)
     static FormattedText of(final String string, final Style style) {
         return new FormattedText() {
             public <T> Optional<T> visit(ContentConsumer<T> contentConsumer) {
@@ -61,12 +46,10 @@ public interface FormattedText {
         };
     }
 
-    @Environment(EnvType.CLIENT)
     static FormattedText composite(FormattedText... formattedTexts) {
         return composite((List)ImmutableList.copyOf((Object[])formattedTexts));
     }
 
-    @Environment(EnvType.CLIENT)
     static FormattedText composite(final List<FormattedText> list) {
         return new FormattedText() {
             public <T> Optional<T> visit(ContentConsumer<T> contentConsumer) {
@@ -103,11 +86,19 @@ public interface FormattedText {
         };
     }
 
+    default String getString() {
+        StringBuilder stringBuilder = new StringBuilder();
+        this.visit((string) -> {
+            stringBuilder.append(string);
+            return Optional.empty();
+        });
+        return stringBuilder.toString();
+    }
+
     public interface ContentConsumer<T> {
         Optional<T> accept(String var1);
     }
 
-    @Environment(EnvType.CLIENT)
     public interface StyledContentConsumer<T> {
         Optional<T> accept(Style var1, String var2);
     }

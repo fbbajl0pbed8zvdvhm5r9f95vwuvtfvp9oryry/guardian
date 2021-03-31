@@ -14,8 +14,6 @@ import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -120,7 +118,6 @@ public class ActiveProfiler implements ProfileCollector {
         this.push(string);
     }
 
-    @Environment(EnvType.CLIENT)
     public void popPush(Supplier<String> supplier) {
         this.pop();
         this.push(supplier);
@@ -149,7 +146,6 @@ public class ActiveProfiler implements ProfileCollector {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public PathEntry getEntry(String string) {
         return (PathEntry)this.entries.get(string);
     }

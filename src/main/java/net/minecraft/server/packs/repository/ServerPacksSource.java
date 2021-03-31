@@ -9,6 +9,7 @@ import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 
 public class ServerPacksSource implements RepositorySource {
     public static final PackMetadataSection BUILT_IN_METADATA;
+    public static final String VANILLA_ID = "vanilla";
     private final VanillaPackResources vanillaPack;
 
     public ServerPacksSource() {

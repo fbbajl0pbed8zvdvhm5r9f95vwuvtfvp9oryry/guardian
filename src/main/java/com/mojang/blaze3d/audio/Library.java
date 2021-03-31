@@ -20,7 +20,9 @@ import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public class Library {
+    private static final int NUM_OPEN_DEVICE_RETRIES = 3;
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int DEFAULT_CHANNEL_COUNT = 30;
     private long device;
     private long context;
     private static final ChannelPool EMPTY = new ChannelPool() {
@@ -65,8 +67,8 @@ public class Library {
             this.context = ALC10.alcCreateContext(this.device, (IntBuffer)null);
             ALC10.alcMakeContextCurrent(this.context);
             int i = this.getChannelCount();
-            int j = Mth.clamp((int)Mth.sqrt((float)i), 2, 8);
-            int k = Mth.clamp(i - j, 8, 255);
+            int j = Mth.clamp((int)((int)Mth.sqrt((float)i)), (int)2, (int)8);
+            int k = Mth.clamp((int)(i - j), (int)8, (int)255);
             this.staticChannels = new CountingChannelPool(k);
             this.streamingChannels = new CountingChannelPool(j);
             ALCapabilities aLCapabilities = AL.createCapabilities(aLCCapabilities);
@@ -93,24 +95,29 @@ public class Library {
             int i = ALC10.alcGetInteger(this.device, 4098);
             if (OpenAlUtil.checkALCError(this.device, "Get attributes size")) {
                 throw new IllegalStateException("Failed to get OpenAL attributes");
-            }
+            } else {
+                IntBuffer intBuffer = memoryStack.mallocInt(i);
+                ALC10.alcGetIntegerv(this.device, 4099, (IntBuffer)intBuffer);
+                if (OpenAlUtil.checkALCError(this.device, "Get attributes")) {
+                    throw new IllegalStateException("Failed to get OpenAL attributes");
+                } else {
+                    int j = 0;
 
-            IntBuffer intBuffer = memoryStack.mallocInt(i);
-            ALC10.alcGetIntegerv(this.device, 4099, (IntBuffer)intBuffer);
-            if (OpenAlUtil.checkALCError(this.device, "Get attributes")) {
-                throw new IllegalStateException("Failed to get OpenAL attributes");
-            }
+                    int k;
+                    int l;
+                    do {
+                        if (j >= i) {
+                            return 30;
+                        }
 
-            int j = 0;
+                        k = intBuffer.get(j++);
+                        if (k == 0) {
+                            return 30;
+                        }
 
-            while(j < i) {
-                int k = intBuffer.get(j++);
-                if (k == 0) {
-                    break;
-                }
+                        l = intBuffer.get(j++);
+                    } while(k != 4112);
 
-                int l = intBuffer.get(j++);
-                if (k == 4112) {
                     int var8 = l;
                     return var8;
                 }
@@ -132,8 +139,6 @@ public class Library {
             }
 
         }
-
-        return 30;
     }
 
     private static long tryOpenDevice() {

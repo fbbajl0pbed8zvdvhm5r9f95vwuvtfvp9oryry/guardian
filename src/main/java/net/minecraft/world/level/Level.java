@@ -10,8 +10,6 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -74,7 +72,14 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public static final ResourceKey<Level> OVERWORLD;
     public static final ResourceKey<Level> NETHER;
     public static final ResourceKey<Level> END;
+    public static final int MAX_LEVEL_SIZE = 30000000;
+    public static final int LONG_PARTICLE_CLIP_RANGE = 512;
+    public static final int SHORT_PARTICLE_CLIP_RANGE = 32;
     private static final Direction[] DIRECTIONS;
+    public static final int MAX_BRIGHTNESS = 15;
+    public static final int TICKS_PER_DAY = 24000;
+    public static final int MAX_ENTITY_SPAWN_Y = 20000000;
+    public static final int MIN_ENTITY_SPAWN_Y = -20000000;
     protected final List<TickingBlockEntity> blockEntityTickers = Lists.newArrayList();
     private final List<TickingBlockEntity> pendingBlockEntityTickers = Lists.newArrayList();
     private boolean tickingBlockEntities;
@@ -379,7 +384,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
     }
 
-    @Environment(EnvType.CLIENT)
     public void addParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
     }
 
@@ -447,6 +451,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         explosion.finalizeExplosion(true);
         return explosion;
     }
+
+    public abstract String gatherChunkSourceStats();
 
     @Nullable
     public BlockEntity getBlockEntity(BlockPos blockPos) {
@@ -657,7 +663,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return i;
     }
 
-    @Environment(EnvType.CLIENT)
     public void disconnect() {
     }
 
@@ -692,7 +697,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return Mth.lerp(f, this.oThunderLevel, this.thunderLevel) * this.getRainLevel(f);
     }
 
-    @Environment(EnvType.CLIENT)
     public void setThunderLevel(float f) {
         this.oThunderLevel = f;
         this.thunderLevel = f;
@@ -702,18 +706,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return Mth.lerp(f, this.oRainLevel, this.rainLevel);
     }
 
+    public void setRainLevel(float f) {
+        this.oRainLevel = f;
+        this.rainLevel = f;
+    }
+
     public boolean isThundering() {
         if (this.dimensionType().hasSkyLight() && !this.dimensionType().hasCeiling()) {
             return (double)this.getThunderLevel(1.0F) > 0.9;
         } else {
             return false;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setRainLevel(float f) {
-        this.oRainLevel = f;
-        this.rainLevel = f;
     }
 
     public boolean isRaining() {
@@ -770,11 +773,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public abstract void destroyBlockProgress(int var1, BlockPos var2, int var3);
 
-    public abstract Scoreboard getScoreboard();
-
-    @Environment(EnvType.CLIENT)
     public void createFireworks(double d, double e, double f, double g, double h, double i, @Nullable CompoundTag compoundTag) {
     }
+
+    public abstract Scoreboard getScoreboard();
 
     public void updateNeighbourForOutputSignal(BlockPos blockPos, Block block) {
         Iterator var3 = Direction.Plane.HORIZONTAL.iterator();
@@ -838,6 +840,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public boolean isStateAtPosition(BlockPos blockPos, Predicate<BlockState> predicate) {
         return predicate.test(this.getBlockState(blockPos));
+    }
+
+    public boolean isFluidAtPosition(BlockPos blockPos, Predicate<FluidState> predicate) {
+        return predicate.test(this.getFluidState(blockPos));
     }
 
     public abstract RecipeManager getRecipeManager();

@@ -14,6 +14,7 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
 
 public class BadlandsSurfaceBuilder extends SurfaceBuilder<SurfaceBuilderBaseConfiguration> {
+    protected static final int MAX_CLAY_DEPTH = 15;
     private static final BlockState WHITE_TERRACOTTA;
     private static final BlockState ORANGE_TERRACOTTA;
     private static final BlockState TERRACOTTA;

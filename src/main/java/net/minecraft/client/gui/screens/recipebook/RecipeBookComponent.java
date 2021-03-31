@@ -44,6 +44,9 @@ import net.minecraft.world.item.crafting.Recipe;
 public class RecipeBookComponent extends GuiComponent implements Widget, GuiEventListener, RecipeShownListener, PlaceRecipe<Ingredient> {
     protected static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
     private static final Component SEARCH_HINT;
+    public static final int IMAGE_WIDTH = 147;
+    public static final int IMAGE_HEIGHT = 166;
+    private static final int OFFSET_X_POSITION = 86;
     private static final Component ONLY_CRAFTABLES_TOOLTIP;
     private static final Component ALL_RECIPES_TOOLTIP;
     private int xOffset;

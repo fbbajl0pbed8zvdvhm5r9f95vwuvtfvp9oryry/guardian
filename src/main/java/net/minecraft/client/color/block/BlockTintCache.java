@@ -12,6 +12,7 @@ import net.minecraft.world.level.ChunkPos;
 
 @Environment(EnvType.CLIENT)
 public class BlockTintCache {
+    private static final int MAX_CACHE_ENTRIES = 256;
     private final ThreadLocal<LatestCacheInfo> latestChunkOnThread = ThreadLocal.withInitial(() -> {
         return new LatestCacheInfo();
     });

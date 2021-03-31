@@ -34,10 +34,12 @@ import org.apache.logging.log4j.Logger;
 
 public class AreaEffectCloud extends Entity {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int TIME_BETWEEN_APPLICATIONS = 5;
     private static final EntityDataAccessor<Float> DATA_RADIUS;
     private static final EntityDataAccessor<Integer> DATA_COLOR;
     private static final EntityDataAccessor<Boolean> DATA_WAITING;
     private static final EntityDataAccessor<ParticleOptions> DATA_PARTICLE;
+    private static final float MAX_RADIUS = 32.0F;
     private Potion potion;
     private final List<MobEffectInstance> effects;
     private final Map<Entity, Integer> victims;
@@ -304,12 +306,32 @@ public class AreaEffectCloud extends Entity {
 
     }
 
+    public float getRadiusOnUse() {
+        return this.radiusOnUse;
+    }
+
     public void setRadiusOnUse(float f) {
         this.radiusOnUse = f;
     }
 
+    public float getRadiusPerTick() {
+        return this.radiusPerTick;
+    }
+
     public void setRadiusPerTick(float f) {
         this.radiusPerTick = f;
+    }
+
+    public int getDurationOnUse() {
+        return this.durationOnUse;
+    }
+
+    public void setDurationOnUse(int i) {
+        this.durationOnUse = i;
+    }
+
+    public int getWaitTime() {
+        return this.waitTime;
     }
 
     public void setWaitTime(int i) {
@@ -418,6 +440,10 @@ public class AreaEffectCloud extends Entity {
         }
 
         super.onSyncedDataUpdated(entityDataAccessor);
+    }
+
+    public Potion getPotion() {
+        return this.potion;
     }
 
     public PushReaction getPistonPushReaction() {

@@ -27,6 +27,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class SmallDripleafBlock extends DoublePlantBlock implements BonemealableBlock, SimpleWaterloggedBlock {
     private static final BooleanProperty WATERLOGGED;
     public static final DirectionProperty FACING;
+    protected static final float AABB_OFFSET = 6.0F;
     protected static final VoxelShape SHAPE;
 
     public SmallDripleafBlock(BlockBehaviour.Properties properties) {
@@ -94,6 +95,7 @@ public class SmallDripleafBlock extends DoublePlantBlock implements Bonemealable
 
     public void performBonemeal(ServerLevel serverLevel, Random random, BlockPos blockPos, BlockState blockState) {
         if (blockState.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER) {
+            serverLevel.setBlock(blockPos.above(), Blocks.AIR.defaultBlockState(), 16);
             BigDripleafBlock.placeWithRandomHeight(serverLevel, random, blockPos, (Direction)blockState.getValue(FACING));
         } else {
             BlockPos blockPos2 = blockPos.below();

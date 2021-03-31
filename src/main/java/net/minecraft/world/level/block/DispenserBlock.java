@@ -42,6 +42,7 @@ public class DispenserBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING;
     public static final BooleanProperty TRIGGERED;
     private static final Map<Item, DispenseItemBehavior> DISPENSER_REGISTRY;
+    private static final int TRIGGER_DURATION = 4;
 
     public static void registerBehavior(ItemLike itemLike, DispenseItemBehavior dispenseItemBehavior) {
         DISPENSER_REGISTRY.put(itemLike.asItem(), dispenseItemBehavior);

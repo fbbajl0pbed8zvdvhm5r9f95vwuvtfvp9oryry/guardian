@@ -857,12 +857,14 @@ public class ClientPacketListener implements ClientGamePacketListener {
         this.started = false;
         if (resourceKey != localPlayer.level.dimension()) {
             Scoreboard scoreboard = this.level.getScoreboard();
+            Map<String, MapItemSavedData> map = this.level.getAllMapData();
             boolean bl = clientboundRespawnPacket.isDebug();
             boolean bl2 = clientboundRespawnPacket.isFlat();
             ClientLevel.ClientLevelData clientLevelData = new ClientLevel.ClientLevelData(this.levelData.getDifficulty(), this.levelData.isHardcore(), bl2);
             this.levelData = clientLevelData;
             this.level = new ClientLevel(this, clientLevelData, resourceKey, dimensionType, this.serverChunkRadius, this.minecraft::getProfiler, this.minecraft.levelRenderer, bl, clientboundRespawnPacket.getSeed());
             this.level.setScoreboard(scoreboard);
+            this.level.addMapData(map);
             this.minecraft.setLevel(this.level);
             this.minecraft.setScreen(new ReceivingLevelScreen());
         }
@@ -1097,11 +1099,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         String string = MapItem.makeKey(i);
         MapItemSavedData mapItemSavedData = this.minecraft.level.getMapData(string);
         if (mapItemSavedData == null) {
-            mapItemSavedData = mapRenderer.retrieveMapFromRenderer(i);
-            if (mapItemSavedData == null) {
-                mapItemSavedData = MapItemSavedData.createForClient(clientboundMapItemDataPacket.getScale(), clientboundMapItemDataPacket.isLocked(), this.minecraft.level.dimension());
-            }
-
+            mapItemSavedData = MapItemSavedData.createForClient(clientboundMapItemDataPacket.getScale(), clientboundMapItemDataPacket.isLocked(), this.minecraft.level.dimension());
             this.minecraft.level.setMapData(string, mapItemSavedData);
         }
 
@@ -1723,7 +1721,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
                                     boolean bl3 = friendlyByteBuf.readBoolean();
                                     BrainDebugRenderer.BrainDump brainDump = new BrainDebugRenderer.BrainDump(uUID2, qb, string3, string4, z, h, ab, position2, string5, path3, bl3);
-                                    vb = friendlyByteBuf.readInt();
+                                    vb = friendlyByteBuf.readVarInt();
 
                                     int db;
                                     for(db = 0; db < vb; ++db) {
@@ -1731,7 +1729,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                         brainDump.activities.add(string6);
                                     }
 
-                                    db = friendlyByteBuf.readInt();
+                                    db = friendlyByteBuf.readVarInt();
 
                                     int fb;
                                     for(fb = 0; fb < db; ++fb) {
@@ -1739,7 +1737,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                         brainDump.behaviors.add(string7);
                                     }
 
-                                    fb = friendlyByteBuf.readInt();
+                                    fb = friendlyByteBuf.readVarInt();
 
                                     int hb;
                                     for(hb = 0; hb < fb; ++hb) {
@@ -1747,7 +1745,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                         brainDump.memories.add(string8);
                                     }
 
-                                    hb = friendlyByteBuf.readInt();
+                                    hb = friendlyByteBuf.readVarInt();
 
                                     int jb;
                                     for(jb = 0; jb < hb; ++jb) {
@@ -1755,7 +1753,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                         brainDump.pois.add(blockPos6);
                                     }
 
-                                    jb = friendlyByteBuf.readInt();
+                                    jb = friendlyByteBuf.readVarInt();
 
                                     int lb;
                                     for(lb = 0; lb < jb; ++lb) {
@@ -1763,7 +1761,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                         brainDump.potentialPois.add(blockPos7);
                                     }
 
-                                    lb = friendlyByteBuf.readInt();
+                                    lb = friendlyByteBuf.readVarInt();
 
                                     for(int mb = 0; mb < lb; ++mb) {
                                         String string9 = friendlyByteBuf.readUtf();
@@ -1798,7 +1796,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                     }
 
                                     BeeDebugRenderer.BeeInfo beeInfo = new BeeDebugRenderer.BeeInfo(uUID2, qb, position2, path4, blockPos8, blockPos9, rb);
-                                    int sb = friendlyByteBuf.readInt();
+                                    int sb = friendlyByteBuf.readVarInt();
 
                                     int ub;
                                     for(ub = 0; ub < sb; ++ub) {
@@ -1806,7 +1804,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                         beeInfo.goals.add(string10);
                                     }
 
-                                    ub = friendlyByteBuf.readInt();
+                                    ub = friendlyByteBuf.readVarInt();
 
                                     for(vb = 0; vb < ub; ++vb) {
                                         BlockPos blockPos10 = friendlyByteBuf.readBlockPos();

@@ -7,7 +7,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Rotation;
@@ -34,21 +36,36 @@ public class ListPoolElement extends StructurePoolElement {
         }
     }
 
+    public Vec3i getSize(StructureManager structureManager, Rotation rotation) {
+        int i = 0;
+        int j = 0;
+        int k = 0;
+
+        Vec3i vec3i;
+        for(Iterator var6 = this.elements.iterator(); var6.hasNext(); k = Math.max(k, vec3i.getZ())) {
+            StructurePoolElement structurePoolElement = (StructurePoolElement)var6.next();
+            vec3i = structurePoolElement.getSize(structureManager, rotation);
+            i = Math.max(i, vec3i.getX());
+            j = Math.max(j, vec3i.getY());
+        }
+
+        return new Vec3i(i, j, k);
+    }
+
     public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(StructureManager structureManager, BlockPos blockPos, Rotation rotation, Random random) {
         return ((StructurePoolElement)this.elements.get(0)).getShuffledJigsawBlocks(structureManager, blockPos, rotation, random);
     }
 
     public BoundingBox getBoundingBox(StructureManager structureManager, BlockPos blockPos, Rotation rotation) {
-        BoundingBox boundingBox = BoundingBox.getUnknownBox();
-        Iterator var5 = this.elements.iterator();
-
-        while(var5.hasNext()) {
-            StructurePoolElement structurePoolElement = (StructurePoolElement)var5.next();
-            BoundingBox boundingBox2 = structurePoolElement.getBoundingBox(structureManager, blockPos, rotation);
-            boundingBox.expand(boundingBox2);
-        }
-
-        return boundingBox;
+        Stream<BoundingBox> stream = this.elements.stream().filter((structurePoolElement) -> {
+            return structurePoolElement != EmptyPoolElement.INSTANCE;
+        }).map((structurePoolElement) -> {
+            return structurePoolElement.getBoundingBox(structureManager, blockPos, rotation);
+        });
+        stream.getClass();
+        return (BoundingBox)BoundingBox.encapsulatingBoxes(stream::iterator).orElseThrow(() -> {
+            return new IllegalStateException("Unable to calculate boundingbox for ListPoolElement");
+        });
     }
 
     public boolean place(StructureManager structureManager, WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, BlockPos blockPos, BlockPos blockPos2, Rotation rotation, BoundingBox boundingBox, Random random, boolean bl) {

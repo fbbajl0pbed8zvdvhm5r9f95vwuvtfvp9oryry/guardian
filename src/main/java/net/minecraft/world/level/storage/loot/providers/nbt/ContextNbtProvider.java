@@ -20,6 +20,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public class ContextNbtProvider implements NbtProvider {
+    private static final String BLOCK_ENTITY_ID = "block_entity";
     private static final Getter BLOCK_ENTITY_PROVIDER = new Getter() {
         public Tag get(LootContext lootContext) {
             BlockEntity blockEntity = (BlockEntity)lootContext.getParamOrNull(LootContextParams.BLOCK_ENTITY);
@@ -70,6 +71,10 @@ public class ContextNbtProvider implements NbtProvider {
 
     public Set<LootContextParam<?>> getReferencedContextParams() {
         return this.getter.getReferencedContextParams();
+    }
+
+    public static NbtProvider forContextEntity(LootContext.EntityTarget entityTarget) {
+        return new ContextNbtProvider(forEntity(entityTarget));
     }
 
     private static ContextNbtProvider createFromContext(String string) {

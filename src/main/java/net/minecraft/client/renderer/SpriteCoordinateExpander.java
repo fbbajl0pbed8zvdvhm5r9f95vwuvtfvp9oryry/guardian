@@ -43,6 +43,14 @@ public class SpriteCoordinateExpander implements VertexConsumer {
         this.delegate.endVertex();
     }
 
+    public void defaultColor(int i, int j, int k, int l) {
+        this.delegate.defaultColor(i, j, k, l);
+    }
+
+    public void unsetDefaultColor() {
+        this.delegate.unsetDefaultColor();
+    }
+
     public void vertex(float f, float g, float h, float i, float j, float k, float l, float m, float n, int o, int p, float q, float r, float s) {
         this.delegate.vertex(f, g, h, i, j, k, l, this.sprite.getU((double)(m * 16.0F)), this.sprite.getV((double)(n * 16.0F)), o, p, q, r, s);
     }

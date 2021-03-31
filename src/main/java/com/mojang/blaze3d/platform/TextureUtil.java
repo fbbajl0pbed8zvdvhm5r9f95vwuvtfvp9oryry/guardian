@@ -1,6 +1,8 @@
 package com.mojang.blaze3d.platform;
 
+import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -21,8 +23,11 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
+@DontObfuscate
 public class TextureUtil {
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final int MIN_MIPMAP_LEVEL = 0;
+    private static final int DEFAULT_IMAGE_BUFFER_SIZE = 8192;
 
     public static int generateTextureId() {
         RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
@@ -121,6 +126,47 @@ public class TextureUtil {
         }
 
         return null;
+    }
+
+    public static void writeAsPNG(String string, int i, int j, int k, int l) {
+        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        bind(i);
+
+        for(int m = 0; m <= j; ++m) {
+            String string2 = string + "_" + m + ".png";
+            int n = k >> m;
+            int o = l >> m;
+
+            try {
+                NativeImage nativeImage = new NativeImage(n, o, false);
+                Throwable var10 = null;
+
+                try {
+                    nativeImage.downloadTexture(m, false);
+                    nativeImage.writeToFile(string2);
+                    LOGGER.debug((String)"Exported png to: {}", (Object)(new File(string2)).getAbsolutePath());
+                } catch (Throwable var20) {
+                    var10 = var20;
+                    throw var20;
+                } finally {
+                    if (nativeImage != null) {
+                        if (var10 != null) {
+                            try {
+                                nativeImage.close();
+                            } catch (Throwable var19) {
+                                var10.addSuppressed(var19);
+                            }
+                        } else {
+                            nativeImage.close();
+                        }
+                    }
+
+                }
+            } catch (IOException var22) {
+                LOGGER.debug((String)"Unable to write: ", (Throwable)var22);
+            }
+        }
+
     }
 
     public static void initTexture(IntBuffer intBuffer, int i, int j) {

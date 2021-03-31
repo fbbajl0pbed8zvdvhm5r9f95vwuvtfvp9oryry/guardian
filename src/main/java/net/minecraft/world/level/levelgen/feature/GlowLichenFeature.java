@@ -41,7 +41,7 @@ public class GlowLichenFeature extends Feature<GlowLichenConfiguration> {
                     List<Direction> list2 = getShuffledDirectionsExcept(glowLichenConfiguration, random, direction.getOpposite());
 
                     for(int i = 0; i < glowLichenConfiguration.searchRange; ++i) {
-                        mutableBlockPos.setWithOffset(blockPos, direction);
+                        mutableBlockPos.setWithOffset(blockPos, (Direction)direction);
                         BlockState blockState = worldGenLevel.getBlockState(mutableBlockPos);
                         if (!isAirOrWater(blockState) && !blockState.is(Blocks.GLOW_LICHEN)) {
                             break;
@@ -70,7 +70,7 @@ public class GlowLichenFeature extends Feature<GlowLichenConfiguration> {
             }
 
             direction = (Direction)var7.next();
-            blockState2 = worldGenLevel.getBlockState(mutableBlockPos.setWithOffset(blockPos, direction));
+            blockState2 = worldGenLevel.getBlockState(mutableBlockPos.setWithOffset(blockPos, (Direction)direction));
         } while(!glowLichenConfiguration.canBePlacedOn(blockState2.getBlock()));
 
         GlowLichenBlock glowLichenBlock = (GlowLichenBlock)Blocks.GLOW_LICHEN;

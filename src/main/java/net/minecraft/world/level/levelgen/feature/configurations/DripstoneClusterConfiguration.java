@@ -3,22 +3,22 @@ package net.minecraft.world.level.levelgen.feature.configurations;
 import com.mojang.datafixers.util.Function11;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.util.FloatProvider;
-import net.minecraft.util.UniformInt;
+import net.minecraft.util.valueproviders.FloatProvider;
+import net.minecraft.util.valueproviders.IntProvider;
 
 public class DripstoneClusterConfiguration implements FeatureConfiguration {
     public static final Codec<DripstoneClusterConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(Codec.intRange(1, 512).fieldOf("floor_to_ceiling_search_range").forGetter((dripstoneClusterConfiguration) -> {
             return dripstoneClusterConfiguration.floorToCeilingSearchRange;
-        }), UniformInt.codec(1, 64, 64).fieldOf("height").forGetter((dripstoneClusterConfiguration) -> {
+        }), IntProvider.codec(1, 128).fieldOf("height").forGetter((dripstoneClusterConfiguration) -> {
             return dripstoneClusterConfiguration.height;
-        }), UniformInt.codec(1, 64, 64).fieldOf("radius").forGetter((dripstoneClusterConfiguration) -> {
+        }), IntProvider.codec(1, 128).fieldOf("radius").forGetter((dripstoneClusterConfiguration) -> {
             return dripstoneClusterConfiguration.radius;
         }), Codec.intRange(0, 64).fieldOf("max_stalagmite_stalactite_height_diff").forGetter((dripstoneClusterConfiguration) -> {
             return dripstoneClusterConfiguration.maxStalagmiteStalactiteHeightDiff;
         }), Codec.intRange(1, 64).fieldOf("height_deviation").forGetter((dripstoneClusterConfiguration) -> {
             return dripstoneClusterConfiguration.heightDeviation;
-        }), UniformInt.codec(0, 64, 64).fieldOf("dripstone_block_layer_thickness").forGetter((dripstoneClusterConfiguration) -> {
+        }), IntProvider.codec(0, 128).fieldOf("dripstone_block_layer_thickness").forGetter((dripstoneClusterConfiguration) -> {
             return dripstoneClusterConfiguration.dripstoneBlockLayerThickness;
         }), FloatProvider.codec(0.0F, 2.0F).fieldOf("density").forGetter((dripstoneClusterConfiguration) -> {
             return dripstoneClusterConfiguration.density;
@@ -33,24 +33,24 @@ public class DripstoneClusterConfiguration implements FeatureConfiguration {
         })).apply(instance, (Function11)(DripstoneClusterConfiguration::new));
     });
     public final int floorToCeilingSearchRange;
-    public final UniformInt height;
-    public final UniformInt radius;
+    public final IntProvider height;
+    public final IntProvider radius;
     public final int maxStalagmiteStalactiteHeightDiff;
     public final int heightDeviation;
-    public final UniformInt dripstoneBlockLayerThickness;
+    public final IntProvider dripstoneBlockLayerThickness;
     public final FloatProvider density;
     public final FloatProvider wetness;
     public final float chanceOfDripstoneColumnAtMaxDistanceFromCenter;
     public final int maxDistanceFromEdgeAffectingChanceOfDripstoneColumn;
     public final int maxDistanceFromCenterAffectingHeightBias;
 
-    public DripstoneClusterConfiguration(int i, UniformInt uniformInt, UniformInt uniformInt2, int j, int k, UniformInt uniformInt3, FloatProvider floatProvider, FloatProvider floatProvider2, float f, int l, int m) {
+    public DripstoneClusterConfiguration(int i, IntProvider intProvider, IntProvider intProvider2, int j, int k, IntProvider intProvider3, FloatProvider floatProvider, FloatProvider floatProvider2, float f, int l, int m) {
         this.floorToCeilingSearchRange = i;
-        this.height = uniformInt;
-        this.radius = uniformInt2;
+        this.height = intProvider;
+        this.radius = intProvider2;
         this.maxStalagmiteStalactiteHeightDiff = j;
         this.heightDeviation = k;
-        this.dripstoneBlockLayerThickness = uniformInt3;
+        this.dripstoneBlockLayerThickness = intProvider3;
         this.density = floatProvider;
         this.wetness = floatProvider2;
         this.chanceOfDripstoneColumnAtMaxDistanceFromCenter = f;

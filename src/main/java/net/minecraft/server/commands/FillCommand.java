@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class FillCommand {
+    private static final int MAX_FILL_AREA = 32768;
     private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType((object, object2) -> {
         return new TranslatableComponent("commands.fill.toobig", new Object[]{object, object2});
     });
@@ -40,21 +41,21 @@ public class FillCommand {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("fill").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         })).then(Commands.argument("from", BlockPosArgument.blockPos()).then(Commands.argument("to", BlockPosArgument.blockPos()).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("block", BlockStateArgument.block()).executes((commandContext) -> {
-            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.createProper(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.REPLACE, (Predicate)null);
+            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.fromCorners(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.REPLACE, (Predicate)null);
         })).then(((LiteralArgumentBuilder)Commands.literal("replace").executes((commandContext) -> {
-            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.createProper(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.REPLACE, (Predicate)null);
+            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.fromCorners(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.REPLACE, (Predicate)null);
         })).then(Commands.argument("filter", BlockPredicateArgument.blockPredicate()).executes((commandContext) -> {
-            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.createProper(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.REPLACE, BlockPredicateArgument.getBlockPredicate(commandContext, "filter"));
+            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.fromCorners(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.REPLACE, BlockPredicateArgument.getBlockPredicate(commandContext, "filter"));
         })))).then(Commands.literal("keep").executes((commandContext) -> {
-            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.createProper(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.REPLACE, (blockInWorld) -> {
+            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.fromCorners(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.REPLACE, (blockInWorld) -> {
                 return blockInWorld.getLevel().isEmptyBlock(blockInWorld.getPos());
             });
         }))).then(Commands.literal("outline").executes((commandContext) -> {
-            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.createProper(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.OUTLINE, (Predicate)null);
+            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.fromCorners(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.OUTLINE, (Predicate)null);
         }))).then(Commands.literal("hollow").executes((commandContext) -> {
-            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.createProper(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.HOLLOW, (Predicate)null);
+            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.fromCorners(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.HOLLOW, (Predicate)null);
         }))).then(Commands.literal("destroy").executes((commandContext) -> {
-            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.createProper(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.DESTROY, (Predicate)null);
+            return fillBlocks((CommandSourceStack)commandContext.getSource(), BoundingBox.fromCorners(BlockPosArgument.getLoadedBlockPos(commandContext, "from"), BlockPosArgument.getLoadedBlockPos(commandContext, "to")), BlockStateArgument.getBlock(commandContext, "block"), FillCommand.Mode.DESTROY, (Predicate)null);
         }))))));
     }
 
@@ -66,7 +67,7 @@ public class FillCommand {
             List<BlockPos> list = Lists.newArrayList();
             ServerLevel serverLevel = commandSourceStack.getLevel();
             int j = 0;
-            Iterator var9 = BlockPos.betweenClosed(boundingBox.x0, boundingBox.y0, boundingBox.z0, boundingBox.x1, boundingBox.y1, boundingBox.z1).iterator();
+            Iterator var9 = BlockPos.betweenClosed(boundingBox.minX(), boundingBox.minY(), boundingBox.minZ(), boundingBox.maxX(), boundingBox.maxY(), boundingBox.maxZ()).iterator();
 
             while(true) {
                 BlockPos blockPos;
@@ -114,10 +115,10 @@ public class FillCommand {
             return blockInput;
         }),
         OUTLINE((boundingBox, blockPos, blockInput, serverLevel) -> {
-            return blockPos.getX() != boundingBox.x0 && blockPos.getX() != boundingBox.x1 && blockPos.getY() != boundingBox.y0 && blockPos.getY() != boundingBox.y1 && blockPos.getZ() != boundingBox.z0 && blockPos.getZ() != boundingBox.z1 ? null : blockInput;
+            return blockPos.getX() != boundingBox.minX() && blockPos.getX() != boundingBox.maxX() && blockPos.getY() != boundingBox.minY() && blockPos.getY() != boundingBox.maxY() && blockPos.getZ() != boundingBox.minZ() && blockPos.getZ() != boundingBox.maxZ() ? null : blockInput;
         }),
         HOLLOW((boundingBox, blockPos, blockInput, serverLevel) -> {
-            return blockPos.getX() != boundingBox.x0 && blockPos.getX() != boundingBox.x1 && blockPos.getY() != boundingBox.y0 && blockPos.getY() != boundingBox.y1 && blockPos.getZ() != boundingBox.z0 && blockPos.getZ() != boundingBox.z1 ? FillCommand.HOLLOW_CORE : blockInput;
+            return blockPos.getX() != boundingBox.minX() && blockPos.getX() != boundingBox.maxX() && blockPos.getY() != boundingBox.minY() && blockPos.getY() != boundingBox.maxY() && blockPos.getZ() != boundingBox.minZ() && blockPos.getZ() != boundingBox.maxZ() ? FillCommand.HOLLOW_CORE : blockInput;
         }),
         DESTROY((boundingBox, blockPos, blockInput, serverLevel) -> {
             serverLevel.destroyBlock(blockPos, true);

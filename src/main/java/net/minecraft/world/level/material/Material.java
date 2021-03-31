@@ -42,7 +42,7 @@ public final class Material {
     public static final Material HEAVY_METAL;
     public static final Material BARRIER;
     public static final Material PISTON;
-    public static final Material CORAL;
+    public static final Material MOSS;
     public static final Material VEGETABLE;
     public static final Material EGG;
     public static final Material CAKE;
@@ -142,7 +142,7 @@ public final class Material {
         HEAVY_METAL = (new Builder(MaterialColor.METAL)).notPushable().build();
         BARRIER = (new Builder(MaterialColor.NONE)).notPushable().build();
         PISTON = (new Builder(MaterialColor.STONE)).notPushable().build();
-        CORAL = (new Builder(MaterialColor.PLANT)).destroyOnPush().build();
+        MOSS = (new Builder(MaterialColor.PLANT)).destroyOnPush().build();
         VEGETABLE = (new Builder(MaterialColor.PLANT)).destroyOnPush().build();
         EGG = (new Builder(MaterialColor.PLANT)).destroyOnPush().build();
         CAKE = (new Builder(MaterialColor.NONE)).destroyOnPush().build();

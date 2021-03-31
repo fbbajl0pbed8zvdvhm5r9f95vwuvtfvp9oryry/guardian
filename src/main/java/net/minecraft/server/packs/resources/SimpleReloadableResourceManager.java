@@ -16,8 +16,6 @@ import java.util.concurrent.Executor;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -53,7 +51,6 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
 
     }
 
-    @Environment(EnvType.CLIENT)
     public Set<String> getNamespaces() {
         return this.namespaces;
     }
@@ -67,6 +64,11 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         }
     }
 
+    public boolean hasResource(ResourceLocation resourceLocation) {
+        ResourceManager resourceManager = (ResourceManager)this.namespacedPacks.get(resourceLocation.getNamespace());
+        return resourceManager != null ? resourceManager.hasResource(resourceLocation) : false;
+    }
+
     public List<Resource> getResources(ResourceLocation resourceLocation) throws IOException {
         ResourceManager resourceManager = (ResourceManager)this.namespacedPacks.get(resourceLocation.getNamespace());
         if (resourceManager != null) {
@@ -74,12 +76,6 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         } else {
             throw new FileNotFoundException(resourceLocation.toString());
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hasResource(ResourceLocation resourceLocation) {
-        ResourceManager resourceManager = (ResourceManager)this.namespacedPacks.get(resourceLocation.getNamespace());
-        return resourceManager != null ? resourceManager.hasResource(resourceLocation) : false;
     }
 
     public Collection<ResourceLocation> listResources(String string, Predicate<String> predicate) {
@@ -132,7 +128,6 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         return (ReloadInstance)(LOGGER.isDebugEnabled() ? new ProfiledReloadInstance(this, Lists.newArrayList((Iterable)this.listeners), executor, executor2, completableFuture) : SimpleReloadInstance.of(this, Lists.newArrayList((Iterable)this.listeners), executor, executor2, completableFuture));
     }
 
-    @Environment(EnvType.CLIENT)
     public Stream<PackResources> listPacks() {
         return this.packs.stream();
     }
@@ -151,17 +146,14 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
             return this.failedFuture;
         }
 
-        @Environment(EnvType.CLIENT)
         public float getActualProgress() {
             return 0.0F;
         }
 
-        @Environment(EnvType.CLIENT)
         public boolean isDone() {
             return true;
         }
 
-        @Environment(EnvType.CLIENT)
         public void checkExceptions() {
             throw this.exception;
         }
@@ -175,7 +167,6 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
             this.pack = packResources;
         }
 
-        @Environment(EnvType.CLIENT)
         public PackResources getPack() {
             return this.pack;
         }

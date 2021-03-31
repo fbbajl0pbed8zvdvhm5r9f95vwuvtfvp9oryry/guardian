@@ -41,6 +41,7 @@ import org.apache.logging.log4j.Logger;
 public class SoundManager extends SimplePreparableReloadListener<Preparations> {
     public static final Sound EMPTY_SOUND;
     private static final Logger LOGGER;
+    private static final String SOUNDS_PATH = "sounds.json";
     private static final Gson GSON;
     private static final TypeToken<Map<String, SoundEventRegistration>> SOUND_EVENT_REGISTRATION_TYPE;
     private final Map<ResourceLocation, WeighedSoundEvents> registry = Maps.newHashMap();

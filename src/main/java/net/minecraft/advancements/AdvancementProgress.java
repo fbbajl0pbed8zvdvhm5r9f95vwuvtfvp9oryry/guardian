@@ -17,8 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 
@@ -137,7 +135,6 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         return (CriterionProgress)this.criteria.get(string);
     }
 
-    @Environment(EnvType.CLIENT)
     public float getPercent() {
         if (this.criteria.isEmpty()) {
             return 0.0F;
@@ -149,7 +146,6 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public String getProgressText() {
         if (this.criteria.isEmpty()) {
             return null;
@@ -164,7 +160,6 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     private int countCompletedRequirements() {
         int i = 0;
         String[][] var2 = this.requirements;

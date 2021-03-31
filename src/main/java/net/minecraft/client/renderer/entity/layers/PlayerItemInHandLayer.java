@@ -20,6 +20,9 @@ import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
 public class PlayerItemInHandLayer<T extends Player, M extends EntityModel<T> & ArmedModel & HeadedModel> extends ItemInHandLayer<T, M> {
+    private static final float X_ROT_MIN = -0.5235988F;
+    private static final float X_ROT_MAX = 1.5707964F;
+
     public PlayerItemInHandLayer(RenderLayerParent<T, M> renderLayerParent) {
         super(renderLayerParent);
     }

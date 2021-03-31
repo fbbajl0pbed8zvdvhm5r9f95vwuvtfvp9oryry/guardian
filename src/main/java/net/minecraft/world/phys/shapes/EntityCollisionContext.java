@@ -51,6 +51,10 @@ public class EntityCollisionContext implements CollisionContext {
         this(var10001, var10002, var10003, var10004, var2, Optional.of(entity));
     }
 
+    public boolean hasItemOnFeet(Item item) {
+        return this.footItem.is(item);
+    }
+
     public boolean isHoldingItem(Item item) {
         return this.heldItem.is(item);
     }

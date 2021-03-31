@@ -6,8 +6,6 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -46,8 +44,12 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class AbstractArrow extends Projectile {
+    private static final double ARROW_BASE_DAMAGE = 2.0;
     private static final EntityDataAccessor<Byte> ID_FLAGS;
     private static final EntityDataAccessor<Byte> PIERCE_LEVEL;
+    private static final int FLAG_CRIT = 1;
+    private static final int FLAG_NOPHYSICS = 2;
+    private static final int FLAG_CROSSBOW = 4;
     @Nullable
     private BlockState lastState;
     protected boolean inGround;
@@ -86,7 +88,6 @@ public abstract class AbstractArrow extends Projectile {
         this.soundEvent = soundEvent;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean shouldRenderAtSqrDistance(double d) {
         double e = this.getBoundingBox().getSize() * 10.0;
         if (Double.isNaN(e)) {
@@ -107,13 +108,11 @@ public abstract class AbstractArrow extends Projectile {
         this.life = 0;
     }
 
-    @Environment(EnvType.CLIENT)
     public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPos(d, e, f);
         this.setRot(g, h);
     }
 
-    @Environment(EnvType.CLIENT)
     public void lerpMotion(double d, double e, double f) {
         super.lerpMotion(d, e, f);
         this.life = 0;
@@ -513,6 +512,10 @@ public abstract class AbstractArrow extends Projectile {
 
     public void setKnockback(int i) {
         this.knockback = i;
+    }
+
+    public int getKnockback() {
+        return this.knockback;
     }
 
     public boolean isAttackable() {

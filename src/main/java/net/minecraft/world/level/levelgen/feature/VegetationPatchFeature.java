@@ -64,7 +64,7 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
                         mutableBlockPos.move(direction2);
                     }
 
-                    mutableBlockPos2.setWithOffset(mutableBlockPos, vegetationPatchConfiguration.surface.getDirection());
+                    mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)vegetationPatchConfiguration.surface.getDirection());
                     BlockState blockState = worldGenLevel.getBlockState(mutableBlockPos2);
                     if (worldGenLevel.isEmptyBlock(mutableBlockPos) && blockState.isFaceSturdy(worldGenLevel, mutableBlockPos2, vegetationPatchConfiguration.surface.getDirection().getOpposite())) {
                         int n = vegetationPatchConfiguration.depth.sample(random) + (vegetationPatchConfiguration.extraBottomBlockChance > 0.0F && random.nextFloat() < vegetationPatchConfiguration.extraBottomBlockChance ? 1 : 0);

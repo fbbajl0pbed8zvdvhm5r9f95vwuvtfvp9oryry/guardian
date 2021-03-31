@@ -8,7 +8,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Iterator;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -28,6 +27,8 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 public class MapRenderer implements AutoCloseable {
     private static final ResourceLocation MAP_ICONS_LOCATION = new ResourceLocation("textures/map/map_icons.png");
     private static final RenderType MAP_ICONS;
+    private static final int WIDTH = 128;
+    private static final int HEIGHT = 128;
     private final TextureManager textureManager;
     private final Int2ObjectMap<MapInstance> maps = new Int2ObjectOpenHashMap();
 
@@ -47,12 +48,6 @@ public class MapRenderer implements AutoCloseable {
         return (MapInstance)this.maps.computeIfAbsent(i, (ix) -> {
             return new MapInstance(ix, mapItemSavedData);
         });
-    }
-
-    @Nullable
-    public MapItemSavedData retrieveMapFromRenderer(int i) {
-        MapInstance mapInstance = (MapInstance)this.maps.get(i);
-        return mapInstance != null ? mapInstance.data : null;
     }
 
     public void resetData() {

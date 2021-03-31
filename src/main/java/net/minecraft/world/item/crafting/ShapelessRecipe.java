@@ -5,8 +5,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Iterator;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -37,7 +35,6 @@ public class ShapelessRecipe implements CraftingRecipe {
         return RecipeSerializer.SHAPELESS_RECIPE;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getGroup() {
         return this.group;
     }
@@ -69,7 +66,6 @@ public class ShapelessRecipe implements CraftingRecipe {
         return this.result.copy();
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean canCraftInDimensions(int i, int j) {
         return i * j >= this.ingredients.size();
     }
@@ -83,7 +79,7 @@ public class ShapelessRecipe implements CraftingRecipe {
             } else if (nonNullList.size() > 9) {
                 throw new JsonParseException("Too many ingredients for shapeless recipe");
             } else {
-                ItemStack itemStack = ShapedRecipe.itemFromJson(GsonHelper.getAsJsonObject(jsonObject, "result"));
+                ItemStack itemStack = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(jsonObject, "result"));
                 return new ShapelessRecipe(resourceLocation, string, itemStack, nonNullList);
             }
         }

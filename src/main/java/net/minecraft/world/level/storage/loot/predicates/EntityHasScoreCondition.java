@@ -69,6 +69,10 @@ public class EntityHasScoreCondition implements LootItemCondition {
         }
     }
 
+    public static Builder hasScores(LootContext.EntityTarget entityTarget) {
+        return new Builder(entityTarget);
+    }
+
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<EntityHasScoreCondition> {
         public void serialize(JsonObject jsonObject, EntityHasScoreCondition entityHasScoreCondition, JsonSerializationContext jsonSerializationContext) {
             JsonObject jsonObject2 = new JsonObject();
@@ -94,6 +98,24 @@ public class EntityHasScoreCondition implements LootItemCondition {
             }
 
             return new EntityHasScoreCondition(map, (LootContext.EntityTarget)GsonHelper.getAsObject(jsonObject, "entity", jsonDeserializationContext, LootContext.EntityTarget.class));
+        }
+    }
+
+    public static class Builder implements LootItemCondition.Builder {
+        private final Map<String, IntRange> scores = Maps.newHashMap();
+        private final LootContext.EntityTarget entityTarget;
+
+        public Builder(LootContext.EntityTarget entityTarget) {
+            this.entityTarget = entityTarget;
+        }
+
+        public Builder withScore(String string, IntRange intRange) {
+            this.scores.put(string, intRange);
+            return this;
+        }
+
+        public LootItemCondition build() {
+            return new EntityHasScoreCondition(this.scores, this.entityTarget);
         }
     }
 }

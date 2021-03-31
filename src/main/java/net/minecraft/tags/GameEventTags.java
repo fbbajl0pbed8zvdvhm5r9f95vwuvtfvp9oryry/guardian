@@ -12,6 +12,10 @@ public class GameEventTags {
         return HELPER.bind(string);
     }
 
+    public static TagCollection<GameEvent> getAllTags() {
+        return HELPER.getAllTags();
+    }
+
     static {
         HELPER = StaticTags.create(Registry.GAME_EVENT_REGISTRY, "tags/game_events");
         VIBRATIONS = bind("vibrations");

@@ -40,7 +40,7 @@ public class BrewingStandScreen extends AbstractContainerScreen<BrewingStandMenu
         int l = (this.height - this.imageHeight) / 2;
         this.blit(poseStack, k, l, 0, 0, this.imageWidth, this.imageHeight);
         int m = ((BrewingStandMenu)this.menu).getFuel();
-        int n = Mth.clamp((18 * m + 20 - 1) / 20, 0, 18);
+        int n = Mth.clamp((int)((18 * m + 20 - 1) / 20), (int)0, (int)18);
         if (n > 0) {
             this.blit(poseStack, k + 60, l + 44, 176, 29, n, 4);
         }

@@ -4,8 +4,6 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -184,7 +182,6 @@ public abstract class BaseCommandBlock implements CommandSource {
         this.trackOutput = bl;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isTrackOutput() {
         return this.trackOutput;
     }
@@ -201,10 +198,9 @@ public abstract class BaseCommandBlock implements CommandSource {
         }
     }
 
-    public abstract CommandSourceStack createCommandSourceStack();
-
-    @Environment(EnvType.CLIENT)
     public abstract Vec3 getPosition();
+
+    public abstract CommandSourceStack createCommandSourceStack();
 
     public boolean acceptsSuccess() {
         return this.getLevel().getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK) && this.trackOutput;

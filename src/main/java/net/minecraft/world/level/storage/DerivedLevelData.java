@@ -163,6 +163,10 @@ public class DerivedLevelData implements ServerLevelData {
     public void setWanderingTraderSpawnChance(int i) {
     }
 
+    public UUID getWanderingTraderId() {
+        return null;
+    }
+
     public void setWanderingTraderId(UUID uUID) {
     }
 

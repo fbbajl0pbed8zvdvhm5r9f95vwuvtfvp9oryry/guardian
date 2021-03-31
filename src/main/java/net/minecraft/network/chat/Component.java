@@ -1,5 +1,6 @@
 package net.minecraft.network.chat;
 
+import com.google.common.collect.Lists;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -22,8 +23,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -59,10 +58,8 @@ public interface Component extends Message, FormattedText {
 
     MutableComponent copy();
 
-    @Environment(EnvType.CLIENT)
     FormattedCharSequence getVisualOrderText();
 
-    @Environment(EnvType.CLIENT)
     default <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
         Style style2 = this.getStyle().applyTo(style);
         Optional<T> optional = this.visitSelf(styledContentConsumer, style2);
@@ -106,16 +103,26 @@ public interface Component extends Message, FormattedText {
         }
     }
 
-    default <T> Optional<T> visitSelf(FormattedText.ContentConsumer<T> contentConsumer) {
-        return contentConsumer.accept(this.getContents());
-    }
-
-    @Environment(EnvType.CLIENT)
     default <T> Optional<T> visitSelf(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
         return styledContentConsumer.accept(style, this.getContents());
     }
 
-    @Environment(EnvType.CLIENT)
+    default <T> Optional<T> visitSelf(FormattedText.ContentConsumer<T> contentConsumer) {
+        return contentConsumer.accept(this.getContents());
+    }
+
+    default List<Component> toFlatList(Style style) {
+        List<Component> list = Lists.newArrayList();
+        this.visit((stylex, string) -> {
+            if (!string.isEmpty()) {
+                list.add((new TextComponent(string)).withStyle(stylex));
+            }
+
+            return Optional.empty();
+        }, style);
+        return list;
+    }
+
     static Component nullToEmpty(@Nullable String string) {
         return (Component)(string != null ? new TextComponent(string) : TextComponent.EMPTY);
     }

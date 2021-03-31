@@ -9,8 +9,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -35,7 +33,6 @@ public class StaticTags {
         });
     }
 
-    @Environment(EnvType.CLIENT)
     public static void resetAllToEmpty() {
         HELPERS.forEach(StaticTagHelper::resetToEmpty);
     }

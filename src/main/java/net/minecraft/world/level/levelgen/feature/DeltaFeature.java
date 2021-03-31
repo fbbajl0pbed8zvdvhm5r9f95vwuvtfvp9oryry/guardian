@@ -16,6 +16,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.DeltaFeatureCon
 public class DeltaFeature extends Feature<DeltaFeatureConfiguration> {
     private static final ImmutableList<Block> CANNOT_REPLACE;
     private static final Direction[] DIRECTIONS;
+    private static final double RIM_SPAWN_CHANCE = 0.9;
 
     public DeltaFeature(Codec<DeltaFeatureConfiguration> codec) {
         super(codec);

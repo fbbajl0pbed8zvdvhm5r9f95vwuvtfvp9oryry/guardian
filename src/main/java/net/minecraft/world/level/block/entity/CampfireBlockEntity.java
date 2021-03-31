@@ -23,6 +23,8 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class CampfireBlockEntity extends BlockEntity implements Clearable {
+    private static final int BURN_COOL_SPEED = 2;
+    private static final int NUM_SLOTS = 4;
     private final NonNullList<ItemStack> items;
     private final int[] cookingProgress;
     private final int[] cookingTime;
@@ -66,7 +68,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
         for(int i = 0; i < campfireBlockEntity.items.size(); ++i) {
             if (campfireBlockEntity.cookingProgress[i] > 0) {
                 bl = true;
-                campfireBlockEntity.cookingProgress[i] = Mth.clamp(campfireBlockEntity.cookingProgress[i] - 2, 0, campfireBlockEntity.cookingTime[i]);
+                campfireBlockEntity.cookingProgress[i] = Mth.clamp((int)(campfireBlockEntity.cookingProgress[i] - 2), (int)0, (int)campfireBlockEntity.cookingTime[i]);
             }
         }
 

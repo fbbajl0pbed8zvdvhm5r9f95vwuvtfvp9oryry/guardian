@@ -33,8 +33,6 @@ import java.util.function.BiFunction;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -65,6 +63,7 @@ import org.apache.logging.log4j.Logger;
 public class LevelStorageSource {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final DateTimeFormatter FORMATTER;
+    private static final String ICON_FILENAME = "icon.png";
     private static final ImmutableList<String> OLD_SETTINGS_KEYS;
     private final Path baseDir;
     private final Path backupDir;
@@ -133,7 +132,10 @@ public class LevelStorageSource {
         return (DataPackConfig)var10000.resultOrPartial(var10001::error).orElse(DataPackConfig.DEFAULT);
     }
 
-    @Environment(EnvType.CLIENT)
+    public String getName() {
+        return "Anvil";
+    }
+
     public List<LevelSummary> getLevelList() throws LevelStorageException {
         if (!Files.isDirectory(this.baseDir, new LinkOption[0])) {
             throw new LevelStorageException((new TranslatableComponent("selectWorld.load_folder_access")).getString());
@@ -248,11 +250,6 @@ public class LevelStorageSource {
         };
     }
 
-    public LevelStorageAccess createAccess(String string) throws IOException {
-        return new LevelStorageAccess(string);
-    }
-
-    @Environment(EnvType.CLIENT)
     public boolean isNewLevelIdAcceptable(String string) {
         try {
             Path path = this.baseDir.resolve(string);
@@ -264,19 +261,20 @@ public class LevelStorageSource {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean levelExists(String string) {
         return Files.isDirectory(this.baseDir.resolve(string), new LinkOption[0]);
     }
 
-    @Environment(EnvType.CLIENT)
     public Path getBaseDir() {
         return this.baseDir;
     }
 
-    @Environment(EnvType.CLIENT)
     public Path getBackupPath() {
         return this.backupDir;
+    }
+
+    public LevelStorageAccess createAccess(String string) throws IOException {
+        return new LevelStorageAccess(string);
     }
 
     static {
@@ -378,7 +376,6 @@ public class LevelStorageSource {
             return this.levelPath.resolve("icon.png").toFile();
         }
 
-        @Environment(EnvType.CLIENT)
         public void deleteLevel() throws IOException {
             this.checkLock();
             final Path path = this.levelPath.resolve("session.lock");
@@ -431,7 +428,6 @@ public class LevelStorageSource {
 
         }
 
-        @Environment(EnvType.CLIENT)
         public void renameLevel(String string) throws IOException {
             this.checkLock();
             File file = new File(LevelStorageSource.this.baseDir.toFile(), this.levelId);
@@ -447,7 +443,6 @@ public class LevelStorageSource {
             }
         }
 
-        @Environment(EnvType.CLIENT)
         public long makeWorldBackup() throws IOException {
             this.checkLock();
             String string = LocalDateTime.now().format(LevelStorageSource.FORMATTER) + "_" + this.levelId;

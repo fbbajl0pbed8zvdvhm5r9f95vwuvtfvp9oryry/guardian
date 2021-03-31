@@ -1,8 +1,6 @@
 package net.minecraft.world.entity.monster.piglin;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -24,6 +22,7 @@ import net.minecraft.world.level.pathfinder.BlockPathTypes;
 
 public abstract class AbstractPiglin extends Monster {
     protected static final EntityDataAccessor<Boolean> DATA_IMMUNE_TO_ZOMBIFICATION;
+    protected static final int CONVERSION_TIME = 300;
     protected int timeInOverworld;
 
     public AbstractPiglin(EntityType<? extends AbstractPiglin> entityType, Level level) {
@@ -106,7 +105,6 @@ public abstract class AbstractPiglin extends Monster {
         return !this.isBaby();
     }
 
-    @Environment(EnvType.CLIENT)
     public abstract PiglinArmPose getArmPose();
 
     @Nullable

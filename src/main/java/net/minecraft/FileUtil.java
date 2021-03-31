@@ -10,15 +10,13 @@ import java.nio.file.Paths;
 import java.util.Iterator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import org.apache.commons.io.FilenameUtils;
 
 public class FileUtil {
     private static final Pattern COPY_COUNTER_PATTERN = Pattern.compile("(<name>.*) \\((<count>\\d*)\\)", 66);
+    private static final int MAX_FILE_NAME = 255;
     private static final Pattern RESERVED_WINDOWS_FILENAMES = Pattern.compile(".*\\.|(?:COM|CLOCK\\$|CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\\..*)?", 2);
 
-    @Environment(EnvType.CLIENT)
     public static String findAvailableName(Path path, String string, String string2) throws IOException {
         char[] var3 = SharedConstants.ILLEGAL_FILE_CHARACTERS;
         int i = var3.length;
@@ -99,12 +97,10 @@ public class FileUtil {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public static String getFullResourcePath(String string) {
         return FilenameUtils.getFullPath(string).replace(File.separator, "/");
     }
 
-    @Environment(EnvType.CLIENT)
     public static String normalizeResourcePath(String string) {
         return FilenameUtils.normalize(string).replace(File.separator, "/");
     }

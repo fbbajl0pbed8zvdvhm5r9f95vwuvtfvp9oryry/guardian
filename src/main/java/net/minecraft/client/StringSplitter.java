@@ -83,6 +83,12 @@ public class StringSplitter {
         return string.substring(mutableInt.intValue());
     }
 
+    public int formattedIndexByWidth(String string, int i, Style style) {
+        WidthLimitedCharSink widthLimitedCharSink = new WidthLimitedCharSink((float)i);
+        StringDecomposer.iterateFormatted((String)string, style, widthLimitedCharSink);
+        return widthLimitedCharSink.getPosition();
+    }
+
     @Nullable
     public Style componentStyleAtWidth(FormattedText formattedText, int i) {
         WidthLimitedCharSink widthLimitedCharSink = new WidthLimitedCharSink((float)i);
@@ -104,6 +110,10 @@ public class StringSplitter {
             }
         });
         return (Style)mutableObject.getValue();
+    }
+
+    public String formattedHeadByWidth(String string, int i, Style style) {
+        return string.substring(0, this.formattedIndexByWidth(string, i, style));
     }
 
     public FormattedText headByWidth(FormattedText formattedText, int i, Style style) {
@@ -129,6 +139,12 @@ public class StringSplitter {
                 }
             }
         }, style).orElse(formattedText);
+    }
+
+    public int findLineBreak(String string, int i, Style style) {
+        LineBreakFinder lineBreakFinder = new LineBreakFinder((float)i);
+        StringDecomposer.iterateFormatted((String)string, style, lineBreakFinder);
+        return lineBreakFinder.getSplitPosition();
     }
 
     public static int getWordPosition(String string, int i, int j, boolean bl) {
@@ -206,6 +222,14 @@ public class StringSplitter {
         List<FormattedText> list = Lists.newArrayList();
         this.splitLines(formattedText, i, style, (formattedTextx, boolean_) -> {
             list.add(formattedTextx);
+        });
+        return list;
+    }
+
+    public List<FormattedText> splitLines(FormattedText formattedText, int i, Style style, FormattedText formattedText2) {
+        List<FormattedText> list = Lists.newArrayList();
+        this.splitLines(formattedText, i, style, (formattedText2x, boolean_) -> {
+            list.add(boolean_ ? FormattedText.composite(formattedText2, formattedText2x) : formattedText2x);
         });
         return list;
     }

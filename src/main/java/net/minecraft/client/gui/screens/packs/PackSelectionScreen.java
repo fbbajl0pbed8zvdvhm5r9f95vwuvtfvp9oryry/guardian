@@ -50,8 +50,10 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class PackSelectionScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int LIST_WIDTH = 200;
     private static final Component DRAG_AND_DROP;
     private static final Component DIRECTORY_BUTTON_TOOLTIP;
+    private static final int RELOAD_COOLDOWN = 20;
     private static final ResourceLocation DEFAULT_ICON;
     private final PackSelectionModel model;
     private final Screen lastScreen;

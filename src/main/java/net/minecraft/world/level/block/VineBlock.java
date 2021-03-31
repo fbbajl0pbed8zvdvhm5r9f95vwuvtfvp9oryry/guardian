@@ -30,6 +30,7 @@ public class VineBlock extends Block {
     public static final BooleanProperty SOUTH;
     public static final BooleanProperty WEST;
     public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION;
+    protected static final float AABB_OFFSET = 1.0F;
     private static final VoxelShape UP_AABB;
     private static final VoxelShape WEST_AABB;
     private static final VoxelShape EAST_AABB;

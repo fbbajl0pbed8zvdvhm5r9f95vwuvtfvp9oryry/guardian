@@ -8,6 +8,7 @@ import net.minecraft.core.Registry;
 
 public abstract class FeatureSize {
     public static final Codec<FeatureSize> CODEC;
+    protected static final int MAX_WIDTH = 16;
     protected final OptionalInt minClippedHeight;
 
     protected static <S extends FeatureSize> RecordCodecBuilder<S, OptionalInt> minClippedHeightCodec() {

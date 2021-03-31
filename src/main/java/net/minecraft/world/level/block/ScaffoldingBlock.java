@@ -24,10 +24,12 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
+    private static final int TICK_DELAY = 1;
     private static final VoxelShape STABLE_SHAPE;
     private static final VoxelShape UNSTABLE_SHAPE;
     private static final VoxelShape UNSTABLE_SHAPE_BOTTOM = Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
     private static final VoxelShape BELOW_BLOCK = Shapes.block().move(0.0, -1.0, 0.0);
+    public static final int STABILITY_MAX_DISTANCE = 7;
     public static final IntegerProperty DISTANCE;
     public static final BooleanProperty WATERLOGGED;
     public static final BooleanProperty BOTTOM;
@@ -132,7 +134,7 @@ public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
 
         while(var5.hasNext()) {
             Direction direction = (Direction)var5.next();
-            BlockState blockState2 = blockGetter.getBlockState(mutableBlockPos.setWithOffset(blockPos, direction));
+            BlockState blockState2 = blockGetter.getBlockState(mutableBlockPos.setWithOffset(blockPos, (Direction)direction));
             if (blockState2.is(Blocks.SCAFFOLDING)) {
                 i = Math.min(i, (Integer)blockState2.getValue(DISTANCE) + 1);
                 if (i == 1) {

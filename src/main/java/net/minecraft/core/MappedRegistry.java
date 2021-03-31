@@ -168,6 +168,10 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return Collections.unmodifiableMap(this.keyStorage).entrySet();
     }
 
+    public boolean isEmpty() {
+        return this.storage.isEmpty();
+    }
+
     @Nullable
     public T getRandom(Random random) {
         if (this.randomCache == null) {
@@ -184,6 +188,10 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
 
     public boolean containsKey(ResourceLocation resourceLocation) {
         return this.storage.containsKey(resourceLocation);
+    }
+
+    public boolean containsKey(ResourceKey<T> resourceKey) {
+        return this.keyStorage.containsKey(resourceKey);
     }
 
     public static <T> Codec<MappedRegistry<T>> networkCodec(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, Codec<T> codec) {

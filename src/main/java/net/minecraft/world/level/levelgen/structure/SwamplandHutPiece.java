@@ -26,7 +26,7 @@ public class SwamplandHutPiece extends ScatteredFeaturePiece {
     private boolean spawnedCat;
 
     public SwamplandHutPiece(Random random, int i, int j) {
-        super(StructurePieceType.SWAMPLAND_HUT, random, i, 64, j, 7, 7, 9);
+        super(StructurePieceType.SWAMPLAND_HUT, i, 64, j, 7, 7, 9, getRandomHorizontalDirection(random));
     }
 
     public SwamplandHutPiece(ServerLevel serverLevel, CompoundTag compoundTag) {
@@ -79,24 +79,20 @@ public class SwamplandHutPiece extends ScatteredFeaturePiece {
             this.placeBlock(worldGenLevel, (BlockState)blockState4.setValue(StairBlock.SHAPE, StairsShape.OUTER_LEFT), 0, 4, 8, boundingBox);
             this.placeBlock(worldGenLevel, (BlockState)blockState4.setValue(StairBlock.SHAPE, StairsShape.OUTER_RIGHT), 6, 4, 8, boundingBox);
 
-            int k;
-            int l;
-            for(k = 2; k <= 7; k += 5) {
-                for(l = 1; l <= 5; l += 4) {
-                    this.fillColumnDown(worldGenLevel, Blocks.OAK_LOG.defaultBlockState(), l, -1, k, boundingBox);
+            for(int i = 2; i <= 7; i += 5) {
+                for(int j = 1; j <= 5; j += 4) {
+                    this.fillColumnDown(worldGenLevel, Blocks.OAK_LOG.defaultBlockState(), j, -1, i, boundingBox);
                 }
             }
 
             if (!this.spawnedWitch) {
-                k = this.getWorldX(2, 5);
-                l = this.getWorldY(2);
-                int m = this.getWorldZ(2, 5);
-                if (boundingBox.isInside(new BlockPos(k, l, m))) {
+                BlockPos blockPos2 = this.getWorldPos(2, 2, 5);
+                if (boundingBox.isInside(blockPos2)) {
                     this.spawnedWitch = true;
                     Witch witch = (Witch)EntityType.WITCH.create(worldGenLevel.getLevel());
                     witch.setPersistenceRequired();
-                    witch.moveTo((double)k + 0.5, (double)l, (double)m + 0.5, 0.0F, 0.0F);
-                    witch.finalizeSpawn(worldGenLevel, worldGenLevel.getCurrentDifficultyAt(new BlockPos(k, l, m)), MobSpawnType.STRUCTURE, (SpawnGroupData)null, (CompoundTag)null);
+                    witch.moveTo((double)blockPos2.getX() + 0.5, (double)blockPos2.getY(), (double)blockPos2.getZ() + 0.5, 0.0F, 0.0F);
+                    witch.finalizeSpawn(worldGenLevel, worldGenLevel.getCurrentDifficultyAt(blockPos2), MobSpawnType.STRUCTURE, (SpawnGroupData)null, (CompoundTag)null);
                     worldGenLevel.addFreshEntityWithPassengers(witch);
                 }
             }
@@ -108,15 +104,13 @@ public class SwamplandHutPiece extends ScatteredFeaturePiece {
 
     private void spawnCat(ServerLevelAccessor serverLevelAccessor, BoundingBox boundingBox) {
         if (!this.spawnedCat) {
-            int i = this.getWorldX(2, 5);
-            int j = this.getWorldY(2);
-            int k = this.getWorldZ(2, 5);
-            if (boundingBox.isInside(new BlockPos(i, j, k))) {
+            BlockPos blockPos = this.getWorldPos(2, 2, 5);
+            if (boundingBox.isInside(blockPos)) {
                 this.spawnedCat = true;
                 Cat cat = (Cat)EntityType.CAT.create(serverLevelAccessor.getLevel());
                 cat.setPersistenceRequired();
-                cat.moveTo((double)i + 0.5, (double)j, (double)k + 0.5, 0.0F, 0.0F);
-                cat.finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(new BlockPos(i, j, k)), MobSpawnType.STRUCTURE, (SpawnGroupData)null, (CompoundTag)null);
+                cat.moveTo((double)blockPos.getX() + 0.5, (double)blockPos.getY(), (double)blockPos.getZ() + 0.5, 0.0F, 0.0F);
+                cat.finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(blockPos), MobSpawnType.STRUCTURE, (SpawnGroupData)null, (CompoundTag)null);
                 serverLevelAccessor.addFreshEntityWithPassengers(cat);
             }
         }

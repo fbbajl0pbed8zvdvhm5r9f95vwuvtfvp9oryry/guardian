@@ -16,6 +16,10 @@ public class LavaCauldronBlock extends AbstractCauldronBlock {
         return 0.9375;
     }
 
+    public boolean isFull(BlockState blockState) {
+        return true;
+    }
+
     public void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
         if (this.isEntityInsideContent(blockState, blockPos, entity)) {
             entity.lavaHurt();

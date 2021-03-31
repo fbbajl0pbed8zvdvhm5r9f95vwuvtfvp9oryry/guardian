@@ -76,6 +76,10 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         return itemStack;
     }
 
+    public static Builder randomEnchantment() {
+        return new Builder();
+    }
+
     public static LootItemConditionalFunction.Builder<?> randomApplicableEnchantment() {
         return simpleBuilder((lootItemConditions) -> {
             return new EnchantRandomlyFunction(lootItemConditions, ImmutableList.of());

@@ -11,8 +11,6 @@ import java.util.Random;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -70,12 +68,27 @@ public class Block extends BlockBehaviour implements ItemLike {
             return !Shapes.joinIsNotEmpty(Shapes.block(), voxelShape, BooleanOp.NOT_SAME);
         }
     });
+    public static final int UPDATE_NEIGHBORS = 1;
+    public static final int UPDATE_CLIENTS = 2;
+    public static final int UPDATE_INVISIBLE = 4;
+    public static final int UPDATE_IMMEDIATE = 8;
+    public static final int UPDATE_KNOWN_SHAPE = 16;
+    public static final int UPDATE_SUPPRESS_DROPS = 32;
+    public static final int UPDATE_MOVE_BY_PISTON = 64;
+    public static final int UPDATE_SUPPRESS_LIGHT = 128;
+    public static final int UPDATE_NONE = 4;
+    public static final int UPDATE_ALL = 3;
+    public static final int UPDATE_ALL_IMMEDIATE = 11;
+    public static final float INDESTRUCTIBLE = -1.0F;
+    public static final float INSTANT = 0.0F;
+    public static final int UPDATE_LIMIT = 512;
     protected final StateDefinition<Block, BlockState> stateDefinition;
     private BlockState defaultBlockState;
     @Nullable
     private String descriptionId;
     @Nullable
     private Item item;
+    private static final int CACHE_SIZE = 2048;
     private static final ThreadLocal<Object2ByteLinkedOpenHashMap<BlockStatePairKey>> OCCLUSION_CACHE = ThreadLocal.withInitial(() -> {
         Object2ByteLinkedOpenHashMap<BlockStatePairKey> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<BlockStatePairKey>(2048, 0.25F) {
             protected void rehash(int i) {
@@ -133,7 +146,7 @@ public class Block extends BlockBehaviour implements ItemLike {
 
         for(int var7 = 0; var7 < var6; ++var7) {
             Direction direction = var5[var7];
-            mutableBlockPos.setWithOffset(blockPos, direction);
+            mutableBlockPos.setWithOffset(blockPos, (Direction)direction);
             blockState2 = blockState2.updateShape(direction, levelAccessor.getBlockState(mutableBlockPos), levelAccessor, blockPos, mutableBlockPos);
         }
 
@@ -180,7 +193,6 @@ public class Block extends BlockBehaviour implements ItemLike {
         return this.isRandomlyTicking;
     }
 
-    @Environment(EnvType.CLIENT)
     public static boolean shouldRenderFace(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction, BlockPos blockPos2) {
         BlockState blockState2 = blockGetter.getBlockState(blockPos2);
         if (blockState.skipRendering(blockState2, direction)) {
@@ -233,11 +245,10 @@ public class Block extends BlockBehaviour implements ItemLike {
         return !isShapeFullBlock(blockState.getShape(blockGetter, blockPos)) && blockState.getFluidState().isEmpty();
     }
 
-    public void destroy(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
+    public void destroy(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
     }
 
     public static List<ItemStack> getDrops(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, @Nullable BlockEntity blockEntity) {
@@ -248,6 +259,15 @@ public class Block extends BlockBehaviour implements ItemLike {
     public static List<ItemStack> getDrops(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemStack itemStack) {
         LootContext.Builder builder = (new LootContext.Builder(serverLevel)).withRandom(serverLevel.random).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos)).withParameter(LootContextParams.TOOL, itemStack).withOptionalParameter(LootContextParams.THIS_ENTITY, entity).withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity);
         return blockState.getDrops(builder);
+    }
+
+    public static void dropResources(BlockState blockState, LootContext.Builder builder) {
+        ServerLevel serverLevel = builder.getLevel();
+        BlockPos blockPos = new BlockPos((Vec3)builder.getParameter(LootContextParams.ORIGIN));
+        blockState.getDrops(builder).forEach((itemStack) -> {
+            popResource(serverLevel, blockPos, itemStack);
+        });
+        blockState.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY);
     }
 
     public static void dropResources(BlockState blockState, Level level, BlockPos blockPos) {
@@ -327,7 +347,6 @@ public class Block extends BlockBehaviour implements ItemLike {
         return !this.material.isSolid() && !this.material.isLiquid();
     }
 
-    @Environment(EnvType.CLIENT)
     public MutableComponent getName() {
         return new TranslatableComponent(this.getDescriptionId());
     }
@@ -348,13 +367,12 @@ public class Block extends BlockBehaviour implements ItemLike {
         entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
     }
 
-    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
-        nonNullList.add(new ItemStack(this));
-    }
-
-    @Environment(EnvType.CLIENT)
     public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(this);
+    }
+
+    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
+        nonNullList.add(new ItemStack(this));
     }
 
     public float getFriction() {
@@ -442,12 +460,11 @@ public class Block extends BlockBehaviour implements ItemLike {
         return "Block{" + Registry.BLOCK.getKey(this) + "}";
     }
 
-    protected Block asBlock() {
-        return this;
+    public void appendHoverText(ItemStack itemStack, @Nullable BlockGetter blockGetter, List<Component> list, TooltipFlag tooltipFlag) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void appendHoverText(ItemStack itemStack, @Nullable BlockGetter blockGetter, List<Component> list, TooltipFlag tooltipFlag) {
+    protected Block asBlock() {
+        return this;
     }
 
     protected ImmutableMap<BlockState, VoxelShape> getShapeForEachState(Function<BlockState, VoxelShape> function) {

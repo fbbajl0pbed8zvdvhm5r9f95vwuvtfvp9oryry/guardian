@@ -2,8 +2,11 @@ package net.minecraft.world.level.chunk;
 
 import it.unimi.dsi.fastutil.shorts.ShortList;
 import it.unimi.dsi.fastutil.shorts.ShortListIterator;
+import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.ChunkPos;
@@ -69,6 +72,10 @@ public class ProtoTickList<T> implements TickList<T> {
 
     public boolean willTickThisTick(BlockPos blockPos, T object) {
         return false;
+    }
+
+    public int size() {
+        return Stream.of(this.toBeTicked).filter(Objects::nonNull).mapToInt(List::size).sum();
     }
 }
 

@@ -26,7 +26,7 @@ public class FormattedBidiReorder {
             list.addAll(subStringSource.substring(bidiRun.getStart(), bidiRun.getLength(), bidiRun.isOddRun()));
         }
 
-        return FormattedCharSequence.composite(list);
+        return FormattedCharSequence.composite((List)list);
     }
 
     private static String shape(String string) {

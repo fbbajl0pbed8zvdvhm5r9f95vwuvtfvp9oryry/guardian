@@ -13,7 +13,7 @@ public class Cod extends AbstractSchoolingFish {
         super(entityType, level);
     }
 
-    protected ItemStack getBucketItemStack() {
+    public ItemStack getBucketItemStack() {
         return new ItemStack(Items.COD_BUCKET);
     }
 

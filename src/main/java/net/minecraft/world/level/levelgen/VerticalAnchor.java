@@ -69,6 +69,10 @@ public abstract class VerticalAnchor {
             return worldGenerationContext.getGenDepth() - 1 + worldGenerationContext.getMinGenY() - this.value();
         }
 
+        public String toString() {
+            return this.value() + " below top";
+        }
+
         static {
             CODEC = Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y).fieldOf("below_top").xmap(BelowTop::new, VerticalAnchor::value).codec();
         }
@@ -85,6 +89,10 @@ public abstract class VerticalAnchor {
             return worldGenerationContext.getMinGenY() + this.value();
         }
 
+        public String toString() {
+            return this.value() + " above bottom";
+        }
+
         static {
             CODEC = Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y).fieldOf("above_bottom").xmap(AboveBottom::new, VerticalAnchor::value).codec();
         }
@@ -99,6 +107,10 @@ public abstract class VerticalAnchor {
 
         public int resolveY(WorldGenerationContext worldGenerationContext) {
             return this.value();
+        }
+
+        public String toString() {
+            return this.value() + " absolute";
         }
 
         static {

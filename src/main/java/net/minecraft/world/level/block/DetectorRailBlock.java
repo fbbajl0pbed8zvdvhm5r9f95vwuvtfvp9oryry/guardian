@@ -28,6 +28,7 @@ import net.minecraft.world.phys.AABB;
 public class DetectorRailBlock extends BaseRailBlock {
     public static final EnumProperty<RailShape> SHAPE;
     public static final BooleanProperty POWERED;
+    private static final int PRESSED_CHECK_PERIOD = 20;
 
     public DetectorRailBlock(BlockBehaviour.Properties properties) {
         super(true, properties);

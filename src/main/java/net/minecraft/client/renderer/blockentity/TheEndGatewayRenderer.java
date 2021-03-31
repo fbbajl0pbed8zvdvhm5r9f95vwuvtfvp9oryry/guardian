@@ -33,8 +33,12 @@ public class TheEndGatewayRenderer extends TheEndPortalRenderer<TheEndGatewayBlo
         super.render((TheEndPortalBlockEntity)theEndGatewayBlockEntity, f, poseStack, multiBufferSource, i, j);
     }
 
-    protected float getOffset() {
+    protected float getOffsetUp() {
         return 1.0F;
+    }
+
+    protected float getOffsetDown() {
+        return 0.0F;
     }
 
     protected RenderType renderType() {

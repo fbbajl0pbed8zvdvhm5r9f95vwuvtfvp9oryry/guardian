@@ -80,6 +80,10 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getHeight(this.fixType(types), i, j);
     }
 
+    public BlockPos getHeighestPosition(Heightmap.Types types) {
+        return this.wrapped.getHeighestPosition(this.fixType(types));
+    }
+
     public ChunkPos getPos() {
         return this.wrapped.getPos();
     }

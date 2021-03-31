@@ -122,5 +122,32 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
             return new SetEnchantmentsFunction(lootItemConditions, map, bl);
         }
     }
+
+    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
+        private final Map<Enchantment, NumberProvider> enchantments;
+        private final boolean add;
+
+        public Builder() {
+            this(false);
+        }
+
+        public Builder(boolean bl) {
+            this.enchantments = Maps.newHashMap();
+            this.add = bl;
+        }
+
+        protected Builder getThis() {
+            return this;
+        }
+
+        public Builder withEnchantment(Enchantment enchantment, NumberProvider numberProvider) {
+            this.enchantments.put(enchantment, numberProvider);
+            return this;
+        }
+
+        public LootItemFunction build() {
+            return new SetEnchantmentsFunction(this.getConditions(), this.enchantments, this.add);
+        }
+    }
 }
 

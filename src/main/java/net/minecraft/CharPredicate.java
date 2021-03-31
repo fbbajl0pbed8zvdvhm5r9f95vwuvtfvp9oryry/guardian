@@ -1,11 +1,29 @@
 package net.minecraft;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.Objects;
 
 @FunctionalInterface
-@Environment(EnvType.CLIENT)
 public interface CharPredicate {
     boolean test(char var1);
+
+    default CharPredicate and(CharPredicate charPredicate) {
+        Objects.requireNonNull(charPredicate);
+        return (c) -> {
+            return this.test(c) && charPredicate.test(c);
+        };
+    }
+
+    default CharPredicate negate() {
+        return (c) -> {
+            return !this.test(c);
+        };
+    }
+
+    default CharPredicate or(CharPredicate charPredicate) {
+        Objects.requireNonNull(charPredicate);
+        return (c) -> {
+            return this.test(c) || charPredicate.test(c);
+        };
+    }
 }
 

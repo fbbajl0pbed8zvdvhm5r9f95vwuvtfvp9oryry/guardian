@@ -1,5 +1,6 @@
 package net.minecraft.util;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -13,11 +14,10 @@ public class WeighedRandom {
 
     public static int getTotalWeight(List<? extends WeighedRandomItem> list) {
         long l = 0L;
-        int i = 0;
 
-        for(int j = list.size(); i < j; ++i) {
-            WeighedRandomItem weighedRandomItem = (WeighedRandomItem)list.get(i);
-            l += (long)weighedRandomItem.weight;
+        WeighedRandomItem weighedRandomItem;
+        for(Iterator var3 = list.iterator(); var3.hasNext(); l += (long)weighedRandomItem.weight) {
+            weighedRandomItem = (WeighedRandomItem)var3.next();
         }
 
         if (l > 2147483647L) {
@@ -39,17 +39,19 @@ public class WeighedRandom {
     }
 
     public static <T extends WeighedRandomItem> Optional<T> getWeightedItem(List<T> list, int i) {
-        int j = 0;
+        Iterator var2 = list.iterator();
 
-        for(int k = list.size(); j < k; ++j) {
-            T weighedRandomItem = (WeighedRandomItem)list.get(j);
-            i -= weighedRandomItem.weight;
-            if (i < 0) {
-                return Optional.of(weighedRandomItem);
+        WeighedRandomItem weighedRandomItem;
+        do {
+            if (!var2.hasNext()) {
+                return Optional.empty();
             }
-        }
 
-        return Optional.empty();
+            weighedRandomItem = (WeighedRandomItem)var2.next();
+            i -= weighedRandomItem.weight;
+        } while(i >= 0);
+
+        return Optional.of(weighedRandomItem);
     }
 
     public static <T extends WeighedRandomItem> Optional<T> getRandomItem(Random random, List<T> list) {

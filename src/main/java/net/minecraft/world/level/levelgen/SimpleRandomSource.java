@@ -2,10 +2,19 @@ package net.minecraft.world.level.levelgen;
 
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.util.DebugBuffer;
+import net.minecraft.util.Mth;
 import net.minecraft.util.ThreadingDetector;
 
 public class SimpleRandomSource implements RandomSource {
+    private static final int MODULUS_BITS = 48;
+    private static final long MODULUS_MASK = 281474976710655L;
+    private static final long MULTIPLIER = 25214903917L;
+    private static final long INCREMENT = 11L;
+    private static final float FLOAT_MULTIPLIER = 5.9604645E-8F;
+    private static final double DOUBLE_MULTIPLIER = 1.1102230246251565E-16;
     private final AtomicLong seed = new AtomicLong();
+    private double nextNextGaussian;
+    private boolean haveNextNextGaussian;
 
     public SimpleRandomSource(long l) {
         this.setSeed(l);
@@ -55,11 +64,42 @@ public class SimpleRandomSource implements RandomSource {
         return l + (long)j;
     }
 
+    public boolean nextBoolean() {
+        return this.next(1) != 0;
+    }
+
+    public float nextFloat() {
+        return (float)this.next(24) * 5.9604645E-8F;
+    }
+
     public double nextDouble() {
         int i = this.next(26);
         int j = this.next(27);
         long l = ((long)i << 27) + (long)j;
         return (double)l * 1.1102230246251565E-16;
+    }
+
+    public double nextGaussian() {
+        if (this.haveNextNextGaussian) {
+            this.haveNextNextGaussian = false;
+            return this.nextNextGaussian;
+        } else {
+            double d;
+            double e;
+            double f;
+            do {
+                do {
+                    d = 2.0 * this.nextDouble() - 1.0;
+                    e = 2.0 * this.nextDouble() - 1.0;
+                    f = Mth.square(d) + Mth.square(e);
+                } while(f >= 1.0);
+            } while(f == 0.0);
+
+            double g = Math.sqrt(-2.0 * Math.log(f) / f);
+            this.nextNextGaussian = e * g;
+            this.haveNextNextGaussian = true;
+            return d * g;
+        }
     }
 }
 

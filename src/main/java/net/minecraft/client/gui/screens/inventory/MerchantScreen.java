@@ -25,6 +25,24 @@ import net.minecraft.world.item.trading.MerchantOffers;
 @Environment(EnvType.CLIENT)
 public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     private static final ResourceLocation VILLAGER_LOCATION = new ResourceLocation("textures/gui/container/villager2.png");
+    private static final int TEXTURE_WIDTH = 512;
+    private static final int TEXTURE_HEIGHT = 256;
+    private static final int MERCHANT_MENU_PART_X = 99;
+    private static final int PROGRESS_BAR_X = 136;
+    private static final int PROGRESS_BAR_Y = 16;
+    private static final int SELL_ITEM_1_X = 5;
+    private static final int SELL_ITEM_2_X = 35;
+    private static final int BUY_ITEM_X = 68;
+    private static final int LABEL_Y = 6;
+    private static final int NUMBER_OF_OFFER_BUTTONS = 7;
+    private static final int TRADE_BUTTON_X = 5;
+    private static final int TRADE_BUTTON_HEIGHT = 20;
+    private static final int TRADE_BUTTON_WIDTH = 89;
+    private static final int SCROLLER_HEIGHT = 27;
+    private static final int SCROLLER_WIDTH = 6;
+    private static final int SCROLL_BAR_HEIGHT = 139;
+    private static final int SCROLL_BAR_TOP_POS_Y = 18;
+    private static final int SCROLL_BAR_START_X = 94;
     private static final Component TRADES_LABEL = new TranslatableComponent("merchant.trades");
     private static final Component LEVEL_SEPARATOR = new TextComponent(" - ");
     private static final Component DEPRECATED_TOOLTIP = new TranslatableComponent("merchant.deprecated");
@@ -255,7 +273,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         if (this.canScroll(i)) {
             int j = i - 7;
             this.scrollOff = (int)((double)this.scrollOff - f);
-            this.scrollOff = Mth.clamp(this.scrollOff, 0, j);
+            this.scrollOff = Mth.clamp((int)this.scrollOff, (int)0, (int)j);
         }
 
         return true;
@@ -269,7 +287,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             int m = j - 7;
             float h = ((float)e - (float)k - 13.5F) / ((float)(l - k) - 27.0F);
             h = h * (float)m + 0.5F;
-            this.scrollOff = Mth.clamp((int)h, 0, m);
+            this.scrollOff = Mth.clamp((int)((int)h), (int)0, (int)m);
             return true;
         } else {
             return super.mouseDragged(d, e, i, f, g);

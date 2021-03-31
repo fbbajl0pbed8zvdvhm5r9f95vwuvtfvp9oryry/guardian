@@ -50,9 +50,9 @@ public class WaterAvoidingRandomFlyingGoal extends WaterAvoidingRandomStrollGoal
                 blockPos2 = (BlockPos)var5.next();
             } while(blockPos.equals(blockPos2));
 
-            BlockState blockState = this.mob.level.getBlockState(mutableBlockPos2.setWithOffset(blockPos2, Direction.DOWN));
+            BlockState blockState = this.mob.level.getBlockState(mutableBlockPos2.setWithOffset(blockPos2, (Direction)Direction.DOWN));
             bl = blockState.getBlock() instanceof LeavesBlock || blockState.is(BlockTags.LOGS);
-        } while(!bl || !this.mob.level.isEmptyBlock(blockPos2) || !this.mob.level.isEmptyBlock(mutableBlockPos.setWithOffset(blockPos2, Direction.UP)));
+        } while(!bl || !this.mob.level.isEmptyBlock(blockPos2) || !this.mob.level.isEmptyBlock(mutableBlockPos.setWithOffset(blockPos2, (Direction)Direction.UP)));
 
         return Vec3.atBottomCenterOf(blockPos2);
     }

@@ -50,6 +50,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<LivingEntity> HURT_BY_ENTITY;
     public static final MemoryModuleType<LivingEntity> AVOID_TARGET;
     public static final MemoryModuleType<LivingEntity> NEAREST_HOSTILE;
+    public static final MemoryModuleType<LivingEntity> NEAREST_ATTACKABLE;
     public static final MemoryModuleType<GlobalPos> HIDING_PLACE;
     public static final MemoryModuleType<Long> HEARD_BELL_TIME;
     public static final MemoryModuleType<Long> CANT_REACH_WALK_TARGET_SINCE;
@@ -60,6 +61,13 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<AgeableMob> NEAREST_VISIBLE_ADULT;
     public static final MemoryModuleType<ItemEntity> NEAREST_VISIBLE_WANTED_ITEM;
     public static final MemoryModuleType<Mob> NEAREST_VISIBLE_NEMESIS;
+    public static final MemoryModuleType<Integer> PLAY_DEAD_TICKS;
+    public static final MemoryModuleType<Player> TEMPTING_PLAYER;
+    public static final MemoryModuleType<Integer> TEMPTATION_COOLDOWN_TICKS;
+    public static final MemoryModuleType<Boolean> IS_TEMPTED;
+    public static final MemoryModuleType<Integer> LONG_JUMP_COOLDOWN_TICKS;
+    public static final MemoryModuleType<Boolean> LONG_JUMP_MID_JUMP;
+    public static final MemoryModuleType<Boolean> HAS_HUNTING_COOLDOWN;
     public static final MemoryModuleType<UUID> ANGRY_AT;
     public static final MemoryModuleType<Boolean> UNIVERSAL_ANGER;
     public static final MemoryModuleType<Boolean> ADMIRING_ITEM;
@@ -83,10 +91,6 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<Boolean> ATE_RECENTLY;
     public static final MemoryModuleType<BlockPos> NEAREST_REPELLENT;
     public static final MemoryModuleType<Boolean> PACIFIED;
-    public static final MemoryModuleType<Integer> PLAY_DEAD_TICKS;
-    public static final MemoryModuleType<Player> TEMPTING_PLAYER;
-    public static final MemoryModuleType<Integer> TEMPTATION_COOLDOWN_TICKS;
-    public static final MemoryModuleType<Boolean> IS_TEMPTED;
     private final Optional<Codec<ExpirableValue<U>>> codec;
 
     private MemoryModuleType(Optional<Codec<U>> optional) {
@@ -136,6 +140,7 @@ public class MemoryModuleType<U> {
         HURT_BY_ENTITY = register("hurt_by_entity");
         AVOID_TARGET = register("avoid_target");
         NEAREST_HOSTILE = register("nearest_hostile");
+        NEAREST_ATTACKABLE = register("nearest_attackable");
         HIDING_PLACE = register("hiding_place");
         HEARD_BELL_TIME = register("heard_bell_time");
         CANT_REACH_WALK_TARGET_SINCE = register("cant_reach_walk_target_since");
@@ -146,6 +151,13 @@ public class MemoryModuleType<U> {
         NEAREST_VISIBLE_ADULT = register("nearest_visible_adult");
         NEAREST_VISIBLE_WANTED_ITEM = register("nearest_visible_wanted_item");
         NEAREST_VISIBLE_NEMESIS = register("nearest_visible_nemesis");
+        PLAY_DEAD_TICKS = register("play_dead_ticks", Codec.INT);
+        TEMPTING_PLAYER = register("tempting_player");
+        TEMPTATION_COOLDOWN_TICKS = register("temptation_cooldown_ticks", Codec.INT);
+        IS_TEMPTED = register("is_tempted", Codec.BOOL);
+        LONG_JUMP_COOLDOWN_TICKS = register("long_jump_cooling_down", Codec.INT);
+        LONG_JUMP_MID_JUMP = register("long_jump_mid_jump");
+        HAS_HUNTING_COOLDOWN = register("has_hunting_cooldown", Codec.BOOL);
         ANGRY_AT = register("angry_at", SerializableUUID.CODEC);
         UNIVERSAL_ANGER = register("universal_anger", Codec.BOOL);
         ADMIRING_ITEM = register("admiring_item", Codec.BOOL);
@@ -169,10 +181,6 @@ public class MemoryModuleType<U> {
         ATE_RECENTLY = register("ate_recently");
         NEAREST_REPELLENT = register("nearest_repellent");
         PACIFIED = register("pacified");
-        PLAY_DEAD_TICKS = register("play_dead_ticks", Codec.INT);
-        TEMPTING_PLAYER = register("tempting_player");
-        TEMPTATION_COOLDOWN_TICKS = register("temptation_cooldown_ticks", Codec.INT);
-        IS_TEMPTED = register("is_tempted", Codec.BOOL);
     }
 }
 

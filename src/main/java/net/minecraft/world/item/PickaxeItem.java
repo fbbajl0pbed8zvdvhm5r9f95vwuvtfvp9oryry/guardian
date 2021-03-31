@@ -14,6 +14,7 @@ import net.minecraft.world.level.material.Material;
 
 public class PickaxeItem extends DiggerItem {
     private static final Set<Block> DIGGABLES;
+    private static final int MISSING_LEVEL = -1;
     private static final Object2IntMap<Block> MIN_LEVEL_FOR_DROPS;
 
     protected PickaxeItem(Tier tier, int i, float f, Item.Properties properties) {
@@ -62,7 +63,7 @@ public class PickaxeItem extends DiggerItem {
                 object2IntOpenHashMap.put(block4, 1);
             }
 
-            var1 = ImmutableList.of(Blocks.NETHER_GOLD_ORE).iterator();
+            var1 = ImmutableList.of(Blocks.NETHER_GOLD_ORE, Blocks.AMETHYST_BLOCK).iterator();
 
             while(var1.hasNext()) {
                 block4 = (Block)var1.next();

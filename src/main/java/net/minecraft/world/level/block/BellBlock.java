@@ -52,6 +52,7 @@ public class BellBlock extends BaseEntityBlock {
     private static final VoxelShape TO_NORTH;
     private static final VoxelShape TO_SOUTH;
     private static final VoxelShape CEILING_SHAPE;
+    public static final int EVENT_BELL_RING = 1;
 
     public BellBlock(BlockBehaviour.Properties properties) {
         super(properties);

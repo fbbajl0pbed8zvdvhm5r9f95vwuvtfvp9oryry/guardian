@@ -32,6 +32,10 @@ public class WeatherCheck implements LootItemCondition {
         }
     }
 
+    public static Builder weather() {
+        return new Builder();
+    }
+
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<WeatherCheck> {
         public void serialize(JsonObject jsonObject, WeatherCheck weatherCheck, JsonSerializationContext jsonSerializationContext) {
             jsonObject.addProperty("raining", weatherCheck.isRaining);
@@ -42,6 +46,27 @@ public class WeatherCheck implements LootItemCondition {
             Boolean boolean_ = jsonObject.has("raining") ? GsonHelper.getAsBoolean(jsonObject, "raining") : null;
             Boolean boolean_2 = jsonObject.has("thundering") ? GsonHelper.getAsBoolean(jsonObject, "thundering") : null;
             return new WeatherCheck(boolean_, boolean_2);
+        }
+    }
+
+    public static class Builder implements LootItemCondition.Builder {
+        @Nullable
+        private Boolean isRaining;
+        @Nullable
+        private Boolean isThundering;
+
+        public Builder setRaining(@Nullable Boolean boolean_) {
+            this.isRaining = boolean_;
+            return this;
+        }
+
+        public Builder setThundering(@Nullable Boolean boolean_) {
+            this.isThundering = boolean_;
+            return this;
+        }
+
+        public WeatherCheck build() {
+            return new WeatherCheck(this.isRaining, this.isThundering);
         }
     }
 }

@@ -37,6 +37,10 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
         this.mailbox = new ProcessorMailbox(new StrictQueue.FixedPriorityQueue(4), executor, "sorter");
     }
 
+    public static <T> Message<T> message(Function<ProcessorHandle<Unit>, T> function, long l, IntSupplier intSupplier) {
+        return new Message(function, l, intSupplier);
+    }
+
     public static Message<Runnable> message(Runnable runnable, long l, IntSupplier intSupplier) {
         return new Message((processorHandle) -> {
             return () -> {
@@ -50,6 +54,12 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
         long var10001 = chunkHolder.getPos().toLong();
         chunkHolder.getClass();
         return message(runnable, var10001, chunkHolder::getQueueLevel);
+    }
+
+    public static <T> Message<T> message(ChunkHolder chunkHolder, Function<ProcessorHandle<Unit>, T> function) {
+        long var10001 = chunkHolder.getPos().toLong();
+        chunkHolder.getClass();
+        return message(function, var10001, chunkHolder::getQueueLevel);
     }
 
     public static Release release(Runnable runnable, long l, boolean bl) {

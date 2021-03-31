@@ -31,6 +31,9 @@ public class Pufferfish extends AbstractFish {
     private int inflateCounter;
     private int deflateTimer;
     private static final Predicate<LivingEntity> NO_SPECTATORS_AND_NO_WATER_MOB;
+    public static final int STATE_SMALL = 0;
+    public static final int STATE_MID = 1;
+    public static final int STATE_FULL = 2;
 
     public Pufferfish(EntityType<? extends Pufferfish> entityType, Level level) {
         super(entityType, level);
@@ -68,7 +71,7 @@ public class Pufferfish extends AbstractFish {
         this.setPuffState(compoundTag.getInt("PuffState"));
     }
 
-    protected ItemStack getBucketItemStack() {
+    public ItemStack getBucketItemStack() {
         return new ItemStack(Items.PUFFERFISH_BUCKET);
     }
 

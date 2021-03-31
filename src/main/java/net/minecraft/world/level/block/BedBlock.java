@@ -3,8 +3,6 @@ package net.minecraft.world.level.block;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -49,7 +47,9 @@ import org.apache.commons.lang3.ArrayUtils;
 public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final EnumProperty<BedPart> PART;
     public static final BooleanProperty OCCUPIED;
+    protected static final int HEIGHT = 9;
     protected static final VoxelShape BASE;
+    private static final int LEG_WIDTH = 3;
     protected static final VoxelShape LEG_NORTH_WEST;
     protected static final VoxelShape LEG_SOUTH_WEST;
     protected static final VoxelShape LEG_NORTH_EAST;
@@ -67,7 +67,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public static Direction getBedOrientation(BlockGetter blockGetter, BlockPos blockPos) {
         BlockState blockState = blockGetter.getBlockState(blockPos);
         return blockState.getBlock() instanceof BedBlock ? (Direction)blockState.getValue(FACING) : null;
@@ -203,7 +202,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return blockState.getValue(PART) == BedPart.HEAD ? direction.getOpposite() : direction;
     }
 
-    @Environment(EnvType.CLIENT)
     public static DoubleBlockCombiner.BlockType getBlockType(BlockState blockState) {
         BedPart bedPart = (BedPart)blockState.getValue(PART);
         return bedPart == BedPart.HEAD ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
@@ -302,7 +300,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return this.color;
     }
 
-    @Environment(EnvType.CLIENT)
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.relative((Direction)blockState.getValue(FACING), blockState.getValue(PART) == BedPart.HEAD ? 0 : 1);
         return Mth.getSeed(blockPos2.getX(), blockPos.getY(), blockPos2.getZ());

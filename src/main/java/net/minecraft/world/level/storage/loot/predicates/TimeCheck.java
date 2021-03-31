@@ -39,6 +39,10 @@ public class TimeCheck implements LootItemCondition {
         return this.value.test(lootContext, (int)l);
     }
 
+    public static Builder time(IntRange intRange) {
+        return new Builder(intRange);
+    }
+
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<TimeCheck> {
         public void serialize(JsonObject jsonObject, TimeCheck timeCheck, JsonSerializationContext jsonSerializationContext) {
             jsonObject.addProperty("period", (Number)timeCheck.period);
@@ -49,6 +53,25 @@ public class TimeCheck implements LootItemCondition {
             Long long_ = jsonObject.has("period") ? GsonHelper.getAsLong(jsonObject, "period") : null;
             IntRange intRange = (IntRange)GsonHelper.getAsObject(jsonObject, "value", jsonDeserializationContext, IntRange.class);
             return new TimeCheck(long_, intRange);
+        }
+    }
+
+    public static class Builder implements LootItemCondition.Builder {
+        @Nullable
+        private Long period;
+        private final IntRange value;
+
+        public Builder(IntRange intRange) {
+            this.value = intRange;
+        }
+
+        public Builder setPeriod(long l) {
+            this.period = l;
+            return this;
+        }
+
+        public TimeCheck build() {
+            return new TimeCheck(this.period, this.value);
         }
     }
 }

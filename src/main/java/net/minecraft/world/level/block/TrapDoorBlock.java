@@ -31,6 +31,7 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
     public static final EnumProperty<Half> HALF;
     public static final BooleanProperty POWERED;
     public static final BooleanProperty WATERLOGGED;
+    protected static final int AABB_THICKNESS = 3;
     protected static final VoxelShape EAST_OPEN_AABB;
     protected static final VoxelShape WEST_OPEN_AABB;
     protected static final VoxelShape SOUTH_OPEN_AABB;

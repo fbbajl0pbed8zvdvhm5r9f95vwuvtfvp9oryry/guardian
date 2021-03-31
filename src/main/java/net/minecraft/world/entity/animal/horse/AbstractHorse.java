@@ -6,8 +6,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -73,6 +71,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class AbstractHorse extends Animal implements ContainerListener, PlayerRideableJumping, Saddleable {
+    public static final int EQUIPMENT_SLOT_OFFSET = 400;
+    public static final int CHEST_SLOT_OFFSET = 499;
+    public static final int INVENTORY_SLOT_OFFSET = 500;
     private static final Predicate<LivingEntity> PARENT_HORSE_SELECTOR = (livingEntity) -> {
         return livingEntity instanceof AbstractHorse && ((AbstractHorse)livingEntity).isBred();
     };
@@ -80,6 +81,15 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     private static final Ingredient FOOD_ITEMS;
     private static final EntityDataAccessor<Byte> DATA_ID_FLAGS;
     private static final EntityDataAccessor<Optional<UUID>> DATA_ID_OWNER_UUID;
+    private static final int FLAG_TAME = 2;
+    private static final int FLAG_SADDLE = 4;
+    private static final int FLAG_BRED = 8;
+    private static final int FLAG_EATING = 16;
+    private static final int FLAG_STANDING = 32;
+    private static final int FLAG_OPEN_MOUTH = 64;
+    public static final int INV_SLOT_SADDLE = 0;
+    public static final int INV_SLOT_ARMOR = 1;
+    public static final int INV_BASE_COUNT = 2;
     private int eatingCounter;
     private int mouthCounter;
     private int standCounter;
@@ -213,7 +223,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     public int modifyTemper(int i) {
-        int j = Mth.clamp(this.getTemper() + i, 0, this.getMaxTemper());
+        int j = Mth.clamp((int)(this.getTemper() + i), (int)0, (int)this.getMaxTemper());
         this.setTemper(j);
         return j;
     }
@@ -804,22 +814,18 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         return this.getControllingPassenger() instanceof LivingEntity;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getEatAnim(float f) {
         return Mth.lerp(f, this.eatAnimO, this.eatAnim);
     }
 
-    @Environment(EnvType.CLIENT)
     public float getStandAnim(float f) {
         return Mth.lerp(f, this.standAnimO, this.standAnim);
     }
 
-    @Environment(EnvType.CLIENT)
     public float getMouthAnim(float f) {
         return Mth.lerp(f, this.mouthAnimO, this.mouthAnim);
     }
 
-    @Environment(EnvType.CLIENT)
     public void onPlayerJump(int i) {
         if (this.isSaddled()) {
             if (i < 0) {
@@ -851,6 +857,29 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     public void handleStopJump() {
     }
 
+    protected void spawnTamingParticles(boolean bl) {
+        ParticleOptions particleOptions = bl ? ParticleTypes.HEART : ParticleTypes.SMOKE;
+
+        for(int i = 0; i < 7; ++i) {
+            double d = this.random.nextGaussian() * 0.02;
+            double e = this.random.nextGaussian() * 0.02;
+            double f = this.random.nextGaussian() * 0.02;
+            this.level.addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
+        }
+
+    }
+
+    public void handleEntityEvent(byte b) {
+        if (b == 7) {
+            this.spawnTamingParticles(true);
+        } else if (b == 6) {
+            this.spawnTamingParticles(false);
+        } else {
+            super.handleEntityEvent(b);
+        }
+
+    }
+
     public void positionRider(Entity entity) {
         super.positionRider(entity);
         if (entity instanceof Mob) {
@@ -867,31 +896,6 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             if (entity instanceof LivingEntity) {
                 ((LivingEntity)entity).yBodyRot = this.yBodyRot;
             }
-        }
-
-    }
-
-    @Environment(EnvType.CLIENT)
-    protected void spawnTamingParticles(boolean bl) {
-        ParticleOptions particleOptions = bl ? ParticleTypes.HEART : ParticleTypes.SMOKE;
-
-        for(int i = 0; i < 7; ++i) {
-            double d = this.random.nextGaussian() * 0.02;
-            double e = this.random.nextGaussian() * 0.02;
-            double f = this.random.nextGaussian() * 0.02;
-            this.level.addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
-        }
-
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void handleEntityEvent(byte b) {
-        if (b == 7) {
-            this.spawnTamingParticles(true);
-        } else if (b == 6) {
-            this.spawnTamingParticles(false);
-        } else {
-            super.handleEntityEvent(b);
         }
 
     }

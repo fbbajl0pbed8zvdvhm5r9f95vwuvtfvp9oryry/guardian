@@ -13,6 +13,11 @@ import org.apache.logging.log4j.Logger;
 
 public class RconClient extends GenericThread {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int SERVERDATA_AUTH = 3;
+    private static final int SERVERDATA_EXECCOMMAND = 2;
+    private static final int SERVERDATA_RESPONSE_VALUE = 0;
+    private static final int SERVERDATA_AUTH_RESPONSE = 2;
+    private static final int SERVERDATA_AUTH_FAILURE = -1;
     private boolean authed;
     private final Socket client;
     private final byte[] buf = new byte[1460];
@@ -39,13 +44,13 @@ public class RconClient extends GenericThread {
                 if (this.running) {
                     BufferedInputStream bufferedInputStream = new BufferedInputStream(this.client.getInputStream());
                     int i = bufferedInputStream.read(this.buf, 0, 1460);
-                    if (10 > i) {
-                        return;
-                    }
+                    if (10 <= i) {
+                        int j = 0;
+                        int k = PktUtils.intFromByteArray(this.buf, 0, i);
+                        if (k != i - 4) {
+                            return;
+                        }
 
-                    int j = 0;
-                    int k = PktUtils.intFromByteArray(this.buf, 0, i);
-                    if (k == i - 4) {
                         j += 4;
                         int l = PktUtils.intFromByteArray(this.buf, j, i);
                         j += 4;

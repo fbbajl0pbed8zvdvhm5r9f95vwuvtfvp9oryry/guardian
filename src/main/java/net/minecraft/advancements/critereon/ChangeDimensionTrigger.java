@@ -40,8 +40,20 @@ public class ChangeDimensionTrigger extends SimpleCriterionTrigger<TriggerInstan
             this.to = resourceKey2;
         }
 
+        public static TriggerInstance changedDimension() {
+            return new TriggerInstance(EntityPredicate.Composite.ANY, (ResourceKey)null, (ResourceKey)null);
+        }
+
+        public static TriggerInstance changedDimension(ResourceKey<Level> resourceKey, ResourceKey<Level> resourceKey2) {
+            return new TriggerInstance(EntityPredicate.Composite.ANY, resourceKey, resourceKey2);
+        }
+
         public static TriggerInstance changedDimensionTo(ResourceKey<Level> resourceKey) {
             return new TriggerInstance(EntityPredicate.Composite.ANY, (ResourceKey)null, resourceKey);
+        }
+
+        public static TriggerInstance changedDimensionFrom(ResourceKey<Level> resourceKey) {
+            return new TriggerInstance(EntityPredicate.Composite.ANY, resourceKey, (ResourceKey)null);
         }
 
         public boolean matches(ResourceKey<Level> resourceKey, ResourceKey<Level> resourceKey2) {

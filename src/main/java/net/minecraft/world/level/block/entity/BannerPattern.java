@@ -6,8 +6,6 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
@@ -76,7 +74,6 @@ public enum BannerPattern {
         this.hasPatternItem = bl;
     }
 
-    @Environment(EnvType.CLIENT)
     public ResourceLocation location(boolean bl) {
         String string = bl ? "banner" : "shield";
         return new ResourceLocation("entity/" + string + "/" + this.getFilename());
@@ -91,7 +88,6 @@ public enum BannerPattern {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public static BannerPattern byHash(String string) {
         BannerPattern[] var1 = values();
         int var2 = var1.length;

@@ -17,13 +17,12 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.progress.ChunkProgressListener;
+import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.entity.Entity;
@@ -58,10 +57,12 @@ public class ServerChunkCache extends ChunkSource {
     private long lastInhabitedUpdate;
     private boolean spawnEnemies = true;
     private boolean spawnFriendlies = true;
+    private static final int CACHE_SIZE = 4;
     private final long[] lastChunkPos = new long[4];
     private final ChunkStatus[] lastChunkStatus = new ChunkStatus[4];
     private final ChunkAccess[] lastChunk = new ChunkAccess[4];
     @Nullable
+    @VisibleForDebug
     private NaturalSpawner.SpawnState lastSpawnState;
 
     public ServerChunkCache(ServerLevel serverLevel, LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, StructureManager structureManager, Executor executor, ChunkGenerator chunkGenerator, int i, boolean bl, ChunkProgressListener chunkProgressListener, ChunkStatusUpdateListener chunkStatusUpdateListener, Supplier<DimensionDataStorage> supplier) {
@@ -185,7 +186,6 @@ public class ServerChunkCache extends ChunkSource {
         Arrays.fill(this.lastChunk, (Object)null);
     }
 
-    @Environment(EnvType.CLIENT)
     public CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> getChunkFuture(int i, int j, ChunkStatus chunkStatus, boolean bl) {
         boolean bl2 = Thread.currentThread() == this.mainThread;
         CompletableFuture completableFuture2;
@@ -457,13 +457,12 @@ public class ServerChunkCache extends ChunkSource {
         this.spawnFriendlies = bl2;
     }
 
-    public DimensionDataStorage getDataStorage() {
-        return this.dataStorage;
-    }
-
-    @Environment(EnvType.CLIENT)
     public String getChunkDebugData(ChunkPos chunkPos) {
         return this.chunkMap.getChunkDebugData(chunkPos);
+    }
+
+    public DimensionDataStorage getDataStorage() {
+        return this.dataStorage;
     }
 
     public PoiManager getPoiManager() {
@@ -471,6 +470,7 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     @Nullable
+    @VisibleForDebug
     public NaturalSpawner.SpawnState getLastSpawnState() {
         return this.lastSpawnState;
     }

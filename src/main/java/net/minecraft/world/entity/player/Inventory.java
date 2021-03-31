@@ -4,8 +4,6 @@ import com.google.common.collect.ImmutableList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Predicate;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -28,6 +26,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class Inventory implements Container, Nameable {
+    public static final int POP_TIME_DURATION = 5;
+    public static final int INVENTORY_SIZE = 36;
+    private static final int SELECTION_SIZE = 9;
+    public static final int SLOT_OFFHAND = 40;
+    public static final int NOT_FOUND_INDEX = -1;
     public final NonNullList<ItemStack> items;
     public final NonNullList<ItemStack> armor;
     public final NonNullList<ItemStack> offhand;
@@ -66,7 +69,6 @@ public class Inventory implements Container, Nameable {
         return -1;
     }
 
-    @Environment(EnvType.CLIENT)
     public void setPickedItem(ItemStack itemStack) {
         int i = this.findSlotMatchingItem(itemStack);
         if (isHotbarSlot(i)) {
@@ -100,7 +102,6 @@ public class Inventory implements Container, Nameable {
         return i >= 0 && i < 9;
     }
 
-    @Environment(EnvType.CLIENT)
     public int findSlotMatchingItem(ItemStack itemStack) {
         for(int i = 0; i < this.items.size(); ++i) {
             if (!((ItemStack)this.items.get(i)).isEmpty() && ItemStack.isSameItemSameTags(itemStack, (ItemStack)this.items.get(i))) {
@@ -142,7 +143,6 @@ public class Inventory implements Container, Nameable {
         return this.selected;
     }
 
-    @Environment(EnvType.CLIENT)
     public void swapPaint(double d) {
         if (d > 0.0) {
             d = 1.0;
@@ -520,7 +520,6 @@ public class Inventory implements Container, Nameable {
         return new TranslatableComponent("container.inventory");
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemStack getArmor(int i) {
         return (ItemStack)this.armor.get(i);
     }
@@ -565,17 +564,16 @@ public class Inventory implements Container, Nameable {
         ++this.timesChanged;
     }
 
+    public int getTimesChanged() {
+        return this.timesChanged;
+    }
+
     public boolean stillValid(Player player) {
         if (this.player.isRemoved()) {
             return false;
         } else {
             return !(player.distanceToSqr(this.player) > 64.0);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getTimesChanged() {
-        return this.timesChanged;
     }
 
     public boolean contains(ItemStack itemStack) {
@@ -596,15 +594,6 @@ public class Inventory implements Container, Nameable {
         return false;
     }
 
-    public void replaceWith(Inventory inventory) {
-        for(int i = 0; i < this.getContainerSize(); ++i) {
-            this.setItem(i, inventory.getItem(i));
-        }
-
-        this.selected = inventory.selected;
-    }
-
-    @Environment(EnvType.CLIENT)
     public boolean contains(Tag<Item> tag) {
         Iterator var2 = this.compartments.iterator();
 
@@ -621,6 +610,14 @@ public class Inventory implements Container, Nameable {
         }
 
         return false;
+    }
+
+    public void replaceWith(Inventory inventory) {
+        for(int i = 0; i < this.getContainerSize(); ++i) {
+            this.setItem(i, inventory.getItem(i));
+        }
+
+        this.selected = inventory.selected;
     }
 
     public void clearContent() {

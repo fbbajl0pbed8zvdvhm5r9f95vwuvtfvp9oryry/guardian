@@ -77,6 +77,10 @@ public class ChunkTickList<T> implements TickList<T> {
         });
     }
 
+    public int size() {
+        return this.ticks.size();
+    }
+
     static class ScheduledTick<T> {
         private final T type;
         public final BlockPos pos;

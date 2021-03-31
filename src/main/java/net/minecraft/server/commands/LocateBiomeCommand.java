@@ -21,6 +21,8 @@ public class LocateBiomeCommand {
     private static final DynamicCommandExceptionType ERROR_BIOME_NOT_FOUND = new DynamicCommandExceptionType((object) -> {
         return new TranslatableComponent("commands.locatebiome.notFound", new Object[]{object});
     });
+    private static final int MAX_SEARCH_RADIUS = 6400;
+    private static final int SEARCH_STEP = 8;
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("locatebiome").requires((commandSourceStack) -> {

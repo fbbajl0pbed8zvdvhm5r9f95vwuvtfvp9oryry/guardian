@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
+    private static final int MAX_RENDER_DIST = 160;
     private final Minecraft minecraft;
     private final Map<Integer, List<DebugGoal>> goalSelectors = Maps.newHashMap();
 
@@ -23,6 +24,10 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
 
     public void addGoalSelector(int i, List<DebugGoal> list) {
         this.goalSelectors.put(i, list);
+    }
+
+    public void removeGoalSelector(int i) {
+        this.goalSelectors.remove(i);
     }
 
     public GoalSelectorDebugRenderer(Minecraft minecraft) {

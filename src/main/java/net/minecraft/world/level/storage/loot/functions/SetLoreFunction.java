@@ -2,6 +2,7 @@ package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Streams;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
@@ -95,6 +96,10 @@ public class SetLoreFunction extends LootItemConditionalFunction {
         }
     }
 
+    public static Builder setLore() {
+        return new Builder();
+    }
+
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetLoreFunction> {
         public void serialize(JsonObject jsonObject, SetLoreFunction setLoreFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)setLoreFunction, jsonSerializationContext);
@@ -119,6 +124,35 @@ public class SetLoreFunction extends LootItemConditionalFunction {
             List<Component> list = (List)Streams.stream((Iterable)GsonHelper.getAsJsonArray(jsonObject, "lore")).map(Component.Serializer::fromJson).collect(ImmutableList.toImmutableList());
             LootContext.EntityTarget entityTarget = (LootContext.EntityTarget)GsonHelper.getAsObject(jsonObject, "entity", (Object)null, jsonDeserializationContext, LootContext.EntityTarget.class);
             return new SetLoreFunction(lootItemConditions, bl, list, entityTarget);
+        }
+    }
+
+    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
+        private boolean replace;
+        private LootContext.EntityTarget resolutionContext;
+        private final List<Component> lore = Lists.newArrayList();
+
+        public Builder setReplace(boolean bl) {
+            this.replace = bl;
+            return this;
+        }
+
+        public Builder setResolutionContext(LootContext.EntityTarget entityTarget) {
+            this.resolutionContext = entityTarget;
+            return this;
+        }
+
+        public Builder addLine(Component component) {
+            this.lore.add(component);
+            return this;
+        }
+
+        protected Builder getThis() {
+            return this;
+        }
+
+        public LootItemFunction build() {
+            return new SetLoreFunction(this.getConditions(), this.replace, this.lore, this.resolutionContext);
         }
     }
 }

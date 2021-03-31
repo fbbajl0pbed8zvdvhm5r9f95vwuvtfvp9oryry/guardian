@@ -21,6 +21,19 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 public class PortalForcer {
+    private static final int TICKET_RADIUS = 3;
+    private static final int SEARCH_RADIUS = 128;
+    private static final int CREATE_RADIUS = 16;
+    private static final int FRAME_HEIGHT = 5;
+    private static final int FRAME_WIDTH = 4;
+    private static final int FRAME_BOX = 3;
+    private static final int FRAME_HEIGHT_START = -1;
+    private static final int FRAME_HEIGHT_END = 4;
+    private static final int FRAME_WIDTH_START = -1;
+    private static final int FRAME_WIDTH_END = 3;
+    private static final int FRAME_BOX_START = -1;
+    private static final int FRAME_BOX_END = 2;
+    private static final int NOTHING_FOUND = -1;
     private final ServerLevel level;
 
     public PortalForcer(ServerLevel serverLevel) {
@@ -74,7 +87,7 @@ public class PortalForcer {
 
                         int o;
                         if (d == -1.0) {
-                            blockPos2 = (new BlockPos(blockPos.getX(), Mth.clamp(blockPos.getY(), 70, this.level.getMinBuildHeight() + this.level.getLogicalHeight() - 10), blockPos.getZ())).immutable();
+                            blockPos2 = (new BlockPos(blockPos.getX(), Mth.clamp((int)blockPos.getY(), (int)70, (int)(this.level.getMinBuildHeight() + this.level.getLogicalHeight() - 10)), blockPos.getZ())).immutable();
                             Direction direction2 = direction.getClockWise();
                             if (!worldBorder.isWithinBounds(blockPos2)) {
                                 return Optional.empty();

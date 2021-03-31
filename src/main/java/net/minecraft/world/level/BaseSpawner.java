@@ -7,8 +7,6 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -18,7 +16,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringUtil;
-import net.minecraft.util.WeighedRandom;
+import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -31,20 +29,34 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class BaseSpawner {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int EVENT_SPAWN = 1;
+    private static WeightedRandomList<SpawnData> EMPTY_POTENTIALS = WeightedRandomList.create();
     private int spawnDelay = 20;
-    private final List<SpawnData> spawnPotentials = Lists.newArrayList();
-    private SpawnData nextSpawnData = new SpawnData();
+    private WeightedRandomList<SpawnData> spawnPotentials;
+    private SpawnData nextSpawnData;
     private double spin;
     private double oSpin;
-    private int minSpawnDelay = 200;
-    private int maxSpawnDelay = 800;
-    private int spawnCount = 4;
+    private int minSpawnDelay;
+    private int maxSpawnDelay;
+    private int spawnCount;
     @Nullable
     private Entity displayEntity;
-    private int maxNearbyEntities = 6;
-    private int requiredPlayerRange = 16;
-    private int spawnRange = 4;
-    private final Random random = new Random();
+    private int maxNearbyEntities;
+    private int requiredPlayerRange;
+    private int spawnRange;
+    private final Random random;
+
+    public BaseSpawner() {
+        this.spawnPotentials = EMPTY_POTENTIALS;
+        this.nextSpawnData = new SpawnData();
+        this.minSpawnDelay = 200;
+        this.maxSpawnDelay = 800;
+        this.spawnCount = 4;
+        this.maxNearbyEntities = 6;
+        this.requiredPlayerRange = 16;
+        this.spawnRange = 4;
+        this.random = new Random();
+    }
 
     @Nullable
     private ResourceLocation getEntityId(@Nullable Level level, BlockPos blockPos) {
@@ -166,30 +178,28 @@ public abstract class BaseSpawner {
             this.spawnDelay = this.minSpawnDelay + this.random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
-        if (!this.spawnPotentials.isEmpty()) {
-            WeighedRandom.getRandomItem(this.random, this.spawnPotentials).ifPresent((spawnData) -> {
-                this.setNextSpawnData(level, blockPos, spawnData);
-            });
-        }
-
+        this.spawnPotentials.getRandom(this.random).ifPresent((spawnData) -> {
+            this.setNextSpawnData(level, blockPos, spawnData);
+        });
         this.broadcastEvent(level, blockPos, 1);
     }
 
     public void load(@Nullable Level level, BlockPos blockPos, CompoundTag compoundTag) {
         this.spawnDelay = compoundTag.getShort("Delay");
-        this.spawnPotentials.clear();
+        List<SpawnData> list = Lists.newArrayList();
         if (compoundTag.contains("SpawnPotentials", 9)) {
             ListTag listTag = compoundTag.getList("SpawnPotentials", 10);
 
             for(int i = 0; i < listTag.size(); ++i) {
-                this.spawnPotentials.add(new SpawnData(listTag.getCompound(i)));
+                list.add(new SpawnData(listTag.getCompound(i)));
             }
         }
 
+        this.spawnPotentials = WeightedRandomList.create((List)list);
         if (compoundTag.contains("SpawnData", 10)) {
             this.setNextSpawnData(level, blockPos, new SpawnData(1, compoundTag.getCompound("SpawnData")));
-        } else if (!this.spawnPotentials.isEmpty()) {
-            WeighedRandom.getRandomItem(this.random, this.spawnPotentials).ifPresent((spawnData) -> {
+        } else if (!list.isEmpty()) {
+            this.spawnPotentials.getRandom(this.random).ifPresent((spawnData) -> {
                 this.setNextSpawnData(level, blockPos, spawnData);
             });
         }
@@ -229,7 +239,7 @@ public abstract class BaseSpawner {
             if (this.spawnPotentials.isEmpty()) {
                 listTag.add(this.nextSpawnData.save());
             } else {
-                Iterator var6 = this.spawnPotentials.iterator();
+                Iterator var6 = this.spawnPotentials.unwrap().iterator();
 
                 while(var6.hasNext()) {
                     SpawnData spawnData = (SpawnData)var6.next();
@@ -243,7 +253,6 @@ public abstract class BaseSpawner {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public Entity getOrCreateDisplayEntity(Level level) {
         if (this.displayEntity == null) {
             this.displayEntity = EntityType.loadEntityRecursive(this.nextSpawnData.getTag(), level, Function.identity());
@@ -272,12 +281,10 @@ public abstract class BaseSpawner {
 
     public abstract void broadcastEvent(Level var1, BlockPos var2, int var3);
 
-    @Environment(EnvType.CLIENT)
     public double getSpin() {
         return this.spin;
     }
 
-    @Environment(EnvType.CLIENT)
     public double getoSpin() {
         return this.oSpin;
     }

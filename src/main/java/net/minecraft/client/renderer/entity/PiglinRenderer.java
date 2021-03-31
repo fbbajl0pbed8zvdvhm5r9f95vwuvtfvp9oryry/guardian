@@ -17,6 +17,7 @@ import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 @Environment(EnvType.CLIENT)
 public class PiglinRenderer extends HumanoidMobRenderer<Mob, PiglinModel<Mob>> {
     private static final Map<EntityType<?>, ResourceLocation> TEXTURES;
+    private static final float PIGLIN_CUSTOM_HEAD_SCALE = 1.0019531F;
 
     public PiglinRenderer(EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation, ModelLayerLocation modelLayerLocation2, ModelLayerLocation modelLayerLocation3, boolean bl) {
         super(context, createModel(context.getModelSet(), modelLayerLocation, bl), 0.5F, 1.0019531F, 1.0F, 1.0019531F);
@@ -42,7 +43,7 @@ public class PiglinRenderer extends HumanoidMobRenderer<Mob, PiglinModel<Mob>> {
     }
 
     protected boolean isShaking(Mob mob) {
-        return mob instanceof AbstractPiglin && ((AbstractPiglin)mob).isConverting();
+        return super.isShaking(mob) || mob instanceof AbstractPiglin && ((AbstractPiglin)mob).isConverting();
     }
 
     static {

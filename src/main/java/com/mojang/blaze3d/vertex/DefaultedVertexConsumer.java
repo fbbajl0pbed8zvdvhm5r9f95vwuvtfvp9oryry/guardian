@@ -18,5 +18,9 @@ public abstract class DefaultedVertexConsumer implements VertexConsumer {
         this.defaultA = l;
         this.defaultColorSet = true;
     }
+
+    public void unsetDefaultColor() {
+        this.defaultColorSet = false;
+    }
 }
 

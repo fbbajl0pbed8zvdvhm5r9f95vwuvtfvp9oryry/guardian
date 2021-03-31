@@ -5,8 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public class CheckerboardColumnBiomeSource extends BiomeSource {
     public static final Codec<CheckerboardColumnBiomeSource> CODEC = RecordCodecBuilder.create((instance) -> {
@@ -31,7 +29,6 @@ public class CheckerboardColumnBiomeSource extends BiomeSource {
         return CODEC;
     }
 
-    @Environment(EnvType.CLIENT)
     public BiomeSource withSeed(long l) {
         return this;
     }

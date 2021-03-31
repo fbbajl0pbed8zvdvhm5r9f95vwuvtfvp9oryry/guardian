@@ -43,6 +43,7 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
     public static final ResourceLocation LOCATION_BLOCKS;
     @Deprecated
     public static final ResourceLocation LOCATION_PARTICLES;
+    private static final String FILE_EXTENSION = ".png";
     private final List<Tickable> animatedTextures = Lists.newArrayList();
     private final Set<ResourceLocation> sprites = Sets.newHashSet();
     private final Map<ResourceLocation, TextureAtlasSprite> texturesByName = Maps.newHashMap();

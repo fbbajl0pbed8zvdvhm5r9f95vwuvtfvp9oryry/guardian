@@ -31,6 +31,16 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class EditBox extends AbstractWidget implements Widget, GuiEventListener {
+    public static final int BACKWARDS = -1;
+    public static final int FORWARDS = 1;
+    private static final int CURSOR_INSERT_WIDTH = 1;
+    private static final int CURSOR_INSERT_COLOR = -3092272;
+    private static final String CURSOR_APPEND_CHARACTER = "_";
+    private static final long NARRATE_DELAY_TYPING_MS = 500L;
+    public static final int DEFAULT_TEXT_COLOR = 14737632;
+    private static final int BORDER_COLOR_FOCUSED = -1;
+    private static final int BORDER_COLOR = -6250336;
+    private static final int BACKGROUND_COLOR = -16777216;
     private final Font font;
     private String value;
     private int maxLength;
@@ -240,7 +250,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     }
 
     public void setCursorPosition(int i) {
-        this.cursorPos = Mth.clamp(i, 0, this.value.length());
+        this.cursorPos = Mth.clamp((int)i, (int)0, (int)this.value.length());
     }
 
     public void moveCursorToStart() {
@@ -547,7 +557,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
 
     public void setHighlightPos(int i) {
         int j = this.value.length();
-        this.highlightPos = Mth.clamp(i, 0, j);
+        this.highlightPos = Mth.clamp((int)i, (int)0, (int)j);
         if (this.font != null) {
             if (this.displayPos > j) {
                 this.displayPos = j;
@@ -566,7 +576,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
                 this.displayPos -= this.displayPos - this.highlightPos;
             }
 
-            this.displayPos = Mth.clamp(this.displayPos, 0, j);
+            this.displayPos = Mth.clamp((int)this.displayPos, (int)0, (int)j);
         }
 
     }

@@ -15,8 +15,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.nbt.CompoundTag;
@@ -28,6 +26,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class GameRules {
+    public static final int DEFAULT_RANDOM_TICK_SPEED = 3;
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Map<Key<?>, Type<?>> GAME_RULE_TYPES = Maps.newTreeMap(Comparator.comparing((key) -> {
         return key.id;
@@ -129,14 +128,12 @@ public class GameRules {
         type.callVisitor(gameRuleTypeVisitor, key);
     }
 
-    @Environment(EnvType.CLIENT)
     public void assignFrom(GameRules gameRules, @Nullable MinecraftServer minecraftServer) {
         gameRules.rules.keySet().forEach((key) -> {
             this.assignCap(key, gameRules, minecraftServer);
         });
     }
 
-    @Environment(EnvType.CLIENT)
     private <T extends Value<T>> void assignCap(Key<T> key, GameRules gameRules, @Nullable MinecraftServer minecraftServer) {
         T value = gameRules.getRule(key);
         this.getRule(key).setFrom(value, minecraftServer);
@@ -257,7 +254,6 @@ public class GameRules {
             return new BooleanValue(this.type, this.value);
         }
 
-        @Environment(EnvType.CLIENT)
         public void setFrom(BooleanValue booleanValue, @Nullable MinecraftServer minecraftServer) {
             this.value = booleanValue.value;
             this.onChanged(minecraftServer);
@@ -291,6 +287,11 @@ public class GameRules {
             return this.value;
         }
 
+        public void set(int i, @Nullable MinecraftServer minecraftServer) {
+            this.value = i;
+            this.onChanged(minecraftServer);
+        }
+
         public String serialize() {
             return Integer.toString(this.value);
         }
@@ -299,7 +300,6 @@ public class GameRules {
             this.value = safeParse(string);
         }
 
-        @Environment(EnvType.CLIENT)
         public boolean tryDeserialize(String string) {
             try {
                 this.value = Integer.parseInt(string);
@@ -333,7 +333,6 @@ public class GameRules {
             return new IntegerValue(this.type, this.value);
         }
 
-        @Environment(EnvType.CLIENT)
         public void setFrom(IntegerValue integerValue, @Nullable MinecraftServer minecraftServer) {
             this.value = integerValue.value;
             this.onChanged(minecraftServer);
@@ -375,7 +374,6 @@ public class GameRules {
 
         protected abstract T copy();
 
-        @Environment(EnvType.CLIENT)
         public abstract void setFrom(T var1, @Nullable MinecraftServer var2);
     }
 
@@ -438,7 +436,6 @@ public class GameRules {
             return "gamerule." + this.id;
         }
 
-        @Environment(EnvType.CLIENT)
         public Category getCategory() {
             return this.category;
         }
@@ -474,7 +471,6 @@ public class GameRules {
             this.descriptionId = string;
         }
 
-        @Environment(EnvType.CLIENT)
         public String getDescriptionId() {
             return this.descriptionId;
         }

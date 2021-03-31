@@ -1,10 +1,10 @@
 package net.minecraft.util.profiling;
 
 import java.util.function.Supplier;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public interface ProfilerFiller {
+    String ROOT = "root";
+
     void startTick();
 
     void endTick();
@@ -17,7 +17,6 @@ public interface ProfilerFiller {
 
     void popPush(String var1);
 
-    @Environment(EnvType.CLIENT)
     void popPush(Supplier<String> var1);
 
     void incrementCounter(String var1);
@@ -59,7 +58,6 @@ public interface ProfilerFiller {
                     profilerFiller2.popPush(string);
                 }
 
-                @Environment(EnvType.CLIENT)
                 public void popPush(Supplier<String> supplier) {
                     profilerFiller.popPush(supplier);
                     profilerFiller2.popPush(supplier);

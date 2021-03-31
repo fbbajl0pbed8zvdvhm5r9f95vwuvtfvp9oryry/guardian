@@ -51,7 +51,7 @@ public class WeepingVinesFeature extends Feature<NoneFeatureConfiguration> {
 
                 for(int var10 = 0; var10 < var9; ++var10) {
                     Direction direction = var8[var10];
-                    BlockState blockState = levelAccessor.getBlockState(mutableBlockPos2.setWithOffset(mutableBlockPos, direction));
+                    BlockState blockState = levelAccessor.getBlockState(mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)direction));
                     if (blockState.is(Blocks.NETHERRACK) || blockState.is(Blocks.NETHER_WART_BLOCK)) {
                         ++j;
                     }

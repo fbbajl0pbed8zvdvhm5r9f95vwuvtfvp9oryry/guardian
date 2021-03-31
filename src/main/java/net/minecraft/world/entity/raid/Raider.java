@@ -8,8 +8,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -147,7 +145,7 @@ public abstract class Raider extends PatrollingMonster {
                         --i;
                     }
 
-                    i = Mth.clamp(i, 0, 4);
+                    i = Mth.clamp((int)i, (int)0, (int)4);
                     MobEffectInstance mobEffectInstance2 = new MobEffectInstance(MobEffects.BAD_OMEN, 120000, i, false, false, true);
                     if (!this.level.getGameRules().getBoolean(GameRules.RULE_DISABLE_RAIDS)) {
                         player.addEffect(mobEffectInstance2);
@@ -184,7 +182,6 @@ public abstract class Raider extends PatrollingMonster {
         return this.wave;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isCelebrating() {
         return (Boolean)this.entityData.get(IS_CELEBRATING);
     }

@@ -234,7 +234,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
             RenderSystem.disableTexture();
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             int r = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / (float)this.getMaxPosition());
-            r = Mth.clamp(r, 32, this.y1 - this.y0 - 8);
+            r = Mth.clamp((int)r, (int)32, (int)(this.y1 - this.y0 - 8));
             int s = (int)this.getScrollAmount() * (this.y1 - this.y0 - r) / q + this.y0;
             if (s < this.y0) {
                 s = this.y0;
@@ -295,6 +295,10 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
         return Math.max(0, this.getMaxPosition() - (this.y1 - this.y0 - 4));
     }
 
+    public int getScrollBottom() {
+        return (int)this.getScrollAmount() - this.height - this.headerHeight;
+    }
+
     protected void updateScrollingState(double d, double e, int i) {
         this.scrolling = i == 0 && d >= (double)this.getScrollbarPosition() && d < (double)(this.getScrollbarPosition() + 6);
     }
@@ -343,7 +347,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
             } else {
                 double h = (double)Math.max(1, this.getMaxScroll());
                 int j = this.y1 - this.y0;
-                int k = Mth.clamp((int)((float)(j * j) / (float)this.getMaxPosition()), 32, j - 8);
+                int k = Mth.clamp((int)((int)((float)(j * j) / (float)this.getMaxPosition())), (int)32, (int)(j - 8));
                 double l = Math.max(1.0, h / (double)(j - k));
                 this.setScrollAmount(this.getScrollAmount() + g * l);
             }
@@ -394,7 +398,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
             int j = this.children().indexOf(this.getSelected());
 
             while(true) {
-                int k = Mth.clamp(j + i, 0, this.getItemCount() - 1);
+                int k = Mth.clamp((int)(j + i), (int)0, (int)(this.getItemCount() - 1));
                 if (j == k) {
                     break;
                 }

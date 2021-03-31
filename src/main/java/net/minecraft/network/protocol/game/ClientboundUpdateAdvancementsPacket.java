@@ -7,8 +7,6 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.network.FriendlyByteBuf;
@@ -58,22 +56,18 @@ public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePac
         clientGamePacketListener.handleUpdateAdvancementsPacket(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public Map<ResourceLocation, Advancement.Builder> getAdded() {
         return this.added;
     }
 
-    @Environment(EnvType.CLIENT)
     public Set<ResourceLocation> getRemoved() {
         return this.removed;
     }
 
-    @Environment(EnvType.CLIENT)
     public Map<ResourceLocation, AdvancementProgress> getProgress() {
         return this.progress;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean shouldReset() {
         return this.reset;
     }

@@ -5,8 +5,6 @@ import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -44,6 +42,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 public class Phantom extends FlyingMob implements Enemy {
+    public static final float FLAP_DEGREES_PER_TICK = 7.448451F;
     public static final int TICKS_PER_FLAP = Mth.ceil(24.166098F);
     private static final EntityDataAccessor<Integer> ID_SIZE;
     private Vec3 moveTargetPoint;
@@ -81,7 +80,7 @@ public class Phantom extends FlyingMob implements Enemy {
     }
 
     public void setPhantomSize(int i) {
-        this.entityData.set(ID_SIZE, Mth.clamp(i, 0, 64));
+        this.entityData.set(ID_SIZE, Mth.clamp((int)i, (int)0, (int)64));
     }
 
     private void updatePhantomSizeInfo() {
@@ -167,7 +166,6 @@ public class Phantom extends FlyingMob implements Enemy {
         compoundTag.putInt("Size", this.getPhantomSize());
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean shouldRenderAtSqrDistance(double d) {
         return true;
     }

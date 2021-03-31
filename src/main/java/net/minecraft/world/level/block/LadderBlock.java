@@ -21,6 +21,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class LadderBlock extends Block implements SimpleWaterloggedBlock {
     public static final DirectionProperty FACING;
     public static final BooleanProperty WATERLOGGED;
+    protected static final float AABB_OFFSET = 3.0F;
     protected static final VoxelShape EAST_AABB;
     protected static final VoxelShape WEST_AABB;
     protected static final VoxelShape SOUTH_AABB;

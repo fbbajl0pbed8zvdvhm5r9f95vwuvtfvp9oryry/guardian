@@ -82,6 +82,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 @Environment(EnvType.CLIENT)
 public class LocalPlayer extends AbstractClientPlayer {
+    private static final int POSITION_REMINDER_INTERVAL = 20;
+    private static final int WATER_VISION_MAX_TIME = 600;
+    private static final int WATER_VISION_QUICK_TIME = 100;
+    private static final float WATER_VISION_QUICK_PERCENT = 0.6F;
+    private static final double SUFFOCATING_COLLISION_CHECK_SCALE = 0.35;
     public final ClientPacketListener connection;
     private final StatsCounter stats;
     private final ClientRecipeBook recipeBook;
@@ -711,10 +716,10 @@ public class LocalPlayer extends AbstractClientPlayer {
         int j;
         if (this.isEyeInFluid(FluidTags.WATER)) {
             j = this.isSpectator() ? 10 : 1;
-            this.waterVisionTime = Mth.clamp(this.waterVisionTime + j, 0, 600);
+            this.waterVisionTime = Mth.clamp((int)(this.waterVisionTime + j), (int)0, (int)600);
         } else if (this.waterVisionTime > 0) {
             this.isEyeInFluid(FluidTags.WATER);
-            this.waterVisionTime = Mth.clamp(this.waterVisionTime - 10, 0, 600);
+            this.waterVisionTime = Mth.clamp((int)(this.waterVisionTime - 10), (int)0, (int)600);
         }
 
         if (this.getAbilities().flying && this.isControlledCamera()) {

@@ -8,7 +8,7 @@ public class Foods {
     public static final FoodProperties BAKED_POTATO = (new FoodProperties.Builder()).nutrition(5).saturationMod(0.6F).build();
     public static final FoodProperties BEEF = (new FoodProperties.Builder()).nutrition(3).saturationMod(0.3F).meat().build();
     public static final FoodProperties BEETROOT = (new FoodProperties.Builder()).nutrition(1).saturationMod(0.6F).build();
-    public static final FoodProperties BEETROOT_SOUP = stew(6);
+    public static final FoodProperties BEETROOT_SOUP = stew(6).build();
     public static final FoodProperties BREAD = (new FoodProperties.Builder()).nutrition(5).saturationMod(0.6F).build();
     public static final FoodProperties CARROT = (new FoodProperties.Builder()).nutrition(3).saturationMod(0.6F).build();
     public static final FoodProperties CHICKEN;
@@ -45,8 +45,8 @@ public class Foods {
     public static final FoodProperties GLOW_BERRIES;
     public static final FoodProperties TROPICAL_FISH;
 
-    private static FoodProperties stew(int i) {
-        return (new FoodProperties.Builder()).nutrition(i).saturationMod(0.6F).build();
+    private static FoodProperties.Builder stew(int i) {
+        return (new FoodProperties.Builder()).nutrition(i).saturationMod(0.6F);
     }
 
     static {
@@ -67,7 +67,7 @@ public class Foods {
         GOLDEN_CARROT = (new FoodProperties.Builder()).nutrition(6).saturationMod(1.2F).build();
         HONEY_BOTTLE = (new FoodProperties.Builder()).nutrition(6).saturationMod(0.1F).build();
         MELON_SLICE = (new FoodProperties.Builder()).nutrition(2).saturationMod(0.3F).build();
-        MUSHROOM_STEW = stew(6);
+        MUSHROOM_STEW = stew(6).build();
         MUTTON = (new FoodProperties.Builder()).nutrition(2).saturationMod(0.3F).meat().build();
         POISONOUS_POTATO = (new FoodProperties.Builder()).nutrition(2).saturationMod(0.3F).effect(new MobEffectInstance(MobEffects.POISON, 100, 0), 0.6F).build();
         PORKCHOP = (new FoodProperties.Builder()).nutrition(3).saturationMod(0.3F).meat().build();
@@ -75,11 +75,11 @@ public class Foods {
         PUFFERFISH = (new FoodProperties.Builder()).nutrition(1).saturationMod(0.1F).effect(new MobEffectInstance(MobEffects.POISON, 1200, 1), 1.0F).effect(new MobEffectInstance(MobEffects.HUNGER, 300, 2), 1.0F).effect(new MobEffectInstance(MobEffects.CONFUSION, 300, 0), 1.0F).build();
         PUMPKIN_PIE = (new FoodProperties.Builder()).nutrition(8).saturationMod(0.3F).build();
         RABBIT = (new FoodProperties.Builder()).nutrition(3).saturationMod(0.3F).meat().build();
-        RABBIT_STEW = stew(10);
+        RABBIT_STEW = stew(10).build();
         ROTTEN_FLESH = (new FoodProperties.Builder()).nutrition(4).saturationMod(0.1F).effect(new MobEffectInstance(MobEffects.HUNGER, 600, 0), 0.8F).meat().build();
         SALMON = (new FoodProperties.Builder()).nutrition(2).saturationMod(0.1F).build();
         SPIDER_EYE = (new FoodProperties.Builder()).nutrition(2).saturationMod(0.8F).effect(new MobEffectInstance(MobEffects.POISON, 100, 0), 1.0F).build();
-        SUSPICIOUS_STEW = stew(6);
+        SUSPICIOUS_STEW = stew(6).alwaysEat().build();
         SWEET_BERRIES = (new FoodProperties.Builder()).nutrition(2).saturationMod(0.1F).build();
         GLOW_BERRIES = (new FoodProperties.Builder()).nutrition(2).saturationMod(0.1F).build();
         TROPICAL_FISH = (new FoodProperties.Builder()).nutrition(1).saturationMod(0.1F).build();

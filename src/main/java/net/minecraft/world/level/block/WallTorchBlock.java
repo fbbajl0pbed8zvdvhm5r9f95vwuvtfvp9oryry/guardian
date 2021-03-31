@@ -5,8 +5,6 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -25,6 +23,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WallTorchBlock extends TorchBlock {
     public static final DirectionProperty FACING;
+    protected static final float AABB_OFFSET = 2.5F;
     private static final Map<Direction, VoxelShape> AABBS;
 
     protected WallTorchBlock(BlockBehaviour.Properties properties, ParticleOptions particleOptions) {
@@ -78,7 +77,6 @@ public class WallTorchBlock extends TorchBlock {
         return direction.getOpposite() == blockState.getValue(FACING) && !blockState.canSurvive(levelAccessor, blockPos) ? Blocks.AIR.defaultBlockState() : blockState;
     }
 
-    @Environment(EnvType.CLIENT)
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
         Direction direction = (Direction)blockState.getValue(FACING);
         double d = (double)blockPos.getX() + 0.5;

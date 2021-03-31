@@ -14,6 +14,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SkullBlock extends AbstractSkullBlock {
+    public static final int MAX = 15;
+    private static final int ROTATIONS = 16;
     public static final IntegerProperty ROTATION;
     protected static final VoxelShape SHAPE;
 

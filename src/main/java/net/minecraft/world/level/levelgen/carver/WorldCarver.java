@@ -23,8 +23,8 @@ import net.minecraft.world.level.material.Fluids;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
 public abstract class WorldCarver<C extends CarverConfiguration> {
-    public static final WorldCarver<CarverConfiguration> CAVE;
-    public static final WorldCarver<CarverConfiguration> NETHER_CAVE;
+    public static final WorldCarver<CaveCarverConfiguration> CAVE;
+    public static final WorldCarver<CaveCarverConfiguration> NETHER_CAVE;
     public static final WorldCarver<CanyonCarverConfiguration> CANYON;
     protected static final BlockState AIR;
     protected static final BlockState CAVE_AIR;
@@ -115,7 +115,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
 
     protected boolean carveBlock(CarvingContext carvingContext, C carverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, BitSet bitSet, Random random, BlockPos.MutableBlockPos mutableBlockPos, BlockPos.MutableBlockPos mutableBlockPos2, int i, MutableBoolean mutableBoolean) {
         BlockState blockState = chunkAccess.getBlockState(mutableBlockPos);
-        BlockState blockState2 = chunkAccess.getBlockState(mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.UP));
+        BlockState blockState2 = chunkAccess.getBlockState(mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)Direction.UP));
         if (blockState.is(Blocks.GRASS_BLOCK) || blockState.is(Blocks.MYCELIUM)) {
             mutableBoolean.setTrue();
         }
@@ -123,12 +123,12 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         if (!this.canReplaceBlock(blockState, blockState2) && !isDebugEnabled(carverConfiguration)) {
             return false;
         } else {
-            if (mutableBlockPos.getY() < carvingContext.getMinGenY() + 9 && !isDebugEnabled(carverConfiguration)) {
+            if (mutableBlockPos.getY() < carverConfiguration.lavaLevel.resolveY(carvingContext) && !isDebugEnabled(carverConfiguration)) {
                 chunkAccess.setBlockState(mutableBlockPos, LAVA.createLegacyBlock(), false);
             } else {
                 chunkAccess.setBlockState(mutableBlockPos, getCaveAirState(carverConfiguration), false);
                 if (mutableBoolean.isTrue()) {
-                    mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.DOWN);
+                    mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)Direction.DOWN);
                     if (chunkAccess.getBlockState(mutableBlockPos2).is(Blocks.DIRT)) {
                         chunkAccess.setBlockState(mutableBlockPos2, ((Biome)function.apply(mutableBlockPos)).getGenerationSettings().getSurfaceBuilderConfig().getTopMaterial(), false);
                     }
@@ -140,7 +140,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     }
 
     private static BlockState getCaveAirState(CarverConfiguration carverConfiguration) {
-        return isDebugEnabled(carverConfiguration) ? carverConfiguration.getDebugSettings().getAirState() : CAVE_AIR;
+        return isDebugEnabled(carverConfiguration) ? carverConfiguration.debugSettings.getAirState() : CAVE_AIR;
     }
 
     public abstract boolean carve(CarvingContext var1, C var2, ChunkAccess var3, Function<BlockPos, Biome> var4, Random var5, int var6, ChunkPos var7, BitSet var8);
@@ -194,12 +194,12 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     }
 
     private static boolean isDebugEnabled(CarverConfiguration carverConfiguration) {
-        return carverConfiguration.getDebugSettings().isDebugMode();
+        return carverConfiguration.debugSettings.isDebugMode();
     }
 
     static {
-        CAVE = register("cave", new CaveWorldCarver(CarverConfiguration.CODEC));
-        NETHER_CAVE = register("nether_cave", new NetherWorldCarver(CarverConfiguration.CODEC));
+        CAVE = register("cave", new CaveWorldCarver(CaveCarverConfiguration.CODEC));
+        NETHER_CAVE = register("nether_cave", new NetherWorldCarver(CaveCarverConfiguration.CODEC));
         CANYON = register("canyon", new CanyonWorldCarver(CanyonCarverConfiguration.CODEC));
         AIR = Blocks.AIR.defaultBlockState();
         CAVE_AIR = Blocks.CAVE_AIR.defaultBlockState();

@@ -18,8 +18,6 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -43,7 +41,6 @@ public final class Ingredient implements Predicate<ItemStack> {
         });
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemStack[] getItems() {
         this.dissolve();
         return this.itemStacks;
@@ -132,11 +129,14 @@ public final class Ingredient implements Predicate<ItemStack> {
         return ingredient.values.length == 0 ? EMPTY : ingredient;
     }
 
+    public static Ingredient of() {
+        return EMPTY;
+    }
+
     public static Ingredient of(ItemLike... itemLikes) {
         return of(Arrays.stream(itemLikes).map(ItemStack::new));
     }
 
-    @Environment(EnvType.CLIENT)
     public static Ingredient of(ItemStack... itemStacks) {
         return of(Arrays.stream(itemStacks));
     }
@@ -183,23 +183,17 @@ public final class Ingredient implements Predicate<ItemStack> {
     private static Value valueFromJson(JsonObject jsonObject) {
         if (jsonObject.has("item") && jsonObject.has("tag")) {
             throw new JsonParseException("An ingredient entry is either a tag or an item, not both");
+        } else if (jsonObject.has("item")) {
+            Item item = ShapedRecipe.itemFromJson(jsonObject);
+            return new ItemValue(new ItemStack(item));
+        } else if (jsonObject.has("tag")) {
+            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
+            Tag<Item> tag = SerializationTags.getInstance().getTagOrThrow(Registry.ITEM_REGISTRY, resourceLocation, (resourceLocationx) -> {
+                return new JsonSyntaxException("Unknown item tag '" + resourceLocationx + "'");
+            });
+            return new TagValue(tag);
         } else {
-            ResourceLocation resourceLocation2;
-            if (jsonObject.has("item")) {
-                resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "item"));
-                Item item = (Item)Registry.ITEM.getOptional(resourceLocation2).orElseThrow(() -> {
-                    return new JsonSyntaxException("Unknown item '" + resourceLocation2 + "'");
-                });
-                return new ItemValue(new ItemStack(item));
-            } else if (jsonObject.has("tag")) {
-                resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-                Tag<Item> tag = SerializationTags.getInstance().getTagOrThrow(Registry.ITEM_REGISTRY, resourceLocation2, (resourceLocation) -> {
-                    return new JsonSyntaxException("Unknown item tag '" + resourceLocation + "'");
-                });
-                return new TagValue(tag);
-            } else {
-                throw new JsonParseException("An ingredient entry needs either a tag or an item");
-            }
+            throw new JsonParseException("An ingredient entry needs either a tag or an item");
         }
     }
 

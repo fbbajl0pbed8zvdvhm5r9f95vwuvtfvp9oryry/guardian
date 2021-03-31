@@ -17,7 +17,7 @@ public class Salmon extends AbstractSchoolingFish {
         return 5;
     }
 
-    protected ItemStack getBucketItemStack() {
+    public ItemStack getBucketItemStack() {
         return new ItemStack(Items.SALMON_BUCKET);
     }
 

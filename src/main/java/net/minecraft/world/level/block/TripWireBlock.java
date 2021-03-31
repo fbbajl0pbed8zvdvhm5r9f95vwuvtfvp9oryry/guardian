@@ -35,6 +35,7 @@ public class TripWireBlock extends Block {
     private static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION;
     protected static final VoxelShape AABB;
     protected static final VoxelShape NOT_ATTACHED_AABB;
+    private static final int RECHECK_PERIOD = 10;
     private final TripWireHookBlock hook;
 
     public TripWireBlock(TripWireHookBlock tripWireHookBlock, BlockBehaviour.Properties properties) {

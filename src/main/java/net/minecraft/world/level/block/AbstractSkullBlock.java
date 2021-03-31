@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Wearable;
 import net.minecraft.world.level.BlockGetter;
@@ -32,7 +30,6 @@ public abstract class AbstractSkullBlock extends BaseEntityBlock implements Wear
         return !level.isClientSide || !blockState.is(Blocks.DRAGON_HEAD) && !blockState.is(Blocks.DRAGON_WALL_HEAD) ? null : createTickerHelper(blockEntityType, BlockEntityType.SKULL, SkullBlockEntity::dragonHeadAnimation);
     }
 
-    @Environment(EnvType.CLIENT)
     public SkullBlock.Type getType() {
         return this.type;
     }

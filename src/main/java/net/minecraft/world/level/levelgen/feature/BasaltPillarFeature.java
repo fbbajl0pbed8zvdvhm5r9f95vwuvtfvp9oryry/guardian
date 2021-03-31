@@ -33,18 +33,18 @@ public class BasaltPillarFeature extends Feature<NoneFeatureConfiguration> {
                 }
 
                 worldGenLevel.setBlock(mutableBlockPos, Blocks.BASALT.defaultBlockState(), 2);
-                bl = bl && this.placeHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.NORTH));
-                bl2 = bl2 && this.placeHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.SOUTH));
-                bl3 = bl3 && this.placeHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.WEST));
-                bl4 = bl4 && this.placeHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.EAST));
+                bl = bl && this.placeHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)Direction.NORTH));
+                bl2 = bl2 && this.placeHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)Direction.SOUTH));
+                bl3 = bl3 && this.placeHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)Direction.WEST));
+                bl4 = bl4 && this.placeHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)Direction.EAST));
                 mutableBlockPos.move(Direction.DOWN);
             }
 
             mutableBlockPos.move(Direction.UP);
-            this.placeBaseHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.NORTH));
-            this.placeBaseHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.SOUTH));
-            this.placeBaseHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.WEST));
-            this.placeBaseHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, Direction.EAST));
+            this.placeBaseHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)Direction.NORTH));
+            this.placeBaseHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)Direction.SOUTH));
+            this.placeBaseHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)Direction.WEST));
+            this.placeBaseHangOff(worldGenLevel, random, mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)Direction.EAST));
             mutableBlockPos.move(Direction.DOWN);
             BlockPos.MutableBlockPos mutableBlockPos3 = new BlockPos.MutableBlockPos();
 
@@ -55,7 +55,7 @@ public class BasaltPillarFeature extends Feature<NoneFeatureConfiguration> {
                         mutableBlockPos3.set(mutableBlockPos.offset(i, 0, j));
                         int l = 3;
 
-                        while(worldGenLevel.isEmptyBlock(mutableBlockPos2.setWithOffset(mutableBlockPos3, Direction.DOWN))) {
+                        while(worldGenLevel.isEmptyBlock(mutableBlockPos2.setWithOffset(mutableBlockPos3, (Direction)Direction.DOWN))) {
                             mutableBlockPos3.move(Direction.DOWN);
                             --l;
                             if (l <= 0) {
@@ -63,7 +63,7 @@ public class BasaltPillarFeature extends Feature<NoneFeatureConfiguration> {
                             }
                         }
 
-                        if (!worldGenLevel.isEmptyBlock(mutableBlockPos2.setWithOffset(mutableBlockPos3, Direction.DOWN))) {
+                        if (!worldGenLevel.isEmptyBlock(mutableBlockPos2.setWithOffset(mutableBlockPos3, (Direction)Direction.DOWN))) {
                             worldGenLevel.setBlock(mutableBlockPos3, Blocks.BASALT.defaultBlockState(), 2);
                         }
                     }

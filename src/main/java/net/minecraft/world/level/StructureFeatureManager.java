@@ -58,11 +58,9 @@ public class StructureFeatureManager {
 
     public StructureStart<?> getStructureAt(BlockPos blockPos, boolean bl, StructureFeature<?> structureFeature) {
         return (StructureStart)DataFixUtils.orElse(this.startsForFeature(SectionPos.of(blockPos), structureFeature).filter((structureStart) -> {
-            return structureStart.getBoundingBox().isInside(blockPos);
-        }).filter((structureStart) -> {
-            return !bl || structureStart.getPieces().stream().anyMatch((structurePiece) -> {
+            return bl ? structureStart.getPieces().stream().anyMatch((structurePiece) -> {
                 return structurePiece.getBoundingBox().isInside(blockPos);
-            });
+            }) : structureStart.getBoundingBox().isInside(blockPos);
         }).findFirst(), StructureStart.INVALID_START);
     }
 }

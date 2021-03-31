@@ -67,6 +67,10 @@ import net.minecraft.world.phys.HitResult;
 
 @Environment(EnvType.CLIENT)
 public class DebugScreenOverlay extends GuiComponent {
+    private static final int COLOR_GREY = 14737632;
+    private static final int MARGIN_RIGHT = 2;
+    private static final int MARGIN_LEFT = 2;
+    private static final int MARGIN_TOP = 2;
     private static final Map<Heightmap.Types, String> HEIGHTMAP_NAMES = (Map)Util.make(new EnumMap(Heightmap.Types.class), (enumMap) -> {
         enumMap.put(Heightmap.Types.WORLD_SURFACE_WG, "SW");
         enumMap.put(Heightmap.Types.WORLD_SURFACE, "S");
@@ -85,6 +89,9 @@ public class DebugScreenOverlay extends GuiComponent {
     private LevelChunk clientChunk;
     @Nullable
     private CompletableFuture<LevelChunk> serverChunk;
+    private static final int RED = -65536;
+    private static final int YELLOW = -256;
+    private static final int GREEN = -16711936;
 
     public DebugScreenOverlay(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -451,7 +458,7 @@ public class DebugScreenOverlay extends GuiComponent {
         for(Matrix4f matrix4f = Transformation.identity().getMatrix(); m != l; m = frameTimer.wrapIndex(m + 1)) {
             int w = frameTimer.scaleSampleTo(ls[m], bl ? 30 : 60, bl ? 60 : 20);
             int x = bl ? 100 : 60;
-            int y = this.getSampleColor(Mth.clamp(w, 0, x), 0, x / 2, x);
+            int y = this.getSampleColor(Mth.clamp((int)w, (int)0, (int)x), 0, x / 2, x);
             int z = y >> 24 & 255;
             int ab = y >> 16 & 255;
             int bb = y >> 8 & 255;
@@ -521,10 +528,10 @@ public class DebugScreenOverlay extends GuiComponent {
         int p = j >> 16 & 255;
         int q = j >> 8 & 255;
         int r = j & 255;
-        int s = Mth.clamp((int)Mth.lerp(f, (float)k, (float)o), 0, 255);
-        int t = Mth.clamp((int)Mth.lerp(f, (float)l, (float)p), 0, 255);
-        int u = Mth.clamp((int)Mth.lerp(f, (float)m, (float)q), 0, 255);
-        int v = Mth.clamp((int)Mth.lerp(f, (float)n, (float)r), 0, 255);
+        int s = Mth.clamp((int)((int)Mth.lerp(f, (float)k, (float)o)), (int)0, (int)255);
+        int t = Mth.clamp((int)((int)Mth.lerp(f, (float)l, (float)p)), (int)0, (int)255);
+        int u = Mth.clamp((int)((int)Mth.lerp(f, (float)m, (float)q)), (int)0, (int)255);
+        int v = Mth.clamp((int)((int)Mth.lerp(f, (float)n, (float)r)), (int)0, (int)255);
         return s << 24 | t << 16 | u << 8 | v;
     }
 

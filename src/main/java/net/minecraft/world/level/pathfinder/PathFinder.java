@@ -17,9 +17,11 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.PathNavigationRegion;
 
 public class PathFinder {
+    private static final float FUDGING = 1.5F;
     private final Node[] neighbors = new Node[32];
     private final int maxVisitedNodes;
     private final NodeEvaluator nodeEvaluator;
+    private static final boolean DEBUG = false;
     private final BinaryHeap openSet = new BinaryHeap();
 
     public PathFinder(NodeEvaluator nodeEvaluator, int i) {
@@ -117,7 +119,7 @@ public class PathFinder {
         float g;
         for(Iterator var4 = set.iterator(); var4.hasNext(); f = Math.min(g, f)) {
             Target target = (Target)var4.next();
-            g = node.distanceTo(target);
+            g = node.distanceTo((Node)target);
             target.updateBest(g, node);
         }
 

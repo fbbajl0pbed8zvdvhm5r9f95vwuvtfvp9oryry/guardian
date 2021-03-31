@@ -5,8 +5,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -37,6 +35,9 @@ import net.minecraft.world.phys.Vec3;
 
 public class ItemEntity extends Entity {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM;
+    private static final int LIFETIME = 6000;
+    private static final int INFINITE_PICKUP_DELAY = 32767;
+    private static final int INFINITE_LIFETIME = -32768;
     private int age;
     private int pickupDelay;
     private int health;
@@ -62,7 +63,6 @@ public class ItemEntity extends Entity {
         this.setItem(itemStack);
     }
 
-    @Environment(EnvType.CLIENT)
     private ItemEntity(ItemEntity itemEntity) {
         super(itemEntity.getType(), itemEntity.level);
         this.health = 5;
@@ -384,7 +384,6 @@ public class ItemEntity extends Entity {
         this.thrower = uUID;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getAge() {
         return this.age;
     }
@@ -409,6 +408,10 @@ public class ItemEntity extends Entity {
         return this.pickupDelay > 0;
     }
 
+    public void setUnlimitedLifetime() {
+        this.age = -32768;
+    }
+
     public void setExtendedLifetime() {
         this.age = -6000;
     }
@@ -418,16 +421,14 @@ public class ItemEntity extends Entity {
         this.age = 5999;
     }
 
-    public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
-    }
-
-    @Environment(EnvType.CLIENT)
     public float getSpin(float f) {
         return ((float)this.getAge() + f) / 20.0F + this.bobOffs;
     }
 
-    @Environment(EnvType.CLIENT)
+    public Packet<?> getAddEntityPacket() {
+        return new ClientboundAddEntityPacket(this);
+    }
+
     public ItemEntity copy() {
         return new ItemEntity(this);
     }

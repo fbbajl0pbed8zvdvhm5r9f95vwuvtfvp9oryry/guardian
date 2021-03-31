@@ -5,8 +5,6 @@ import com.google.common.collect.UnmodifiableIterator;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -60,6 +58,12 @@ public class Boat extends Entity {
     private static final EntityDataAccessor<Boolean> DATA_ID_PADDLE_LEFT;
     private static final EntityDataAccessor<Boolean> DATA_ID_PADDLE_RIGHT;
     private static final EntityDataAccessor<Integer> DATA_ID_BUBBLE_TIME;
+    public static final int PADDLE_LEFT = 0;
+    public static final int PADDLE_RIGHT = 1;
+    private static final int TIME_TO_EJECT = 60;
+    private static final double PADDLE_SPEED = 0.39269909262657166;
+    public static final double PADDLE_SOUND_TIME = 0.7853981852531433;
+    public static final int BUBBLE_TIME = 60;
     private final float[] paddlePositions;
     private float invFriction;
     private float outOfControlTicks;
@@ -211,7 +215,6 @@ public class Boat extends Entity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public void animateHurt() {
         this.setHurtDir(-this.getHurtDir());
         this.setHurtTime(10);
@@ -222,11 +225,6 @@ public class Boat extends Entity {
         return !this.isRemoved();
     }
 
-    public Direction getMotionDirection() {
-        return this.getDirection().getClockWise();
-    }
-
-    @Environment(EnvType.CLIENT)
     public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.lerpX = d;
         this.lerpY = e;
@@ -234,6 +232,10 @@ public class Boat extends Entity {
         this.lerpYRot = (double)g;
         this.lerpXRot = (double)h;
         this.lerpSteps = 10;
+    }
+
+    public Direction getMotionDirection() {
+        return this.getDirection().getClockWise();
     }
 
     public void tick() {
@@ -397,6 +399,10 @@ public class Boat extends Entity {
         this.entityData.set(DATA_ID_PADDLE_RIGHT, bl2);
     }
 
+    public float getRowingTime(int i, float f) {
+        return this.getPaddleState(i) ? (float)Mth.clampedLerp((double)this.paddlePositions[i] - 0.39269909262657166, (double)this.paddlePositions[i], (double)f) : 0.0F;
+    }
+
     private Status getStatus() {
         Status status = this.isUnderwater();
         if (status != null) {
@@ -413,11 +419,6 @@ public class Boat extends Entity {
                 return Boat.Status.IN_AIR;
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getRowingTime(int i, float f) {
-        return this.getPaddleState(i) ? (float)Mth.clampedLerp((double)this.paddlePositions[i] - 0.39269909262657166, (double)this.paddlePositions[i], (double)f) : 0.0F;
     }
 
     public float getWaterLevelAbove() {
@@ -699,13 +700,12 @@ public class Boat extends Entity {
         entity.setYHeadRot(entity.yRot);
     }
 
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putString("Type", this.getBoatType().getName());
-    }
-
-    @Environment(EnvType.CLIENT)
     public void onPassengerTurned(Entity entity) {
         this.clampRotation(entity);
+    }
+
+    protected void addAdditionalSaveData(CompoundTag compoundTag) {
+        compoundTag.putString("Type", this.getBoatType().getName());
     }
 
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
@@ -791,7 +791,6 @@ public class Boat extends Entity {
         return (Integer)this.entityData.get(DATA_ID_BUBBLE_TIME);
     }
 
-    @Environment(EnvType.CLIENT)
     public float getBubbleAngle(float f) {
         return Mth.lerp(f, this.bubbleAngleO, this.bubbleAngle);
     }
@@ -821,7 +820,6 @@ public class Boat extends Entity {
         return this.getFirstPassenger();
     }
 
-    @Environment(EnvType.CLIENT)
     public void setInput(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
         this.inputLeft = bl;
         this.inputRight = bl2;
@@ -837,7 +835,6 @@ public class Boat extends Entity {
         return this.status == Boat.Status.UNDER_WATER || this.status == Boat.Status.UNDER_FLOWING_WATER;
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemStack getPickResult() {
         return new ItemStack(this.getDropItem());
     }

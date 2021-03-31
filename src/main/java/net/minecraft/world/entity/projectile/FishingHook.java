@@ -5,8 +5,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -51,6 +49,7 @@ public class FishingHook extends Projectile {
     private final Random syncronizedRandom;
     private boolean biting;
     private int outOfWaterTime;
+    private static final int MAX_OUT_OF_WATER_TIME = 10;
     private static final EntityDataAccessor<Integer> DATA_HOOKED_ENTITY;
     private static final EntityDataAccessor<Boolean> DATA_BITING;
     private int life;
@@ -122,13 +121,11 @@ public class FishingHook extends Projectile {
         super.onSyncedDataUpdated(entityDataAccessor);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean shouldRenderAtSqrDistance(double d) {
         double e = 64.0;
         return d < 4096.0;
     }
 
-    @Environment(EnvType.CLIENT)
     public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
     }
 
@@ -457,21 +454,20 @@ public class FishingHook extends Projectile {
         }
     }
 
-    protected void bringInHookedEntity() {
-        Entity entity = this.getOwner();
-        if (entity != null) {
-            Vec3 vec3 = (new Vec3(entity.getX() - this.getX(), entity.getY() - this.getY(), entity.getZ() - this.getZ())).scale(0.1);
-            this.hookedIn.setDeltaMovement(this.hookedIn.getDeltaMovement().add(vec3));
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     public void handleEntityEvent(byte b) {
         if (b == 31 && this.level.isClientSide && this.hookedIn instanceof Player && ((Player)this.hookedIn).isLocalPlayer()) {
             this.bringInHookedEntity();
         }
 
         super.handleEntityEvent(b);
+    }
+
+    protected void bringInHookedEntity() {
+        Entity entity = this.getOwner();
+        if (entity != null) {
+            Vec3 vec3 = (new Vec3(entity.getX() - this.getX(), entity.getY() - this.getY(), entity.getZ() - this.getZ())).scale(0.1);
+            this.hookedIn.setDeltaMovement(this.hookedIn.getDeltaMovement().add(vec3));
+        }
     }
 
     protected Entity.MovementEmission getMovementEmission() {
@@ -516,7 +512,6 @@ public class FishingHook extends Projectile {
         return new ClientboundAddEntityPacket(this, entity == null ? this.getId() : entity.getId());
     }
 
-    @Environment(EnvType.CLIENT)
     public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
         super.recreateFromPacket(clientboundAddEntityPacket);
         if (this.getPlayerOwner() == null) {

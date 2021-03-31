@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -41,6 +39,7 @@ public class DoorBlock extends Block {
     public static final EnumProperty<DoorHingeSide> HINGE;
     public static final BooleanProperty POWERED;
     public static final EnumProperty<DoubleBlockHalf> HALF;
+    protected static final float AABB_DOOR_THICKNESS = 3.0F;
     protected static final VoxelShape SOUTH_AABB;
     protected static final VoxelShape NORTH_AABB;
     protected static final VoxelShape WEST_AABB;
@@ -215,7 +214,6 @@ public class DoorBlock extends Block {
         return mirror == Mirror.NONE ? blockState : (BlockState)blockState.rotate(mirror.getRotation((Direction)blockState.getValue(FACING))).cycle(HINGE);
     }
 
-    @Environment(EnvType.CLIENT)
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         return Mth.getSeed(blockPos.getX(), blockPos.below(blockState.getValue(HALF) == DoubleBlockHalf.LOWER ? 0 : 1).getY(), blockPos.getZ());
     }

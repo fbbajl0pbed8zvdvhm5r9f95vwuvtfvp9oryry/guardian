@@ -30,6 +30,9 @@ public final class EntitySelector {
         return !entity.isSpectator();
     };
 
+    private EntitySelector() {
+    }
+
     public static Predicate<Entity> withinDistance(double d, double e, double f, double g) {
         double h = g * g;
         return (entity) -> {

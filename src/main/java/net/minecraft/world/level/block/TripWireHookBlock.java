@@ -30,6 +30,10 @@ public class TripWireHookBlock extends Block {
     public static final DirectionProperty FACING;
     public static final BooleanProperty POWERED;
     public static final BooleanProperty ATTACHED;
+    protected static final int WIRE_DIST_MIN = 1;
+    protected static final int WIRE_DIST_MAX = 42;
+    private static final int RECHECK_PERIOD = 10;
+    protected static final int AABB_OFFSET = 3;
     protected static final VoxelShape NORTH_AABB;
     protected static final VoxelShape SOUTH_AABB;
     protected static final VoxelShape WEST_AABB;

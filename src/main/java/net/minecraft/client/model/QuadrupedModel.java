@@ -55,7 +55,6 @@ public class QuadrupedModel<T extends Entity> extends AgeableListModel<T> {
     public void setupAnim(T entity, float f, float g, float h, float i, float j) {
         this.head.xRot = j * 0.017453292F;
         this.head.yRot = i * 0.017453292F;
-        this.body.xRot = 1.5707964F;
         this.rightHindLeg.xRot = Mth.cos(f * 0.6662F) * 1.4F * g;
         this.leftHindLeg.xRot = Mth.cos(f * 0.6662F + 3.1415927F) * 1.4F * g;
         this.rightFrontLeg.xRot = Mth.cos(f * 0.6662F + 3.1415927F) * 1.4F * g;

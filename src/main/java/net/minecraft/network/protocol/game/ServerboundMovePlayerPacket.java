@@ -52,6 +52,14 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
         return this.onGround;
     }
 
+    public boolean hasPosition() {
+        return this.hasPos;
+    }
+
+    public boolean hasRotation() {
+        return this.hasRot;
+    }
+
     public static class StatusOnly extends ServerboundMovePlayerPacket {
         public StatusOnly(boolean bl) {
             super(0.0, 0.0, 0.0, 0.0F, 0.0F, bl, false, false);

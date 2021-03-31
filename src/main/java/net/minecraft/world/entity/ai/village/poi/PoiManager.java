@@ -23,6 +23,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.SectionTracker;
+import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -33,6 +34,8 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.storage.SectionStorage;
 
 public class PoiManager extends SectionStorage<PoiSection> {
+    public static final int MAX_VILLAGE_DISTANCE = 6;
+    public static final int VILLAGE_SECTION_SIZE = 1;
     private final DistanceTracker distanceTracker = new DistanceTracker();
     private final LongSet loadedChunks = new LongOpenHashSet();
 
@@ -76,6 +79,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
         });
     }
 
+    @VisibleForDebug
     public Stream<PoiRecord> getInChunk(Predicate<PoiType> predicate, ChunkPos chunkPos, Occupancy occupancy) {
         return IntStream.range(this.levelHeightAccessor.getMinSection(), this.levelHeightAccessor.getMaxSection()).boxed().map((integer) -> {
             return this.getOrLoad(SectionPos.of(chunkPos, integer).asLong());
@@ -145,6 +149,14 @@ public class PoiManager extends SectionStorage<PoiSection> {
         return this.getOrLoad(SectionPos.asLong(blockPos)).flatMap((poiSection) -> {
             return poiSection.getType(blockPos);
         });
+    }
+
+    @Deprecated
+    @VisibleForDebug
+    public int getFreeTickets(BlockPos blockPos) {
+        return (Integer)this.getOrLoad(SectionPos.asLong(blockPos)).map((poiSection) -> {
+            return poiSection.getFreeTickets(blockPos);
+        }).orElse(0);
     }
 
     public int sectionsToVillage(SectionPos sectionPos) {

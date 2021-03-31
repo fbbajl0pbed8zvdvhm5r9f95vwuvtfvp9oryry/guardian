@@ -21,7 +21,17 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CocoaBlock extends HorizontalDirectionalBlock implements BonemealableBlock {
+    public static final int MAX_AGE = 2;
     public static final IntegerProperty AGE;
+    protected static final int AGE_0_WIDTH = 4;
+    protected static final int AGE_0_HEIGHT = 5;
+    protected static final int AGE_0_HALFWIDTH = 2;
+    protected static final int AGE_1_WIDTH = 6;
+    protected static final int AGE_1_HEIGHT = 7;
+    protected static final int AGE_1_HALFWIDTH = 3;
+    protected static final int AGE_2_WIDTH = 8;
+    protected static final int AGE_2_HEIGHT = 9;
+    protected static final int AGE_2_HALFWIDTH = 4;
     protected static final VoxelShape[] EAST_AABB;
     protected static final VoxelShape[] WEST_AABB;
     protected static final VoxelShape[] NORTH_AABB;

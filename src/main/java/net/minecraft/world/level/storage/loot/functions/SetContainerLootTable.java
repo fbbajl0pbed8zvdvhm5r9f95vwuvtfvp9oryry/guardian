@@ -56,6 +56,18 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
         }
     }
 
+    public static LootItemConditionalFunction.Builder<?> withLootTable(ResourceLocation resourceLocation) {
+        return simpleBuilder((lootItemConditions) -> {
+            return new SetContainerLootTable(lootItemConditions, resourceLocation, 0L);
+        });
+    }
+
+    public static LootItemConditionalFunction.Builder<?> withLootTable(ResourceLocation resourceLocation, long l) {
+        return simpleBuilder((lootItemConditions) -> {
+            return new SetContainerLootTable(lootItemConditions, resourceLocation, l);
+        });
+    }
+
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetContainerLootTable> {
         public void serialize(JsonObject jsonObject, SetContainerLootTable setContainerLootTable, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)setContainerLootTable, jsonSerializationContext);

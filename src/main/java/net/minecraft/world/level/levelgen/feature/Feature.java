@@ -160,7 +160,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
 
         for(int var6 = 0; var6 < var5; ++var6) {
             Direction direction = var4[var6];
-            mutableBlockPos.setWithOffset(blockPos, direction);
+            mutableBlockPos.setWithOffset(blockPos, (Direction)direction);
             if (predicate.test(function.apply(mutableBlockPos))) {
                 return true;
             }

@@ -21,7 +21,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
-import net.minecraft.world.level.levelgen.feature.structures.EmptyPoolElement;
 import net.minecraft.world.level.levelgen.feature.structures.JigsawJunction;
 import net.minecraft.world.level.levelgen.feature.structures.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
@@ -38,13 +37,12 @@ public class PoolElementStructurePiece extends StructurePiece {
     private final StructureManager structureManager;
 
     public PoolElementStructurePiece(StructureManager structureManager, StructurePoolElement structurePoolElement, BlockPos blockPos, int i, Rotation rotation, BoundingBox boundingBox) {
-        super(StructurePieceType.JIGSAW, 0);
+        super(StructurePieceType.JIGSAW, 0, boundingBox);
         this.structureManager = structureManager;
         this.element = structurePoolElement;
         this.position = blockPos;
         this.groundLevelDelta = i;
         this.rotation = rotation;
-        this.boundingBox = boundingBox;
     }
 
     public PoolElementStructurePiece(ServerLevel serverLevel, CompoundTag compoundTag) {
@@ -56,7 +54,9 @@ public class PoolElementStructurePiece extends StructurePiece {
         DataResult var10001 = StructurePoolElement.CODEC.parse(registryReadOps, compoundTag.getCompound("pool_element"));
         Logger var10002 = LOGGER;
         var10002.getClass();
-        this.element = (StructurePoolElement)var10001.resultOrPartial(var10002::error).orElse(EmptyPoolElement.INSTANCE);
+        this.element = (StructurePoolElement)var10001.resultOrPartial(var10002::error).orElseThrow(() -> {
+            return new IllegalStateException("Invalid pool element found");
+        });
         this.rotation = Rotation.valueOf(compoundTag.getString("rotation"));
         this.boundingBox = this.element.getBoundingBox(this.structureManager, this.position, this.rotation);
         ListTag listTag = compoundTag.getList("junctions", 10);

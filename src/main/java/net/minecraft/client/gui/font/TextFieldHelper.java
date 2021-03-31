@@ -116,7 +116,7 @@ public class TextFieldHelper {
     }
 
     private int clampToMsgLength(int i) {
-        return Mth.clamp(i, 0, ((String)this.getMessageFn.get()).length());
+        return Mth.clamp((int)i, (int)0, (int)((String)this.getMessageFn.get()).length());
     }
 
     private void insertText(String string, String string2) {
@@ -124,7 +124,7 @@ public class TextFieldHelper {
             string = this.deleteSelection(string);
         }
 
-        this.cursorPos = Mth.clamp(this.cursorPos, 0, string.length());
+        this.cursorPos = Mth.clamp((int)this.cursorPos, (int)0, (int)string.length());
         String string3 = (new StringBuilder(string)).insert(this.cursorPos, string2).toString();
         if (this.stringValidator.test(string3)) {
             this.setMessageFn.accept(string3);
@@ -144,9 +144,17 @@ public class TextFieldHelper {
 
     }
 
+    public void moveByChars(int i) {
+        this.moveByChars(i, false);
+    }
+
     public void moveByChars(int i, boolean bl) {
         this.cursorPos = Util.offsetByCodepoints((String)this.getMessageFn.get(), this.cursorPos, i);
         this.resetSelectionIfNeeded(bl);
+    }
+
+    public void moveByWords(int i) {
+        this.moveByWords(i, false);
     }
 
     public void moveByWords(int i, boolean bl) {
@@ -213,6 +221,10 @@ public class TextFieldHelper {
         }
     }
 
+    public void setCursorToStart() {
+        this.setCursorToStart(false);
+    }
+
     private void setCursorToStart(boolean bl) {
         this.cursorPos = 0;
         this.resetSelectionIfNeeded(bl);
@@ -231,6 +243,10 @@ public class TextFieldHelper {
         return this.cursorPos;
     }
 
+    public void setCursorPos(int i) {
+        this.setCursorPos(i, true);
+    }
+
     public void setCursorPos(int i, boolean bl) {
         this.cursorPos = this.clampToMsgLength(i);
         this.resetSelectionIfNeeded(bl);
@@ -240,10 +256,14 @@ public class TextFieldHelper {
         return this.selectionPos;
     }
 
+    public void setSelectionPos(int i) {
+        this.selectionPos = this.clampToMsgLength(i);
+    }
+
     public void setSelectionRange(int i, int j) {
         int k = ((String)this.getMessageFn.get()).length();
-        this.cursorPos = Mth.clamp(i, 0, k);
-        this.selectionPos = Mth.clamp(j, 0, k);
+        this.cursorPos = Mth.clamp((int)i, (int)0, (int)k);
+        this.selectionPos = Mth.clamp((int)j, (int)0, (int)k);
     }
 
     public boolean isSelecting() {

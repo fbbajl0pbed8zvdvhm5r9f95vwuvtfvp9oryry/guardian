@@ -18,6 +18,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.CompoundTagArgument;
@@ -89,7 +90,7 @@ public class DataCommands {
                 }))).then(Commands.literal("set").then(dataManipulatorDecorator.create((commandContext, compoundTag, nbtPath, list) -> {
                     Tag var10002 = (Tag)Iterables.getLast(list);
                     var10002.getClass();
-                    return nbtPath.set(compoundTag, var10002::copy);
+                    return nbtPath.set(compoundTag, (Supplier)(var10002::copy));
                 }))).then(Commands.literal("merge").then(dataManipulatorDecorator.create((commandContext, compoundTag, nbtPath, list) -> {
                     Collection<Tag> collection = nbtPath.getOrCreate(compoundTag, CompoundTag::new);
                     int i = 0;

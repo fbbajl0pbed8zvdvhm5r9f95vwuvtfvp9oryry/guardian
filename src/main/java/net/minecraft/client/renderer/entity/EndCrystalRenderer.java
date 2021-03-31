@@ -27,6 +27,8 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal> {
     private static final ResourceLocation END_CRYSTAL_LOCATION = new ResourceLocation("textures/entity/end_crystal/end_crystal.png");
     private static final RenderType RENDER_TYPE;
     private static final float SIN_45;
+    private static final String GLASS = "glass";
+    private static final String BASE = "base";
     private final ModelPart cube;
     private final ModelPart glass;
     private final ModelPart base;

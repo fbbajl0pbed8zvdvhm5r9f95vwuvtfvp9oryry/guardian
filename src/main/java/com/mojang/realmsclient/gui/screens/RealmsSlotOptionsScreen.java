@@ -24,7 +24,9 @@ import net.minecraft.world.level.GameType;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSlotOptionsScreen extends RealmsScreen {
+    private static final int DEFAULT_DIFFICULTY = 2;
     public static final List<Difficulty> DIFFICULTIES;
+    private static final int DEFAULT_GAME_MODE = 0;
     public static final List<GameType> GAME_MODES;
     private static final Component NAME_LABEL;
     private static final Component SPAWN_PROTECTION_TEXT;

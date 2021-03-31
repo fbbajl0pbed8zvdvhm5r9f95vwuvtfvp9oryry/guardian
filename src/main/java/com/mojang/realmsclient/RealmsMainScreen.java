@@ -473,6 +473,10 @@ public class RealmsMainScreen extends RealmsScreen {
         this.stopRealmsFetcher();
     }
 
+    public void setCreatedTrial(boolean bl) {
+        this.createdTrial = bl;
+    }
+
     private void onRenew() {
         RealmsServer realmsServer = this.findServer(this.selectedServerId);
         if (realmsServer != null) {
@@ -1130,6 +1134,13 @@ public class RealmsMainScreen extends RealmsScreen {
         return realmsMainScreen;
     }
 
+    public void closePopup() {
+        if (this.shouldShowPopup() && this.popupOpenedByUser) {
+            this.popupOpenedByUser = false;
+        }
+
+    }
+
     public static void updateTeaserImages(ResourceManager resourceManager) {
         Collection<ResourceLocation> collection = resourceManager.listResources("textures/gui/images", (string) -> {
             return string.endsWith(".png");
@@ -1141,6 +1152,10 @@ public class RealmsMainScreen extends RealmsScreen {
 
     private void setTooltip(Component... components) {
         this.toolTip = Arrays.asList(components);
+    }
+
+    private void setTooltip(Iterable<Component> iterable) {
+        this.toolTip = ImmutableList.copyOf(iterable);
     }
 
     private void pendingButtonPress(Button button) {
@@ -1221,6 +1236,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
     @Environment(EnvType.CLIENT)
     class ServerEntry extends Entry {
+        private static final int SKIN_HEAD_LARGE_WIDTH = 36;
         private final RealmsServer serverData;
 
         public ServerEntry(RealmsServer realmsServer) {

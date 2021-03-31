@@ -9,8 +9,6 @@ import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -68,6 +66,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     private static final Predicate<Mob> NOT_PARROT_PREDICATE;
     private static final Item POISONOUS_FOOD;
     private static final Set<Item> TAME_FOOD;
+    private static final int VARIANTS = 5;
     private static final Map<EntityType<?>, SoundEvent> MOB_SOUND_MAP;
     public float flap;
     public float flapSpeed;
@@ -141,13 +140,11 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         this.calculateFlapping();
     }
 
-    @Environment(EnvType.CLIENT)
     public void setRecordPlayingNearby(BlockPos blockPos, boolean bl) {
         this.jukebox = blockPos;
         this.partyParrot = bl;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isPartyParrot() {
         return this.partyParrot;
     }
@@ -331,7 +328,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     }
 
     public int getVariant() {
-        return Mth.clamp((Integer)this.entityData.get(DATA_VARIANT_ID), 0, 4);
+        return Mth.clamp((int)(Integer)this.entityData.get(DATA_VARIANT_ID), (int)0, (int)4);
     }
 
     public void setVariant(int i) {
@@ -357,7 +354,6 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         return !this.onGround;
     }
 
-    @Environment(EnvType.CLIENT)
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, (double)(0.5F * this.getEyeHeight()), (double)(this.getBbWidth() * 0.4F));
     }

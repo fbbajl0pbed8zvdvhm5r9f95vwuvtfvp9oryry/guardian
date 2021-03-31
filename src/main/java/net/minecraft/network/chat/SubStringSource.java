@@ -7,12 +7,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.StringDecomposer;
 
-@Environment(EnvType.CLIENT)
 public class SubStringSource {
     private final String plainText;
     private final List<Style> charStyles;
@@ -54,6 +51,14 @@ public class SubStringSource {
 
             return (List)(bl ? Lists.reverse(list) : list);
         }
+    }
+
+    public static SubStringSource create(FormattedText formattedText) {
+        return create(formattedText, (i) -> {
+            return i;
+        }, (string) -> {
+            return string;
+        });
     }
 
     public static SubStringSource create(FormattedText formattedText, Int2IntFunction int2IntFunction, UnaryOperator<String> unaryOperator) {

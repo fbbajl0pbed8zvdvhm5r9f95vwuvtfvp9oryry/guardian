@@ -42,7 +42,11 @@ public class PackResourcesAdapterV4 implements PackResources {
     private static final Set<String> BANNERS;
     public static final ResourceLocation SHIELD_BASE;
     public static final ResourceLocation BANNER_BASE;
+    public static final int DEFAULT_CHEST_SIZE = 64;
+    public static final int DEFAULT_SHIELD_SIZE = 64;
+    public static final int DEFAULT_BANNER_SIZE = 64;
     public static final ResourceLocation OLD_IRON_GOLEM_LOCATION;
+    public static final String NEW_IRON_GOLEM_PATH = "textures/entity/iron_golem/iron_golem.png";
     private final PackResources pack;
 
     public PackResourcesAdapterV4(PackResources packResources) {

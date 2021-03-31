@@ -56,6 +56,7 @@ public final class BlockTags {
     public static final Tag.Named<Block> COPPER_ORES;
     public static final Tag.Named<Block> NON_FLAMMABLE_WOOD;
     public static final Tag.Named<Block> CANDLES;
+    public static final Tag.Named<Block> DIRT;
     public static final Tag.Named<Block> FLOWER_POTS;
     public static final Tag.Named<Block> ENDERMAN_HOLDABLE;
     public static final Tag.Named<Block> ICE;
@@ -110,6 +111,10 @@ public final class BlockTags {
     public static final Tag.Named<Block> CAVE_VINES;
     public static final Tag.Named<Block> LUSH_PLANTS_REPLACEABLE;
     public static final Tag.Named<Block> LUSH_GROUND_REPLACEABLE;
+    public static final Tag.Named<Block> SNOW;
+
+    private BlockTags() {
+    }
 
     private static Tag.Named<Block> bind(String string) {
         return HELPER.bind(string);
@@ -172,6 +177,7 @@ public final class BlockTags {
         COPPER_ORES = bind("copper_ores");
         NON_FLAMMABLE_WOOD = bind("non_flammable_wood");
         CANDLES = bind("candles");
+        DIRT = bind("dirt");
         FLOWER_POTS = bind("flower_pots");
         ENDERMAN_HOLDABLE = bind("enderman_holdable");
         ICE = bind("ice");
@@ -226,6 +232,7 @@ public final class BlockTags {
         CAVE_VINES = bind("cave_vines");
         LUSH_PLANTS_REPLACEABLE = bind("lush_plants_replaceable");
         LUSH_GROUND_REPLACEABLE = bind("lush_ground_replaceable");
+        SNOW = bind("snow");
     }
 }
 

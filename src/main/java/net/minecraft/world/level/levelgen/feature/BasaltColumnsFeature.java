@@ -16,6 +16,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.ColumnFeatureCo
 
 public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
     private static final ImmutableList<Block> CANNOT_PLACE_ON;
+    private static final int CLUSTERED_REACH = 5;
+    private static final int CLUSTERED_SIZE = 50;
+    private static final int UNCLUSTERED_REACH = 8;
+    private static final int UNCLUSTERED_SIZE = 15;
 
     public BasaltColumnsFeature(Codec<ColumnFeatureConfiguration> codec) {
         super(codec);

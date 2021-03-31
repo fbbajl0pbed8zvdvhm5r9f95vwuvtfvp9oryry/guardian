@@ -1,8 +1,6 @@
 package net.minecraft.world.level.chunk;
 
 import java.util.function.Predicate;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.IdMapper;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -30,7 +28,6 @@ public class GlobalPalette<T> implements Palette<T> {
         return object == null ? this.defaultValue : object;
     }
 
-    @Environment(EnvType.CLIENT)
     public void read(FriendlyByteBuf friendlyByteBuf) {
     }
 
@@ -39,6 +36,10 @@ public class GlobalPalette<T> implements Palette<T> {
 
     public int getSerializedSize() {
         return FriendlyByteBuf.getVarIntSize(0);
+    }
+
+    public int getSize() {
+        return this.registry.size();
     }
 
     public void read(ListTag listTag) {

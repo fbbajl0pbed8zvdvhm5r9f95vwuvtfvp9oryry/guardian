@@ -155,6 +155,7 @@ public class PngInfo {
 
     @Environment(EnvType.CLIENT)
     static class StbReaderBufferedChannel extends StbReader {
+        private static final int START_BUFFER_SIZE = 128;
         private final ReadableByteChannel channel;
         private long readBufferAddress;
         private int bufferSize;

@@ -20,6 +20,10 @@ public enum RailShape implements StringRepresentable {
         this.name = string;
     }
 
+    public String getName() {
+        return this.name;
+    }
+
     public String toString() {
         return this.name;
     }

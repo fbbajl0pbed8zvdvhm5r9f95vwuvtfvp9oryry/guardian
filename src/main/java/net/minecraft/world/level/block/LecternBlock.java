@@ -48,6 +48,7 @@ public class LecternBlock extends BaseEntityBlock {
     public static final VoxelShape SHAPE_NORTH;
     public static final VoxelShape SHAPE_EAST;
     public static final VoxelShape SHAPE_SOUTH;
+    private static final int PAGE_CHANGE_IMPULSE_TICKS = 2;
 
     protected LecternBlock(BlockBehaviour.Properties properties) {
         super(properties);

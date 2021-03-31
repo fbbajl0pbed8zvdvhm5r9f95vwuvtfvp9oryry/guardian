@@ -7,8 +7,6 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
@@ -94,7 +92,6 @@ public class TagContainer {
         return map;
     }
 
-    @Environment(EnvType.CLIENT)
     public static TagContainer deserializeFromNetwork(RegistryAccess registryAccess, Map<ResourceKey<? extends Registry<?>>, TagCollection.NetworkPayload> map) {
         Builder builder = new Builder();
         map.forEach((resourceKey, networkPayload) -> {
@@ -103,7 +100,6 @@ public class TagContainer {
         return builder.build();
     }
 
-    @Environment(EnvType.CLIENT)
     private static <T> void addTagsFromPayload(RegistryAccess registryAccess, Builder builder, ResourceKey<? extends Registry<? extends T>> resourceKey, TagCollection.NetworkPayload networkPayload) {
         Optional<? extends Registry<? extends T>> optional = registryAccess.registry(resourceKey);
         if (optional.isPresent()) {

@@ -12,7 +12,12 @@ public final class EntityTypeTags {
     public static final Tag.Named<EntityType<?>> IMPACT_PROJECTILES;
     public static final Tag.Named<EntityType<?>> POWDER_SNOW_WALKABLE_MOBS;
     public static final Tag.Named<EntityType<?>> AXOLOTL_ALWAYS_HOSTILES;
-    public static final Tag.Named<EntityType<?>> AXOLOTL_TEMPTED_HOSTILES;
+    public static final Tag.Named<EntityType<?>> AXOLOTL_HUNT_TARGETS;
+    public static final Tag.Named<EntityType<?>> FREEZE_IMMUNE_ENTITY_TYPES;
+    public static final Tag.Named<EntityType<?>> FREEZE_HURTS_EXTRA_TYPES;
+
+    private EntityTypeTags() {
+    }
 
     private static Tag.Named<EntityType<?>> bind(String string) {
         return HELPER.bind(string);
@@ -31,7 +36,9 @@ public final class EntityTypeTags {
         IMPACT_PROJECTILES = bind("impact_projectiles");
         POWDER_SNOW_WALKABLE_MOBS = bind("powder_snow_walkable_mobs");
         AXOLOTL_ALWAYS_HOSTILES = bind("axolotl_always_hostiles");
-        AXOLOTL_TEMPTED_HOSTILES = bind("axolotl_tempted_hostiles");
+        AXOLOTL_HUNT_TARGETS = bind("axolotl_hunt_targets");
+        FREEZE_IMMUNE_ENTITY_TYPES = bind("freeze_immune_entity_types");
+        FREEZE_HURTS_EXTRA_TYPES = bind("freeze_hurts_extra_types");
     }
 }
 

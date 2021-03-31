@@ -3,8 +3,6 @@ package net.minecraft.world.level.block;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import java.util.Map;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -30,6 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CandleCakeBlock extends AbstractCandleBlock {
     public static final BooleanProperty LIT;
+    protected static final float AABB_OFFSET = 1.0F;
     protected static final VoxelShape CAKE_SHAPE;
     protected static final VoxelShape CANDLE_SHAPE;
     protected static final VoxelShape SHAPE;
@@ -42,7 +41,6 @@ public class CandleCakeBlock extends AbstractCandleBlock {
         BY_CANDLE.put(block, this);
     }
 
-    @Environment(EnvType.CLIENT)
     protected Iterable<Vec3> getParticleOffsets(BlockState blockState) {
         return PARTICLE_OFFSETS;
     }
@@ -78,7 +76,6 @@ public class CandleCakeBlock extends AbstractCandleBlock {
         builder.add(LIT);
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
         return new ItemStack(Blocks.CAKE);
     }

@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block;
 
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -42,6 +40,8 @@ public class AnvilBlock extends FallingBlock {
     private static final VoxelShape X_AXIS_AABB;
     private static final VoxelShape Z_AXIS_AABB;
     private static final Component CONTAINER_TITLE;
+    private static final float FALL_DAMAGE_PER_DISTANCE = 2.0F;
+    private static final int FALL_DAMAGE_MAX = 40;
 
     public AnvilBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -117,7 +117,6 @@ public class AnvilBlock extends FallingBlock {
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getDustColor(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return blockState.getMapColor(blockGetter, blockPos).col;
     }

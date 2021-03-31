@@ -34,7 +34,7 @@ public class TrappedChestBlock extends ChestBlock {
     }
 
     public int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return Mth.clamp(ChestBlockEntity.getOpenCount(blockGetter, blockPos), 0, 15);
+        return Mth.clamp((int)ChestBlockEntity.getOpenCount(blockGetter, blockPos), (int)0, (int)15);
     }
 
     public int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {

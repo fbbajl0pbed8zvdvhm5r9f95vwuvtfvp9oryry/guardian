@@ -32,13 +32,19 @@ public class SetItemCountFunction extends LootItemConditionalFunction {
 
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
         int i = this.add ? itemStack.getCount() : 0;
-        itemStack.setCount(Mth.clamp(i + this.value.getInt(lootContext), 0, itemStack.getMaxStackSize()));
+        itemStack.setCount(Mth.clamp((int)(i + this.value.getInt(lootContext)), (int)0, (int)itemStack.getMaxStackSize()));
         return itemStack;
     }
 
     public static LootItemConditionalFunction.Builder<?> setCount(NumberProvider numberProvider) {
         return simpleBuilder((lootItemConditions) -> {
             return new SetItemCountFunction(lootItemConditions, numberProvider, false);
+        });
+    }
+
+    public static LootItemConditionalFunction.Builder<?> setCount(NumberProvider numberProvider, boolean bl) {
+        return simpleBuilder((lootItemConditions) -> {
+            return new SetItemCountFunction(lootItemConditions, numberProvider, bl);
         });
     }
 

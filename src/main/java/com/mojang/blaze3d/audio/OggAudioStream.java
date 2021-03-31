@@ -23,6 +23,7 @@ import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 public class OggAudioStream implements AudioStream {
+    private static final int EXPECTED_MAX_FRAME_SIZE = 8192;
     private long handle;
     private final AudioFormat audioFormat;
     private final InputStream input;
@@ -147,17 +148,17 @@ public class OggAudioStream implements AudioStream {
                             int l = intBuffer.get(0);
                             PointerBuffer pointerBuffer2 = pointerBuffer.getPointerBuffer(l);
                             boolean var12;
-                            if (l != 1) {
-                                if (l == 2) {
-                                    this.convertStereo(pointerBuffer2.getFloatBuffer(0, k), pointerBuffer2.getFloatBuffer(1, k), outputConcat);
-                                    var12 = true;
-                                    return var12;
-                                }
+                            if (l == 1) {
+                                this.convertMono(pointerBuffer2.getFloatBuffer(0, k), outputConcat);
+                                var12 = true;
+                                return var12;
+                            }
 
+                            if (l != 2) {
                                 throw new IllegalStateException("Invalid number of channels: " + l);
                             }
 
-                            this.convertMono(pointerBuffer2.getFloatBuffer(0, k), outputConcat);
+                            this.convertStereo(pointerBuffer2.getFloatBuffer(0, k), pointerBuffer2.getFloatBuffer(1, k), outputConcat);
                             var12 = true;
                             return var12;
                         }
@@ -253,7 +254,7 @@ public class OggAudioStream implements AudioStream {
                 this.createNewBuffer();
             }
 
-            int i = Mth.clamp((int)(f * 32767.5F - 0.5F), -32768, 32767);
+            int i = Mth.clamp((int)((int)(f * 32767.5F - 0.5F)), (int)-32768, (int)32767);
             this.currentBuffer.putShort((short)i);
             this.byteCount += 2;
         }

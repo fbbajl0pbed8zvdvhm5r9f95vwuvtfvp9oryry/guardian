@@ -2,6 +2,7 @@ package net.minecraft.core;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.minecraft.Util;
 import net.minecraft.util.StringRepresentable;
 
 public enum FrontAndTop implements StringRepresentable {
@@ -18,13 +19,22 @@ public enum FrontAndTop implements StringRepresentable {
     NORTH_UP("north_up", Direction.NORTH, Direction.UP),
     SOUTH_UP("south_up", Direction.SOUTH, Direction.UP);
 
-    private static final Int2ObjectMap<FrontAndTop> LOOKUP_TOP_FRONT = new Int2ObjectOpenHashMap(values().length);
+    private static final Int2ObjectMap<FrontAndTop> LOOKUP_TOP_FRONT = (Int2ObjectMap)Util.make(new Int2ObjectOpenHashMap(values().length), (int2ObjectOpenHashMap) -> {
+        FrontAndTop[] var1 = values();
+        int var2 = var1.length;
+
+        for(int var3 = 0; var3 < var2; ++var3) {
+            FrontAndTop frontAndTop = var1[var3];
+            int2ObjectOpenHashMap.put(lookupKey(frontAndTop.front, frontAndTop.top), frontAndTop);
+        }
+
+    });
     private final String name;
     private final Direction top;
     private final Direction front;
 
     private static int lookupKey(Direction direction, Direction direction2) {
-        return direction.ordinal() << 3 | direction2.ordinal();
+        return direction2.ordinal() << 3 | direction.ordinal();
     }
 
     private FrontAndTop(String string, Direction direction, Direction direction2) {
@@ -38,7 +48,7 @@ public enum FrontAndTop implements StringRepresentable {
     }
 
     public static FrontAndTop fromFrontAndTop(Direction direction, Direction direction2) {
-        int i = lookupKey(direction2, direction);
+        int i = lookupKey(direction, direction2);
         return (FrontAndTop)LOOKUP_TOP_FRONT.get(i);
     }
 
@@ -48,17 +58,6 @@ public enum FrontAndTop implements StringRepresentable {
 
     public Direction top() {
         return this.top;
-    }
-
-    static {
-        FrontAndTop[] var0 = values();
-        int var1 = var0.length;
-
-        for(int var2 = 0; var2 < var1; ++var2) {
-            FrontAndTop frontAndTop = var0[var2];
-            LOOKUP_TOP_FRONT.put(lookupKey(frontAndTop.top, frontAndTop.front), frontAndTop);
-        }
-
     }
 }
 

@@ -6,7 +6,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -17,9 +16,9 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -41,7 +40,6 @@ import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeat
 import net.minecraft.world.level.levelgen.feature.configurations.RuinedPortalConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ShipwreckConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.NetherFossilFeature;
 import net.minecraft.world.level.levelgen.structure.OceanRuinFeature;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -75,6 +73,7 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
     public static final List<StructureFeature<?>> NOISE_AFFECTING_FEATURES;
     private static final ResourceLocation JIGSAW_RENAME;
     private static final Map<ResourceLocation, ResourceLocation> RENAMES;
+    public static final int MAX_STRUCTURE_RANGE = 8;
     private final Codec<ConfiguredStructureFeature<C, StructureFeature<C>>> configuredStructureCodec;
 
     private static <F extends StructureFeature<?>> F register(String string, F structureFeature, GenerationStep.Decoration decoration) {
@@ -111,20 +110,10 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
             } else {
                 ChunkPos chunkPos = new ChunkPos(compoundTag.getInt("ChunkX"), compoundTag.getInt("ChunkZ"));
                 int i = compoundTag.getInt("references");
-                BoundingBox boundingBox2;
-                if (compoundTag.contains("BB")) {
-                    DataResult var10000 = BoundingBox.CODEC.parse(NbtOps.INSTANCE, compoundTag.get("BB"));
-                    Logger var10001 = LOGGER;
-                    var10001.getClass();
-                    boundingBox2 = (BoundingBox)var10000.resultOrPartial(var10001::error).orElse(new BoundingBox(BlockPos.ZERO));
-                } else {
-                    boundingBox2 = BoundingBox.getUnknownBox();
-                }
-
                 ListTag listTag = compoundTag.getList("Children", 10);
 
                 try {
-                    StructureStart<?> structureStart = structureFeature.createStart(chunkPos, boundingBox2, i, l);
+                    StructureStart<?> structureStart = structureFeature.createStart(chunkPos, i, l);
 
                     for(int j = 0; j < listTag.size(); ++j) {
                         CompoundTag compoundTag2 = listTag.getCompound(j);
@@ -137,16 +126,16 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
                         } else {
                             try {
                                 StructurePiece structurePiece = structurePieceType.load(serverLevel, compoundTag2);
-                                structureStart.getPieces().add(structurePiece);
-                            } catch (Exception var18) {
-                                LOGGER.error((String)"Exception loading structure piece with id {}", (Object)resourceLocation2, (Object)var18);
+                                structureStart.addPiece(structurePiece);
+                            } catch (Exception var17) {
+                                LOGGER.error((String)"Exception loading structure piece with id {}", (Object)resourceLocation2, (Object)var17);
                             }
                         }
                     }
 
                     return structureStart;
-                } catch (Exception var19) {
-                    LOGGER.error((String)"Failed Start with id {}", (Object)string, (Object)var19);
+                } catch (Exception var18) {
+                    LOGGER.error((String)"Failed Start with id {}", (Object)string, (Object)var18);
                     return null;
                 }
             }
@@ -236,14 +225,14 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
         return true;
     }
 
-    private StructureStart<C> createStart(ChunkPos chunkPos, BoundingBox boundingBox, int i, long l) {
-        return this.getStartFactory().create(this, chunkPos, boundingBox, i, l);
+    private StructureStart<C> createStart(ChunkPos chunkPos, int i, long l) {
+        return this.getStartFactory().create(this, chunkPos, i, l);
     }
 
     public StructureStart<?> generate(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, BiomeSource biomeSource, StructureManager structureManager, long l, ChunkPos chunkPos, Biome biome, int i, WorldgenRandom worldgenRandom, StructureFeatureConfiguration structureFeatureConfiguration, C featureConfiguration, LevelHeightAccessor levelHeightAccessor) {
         ChunkPos chunkPos2 = this.getPotentialFeatureChunk(structureFeatureConfiguration, l, worldgenRandom, chunkPos.x, chunkPos.z);
         if (chunkPos.x == chunkPos2.x && chunkPos.z == chunkPos2.z && this.isFeatureChunk(chunkGenerator, biomeSource, l, worldgenRandom, chunkPos, biome, chunkPos2, featureConfiguration, levelHeightAccessor)) {
-            StructureStart<C> structureStart = this.createStart(chunkPos, BoundingBox.getUnknownBox(), i, l);
+            StructureStart<C> structureStart = this.createStart(chunkPos, i, l);
             structureStart.generatePieces(registryAccess, chunkGenerator, structureManager, chunkPos, biome, featureConfiguration, levelHeightAccessor);
             if (structureStart.isValid()) {
                 return structureStart;
@@ -259,12 +248,12 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
         return (String)STRUCTURES_REGISTRY.inverse().get(this);
     }
 
-    public List<MobSpawnSettings.SpawnerData> getSpecialEnemies() {
-        return ImmutableList.of();
+    public WeightedRandomList<MobSpawnSettings.SpawnerData> getSpecialEnemies() {
+        return MobSpawnSettings.EMPTY_MOB_LIST;
     }
 
-    public List<MobSpawnSettings.SpawnerData> getSpecialAnimals() {
-        return ImmutableList.of();
+    public WeightedRandomList<MobSpawnSettings.SpawnerData> getSpecialAnimals() {
+        return MobSpawnSettings.EMPTY_MOB_LIST;
     }
 
     static {
@@ -292,7 +281,7 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
     }
 
     public interface StructureStartFactory<C extends FeatureConfiguration> {
-        StructureStart<C> create(StructureFeature<C> var1, ChunkPos var2, BoundingBox var3, int var4, long var5);
+        StructureStart<C> create(StructureFeature<C> var1, ChunkPos var2, int var3, long var4);
     }
 }
 

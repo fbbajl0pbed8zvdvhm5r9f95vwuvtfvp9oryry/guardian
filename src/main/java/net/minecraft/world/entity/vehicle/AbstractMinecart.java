@@ -9,8 +9,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.BlockUtil;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -58,6 +56,7 @@ public abstract class AbstractMinecart extends Entity {
     private static final EntityDataAccessor<Integer> DATA_ID_DISPLAY_OFFSET;
     private static final EntityDataAccessor<Boolean> DATA_ID_CUSTOM_DISPLAY;
     private static final ImmutableMap<Pose, ImmutableList<Integer>> POSE_DISMOUNT_HEIGHTS;
+    protected static final float WATER_SLOWDOWN_FACTOR = 0.95F;
     private boolean flipped;
     private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS;
     private int lSteps;
@@ -66,11 +65,8 @@ public abstract class AbstractMinecart extends Entity {
     private double lz;
     private double lyr;
     private double lxr;
-    @Environment(EnvType.CLIENT)
     private double lxd;
-    @Environment(EnvType.CLIENT)
     private double lyd;
-    @Environment(EnvType.CLIENT)
     private double lzd;
 
     protected AbstractMinecart(EntityType<?> entityType, Level level) {
@@ -237,7 +233,6 @@ public abstract class AbstractMinecart extends Entity {
 
     }
 
-    @Environment(EnvType.CLIENT)
     public void animateHurt() {
         this.setHurtDir(-this.getHurtDir());
         this.setHurtTime(10);
@@ -562,7 +557,6 @@ public abstract class AbstractMinecart extends Entity {
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     public Vec3 getPosOffs(double d, double e, double f, double g) {
         int i = Mth.floor(d);
         int j = Mth.floor(e);
@@ -651,18 +645,17 @@ public abstract class AbstractMinecart extends Entity {
         }
     }
 
+    public AABB getBoundingBoxForCulling() {
+        AABB aABB = this.getBoundingBox();
+        return this.hasCustomDisplay() ? aABB.inflate((double)Math.abs(this.getDisplayOffset()) / 16.0) : aABB;
+    }
+
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         if (compoundTag.getBoolean("CustomDisplayTile")) {
             this.setDisplayBlockState(NbtUtils.readBlockState(compoundTag.getCompound("DisplayState")));
             this.setDisplayOffset(compoundTag.getInt("DisplayOffset"));
         }
 
-    }
-
-    @Environment(EnvType.CLIENT)
-    public AABB getBoundingBoxForCulling() {
-        AABB aABB = this.getBoundingBox();
-        return this.hasCustomDisplay() ? aABB.inflate((double)Math.abs(this.getDisplayOffset()) / 16.0) : aABB;
     }
 
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
@@ -735,7 +728,6 @@ public abstract class AbstractMinecart extends Entity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.lx = d;
         this.ly = e;
@@ -746,7 +738,6 @@ public abstract class AbstractMinecart extends Entity {
         this.setDeltaMovement(this.lxd, this.lyd, this.lzd);
     }
 
-    @Environment(EnvType.CLIENT)
     public void lerpMotion(double d, double e, double f) {
         this.lxd = d;
         this.lyd = e;
@@ -818,7 +809,6 @@ public abstract class AbstractMinecart extends Entity {
         return new ClientboundAddEntityPacket(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public ItemStack getPickResult() {
         Item item6;
         switch (this.getMinecartType()) {

@@ -3,8 +3,6 @@ package net.minecraft.world.level.material;
 import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -27,6 +25,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
 public abstract class LavaFluid extends FlowingFluid {
+    public static final float MIN_LEVEL_CUTOFF = 0.44444445F;
+
     public Fluid getFlowing() {
         return Fluids.FLOWING_LAVA;
     }
@@ -39,7 +39,6 @@ public abstract class LavaFluid extends FlowingFluid {
         return Items.LAVA_BUCKET;
     }
 
-    @Environment(EnvType.CLIENT)
     public void animateTick(Level level, BlockPos blockPos, FluidState fluidState, Random random) {
         BlockPos blockPos2 = blockPos.above();
         if (level.getBlockState(blockPos2).isAir() && !level.getBlockState(blockPos2).isSolidRender(level, blockPos2)) {
@@ -114,14 +113,13 @@ public abstract class LavaFluid extends FlowingFluid {
         return blockPos.getY() >= levelReader.getMinBuildHeight() && blockPos.getY() < levelReader.getMaxBuildHeight() && !levelReader.hasChunkAt(blockPos) ? false : levelReader.getBlockState(blockPos).getMaterial().isFlammable();
     }
 
-    protected void beforeDestroyingBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        this.fizz(levelAccessor, blockPos);
-    }
-
     @Nullable
-    @Environment(EnvType.CLIENT)
     public ParticleOptions getDripParticle() {
         return ParticleTypes.DRIPPING_LAVA;
+    }
+
+    protected void beforeDestroyingBlock(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
+        this.fizz(levelAccessor, blockPos);
     }
 
     public int getSlopeFindDistance(LevelReader levelReader) {

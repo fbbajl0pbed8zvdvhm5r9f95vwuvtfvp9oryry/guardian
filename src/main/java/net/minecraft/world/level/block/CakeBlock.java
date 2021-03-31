@@ -28,8 +28,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CakeBlock extends Block {
+    public static final int MAX_BITES = 6;
     public static final IntegerProperty BITES;
     public static final int FULL_CAKE_SIGNAL;
+    protected static final float AABB_OFFSET = 1.0F;
+    protected static final float AABB_SIZE_PER_BITE = 2.0F;
     protected static final VoxelShape[] SHAPE_BY_BITE;
 
     protected CakeBlock(BlockBehaviour.Properties properties) {

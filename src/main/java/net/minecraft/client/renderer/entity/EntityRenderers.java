@@ -20,6 +20,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class EntityRenderers {
     private static final Logger LOGGER = LogManager.getLogger();
+    public static final String DEFAULT_PLAYER_MODEL = "default";
     private static final Map<EntityType<?>, EntityRendererProvider<?>> PROVIDERS = Maps.newHashMap();
     private static final Map<String, EntityRendererProvider<AbstractClientPlayer>> PLAYER_PROVIDERS = ImmutableMap.of("default", (context) -> {
         return new PlayerRenderer(context, false);
@@ -129,6 +130,7 @@ public class EntityRenderers {
         register(EntityType.GLOW_SQUID, (context) -> {
             return new GlowSquidRenderer(context, new SquidModel(context.bakeLayer(ModelLayers.GLOW_SQUID)));
         });
+        register(EntityType.GOAT, GoatRenderer::new);
         register(EntityType.GUARDIAN, GuardianRenderer::new);
         register(EntityType.HOGLIN, HoglinRenderer::new);
         register(EntityType.HOPPER_MINECART, (context) -> {

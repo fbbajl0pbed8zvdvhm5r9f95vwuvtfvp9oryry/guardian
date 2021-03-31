@@ -6,8 +6,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
@@ -29,11 +27,14 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 
 public class DebugLevelSource extends ChunkGenerator {
     public static final Codec<DebugLevelSource> CODEC;
+    private static final int BLOCK_MARGIN = 2;
     private static final List<BlockState> ALL_BLOCKS;
     private static final int GRID_WIDTH;
     private static final int GRID_HEIGHT;
     protected static final BlockState AIR;
     protected static final BlockState BARRIER;
+    public static final int HEIGHT = 70;
+    public static final int BARRIER_HEIGHT = 60;
     private final Registry<Biome> biomes;
 
     public DebugLevelSource(Registry<Biome> registry) {
@@ -49,7 +50,6 @@ public class DebugLevelSource extends ChunkGenerator {
         return CODEC;
     }
 
-    @Environment(EnvType.CLIENT)
     public ChunkGenerator withSeed(long l) {
         return this;
     }

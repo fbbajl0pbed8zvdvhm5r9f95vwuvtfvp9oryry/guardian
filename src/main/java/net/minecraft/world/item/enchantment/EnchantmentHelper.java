@@ -15,7 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.util.WeighedRandom;
+import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -41,7 +41,7 @@ public class EnchantmentHelper {
                 CompoundTag compoundTag = listTag.getCompound(i);
                 ResourceLocation resourceLocation2 = ResourceLocation.tryParse(compoundTag.getString("id"));
                 if (resourceLocation2 != null && resourceLocation2.equals(resourceLocation)) {
-                    return Mth.clamp(compoundTag.getInt("lvl"), 0, 255);
+                    return Mth.clamp((int)compoundTag.getInt("lvl"), (int)0, (int)255);
                 }
             }
 
@@ -329,10 +329,10 @@ public class EnchantmentHelper {
         } else {
             i += 1 + random.nextInt(j / 4 + 1) + random.nextInt(j / 4 + 1);
             float f = (random.nextFloat() + random.nextFloat() - 1.0F) * 0.15F;
-            i = Mth.clamp(Math.round((float)i + (float)i * f), 1, Integer.MAX_VALUE);
+            i = Mth.clamp((int)Math.round((float)i + (float)i * f), (int)1, (int)Integer.MAX_VALUE);
             List<EnchantmentInstance> list2 = getAvailableEnchantmentResults(i, itemStack, bl);
             if (!list2.isEmpty()) {
-                WeighedRandom.getRandomItem(random, list2).ifPresent(list::add);
+                WeightedRandom.getRandomItem(random, list2).ifPresent(list::add);
 
                 while(random.nextInt(50) <= i) {
                     if (!list.isEmpty()) {
@@ -343,7 +343,7 @@ public class EnchantmentHelper {
                         break;
                     }
 
-                    WeighedRandom.getRandomItem(random, list2).ifPresent(list::add);
+                    WeightedRandom.getRandomItem(random, list2).ifPresent(list::add);
                     i /= 2;
                 }
             }

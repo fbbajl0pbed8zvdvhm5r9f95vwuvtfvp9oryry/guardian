@@ -13,8 +13,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -118,7 +116,6 @@ public class AttributeInstance {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public void removeModifiers() {
         Iterator var1 = this.getModifiers().iterator();
 

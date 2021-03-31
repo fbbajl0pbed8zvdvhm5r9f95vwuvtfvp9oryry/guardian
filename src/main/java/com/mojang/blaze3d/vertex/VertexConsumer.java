@@ -42,6 +42,10 @@ public interface VertexConsumer {
         this.endVertex();
     }
 
+    void defaultColor(int var1, int var2, int var3, int var4);
+
+    void unsetDefaultColor();
+
     default VertexConsumer color(float f, float g, float h, float i) {
         return this.color((int)(f * 255.0F), (int)(g * 255.0F), (int)(h * 255.0F), (int)(i * 255.0F));
     }

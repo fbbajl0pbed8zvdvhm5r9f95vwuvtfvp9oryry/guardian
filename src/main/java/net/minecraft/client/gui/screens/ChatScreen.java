@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class ChatScreen extends Screen {
+    public static final int MOUSE_SCROLL_SPEED = 7;
     private String historyBuffer = "";
     private int historyPos = -1;
     protected EditBox input;
@@ -154,7 +155,7 @@ public class ChatScreen extends Screen {
     public void moveInHistory(int i) {
         int j = this.historyPos + i;
         int k = this.minecraft.gui.getChat().getRecentChat().size();
-        j = Mth.clamp(j, 0, k);
+        j = Mth.clamp((int)j, (int)0, (int)k);
         if (j != this.historyPos) {
             if (j == k) {
                 this.historyPos = k;

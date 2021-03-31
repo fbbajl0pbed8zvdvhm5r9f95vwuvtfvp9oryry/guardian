@@ -7,8 +7,6 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -20,7 +18,6 @@ public class AdvancementList {
     private final Set<Advancement> tasks = Sets.newLinkedHashSet();
     private Listener listener;
 
-    @Environment(EnvType.CLIENT)
     private void remove(Advancement advancement) {
         Iterator var2 = advancement.getChildren().iterator();
 
@@ -45,7 +42,6 @@ public class AdvancementList {
 
     }
 
-    @Environment(EnvType.CLIENT)
     public void remove(Set<ResourceLocation> set) {
         Iterator var2 = set.iterator();
 
@@ -112,11 +108,6 @@ public class AdvancementList {
         LOGGER.info((String)"Loaded {} advancements", (Object)this.advancements.size());
     }
 
-    public Iterable<Advancement> getRoots() {
-        return this.roots;
-    }
-
-    @Environment(EnvType.CLIENT)
     public void clear() {
         this.advancements.clear();
         this.roots.clear();
@@ -125,6 +116,10 @@ public class AdvancementList {
             this.listener.onAdvancementsCleared();
         }
 
+    }
+
+    public Iterable<Advancement> getRoots() {
+        return this.roots;
     }
 
     public Collection<Advancement> getAllAdvancements() {
@@ -136,7 +131,6 @@ public class AdvancementList {
         return (Advancement)this.advancements.get(resourceLocation);
     }
 
-    @Environment(EnvType.CLIENT)
     public void setListener(@Nullable Listener listener) {
         this.listener = listener;
         if (listener != null) {
@@ -161,15 +155,12 @@ public class AdvancementList {
     public interface Listener {
         void onAddAdvancementRoot(Advancement var1);
 
-        @Environment(EnvType.CLIENT)
         void onRemoveAdvancementRoot(Advancement var1);
 
         void onAddAdvancementTask(Advancement var1);
 
-        @Environment(EnvType.CLIENT)
         void onRemoveAdvancementTask(Advancement var1);
 
-        @Environment(EnvType.CLIENT)
         void onAdvancementsCleared();
     }
 }

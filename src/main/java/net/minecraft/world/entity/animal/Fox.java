@@ -12,8 +12,6 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -93,12 +91,20 @@ import net.minecraft.world.phys.Vec3;
 public class Fox extends Animal {
     private static final EntityDataAccessor<Integer> DATA_TYPE_ID;
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID;
+    private static final int FLAG_SITTING = 1;
+    public static final int FLAG_CROUCHING = 4;
+    public static final int FLAG_INTERESTED = 8;
+    public static final int FLAG_POUNCING = 16;
+    private static final int FLAG_SLEEPING = 32;
+    private static final int FLAG_FACEPLANTED = 64;
+    private static final int FLAG_DEFENDING = 128;
     private static final EntityDataAccessor<Optional<UUID>> DATA_TRUSTED_ID_0;
     private static final EntityDataAccessor<Optional<UUID>> DATA_TRUSTED_ID_1;
     private static final Predicate<ItemEntity> ALLOWED_ITEMS;
     private static final Predicate<Entity> TRUSTED_TARGET_SELECTOR;
     private static final Predicate<Entity> STALKABLE_PREY;
     private static final Predicate<Entity> AVOID_PLAYERS;
+    private static final int MIN_TICKS_BEFORE_EAT = 600;
     private Goal landTargetGoal;
     private Goal turtleEggTargetGoal;
     private Goal fishTargetGoal;
@@ -237,7 +243,6 @@ public class Fox extends Animal {
 
     }
 
-    @Environment(EnvType.CLIENT)
     public void handleEntityEvent(byte b) {
         if (b == 45) {
             ItemStack itemStack = this.getItemBySlot(EquipmentSlot.MAINHAND);
@@ -525,6 +530,10 @@ public class Fox extends Animal {
         this.setFlag(16, bl);
     }
 
+    public boolean isJumping() {
+        return this.jumping;
+    }
+
     public boolean isFullyCrouched() {
         return this.crouchAmount == 3.0F;
     }
@@ -545,22 +554,20 @@ public class Fox extends Animal {
         return this.getFlag(8);
     }
 
+    public float getHeadRollAngle(float f) {
+        return Mth.lerp(f, this.interestedAngleO, this.interestedAngle) * 0.11F * 3.1415927F;
+    }
+
+    public float getCrouchAmount(float f) {
+        return Mth.lerp(f, this.crouchAmountO, this.crouchAmount);
+    }
+
     public void setTarget(@Nullable LivingEntity livingEntity) {
         if (this.isDefending() && livingEntity == null) {
             this.setDefending(false);
         }
 
         super.setTarget(livingEntity);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getHeadRollAngle(float f) {
-        return Mth.lerp(f, this.interestedAngleO, this.interestedAngle) * 0.11F * 3.1415927F;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getCrouchAmount(float f) {
-        return Mth.lerp(f, this.crouchAmountO, this.crouchAmount);
     }
 
     protected int calculateFallDamage(float f, float g) {
@@ -654,7 +661,6 @@ public class Fox extends Animal {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, (double)(0.55F * this.getEyeHeight()), (double)(this.getBbWidth() * 0.4F));
     }
@@ -908,6 +914,7 @@ public class Fox extends Animal {
     }
 
     public class FoxEatBerriesGoal extends MoveToBlockGoal {
+        private static final int WAIT_TICKS = 40;
         protected int ticksWaited;
 
         public FoxEatBerriesGoal(double d, int i, int j) {
@@ -1035,6 +1042,7 @@ public class Fox extends Animal {
     }
 
     class SleepGoal extends FoxBehaviorGoal {
+        private static final int WAIT_TIME_BEFORE_SLEEP = 140;
         private int countdown;
 
         public SleepGoal() {

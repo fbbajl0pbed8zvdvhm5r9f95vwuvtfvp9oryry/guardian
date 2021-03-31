@@ -21,6 +21,9 @@ public class RealmsUtil {
     private static final YggdrasilAuthenticationService AUTHENTICATION_SERVICE = new YggdrasilAuthenticationService(Minecraft.getInstance().getProxy());
     private static final MinecraftSessionService SESSION_SERVICE;
     public static LoadingCache<String, GameProfile> gameProfileCache;
+    private static final int MINUTES = 60;
+    private static final int HOURS = 3600;
+    private static final int DAYS = 86400;
 
     public static String uuidToName(String string) throws Exception {
         GameProfile gameProfile = (GameProfile)gameProfileCache.get(string);

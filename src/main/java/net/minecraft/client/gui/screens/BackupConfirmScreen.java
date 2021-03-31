@@ -19,6 +19,7 @@ public class BackupConfirmScreen extends Screen {
     private final Component description;
     private final boolean promptForCacheErase;
     private MultiLineLabel message;
+    protected int id;
     private Checkbox eraseCache;
 
     public BackupConfirmScreen(@Nullable Screen screen, Listener listener, Component component, Component component2, boolean bl) {

@@ -54,6 +54,12 @@ public interface MultiLineLabel {
         }).collect(ImmutableList.toImmutableList()));
     }
 
+    static MultiLineLabel create(Font font, List<Component> list) {
+        return createFixed(font, (List)list.stream().map(Component::getVisualOrderText).map((formattedCharSequence) -> {
+            return new TextWithWidth(formattedCharSequence, font.width(formattedCharSequence));
+        }).collect(ImmutableList.toImmutableList()));
+    }
+
     static MultiLineLabel createFixed(final Font font, final List<TextWithWidth> list) {
         return list.isEmpty() ? EMPTY : new MultiLineLabel() {
             public int renderCentered(PoseStack poseStack, int i, int j) {

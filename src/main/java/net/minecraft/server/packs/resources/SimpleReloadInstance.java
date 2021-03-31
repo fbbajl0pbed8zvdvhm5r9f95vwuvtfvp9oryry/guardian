@@ -8,13 +8,14 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.util.Unit;
 import net.minecraft.util.profiling.InactiveProfiler;
 
 public class SimpleReloadInstance<S> implements ReloadInstance {
+    private static final int PREPARATION_PROGRESS_WEIGHT = 2;
+    private static final int EXTRA_RELOAD_PROGRESS_WEIGHT = 2;
+    private static final int LISTENER_PROGRESS_WEIGHT = 1;
     protected final ResourceManager resourceManager;
     protected final CompletableFuture<Unit> allPreparations = new CompletableFuture();
     protected final CompletableFuture<List<S>> allDone;
@@ -82,7 +83,6 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
         });
     }
 
-    @Environment(EnvType.CLIENT)
     public float getActualProgress() {
         int i = this.listenerCount - this.preparingListeners.size();
         float f = (float)(this.doneTaskCounter.get() * 2 + this.finishedReloads * 2 + i * 1);
@@ -90,12 +90,10 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
         return f / g;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isDone() {
         return this.allDone.isDone();
     }
 
-    @Environment(EnvType.CLIENT)
     public void checkExceptions() {
         if (this.allDone.isCompletedExceptionally()) {
             this.allDone.join();

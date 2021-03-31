@@ -8,8 +8,6 @@ import java.util.Random;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -61,6 +59,9 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     public static final DirectionProperty FACING;
     public static final EnumProperty<ChestType> TYPE;
     public static final BooleanProperty WATERLOGGED;
+    public static final int EVENT_SET_OPEN_COUNT = 1;
+    protected static final int AABB_OFFSET = 1;
+    protected static final int AABB_HEIGHT = 14;
     protected static final VoxelShape NORTH_AABB;
     protected static final VoxelShape SOUTH_AABB;
     protected static final VoxelShape WEST_AABB;
@@ -230,7 +231,6 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return (MenuProvider)((Optional)this.combine(blockState, level, blockPos, false).apply(MENU_PROVIDER_COMBINER)).orElse((Object)null);
     }
 
-    @Environment(EnvType.CLIENT)
     public static DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction> opennessCombiner(final LidBlockEntity lidBlockEntity) {
         return new DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction>() {
             public Float2FloatFunction acceptDouble(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {

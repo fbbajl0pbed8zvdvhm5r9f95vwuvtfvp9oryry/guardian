@@ -33,6 +33,7 @@ public class PoiType {
         return true;
     };
     private static final Set<BlockState> BEDS;
+    private static final Set<BlockState> CAULDRONS;
     private static final Map<BlockState, PoiType> TYPE_BY_STATE;
     public static final PoiType UNEMPLOYED;
     public static final PoiType ARMORER;
@@ -85,12 +86,20 @@ public class PoiType {
         this.validRange = j;
     }
 
+    public String getName() {
+        return this.name;
+    }
+
     public int getMaxTickets() {
         return this.maxTickets;
     }
 
     public Predicate<PoiType> getPredicate() {
         return this.predicate;
+    }
+
+    public boolean is(BlockState blockState) {
+        return this.matchingStates.contains(blockState);
     }
 
     public int getValidRange() {
@@ -129,6 +138,9 @@ public class PoiType {
         }).filter((blockState) -> {
             return blockState.getValue(BedBlock.PART) == BedPart.HEAD;
         }).collect(ImmutableSet.toImmutableSet());
+        CAULDRONS = (Set)ImmutableList.of(Blocks.CAULDRON, Blocks.LAVA_CAULDRON, Blocks.WATER_CAULDRON, Blocks.POWDER_SNOW_CAULDRON).stream().flatMap((block) -> {
+            return block.getStateDefinition().getPossibleStates().stream();
+        }).collect(ImmutableSet.toImmutableSet());
         TYPE_BY_STATE = Maps.newHashMap();
         UNEMPLOYED = register("unemployed", ImmutableSet.of(), 1, ALL_JOBS, 1);
         ARMORER = register("armorer", getBlockStates(Blocks.BLAST_FURNACE), 1, 1);
@@ -138,7 +150,7 @@ public class PoiType {
         FARMER = register("farmer", getBlockStates(Blocks.COMPOSTER), 1, 1);
         FISHERMAN = register("fisherman", getBlockStates(Blocks.BARREL), 1, 1);
         FLETCHER = register("fletcher", getBlockStates(Blocks.FLETCHING_TABLE), 1, 1);
-        LEATHERWORKER = register("leatherworker", getBlockStates(Blocks.CAULDRON), 1, 1);
+        LEATHERWORKER = register("leatherworker", CAULDRONS, 1, 1);
         LIBRARIAN = register("librarian", getBlockStates(Blocks.LECTERN), 1, 1);
         MASON = register("mason", getBlockStates(Blocks.STONECUTTER), 1, 1);
         NITWIT = register("nitwit", ImmutableSet.of(), 1, 1);

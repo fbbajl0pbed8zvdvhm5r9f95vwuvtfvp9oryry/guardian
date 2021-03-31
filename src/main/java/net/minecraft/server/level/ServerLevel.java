@@ -32,8 +32,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -150,6 +148,7 @@ import org.apache.logging.log4j.Logger;
 public class ServerLevel extends Level implements WorldGenLevel {
     public static final BlockPos END_SPAWN_POINT = new BlockPos(100, 50, 0);
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int EMPTY_TIME_NO_TICK = 300;
     private final List<ServerPlayer> players = Lists.newArrayList();
     private final ServerChunkCache chunkSource;
     private final MinecraftServer server;
@@ -1178,8 +1177,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var4 != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var154) {
-                        var4.addSuppressed(var154);
+                    } catch (Throwable var150) {
+                        var4.addSuppressed(var150);
                     }
                 } else {
                     writer.close();
@@ -1203,8 +1202,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var169 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var153) {
-                        var169.addSuppressed(var153);
+                    } catch (Throwable var149) {
+                        var169.addSuppressed(var149);
                     }
                 } else {
                     writer2.close();
@@ -1227,8 +1226,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var172 != null) {
                     try {
                         writer3.close();
-                    } catch (Throwable var150) {
-                        var172.addSuppressed(var150);
+                    } catch (Throwable var154) {
+                        var172.addSuppressed(var154);
                     }
                 } else {
                     writer3.close();
@@ -1251,8 +1250,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var175 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var149) {
-                        var175.addSuppressed(var149);
+                    } catch (Throwable var151) {
+                        var175.addSuppressed(var151);
                     }
                 } else {
                     writer4.close();
@@ -1275,8 +1274,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var8 != null) {
                     try {
                         writer5.close();
-                    } catch (Throwable var152) {
-                        var8.addSuppressed(var152);
+                    } catch (Throwable var153) {
+                        var8.addSuppressed(var153);
                     }
                 } else {
                     writer5.close();
@@ -1299,8 +1298,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var9 != null) {
                     try {
                         writer6.close();
-                    } catch (Throwable var151) {
-                        var9.addSuppressed(var151);
+                    } catch (Throwable var152) {
+                        var9.addSuppressed(var152);
                     }
                 } else {
                     writer6.close();
@@ -1350,7 +1349,6 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     }
 
-    @Environment(EnvType.CLIENT)
     public float getShade(Direction direction, boolean bl) {
         return 1.0F;
     }

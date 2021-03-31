@@ -16,6 +16,13 @@ public class SingleTickProfiler {
     private final File location;
     private ProfileCollector profiler;
 
+    public SingleTickProfiler(LongSupplier longSupplier, String string, long l) {
+        this.profiler = InactiveProfiler.INSTANCE;
+        this.realTime = longSupplier;
+        this.location = new File("debug", string);
+        this.saveThreshold = l;
+    }
+
     public ProfilerFiller startTick() {
         this.profiler = new ActiveProfiler(this.realTime, () -> {
             return this.tick;

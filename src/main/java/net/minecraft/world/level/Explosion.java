@@ -14,8 +14,6 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -46,6 +44,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class Explosion {
     private static final ExplosionDamageCalculator EXPLOSION_DAMAGE_CALCULATOR = new ExplosionDamageCalculator();
+    private static final int MAX_DROPS_PER_COMBINED_STACK = 16;
     private final boolean fire;
     private final BlockInteraction blockInteraction;
     private final Random random;
@@ -61,18 +60,19 @@ public class Explosion {
     private final List<BlockPos> toBlow;
     private final Map<Player, Vec3> hitPlayers;
 
-    @Environment(EnvType.CLIENT)
+    public Explosion(Level level, @Nullable Entity entity, double d, double e, double f, float g) {
+        this(level, entity, d, e, f, g, false, Explosion.BlockInteraction.DESTROY);
+    }
+
     public Explosion(Level level, @Nullable Entity entity, double d, double e, double f, float g, List<BlockPos> list) {
         this(level, entity, d, e, f, g, false, Explosion.BlockInteraction.DESTROY, list);
     }
 
-    @Environment(EnvType.CLIENT)
     public Explosion(Level level, @Nullable Entity entity, double d, double e, double f, float g, boolean bl, BlockInteraction blockInteraction, List<BlockPos> list) {
         this(level, entity, d, e, f, g, bl, blockInteraction);
         this.toBlow.addAll(list);
     }
 
-    @Environment(EnvType.CLIENT)
     public Explosion(Level level, @Nullable Entity entity, double d, double e, double f, float g, boolean bl, BlockInteraction blockInteraction) {
         this(level, entity, (DamageSource)null, (ExplosionDamageCalculator)null, d, e, f, g, bl, blockInteraction);
     }

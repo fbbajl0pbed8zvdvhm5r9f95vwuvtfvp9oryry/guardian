@@ -47,6 +47,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class Slime extends Mob implements Enemy {
     private static final EntityDataAccessor<Integer> ID_SIZE;
+    public static final int MIN_SIZE = 1;
+    public static final int MAX_SIZE = 127;
     public float targetSquish;
     public float squish;
     public float oSquish;
@@ -74,7 +76,7 @@ public class Slime extends Mob implements Enemy {
     }
 
     protected void setSize(int i, boolean bl) {
-        int j = Mth.clamp(i, 1, 127);
+        int j = Mth.clamp((int)i, (int)1, (int)127);
         this.entityData.set(ID_SIZE, j);
         this.reapplyPosition();
         this.refreshDimensions();

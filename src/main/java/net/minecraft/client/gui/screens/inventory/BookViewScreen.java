@@ -35,6 +35,9 @@ import net.minecraft.world.item.WrittenBookItem;
 
 @Environment(EnvType.CLIENT)
 public class BookViewScreen extends Screen {
+    public static final int PAGE_INDICATOR_TEXT_Y_OFFSET = 16;
+    public static final int PAGE_TEXT_X_OFFSET = 36;
+    public static final int PAGE_TEXT_Y_OFFSET = 30;
     public static final BookAccess EMPTY_ACCESS = new BookAccess() {
         public int getPageCount() {
             return 0;
@@ -45,6 +48,10 @@ public class BookViewScreen extends Screen {
         }
     };
     public static final ResourceLocation BOOK_LOCATION = new ResourceLocation("textures/gui/book.png");
+    protected static final int TEXT_WIDTH = 114;
+    protected static final int TEXT_HEIGHT = 128;
+    protected static final int IMAGE_WIDTH = 192;
+    protected static final int IMAGE_HEIGHT = 192;
     private BookAccess bookAccess;
     private int currentPage;
     private List<FormattedCharSequence> cachedPageComponents;
@@ -73,13 +80,13 @@ public class BookViewScreen extends Screen {
 
     public void setBookAccess(BookAccess bookAccess) {
         this.bookAccess = bookAccess;
-        this.currentPage = Mth.clamp(this.currentPage, 0, bookAccess.getPageCount());
+        this.currentPage = Mth.clamp((int)this.currentPage, (int)0, (int)bookAccess.getPageCount());
         this.updateButtonVisibility();
         this.cachedPage = -1;
     }
 
     public boolean setPage(int i) {
-        int j = Mth.clamp(i, 0, this.bookAccess.getPageCount() - 1);
+        int j = Mth.clamp((int)i, (int)0, (int)(this.bookAccess.getPageCount() - 1));
         if (j != this.currentPage) {
             this.currentPage = j;
             this.updateButtonVisibility();

@@ -38,6 +38,7 @@ import org.apache.logging.log4j.Logger;
 public class UpgradeData {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final UpgradeData EMPTY;
+    private static final String TAG_INDICES = "Indices";
     private static final Direction8[] DIRECTIONS;
     private final EnumSet<Direction8> sides;
     private final int[][] index;
@@ -120,7 +121,7 @@ public class UpgradeData {
 
                 for(int var24 = 0; var24 < var23; ++var24) {
                     Direction direction = var22[var24];
-                    mutableBlockPos.setWithOffset(blockPos, direction);
+                    mutableBlockPos.setWithOffset(blockPos, (Direction)direction);
                     blockState2 = updateState(blockState2, direction, level, blockPos, mutableBlockPos);
                 }
 
@@ -164,7 +165,7 @@ public class UpgradeData {
 
                     for(int var22 = 0; var22 < var21; ++var22) {
                         Direction direction = var20[var22];
-                        mutableBlockPos2.setWithOffset(mutableBlockPos, direction);
+                        mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)direction);
                         if (SectionPos.blockToSectionCoord(mutableBlockPos.getX()) == chunkPos.x && SectionPos.blockToSectionCoord(mutableBlockPos.getZ()) == chunkPos.z) {
                             blockState2 = updateState(blockState2, direction, levelAccessor, mutableBlockPos, mutableBlockPos2);
                         }
@@ -320,7 +321,7 @@ public class UpgradeData {
 
                         for(int var13 = 0; var13 < var12; ++var13) {
                             Direction direction = var11[var13];
-                            mutableBlockPos.setWithOffset(blockPos, direction);
+                            mutableBlockPos.setWithOffset(blockPos, (Direction)direction);
                             BlockState blockState2 = levelAccessor.getBlockState(mutableBlockPos);
                             if (blockState2.hasProperty(BlockStateProperties.DISTANCE) && (Integer)blockState.getValue(BlockStateProperties.DISTANCE) > i) {
                                 objectSet2.add(mutableBlockPos.immutable());

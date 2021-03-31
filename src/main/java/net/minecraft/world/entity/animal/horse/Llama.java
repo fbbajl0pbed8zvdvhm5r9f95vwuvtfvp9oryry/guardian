@@ -2,8 +2,6 @@ package net.minecraft.world.entity.animal.horse;
 
 import java.util.Iterator;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -58,6 +56,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
 public class Llama extends AbstractChestedHorse implements RangedAttackMob {
+    private static final int MAX_STRENGTH = 5;
+    private static final int VARIANTS = 4;
     private static final Ingredient FOOD_ITEMS;
     private static final EntityDataAccessor<Integer> DATA_STRENGTH_ID;
     private static final EntityDataAccessor<Integer> DATA_SWAG_ID;
@@ -72,7 +72,6 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         super(entityType, level);
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isTraderLlama() {
         return false;
     }
@@ -138,7 +137,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     public int getVariant() {
-        return Mth.clamp((Integer)this.entityData.get(DATA_VARIANT_ID), 0, 3);
+        return Mth.clamp((int)(Integer)this.entityData.get(DATA_VARIANT_ID), (int)0, (int)3);
     }
 
     public void setVariant(int i) {
@@ -444,7 +443,6 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         this.spit(livingEntity);
     }
 
-    @Environment(EnvType.CLIENT)
     public Vec3 getLeashOffset() {
         return new Vec3(0.0, 0.75 * (double)this.getEyeHeight(), (double)this.getBbWidth() * 0.5);
     }

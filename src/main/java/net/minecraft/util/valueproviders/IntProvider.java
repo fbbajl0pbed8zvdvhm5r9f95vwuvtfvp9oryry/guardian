@@ -1,0 +1,44 @@
+package net.minecraft.util.valueproviders;
+
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import java.util.Random;
+import java.util.function.Function;
+import net.minecraft.core.Registry;
+
+public abstract class IntProvider {
+    private static final Codec<Either<Integer, IntProvider>> CONSTANT_OR_DISPATCH_CODEC;
+    public static final Codec<IntProvider> CODEC;
+
+    public static Codec<IntProvider> codec(int i, int j) {
+        Function<IntProvider, DataResult<IntProvider>> function = (intProvider) -> {
+            if (intProvider.getMinValue() < i) {
+                return DataResult.error("Value provider too low: " + i + " [" + intProvider.getMinValue() + "-" + intProvider.getMaxValue() + "]");
+            } else {
+                return intProvider.getMaxValue() > j ? DataResult.error("Value provider too high: " + j + " [" + intProvider.getMinValue() + "-" + intProvider.getMaxValue() + "]") : DataResult.success(intProvider);
+            }
+        };
+        return CODEC.flatXmap(function, function);
+    }
+
+    public abstract int sample(Random var1);
+
+    public abstract int getMinValue();
+
+    public abstract int getMaxValue();
+
+    public abstract IntProviderType<?> getType();
+
+    static {
+        CONSTANT_OR_DISPATCH_CODEC = Codec.either(Codec.INT, Registry.INT_PROVIDER_TYPES.dispatch(IntProvider::getType, IntProviderType::codec));
+        CODEC = CONSTANT_OR_DISPATCH_CODEC.xmap((either) -> {
+            return (IntProvider)either.map(ConstantInt::of, (intProvider) -> {
+                return intProvider;
+            });
+        }, (intProvider) -> {
+            return intProvider.getType() == IntProviderType.CONSTANT ? Either.left(((ConstantInt)intProvider).getValue()) : Either.right(intProvider);
+        });
+    }
+}
+

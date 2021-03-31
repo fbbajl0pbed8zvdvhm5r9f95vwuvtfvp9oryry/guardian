@@ -23,6 +23,8 @@ public class ItemParser {
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM = new DynamicCommandExceptionType((object) -> {
         return new TranslatableComponent("argument.item.id.invalid", new Object[]{object});
     });
+    private static final char SYNTAX_START_NBT = '{';
+    private static final char SYNTAX_TAG = '#';
     private static final BiFunction<SuggestionsBuilder, TagCollection<Item>, CompletableFuture<Suggestions>> SUGGEST_NOTHING = (suggestionsBuilder, tagCollection) -> {
         return suggestionsBuilder.buildFuture();
     };

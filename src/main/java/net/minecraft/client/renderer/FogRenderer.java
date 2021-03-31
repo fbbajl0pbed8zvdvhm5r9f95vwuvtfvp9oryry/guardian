@@ -21,6 +21,8 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class FogRenderer {
+    private static final int WATER_FOG_DISTANCE = 192;
+    public static final float BIOME_FOG_TRANSITION_TIME = 5000.0F;
     private static float fogRed;
     private static float fogGreen;
     private static float fogBlue;
@@ -35,8 +37,8 @@ public class FogRenderer {
         float bb;
         float eb;
         float ab;
-        float hb;
-        float ib;
+        float kb;
+        float lb;
         if (fogType == FogType.WATER) {
             long l = Util.getMillis();
             gb = clientLevel.getBiome(new BlockPos(camera.getPosition())).getWaterFogColor();
@@ -79,8 +81,8 @@ public class FogRenderer {
             float u = 0.25F + 0.75F * (float)i / 32.0F;
             u = 1.0F - (float)Math.pow((double)u, 0.25);
             Vec3 vec3 = clientLevel.getSkyColor(camera.getPosition(), f);
-            hb = (float)vec3.x;
-            ib = (float)vec3.y;
+            kb = (float)vec3.x;
+            lb = (float)vec3.y;
             float x = (float)vec3.z;
             float y = Mth.clamp(Mth.cos(clientLevel.getTimeOfDay(f) * 6.2831855F) * 2.0F + 0.5F, 0.0F, 1.0F);
             BiomeManager biomeManager = clientLevel.getBiomeManager();
@@ -110,8 +112,8 @@ public class FogRenderer {
                 }
             }
 
-            fogRed += (hb - fogRed) * u;
-            fogGreen += (ib - fogGreen) * u;
+            fogRed += (kb - fogRed) * u;
+            fogGreen += (lb - fogGreen) * u;
             fogBlue += (x - fogBlue) * u;
             bb = clientLevel.getRainLevel(f);
             if (bb > 0.0F) {
@@ -161,24 +163,21 @@ public class FogRenderer {
         }
 
         if (fogType == FogType.WATER) {
-            hb = 0.0F;
             if (entity instanceof LocalPlayer) {
-                LocalPlayer localPlayer = (LocalPlayer)entity;
-                hb = localPlayer.getWaterVision();
+                kb = ((LocalPlayer)entity).getWaterVision();
+            } else {
+                kb = 1.0F;
             }
-
-            ib = Math.min(1.0F / fogRed, Math.min(1.0F / fogGreen, 1.0F / fogBlue));
-            fogRed = fogRed * (1.0F - hb) + fogRed * ib * hb;
-            fogGreen = fogGreen * (1.0F - hb) + fogGreen * ib * hb;
-            fogBlue = fogBlue * (1.0F - hb) + fogBlue * ib * hb;
         } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.NIGHT_VISION)) {
-            hb = GameRenderer.getNightVisionScale((LivingEntity)entity, f);
-            ib = Math.min(1.0F / fogRed, Math.min(1.0F / fogGreen, 1.0F / fogBlue));
-            fogRed = fogRed * (1.0F - hb) + fogRed * ib * hb;
-            fogGreen = fogGreen * (1.0F - hb) + fogGreen * ib * hb;
-            fogBlue = fogBlue * (1.0F - hb) + fogBlue * ib * hb;
+            kb = GameRenderer.getNightVisionScale((LivingEntity)entity, f);
+        } else {
+            kb = 0.0F;
         }
 
+        lb = Math.min(1.0F / fogRed, Math.min(1.0F / fogGreen, 1.0F / fogBlue));
+        fogRed = fogRed * (1.0F - kb) + fogRed * lb * kb;
+        fogGreen = fogGreen * (1.0F - kb) + fogGreen * lb * kb;
+        fogBlue = fogBlue * (1.0F - kb) + fogBlue * lb * kb;
         RenderSystem.clearColor(fogRed, fogGreen, fogBlue, 0.0F);
     }
 
@@ -191,10 +190,10 @@ public class FogRenderer {
         Entity entity = camera.getEntity();
         float z;
         if (fogType == FogType.WATER) {
-            z = f;
-            LocalPlayer localPlayer = (LocalPlayer)entity;
+            z = 192.0F;
             if (entity instanceof LocalPlayer) {
-                z = f * Math.max(0.25F, localPlayer.getWaterVision());
+                LocalPlayer localPlayer = (LocalPlayer)entity;
+                z *= Math.max(0.25F, localPlayer.getWaterVision());
                 Biome biome = localPlayer.level.getBiome(localPlayer.blockPosition());
                 if (biome.getBiomeCategory() == Biome.BiomeCategory.SWAMP) {
                     z *= 0.85F;

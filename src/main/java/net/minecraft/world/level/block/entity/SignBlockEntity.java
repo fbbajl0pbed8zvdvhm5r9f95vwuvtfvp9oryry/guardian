@@ -3,8 +3,6 @@ package net.minecraft.world.level.block.entity;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.function.Function;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -26,6 +24,7 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 public class SignBlockEntity extends BlockEntity {
+    public static final int LINES = 4;
     private static final String[] RAW_TEXT_FIELD_NAMES = new String[]{"Text1", "Text2", "Text3", "Text4"};
     private static final String[] FILTERED_TEXT_FIELD_NAMES = new String[]{"FilteredText1", "FilteredText2", "FilteredText3", "FilteredText4"};
     private final Component[] messages;
@@ -34,7 +33,6 @@ public class SignBlockEntity extends BlockEntity {
     private Player playerWhoMayEdit;
     @Nullable
     private FormattedCharSequence[] renderMessages;
-    @Environment(EnvType.CLIENT)
     private boolean renderMessagedFiltered;
     private DyeColor color;
     private boolean hasGlowingText;
@@ -110,7 +108,6 @@ public class SignBlockEntity extends BlockEntity {
         return TextComponent.EMPTY;
     }
 
-    @Environment(EnvType.CLIENT)
     public Component getMessage(int i, boolean bl) {
         return this.getMessages(bl)[i];
     }
@@ -125,7 +122,6 @@ public class SignBlockEntity extends BlockEntity {
         this.renderMessages = null;
     }
 
-    @Environment(EnvType.CLIENT)
     public FormattedCharSequence[] getRenderMessages(boolean bl, Function<Component, FormattedCharSequence> function) {
         if (this.renderMessages == null || this.renderMessagedFiltered != bl) {
             this.renderMessagedFiltered = bl;
@@ -160,17 +156,16 @@ public class SignBlockEntity extends BlockEntity {
         return this.isEditable;
     }
 
-    public void setAllowedPlayerEditor(Player player) {
-        this.playerWhoMayEdit = player;
-    }
-
-    @Environment(EnvType.CLIENT)
     public void setEditable(boolean bl) {
         this.isEditable = bl;
         if (!bl) {
             this.playerWhoMayEdit = null;
         }
 
+    }
+
+    public void setAllowedPlayerEditor(Player player) {
+        this.playerWhoMayEdit = player;
     }
 
     public Player getPlayerWhoMayEdit() {

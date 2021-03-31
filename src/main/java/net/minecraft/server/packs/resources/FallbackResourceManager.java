@@ -15,8 +15,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -38,7 +36,6 @@ public class FallbackResourceManager implements ResourceManager {
         this.fallbacks.add(packResources);
     }
 
-    @Environment(EnvType.CLIENT)
     public Set<String> getNamespaces() {
         return ImmutableSet.of(this.namespace);
     }
@@ -67,12 +64,6 @@ public class FallbackResourceManager implements ResourceManager {
         throw new FileNotFoundException(resourceLocation.toString());
     }
 
-    protected InputStream getWrappedResource(ResourceLocation resourceLocation, PackResources packResources) throws IOException {
-        InputStream inputStream = packResources.getResource(this.type, resourceLocation);
-        return (InputStream)(LOGGER.isDebugEnabled() ? new LeakedResourceWarningInputStream(inputStream, resourceLocation, packResources.getName()) : inputStream);
-    }
-
-    @Environment(EnvType.CLIENT)
     public boolean hasResource(ResourceLocation resourceLocation) {
         if (!this.isValidLocation(resourceLocation)) {
             return false;
@@ -86,6 +77,11 @@ public class FallbackResourceManager implements ResourceManager {
 
             return false;
         }
+    }
+
+    protected InputStream getWrappedResource(ResourceLocation resourceLocation, PackResources packResources) throws IOException {
+        InputStream inputStream = packResources.getResource(this.type, resourceLocation);
+        return (InputStream)(LOGGER.isDebugEnabled() ? new LeakedResourceWarningInputStream(inputStream, resourceLocation, packResources.getName()) : inputStream);
     }
 
     private void validateLocation(ResourceLocation resourceLocation) throws IOException {
@@ -132,7 +128,6 @@ public class FallbackResourceManager implements ResourceManager {
         return list;
     }
 
-    @Environment(EnvType.CLIENT)
     public Stream<PackResources> listPacks() {
         return this.fallbacks.stream();
     }

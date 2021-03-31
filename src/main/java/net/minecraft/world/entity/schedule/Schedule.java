@@ -8,6 +8,8 @@ import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
 
 public class Schedule {
+    public static final int WORK_START_TIME = 2000;
+    public static final int TOTAL_WORK_TIME = 7000;
     public static final Schedule EMPTY;
     public static final Schedule SIMPLE;
     public static final Schedule VILLAGER_BABY;

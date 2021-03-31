@@ -77,6 +77,14 @@ public abstract class LootPoolEntryContainer implements ComposableEntryContainer
             return new AlternativesEntry.Builder(new Builder[]{this, builder});
         }
 
+        public EntryGroup.Builder append(Builder<?> builder) {
+            return new EntryGroup.Builder(new Builder[]{this, builder});
+        }
+
+        public SequentialEntry.Builder then(Builder<?> builder) {
+            return new SequentialEntry.Builder(new Builder[]{this, builder});
+        }
+
         public abstract LootPoolEntryContainer build();
     }
 }
