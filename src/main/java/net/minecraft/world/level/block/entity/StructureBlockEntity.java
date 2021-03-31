@@ -6,8 +6,6 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -33,6 +31,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 public class StructureBlockEntity extends BlockEntity {
+    private static final int SCAN_CORNER_BLOCKS_RANGE = 5;
+    public static final int MAX_OFFSET_PER_AXIS = 48;
+    public static final int MAX_SIZE_PER_AXIS = 48;
+    public static final String AUTHOR_TAG = "author";
     private ResourceLocation structureName;
     private String author = "";
     private String metaData = "";
@@ -181,7 +183,6 @@ public class StructureBlockEntity extends BlockEntity {
         this.author = livingEntity.getName().getString();
     }
 
-    @Environment(EnvType.CLIENT)
     public BlockPos getStructurePos() {
         return this.structurePos;
     }
@@ -198,13 +199,12 @@ public class StructureBlockEntity extends BlockEntity {
         this.structureSize = vec3i;
     }
 
-    public void setMirror(Mirror mirror) {
-        this.mirror = mirror;
-    }
-
-    @Environment(EnvType.CLIENT)
     public Mirror getMirror() {
         return this.mirror;
+    }
+
+    public void setMirror(Mirror mirror) {
+        this.mirror = mirror;
     }
 
     public Rotation getRotation() {
@@ -215,7 +215,6 @@ public class StructureBlockEntity extends BlockEntity {
         this.rotation = rotation;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getMetaData() {
         return this.metaData;
     }
@@ -236,16 +235,14 @@ public class StructureBlockEntity extends BlockEntity {
         }
     }
 
-    public void setIgnoreEntities(boolean bl) {
-        this.ignoreEntities = bl;
-    }
-
-    @Environment(EnvType.CLIENT)
     public boolean isIgnoreEntities() {
         return this.ignoreEntities;
     }
 
-    @Environment(EnvType.CLIENT)
+    public void setIgnoreEntities(boolean bl) {
+        this.ignoreEntities = bl;
+    }
+
     public float getIntegrity() {
         return this.integrity;
     }
@@ -254,13 +251,12 @@ public class StructureBlockEntity extends BlockEntity {
         this.integrity = f;
     }
 
-    public void setSeed(long l) {
-        this.seed = l;
-    }
-
-    @Environment(EnvType.CLIENT)
     public long getSeed() {
         return this.seed;
+    }
+
+    public void setSeed(long l) {
+        this.seed = l;
     }
 
     public boolean detectSize() {
@@ -276,12 +272,12 @@ public class StructureBlockEntity extends BlockEntity {
         return calculateEnclosingBoundingBox(blockPos, stream)
             .filter(
                 boundingBox -> {
-                    int ix = boundingBox.x1 - boundingBox.x0;
-                    int j = boundingBox.y1 - boundingBox.y0;
-                    int k = boundingBox.z1 - boundingBox.z0;
+                    int ix = boundingBox.maxX() - boundingBox.minX();
+                    int j = boundingBox.maxY() - boundingBox.minY();
+                    int k = boundingBox.maxZ() - boundingBox.minZ();
                     if (ix > 1 && j > 1 && k > 1) {
                         this.structurePos = new BlockPos(
-                            boundingBox.x0 - blockPos.getX() + 1, boundingBox.y0 - blockPos.getY() + 1, boundingBox.z0 - blockPos.getZ() + 1
+                            boundingBox.minX() - blockPos.getX() + 1, boundingBox.minY() - blockPos.getY() + 1, boundingBox.minZ() - blockPos.getZ() + 1
                         );
                         this.structureSize = new Vec3i(ix - 1, j - 1, k - 1);
                         this.setChanged();
@@ -449,16 +445,14 @@ public class StructureBlockEntity extends BlockEntity {
         this.powered = bl;
     }
 
-    public void setShowAir(boolean bl) {
-        this.showAir = bl;
-    }
-
-    @Environment(EnvType.CLIENT)
     public boolean getShowAir() {
         return this.showAir;
     }
 
-    @Environment(EnvType.CLIENT)
+    public void setShowAir(boolean bl) {
+        this.showAir = bl;
+    }
+
     public boolean getShowBoundingBox() {
         return this.showBoundingBox;
     }

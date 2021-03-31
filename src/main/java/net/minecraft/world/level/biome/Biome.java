@@ -14,8 +14,6 @@ import java.util.Random;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
@@ -90,6 +88,7 @@ public final class Biome {
     private static final PerlinSimplexNoise TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(1234L), ImmutableList.of(0));
     private static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(3456L), ImmutableList.of(-2, -1, 0));
     public static final PerlinSimplexNoise BIOME_INFO_NOISE = new PerlinSimplexNoise(new WorldgenRandom(2345L), ImmutableList.of(0));
+    private static final int TEMPERATURE_CACHE_SIZE = 1024;
     private final Biome.ClimateSettings climateSettings;
     private final BiomeGenerationSettings generationSettings;
     private final MobSpawnSettings mobSettings;
@@ -125,7 +124,6 @@ public final class Biome {
         this.specialEffects = biomeSpecialEffects;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getSkyColor() {
         return this.specialEffects.getSkyColor();
     }
@@ -295,42 +293,37 @@ public final class Biome {
         }
     }
 
-    public void buildSurfaceAt(
-        Random random, ChunkAccess chunkAccess, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, long m
-    ) {
-        ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder = this.generationSettings.getSurfaceBuilder().get();
-        configuredSurfaceBuilder.initNoise(m);
-        configuredSurfaceBuilder.apply(random, chunkAccess, this, i, j, k, d, blockState, blockState2, l, m);
-    }
-
-    @Environment(EnvType.CLIENT)
     public int getFogColor() {
         return this.specialEffects.getFogColor();
     }
 
-    @Environment(EnvType.CLIENT)
     public int getGrassColor(double d, double e) {
         int i = this.specialEffects.getGrassColorOverride().orElseGet(this::getGrassColorFromTexture);
         return this.specialEffects.getGrassColorModifier().modifyColor(d, e, i);
     }
 
-    @Environment(EnvType.CLIENT)
     private int getGrassColorFromTexture() {
         double d = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
         double e = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
         return GrassColor.get(d, e);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getFoliageColor() {
         return this.specialEffects.getFoliageColorOverride().orElseGet(this::getFoliageColorFromTexture);
     }
 
-    @Environment(EnvType.CLIENT)
     private int getFoliageColorFromTexture() {
         double d = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
         double e = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
         return FoliageColor.get(d, e);
+    }
+
+    public void buildSurfaceAt(
+        Random random, ChunkAccess chunkAccess, int i, int j, int k, double d, BlockState blockState, BlockState blockState2, int l, long m
+    ) {
+        ConfiguredSurfaceBuilder<?> configuredSurfaceBuilder = this.generationSettings.getSurfaceBuilder().get();
+        configuredSurfaceBuilder.initNoise(m);
+        configuredSurfaceBuilder.apply(random, chunkAccess, this, i, j, k, d, blockState, blockState2, l, m);
     }
 
     public final float getDepth() {
@@ -353,43 +346,36 @@ public final class Biome {
         return this.specialEffects;
     }
 
-    public final Biome.BiomeCategory getBiomeCategory() {
-        return this.biomeCategory;
-    }
-
-    @Environment(EnvType.CLIENT)
     public final int getWaterColor() {
         return this.specialEffects.getWaterColor();
     }
 
-    @Environment(EnvType.CLIENT)
     public final int getWaterFogColor() {
         return this.specialEffects.getWaterFogColor();
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<AmbientParticleSettings> getAmbientParticle() {
         return this.specialEffects.getAmbientParticleSettings();
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<SoundEvent> getAmbientLoop() {
         return this.specialEffects.getAmbientLoopSoundEvent();
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<AmbientMoodSettings> getAmbientMood() {
         return this.specialEffects.getAmbientMoodSettings();
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<AmbientAdditionsSettings> getAmbientAdditions() {
         return this.specialEffects.getAmbientAdditionsSettings();
     }
 
-    @Environment(EnvType.CLIENT)
     public Optional<Music> getBackgroundMusic() {
         return this.specialEffects.getBackgroundMusic();
+    }
+
+    public final Biome.BiomeCategory getBiomeCategory() {
+        return this.biomeCategory;
     }
 
     @Override

@@ -1,9 +1,7 @@
 package net.minecraft.util;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public class FrameTimer {
+    public static final int LOGGING_LENGTH = 240;
     private final long[] loggedTimes = new long[240];
     private int logStart;
     private int logLength;
@@ -24,18 +22,32 @@ public class FrameTimer {
         }
     }
 
-    @Environment(EnvType.CLIENT)
+    public long getAverageDuration(int i) {
+        int j = (this.logStart + i) % 240;
+        int k = this.logStart;
+        long l = 0L;
+
+        while (k != j) {
+            l += this.loggedTimes[k];
+            k++;
+        }
+
+        return l / i;
+    }
+
+    public int scaleAverageDurationTo(int i, int j) {
+        return this.scaleSampleTo(this.getAverageDuration(i), j, 60);
+    }
+
     public int scaleSampleTo(long l, int i, int j) {
         double d = (double)l / (1000000000L / j);
         return (int)(d * i);
     }
 
-    @Environment(EnvType.CLIENT)
     public int getLogStart() {
         return this.logStart;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getLogEnd() {
         return this.logEnd;
     }
@@ -44,7 +56,6 @@ public class FrameTimer {
         return i % 240;
     }
 
-    @Environment(EnvType.CLIENT)
     public long[] getLog() {
         return this.loggedTimes;
     }

@@ -73,6 +73,11 @@ public abstract class VerticalAnchor {
         public int resolveY(WorldGenerationContext worldGenerationContext) {
             return worldGenerationContext.getMinGenY() + this.value();
         }
+
+        @Override
+        public String toString() {
+            return this.value() + " above bottom";
+        }
     }
 
     static final class Absolute extends VerticalAnchor {
@@ -89,6 +94,11 @@ public abstract class VerticalAnchor {
         public int resolveY(WorldGenerationContext worldGenerationContext) {
             return this.value();
         }
+
+        @Override
+        public String toString() {
+            return this.value() + " absolute";
+        }
     }
 
     static final class BelowTop extends VerticalAnchor {
@@ -104,6 +114,11 @@ public abstract class VerticalAnchor {
         @Override
         public int resolveY(WorldGenerationContext worldGenerationContext) {
             return worldGenerationContext.getGenDepth() - 1 + worldGenerationContext.getMinGenY() - this.value();
+        }
+
+        @Override
+        public String toString() {
+            return this.value() + " below top";
         }
     }
 }

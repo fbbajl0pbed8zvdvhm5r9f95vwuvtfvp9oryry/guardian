@@ -50,6 +50,33 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_BANNER_PATTERN;
     }
 
+    public static SetBannerPatternFunction.Builder setBannerPattern(boolean bl) {
+        return new SetBannerPatternFunction.Builder(bl);
+    }
+
+    public static class Builder extends LootItemConditionalFunction.Builder<SetBannerPatternFunction.Builder> {
+        private final ImmutableList.Builder<Pair<BannerPattern, DyeColor>> patterns = ImmutableList.builder();
+        private final boolean append;
+
+        private Builder(boolean bl) {
+            this.append = bl;
+        }
+
+        protected SetBannerPatternFunction.Builder getThis() {
+            return this;
+        }
+
+        @Override
+        public LootItemFunction build() {
+            return new SetBannerPatternFunction(this.getConditions(), this.patterns.build(), this.append);
+        }
+
+        public SetBannerPatternFunction.Builder addPattern(BannerPattern bannerPattern, DyeColor dyeColor) {
+            this.patterns.add(Pair.of(bannerPattern, dyeColor));
+            return this;
+        }
+    }
+
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetBannerPatternFunction> {
         public void serialize(JsonObject jsonObject, SetBannerPatternFunction setBannerPatternFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, setBannerPatternFunction, jsonSerializationContext);

@@ -26,5 +26,10 @@ public class EmptyTickList<T> implements TickList<T> {
     public boolean willTickThisTick(BlockPos blockPos, T object) {
         return false;
     }
+
+    @Override
+    public int size() {
+        return 0;
+    }
 }
 

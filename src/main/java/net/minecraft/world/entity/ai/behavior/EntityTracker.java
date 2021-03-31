@@ -37,6 +37,10 @@ public class EntityTracker implements PositionTracker {
         return this.entity.isAlive() && optional.isPresent() && optional.get().contains(this.entity);
     }
 
+    public Entity getEntity() {
+        return this.entity;
+    }
+
     @Override
     public String toString() {
         return "EntityTracker for " + this.entity;

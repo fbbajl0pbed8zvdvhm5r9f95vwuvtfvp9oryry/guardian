@@ -14,6 +14,14 @@ public final class ModelLayerLocation {
         this.layer = string;
     }
 
+    public ResourceLocation getModel() {
+        return this.model;
+    }
+
+    public String getLayer() {
+        return this.layer;
+    }
+
     @Override
     public boolean equals(Object object) {
         if (this == object) {

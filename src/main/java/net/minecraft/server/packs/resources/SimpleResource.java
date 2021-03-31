@@ -7,8 +7,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.util.GsonHelper;
@@ -19,9 +17,7 @@ public class SimpleResource implements Resource {
     private final ResourceLocation location;
     private final InputStream resourceStream;
     private final InputStream metadataStream;
-    @Environment(EnvType.CLIENT)
     private boolean triedMetadata;
-    @Environment(EnvType.CLIENT)
     private JsonObject metadata;
 
     public SimpleResource(String string, ResourceLocation resourceLocation, InputStream inputStream, @Nullable InputStream inputStream2) {
@@ -31,7 +27,6 @@ public class SimpleResource implements Resource {
         this.metadataStream = inputStream2;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public ResourceLocation getLocation() {
         return this.location;
@@ -43,17 +38,11 @@ public class SimpleResource implements Resource {
     }
 
     @Override
-    public String getSourceName() {
-        return this.sourceName;
-    }
-
-    @Environment(EnvType.CLIENT)
     public boolean hasMetadata() {
         return this.metadataStream != null;
     }
 
     @Nullable
-    @Environment(EnvType.CLIENT)
     @Override
     public <T> T getMetadata(MetadataSectionSerializer<T> metadataSectionSerializer) {
         if (!this.hasMetadata()) {
@@ -78,6 +67,11 @@ public class SimpleResource implements Resource {
 
         String string = metadataSectionSerializer.getMetadataSectionName();
         return this.metadata.has(string) ? metadataSectionSerializer.fromJson(GsonHelper.getAsJsonObject(this.metadata, string)) : null;
+    }
+
+    @Override
+    public String getSourceName() {
+        return this.sourceName;
     }
 
     @Override

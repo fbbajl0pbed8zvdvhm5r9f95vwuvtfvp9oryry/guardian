@@ -48,11 +48,7 @@ public class SwordItem extends TieredItem implements Vanishable {
         }
 
         Material material = blockState.getMaterial();
-        return material != Material.PLANT
-                && material != Material.REPLACEABLE_PLANT
-                && material != Material.CORAL
-                && !blockState.is(BlockTags.LEAVES)
-                && material != Material.VEGETABLE
+        return material != Material.PLANT && material != Material.REPLACEABLE_PLANT && !blockState.is(BlockTags.LEAVES) && material != Material.VEGETABLE
             ? 1.0F
             : 1.5F;
     }

@@ -24,6 +24,7 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final Map<DimensionType, Map<String, BoundingBox>> postMainBoxes = Maps.newIdentityHashMap();
     private final Map<DimensionType, Map<String, BoundingBox>> postPiecesBoxes = Maps.newIdentityHashMap();
     private final Map<DimensionType, Map<String, Boolean>> startPiecesMap = Maps.newIdentityHashMap();
+    private static final int MAX_RENDER_DIST = 500;
 
     public StructureRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -42,12 +43,12 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                     LevelRenderer.renderLineBox(
                         poseStack,
                         vertexConsumer,
-                        boundingBox.x0 - d,
-                        boundingBox.y0 - e,
-                        boundingBox.z0 - f,
-                        boundingBox.x1 + 1 - d,
-                        boundingBox.y1 + 1 - e,
-                        boundingBox.z1 + 1 - f,
+                        boundingBox.minX() - d,
+                        boundingBox.minY() - e,
+                        boundingBox.minZ() - f,
+                        boundingBox.maxX() + 1 - d,
+                        boundingBox.maxY() + 1 - e,
+                        boundingBox.maxZ() + 1 - f,
                         1.0F,
                         1.0F,
                         1.0F,
@@ -70,12 +71,12 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                         LevelRenderer.renderLineBox(
                             poseStack,
                             vertexConsumer,
-                            boundingBox2.x0 - d,
-                            boundingBox2.y0 - e,
-                            boundingBox2.z0 - f,
-                            boundingBox2.x1 + 1 - d,
-                            boundingBox2.y1 + 1 - e,
-                            boundingBox2.z1 + 1 - f,
+                            boundingBox2.minX() - d,
+                            boundingBox2.minY() - e,
+                            boundingBox2.minZ() - f,
+                            boundingBox2.maxX() + 1 - d,
+                            boundingBox2.maxY() + 1 - e,
+                            boundingBox2.maxZ() + 1 - f,
                             0.0F,
                             1.0F,
                             0.0F,
@@ -88,12 +89,12 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
                         LevelRenderer.renderLineBox(
                             poseStack,
                             vertexConsumer,
-                            boundingBox2.x0 - d,
-                            boundingBox2.y0 - e,
-                            boundingBox2.z0 - f,
-                            boundingBox2.x1 + 1 - d,
-                            boundingBox2.y1 + 1 - e,
-                            boundingBox2.z1 + 1 - f,
+                            boundingBox2.minX() - d,
+                            boundingBox2.minY() - e,
+                            boundingBox2.minZ() - f,
+                            boundingBox2.maxX() + 1 - d,
+                            boundingBox2.maxY() + 1 - e,
+                            boundingBox2.maxZ() + 1 - f,
                             0.0F,
                             0.0F,
                             1.0F,
