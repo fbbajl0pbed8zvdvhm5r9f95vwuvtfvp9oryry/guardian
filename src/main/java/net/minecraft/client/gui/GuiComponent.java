@@ -124,8 +124,16 @@ public abstract class GuiComponent {
         font.drawShadow(poseStack, formattedCharSequence, i - font.width(formattedCharSequence) / 2, j, k);
     }
 
+    public static void drawCenteredString(PoseStack poseStack, Font font, FormattedCharSequence formattedCharSequence, int i, int j, int k) {
+        font.drawShadow(poseStack, formattedCharSequence, i - font.width(formattedCharSequence) / 2, j, k);
+    }
+
     public static void drawString(PoseStack poseStack, Font font, String string, int i, int j, int k) {
         font.drawShadow(poseStack, string, i, j, k);
+    }
+
+    public static void drawString(PoseStack poseStack, Font font, FormattedCharSequence formattedCharSequence, int i, int j, int k) {
+        font.drawShadow(poseStack, formattedCharSequence, i, j, k);
     }
 
     public static void drawString(PoseStack poseStack, Font font, Component component, int i, int j, int k) {

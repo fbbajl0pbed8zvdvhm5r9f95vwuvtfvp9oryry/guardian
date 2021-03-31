@@ -12,8 +12,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -30,6 +28,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public abstract class AbstractContainerMenu {
+    public static final int SLOT_CLICKED_OUTSIDE = -999;
+    public static final int QUICKCRAFT_TYPE_CHARITABLE = 0;
+    public static final int QUICKCRAFT_TYPE_GREEDY = 1;
+    public static final int QUICKCRAFT_TYPE_CLONE = 2;
+    public static final int QUICKCRAFT_HEADER_START = 0;
+    public static final int QUICKCRAFT_HEADER_CONTINUE = 1;
+    public static final int QUICKCRAFT_HEADER_END = 2;
+    public static final int CARRIED_SLOT_SIZE = Integer.MAX_VALUE;
     private final NonNullList<ItemStack> lastSlots = NonNullList.create();
     public final NonNullList<Slot> slots = NonNullList.create();
     private final List<DataSlot> dataSlots = Lists.newArrayList();
@@ -135,12 +141,10 @@ public abstract class AbstractContainerMenu {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public void removeSlotListener(ContainerListener containerListener) {
         this.containerListeners.remove(containerListener);
     }
 
-    @Environment(EnvType.CLIENT)
     public NonNullList<ItemStack> getItems() {
         NonNullList<ItemStack> nonNullList = NonNullList.create();
 
@@ -520,7 +524,6 @@ public abstract class AbstractContainerMenu {
         this.getSlot(i).set(itemStack);
     }
 
-    @Environment(EnvType.CLIENT)
     public void setAll(List<ItemStack> list) {
         for (int i = 0; i < list.size(); i++) {
             this.getSlot(i).set(list.get(i));
@@ -608,17 +611,16 @@ public abstract class AbstractContainerMenu {
         return i & 3;
     }
 
+    public static int getQuickcraftMask(int i, int j) {
+        return i & 3 | (j & 3) << 2;
+    }
+
     public static boolean isValidQuickcraftType(int i, Player player) {
         if (i == 0) {
             return true;
         } else {
             return i == 1 ? true : i == 2 && player.getAbilities().instabuild;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static int getQuickcraftMask(int i, int j) {
-        return i & 3 | (j & 3) << 2;
     }
 
     protected void resetQuickCraft() {
@@ -704,7 +706,6 @@ public abstract class AbstractContainerMenu {
             Slot slot2 = this.slots.get(j);
             Integer integer = table.get(slot2.container, slot2.getContainerSlot());
             if (integer != null) {
-                this.lastSlots.set(j, abstractContainerMenu.lastSlots.get(integer));
                 this.remoteSlots.set(j, abstractContainerMenu.remoteSlots.get(integer));
             }
         }

@@ -15,8 +15,6 @@ import java.util.concurrent.Executor;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -52,7 +50,6 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Set<String> getNamespaces() {
         return this.namespaces;
@@ -69,6 +66,12 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     }
 
     @Override
+    public boolean hasResource(ResourceLocation resourceLocation) {
+        ResourceManager resourceManager = this.namespacedPacks.get(resourceLocation.getNamespace());
+        return resourceManager != null ? resourceManager.hasResource(resourceLocation) : false;
+    }
+
+    @Override
     public List<Resource> getResources(ResourceLocation resourceLocation) throws IOException {
         ResourceManager resourceManager = this.namespacedPacks.get(resourceLocation.getNamespace());
         if (resourceManager != null) {
@@ -76,13 +79,6 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         } else {
             throw new FileNotFoundException(resourceLocation.toString());
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean hasResource(ResourceLocation resourceLocation) {
-        ResourceManager resourceManager = this.namespacedPacks.get(resourceLocation.getNamespace());
-        return resourceManager != null ? resourceManager.hasResource(resourceLocation) : false;
     }
 
     @Override
@@ -136,7 +132,6 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
             : SimpleReloadInstance.of(this, Lists.newArrayList(this.listeners), executor, executor2, completableFuture);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Stream<PackResources> listPacks() {
         return this.packs.stream();
@@ -157,19 +152,16 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
             return this.failedFuture;
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
         public float getActualProgress() {
             return 0.0F;
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
         public boolean isDone() {
             return true;
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
         public void checkExceptions() {
             throw this.exception;
@@ -184,7 +176,6 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
             this.pack = packResources;
         }
 
-        @Environment(EnvType.CLIENT)
         public PackResources getPack() {
             return this.pack;
         }

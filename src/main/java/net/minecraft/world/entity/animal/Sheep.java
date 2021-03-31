@@ -6,8 +6,6 @@ import java.util.Map;
 import java.util.Random;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -63,6 +61,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class Sheep extends Animal implements Shearable {
+    private static final int EAT_ANIMATION_TICKS = 40;
     private static final EntityDataAccessor<Byte> DATA_WOOL_ID = SynchedEntityData.defineId(Sheep.class, EntityDataSerializers.BYTE);
     private static final Map<DyeColor, ItemLike> ITEM_BY_DYE = Util.make(Maps.newEnumMap(DyeColor.class), enumMap -> {
         enumMap.put(DyeColor.WHITE, Blocks.WHITE_WOOL);
@@ -98,7 +97,6 @@ public class Sheep extends Animal implements Shearable {
         return new float[]{fs[0] * 0.75F, fs[1] * 0.75F, fs[2] * 0.75F};
     }
 
-    @Environment(EnvType.CLIENT)
     public static float[] getColorArray(DyeColor dyeColor) {
         return COLORARRAY_BY_COLOR.get(dyeColor);
     }
@@ -190,6 +188,34 @@ public class Sheep extends Animal implements Shearable {
     }
 
     @Override
+    public void handleEntityEvent(byte b) {
+        if (b == 10) {
+            this.eatAnimationTick = 40;
+        } else {
+            super.handleEntityEvent(b);
+        }
+    }
+
+    public float getHeadEatPositionScale(float f) {
+        if (this.eatAnimationTick <= 0) {
+            return 0.0F;
+        } else if (this.eatAnimationTick >= 4 && this.eatAnimationTick <= 36) {
+            return 1.0F;
+        } else {
+            return this.eatAnimationTick < 4 ? (this.eatAnimationTick - f) / 4.0F : -(this.eatAnimationTick - 40 - f) / 4.0F;
+        }
+    }
+
+    public float getHeadEatAngleScale(float f) {
+        if (this.eatAnimationTick > 4 && this.eatAnimationTick <= 36) {
+            float g = (this.eatAnimationTick - 4 - f) / 32.0F;
+            return (float) (Math.PI / 5) + 0.21991149F * Mth.sin(g * 28.7F);
+        } else {
+            return this.eatAnimationTick > 0 ? (float) (Math.PI / 5) : this.xRot * (float) (Math.PI / 180.0);
+        }
+    }
+
+    @Override
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         if (itemStack.is(Items.SHEARS)) {
@@ -203,37 +229,6 @@ public class Sheep extends Animal implements Shearable {
             }
         } else {
             return super.mobInteract(player, interactionHand);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 10) {
-            this.eatAnimationTick = 40;
-        } else {
-            super.handleEntityEvent(b);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getHeadEatPositionScale(float f) {
-        if (this.eatAnimationTick <= 0) {
-            return 0.0F;
-        } else if (this.eatAnimationTick >= 4 && this.eatAnimationTick <= 36) {
-            return 1.0F;
-        } else {
-            return this.eatAnimationTick < 4 ? (this.eatAnimationTick - f) / 4.0F : -(this.eatAnimationTick - 40 - f) / 4.0F;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getHeadEatAngleScale(float f) {
-        if (this.eatAnimationTick > 4 && this.eatAnimationTick <= 36) {
-            float g = (this.eatAnimationTick - 4 - f) / 32.0F;
-            return (float) (Math.PI / 5) + 0.21991149F * Mth.sin(g * 28.7F);
-        } else {
-            return this.eatAnimationTick > 0 ? (float) (Math.PI / 5) : this.xRot * (float) (Math.PI / 180.0);
         }
     }
 
