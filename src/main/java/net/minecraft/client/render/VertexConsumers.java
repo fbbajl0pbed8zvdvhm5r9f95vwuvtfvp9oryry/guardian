@@ -2,11 +2,24 @@ package net.minecraft.client.render;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4720$class_6189;
 
 @Environment(EnvType.CLIENT)
 public class VertexConsumers {
+    public static VertexConsumer method_35668() {
+        throw new IllegalArgumentException();
+    }
+
+    public static VertexConsumer method_35669(VertexConsumer vertexConsumer) {
+        return vertexConsumer;
+    }
+
     public static VertexConsumer dual(VertexConsumer first, VertexConsumer second) {
         return new VertexConsumers.Dual(first, second);
+    }
+
+    public static VertexConsumer method_35670(VertexConsumer... vertexConsumers) {
+        return new class_4720$class_6189(vertexConsumers);
     }
 
     @Environment(EnvType.CLIENT)
@@ -90,6 +103,18 @@ public class VertexConsumers {
         public void next() {
             this.first.next();
             this.second.next();
+        }
+
+        @Override
+        public void fixedColor(int i, int j, int k, int l) {
+            this.first.fixedColor(i, j, k, l);
+            this.second.fixedColor(i, j, k, l);
+        }
+
+        @Override
+        public void method_35666() {
+            this.first.method_35666();
+            this.second.method_35666();
         }
     }
 }

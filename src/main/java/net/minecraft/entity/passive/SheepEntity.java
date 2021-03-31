@@ -6,8 +6,6 @@ import java.util.Map;
 import java.util.Random;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
@@ -62,6 +60,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
 public class SheepEntity extends AnimalEntity implements Shearable {
+    private static final int field_30371 = 40;
     private static final TrackedData<Byte> COLOR = DataTracker.registerData(SheepEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final Map<DyeColor, ItemConvertible> DROPS = Util.make(Maps.newEnumMap(DyeColor.class), enumMap -> {
         enumMap.put(DyeColor.WHITE, Blocks.WHITE_WOOL);
@@ -97,7 +96,6 @@ public class SheepEntity extends AnimalEntity implements Shearable {
         return new float[]{fs[0] * 0.75F, fs[1] * 0.75F, fs[2] * 0.75F};
     }
 
-    @Environment(EnvType.CLIENT)
     public static float[] getRgbColor(DyeColor dyeColor) {
         return COLORS.get(dyeColor);
     }
@@ -189,6 +187,34 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     }
 
     @Override
+    public void handleStatus(byte status) {
+        if (status == 10) {
+            this.eatGrassTimer = 40;
+        } else {
+            super.handleStatus(status);
+        }
+    }
+
+    public float getNeckAngle(float delta) {
+        if (this.eatGrassTimer <= 0) {
+            return 0.0F;
+        } else if (this.eatGrassTimer >= 4 && this.eatGrassTimer <= 36) {
+            return 1.0F;
+        } else {
+            return this.eatGrassTimer < 4 ? (this.eatGrassTimer - delta) / 4.0F : -(this.eatGrassTimer - 40 - delta) / 4.0F;
+        }
+    }
+
+    public float getHeadAngle(float delta) {
+        if (this.eatGrassTimer > 4 && this.eatGrassTimer <= 36) {
+            float f = (this.eatGrassTimer - 4 - delta) / 32.0F;
+            return (float) (Math.PI / 5) + 0.21991149F * MathHelper.sin(f * 28.7F);
+        } else {
+            return this.eatGrassTimer > 0 ? (float) (Math.PI / 5) : this.pitch * (float) (Math.PI / 180.0);
+        }
+    }
+
+    @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         if (itemStack.isOf(Items.SHEARS)) {
@@ -202,37 +228,6 @@ public class SheepEntity extends AnimalEntity implements Shearable {
             }
         } else {
             return super.interactMob(player, hand);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void handleStatus(byte status) {
-        if (status == 10) {
-            this.eatGrassTimer = 40;
-        } else {
-            super.handleStatus(status);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getNeckAngle(float delta) {
-        if (this.eatGrassTimer <= 0) {
-            return 0.0F;
-        } else if (this.eatGrassTimer >= 4 && this.eatGrassTimer <= 36) {
-            return 1.0F;
-        } else {
-            return this.eatGrassTimer < 4 ? (this.eatGrassTimer - delta) / 4.0F : -(this.eatGrassTimer - 40 - delta) / 4.0F;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getHeadAngle(float delta) {
-        if (this.eatGrassTimer > 4 && this.eatGrassTimer <= 36) {
-            float f = (this.eatGrassTimer - 4 - delta) / 32.0F;
-            return (float) (Math.PI / 5) + 0.21991149F * MathHelper.sin(f * 28.7F);
-        } else {
-            return this.eatGrassTimer > 0 ? (float) (Math.PI / 5) : this.pitch * (float) (Math.PI / 180.0);
         }
     }
 
@@ -263,17 +258,17 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound tag) {
-        super.writeCustomDataToNbt(tag);
-        tag.putBoolean("Sheared", this.isSheared());
-        tag.putByte("Color", (byte)this.getColor().getId());
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putBoolean("Sheared", this.isSheared());
+        nbt.putByte("Color", (byte)this.getColor().getId());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound tag) {
-        super.readCustomDataFromNbt(tag);
-        this.setSheared(tag.getBoolean("Sheared"));
-        this.setColor(DyeColor.byId(tag.getByte("Color")));
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        this.setSheared(nbt.getBoolean("Sheared"));
+        this.setColor(DyeColor.byId(nbt.getByte("Color")));
     }
 
     @Override
@@ -351,10 +346,10 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     @Nullable
     @Override
     public EntityData initialize(
-        ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData, @Nullable NbtCompound entityTag
+        ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData, @Nullable NbtCompound entityNbt
     ) {
         this.setColor(generateDefaultColor(world.getRandom()));
-        return super.initialize(world, difficulty, spawnReason, entityData, entityTag);
+        return super.initialize(world, difficulty, spawnReason, entityData, entityNbt);
     }
 
     private DyeColor getChildColor(AnimalEntity firstParent, AnimalEntity secondParent) {

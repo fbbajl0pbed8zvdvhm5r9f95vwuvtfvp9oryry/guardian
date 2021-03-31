@@ -25,6 +25,7 @@ public class BellBlockEntityRenderer implements BlockEntityRenderer<BellBlockEnt
     public static final SpriteIdentifier BELL_BODY_TEXTURE = new SpriteIdentifier(
         SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, new Identifier("entity/bell/bell_body")
     );
+    private static final String field_32823 = "bell_body";
     private final ModelPart bellBody;
 
     public BellBlockEntityRenderer(BlockEntityRendererFactory.Context ctx) {

@@ -51,11 +51,7 @@ public class SwordItem extends ToolItem implements Vanishable {
         }
 
         Material material = state.getMaterial();
-        return material != Material.PLANT
-                && material != Material.REPLACEABLE_PLANT
-                && material != Material.UNUSED_PLANT
-                && !state.isIn(BlockTags.LEAVES)
-                && material != Material.GOURD
+        return material != Material.PLANT && material != Material.REPLACEABLE_PLANT && !state.isIn(BlockTags.LEAVES) && material != Material.GOURD
             ? 1.0F
             : 1.5F;
     }

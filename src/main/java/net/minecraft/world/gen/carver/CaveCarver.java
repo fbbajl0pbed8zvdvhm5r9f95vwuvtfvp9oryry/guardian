@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.BitSet;
 import java.util.Random;
 import java.util.function.Function;
+import net.minecraft.class_6108;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -11,73 +12,71 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
 
-public class CaveCarver extends Carver<CarverConfig> {
-    public CaveCarver(Codec<CarverConfig> codec) {
+public class CaveCarver extends Carver<class_6108> {
+    public CaveCarver(Codec<class_6108> codec) {
         super(codec);
     }
 
-    @Override
-    public boolean shouldCarve(CarverConfig config, Random random) {
-        return random.nextFloat() <= config.probability;
+    public boolean shouldCarve(class_6108 carverConfig, Random random) {
+        return random.nextFloat() <= carverConfig.probability;
     }
 
-    @Override
     public boolean carve(
-        CarverContext context,
-        CarverConfig config,
+        CarverContext carverContext,
+        class_6108 carverConfig,
         Chunk chunk,
-        Function<BlockPos, Biome> posToBiome,
+        Function<BlockPos, Biome> function,
         Random random,
-        int seaLevel,
-        ChunkPos pos,
-        BitSet carvingMask
+        int i,
+        ChunkPos chunkPos,
+        BitSet bitSet
     ) {
-        int i = ChunkSectionPos.getBlockCoord(this.getBranchFactor() * 2 - 1);
-        int j = random.nextInt(random.nextInt(random.nextInt(this.getMaxCaveCount()) + 1) + 1);
+        int j = ChunkSectionPos.getBlockCoord(this.getBranchFactor() * 2 - 1);
+        int k = random.nextInt(random.nextInt(random.nextInt(this.getMaxCaveCount()) + 1) + 1);
 
-        for (int k = 0; k < j; k++) {
-            double d = pos.getOffsetX(random.nextInt(16));
-            double e = this.getCaveY(context, random);
-            double f = pos.getOffsetZ(random.nextInt(16));
-            double g = MathHelper.nextBetween(random, 0.3F, 1.8F);
-            double h = MathHelper.nextBetween(random, 0.3F, 1.8F);
-            double l = MathHelper.nextBetween(random, -1.0F, 0.0F);
-            Carver.SkipPredicate skipPredicate = (contextx, scaledRelativeX, scaledRelativeY, scaledRelativeZ, y) -> isPositionExcluded(
-                scaledRelativeX, scaledRelativeY, scaledRelativeZ, l
+        for (int l = 0; l < k; l++) {
+            double d = chunkPos.getOffsetX(random.nextInt(16));
+            double e = carverConfig.field_31488.method_35391(random, carverContext);
+            double f = chunkPos.getOffsetZ(random.nextInt(16));
+            double g = carverConfig.field_31492.get(random);
+            double h = carverConfig.field_31493.get(random);
+            double m = carverConfig.field_31494.get(random);
+            Carver.SkipPredicate skipPredicate = (context, scaledRelativeX, scaledRelativeY, scaledRelativeZ, y) -> isPositionExcluded(
+                scaledRelativeX, scaledRelativeY, scaledRelativeZ, m
             );
-            int m = 1;
+            int n = 1;
             if (random.nextInt(4) == 0) {
-                double n = MathHelper.nextBetween(random, 0.1F, 0.9F);
-                float o = 1.0F + random.nextFloat() * 6.0F;
-                this.carveCave(context, config, chunk, posToBiome, random.nextLong(), seaLevel, d, e, f, o, n, carvingMask, skipPredicate);
-                m += random.nextInt(4);
+                double o = carverConfig.field_31489.get(random);
+                float p = 1.0F + random.nextFloat() * 6.0F;
+                this.carveCave(carverContext, carverConfig, chunk, function, random.nextLong(), i, d, e, f, p, o, bitSet, skipPredicate);
+                n += random.nextInt(4);
             }
 
-            for (int p = 0; p < m; p++) {
-                float q = random.nextFloat() * (float) (Math.PI * 2);
-                float r = (random.nextFloat() - 0.5F) / 4.0F;
-                float s = this.getTunnelSystemWidth(random);
-                int t = i - random.nextInt(i / 4);
-                int u = 0;
+            for (int q = 0; q < n; q++) {
+                float r = random.nextFloat() * (float) (Math.PI * 2);
+                float s = (random.nextFloat() - 0.5F) / 4.0F;
+                float t = this.getTunnelSystemWidth(random);
+                int u = j - random.nextInt(j / 4);
+                int v = 0;
                 this.carveTunnels(
-                    context,
-                    config,
+                    carverContext,
+                    carverConfig,
                     chunk,
-                    posToBiome,
+                    function,
                     random.nextLong(),
-                    seaLevel,
+                    i,
                     d,
                     e,
                     f,
                     g,
                     h,
-                    s,
-                    q,
-                    r,
-                    0,
                     t,
+                    r,
+                    s,
+                    0,
+                    u,
                     this.getTunnelSystemHeightWidthRatio(),
-                    carvingMask,
+                    bitSet,
                     skipPredicate
                 );
             }
@@ -103,15 +102,9 @@ public class CaveCarver extends Carver<CarverConfig> {
         return 1.0;
     }
 
-    protected int getCaveY(CarverContext context, Random random) {
-        int i = context.getMinY() + 8;
-        int j = 126;
-        return i > 126 ? i : MathHelper.nextBetween(random, i, 126);
-    }
-
     protected void carveCave(
         CarverContext context,
-        CarverConfig config,
+        class_6108 config,
         Chunk chunk,
         Function<BlockPos, Biome> posToBiome,
         long seed,
@@ -131,7 +124,7 @@ public class CaveCarver extends Carver<CarverConfig> {
 
     protected void carveTunnels(
         CarverContext context,
-        CarverConfig config,
+        class_6108 config,
         Chunk chunk,
         Function<BlockPos, Biome> posToBiome,
         long seed,

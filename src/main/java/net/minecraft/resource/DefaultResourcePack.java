@@ -26,8 +26,6 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.resource.metadata.PackResourceMetadata;
 import net.minecraft.resource.metadata.ResourceMetadataReader;
 import net.minecraft.util.Identifier;
@@ -256,7 +254,6 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
                 }
             }
 
-            @Environment(EnvType.CLIENT)
             @Override
             public Identifier getId() {
                 return id;
@@ -274,15 +271,19 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
             }
 
             @Override
-            public String getResourcePackName() {
-                return id.toString();
+            public boolean hasMetadata() {
+                return false;
             }
 
             @Nullable
-            @Environment(EnvType.CLIENT)
             @Override
             public <T> T getMetadata(ResourceMetadataReader<T> metaReader) {
                 return null;
+            }
+
+            @Override
+            public String getResourcePackName() {
+                return id.toString();
             }
         };
     }

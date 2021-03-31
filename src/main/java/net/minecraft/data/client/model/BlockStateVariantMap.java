@@ -10,6 +10,8 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.class_4926$class_6290;
+import net.minecraft.class_4926$class_6291;
 import net.minecraft.state.property.Property;
 
 /**
@@ -159,6 +161,60 @@ public abstract class BlockStateVariantMap {
         ) {
             return this.register(comparable, comparable2, comparable3, comparable4, Collections.singletonList(blockStateVariant));
         }
+
+        public BlockStateVariantMap method_35886(class_4926$class_6291<T1, T2, T3, T4, BlockStateVariant> lvt1) {
+            this.first
+                .getValues()
+                .forEach(
+                    comparable -> this.second
+                        .getValues()
+                        .forEach(
+                            comparable2 -> this.third
+                                .getValues()
+                                .forEach(
+                                    comparable3 -> this.fourth
+                                        .getValues()
+                                        .forEach(
+                                            comparable4 -> this.register(
+                                                (T1)comparable,
+                                                (T2)comparable2,
+                                                (T3)comparable3,
+                                                (T4)comparable4,
+                                                lvt1.method_35906((T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4)
+                                            )
+                                        )
+                                )
+                        )
+                );
+            return this;
+        }
+
+        public BlockStateVariantMap method_35891(class_4926$class_6291<T1, T2, T3, T4, List<BlockStateVariant>> lvt1) {
+            this.first
+                .getValues()
+                .forEach(
+                    comparable -> this.second
+                        .getValues()
+                        .forEach(
+                            comparable2 -> this.third
+                                .getValues()
+                                .forEach(
+                                    comparable3 -> this.fourth
+                                        .getValues()
+                                        .forEach(
+                                            comparable4 -> this.register(
+                                                (T1)comparable,
+                                                (T2)comparable2,
+                                                (T3)comparable3,
+                                                (T4)comparable4,
+                                                lvt1.method_35906((T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4)
+                                            )
+                                        )
+                                )
+                        )
+                );
+            return this;
+        }
     }
 
     public static class QuintupleProperty<T1 extends Comparable<T1>, T2 extends Comparable<T2>, T3 extends Comparable<T3>, T4 extends Comparable<T4>, T5 extends Comparable<T5>>
@@ -201,6 +257,70 @@ public abstract class BlockStateVariantMap {
         ) {
             return this.register(comparable, comparable2, comparable3, comparable4, comparable5, Collections.singletonList(blockStateVariant));
         }
+
+        public BlockStateVariantMap method_35897(class_4926$class_6290<T1, T2, T3, T4, T5, BlockStateVariant> lvt1) {
+            this.first
+                .getValues()
+                .forEach(
+                    comparable -> this.second
+                        .getValues()
+                        .forEach(
+                            comparable2 -> this.third
+                                .getValues()
+                                .forEach(
+                                    comparable3 -> this.fourth
+                                        .getValues()
+                                        .forEach(
+                                            comparable4 -> this.fifth
+                                                .getValues()
+                                                .forEach(
+                                                    comparable5 -> this.register(
+                                                        (T1)comparable,
+                                                        (T2)comparable2,
+                                                        (T3)comparable3,
+                                                        (T4)comparable4,
+                                                        (T5)comparable5,
+                                                        lvt1.method_35905((T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4, (T5)comparable5)
+                                                    )
+                                                )
+                                        )
+                                )
+                        )
+                );
+            return this;
+        }
+
+        public BlockStateVariantMap method_35903(class_4926$class_6290<T1, T2, T3, T4, T5, List<BlockStateVariant>> lvt1) {
+            this.first
+                .getValues()
+                .forEach(
+                    comparable -> this.second
+                        .getValues()
+                        .forEach(
+                            comparable2 -> this.third
+                                .getValues()
+                                .forEach(
+                                    comparable3 -> this.fourth
+                                        .getValues()
+                                        .forEach(
+                                            comparable4 -> this.fifth
+                                                .getValues()
+                                                .forEach(
+                                                    comparable5 -> this.register(
+                                                        (T1)comparable,
+                                                        (T2)comparable2,
+                                                        (T3)comparable3,
+                                                        (T4)comparable4,
+                                                        (T5)comparable5,
+                                                        lvt1.method_35905((T1)comparable, (T2)comparable2, (T3)comparable3, (T4)comparable4, (T5)comparable5)
+                                                    )
+                                                )
+                                        )
+                                )
+                        )
+                );
+            return this;
+        }
     }
 
     public static class SingleProperty<T1 extends Comparable<T1>> extends BlockStateVariantMap {
@@ -227,6 +347,11 @@ public abstract class BlockStateVariantMap {
 
         public BlockStateVariantMap register(Function<T1, BlockStateVariant> variantFactory) {
             this.property.getValues().forEach(comparable -> this.register((T1)comparable, variantFactory.apply((T1)comparable)));
+            return this;
+        }
+
+        public BlockStateVariantMap method_35878(Function<T1, List<BlockStateVariant>> function) {
+            this.property.getValues().forEach(comparable -> this.register((T1)comparable, function.apply((T1)comparable)));
             return this;
         }
     }
@@ -265,6 +390,25 @@ public abstract class BlockStateVariantMap {
         }
 
         public BlockStateVariantMap register(BlockStateVariantMap.TriFunction<T1, T2, T3, BlockStateVariant> triFunction) {
+            this.first
+                .getValues()
+                .forEach(
+                    comparable -> this.second
+                        .getValues()
+                        .forEach(
+                            comparable2 -> this.third
+                                .getValues()
+                                .forEach(
+                                    comparable3 -> this.register(
+                                        (T1)comparable, (T2)comparable2, (T3)comparable3, triFunction.apply((T1)comparable, (T2)comparable2, (T3)comparable3)
+                                    )
+                                )
+                        )
+                );
+            return this;
+        }
+
+        public BlockStateVariantMap method_35882(BlockStateVariantMap.TriFunction<T1, T2, T3, List<BlockStateVariant>> triFunction) {
             this.first
                 .getValues()
                 .forEach(

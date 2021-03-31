@@ -25,8 +25,6 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DecoderHandler;
 import net.minecraft.network.LegacyQueryHandler;
@@ -114,7 +112,6 @@ public class ServerNetworkIo {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public SocketAddress bindLocal() {
         ChannelFuture channelFuture;
         synchronized (this.channels) {

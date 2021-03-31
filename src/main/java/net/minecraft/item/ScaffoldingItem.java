@@ -46,7 +46,7 @@ public class ScaffoldingItem extends BlockItem {
                 int j = world.getTopY();
                 if (playerEntity instanceof ServerPlayerEntity && mutable.getY() >= j) {
                     ((ServerPlayerEntity)playerEntity)
-                        .sendMessage(new TranslatableText("build.tooHigh", j).formatted(Formatting.RED), MessageType.GAME_INFO, Util.NIL_UUID);
+                        .sendMessage(new TranslatableText("build.tooHigh", j - 1).formatted(Formatting.RED), MessageType.GAME_INFO, Util.NIL_UUID);
                 }
                 break;
             }

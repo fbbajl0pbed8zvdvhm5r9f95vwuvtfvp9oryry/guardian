@@ -30,7 +30,7 @@ public interface StructureProcessorType<P extends StructureProcessor> {
             ),
             Either::left
         );
-    Codec<Supplier<StructureProcessorList>> REGISTRY_CODEC = RegistryElementCodec.of(Registry.PROCESSOR_LIST_WORLDGEN, field_25876);
+    Codec<Supplier<StructureProcessorList>> REGISTRY_CODEC = RegistryElementCodec.of(Registry.STRUCTURE_PROCESSOR_LIST_KEY, field_25876);
 
     Codec<P> codec();
 

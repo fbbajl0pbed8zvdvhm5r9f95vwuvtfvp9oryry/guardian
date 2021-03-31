@@ -6,7 +6,6 @@ import java.util.Random;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.fabricmc.yarn.constants.SetBlockStateFlags;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
@@ -33,6 +32,7 @@ public class VineBlock extends Block {
         .stream()
         .filter(entry -> entry.getKey() != Direction.DOWN)
         .collect(Util.toMap());
+    protected static final float field_31275 = 1.0F;
     private static final VoxelShape UP_SHAPE = Block.createCuboidShape(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
     private static final VoxelShape EAST_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
     private static final VoxelShape WEST_SHAPE = Block.createCuboidShape(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
@@ -179,35 +179,27 @@ public class VineBlock extends Block {
                         BlockPos blockPos3 = blockPos2.offset(direction2);
                         BlockPos blockPos4 = blockPos2.offset(direction3);
                         if (bl && shouldConnectTo(world, blockPos3, direction2)) {
-                            world.setBlockState(
-                                blockPos2, this.getDefaultState().with(getFacingProperty(direction2), true), SetBlockStateFlags.NOTIFY_LISTENERS
-                            );
+                            world.setBlockState(blockPos2, this.getDefaultState().with(getFacingProperty(direction2), true), Block.NOTIFY_LISTENERS);
                         } else if (bl2 && shouldConnectTo(world, blockPos4, direction3)) {
-                            world.setBlockState(
-                                blockPos2, this.getDefaultState().with(getFacingProperty(direction3), true), SetBlockStateFlags.NOTIFY_LISTENERS
-                            );
+                            world.setBlockState(blockPos2, this.getDefaultState().with(getFacingProperty(direction3), true), Block.NOTIFY_LISTENERS);
                         } else {
                             Direction direction4 = direction.getOpposite();
                             if (bl && world.isAir(blockPos3) && shouldConnectTo(world, pos.offset(direction2), direction4)) {
-                                world.setBlockState(
-                                    blockPos3, this.getDefaultState().with(getFacingProperty(direction4), true), SetBlockStateFlags.NOTIFY_LISTENERS
-                                );
+                                world.setBlockState(blockPos3, this.getDefaultState().with(getFacingProperty(direction4), true), Block.NOTIFY_LISTENERS);
                             } else if (bl2 && world.isAir(blockPos4) && shouldConnectTo(world, pos.offset(direction3), direction4)) {
-                                world.setBlockState(
-                                    blockPos4, this.getDefaultState().with(getFacingProperty(direction4), true), SetBlockStateFlags.NOTIFY_LISTENERS
-                                );
+                                world.setBlockState(blockPos4, this.getDefaultState().with(getFacingProperty(direction4), true), Block.NOTIFY_LISTENERS);
                             } else if (random.nextFloat() < 0.05 && shouldConnectTo(world, blockPos2.up(), Direction.UP)) {
-                                world.setBlockState(blockPos2, this.getDefaultState().with(UP, true), SetBlockStateFlags.NOTIFY_LISTENERS);
+                                world.setBlockState(blockPos2, this.getDefaultState().with(UP, true), Block.NOTIFY_LISTENERS);
                             }
                         }
                     } else if (shouldConnectTo(world, blockPos2, direction)) {
-                        world.setBlockState(pos, state.with(getFacingProperty(direction), true), SetBlockStateFlags.NOTIFY_LISTENERS);
+                        world.setBlockState(pos, state.with(getFacingProperty(direction), true), Block.NOTIFY_LISTENERS);
                     }
                 }
             } else {
                 if (direction == Direction.UP && pos.getY() < world.getTopY() - 1) {
                     if (this.shouldHaveSide(world, pos, direction)) {
-                        world.setBlockState(pos, state.with(UP, true), SetBlockStateFlags.NOTIFY_LISTENERS);
+                        world.setBlockState(pos, state.with(UP, true), Block.NOTIFY_LISTENERS);
                         return;
                     }
 
@@ -225,7 +217,7 @@ public class VineBlock extends Block {
                         }
 
                         if (this.hasHorizontalSide(blockState2)) {
-                            world.setBlockState(blockPos, blockState2, SetBlockStateFlags.NOTIFY_LISTENERS);
+                            world.setBlockState(blockPos, blockState2, Block.NOTIFY_LISTENERS);
                         }
 
                         return;
@@ -239,7 +231,7 @@ public class VineBlock extends Block {
                         BlockState blockState4 = blockState3.isAir() ? this.getDefaultState() : blockState3;
                         BlockState blockState5 = this.getGrownState(state, blockState4, random);
                         if (blockState4 != blockState5 && this.hasHorizontalSide(blockState5)) {
-                            world.setBlockState(blockPos5, blockState5, SetBlockStateFlags.NOTIFY_LISTENERS);
+                            world.setBlockState(blockPos5, blockState5, Block.NOTIFY_LISTENERS);
                         }
                     }
                 }

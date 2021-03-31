@@ -31,9 +31,9 @@ public class ReplaceBlobsFeature extends Feature<ReplaceBlobsFeatureConfig> {
             return false;
         }
 
-        int i = replaceBlobsFeatureConfig.getRadius().getValue(random);
-        int j = replaceBlobsFeatureConfig.getRadius().getValue(random);
-        int k = replaceBlobsFeatureConfig.getRadius().getValue(random);
+        int i = replaceBlobsFeatureConfig.getRadius().get(random);
+        int j = replaceBlobsFeatureConfig.getRadius().get(random);
+        int k = replaceBlobsFeatureConfig.getRadius().get(random);
         int l = Math.max(i, Math.max(j, k));
         boolean bl = false;
 

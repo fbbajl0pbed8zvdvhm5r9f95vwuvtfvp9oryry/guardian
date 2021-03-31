@@ -12,8 +12,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -34,6 +32,18 @@ import net.minecraft.util.registry.Registry;
 
 public abstract class ScreenHandler {
     /**
+     * A special slot index value ({@value}) indicating that the player has clicked outside the main panel
+     * of a screen. Used for dropping the cursor stack.
+     */
+    public static final int EMPTY_SPACE_SLOT_INDEX = -999;
+    public static final int field_30731 = 0;
+    public static final int field_30732 = 1;
+    public static final int field_30733 = 2;
+    public static final int field_30734 = 0;
+    public static final int field_30735 = 1;
+    public static final int field_30736 = 2;
+    public static final int field_30737 = Integer.MAX_VALUE;
+    /**
      * A list of item stacks that is used for tracking changes in {@link #sendContentUpdates()}.
      */
     private final DefaultedList<ItemStack> trackedStacks = DefaultedList.of();
@@ -41,7 +51,7 @@ public abstract class ScreenHandler {
     private final List<Property> properties = Lists.newArrayList();
     private ItemStack cursorStack = ItemStack.EMPTY;
     private final DefaultedList<ItemStack> previousTrackedStacks = DefaultedList.of();
-    private final IntList field_29559 = new IntArrayList();
+    private final IntList trackedPropertyValues = new IntArrayList();
     private ItemStack previousCursorStack = ItemStack.EMPTY;
     @Nullable
     private final ScreenHandlerType<?> type;
@@ -110,7 +120,7 @@ public abstract class ScreenHandler {
 
     protected Property addProperty(Property property) {
         this.properties.add(property);
-        this.field_29559.add(0);
+        this.trackedPropertyValues.add(0);
         return property;
     }
 
@@ -143,20 +153,18 @@ public abstract class ScreenHandler {
         i = 0;
 
         for (int l = this.properties.size(); i < l; i++) {
-            this.field_29559.set(i, this.properties.get(i).get());
+            this.trackedPropertyValues.set(i, this.properties.get(i).get());
         }
 
         if (this.syncHandler != null) {
-            this.syncHandler.updateState(this, this.previousTrackedStacks, this.previousCursorStack, this.field_29559.toIntArray());
+            this.syncHandler.updateState(this, this.previousTrackedStacks, this.previousCursorStack, this.trackedPropertyValues.toIntArray());
         }
     }
 
-    @Environment(EnvType.CLIENT)
     public void removeListener(ScreenHandlerListener listener) {
         this.listeners.remove(listener);
     }
 
-    @Environment(EnvType.CLIENT)
     public DefaultedList<ItemStack> getStacks() {
         DefaultedList<ItemStack> defaultedList = DefaultedList.of();
 
@@ -175,10 +183,10 @@ public abstract class ScreenHandler {
             ItemStack itemStack = this.slots.get(i).getStack();
             Supplier<ItemStack> supplier = Suppliers.memoize(itemStack::copy);
             this.updateTrackedSlot(i, itemStack, supplier);
-            this.updateSlot(i, itemStack, supplier);
+            this.checkSlotUpdates(i, itemStack, supplier);
         }
 
-        this.updateCursorStack();
+        this.checkCursorStackUpdates();
 
         for (int j = 0; j < this.properties.size(); j++) {
             Property property = this.properties.get(j);
@@ -189,7 +197,7 @@ public abstract class ScreenHandler {
                 }
             }
 
-            this.method_34715(j, k);
+            this.checkPropertyUpdates(j, k);
         }
     }
 
@@ -205,7 +213,7 @@ public abstract class ScreenHandler {
         }
     }
 
-    private void updateSlot(int slot, ItemStack stack, Supplier<ItemStack> copySupplier) {
+    private void checkSlotUpdates(int slot, ItemStack stack, Supplier<ItemStack> copySupplier) {
         if (!this.disableSync) {
             ItemStack itemStack = this.previousTrackedStacks.get(slot);
             if (!ItemStack.areEqual(itemStack, stack)) {
@@ -218,19 +226,19 @@ public abstract class ScreenHandler {
         }
     }
 
-    private void method_34715(int i, int j) {
+    private void checkPropertyUpdates(int id, int value) {
         if (!this.disableSync) {
-            int k = this.field_29559.getInt(i);
-            if (k != j) {
-                this.field_29559.set(i, j);
+            int i = this.trackedPropertyValues.getInt(id);
+            if (i != value) {
+                this.trackedPropertyValues.set(id, value);
                 if (this.syncHandler != null) {
-                    this.syncHandler.updateProperty(this, i, j);
+                    this.syncHandler.updateProperty(this, id, value);
                 }
             }
         }
     }
 
-    private void updateCursorStack() {
+    private void checkCursorStackUpdates() {
         if (!this.disableSync) {
             if (!ItemStack.areEqual(this.getCursorStack(), this.previousCursorStack)) {
                 this.previousCursorStack = this.getCursorStack().copy();
@@ -266,9 +274,9 @@ public abstract class ScreenHandler {
      * 
      * @param actionType The type of slot click. Check the docs for each SlotActionType value for details
      */
-    public void onSlotClick(int slotIndex, int clickData, SlotActionType actionType, PlayerEntity player) {
+    public void onSlotClick(int slotIndex, int button, SlotActionType actionType, PlayerEntity player) {
         try {
-            this.internalOnSlotClick(slotIndex, clickData, actionType, player);
+            this.internalOnSlotClick(slotIndex, button, actionType, player);
         } catch (Exception exception) {
             CrashReport crashReport = CrashReport.create(exception, "Container click");
             CrashReportSection crashReportSection = crashReport.addElement("Click info");
@@ -276,7 +284,7 @@ public abstract class ScreenHandler {
             crashReportSection.add("Menu Class", () -> this.getClass().getCanonicalName());
             crashReportSection.add("Slot Count", this.slots.size());
             crashReportSection.add("Slot", slotIndex);
-            crashReportSection.add("Button", clickData);
+            crashReportSection.add("Button", button);
             crashReportSection.add("Type", actionType);
             throw new CrashException(crashReport);
         }
@@ -287,17 +295,17 @@ public abstract class ScreenHandler {
      * (int, int, SlotActionType, PlayerEntity)} in a try-catch block that wraps
      * exceptions from this method into a crash report.
      */
-    private void internalOnSlotClick(int slotIndex, int clickData, SlotActionType actionType, PlayerEntity player) {
+    private void internalOnSlotClick(int slotIndex, int button, SlotActionType actionType, PlayerEntity player) {
         PlayerInventory playerInventory = player.getInventory();
         if (actionType == SlotActionType.QUICK_CRAFT) {
             int i = this.quickCraftStage;
-            this.quickCraftStage = unpackQuickCraftStage(clickData);
+            this.quickCraftStage = unpackQuickCraftStage(button);
             if ((i != 1 || this.quickCraftStage != 2) && i != this.quickCraftStage) {
                 this.endQuickCraft();
             } else if (this.getCursorStack().isEmpty()) {
                 this.endQuickCraft();
             } else if (this.quickCraftStage == 0) {
-                this.quickCraftButton = unpackQuickCraftButton(clickData);
+                this.quickCraftButton = unpackQuickCraftButton(button);
                 if (shouldQuickCraftContinue(this.quickCraftButton, player)) {
                     this.quickCraftStage = 1;
                     this.quickCraftSlots.clear();
@@ -355,9 +363,9 @@ public abstract class ScreenHandler {
             }
         } else if (this.quickCraftStage != 0) {
             this.endQuickCraft();
-        } else if ((actionType == SlotActionType.PICKUP || actionType == SlotActionType.QUICK_MOVE) && (clickData == 0 || clickData == 1)) {
-            ClickType clickType = clickData == 0 ? ClickType.LEFT : ClickType.RIGHT;
-            if (slotIndex == -999) {
+        } else if ((actionType == SlotActionType.PICKUP || actionType == SlotActionType.QUICK_MOVE) && (button == 0 || button == 1)) {
+            ClickType clickType = button == 0 ? ClickType.LEFT : ClickType.RIGHT;
+            if (slotIndex == EMPTY_SPACE_SLOT_INDEX) {
                 if (!this.getCursorStack().isEmpty()) {
                     if (clickType == ClickType.LEFT) {
                         player.dropItem(this.getCursorStack(), true);
@@ -429,12 +437,12 @@ public abstract class ScreenHandler {
             }
         } else if (actionType == SlotActionType.SWAP) {
             Slot slot5 = this.slots.get(slotIndex);
-            ItemStack itemStack8 = playerInventory.getStack(clickData);
+            ItemStack itemStack8 = playerInventory.getStack(button);
             ItemStack itemStack9 = slot5.getStack();
             if (!itemStack8.isEmpty() || !itemStack9.isEmpty()) {
                 if (itemStack8.isEmpty()) {
                     if (slot5.canTakeItems(player)) {
-                        playerInventory.setStack(clickData, itemStack9);
+                        playerInventory.setStack(button, itemStack9);
                         slot5.onTake(itemStack9.getCount());
                         slot5.setStack(ItemStack.EMPTY);
                         slot5.onTakeItem(player, itemStack9);
@@ -446,7 +454,7 @@ public abstract class ScreenHandler {
                             slot5.setStack(itemStack8.split(q));
                         } else {
                             slot5.setStack(itemStack8);
-                            playerInventory.setStack(clickData, ItemStack.EMPTY);
+                            playerInventory.setStack(button, ItemStack.EMPTY);
                         }
                     }
                 } else if (slot5.canTakeItems(player) && slot5.canInsert(itemStack8)) {
@@ -459,7 +467,7 @@ public abstract class ScreenHandler {
                         }
                     } else {
                         slot5.setStack(itemStack8);
-                        playerInventory.setStack(clickData, itemStack9);
+                        playerInventory.setStack(button, itemStack9);
                         slot5.onTakeItem(player, itemStack9);
                     }
                 }
@@ -473,15 +481,15 @@ public abstract class ScreenHandler {
             }
         } else if (actionType == SlotActionType.THROW && this.getCursorStack().isEmpty() && slotIndex >= 0) {
             Slot slot7 = this.slots.get(slotIndex);
-            int s = clickData == 0 ? 1 : slot7.getStack().getCount();
+            int s = button == 0 ? 1 : slot7.getStack().getCount();
             ItemStack itemStack11 = slot7.takeStackRange(s, Integer.MAX_VALUE, player);
             player.dropItem(itemStack11, true);
         } else if (actionType == SlotActionType.PICKUP_ALL && slotIndex >= 0) {
             Slot slot8 = this.slots.get(slotIndex);
             ItemStack itemStack12 = this.getCursorStack();
             if (!itemStack12.isEmpty() && (!slot8.hasStack() || !slot8.canTakeItems(player))) {
-                int t = clickData == 0 ? 0 : this.slots.size() - 1;
-                int u = clickData == 0 ? 1 : -1;
+                int t = button == 0 ? 0 : this.slots.size() - 1;
+                int u = button == 0 ? 1 : -1;
 
                 for (int v = 0; v < 2; v++) {
                     for (int w = t; w >= 0 && w < this.slots.size() && itemStack12.getCount() < itemStack12.getMaxCount(); w += u) {
@@ -551,7 +559,6 @@ public abstract class ScreenHandler {
         this.getSlot(slot).setStack(stack);
     }
 
-    @Environment(EnvType.CLIENT)
     public void updateSlotStacks(List<ItemStack> stacks) {
         for (int i = 0; i < stacks.size(); i++) {
             this.getSlot(i).setStack(stacks.get(i));
@@ -639,17 +646,16 @@ public abstract class ScreenHandler {
         return quickCraftData & 3;
     }
 
+    public static int packQuickCraftData(int quickCraftStage, int buttonId) {
+        return quickCraftStage & 3 | (buttonId & 3) << 2;
+    }
+
     public static boolean shouldQuickCraftContinue(int stage, PlayerEntity player) {
         if (stage == 0) {
             return true;
         } else {
             return stage == 1 ? true : stage == 2 && player.getAbilities().creativeMode;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static int packQuickCraftData(int quickCraftStage, int buttonId) {
-        return quickCraftStage & 3 | (buttonId & 3) << 2;
     }
 
     protected void endQuickCraft() {
@@ -735,7 +741,6 @@ public abstract class ScreenHandler {
             Slot slot2 = this.slots.get(j);
             Integer integer = table.get(slot2.inventory, slot2.getIndex());
             if (integer != null) {
-                this.trackedStacks.set(j, handler.trackedStacks.get(integer));
                 this.previousTrackedStacks.set(j, handler.previousTrackedStacks.get(integer));
             }
         }

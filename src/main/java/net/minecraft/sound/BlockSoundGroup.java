@@ -1,8 +1,5 @@
 package net.minecraft.sound;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public class BlockSoundGroup {
     public static final BlockSoundGroup WOOD = new BlockSoundGroup(
         1.0F,
@@ -580,7 +577,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_MOSS_CARPET_HIT,
         SoundEvents.BLOCK_MOSS_CARPET_FALL
     );
-    public static final BlockSoundGroup MOSS = new BlockSoundGroup(
+    public static final BlockSoundGroup MOSS_BLOCK = new BlockSoundGroup(
         1.0F,
         1.0F,
         SoundEvents.BLOCK_MOSS_BREAK,
@@ -716,7 +713,6 @@ public class BlockSoundGroup {
         return this.pitch;
     }
 
-    @Environment(EnvType.CLIENT)
     public SoundEvent getBreakSound() {
         return this.breakSound;
     }
@@ -729,7 +725,6 @@ public class BlockSoundGroup {
         return this.placeSound;
     }
 
-    @Environment(EnvType.CLIENT)
     public SoundEvent getHitSound() {
         return this.hitSound;
     }

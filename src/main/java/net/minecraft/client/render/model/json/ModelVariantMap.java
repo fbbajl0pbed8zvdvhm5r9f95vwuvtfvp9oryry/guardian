@@ -1,6 +1,8 @@
 package net.minecraft.client.render.model.json;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -13,10 +15,12 @@ import java.io.Reader;
 import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_790$class_6247;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.model.MultipartUnbakedModel;
@@ -54,6 +58,21 @@ public class ModelVariantMap {
         }
     }
 
+    @VisibleForTesting
+    public boolean method_35790(String string) {
+        return this.variantMap.get(string) != null;
+    }
+
+    @VisibleForTesting
+    public WeightedUnbakedModel method_35792(String string) {
+        WeightedUnbakedModel weightedUnbakedModel = this.variantMap.get(string);
+        if (weightedUnbakedModel == null) {
+            throw new class_790$class_6247(this);
+        } else {
+            return weightedUnbakedModel;
+        }
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -77,6 +96,16 @@ public class ModelVariantMap {
 
     public Map<String, WeightedUnbakedModel> getVariantMap() {
         return this.variantMap;
+    }
+
+    @VisibleForTesting
+    public Set<WeightedUnbakedModel> method_35791() {
+        Set<WeightedUnbakedModel> set = Sets.newHashSet(this.variantMap.values());
+        if (this.hasMultipartModel()) {
+            set.addAll(this.multipartModel.getModels());
+        }
+
+        return set;
     }
 
     public boolean hasMultipartModel() {

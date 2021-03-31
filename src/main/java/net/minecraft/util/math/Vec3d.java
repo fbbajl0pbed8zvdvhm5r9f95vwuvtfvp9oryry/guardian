@@ -1,22 +1,11 @@
 package net.minecraft.util.math;
 
-import com.mojang.serialization.Codec;
 import java.util.EnumSet;
-import java.util.stream.DoubleStream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.util.Util;
-import net.minecraft.util.dynamic.Codecs;
 
 /**
  * An immutable vector composed of 3 doubles.
  */
 public class Vec3d implements Position {
-    public static final Codec<Vec3d> CODEC = Codecs.DOUBLE_STREAM
-        .<Vec3d>comapFlatMap(
-            doubleStream -> Util.toArray(doubleStream, 3).map(ds -> new Vec3d(ds[0], ds[1], ds[2])), vec3d -> DoubleStream.of(vec3d.x, vec3d.y, vec3d.z)
-        )
-        .stable();
     public static final Vec3d ZERO = new Vec3d(0.0, 0.0, 0.0);
     public final double x;
     public final double y;
@@ -117,7 +106,6 @@ public class Vec3d implements Position {
         return this.multiply(mult, mult, mult);
     }
 
-    @Environment(EnvType.CLIENT)
     public Vec3d negate() {
         return this.multiply(-1.0);
     }
@@ -169,6 +157,10 @@ public class Vec3d implements Position {
         return "(" + this.x + ", " + this.y + ", " + this.z + ")";
     }
 
+    public Vec3d method_35590(Vec3d vec3d, double d) {
+        return new Vec3d(MathHelper.lerp(d, this.x, vec3d.x), MathHelper.lerp(d, this.y, vec3d.y), MathHelper.lerp(d, this.z, vec3d.z));
+    }
+
     public Vec3d rotateX(float angle) {
         float f = MathHelper.cos(angle);
         float g = MathHelper.sin(angle);
@@ -187,14 +179,6 @@ public class Vec3d implements Position {
         return new Vec3d(d, e, h);
     }
 
-    public Vec3d floorAlongAxes(EnumSet<Direction.Axis> axes) {
-        double d = axes.contains(Direction.Axis.X) ? MathHelper.floor(this.x) : this.x;
-        double e = axes.contains(Direction.Axis.Y) ? MathHelper.floor(this.y) : this.y;
-        double f = axes.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
-        return new Vec3d(d, e, f);
-    }
-
-    @Environment(EnvType.CLIENT)
     public Vec3d rotateZ(float angle) {
         float f = MathHelper.cos(angle);
         float g = MathHelper.sin(angle);
@@ -204,18 +188,23 @@ public class Vec3d implements Position {
         return new Vec3d(d, e, h);
     }
 
-    @Environment(EnvType.CLIENT)
     public static Vec3d fromPolar(Vec2f polar) {
         return fromPolar(polar.x, polar.y);
     }
 
-    @Environment(EnvType.CLIENT)
     public static Vec3d fromPolar(float pitch, float yaw) {
         float f = MathHelper.cos(-yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
         float g = MathHelper.sin(-yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
         float h = -MathHelper.cos(-pitch * (float) (Math.PI / 180.0));
         float i = MathHelper.sin(-pitch * (float) (Math.PI / 180.0));
         return new Vec3d(g * h, i, f * h);
+    }
+
+    public Vec3d floorAlongAxes(EnumSet<Direction.Axis> axes) {
+        double d = axes.contains(Direction.Axis.X) ? MathHelper.floor(this.x) : this.x;
+        double e = axes.contains(Direction.Axis.Y) ? MathHelper.floor(this.y) : this.y;
+        double f = axes.contains(Direction.Axis.Z) ? MathHelper.floor(this.z) : this.z;
+        return new Vec3d(d, e, f);
     }
 
     public double getComponentAlongAxis(Direction.Axis axis) {

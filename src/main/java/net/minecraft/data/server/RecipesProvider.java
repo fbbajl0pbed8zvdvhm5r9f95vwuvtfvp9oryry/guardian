@@ -3178,6 +3178,12 @@ public class RecipesProvider implements DataProvider {
         return ShapedRecipeJsonFactory.create(outputItem, 6).input('#', inputItem).pattern("###");
     }
 
+    private static void method_35915(Consumer<RecipeJsonProvider> consumer, ItemConvertible itemConvertible, ItemConvertible itemConvertible2) {
+        createStairsRecipe(itemConvertible, Ingredient.ofItems(itemConvertible2))
+            .criterion(hasItem(itemConvertible2), conditionsFromItem(itemConvertible2))
+            .offerTo(consumer);
+    }
+
     private static CraftingRecipeJsonFactory createStairsRecipe(ItemConvertible outputItem, Ingredient inputItem) {
         return ShapedRecipeJsonFactory.create(outputItem, 4).input('#', inputItem).pattern("#  ").pattern("## ").pattern("###");
     }
@@ -3463,6 +3469,10 @@ public class RecipesProvider implements DataProvider {
 
     private static EnterBlockCriterion.Conditions requireEnteringFluid(Block block) {
         return new EnterBlockCriterion.Conditions(EntityPredicate.Extended.EMPTY, block, StatePredicate.ANY);
+    }
+
+    private static InventoryChangedCriterion.Conditions method_35914(NumberRange.IntRange intRange, ItemConvertible itemConvertible) {
+        return conditionsFromItemPredicates(ItemPredicate.Builder.create().item(itemConvertible).count(intRange).build());
     }
 
     private static InventoryChangedCriterion.Conditions conditionsFromItem(ItemConvertible item) {

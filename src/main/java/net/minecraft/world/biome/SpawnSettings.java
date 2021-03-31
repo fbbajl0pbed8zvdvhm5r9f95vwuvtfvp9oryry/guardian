@@ -1,13 +1,11 @@
 package net.minecraft.world.biome;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -17,16 +15,20 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
-import net.minecraft.util.collection.WeightedPicker;
+import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.Weight;
+import net.minecraft.util.collection.Weighted;
 import net.minecraft.util.registry.Registry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class SpawnSettings {
     public static final Logger LOGGER = LogManager.getLogger();
+    private static final float field_30983 = 0.1F;
+    public static final Pool<SpawnSettings.SpawnEntry> field_30982 = Pool.empty();
     public static final SpawnSettings INSTANCE = new SpawnSettings(
         0.1F,
-        Stream.of(SpawnGroup.values()).collect(ImmutableMap.toImmutableMap(spawnGroup -> (SpawnGroup)spawnGroup, spawnGroup -> ImmutableList.of())),
+        Stream.of(SpawnGroup.values()).collect(ImmutableMap.toImmutableMap(spawnGroup -> (SpawnGroup)spawnGroup, spawnGroup -> field_30982)),
         ImmutableMap.of(),
         false
     );
@@ -37,7 +39,7 @@ public class SpawnSettings {
                     .forGetter(spawnSettings -> spawnSettings.creatureSpawnProbability),
                 Codec.simpleMap(
                         SpawnGroup.CODEC,
-                        SpawnSettings.SpawnEntry.CODEC.listOf().promotePartial(Util.addPrefix("Spawn data: ", LOGGER::error)),
+                        Pool.createCodec(SpawnSettings.SpawnEntry.CODEC).promotePartial(Util.addPrefix("Spawn data: ", LOGGER::error)),
                         StringIdentifiable.toKeyable(SpawnGroup.values())
                     )
                     .fieldOf("spawners")
@@ -50,24 +52,24 @@ public class SpawnSettings {
             .apply(instance, SpawnSettings::new)
     );
     private final float creatureSpawnProbability;
-    private final Map<SpawnGroup, List<SpawnSettings.SpawnEntry>> spawners;
+    private final Map<SpawnGroup, Pool<SpawnSettings.SpawnEntry>> spawners;
     private final Map<EntityType<?>, SpawnSettings.SpawnDensity> spawnCosts;
     private final boolean playerSpawnFriendly;
 
     private SpawnSettings(
         float creatureSpawnProbability,
-        Map<SpawnGroup, List<SpawnSettings.SpawnEntry>> spawners,
+        Map<SpawnGroup, Pool<SpawnSettings.SpawnEntry>> spawners,
         Map<EntityType<?>, SpawnSettings.SpawnDensity> spawnCosts,
         boolean playerSpawnFriendly
     ) {
         this.creatureSpawnProbability = creatureSpawnProbability;
-        this.spawners = spawners;
-        this.spawnCosts = spawnCosts;
+        this.spawners = ImmutableMap.copyOf(spawners);
+        this.spawnCosts = ImmutableMap.copyOf(spawnCosts);
         this.playerSpawnFriendly = playerSpawnFriendly;
     }
 
-    public List<SpawnSettings.SpawnEntry> getSpawnEntries(SpawnGroup spawnGroup) {
-        return this.spawners.getOrDefault(spawnGroup, ImmutableList.of());
+    public Pool<SpawnSettings.SpawnEntry> getSpawnEntries(SpawnGroup spawnGroup) {
+        return this.spawners.getOrDefault(spawnGroup, field_30982);
     }
 
     @Nullable
@@ -113,10 +115,7 @@ public class SpawnSettings {
         public SpawnSettings build() {
             return new SpawnSettings(
                 this.creatureSpawnProbability,
-                this.spawners
-                    .entrySet()
-                    .stream()
-                    .collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> ImmutableList.copyOf((Collection)entry.getValue()))),
+                this.spawners.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> Pool.of((List)entry.getValue()))),
                 ImmutableMap.copyOf(this.spawnCosts),
                 this.playerSpawnFriendly
             );
@@ -163,11 +162,11 @@ public class SpawnSettings {
         }
     }
 
-    public static class SpawnEntry extends WeightedPicker.Entry {
+    public static class SpawnEntry extends Weighted.Absent {
         public static final Codec<SpawnSettings.SpawnEntry> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Registry.ENTITY_TYPE.fieldOf("type").forGetter(spawnEntry -> spawnEntry.type),
-                    Codec.INT.fieldOf("weight").forGetter(spawnEntry -> spawnEntry.weight),
+                    Weight.CODEC.fieldOf("weight").forGetter(Weighted.Absent::getWeight),
                     Codec.INT.fieldOf("minCount").forGetter(spawnEntry -> spawnEntry.minGroupSize),
                     Codec.INT.fieldOf("maxCount").forGetter(spawnEntry -> spawnEntry.maxGroupSize)
                 )
@@ -178,15 +177,19 @@ public class SpawnSettings {
         public final int maxGroupSize;
 
         public SpawnEntry(EntityType<?> type, int weight, int minGroupSize, int maxGroupSize) {
+            this(type, Weight.of(weight), minGroupSize, maxGroupSize);
+        }
+
+        public SpawnEntry(EntityType<?> entityType, Weight weight, int i, int j) {
             super(weight);
-            this.type = type.getSpawnGroup() == SpawnGroup.MISC ? EntityType.PIG : type;
-            this.minGroupSize = minGroupSize;
-            this.maxGroupSize = maxGroupSize;
+            this.type = entityType.getSpawnGroup() == SpawnGroup.MISC ? EntityType.PIG : entityType;
+            this.minGroupSize = i;
+            this.maxGroupSize = j;
         }
 
         @Override
         public String toString() {
-            return EntityType.getId(this.type) + "*(" + this.minGroupSize + "-" + this.maxGroupSize + "):" + this.weight;
+            return EntityType.getId(this.type) + "*(" + this.minGroupSize + "-" + this.maxGroupSize + "):" + this.getWeight();
         }
     }
 }

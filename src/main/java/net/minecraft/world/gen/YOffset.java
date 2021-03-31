@@ -67,6 +67,11 @@ public abstract class YOffset {
         public int getY(HeightContext context) {
             return context.getMinY() + this.getOffset();
         }
+
+        @Override
+        public String toString() {
+            return this.getOffset() + " above bottom";
+        }
     }
 
     static final class BelowTop extends YOffset {
@@ -83,6 +88,11 @@ public abstract class YOffset {
         public int getY(HeightContext context) {
             return context.getMaxY() - 1 + context.getMinY() - this.getOffset();
         }
+
+        @Override
+        public String toString() {
+            return this.getOffset() + " below top";
+        }
     }
 
     static final class Fixed extends YOffset {
@@ -98,6 +108,11 @@ public abstract class YOffset {
         @Override
         public int getY(HeightContext context) {
             return this.getOffset();
+        }
+
+        @Override
+        public String toString() {
+            return this.getOffset() + " absolute";
         }
     }
 }

@@ -24,6 +24,7 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
     private final Map<DimensionType, Map<String, BlockBox>> field_4626 = Maps.newIdentityHashMap();
     private final Map<DimensionType, Map<String, BlockBox>> field_4627 = Maps.newIdentityHashMap();
     private final Map<DimensionType, Map<String, Boolean>> field_4625 = Maps.newIdentityHashMap();
+    private static final int field_32916 = 500;
 
     public StructureDebugRenderer(MinecraftClient client) {
         this.client = client;
@@ -42,12 +43,12 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
                     WorldRenderer.drawBox(
                         matrices,
                         vertexConsumer,
-                        blockBox.minX - cameraX,
-                        blockBox.minY - cameraY,
-                        blockBox.minZ - cameraZ,
-                        blockBox.maxX + 1 - cameraX,
-                        blockBox.maxY + 1 - cameraY,
-                        blockBox.maxZ + 1 - cameraZ,
+                        blockBox.getMinX() - cameraX,
+                        blockBox.getMinY() - cameraY,
+                        blockBox.getMinZ() - cameraZ,
+                        blockBox.getMaxX() + 1 - cameraX,
+                        blockBox.getMaxY() + 1 - cameraY,
+                        blockBox.getMaxZ() + 1 - cameraZ,
                         1.0F,
                         1.0F,
                         1.0F,
@@ -70,12 +71,12 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
                         WorldRenderer.drawBox(
                             matrices,
                             vertexConsumer,
-                            blockBox2.minX - cameraX,
-                            blockBox2.minY - cameraY,
-                            blockBox2.minZ - cameraZ,
-                            blockBox2.maxX + 1 - cameraX,
-                            blockBox2.maxY + 1 - cameraY,
-                            blockBox2.maxZ + 1 - cameraZ,
+                            blockBox2.getMinX() - cameraX,
+                            blockBox2.getMinY() - cameraY,
+                            blockBox2.getMinZ() - cameraZ,
+                            blockBox2.getMaxX() + 1 - cameraX,
+                            blockBox2.getMaxY() + 1 - cameraY,
+                            blockBox2.getMaxZ() + 1 - cameraZ,
                             0.0F,
                             1.0F,
                             0.0F,
@@ -88,12 +89,12 @@ public class StructureDebugRenderer implements DebugRenderer.Renderer {
                         WorldRenderer.drawBox(
                             matrices,
                             vertexConsumer,
-                            blockBox2.minX - cameraX,
-                            blockBox2.minY - cameraY,
-                            blockBox2.minZ - cameraZ,
-                            blockBox2.maxX + 1 - cameraX,
-                            blockBox2.maxY + 1 - cameraY,
-                            blockBox2.maxZ + 1 - cameraZ,
+                            blockBox2.getMinX() - cameraX,
+                            blockBox2.getMinY() - cameraY,
+                            blockBox2.getMinZ() - cameraZ,
+                            blockBox2.getMaxX() + 1 - cameraX,
+                            blockBox2.getMaxY() + 1 - cameraY,
+                            blockBox2.getMaxZ() + 1 - cameraZ,
                             0.0F,
                             0.0F,
                             1.0F,

@@ -2,104 +2,47 @@ package net.minecraft.world.gen.carver;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.class_5869$class_6107;
+import net.minecraft.class_6122;
 import net.minecraft.util.math.floatprovider.FloatProvider;
-import net.minecraft.world.gen.UniformIntDistribution;
 import net.minecraft.world.gen.YOffset;
 
 public class RavineCarverConfig extends CarverConfig {
     public static final Codec<RavineCarverConfig> RAVINE_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.floatRange(0.0F, 1.0F).fieldOf("probability").forGetter(ravineCarverConfig -> ravineCarverConfig.probability),
-                CarverDebugConfig.CODEC.optionalFieldOf("debug_settings", CarverDebugConfig.DEFAULT).forGetter(CarverConfig::getDebugConfig),
-                YOffset.OFFSET_CODEC.fieldOf("bottom_inclusive").forGetter(RavineCarverConfig::getBottom),
-                YOffset.OFFSET_CODEC.fieldOf("top_inclusive").forGetter(RavineCarverConfig::getTop),
-                UniformIntDistribution.CODEC.fieldOf("y_scale").forGetter(RavineCarverConfig::getYScale),
-                FloatProvider.createValidatedCodec(0.0F, 1.0F).fieldOf("distance_factor").forGetter(RavineCarverConfig::getDistanceFactor),
-                FloatProvider.VALUE_CODEC.fieldOf("vertical_rotation").forGetter(RavineCarverConfig::getVerticalRotation),
-                FloatProvider.VALUE_CODEC.fieldOf("thickness").forGetter(RavineCarverConfig::getThickness),
-                Codec.intRange(0, Integer.MAX_VALUE).fieldOf("width_smoothness").forGetter(RavineCarverConfig::getWidthSmoothness),
-                FloatProvider.VALUE_CODEC.fieldOf("horizontal_radius_factor").forGetter(RavineCarverConfig::getHorizontalRadiusFactor),
-                Codec.FLOAT.fieldOf("vertical_radius_default_factor").forGetter(RavineCarverConfig::getVerticalRadiusDefaultFactor),
-                Codec.FLOAT.fieldOf("vertical_radius_center_factor").forGetter(RavineCarverConfig::getVerticalRadiusCenterFactor)
+                CarverConfig.CONFIG_CODEC.forGetter(ravineCarverConfig -> ravineCarverConfig),
+                FloatProvider.VALUE_CODEC.fieldOf("vertical_rotation").forGetter(ravineCarverConfig -> ravineCarverConfig.field_31479),
+                class_5869$class_6107.field_31481.fieldOf("shape").forGetter(ravineCarverConfig -> ravineCarverConfig.field_31480)
             )
             .apply(instance, RavineCarverConfig::new)
     );
-    private final YOffset bottom;
-    private final YOffset top;
-    private final UniformIntDistribution yScale;
-    private final FloatProvider distanceFactor;
-    private final FloatProvider verticalRotation;
-    private final FloatProvider thickness;
-    private final int widthSmoothness;
-    private final FloatProvider horizontalRadiusFactor;
-    private final float verticalRadiusDefaultFactor;
-    private final float verticalRadiusCenterFactor;
+    public final FloatProvider field_31479;
+    public final class_5869$class_6107 field_31480;
 
     public RavineCarverConfig(
-        float probability,
-        CarverDebugConfig debugConfig,
-        YOffset bottom,
-        YOffset top,
-        UniformIntDistribution yScale,
-        FloatProvider distanceFactor,
-        FloatProvider verticalRotation,
-        FloatProvider thickness,
-        int widthSmoothness,
-        FloatProvider horizontalRadiusFactor,
-        float verticalRadiusDefaultFactor,
-        float verticalRadiusCenterFactor
+        float f,
+        class_6122 lvt2,
+        FloatProvider floatProvider,
+        YOffset yOffset,
+        CarverDebugConfig carverDebugConfig,
+        FloatProvider floatProvider2,
+        class_5869$class_6107 lvt7
     ) {
-        super(probability, debugConfig);
-        this.bottom = bottom;
-        this.top = top;
-        this.yScale = yScale;
-        this.distanceFactor = distanceFactor;
-        this.verticalRotation = verticalRotation;
-        this.thickness = thickness;
-        this.widthSmoothness = widthSmoothness;
-        this.horizontalRadiusFactor = horizontalRadiusFactor;
-        this.verticalRadiusDefaultFactor = verticalRadiusDefaultFactor;
-        this.verticalRadiusCenterFactor = verticalRadiusCenterFactor;
+        super(f, lvt2, floatProvider, yOffset, carverDebugConfig);
+        this.field_31479 = floatProvider2;
+        this.field_31480 = lvt7;
     }
 
-    public YOffset getBottom() {
-        return this.bottom;
-    }
-
-    public YOffset getTop() {
-        return this.top;
-    }
-
-    public UniformIntDistribution getYScale() {
-        return this.yScale;
-    }
-
-    public FloatProvider getDistanceFactor() {
-        return this.distanceFactor;
-    }
-
-    public FloatProvider getVerticalRotation() {
-        return this.verticalRotation;
-    }
-
-    public FloatProvider getThickness() {
-        return this.thickness;
-    }
-
-    public int getWidthSmoothness() {
-        return this.widthSmoothness;
-    }
-
-    public FloatProvider getHorizontalRadiusFactor() {
-        return this.horizontalRadiusFactor;
-    }
-
-    public float getVerticalRadiusDefaultFactor() {
-        return this.verticalRadiusDefaultFactor;
-    }
-
-    public float getVerticalRadiusCenterFactor() {
-        return this.verticalRadiusCenterFactor;
+    public RavineCarverConfig(CarverConfig carverConfig, FloatProvider floatProvider, class_5869$class_6107 lvt3) {
+        this(
+            carverConfig.probability,
+            carverConfig.field_31488,
+            carverConfig.field_31489,
+            carverConfig.field_31490,
+            carverConfig.debugConfig,
+            floatProvider,
+            lvt3
+        );
     }
 }
 

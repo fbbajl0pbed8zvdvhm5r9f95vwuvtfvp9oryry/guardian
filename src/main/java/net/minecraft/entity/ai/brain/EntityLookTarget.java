@@ -36,6 +36,10 @@ public class EntityLookTarget implements LookTarget {
         return this.entity.isAlive() && optional.isPresent() && optional.get().contains(this.entity);
     }
 
+    public Entity method_35066() {
+        return this.entity;
+    }
+
     @Override
     public String toString() {
         return "EntityTracker for " + this.entity;

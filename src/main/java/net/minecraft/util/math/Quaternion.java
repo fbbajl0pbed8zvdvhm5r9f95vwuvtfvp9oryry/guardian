@@ -1,8 +1,5 @@
 package net.minecraft.util.math;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public final class Quaternion {
     public static final Quaternion IDENTITY = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
     private float x;
@@ -29,7 +26,6 @@ public final class Quaternion {
         this.w = cos(rotationAngle / 2.0F);
     }
 
-    @Environment(EnvType.CLIENT)
     public Quaternion(float x, float y, float z, boolean degrees) {
         if (degrees) {
             x *= (float) (Math.PI / 180.0);
@@ -54,6 +50,74 @@ public final class Quaternion {
         this.y = other.y;
         this.z = other.z;
         this.w = other.w;
+    }
+
+    public static Quaternion method_35821(float f, float g, float h) {
+        Quaternion quaternion = IDENTITY.copy();
+        quaternion.hamiltonProduct(new Quaternion(0.0F, (float)Math.sin(f / 2.0F), 0.0F, (float)Math.cos(f / 2.0F)));
+        quaternion.hamiltonProduct(new Quaternion((float)Math.sin(g / 2.0F), 0.0F, 0.0F, (float)Math.cos(g / 2.0F)));
+        quaternion.hamiltonProduct(new Quaternion(0.0F, 0.0F, (float)Math.sin(h / 2.0F), (float)Math.cos(h / 2.0F)));
+        return quaternion;
+    }
+
+    public static Quaternion method_35823(Vec3f vec3f) {
+        return method_35825((float)Math.toRadians(vec3f.getX()), (float)Math.toRadians(vec3f.getY()), (float)Math.toRadians(vec3f.getZ()));
+    }
+
+    public static Quaternion method_35826(Vec3f vec3f) {
+        return method_35825(vec3f.getX(), vec3f.getY(), vec3f.getZ());
+    }
+
+    public static Quaternion method_35825(float f, float g, float h) {
+        Quaternion quaternion = IDENTITY.copy();
+        quaternion.hamiltonProduct(new Quaternion((float)Math.sin(f / 2.0F), 0.0F, 0.0F, (float)Math.cos(f / 2.0F)));
+        quaternion.hamiltonProduct(new Quaternion(0.0F, (float)Math.sin(g / 2.0F), 0.0F, (float)Math.cos(g / 2.0F)));
+        quaternion.hamiltonProduct(new Quaternion(0.0F, 0.0F, (float)Math.sin(h / 2.0F), (float)Math.cos(h / 2.0F)));
+        return quaternion;
+    }
+
+    public Vec3f method_35820() {
+        float f = this.getW() * this.getW();
+        float g = this.getX() * this.getX();
+        float h = this.getY() * this.getY();
+        float i = this.getZ() * this.getZ();
+        float j = f + g + h + i;
+        float k = 2.0F * this.getW() * this.getX() - 2.0F * this.getY() * this.getZ();
+        float l = (float)Math.asin(k / j);
+        return Math.abs(k) > 0.999F * j
+            ? new Vec3f(2.0F * (float)Math.atan2(this.getX(), this.getW()), l, 0.0F)
+            : new Vec3f(
+                (float)Math.atan2(2.0F * this.getY() * this.getZ() + 2.0F * this.getX() * this.getW(), f - g - h + i),
+                l,
+                (float)Math.atan2(2.0F * this.getX() * this.getY() + 2.0F * this.getW() * this.getZ(), f + g - h - i)
+            );
+    }
+
+    public Vec3f method_35824() {
+        Vec3f vec3f = this.method_35820();
+        return new Vec3f((float)Math.toDegrees(vec3f.getX()), (float)Math.toDegrees(vec3f.getY()), (float)Math.toDegrees(vec3f.getZ()));
+    }
+
+    public Vec3f method_35827() {
+        float f = this.getW() * this.getW();
+        float g = this.getX() * this.getX();
+        float h = this.getY() * this.getY();
+        float i = this.getZ() * this.getZ();
+        float j = f + g + h + i;
+        float k = 2.0F * this.getW() * this.getX() - 2.0F * this.getY() * this.getZ();
+        float l = (float)Math.asin(k / j);
+        return Math.abs(k) > 0.999F * j
+            ? new Vec3f(l, 2.0F * (float)Math.atan2(this.getY(), this.getW()), 0.0F)
+            : new Vec3f(
+                l,
+                (float)Math.atan2(2.0F * this.getX() * this.getZ() + 2.0F * this.getY() * this.getW(), f - g - h + i),
+                (float)Math.atan2(2.0F * this.getX() * this.getY() + 2.0F * this.getW() * this.getZ(), f - g + h - i)
+            );
+    }
+
+    public Vec3f method_35828() {
+        Vec3f vec3f = this.method_35827();
+        return new Vec3f((float)Math.toDegrees(vec3f.getX()), (float)Math.toDegrees(vec3f.getY()), (float)Math.toDegrees(vec3f.getZ()));
     }
 
     @Override
@@ -125,13 +189,6 @@ public final class Quaternion {
         this.w = i * m - f * j - g * k - h * l;
     }
 
-    public void conjugate() {
-        this.x = -this.x;
-        this.y = -this.y;
-        this.z = -this.z;
-    }
-
-    @Environment(EnvType.CLIENT)
     public void scale(float scale) {
         this.x *= scale;
         this.y *= scale;
@@ -139,7 +196,12 @@ public final class Quaternion {
         this.w *= scale;
     }
 
-    @Environment(EnvType.CLIENT)
+    public void conjugate() {
+        this.x = -this.x;
+        this.y = -this.y;
+        this.z = -this.z;
+    }
+
     public void set(float x, float y, float z, float w) {
         this.x = x;
         this.y = y;
@@ -155,7 +217,6 @@ public final class Quaternion {
         return (float)Math.sin(value);
     }
 
-    @Environment(EnvType.CLIENT)
     public void normalize() {
         float f = this.getX() * this.getX() + this.getY() * this.getY() + this.getZ() * this.getZ() + this.getW() * this.getW();
         if (f > 1.0E-6F) {
@@ -172,7 +233,10 @@ public final class Quaternion {
         }
     }
 
-    @Environment(EnvType.CLIENT)
+    public void method_35822(Quaternion quaternion, float f) {
+        throw new UnsupportedOperationException();
+    }
+
     public Quaternion copy() {
         return new Quaternion(this);
     }

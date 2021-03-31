@@ -19,18 +19,18 @@ public class EnderChestInventory extends SimpleInventory {
         this.activeBlockEntity = blockEntity;
     }
 
-    public boolean method_31556(EnderChestBlockEntity enderChestBlockEntity) {
-        return this.activeBlockEntity == enderChestBlockEntity;
+    public boolean isActiveBlockEntity(EnderChestBlockEntity blockEntity) {
+        return this.activeBlockEntity == blockEntity;
     }
 
     @Override
-    public void readTags(NbtList tags) {
+    public void readNbtList(NbtList nbtList) {
         for (int i = 0; i < this.size(); i++) {
             this.setStack(i, ItemStack.EMPTY);
         }
 
-        for (int j = 0; j < tags.size(); j++) {
-            NbtCompound nbtCompound = tags.getCompound(j);
+        for (int j = 0; j < nbtList.size(); j++) {
+            NbtCompound nbtCompound = nbtList.getCompound(j);
             int k = nbtCompound.getByte("Slot") & 255;
             if (k >= 0 && k < this.size()) {
                 this.setStack(k, ItemStack.fromNbt(nbtCompound));
@@ -39,7 +39,7 @@ public class EnderChestInventory extends SimpleInventory {
     }
 
     @Override
-    public NbtList getTags() {
+    public NbtList toNbtList() {
         NbtList nbtList = new NbtList();
 
         for (int i = 0; i < this.size(); i++) {

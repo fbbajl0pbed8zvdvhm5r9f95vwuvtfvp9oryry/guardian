@@ -7,6 +7,7 @@ import java.util.Random;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_630$class_6229;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Direction;
@@ -69,10 +70,10 @@ public final class ModelPart {
         this.pivotZ = z;
     }
 
-    public void method_33425(float f, float g, float h) {
-        this.pitch = f;
-        this.yaw = g;
-        this.roll = h;
+    public void setAngles(float pitch, float yaw, float roll) {
+        this.pitch = pitch;
+        this.yaw = yaw;
+        this.roll = roll;
     }
 
     public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay) {
@@ -92,6 +93,26 @@ public final class ModelPart {
 
                 matrices.pop();
             }
+        }
+    }
+
+    public void method_35745(MatrixStack matrixStack, class_630$class_6229 lvt2) {
+        this.method_35746(matrixStack, lvt2, "");
+    }
+
+    private void method_35746(MatrixStack matrixStack, class_630$class_6229 lvt2, String string) {
+        if (!this.cuboids.isEmpty() || !this.children.isEmpty()) {
+            matrixStack.push();
+            this.rotate(matrixStack);
+            MatrixStack.Entry entry = matrixStack.peek();
+
+            for (int i = 0; i < this.cuboids.size(); i++) {
+                lvt2.method_35748(entry, string, i, this.cuboids.get(i));
+            }
+
+            String string2 = string + "/";
+            this.children.forEach((string2x, modelPart) -> modelPart.method_35746(matrixStack, lvt2, string2 + string2x));
+            matrixStack.pop();
         }
     }
 

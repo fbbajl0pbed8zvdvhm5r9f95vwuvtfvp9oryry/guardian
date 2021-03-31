@@ -3,9 +3,6 @@ package net.minecraft.item;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.yarn.constants.NbtTypeIds;
 import net.minecraft.client.item.BundleTooltipData;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.client.item.TooltipData;
@@ -13,6 +10,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.CommandItemSlot;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -28,13 +26,15 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class BundleItem extends Item {
+    private static final String ITEMS_KEY = "Items";
+    public static final int MAX_STORAGE = 64;
+    private static final int field_30859 = 4;
     private static final int ITEM_BAR_COLOR = MathHelper.packRgb(0.4F, 0.4F, 1.0F);
 
     public BundleItem(Item.Settings settings) {
         super(settings);
     }
 
-    @Environment(EnvType.CLIENT)
     public static float getAmountFilled(ItemStack stack) {
         return getBundleOccupancy(stack) / 64.0F;
     }
@@ -82,6 +82,21 @@ public class BundleItem extends Item {
         }
     }
 
+    @Override
+    public boolean isItemBarVisible(ItemStack stack) {
+        return getBundleOccupancy(stack) > 0;
+    }
+
+    @Override
+    public int getItemBarStep(ItemStack stack) {
+        return Math.min(1 + 12 * getBundleOccupancy(stack) / 64, 13);
+    }
+
+    @Override
+    public int getItemBarColor(ItemStack stack) {
+        return ITEM_BAR_COLOR;
+    }
+
     private static int addToBundle(ItemStack bundle, ItemStack stack) {
         if (!stack.isEmpty() && stack.getItem().canBeNested()) {
             NbtCompound nbtCompound = bundle.getOrCreateTag();
@@ -96,7 +111,7 @@ public class BundleItem extends Item {
                 return 0;
             }
 
-            NbtList nbtList = nbtCompound.getList("Items", NbtTypeIds.COMPOUND);
+            NbtList nbtList = nbtCompound.getList("Items", NbtElement.COMPOUND_TYPE);
             Optional<NbtCompound> optional = canMergeStack(stack, nbtList);
             if (optional.isPresent()) {
                 NbtCompound nbtCompound2 = optional.get();
@@ -117,24 +132,6 @@ public class BundleItem extends Item {
         } else {
             return 0;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isItemBarVisible(ItemStack stack) {
-        return getBundleOccupancy(stack) > 0;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getItemBarStep(ItemStack stack) {
-        return Math.min(1 + 12 * getBundleOccupancy(stack) / 64, 13);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getItemBarColor(ItemStack stack) {
-        return ITEM_BAR_COLOR;
     }
 
     private static Optional<NbtCompound> canMergeStack(ItemStack stack, NbtList items) {
@@ -161,7 +158,7 @@ public class BundleItem extends Item {
             return Optional.empty();
         }
 
-        NbtList nbtList = nbtCompound.getList("Items", NbtTypeIds.COMPOUND);
+        NbtList nbtList = nbtCompound.getList("Items", NbtElement.COMPOUND_TYPE);
         if (nbtList.isEmpty()) {
             return Optional.empty();
         }
@@ -184,7 +181,7 @@ public class BundleItem extends Item {
         }
 
         if (player instanceof ServerPlayerEntity) {
-            NbtList nbtList = nbtCompound.getList("Items", NbtTypeIds.COMPOUND);
+            NbtList nbtList = nbtCompound.getList("Items", NbtElement.COMPOUND_TYPE);
 
             for (int i = 0; i < nbtList.size(); i++) {
                 NbtCompound nbtCompound2 = nbtList.getCompound(i);
@@ -203,11 +200,10 @@ public class BundleItem extends Item {
             return Stream.empty();
         }
 
-        NbtList nbtList = nbtCompound.getList("Items", NbtTypeIds.COMPOUND);
+        NbtList nbtList = nbtCompound.getList("Items", NbtElement.COMPOUND_TYPE);
         return nbtList.stream().map(NbtCompound.class::cast).map(ItemStack::fromNbt);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Optional<TooltipData> getTooltipData(ItemStack stack) {
         DefaultedList<ItemStack> defaultedList = DefaultedList.of();
@@ -215,7 +211,6 @@ public class BundleItem extends Item {
         return Optional.of(new BundleTooltipData(defaultedList, getBundleOccupancy(stack)));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
         tooltip.add(new TranslatableText("item.minecraft.bundle.fullness", getBundleOccupancy(stack), 64).formatted(Formatting.GRAY));
