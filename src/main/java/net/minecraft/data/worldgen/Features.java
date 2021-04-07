@@ -257,6 +257,7 @@ public class Features {
     public static final ConfiguredFeature<?, ?> OLD_ORE_ANDESITE;
     public static final ConfiguredFeature<?, ?> ORE_ANDESITE;
     public static final ConfiguredFeature<?, ?> ORE_TUFF;
+    public static final ConfiguredFeature<?, ?> OLD_TUFF;
     public static final ConfiguredFeature<?, ?> OLD_ORE_COAL;
     public static final ConfiguredFeature<?, ?> ORE_DEEPSLATE;
     public static final ConfiguredFeature<?, ?> ORE_COAL_UPPER;
@@ -534,6 +535,7 @@ public class Features {
         OLD_ORE_ANDESITE = register("old_ore_andesite", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.ANDESITE, 33)).range(VerticalAnchor.absolute(0), VerticalAnchor.absolute(79))).squared()).count(10));
         ORE_ANDESITE = register("ore_andesite", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.ANDESITE, 64)).range(VerticalAnchor.absolute(0), VerticalAnchor.absolute(79))).squared()).count(2));
         ORE_TUFF = register("ore_tuff", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.TUFF, 64)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(0))).squared()).count(2));
+        OLD_TUFF = register("old_tuff", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.TUFF, 33)).range(VerticalAnchor.absolute(0), VerticalAnchor.absolute(16))).squared()).count(1));
         OLD_ORE_COAL = register("old_ore_coal", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.COAL_ORE, 17)).range(VerticalAnchor.bottom(), VerticalAnchor.absolute(127))).squared()).count(20));
         ORE_DEEPSLATE = register("ore_deepslate", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.DEEPSLATE, 64)).range(VerticalAnchor.absolute(0), VerticalAnchor.absolute(16))).squared()).count(2));
         ORE_COAL_UPPER = register("ore_coal_upper", (ConfiguredFeature)((ConfiguredFeature)((ConfiguredFeature)Feature.ORE.configured(new OreConfiguration(OreConfiguration.Predicates.NATURAL_STONE, Features.States.COAL_ORE, 17)).range(VerticalAnchor.absolute(136), VerticalAnchor.top())).squared()).count(30));

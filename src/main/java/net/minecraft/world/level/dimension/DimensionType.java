@@ -36,6 +36,7 @@ import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 
 public class DimensionType {
     public static final int BITS_FOR_Y;
+    public static final int MIN_HEIGHT = 16;
     public static final int Y_SIZE;
     public static final int MAX_Y;
     public static final int MIN_Y;
@@ -75,7 +76,9 @@ public class DimensionType {
     private final transient float[] brightnessRamp;
 
     private static DataResult<DimensionType> guardY(DimensionType dimensionType) {
-        if (dimensionType.minY() + dimensionType.height() > MAX_Y + 1) {
+        if (dimensionType.height() < 16) {
+            return DataResult.error("height has to be at least 16");
+        } else if (dimensionType.minY() + dimensionType.height() > MAX_Y + 1) {
             return DataResult.error("min_y + height cannot be higher than: " + (MAX_Y + 1));
         } else if (dimensionType.logicalHeight() > dimensionType.height()) {
             return DataResult.error("logical_height cannot be higher than height");
@@ -313,7 +316,7 @@ public class DimensionType {
                 return optionalLong.isPresent() ? Optional.of(optionalLong.getAsLong()) : Optional.empty();
             }).forGetter((dimensionType) -> {
                 return dimensionType.fixedTime;
-            }), Codec.BOOL.fieldOf("has_skylight").forGetter(DimensionType::hasSkyLight), Codec.BOOL.fieldOf("has_ceiling").forGetter(DimensionType::hasCeiling), Codec.BOOL.fieldOf("ultrawarm").forGetter(DimensionType::ultraWarm), Codec.BOOL.fieldOf("natural").forGetter(DimensionType::natural), Codec.doubleRange(9.999999747378752E-6, 3.0E7).fieldOf("coordinate_scale").forGetter(DimensionType::coordinateScale), Codec.BOOL.fieldOf("piglin_safe").forGetter(DimensionType::piglinSafe), Codec.BOOL.fieldOf("bed_works").forGetter(DimensionType::bedWorks), Codec.BOOL.fieldOf("respawn_anchor_works").forGetter(DimensionType::respawnAnchorWorks), Codec.BOOL.fieldOf("has_raids").forGetter(DimensionType::hasRaids), Codec.intRange(MIN_Y, MAX_Y).fieldOf("min_y").forGetter(DimensionType::minY), Codec.intRange(0, Y_SIZE).fieldOf("height").forGetter(DimensionType::height), Codec.intRange(0, Y_SIZE).fieldOf("logical_height").forGetter(DimensionType::logicalHeight), ResourceLocation.CODEC.fieldOf("infiniburn").forGetter((dimensionType) -> {
+            }), Codec.BOOL.fieldOf("has_skylight").forGetter(DimensionType::hasSkyLight), Codec.BOOL.fieldOf("has_ceiling").forGetter(DimensionType::hasCeiling), Codec.BOOL.fieldOf("ultrawarm").forGetter(DimensionType::ultraWarm), Codec.BOOL.fieldOf("natural").forGetter(DimensionType::natural), Codec.doubleRange(9.999999747378752E-6, 3.0E7).fieldOf("coordinate_scale").forGetter(DimensionType::coordinateScale), Codec.BOOL.fieldOf("piglin_safe").forGetter(DimensionType::piglinSafe), Codec.BOOL.fieldOf("bed_works").forGetter(DimensionType::bedWorks), Codec.BOOL.fieldOf("respawn_anchor_works").forGetter(DimensionType::respawnAnchorWorks), Codec.BOOL.fieldOf("has_raids").forGetter(DimensionType::hasRaids), Codec.intRange(MIN_Y, MAX_Y).fieldOf("min_y").forGetter(DimensionType::minY), Codec.intRange(16, Y_SIZE).fieldOf("height").forGetter(DimensionType::height), Codec.intRange(0, Y_SIZE).fieldOf("logical_height").forGetter(DimensionType::logicalHeight), ResourceLocation.CODEC.fieldOf("infiniburn").forGetter((dimensionType) -> {
                 return dimensionType.infiniburn;
             }), ResourceLocation.CODEC.fieldOf("effects").orElse(OVERWORLD_EFFECTS).forGetter((dimensionType) -> {
                 return dimensionType.effectsLocation;

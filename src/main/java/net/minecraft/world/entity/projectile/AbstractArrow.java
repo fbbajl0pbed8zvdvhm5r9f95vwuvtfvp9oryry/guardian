@@ -60,7 +60,9 @@ public abstract class AbstractArrow extends Projectile {
     private double baseDamage;
     private int knockback;
     private SoundEvent soundEvent;
+    @Nullable
     private IntOpenHashSet piercingIgnoreEntityIds;
+    @Nullable
     private List<Entity> piercedAndKilledEntities;
 
     protected AbstractArrow(EntityType<? extends AbstractArrow> entityType, Level level) {

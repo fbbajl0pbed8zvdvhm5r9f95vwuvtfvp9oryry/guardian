@@ -1318,7 +1318,7 @@ public class RealmsMainScreen extends RealmsScreen {
                     int r = i + RealmsMainScreen.this.font.width((FormattedText)component3) + 8;
                     int s = j + 13;
                     boolean bl = false;
-                    if (k >= r && k < r + p && l > s && l <= s + 16 & l < RealmsMainScreen.this.height - 40 && l > 32 && !RealmsMainScreen.this.shouldShowPopup()) {
+                    if (k >= r && k < r + p && l > s && l <= s + 16 && l < RealmsMainScreen.this.height - 40 && l > 32 && !RealmsMainScreen.this.shouldShowPopup()) {
                         bl = true;
                         RealmsMainScreen.this.hoveredElement = RealmsMainScreen.HoveredElement.EXPIRED;
                     }

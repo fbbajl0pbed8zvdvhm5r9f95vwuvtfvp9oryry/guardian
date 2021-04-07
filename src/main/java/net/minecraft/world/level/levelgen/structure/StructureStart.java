@@ -55,18 +55,22 @@ public abstract class StructureStart<C extends FeatureConfiguration> implements 
 
     public abstract void generatePieces(RegistryAccess var1, ChunkGenerator var2, StructureManager var3, ChunkPos var4, Biome var5, C var6, LevelHeightAccessor var7);
 
-    public BoundingBox getBoundingBox() {
+    public final BoundingBox getBoundingBox() {
         if (this.cachedBoundingBox == null) {
-            synchronized(this.pieces) {
-                Stream var10001 = this.pieces.stream().map(StructurePiece::getBoundingBox);
-                var10001.getClass();
-                this.cachedBoundingBox = (BoundingBox)BoundingBox.encapsulatingBoxes(var10001::iterator).orElseThrow(() -> {
-                    return new IllegalStateException("Unable to calculate boundingbox without pieces");
-                });
-            }
+            this.cachedBoundingBox = this.createBoundingBox();
         }
 
         return this.cachedBoundingBox;
+    }
+
+    protected BoundingBox createBoundingBox() {
+        synchronized(this.pieces) {
+            Stream var10000 = this.pieces.stream().map(StructurePiece::getBoundingBox);
+            var10000.getClass();
+            return (BoundingBox)BoundingBox.encapsulatingBoxes(var10000::iterator).orElseThrow(() -> {
+                return new IllegalStateException("Unable to calculate boundingbox without pieces");
+            });
+        }
     }
 
     public List<StructurePiece> getPieces() {

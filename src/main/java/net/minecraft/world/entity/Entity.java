@@ -354,6 +354,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     }
 
+    public void onClientRemoval() {
+    }
+
     public void setPose(Pose pose) {
         this.entityData.set(DATA_POSE, pose);
     }
@@ -3014,7 +3017,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return this.removalReason;
     }
 
-    public void setRemoved(RemovalReason removalReason) {
+    public final void setRemoved(RemovalReason removalReason) {
         if (this.removalReason == null) {
             this.removalReason = removalReason;
         }

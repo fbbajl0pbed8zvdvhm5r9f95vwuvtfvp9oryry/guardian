@@ -8,7 +8,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.CommonComponents;
@@ -17,7 +16,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundSetBeaconPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
@@ -164,8 +162,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         public void onPress() {
-            BeaconScreen.this.minecraft.player.connection.send((Packet)(new ServerboundContainerClosePacket(BeaconScreen.this.minecraft.player.containerMenu.containerId)));
-            BeaconScreen.this.minecraft.setScreen((Screen)null);
+            BeaconScreen.this.minecraft.player.closeContainer();
         }
 
         public void renderToolTip(PoseStack poseStack, int i, int j) {
@@ -181,8 +178,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
         public void onPress() {
             BeaconScreen.this.minecraft.getConnection().send((Packet)(new ServerboundSetBeaconPacket(MobEffect.getId(BeaconScreen.this.primary), MobEffect.getId(BeaconScreen.this.secondary))));
-            BeaconScreen.this.minecraft.player.connection.send((Packet)(new ServerboundContainerClosePacket(BeaconScreen.this.minecraft.player.containerMenu.containerId)));
-            BeaconScreen.this.minecraft.setScreen((Screen)null);
+            BeaconScreen.this.minecraft.player.closeContainer();
         }
 
         public void renderToolTip(PoseStack poseStack, int i, int j) {

@@ -26,6 +26,8 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     public static final WorldCarver<CaveCarverConfiguration> CAVE;
     public static final WorldCarver<CaveCarverConfiguration> NETHER_CAVE;
     public static final WorldCarver<CanyonCarverConfiguration> CANYON;
+    public static final WorldCarver<CanyonCarverConfiguration> UNDERWATER_CANYON;
+    public static final WorldCarver<CaveCarverConfiguration> UNDERWATER_CAVE;
     protected static final BlockState AIR;
     protected static final BlockState CAVE_AIR;
     protected static final FluidState WATER;
@@ -201,6 +203,8 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         CAVE = register("cave", new CaveWorldCarver(CaveCarverConfiguration.CODEC));
         NETHER_CAVE = register("nether_cave", new NetherWorldCarver(CaveCarverConfiguration.CODEC));
         CANYON = register("canyon", new CanyonWorldCarver(CanyonCarverConfiguration.CODEC));
+        UNDERWATER_CANYON = register("underwater_canyon", new UnderwaterCanyonWorldCarver(CanyonCarverConfiguration.CODEC));
+        UNDERWATER_CAVE = register("underwater_cave", new UnderwaterCaveWorldCarver(CaveCarverConfiguration.CODEC));
         AIR = Blocks.AIR.defaultBlockState();
         CAVE_AIR = Blocks.CAVE_AIR.defaultBlockState();
         WATER = Fluids.WATER.defaultFluidState();

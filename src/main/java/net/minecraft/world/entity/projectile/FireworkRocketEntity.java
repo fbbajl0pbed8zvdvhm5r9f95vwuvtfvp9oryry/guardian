@@ -35,6 +35,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     private static final EntityDataAccessor<Boolean> DATA_SHOT_AT_ANGLE;
     private int life;
     private int lifetime;
+    @Nullable
     private LivingEntity attachedToEntity;
 
     public FireworkRocketEntity(EntityType<? extends FireworkRocketEntity> entityType, Level level) {

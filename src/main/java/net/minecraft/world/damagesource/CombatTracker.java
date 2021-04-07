@@ -26,6 +26,7 @@ public class CombatTracker {
     private int combatEndTime;
     private boolean inCombat;
     private boolean takingDamage;
+    @Nullable
     private String nextLocation;
 
     public CombatTracker(LivingEntity livingEntity) {
@@ -90,18 +91,7 @@ public class CombatTracker {
             if (combatEntry != null && combatEntry2.getSource() == DamageSource.FALL) {
                 Component component2 = combatEntry.getAttackerName();
                 if (combatEntry.getSource() != DamageSource.FALL && combatEntry.getSource() != DamageSource.OUT_OF_WORLD) {
-                    if (component2 == null || component != null && component2.equals(component)) {
-                        if (component != null) {
-                            ItemStack itemStack2 = entity instanceof LivingEntity ? ((LivingEntity)entity).getMainHandItem() : ItemStack.EMPTY;
-                            if (!itemStack2.isEmpty() && itemStack2.hasCustomHoverName()) {
-                                component9 = new TranslatableComponent("death.fell.finish.item", new Object[]{this.mob.getDisplayName(), component, itemStack2.getDisplayName()});
-                            } else {
-                                component9 = new TranslatableComponent("death.fell.finish", new Object[]{this.mob.getDisplayName(), component});
-                            }
-                        } else {
-                            component9 = new TranslatableComponent("death.fell.killer", new Object[]{this.mob.getDisplayName()});
-                        }
-                    } else {
+                    if (component2 != null && !component2.equals(component)) {
                         Entity entity2 = combatEntry.getSource().getEntity();
                         ItemStack itemStack = entity2 instanceof LivingEntity ? ((LivingEntity)entity2).getMainHandItem() : ItemStack.EMPTY;
                         if (!itemStack.isEmpty() && itemStack.hasCustomHoverName()) {
@@ -109,6 +99,15 @@ public class CombatTracker {
                         } else {
                             component9 = new TranslatableComponent("death.fell.assist", new Object[]{this.mob.getDisplayName(), component2});
                         }
+                    } else if (component != null) {
+                        ItemStack itemStack2 = entity instanceof LivingEntity ? ((LivingEntity)entity).getMainHandItem() : ItemStack.EMPTY;
+                        if (!itemStack2.isEmpty() && itemStack2.hasCustomHoverName()) {
+                            component9 = new TranslatableComponent("death.fell.finish.item", new Object[]{this.mob.getDisplayName(), component, itemStack2.getDisplayName()});
+                        } else {
+                            component9 = new TranslatableComponent("death.fell.finish", new Object[]{this.mob.getDisplayName(), component});
+                        }
+                    } else {
+                        component9 = new TranslatableComponent("death.fell.killer", new Object[]{this.mob.getDisplayName()});
                     }
                 } else {
                     component9 = new TranslatableComponent("death.fell.accident." + this.getFallLocation(combatEntry), new Object[]{this.mob.getDisplayName()});

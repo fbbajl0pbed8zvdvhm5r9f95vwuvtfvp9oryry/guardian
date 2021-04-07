@@ -144,7 +144,7 @@ public class Arrow extends AbstractArrow {
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        if (this.potion != Potions.EMPTY && this.potion != null) {
+        if (this.potion != Potions.EMPTY) {
             compoundTag.putString("Potion", Registry.POTION.getKey(this.potion).toString());
         }
 

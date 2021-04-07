@@ -70,13 +70,15 @@ public class PortalForcer {
         double e = -1.0;
         BlockPos blockPos3 = null;
         WorldBorder worldBorder = this.level.getWorldBorder();
-        int i = this.level.getMinBuildHeight() + this.level.getLogicalHeight() - 1;
+        int i = Math.min(this.level.getMaxBuildHeight(), this.level.getMinBuildHeight() + this.level.getLogicalHeight()) - 1;
         BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
         Iterator var13 = BlockPos.spiralAround(blockPos, 16, Direction.EAST, Direction.SOUTH).iterator();
 
         while(true) {
             BlockPos.MutableBlockPos mutableBlockPos2;
-            int p;
+            int w;
+            int l;
+            int s;
             do {
                 do {
                     if (!var13.hasNext()) {
@@ -85,29 +87,36 @@ public class PortalForcer {
                             d = e;
                         }
 
-                        int o;
+                        int t;
+                        int v;
                         if (d == -1.0) {
-                            blockPos2 = (new BlockPos(blockPos.getX(), Mth.clamp((int)blockPos.getY(), (int)70, (int)(this.level.getMinBuildHeight() + this.level.getLogicalHeight() - 10)), blockPos.getZ())).immutable();
+                            t = Math.max(this.level.getMinBuildHeight() - -1, 70);
+                            v = i - 9;
+                            if (v < t) {
+                                return Optional.empty();
+                            }
+
+                            blockPos2 = (new BlockPos(blockPos.getX(), Mth.clamp(blockPos.getY(), t, v), blockPos.getZ())).immutable();
                             Direction direction2 = direction.getClockWise();
                             if (!worldBorder.isWithinBounds(blockPos2)) {
                                 return Optional.empty();
                             }
 
-                            for(o = -1; o < 2; ++o) {
-                                for(p = 0; p < 2; ++p) {
-                                    for(int q = -1; q < 3; ++q) {
-                                        BlockState blockState = q < 0 ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.AIR.defaultBlockState();
-                                        mutableBlockPos.setWithOffset(blockPos2, p * direction.getStepX() + o * direction2.getStepX(), q, p * direction.getStepZ() + o * direction2.getStepZ());
+                            for(int q = -1; q < 2; ++q) {
+                                for(l = 0; l < 2; ++l) {
+                                    for(s = -1; s < 3; ++s) {
+                                        BlockState blockState = s < 0 ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.AIR.defaultBlockState();
+                                        mutableBlockPos.setWithOffset(blockPos2, l * direction.getStepX() + q * direction2.getStepX(), s, l * direction.getStepZ() + q * direction2.getStepZ());
                                         this.level.setBlockAndUpdate(mutableBlockPos, blockState);
                                     }
                                 }
                             }
                         }
 
-                        for(int r = -1; r < 3; ++r) {
-                            for(o = -1; o < 4; ++o) {
-                                if (r == -1 || r == 2 || o == -1 || o == 3) {
-                                    mutableBlockPos.setWithOffset(blockPos2, r * direction.getStepX(), o, r * direction.getStepZ());
+                        for(t = -1; t < 3; ++t) {
+                            for(v = -1; v < 4; ++v) {
+                                if (t == -1 || t == 2 || v == -1 || v == 3) {
+                                    mutableBlockPos.setWithOffset(blockPos2, t * direction.getStepX(), v, t * direction.getStepZ());
                                     this.level.setBlock(mutableBlockPos, Blocks.OBSIDIAN.defaultBlockState(), 3);
                                 }
                             }
@@ -115,9 +124,9 @@ public class PortalForcer {
 
                         BlockState blockState2 = (BlockState)Blocks.NETHER_PORTAL.defaultBlockState().setValue(NetherPortalBlock.AXIS, axis);
 
-                        for(o = 0; o < 2; ++o) {
-                            for(p = 0; p < 3; ++p) {
-                                mutableBlockPos.setWithOffset(blockPos2, o * direction.getStepX(), p, o * direction.getStepZ());
+                        for(v = 0; v < 2; ++v) {
+                            for(w = 0; w < 3; ++w) {
+                                mutableBlockPos.setWithOffset(blockPos2, v * direction.getStepX(), w, v * direction.getStepZ());
                                 this.level.setBlock(mutableBlockPos, blockState2, 18);
                             }
                         }
@@ -126,22 +135,21 @@ public class PortalForcer {
                     }
 
                     mutableBlockPos2 = (BlockPos.MutableBlockPos)var13.next();
-                    p = Math.min(i, this.level.getHeight(Heightmap.Types.MOTION_BLOCKING, mutableBlockPos2.getX(), mutableBlockPos2.getZ()));
+                    w = Math.min(i, this.level.getHeight(Heightmap.Types.MOTION_BLOCKING, mutableBlockPos2.getX(), mutableBlockPos2.getZ()));
                     int k = true;
                 } while(!worldBorder.isWithinBounds((BlockPos)mutableBlockPos2));
             } while(!worldBorder.isWithinBounds((BlockPos)mutableBlockPos2.move(direction, 1)));
 
             mutableBlockPos2.move(direction.getOpposite(), 1);
 
-            for(int l = p; l >= this.level.getMinBuildHeight(); --l) {
+            for(l = w; l >= this.level.getMinBuildHeight(); --l) {
                 mutableBlockPos2.setY(l);
                 if (this.level.isEmptyBlock(mutableBlockPos2)) {
-                    int m;
-                    for(m = l; l > this.level.getMinBuildHeight() && this.level.isEmptyBlock(mutableBlockPos2.move(Direction.DOWN)); --l) {
+                    for(s = l; l > this.level.getMinBuildHeight() && this.level.isEmptyBlock(mutableBlockPos2.move(Direction.DOWN)); --l) {
                     }
 
                     if (l + 4 <= i) {
-                        int n = m - l;
+                        int n = s - l;
                         if (n <= 0 || n >= 3) {
                             mutableBlockPos2.setY(l);
                             if (this.canHostFrame(mutableBlockPos2, mutableBlockPos, direction, 0)) {

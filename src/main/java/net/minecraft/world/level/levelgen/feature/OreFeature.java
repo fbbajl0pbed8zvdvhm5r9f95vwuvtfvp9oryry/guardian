@@ -12,6 +12,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BulkSectionAccess;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
@@ -129,18 +130,20 @@ public class OreFeature extends Feature<OreConfiguration> {
                                                 bitSet.set(ub);
                                                 mutableBlockPos.set(ob, qb, sb);
                                                 LevelChunkSection levelChunkSection = bulkSectionAccess.getSection(mutableBlockPos);
-                                                int vb = SectionPos.sectionRelative(ob);
-                                                int wb = SectionPos.sectionRelative(qb);
-                                                int xb = SectionPos.sectionRelative(sb);
-                                                BlockState blockState = levelChunkSection.getBlockState(vb, wb, xb);
-                                                Iterator var58 = oreConfiguration.targetStates.iterator();
+                                                if (levelChunkSection != LevelChunk.EMPTY_SECTION) {
+                                                    int vb = SectionPos.sectionRelative(ob);
+                                                    int wb = SectionPos.sectionRelative(qb);
+                                                    int xb = SectionPos.sectionRelative(sb);
+                                                    BlockState blockState = levelChunkSection.getBlockState(vb, wb, xb);
+                                                    Iterator var58 = oreConfiguration.targetStates.iterator();
 
-                                                while(var58.hasNext()) {
-                                                    OreConfiguration.TargetBlockState targetBlockState = (OreConfiguration.TargetBlockState)var58.next();
-                                                    if (canPlaceOre(blockState, bulkSectionAccess::getBlockState, random, oreConfiguration, targetBlockState, mutableBlockPos)) {
-                                                        levelChunkSection.setBlockState(vb, wb, xb, targetBlockState.state, false);
-                                                        ++o;
-                                                        break;
+                                                    while(var58.hasNext()) {
+                                                        OreConfiguration.TargetBlockState targetBlockState = (OreConfiguration.TargetBlockState)var58.next();
+                                                        if (canPlaceOre(blockState, bulkSectionAccess::getBlockState, random, oreConfiguration, targetBlockState, mutableBlockPos)) {
+                                                            levelChunkSection.setBlockState(vb, wb, xb, targetBlockState.state, false);
+                                                            ++o;
+                                                            break;
+                                                        }
                                                     }
                                                 }
                                             }
