@@ -22,13 +22,13 @@ import org.apache.logging.log4j.Logger;
 
 public class SnbtProvider implements DataProvider {
     @Nullable
-    private static final Path field_24615 = null;
+    private static final Path DEBUG_OUTPUT_DIRECTORY = null;
     private static final Logger LOGGER = LogManager.getLogger();
     private final DataGenerator root;
     private final List<SnbtProvider.Tweaker> write = Lists.newArrayList();
 
-    public SnbtProvider(DataGenerator dataGenerator) {
-        this.root = dataGenerator;
+    public SnbtProvider(DataGenerator generator) {
+        this.root = generator;
     }
 
     public SnbtProvider addWriter(SnbtProvider.Tweaker tweaker) {
@@ -36,14 +36,14 @@ public class SnbtProvider implements DataProvider {
         return this;
     }
 
-    private NbtCompound write(String string, NbtCompound nbtCompound) {
-        NbtCompound nbtCompound2 = nbtCompound;
+    private NbtCompound write(String key, NbtCompound compound) {
+        NbtCompound nbtCompound = compound;
 
         for (SnbtProvider.Tweaker tweaker : this.write) {
-            nbtCompound2 = tweaker.write(string, nbtCompound2);
+            nbtCompound = tweaker.write(key, nbtCompound);
         }
 
-        return nbtCompound2;
+        return nbtCompound;
     }
 
     @Override
@@ -96,7 +96,7 @@ public class SnbtProvider implements DataProvider {
             byte[] bs = byteArrayOutputStream.toByteArray();
             String string2 = SHA1.hashBytes(bs).toString();
             String string3;
-            if (field_24615 != null) {
+            if (DEBUG_OUTPUT_DIRECTORY != null) {
                 string3 = NbtHelper.toPrettyPrintedString(nbtCompound);
             } else {
                 string3 = null;
@@ -108,31 +108,31 @@ public class SnbtProvider implements DataProvider {
         }
     }
 
-    private void write(DataCache dataCache, SnbtProvider.CompressedData compressedData, Path path) {
-        if (compressedData.field_24616 != null) {
-            Path path2 = field_24615.resolve(compressedData.name + ".snbt");
+    private void write(DataCache cache, SnbtProvider.CompressedData data, Path root) {
+        if (data.snbtContent != null) {
+            Path path = DEBUG_OUTPUT_DIRECTORY.resolve(data.name + ".snbt");
 
             try {
-                NbtProvider.writeTo(path2, compressedData.field_24616);
+                NbtProvider.writeTo(path, data.snbtContent);
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't write structure SNBT {} at {}", compressedData.name, path2, iOException);
+                LOGGER.error("Couldn't write structure SNBT {} at {}", data.name, path, iOException);
             }
         }
 
-        Path path3 = path.resolve(compressedData.name + ".nbt");
+        Path path2 = root.resolve(data.name + ".nbt");
 
         try {
-            if (!Objects.equals(dataCache.getOldSha1(path3), compressedData.sha1) || !Files.exists(path3)) {
-                Files.createDirectories(path3.getParent());
+            if (!Objects.equals(cache.getOldSha1(path2), data.sha1) || !Files.exists(path2)) {
+                Files.createDirectories(path2.getParent());
 
-                try (OutputStream outputStream = Files.newOutputStream(path3)) {
-                    outputStream.write(compressedData.bytes);
+                try (OutputStream outputStream = Files.newOutputStream(path2)) {
+                    outputStream.write(data.bytes);
                 }
             }
 
-            dataCache.updateSha1(path3, compressedData.sha1);
+            cache.updateSha1(path2, data.sha1);
         } catch (IOException iOException2) {
-            LOGGER.error("Couldn't write structure {} at {}", compressedData.name, path3, iOException2);
+            LOGGER.error("Couldn't write structure {} at {}", data.name, path2, iOException2);
         }
     }
 
@@ -140,14 +140,14 @@ public class SnbtProvider implements DataProvider {
         private final String name;
         private final byte[] bytes;
         @Nullable
-        private final String field_24616;
+        private final String snbtContent;
         private final String sha1;
 
-        public CompressedData(String name, byte[] bytes, @Nullable String sha1, String string) {
+        public CompressedData(String name, byte[] bytes, @Nullable String snbtContent, String sha1) {
             this.name = name;
             this.bytes = bytes;
-            this.field_24616 = sha1;
-            this.sha1 = string;
+            this.snbtContent = snbtContent;
+            this.sha1 = sha1;
         }
     }
 

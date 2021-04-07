@@ -6,6 +6,8 @@ import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelException;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
 import io.netty.channel.EventLoopGroup;
@@ -18,12 +20,16 @@ import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.ServerSocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.timeout.ReadTimeoutHandler;
+import io.netty.util.HashedWheelTimer;
+import io.netty.util.Timeout;
+import io.netty.util.Timer;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.SocketAddress;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import javax.annotation.Nullable;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DecoderHandler;
@@ -173,6 +179,51 @@ public class ServerNetworkIo {
 
     public MinecraftServer getServer() {
         return this.server;
+    }
+
+    /**
+     * A channel in-bound handler that only forwards received messages to the next
+     * channel in-bound handler in the channel pipeline after a random delay between
+     * {@link #baseDelay} and {@code baseDelay + }{@link #extraDelay} milliseconds.
+     * 
+     * @apiNote This may be used to simulate a laggy network enviroment.
+     */
+    static class DelayingChannelInboundHandler extends ChannelInboundHandlerAdapter {
+        private static final Timer TIMER = new HashedWheelTimer();
+        private final int baseDelay;
+        private final int extraDelay;
+        private final List<ServerNetworkIo.DelayingChannelInboundHandler.Packet> packets = Lists.newArrayList();
+
+        public DelayingChannelInboundHandler(int baseDelay, int extraDelay) {
+            this.baseDelay = baseDelay;
+            this.extraDelay = extraDelay;
+        }
+
+        @Override
+        public void channelRead(ChannelHandlerContext ctx, Object msg) {
+            this.delay(ctx, msg);
+        }
+
+        private void delay(ChannelHandlerContext ctx, Object msg) {
+            int i = this.baseDelay + (int)(Math.random() * this.extraDelay);
+            this.packets.add(new ServerNetworkIo.DelayingChannelInboundHandler.Packet(ctx, msg));
+            TIMER.newTimeout(this::forward, i, TimeUnit.MILLISECONDS);
+        }
+
+        private void forward(Timeout timeout) {
+            ServerNetworkIo.DelayingChannelInboundHandler.Packet packet = this.packets.remove(0);
+            packet.context.fireChannelRead(packet.message);
+        }
+
+        static class Packet {
+            public final ChannelHandlerContext context;
+            public final Object message;
+
+            public Packet(ChannelHandlerContext context, Object message) {
+                this.context = context;
+                this.message = message;
+            }
+        }
     }
 }
 

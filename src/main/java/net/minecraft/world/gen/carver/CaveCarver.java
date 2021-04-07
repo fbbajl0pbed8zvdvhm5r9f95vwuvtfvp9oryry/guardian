@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.BitSet;
 import java.util.Random;
 import java.util.function.Function;
-import net.minecraft.class_6108;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -12,18 +11,18 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
 
-public class CaveCarver extends Carver<class_6108> {
-    public CaveCarver(Codec<class_6108> codec) {
+public class CaveCarver extends Carver<CaveCarverConfig> {
+    public CaveCarver(Codec<CaveCarverConfig> codec) {
         super(codec);
     }
 
-    public boolean shouldCarve(class_6108 carverConfig, Random random) {
-        return random.nextFloat() <= carverConfig.probability;
+    public boolean shouldCarve(CaveCarverConfig caveCarverConfig, Random random) {
+        return random.nextFloat() <= caveCarverConfig.probability;
     }
 
     public boolean carve(
         CarverContext carverContext,
-        class_6108 carverConfig,
+        CaveCarverConfig caveCarverConfig,
         Chunk chunk,
         Function<BlockPos, Biome> function,
         Random random,
@@ -36,19 +35,19 @@ public class CaveCarver extends Carver<class_6108> {
 
         for (int l = 0; l < k; l++) {
             double d = chunkPos.getOffsetX(random.nextInt(16));
-            double e = carverConfig.field_31488.method_35391(random, carverContext);
+            double e = caveCarverConfig.y.get(random, carverContext);
             double f = chunkPos.getOffsetZ(random.nextInt(16));
-            double g = carverConfig.field_31492.get(random);
-            double h = carverConfig.field_31493.get(random);
-            double m = carverConfig.field_31494.get(random);
+            double g = caveCarverConfig.horizontalRadiusMultiplier.get(random);
+            double h = caveCarverConfig.verticalRadiusMultiplier.get(random);
+            double m = caveCarverConfig.floorLevel.get(random);
             Carver.SkipPredicate skipPredicate = (context, scaledRelativeX, scaledRelativeY, scaledRelativeZ, y) -> isPositionExcluded(
                 scaledRelativeX, scaledRelativeY, scaledRelativeZ, m
             );
             int n = 1;
             if (random.nextInt(4) == 0) {
-                double o = carverConfig.field_31489.get(random);
+                double o = caveCarverConfig.yScale.get(random);
                 float p = 1.0F + random.nextFloat() * 6.0F;
-                this.carveCave(carverContext, carverConfig, chunk, function, random.nextLong(), i, d, e, f, p, o, bitSet, skipPredicate);
+                this.carveCave(carverContext, caveCarverConfig, chunk, function, random.nextLong(), i, d, e, f, p, o, bitSet, skipPredicate);
                 n += random.nextInt(4);
             }
 
@@ -60,7 +59,7 @@ public class CaveCarver extends Carver<class_6108> {
                 int v = 0;
                 this.carveTunnels(
                     carverContext,
-                    carverConfig,
+                    caveCarverConfig,
                     chunk,
                     function,
                     random.nextLong(),
@@ -104,7 +103,7 @@ public class CaveCarver extends Carver<class_6108> {
 
     protected void carveCave(
         CarverContext context,
-        class_6108 config,
+        CaveCarverConfig config,
         Chunk chunk,
         Function<BlockPos, Biome> posToBiome,
         long seed,
@@ -124,7 +123,7 @@ public class CaveCarver extends Carver<class_6108> {
 
     protected void carveTunnels(
         CarverContext context,
-        class_6108 config,
+        CaveCarverConfig config,
         Chunk chunk,
         Function<BlockPos, Biome> posToBiome,
         long seed,

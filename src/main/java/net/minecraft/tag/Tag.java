@@ -81,8 +81,8 @@ public interface Tag<T> {
             return this.add(new Tag.ObjectEntry(id), source);
         }
 
-        public Tag.Builder addOptional(Identifier id, String ource) {
-            return this.add(new Tag.OptionalObjectEntry(id), ource);
+        public Tag.Builder addOptional(Identifier id, String source) {
+            return this.add(new Tag.OptionalObjectEntry(id), source);
         }
 
         public Tag.Builder addTag(Identifier id, String source) {
@@ -110,12 +110,12 @@ public interface Tag<T> {
             return this.entries.stream();
         }
 
-        public void method_32826(Consumer<Identifier> consumer) {
-            this.entries.forEach(trackedEntry -> trackedEntry.entry.method_32831(consumer));
+        public void forEachTagId(Consumer<Identifier> consumer) {
+            this.entries.forEach(trackedEntry -> trackedEntry.entry.forEachTagId(consumer));
         }
 
-        public void method_32828(Consumer<Identifier> consumer) {
-            this.entries.forEach(trackedEntry -> trackedEntry.entry.method_32833(consumer));
+        public void forEachGroupId(Consumer<Identifier> consumer) {
+            this.entries.forEach(trackedEntry -> trackedEntry.entry.forEachGroupId(consumer));
         }
 
         public Tag.Builder read(JsonObject json, String source) {
@@ -174,13 +174,13 @@ public interface Tag<T> {
 
         void addToJson(JsonArray json);
 
-        default void method_32831(Consumer<Identifier> consumer) {
+        default void forEachTagId(Consumer<Identifier> consumer) {
         }
 
-        default void method_32833(Consumer<Identifier> consumer) {
+        default void forEachGroupId(Consumer<Identifier> consumer) {
         }
 
-        boolean method_32832(Predicate<Identifier> predicate, Predicate<Identifier> predicate2);
+        boolean canAdd(Predicate<Identifier> existenceTest, Predicate<Identifier> duplicationTest);
     }
 
     interface Identified<T> extends Tag<T> {
@@ -211,8 +211,8 @@ public interface Tag<T> {
         }
 
         @Override
-        public boolean method_32832(Predicate<Identifier> predicate, Predicate<Identifier> predicate2) {
-            return predicate.test(this.id);
+        public boolean canAdd(Predicate<Identifier> existenceTest, Predicate<Identifier> duplicationTest) {
+            return existenceTest.test(this.id);
         }
 
         @Override
@@ -247,7 +247,7 @@ public interface Tag<T> {
         }
 
         @Override
-        public boolean method_32832(Predicate<Identifier> predicate, Predicate<Identifier> predicate2) {
+        public boolean canAdd(Predicate<Identifier> existenceTest, Predicate<Identifier> duplicationTest) {
             return true;
         }
 
@@ -288,12 +288,12 @@ public interface Tag<T> {
         }
 
         @Override
-        public void method_32833(Consumer<Identifier> consumer) {
+        public void forEachGroupId(Consumer<Identifier> consumer) {
             consumer.accept(this.id);
         }
 
         @Override
-        public boolean method_32832(Predicate<Identifier> predicate, Predicate<Identifier> predicate2) {
+        public boolean canAdd(Predicate<Identifier> existenceTest, Predicate<Identifier> duplicationTest) {
             return true;
         }
     }
@@ -327,12 +327,12 @@ public interface Tag<T> {
         }
 
         @Override
-        public boolean method_32832(Predicate<Identifier> predicate, Predicate<Identifier> predicate2) {
-            return predicate2.test(this.id);
+        public boolean canAdd(Predicate<Identifier> existenceTest, Predicate<Identifier> duplicationTest) {
+            return duplicationTest.test(this.id);
         }
 
         @Override
-        public void method_32831(Consumer<Identifier> consumer) {
+        public void forEachTagId(Consumer<Identifier> consumer) {
             consumer.accept(this.id);
         }
     }

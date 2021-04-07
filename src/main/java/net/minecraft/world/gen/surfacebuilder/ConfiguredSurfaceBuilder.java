@@ -32,9 +32,10 @@ public class ConfiguredSurfaceBuilder<SC extends SurfaceConfig> {
         BlockState defaultBlock,
         BlockState defaultFluid,
         int seaLevel,
-        long seed
+        int i,
+        long l
     ) {
-        this.surfaceBuilder.generate(random, chunk, biome, x, z, height, noise, defaultBlock, defaultFluid, seaLevel, seed, this.config);
+        this.surfaceBuilder.generate(random, chunk, biome, x, z, height, noise, defaultBlock, defaultFluid, seaLevel, i, l, this.config);
     }
 
     public void initSeed(long seed) {

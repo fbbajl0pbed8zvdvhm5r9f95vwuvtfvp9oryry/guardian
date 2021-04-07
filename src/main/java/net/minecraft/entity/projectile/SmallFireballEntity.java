@@ -50,9 +50,8 @@ public class SmallFireballEntity extends AbstractFireballEntity {
         super.onBlockHit(blockHitResult);
         if (!this.world.isClient) {
             Entity entity = this.getOwner();
-            if (entity == null || !(entity instanceof MobEntity) || this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
-                BlockHitResult blockHitResult2 = blockHitResult;
-                BlockPos blockPos = blockHitResult2.getBlockPos().offset(blockHitResult2.getSide());
+            if (!(entity instanceof MobEntity) || this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+                BlockPos blockPos = blockHitResult.getBlockPos().offset(blockHitResult.getSide());
                 if (this.world.isAir(blockPos)) {
                     this.world.setBlockState(blockPos, AbstractFireBlock.getState(this.world, blockPos));
                 }

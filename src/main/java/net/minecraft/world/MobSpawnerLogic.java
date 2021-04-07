@@ -152,7 +152,7 @@ public abstract class MobSpawnerLogic {
                             return;
                         }
 
-                        world.syncWorldEvent(2004, pos, 0);
+                        world.syncWorldEvent(WorldEvents.SPAWNER_SPAWNS_MOB, pos, 0);
                         if (entity instanceof MobEntity) {
                             ((MobEntity)entity).playSpawnEffects();
                         }

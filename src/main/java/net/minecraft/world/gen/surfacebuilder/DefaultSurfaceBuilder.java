@@ -9,8 +9,6 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
 
 public class DefaultSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig> {
-    private static final int field_31700 = 50;
-
     public DefaultSurfaceBuilder(Codec<TernarySurfaceConfig> codec) {
         super(codec);
     }
@@ -26,7 +24,8 @@ public class DefaultSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig> 
         BlockState blockState,
         BlockState blockState2,
         int l,
-        long m,
+        int m,
+        long n,
         TernarySurfaceConfig ternarySurfaceConfig
     ) {
         this.generate(
@@ -42,7 +41,8 @@ public class DefaultSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig> 
             ternarySurfaceConfig.getTopMaterial(),
             ternarySurfaceConfig.getUnderMaterial(),
             ternarySurfaceConfig.getUnderwaterMaterial(),
-            l
+            l,
+            m
         );
     }
 
@@ -59,26 +59,27 @@ public class DefaultSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig> 
         BlockState topBlock,
         BlockState underBlock,
         BlockState underwaterBlock,
-        int seaLevel
+        int seaLevel,
+        int i
     ) {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        int i = (int)(noise / 3.0 + 3.0 + random.nextDouble() * 0.25);
-        if (i == 0) {
+        int j = (int)(noise / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        if (j == 0) {
             boolean bl = false;
 
-            for (int j = height; j >= 50; j--) {
-                mutable.set(x, j, z);
+            for (int k = height; k >= i; k--) {
+                mutable.set(x, k, z);
                 BlockState blockState = chunk.getBlockState(mutable);
                 if (blockState.isAir()) {
                     bl = false;
                 } else if (blockState.isOf(defaultBlock.getBlock())) {
                     if (!bl) {
                         BlockState blockState2;
-                        if (j >= seaLevel) {
+                        if (k >= seaLevel) {
                             blockState2 = Blocks.AIR.getDefaultState();
-                        } else if (j == seaLevel - 1) {
+                        } else if (k == seaLevel - 1) {
                             blockState2 = biome.getTemperature(mutable) < 0.15F ? Blocks.ICE.getDefaultState() : fluidBlock;
-                        } else if (j >= seaLevel - (7 + i)) {
+                        } else if (k >= seaLevel - (7 + j)) {
                             blockState2 = defaultBlock;
                         } else {
                             blockState2 = underwaterBlock;
@@ -92,26 +93,26 @@ public class DefaultSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig> 
             }
         } else {
             BlockState blockState6 = underBlock;
-            int k = -1;
+            int l = -1;
 
-            for (int l = height; l >= 50; l--) {
-                mutable.set(x, l, z);
+            for (int m = height; m >= i; m--) {
+                mutable.set(x, m, z);
                 BlockState blockState7 = chunk.getBlockState(mutable);
                 if (blockState7.isAir()) {
-                    k = -1;
+                    l = -1;
                 } else if (blockState7.isOf(defaultBlock.getBlock())) {
-                    if (k == -1) {
-                        k = i;
+                    if (l == -1) {
+                        l = j;
                         BlockState blockState8;
-                        if (l >= seaLevel + 2) {
+                        if (m >= seaLevel + 2) {
                             blockState8 = topBlock;
-                        } else if (l >= seaLevel - 1) {
+                        } else if (m >= seaLevel - 1) {
                             blockState6 = underBlock;
                             blockState8 = topBlock;
-                        } else if (l >= seaLevel - 4) {
+                        } else if (m >= seaLevel - 4) {
                             blockState6 = underBlock;
                             blockState8 = underBlock;
-                        } else if (l >= seaLevel - (7 + i)) {
+                        } else if (m >= seaLevel - (7 + j)) {
                             blockState8 = blockState6;
                         } else {
                             blockState6 = defaultBlock;
@@ -119,11 +120,11 @@ public class DefaultSurfaceBuilder extends SurfaceBuilder<TernarySurfaceConfig> 
                         }
 
                         chunk.setBlockState(mutable, blockState8, false);
-                    } else if (k > 0) {
-                        k--;
+                    } else if (l > 0) {
+                        l--;
                         chunk.setBlockState(mutable, blockState6, false);
-                        if (k == 0 && blockState6.isOf(Blocks.SAND) && i > 1) {
-                            k = random.nextInt(4) + Math.max(0, l - seaLevel);
+                        if (l == 0 && blockState6.isOf(Blocks.SAND) && j > 1) {
+                            l = random.nextInt(4) + Math.max(0, m - seaLevel);
                             blockState6 = blockState6.isOf(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE.getDefaultState() : Blocks.SANDSTONE.getDefaultState();
                         }
                     }

@@ -68,8 +68,8 @@ public class Dismounting {
     }
 
     @Nullable
-    public static Vec3d findRespawnPos(EntityType<?> entityType, CollisionView world, BlockPos pos, boolean bl) {
-        if (bl && entityType.isInvalidSpawn(world.getBlockState(pos))) {
+    public static Vec3d findRespawnPos(EntityType<?> entityType, CollisionView world, BlockPos pos, boolean ignoreInvalidPos) {
+        if (ignoreInvalidPos && entityType.isInvalidSpawn(world.getBlockState(pos))) {
             return null;
         }
 
@@ -78,7 +78,7 @@ public class Dismounting {
             return null;
         }
 
-        if (bl && d <= 0.0 && entityType.isInvalidSpawn(world.getBlockState(pos.down()))) {
+        if (ignoreInvalidPos && d <= 0.0 && entityType.isInvalidSpawn(world.getBlockState(pos.down()))) {
             return null;
         }
 

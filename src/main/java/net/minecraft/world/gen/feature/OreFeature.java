@@ -13,6 +13,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkSection;
+import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class OreFeature extends Feature<OreFeatureConfig> {
@@ -136,16 +137,18 @@ public class OreFeature extends Feature<OreFeatureConfig> {
                                                 bitSet.set(mb);
                                                 mutable.set(gb, ib, kb);
                                                 ChunkSection chunkSection = chunkSectionCache.getSection(mutable);
-                                                int nb = ChunkSectionPos.getLocalCoord(gb);
-                                                int ob = ChunkSectionPos.getLocalCoord(ib);
-                                                int pb = ChunkSectionPos.getLocalCoord(kb);
-                                                BlockState blockState = chunkSection.getBlockState(nb, ob, pb);
+                                                if (chunkSection != WorldChunk.EMPTY_SECTION) {
+                                                    int nb = ChunkSectionPos.getLocalCoord(gb);
+                                                    int ob = ChunkSectionPos.getLocalCoord(ib);
+                                                    int pb = ChunkSectionPos.getLocalCoord(kb);
+                                                    BlockState blockState = chunkSection.getBlockState(nb, ob, pb);
 
-                                                for (OreFeatureConfig.Target target : config.targets) {
-                                                    if (shouldPlace(blockState, chunkSectionCache::getBlockState, random, config, target, mutable)) {
-                                                        chunkSection.setBlockState(nb, ob, pb, target.state, false);
-                                                        i++;
-                                                        break;
+                                                    for (OreFeatureConfig.Target target : config.targets) {
+                                                        if (shouldPlace(blockState, chunkSectionCache::getBlockState, random, config, target, mutable)) {
+                                                            chunkSection.setBlockState(nb, ob, pb, target.state, false);
+                                                            i++;
+                                                            break;
+                                                        }
                                                     }
                                                 }
                                             }

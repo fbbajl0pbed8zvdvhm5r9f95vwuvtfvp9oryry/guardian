@@ -75,7 +75,7 @@ public class PortalForcer {
         double e = -1.0;
         BlockPos blockPos3 = null;
         WorldBorder worldBorder = this.world.getWorldBorder();
-        int i = this.world.getBottomY() + this.world.getLogicalHeight() - 1;
+        int i = Math.min(this.world.getTopY(), this.world.getBottomY() + this.world.getLogicalHeight()) - 1;
         BlockPos.Mutable mutable = blockPos.mutableCopy();
 
         for (BlockPos.Mutable mutable2 : BlockPos.iterateInSquare(blockPos, 16, Direction.EAST, Direction.SOUTH)) {
@@ -124,21 +124,24 @@ public class PortalForcer {
         }
 
         if (d == -1.0) {
-            blockPos2 = new BlockPos(
-                    blockPos.getX(), MathHelper.clamp(blockPos.getY(), 70, this.world.getBottomY() + this.world.getLogicalHeight() - 10), blockPos.getZ()
-                )
-                .toImmutable();
+            int o = Math.max(this.world.getBottomY() - -1, 70);
+            int p = i - 9;
+            if (p < o) {
+                return Optional.empty();
+            }
+
+            blockPos2 = new BlockPos(blockPos.getX(), MathHelper.clamp(blockPos.getY(), o, p), blockPos.getZ()).toImmutable();
             Direction direction2 = direction.rotateYClockwise();
             if (!worldBorder.contains(blockPos2)) {
                 return Optional.empty();
             }
 
-            for (int o = -1; o < 2; o++) {
-                for (int p = 0; p < 2; p++) {
-                    for (int q = -1; q < 3; q++) {
-                        BlockState blockState = q < 0 ? Blocks.OBSIDIAN.getDefaultState() : Blocks.AIR.getDefaultState();
+            for (int q = -1; q < 2; q++) {
+                for (int r = 0; r < 2; r++) {
+                    for (int s = -1; s < 3; s++) {
+                        BlockState blockState = s < 0 ? Blocks.OBSIDIAN.getDefaultState() : Blocks.AIR.getDefaultState();
                         mutable.set(
-                            blockPos2, p * direction.getOffsetX() + o * direction2.getOffsetX(), q, p * direction.getOffsetZ() + o * direction2.getOffsetZ()
+                            blockPos2, r * direction.getOffsetX() + q * direction2.getOffsetX(), s, r * direction.getOffsetZ() + q * direction2.getOffsetZ()
                         );
                         this.world.setBlockState(mutable, blockState);
                     }
@@ -146,10 +149,10 @@ public class PortalForcer {
             }
         }
 
-        for (int r = -1; r < 3; r++) {
-            for (int s = -1; s < 4; s++) {
-                if (r == -1 || r == 2 || s == -1 || s == 3) {
-                    mutable.set(blockPos2, r * direction.getOffsetX(), s, r * direction.getOffsetZ());
+        for (int t = -1; t < 3; t++) {
+            for (int u = -1; u < 4; u++) {
+                if (t == -1 || t == 2 || u == -1 || u == 3) {
+                    mutable.set(blockPos2, t * direction.getOffsetX(), u, t * direction.getOffsetZ());
                     this.world.setBlockState(mutable, Blocks.OBSIDIAN.getDefaultState(), Block.NOTIFY_ALL);
                 }
             }
@@ -157,9 +160,9 @@ public class PortalForcer {
 
         BlockState blockState2 = Blocks.NETHER_PORTAL.getDefaultState().with(NetherPortalBlock.AXIS, axis);
 
-        for (int t = 0; t < 2; t++) {
-            for (int u = 0; u < 3; u++) {
-                mutable.set(blockPos2, t * direction.getOffsetX(), u, t * direction.getOffsetZ());
+        for (int v = 0; v < 2; v++) {
+            for (int w = 0; w < 3; w++) {
+                mutable.set(blockPos2, v * direction.getOffsetX(), w, v * direction.getOffsetZ());
                 this.world.setBlockState(mutable, blockState2, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
             }
         }

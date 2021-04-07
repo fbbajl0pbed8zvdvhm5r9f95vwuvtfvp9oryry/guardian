@@ -27,7 +27,6 @@ import java.util.SortedSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_761$class_5972;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -136,14 +135,14 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     private final MinecraftClient client;
     private final TextureManager textureManager;
     private final EntityRenderDispatcher entityRenderDispatcher;
-    private final BlockEntityRenderDispatcher field_27741;
+    private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
     private final BufferBuilderStorage bufferBuilders;
     private ClientWorld world;
     private Set<ChunkBuilder.BuiltChunk> chunksToRebuild = Sets.newLinkedHashSet();
     private final ObjectArrayList<WorldRenderer.ChunkInfo> visibleChunks = new ObjectArrayList<>();
     private final Set<BlockEntity> noCullingBlockEntities = Sets.newHashSet();
     private BuiltChunkStorage chunks;
-    private class_761$class_5972 field_29619;
+    private WorldRenderer.ChunkInfoList chunkInfos;
     @Nullable
     private VertexBuffer starsBuffer;
     @Nullable
@@ -194,7 +193,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     private int viewDistance = -1;
     private int regularEntityCount;
     private int blockEntityCount;
-    private Frustum field_27740;
+    private Frustum frustum;
     private boolean shouldCaptureFrustum;
     @Nullable
     private Frustum capturedFrustum;
@@ -212,7 +211,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     public WorldRenderer(MinecraftClient client, BufferBuilderStorage bufferBuilderStorage) {
         this.client = client;
         this.entityRenderDispatcher = client.getEntityRenderDispatcher();
-        this.field_27741 = client.getBlockEntityRenderDispatcher();
+        this.blockEntityRenderDispatcher = client.getBlockEntityRenderDispatcher();
         this.bufferBuilders = bufferBuilderStorage;
         this.textureManager = client.getTextureManager();
 
@@ -722,7 +721,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             }
 
             this.chunks = new BuiltChunkStorage(this.chunkBuilder, this.world, this.client.options.viewDistance, this);
-            this.field_29619 = new class_761$class_5972(this.chunks.chunks.length);
+            this.chunkInfos = new WorldRenderer.ChunkInfoList(this.chunks.chunks.length);
             if (this.world != null) {
                 Entity entity = this.client.getCameraEntity();
                 if (entity != null) {
@@ -902,7 +901,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
         this.client.getProfiler().push("iteration");
         int p = this.client.options.viewDistance;
-        class_761$class_5972.method_34819(this.field_29619);
+        this.chunkInfos.update();
 
         while (!queue.isEmpty()) {
             WorldRenderer.ChunkInfo chunkInfo = queue.poll();
@@ -912,12 +911,12 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             for (Direction direction : DIRECTIONS) {
                 ChunkBuilder.BuiltChunk builtChunk4 = this.getAdjacentChunk(blockPos2, builtChunk3, direction);
                 if (!bl2 || !chunkInfo.canCull(direction.getOpposite())) {
-                    if (bl2 && chunkInfo.method_34813()) {
+                    if (bl2 && chunkInfo.hasAnyDirection()) {
                         ChunkBuilder.ChunkData chunkData = builtChunk3.getData();
                         boolean bl3 = false;
 
                         for (int q = 0; q < DIRECTIONS.length; q++) {
-                            if (chunkInfo.method_34814(q) && chunkData.isVisibleThrough(DIRECTIONS[q].getOpposite(), direction)) {
+                            if (chunkInfo.hasDirection(q) && chunkData.isVisibleThrough(DIRECTIONS[q].getOpposite(), direction)) {
                                 bl3 = true;
                                 break;
                             }
@@ -930,15 +929,15 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
                     if (builtChunk4 != null && builtChunk4.shouldBuild()) {
                         if (!builtChunk4.setRebuildFrame(i)) {
-                            WorldRenderer.ChunkInfo chunkInfo2 = this.field_29619.method_34820(builtChunk4);
+                            WorldRenderer.ChunkInfo chunkInfo2 = this.chunkInfos.getInfo(builtChunk4);
                             if (chunkInfo2 != null) {
-                                chunkInfo2.method_34816(direction);
+                                chunkInfo2.addDirection(direction);
                             }
                         } else if (frustum.isVisible(builtChunk4.boundingBox)) {
                             WorldRenderer.ChunkInfo chunkInfo3 = new WorldRenderer.ChunkInfo(builtChunk4, direction, chunkInfo.propagationLevel + 1);
                             chunkInfo3.updateCullingState(chunkInfo.cullingState, direction);
                             queue.add(chunkInfo3);
-                            this.field_29619.method_34821(builtChunk4, chunkInfo3);
+                            this.chunkInfos.setInfo(builtChunk4, chunkInfo3);
                         }
                     }
                 }
@@ -983,13 +982,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    public void method_32133(MatrixStack matrixStack, Vec3d vec3d, Matrix4f matrix4f) {
-        Matrix4f matrix4f2 = matrixStack.peek().getModel();
-        double d = vec3d.getX();
-        double e = vec3d.getY();
-        double f = vec3d.getZ();
-        this.field_27740 = new Frustum(matrix4f2, matrix4f);
-        this.field_27740.setPosition(d, e, f);
+    public void setupFrustum(MatrixStack matrices, Vec3d pos, Matrix4f projectionMatrix) {
+        Matrix4f matrix4f = matrices.peek().getModel();
+        double d = pos.getX();
+        double e = pos.getY();
+        double f = pos.getZ();
+        this.frustum = new Frustum(matrix4f, projectionMatrix);
+        this.frustum.setPosition(d, e, f);
     }
 
     public void render(
@@ -1003,7 +1002,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         Matrix4f matrix4f
     ) {
         RenderSystem.setShaderGameTime(this.world.getTime(), tickDelta);
-        this.field_27741.configure(this.world, camera, this.client.crosshairTarget);
+        this.blockEntityRenderDispatcher.configure(this.world, camera, this.client.crosshairTarget);
         this.entityRenderDispatcher.configure(this.world, camera, this.client.targetedEntity);
         Profiler profiler = this.world.getProfiler();
         profiler.swap("light_updates");
@@ -1020,7 +1019,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             frustum = this.capturedFrustum;
             frustum.setPosition(this.capturedFrustumPosition.x, this.capturedFrustumPosition.y, this.capturedFrustumPosition.z);
         } else {
-            frustum = this.field_27740;
+            frustum = this.frustum;
         }
 
         this.client.getProfiler().swap("captureFrustum");
@@ -1070,7 +1069,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         if (this.world.getSkyProperties().isDarkened()) {
             DiffuseLighting.enableForLevel(matrices.peek().getModel());
         } else {
-            DiffuseLighting.method_27869(matrices.peek().getModel());
+            DiffuseLighting.disableForLevel(matrices.peek().getModel());
         }
 
         profiler.swap("entities");
@@ -1160,7 +1159,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         }
                     }
 
-                    this.field_27741.render(blockEntity, tickDelta, matrices, vertexConsumerProvider3);
+                    this.blockEntityRenderDispatcher.render(blockEntity, tickDelta, matrices, vertexConsumerProvider3);
                     matrices.pop();
                 }
             }
@@ -1171,7 +1170,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 BlockPos blockPos2 = blockEntity2.getPos();
                 matrices.push();
                 matrices.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - f);
-                this.field_27741.render(blockEntity2, tickDelta, matrices, immediate);
+                this.blockEntityRenderDispatcher.render(blockEntity2, tickDelta, matrices, immediate);
                 matrices.pop();
             }
         }
@@ -1473,7 +1472,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     int l = i & 0xFF;
 
                     for (int m = 0; m < DIRECTIONS.length; m++) {
-                        if (chunkInfo.method_34814(m)) {
+                        if (chunkInfo.hasDirection(m)) {
                             Direction direction = DIRECTIONS[m];
                             bufferBuilder.vertex(8.0, 8.0, 8.0).color(j, k, l, 255).next();
                             bufferBuilder.vertex(8 - 16 * direction.getOffsetX(), 8 - 16 * direction.getOffsetY(), 8 - 16 * direction.getOffsetZ())
@@ -3205,13 +3204,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         private byte cullingState;
         private final int propagationLevel;
 
-        private ChunkInfo(ChunkBuilder.BuiltChunk builtChunk, @Nullable Direction direction, int i) {
-            this.chunk = builtChunk;
-            if (direction != null) {
-                this.method_34816(direction);
+        private ChunkInfo(ChunkBuilder.BuiltChunk chunk, @Nullable Direction cull, int propagationLevel) {
+            this.chunk = chunk;
+            if (cull != null) {
+                this.addDirection(cull);
             }
 
-            this.propagationLevel = i;
+            this.propagationLevel = propagationLevel;
         }
 
         public void updateCullingState(byte parentCullingState, Direction from) {
@@ -3222,23 +3221,46 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             return (this.cullingState & 1 << from.ordinal()) > 0;
         }
 
-        public void method_34816(Direction direction) {
+        public void addDirection(Direction direction) {
             this.direction = (byte)(this.direction | this.direction | 1 << direction.ordinal());
         }
 
-        public boolean method_34814(int i) {
-            return (this.direction & 1 << i) > 0;
+        public boolean hasDirection(int ordinal) {
+            return (this.direction & 1 << ordinal) > 0;
         }
 
-        public boolean method_34813() {
+        public boolean hasAnyDirection() {
             return this.direction != 0;
         }
     }
 
     @Environment(EnvType.CLIENT)
+    static class ChunkInfoList {
+        private final WorldRenderer.ChunkInfo[] current;
+        private final WorldRenderer.ChunkInfo[] pending;
+
+        private ChunkInfoList(int size) {
+            this.current = new WorldRenderer.ChunkInfo[size];
+            this.pending = new WorldRenderer.ChunkInfo[size];
+        }
+
+        private void update() {
+            System.arraycopy(this.pending, 0, this.current, 0, this.current.length);
+        }
+
+        public void setInfo(ChunkBuilder.BuiltChunk chunk, WorldRenderer.ChunkInfo info) {
+            this.current[chunk.index] = info;
+        }
+
+        public WorldRenderer.ChunkInfo getInfo(ChunkBuilder.BuiltChunk chunk) {
+            return this.current[chunk.index];
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class ShaderException extends RuntimeException {
-        public ShaderException(String string, Throwable throwable) {
-            super(string, throwable);
+        public ShaderException(String message, Throwable cause) {
+            super(message, cause);
         }
     }
 }
