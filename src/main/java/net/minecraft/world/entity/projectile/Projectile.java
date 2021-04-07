@@ -18,7 +18,10 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class Projectile extends Entity {
+    @Nullable
     private UUID ownerUUID;
+    @Nullable
+    private Entity cachedOwner;
     private boolean leftOwner;
     private boolean hasBeenShot;
 
@@ -29,12 +32,20 @@ public abstract class Projectile extends Entity {
     public void setOwner(@Nullable Entity entity) {
         if (entity != null) {
             this.ownerUUID = entity.getUUID();
+            this.cachedOwner = entity;
         }
     }
 
     @Nullable
     public Entity getOwner() {
-        return this.ownerUUID != null && this.level instanceof ServerLevel ? ((ServerLevel)this.level).getEntity(this.ownerUUID) : null;
+        if (this.cachedOwner != null) {
+            return this.cachedOwner;
+        } else if (this.ownerUUID != null && this.level instanceof ServerLevel) {
+            this.cachedOwner = ((ServerLevel)this.level).getEntity(this.ownerUUID);
+            return this.cachedOwner;
+        } else {
+            return null;
+        }
     }
 
     @Override
@@ -133,9 +144,8 @@ public abstract class Projectile extends Entity {
     }
 
     protected void onHitBlock(BlockHitResult blockHitResult) {
-        BlockHitResult blockHitResult2 = blockHitResult;
-        BlockState blockState = this.level.getBlockState(blockHitResult2.getBlockPos());
-        blockState.onProjectileHit(this.level, blockState, blockHitResult2, this);
+        BlockState blockState = this.level.getBlockState(blockHitResult.getBlockPos());
+        blockState.onProjectileHit(this.level, blockState, blockHitResult, this);
     }
 
     @Override
