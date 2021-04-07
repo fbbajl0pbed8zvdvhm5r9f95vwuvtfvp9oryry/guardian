@@ -50,9 +50,8 @@ public class SmallFireball extends Fireball {
         super.onHitBlock(blockHitResult);
         if (!this.level.isClientSide) {
             Entity entity = this.getOwner();
-            if (entity == null || !(entity instanceof Mob) || this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-                BlockHitResult blockHitResult2 = blockHitResult;
-                BlockPos blockPos = blockHitResult2.getBlockPos().relative(blockHitResult2.getDirection());
+            if (!(entity instanceof Mob) || this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                BlockPos blockPos = blockHitResult.getBlockPos().relative(blockHitResult.getDirection());
                 if (this.level.isEmptyBlock(blockPos)) {
                     this.level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(this.level, blockPos));
                 }

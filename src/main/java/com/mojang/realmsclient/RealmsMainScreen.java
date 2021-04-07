@@ -1482,7 +1482,8 @@ public class RealmsMainScreen extends RealmsScreen {
                     if (k >= r
                         && k < r + p
                         && l > s
-                        && l <= s + 16 & l < RealmsMainScreen.this.height - 40
+                        && l <= s + 16
+                        && l < RealmsMainScreen.this.height - 40
                         && l > 32
                         && !RealmsMainScreen.this.shouldShowPopup()) {
                         bl = true;
