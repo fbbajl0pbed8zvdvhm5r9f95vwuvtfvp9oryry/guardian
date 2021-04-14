@@ -3,7 +3,6 @@ package net.minecraft.util.valueproviders;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Objects;
 import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.util.Mth;
@@ -62,26 +61,6 @@ public class ClampedNormalFloat extends FloatProvider {
     @Override
     public FloatProviderType<?> getType() {
         return FloatProviderType.CLAMPED_NORMAL;
-    }
-
-    @Override
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            ClampedNormalFloat clampedNormalFloat = (ClampedNormalFloat)object;
-            return this.mean == clampedNormalFloat.mean
-                && this.deviation == clampedNormalFloat.deviation
-                && this.min == clampedNormalFloat.min
-                && this.max == clampedNormalFloat.max;
-        } else {
-            return false;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.mean, this.deviation, this.min, this.max);
     }
 
     @Override

@@ -839,7 +839,7 @@
         {pos: [6, 7, 12], state: "minecraft:air"},
         {pos: [6, 7, 13], state: "minecraft:air"},
         {pos: [6, 7, 14], state: "minecraft:air"},
-        {pos: [3, 1, 0], state: "minecraft:structure_block{mode:data}", nbt: {author: "Player512", id: "minecraft:structure_block", ignoreEntities: 1b, integrity: 1.0f, metadata: "ChestSouth", mirror: "NONE", mode: "DATA", name: "1x2B1", posX: 0, posY: 0, posZ: 1, powered: 0b, rotation: "NONE", seed: 0L, showair: 0b, showboundingbox: 0b, sizeX: 0, sizeY: 8, sizeZ: 15}},
+        {pos: [3, 1, 0], state: "minecraft:structure_block{mode:data}", nbt: {author: "Player512", id: "minecraft:structure_block", ignoreEntities: 1b, integrity: 1.0f, metadata: "ChestSouth", mirror: "NONE", mode: "DATA", name: "", posX: 0, posY: 0, posZ: 1, powered: 0b, rotation: "NONE", seed: 0L, showair: 0b, showboundingbox: 0b, sizeX: 0, sizeY: 8, sizeZ: 15}},
         {pos: [3, 1, 4], state: "minecraft:structure_block{mode:data}", nbt: {author: "Player855", id: "minecraft:structure_block", ignoreEntities: 1b, integrity: 1.0f, metadata: "Warrior", mirror: "NONE", mode: "DATA", name: "", posX: 0, posY: 1, posZ: 0, powered: 0b, rotation: "NONE", seed: 0L, showair: 0b, showboundingbox: 0b, sizeX: 0, sizeY: 0, sizeZ: 0}}
     ],
     entities: [],

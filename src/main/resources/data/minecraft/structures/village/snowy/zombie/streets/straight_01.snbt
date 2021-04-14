@@ -506,13 +506,13 @@
         {pos: [15, 1, 13], state: "minecraft:air"},
         {pos: [15, 1, 14], state: "minecraft:air"},
         {pos: [15, 1, 15], state: "minecraft:air"},
-        {pos: [2, 0, 13], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/decor", target: "minecraft:bottom"}},
-        {pos: [4, 0, 7], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/decor", target: "minecraft:bottom"}},
-        {pos: [11, 0, 6], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/decor", target: "minecraft:bottom"}},
-        {pos: [11, 0, 13], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/decor", target: "minecraft:bottom"}},
-        {pos: [12, 0, 4], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/decor", target: "minecraft:bottom"}},
-        {pos: [7, 1, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/snowy/zombie/streets", target: "minecraft:street"}},
-        {pos: [7, 1, 15], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/snowy/zombie/streets", target: "minecraft:street"}}
+        {pos: [2, 0, 13], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/decor", target: "minecraft:bottom"}},
+        {pos: [4, 0, 7], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/decor", target: "minecraft:bottom"}},
+        {pos: [11, 0, 6], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/decor", target: "minecraft:bottom"}},
+        {pos: [11, 0, 13], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/decor", target: "minecraft:bottom"}},
+        {pos: [12, 0, 4], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/decor", target: "minecraft:bottom"}},
+        {pos: [7, 1, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:street", pool: "minecraft:village/snowy/zombie/streets", target: "minecraft:street"}},
+        {pos: [7, 1, 15], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:street", pool: "minecraft:village/snowy/zombie/streets", target: "minecraft:street"}}
     ],
     entities: [],
     palette: [

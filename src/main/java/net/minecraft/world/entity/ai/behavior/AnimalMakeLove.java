@@ -20,7 +20,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
     public AnimalMakeLove(EntityType<? extends Animal> entityType, float f) {
         super(
             ImmutableMap.of(
-                MemoryModuleType.VISIBLE_LIVING_ENTITIES,
+                MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
                 MemoryStatus.VALUE_PRESENT,
                 MemoryModuleType.BREED_TARGET,
                 MemoryStatus.VALUE_ABSENT,
@@ -87,7 +87,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
 
     private Optional<? extends Animal> findValidBreedPartner(Animal animal) {
         return animal.getBrain()
-            .getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES)
+            .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .get()
             .stream()
             .filter(livingEntity -> livingEntity.getType() == this.partnerType)

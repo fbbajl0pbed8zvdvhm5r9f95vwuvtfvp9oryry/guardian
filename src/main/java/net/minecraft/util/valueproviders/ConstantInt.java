@@ -44,23 +44,6 @@ public class ConstantInt extends IntProvider {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            ConstantInt constantInt = (ConstantInt)object;
-            return this.value == constantInt.value;
-        } else {
-            return false;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return Integer.hashCode(this.value);
-    }
-
-    @Override
     public IntProviderType<?> getType() {
         return IntProviderType.CONSTANT;
     }

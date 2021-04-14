@@ -840,7 +840,7 @@
         {pos: [6, 7, 12], state: "minecraft:air"},
         {pos: [6, 7, 13], state: "minecraft:air"},
         {pos: [6, 7, 14], state: "minecraft:air"},
-        {pos: [2, 1, 8], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {Items: [{Count: 1b, Slot: 10b, id: "minecraft:iron_axe", tag: {Damage: 0, Enchantments: [{id: "minecraft:efficiency", lvl: 1s}]}}], Lock: "", id: "minecraft:chest"}}
+        {pos: [2, 1, 8], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {Items: [{Count: 1b, Slot: 10b, id: "minecraft:iron_axe", tag: {Damage: 0, Enchantments: [{id: "minecraft:efficiency", lvl: 1s}]}}], id: "minecraft:chest"}}
     ],
     entities: [],
     palette: [

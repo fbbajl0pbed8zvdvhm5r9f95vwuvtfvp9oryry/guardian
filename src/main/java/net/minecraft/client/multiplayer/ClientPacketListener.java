@@ -1727,11 +1727,14 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                         bl
                                             ? new TranslatableComponent("multiplayer.requiredTexturePrompt.line1")
                                             : new TranslatableComponent("multiplayer.texturePrompt.line1"),
-                                        bl
-                                            ? new TranslatableComponent("multiplayer.requiredTexturePrompt.line2")
-                                                .withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)
-                                            : new TranslatableComponent("multiplayer.texturePrompt.line2"),
-                                        bl ? new TranslatableComponent("gui.proceed") : CommonComponents.GUI_YES,
+                                        preparePackPrompt(
+                                            bl
+                                                ? new TranslatableComponent("multiplayer.requiredTexturePrompt.line2")
+                                                    .withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD)
+                                                : new TranslatableComponent("multiplayer.texturePrompt.line2"),
+                                            clientboundResourcePackPacket.getPrompt()
+                                        ),
+                                        bl ? CommonComponents.GUI_PROCEED : CommonComponents.GUI_YES,
                                         bl ? new TranslatableComponent("menu.disconnect") : CommonComponents.GUI_NO
                                     )
                                 )
@@ -1739,6 +1742,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
                 }
             }
         }
+    }
+
+    private static Component preparePackPrompt(Component component, @Nullable Component component2) {
+        return component2 == null ? component : new TranslatableComponent("multiplayer.texturePrompt.serverPrompt", component, component2);
     }
 
     private boolean validateResourcePackUrl(String string) {

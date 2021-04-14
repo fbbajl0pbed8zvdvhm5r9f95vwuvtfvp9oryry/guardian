@@ -2000,9 +2000,9 @@
         {pos: [12, 13, 8], state: "minecraft:air"},
         {pos: [12, 13, 9], state: "minecraft:air"},
         {pos: [12, 13, 10], state: "minecraft:air"},
-        {pos: [7, 1, 4], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/common/sheep", target: "minecraft:bottom"}},
-        {pos: [10, 1, 8], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:dirt", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/savanna/trees", target: "minecraft:bottom"}},
-        {pos: [0, 2, 5], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}}
+        {pos: [7, 1, 4], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/common/sheep", target: "minecraft:bottom"}},
+        {pos: [10, 1, 8], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:dirt", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/savanna/trees", target: "minecraft:bottom"}},
+        {pos: [0, 2, 5], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}}
     ],
     entities: [],
     palette: [
