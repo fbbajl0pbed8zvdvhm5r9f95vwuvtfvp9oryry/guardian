@@ -1565,7 +1565,7 @@
         {pos: [13, 7, 12], state: "minecraft:air"},
         {pos: [13, 7, 13], state: "minecraft:air"},
         {pos: [2, 5, 2], state: "minecraft:structure_block{mode:data}", nbt: {author: "jeb_", id: "minecraft:structure_block", ignoreEntities: 0b, integrity: 1.0f, metadata: "Sentry", mirror: "NONE", mode: "DATA", name: "", posX: 1, posY: 1, posZ: 1, powered: 0b, rotation: "NONE", seed: 0L, showair: 0b, showboundingbox: 0b, sizeX: 0, sizeY: 0, sizeZ: 0}},
-        {pos: [6, 5, 2], state: "minecraft:chest{waterlogged:false,facing:south,type:single}", nbt: {Items: [], Lock: "", id: "minecraft:chest"}},
+        {pos: [6, 5, 2], state: "minecraft:chest{waterlogged:false,facing:south,type:single}", nbt: {Items: [], id: "minecraft:chest"}},
         {pos: [7, 5, 2], state: "minecraft:ender_chest{waterlogged:false,facing:south}", nbt: {id: "minecraft:ender_chest"}},
         {pos: [11, 5, 2], state: "minecraft:structure_block{mode:data}", nbt: {author: "jeb_", id: "minecraft:structure_block", ignoreEntities: 0b, integrity: 1.0f, metadata: "Sentry", mirror: "NONE", mode: "DATA", name: "", posX: 1, posY: 1, posZ: 1, powered: 0b, rotation: "NONE", seed: 0L, showair: 0b, showboundingbox: 0b, sizeX: 0, sizeY: 0, sizeZ: 0}},
         {pos: [6, 6, 2], state: "minecraft:structure_block{mode:data}", nbt: {author: "jeb_", id: "minecraft:structure_block", ignoreEntities: 0b, integrity: 1.0f, metadata: "Chest", mirror: "NONE", mode: "DATA", name: "", posX: 1, posY: 1, posZ: 1, powered: 0b, rotation: "NONE", seed: 0L, showair: 0b, showboundingbox: 0b, sizeX: 0, sizeY: 0, sizeZ: 0}}

@@ -3,8 +3,8 @@ package net.minecraft.world.level.levelgen;
 import com.mojang.datafixers.util.Function6;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
@@ -26,8 +26,8 @@ public class GeodeBlockSettings {
             return geodeBlockSettings.middleLayerProvider;
         }), BlockStateProvider.CODEC.fieldOf("outer_layer_provider").forGetter((geodeBlockSettings) -> {
             return geodeBlockSettings.outerLayerProvider;
-        }), BlockState.CODEC.listOf().fieldOf("inner_placements").forGetter((geodeBlockSettings) -> {
-            return new ArrayList(geodeBlockSettings.innerPlacements);
+        }), BlockState.CODEC.listOf().flatXmap(ExtraCodecs.nonEmptyListCheck(), ExtraCodecs.nonEmptyListCheck()).fieldOf("inner_placements").forGetter((geodeBlockSettings) -> {
+            return geodeBlockSettings.innerPlacements;
         })).apply(instance, (Function6)(GeodeBlockSettings::new));
     });
 

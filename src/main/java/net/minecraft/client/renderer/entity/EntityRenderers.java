@@ -72,7 +72,7 @@ public class EntityRenderers {
     }
 
     static {
-        register(EntityType.AREA_EFFECT_CLOUD, AreaEffectCloudRenderer::new);
+        register(EntityType.AREA_EFFECT_CLOUD, NoopRenderer::new);
         register(EntityType.ARMOR_STAND, ArmorStandRenderer::new);
         register(EntityType.ARROW, TippableArrowRenderer::new);
         register(EntityType.AXOLOTL, AxolotlRenderer::new);
@@ -149,6 +149,7 @@ public class EntityRenderers {
         });
         register(EntityType.LLAMA_SPIT, LlamaSpitRenderer::new);
         register(EntityType.MAGMA_CUBE, MagmaCubeRenderer::new);
+        register(EntityType.MARKER, NoopRenderer::new);
         register(EntityType.MINECART, (context) -> {
             return new MinecartRenderer(context, ModelLayers.MINECART);
         });

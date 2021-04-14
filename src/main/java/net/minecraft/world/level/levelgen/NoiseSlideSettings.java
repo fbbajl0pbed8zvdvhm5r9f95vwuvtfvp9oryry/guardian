@@ -3,10 +3,11 @@ package net.minecraft.world.level.levelgen;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.util.ExtraCodecs;
 
 public class NoiseSlideSettings {
     public static final Codec<NoiseSlideSettings> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.INT.fieldOf("target").forGetter(NoiseSlideSettings::target), Codec.intRange(0, Integer.MAX_VALUE).fieldOf("size").forGetter(NoiseSlideSettings::size), Codec.INT.fieldOf("offset").forGetter(NoiseSlideSettings::offset)).apply(instance, (Function3)(NoiseSlideSettings::new));
+        return instance.group(Codec.INT.fieldOf("target").forGetter(NoiseSlideSettings::target), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("size").forGetter(NoiseSlideSettings::size), Codec.INT.fieldOf("offset").forGetter(NoiseSlideSettings::offset)).apply(instance, (Function3)(NoiseSlideSettings::new));
     });
     private final int target;
     private final int size;

@@ -388,11 +388,11 @@
         {pos: [6, 6, 5], state: "minecraft:air"},
         {pos: [6, 6, 6], state: "minecraft:air"},
         {pos: [6, 6, 7], state: "minecraft:air"},
-        {pos: [0, 0, 4], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:cobblestone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:village/plains/zombie/streets", target: "minecraft:building_entrance"}},
-        {pos: [3, 0, 4], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:oak_planks", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/plains/zombie/villagers", target: "minecraft:bottom"}},
+        {pos: [0, 0, 4], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:cobblestone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:building_entrance", pool: "minecraft:village/plains/zombie/streets", target: "minecraft:building_entrance"}},
+        {pos: [3, 0, 4], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:oak_planks", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/plains/zombie/villagers", target: "minecraft:bottom"}},
         {pos: [2, 1, 2], state: "minecraft:yellow_bed{part:head,facing:west,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [3, 1, 2], state: "minecraft:yellow_bed{part:foot,facing:west,occupied:false}", nbt: {id: "minecraft:bed"}},
-        {pos: [4, 1, 5], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {LootTable: "minecraft:chests/village/village_plains_house", LootTableSeed: 0L, id: "minecraft:chest"}}
+        {pos: [4, 1, 5], state: "minecraft:chest{waterlogged:false,facing:north,type:single}", nbt: {LootTable: "minecraft:chests/village/village_plains_house", id: "minecraft:chest"}}
     ],
     entities: [],
     palette: [

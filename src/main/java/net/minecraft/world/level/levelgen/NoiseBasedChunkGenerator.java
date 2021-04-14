@@ -113,7 +113,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         Cavifier cavifier = noiseGeneratorSettings.isNoiseCavesEnabled() ? new Cavifier(worldgenRandom, noiseSettings.minY() / this.cellHeight) : null;
         this.sampler = new NoiseSampler(biomeSource, this.cellWidth, this.cellHeight, this.cellCountY, noiseSettings, blendedNoise, simplexNoise2, perlinNoise, cavifier);
         this.aquifersEnabled = noiseGeneratorSettings.isAquifersEnabled();
-        this.baseStoneSource = new DepthBasedReplacingBaseStoneSource(l, this.defaultBlock, Blocks.DEEPSLATE.defaultBlockState());
+        this.baseStoneSource = new DepthBasedReplacingBaseStoneSource(l, this.defaultBlock, Blocks.DEEPSLATE.defaultBlockState(), this.settings);
     }
 
     protected Codec<? extends ChunkGenerator> codec() {
@@ -159,6 +159,10 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
             this.iterateNoiseColumn(i, j, blockStates, (Predicate)null, m, n);
             return new NoiseColumn(k, blockStates);
         }
+    }
+
+    public BaseStoneSource getBaseStoneSource() {
+        return this.baseStoneSource;
     }
 
     private OptionalInt iterateNoiseColumn(int i, int j, @Nullable BlockState[] blockStates, @Nullable Predicate<BlockState> predicate, int k, int l) {
@@ -213,7 +217,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
 
         BlockState blockState4;
         if (e > 0.0) {
-            blockState4 = baseStoneSource.getBaseStone(i, j, k, (NoiseGeneratorSettings)this.settings.get());
+            blockState4 = baseStoneSource.getBaseStone(i, j, k);
         } else if (this.aquifersEnabled && Aquifer.isLavaLevel(j - this.getMinY())) {
             blockState4 = Blocks.LAVA.defaultBlockState();
         } else {

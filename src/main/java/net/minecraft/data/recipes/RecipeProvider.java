@@ -727,6 +727,9 @@ public class RecipeProvider implements DataProvider {
         oreSmelting(consumer, LAPIS_SMELTABLES, Items.LAPIS_LAZULI, 0.2F, 200);
         oreSmelting(consumer, REDSTONE_SMELTABLES, Items.REDSTONE, 0.7F, 200);
         oreSmelting(consumer, EMERALD_SMELTABLES, Items.EMERALD, 1.0F, 200);
+        compactMaterialRecipes(consumer, Items.RAW_IRON, Items.RAW_IRON_BLOCK);
+        compactMaterialRecipes(consumer, Items.RAW_COPPER, Items.RAW_COPPER_BLOCK);
+        compactMaterialRecipes(consumer, Items.RAW_GOLD, Items.RAW_GOLD_BLOCK);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of((Tag)ItemTags.SAND), Blocks.GLASS.asItem(), 0.1F, 200).unlockedBy("has_sand", has((Tag)ItemTags.SAND)).save(consumer);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.SEA_PICKLE.asItem()), Items.LIME_DYE, 0.1F, 200).unlockedBy("has_sea_pickle", has((ItemLike)Blocks.SEA_PICKLE)).save(consumer, "lime_dye_from_smelting");
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.CACTUS.asItem()), Items.GREEN_DYE, 1.0F, 200).unlockedBy("has_cactus", has((ItemLike)Blocks.CACTUS)).save(consumer);
@@ -1159,6 +1162,11 @@ public class RecipeProvider implements DataProvider {
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(itemLike2), itemLike, 0.1F, 200).unlockedBy(getHasName(itemLike2), has(itemLike2)).save(consumer);
     }
 
+    private static void compactMaterialRecipes(Consumer<FinishedRecipe> consumer, ItemLike itemLike, ItemLike itemLike2) {
+        ShapelessRecipeBuilder.shapeless(itemLike, 9).requires(itemLike2).unlockedBy(getHasName(itemLike2), has(itemLike2)).save(consumer);
+        ShapedRecipeBuilder.shaped(itemLike2).define('#', itemLike).pattern("###").pattern("###").pattern("###").unlockedBy(getHasName(itemLike), has(itemLike)).save(consumer);
+    }
+
     private static void cookRecipes(Consumer<FinishedRecipe> consumer, String string, SimpleCookingSerializer<?> simpleCookingSerializer, int i) {
         SimpleCookingRecipeBuilder.cooking(Ingredient.of(Items.BEEF), Items.COOKED_BEEF, 0.35F, i, simpleCookingSerializer).unlockedBy("has_beef", has((ItemLike)Items.BEEF)).save(consumer, "cooked_beef_from_" + string);
         SimpleCookingRecipeBuilder.cooking(Ingredient.of(Items.CHICKEN), Items.COOKED_CHICKEN, 0.35F, i, simpleCookingSerializer).unlockedBy("has_chicken", has((ItemLike)Items.CHICKEN)).save(consumer, "cooked_chicken_from_" + string);
@@ -1251,7 +1259,7 @@ public class RecipeProvider implements DataProvider {
         COAL_SMELTABLES = ImmutableList.of(Items.COAL_ORE, Items.DEEPSLATE_COAL_ORE);
         IRON_SMELTABLES = ImmutableList.of(Items.IRON_ORE, Items.DEEPSLATE_IRON_ORE, Items.RAW_IRON);
         COPPER_SMELTABLES = ImmutableList.of(Items.COPPER_ORE, Items.DEEPSLATE_COPPER_ORE, Items.RAW_COPPER);
-        GOLD_SMELTABLES = ImmutableList.of(Items.GOLD_ORE, Items.DEEPSLATE_GOLD_ORE, Items.RAW_GOLD);
+        GOLD_SMELTABLES = ImmutableList.of(Items.GOLD_ORE, Items.DEEPSLATE_GOLD_ORE, Items.NETHER_GOLD_ORE, Items.RAW_GOLD);
         DIAMOND_SMELTABLES = ImmutableList.of(Items.DIAMOND_ORE, Items.DEEPSLATE_DIAMOND_ORE);
         LAPIS_SMELTABLES = ImmutableList.of(Items.LAPIS_ORE, Items.DEEPSLATE_LAPIS_ORE);
         REDSTONE_SMELTABLES = ImmutableList.of(Items.REDSTONE_ORE, Items.DEEPSLATE_REDSTONE_ORE);

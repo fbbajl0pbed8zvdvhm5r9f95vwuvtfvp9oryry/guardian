@@ -34,7 +34,7 @@ public class BehaviorUtils {
     }
 
     public static boolean entityIsVisible(Brain<?> brain, LivingEntity livingEntity) {
-        return brain.getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).filter((list) -> {
+        return brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).filter((list) -> {
             return list.contains(livingEntity);
         }).isPresent();
     }
@@ -126,7 +126,7 @@ public class BehaviorUtils {
 
     public static boolean canSee(LivingEntity livingEntity, LivingEntity livingEntity2) {
         Brain<?> brain = livingEntity.getBrain();
-        return !brain.hasMemoryValue(MemoryModuleType.VISIBLE_LIVING_ENTITIES) ? false : ((List)brain.getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).get()).contains(livingEntity2);
+        return !brain.hasMemoryValue(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES) ? false : ((List)brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get()).contains(livingEntity2);
     }
 
     public static LivingEntity getNearestTarget(LivingEntity livingEntity, Optional<LivingEntity> optional, LivingEntity livingEntity2) {
@@ -149,7 +149,7 @@ public class BehaviorUtils {
     }
 
     public static Stream<Villager> getNearbyVillagersWithCondition(Villager villager, Predicate<Villager> predicate) {
-        return (Stream)villager.getBrain().getMemory(MemoryModuleType.LIVING_ENTITIES).map((list) -> {
+        return (Stream)villager.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).map((list) -> {
             return list.stream().filter((livingEntity) -> {
                 return livingEntity instanceof Villager && livingEntity != villager;
             }).map((livingEntity) -> {

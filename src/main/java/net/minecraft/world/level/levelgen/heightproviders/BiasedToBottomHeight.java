@@ -2,11 +2,8 @@ package net.minecraft.world.level.levelgen.heightproviders;
 
 import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Objects;
 import java.util.Random;
-import java.util.function.Function;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import org.apache.logging.log4j.LogManager;
@@ -21,7 +18,7 @@ public class BiasedToBottomHeight extends HeightProvider {
         }), Codec.intRange(1, Integer.MAX_VALUE).optionalFieldOf("inner", 1).forGetter((biasedToBottomHeight) -> {
             return biasedToBottomHeight.inner;
         })).apply(instance, (Function3)(BiasedToBottomHeight::new));
-    }).comapFlatMap(DataResult::success, Function.identity());
+    });
     private static final Logger LOGGER = LogManager.getLogger();
     private final VerticalAnchor minInclusive;
     private final VerticalAnchor maxInclusive;
@@ -51,21 +48,6 @@ public class BiasedToBottomHeight extends HeightProvider {
 
     public HeightProviderType<?> getType() {
         return HeightProviderType.BIASED_TO_BOTTOM;
-    }
-
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            BiasedToBottomHeight biasedToBottomHeight = (BiasedToBottomHeight)object;
-            return this.minInclusive.equals(biasedToBottomHeight.minInclusive) && this.maxInclusive.equals(this.maxInclusive) && this.inner == biasedToBottomHeight.inner;
-        } else {
-            return false;
-        }
-    }
-
-    public int hashCode() {
-        return Objects.hash(new Object[]{this.minInclusive, this.maxInclusive});
     }
 
     public String toString() {

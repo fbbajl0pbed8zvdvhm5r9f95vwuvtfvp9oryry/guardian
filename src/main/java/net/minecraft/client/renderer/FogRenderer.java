@@ -174,10 +174,13 @@ public class FogRenderer {
             kb = 0.0F;
         }
 
-        lb = Math.min(1.0F / fogRed, Math.min(1.0F / fogGreen, 1.0F / fogBlue));
-        fogRed = fogRed * (1.0F - kb) + fogRed * lb * kb;
-        fogGreen = fogGreen * (1.0F - kb) + fogGreen * lb * kb;
-        fogBlue = fogBlue * (1.0F - kb) + fogBlue * lb * kb;
+        if (fogRed != 0.0F && fogGreen != 0.0F && fogBlue != 0.0F) {
+            lb = Math.min(1.0F / fogRed, Math.min(1.0F / fogGreen, 1.0F / fogBlue));
+            fogRed = fogRed * (1.0F - kb) + fogRed * lb * kb;
+            fogGreen = fogGreen * (1.0F - kb) + fogGreen * lb * kb;
+            fogBlue = fogBlue * (1.0F - kb) + fogBlue * lb * kb;
+        }
+
         RenderSystem.clearColor(fogRed, fogGreen, fogBlue, 0.0F);
     }
 

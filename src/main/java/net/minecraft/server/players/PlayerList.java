@@ -202,7 +202,7 @@ public abstract class PlayerList {
         this.server.getCustomBossEvents().onPlayerConnect(serverPlayer);
         this.sendLevelInfo(serverPlayer, serverLevel3);
         if (!this.server.getResourcePack().isEmpty()) {
-            serverPlayer.sendTexturePack(this.server.getResourcePack(), this.server.getResourcePackHash(), this.server.isResourcePackRequired());
+            serverPlayer.sendTexturePack(this.server.getResourcePack(), this.server.getResourcePackHash(), this.server.isResourcePackRequired(), this.server.getResourcePackPrompt());
         }
 
         Iterator var24 = serverPlayer.getActiveEffects().iterator();

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 public class SimpleRandomFeatureConfiguration implements FeatureConfiguration {
@@ -21,7 +22,7 @@ public class SimpleRandomFeatureConfiguration implements FeatureConfiguration {
     }
 
     static {
-        CODEC = ConfiguredFeature.LIST_CODEC.fieldOf("features").xmap(SimpleRandomFeatureConfiguration::new, (simpleRandomFeatureConfiguration) -> {
+        CODEC = ConfiguredFeature.LIST_CODEC.fieldOf("features").flatXmap(ExtraCodecs.nonEmptyListCheck(), ExtraCodecs.nonEmptyListCheck()).xmap(SimpleRandomFeatureConfiguration::new, (simpleRandomFeatureConfiguration) -> {
             return simpleRandomFeatureConfiguration.features;
         }).codec();
     }

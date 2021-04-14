@@ -15,6 +15,7 @@ import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -116,6 +117,14 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
                     livingEntity.hurt(DamageSource.indirectMagic(livingEntity, this.getOwner()), 1.0F);
                 }
             }
+        }
+
+        List<Axolotl> list2 = this.level.getEntitiesOfClass(Axolotl.class, aABB);
+        Iterator var8 = list2.iterator();
+
+        while(var8.hasNext()) {
+            Axolotl axolotl = (Axolotl)var8.next();
+            axolotl.rehydrate();
         }
 
     }

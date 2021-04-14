@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Function;
+import net.minecraft.util.ExtraCodecs;
 
 public class StructureFeatureConfiguration {
     public static final Codec<StructureFeatureConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
@@ -12,7 +13,7 @@ public class StructureFeatureConfiguration {
             return structureFeatureConfiguration.spacing;
         }), Codec.intRange(0, 4096).fieldOf("separation").forGetter((structureFeatureConfiguration) -> {
             return structureFeatureConfiguration.separation;
-        }), Codec.intRange(0, Integer.MAX_VALUE).fieldOf("salt").forGetter((structureFeatureConfiguration) -> {
+        }), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("salt").forGetter((structureFeatureConfiguration) -> {
             return structureFeatureConfiguration.salt;
         })).apply(instance, (Function3)(StructureFeatureConfiguration::new));
     }).comapFlatMap((structureFeatureConfiguration) -> {

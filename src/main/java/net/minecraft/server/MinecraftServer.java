@@ -1769,6 +1769,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.resources.getResourceManager();
     }
 
+    @Nullable
+    public Component getResourcePackPrompt() {
+        return null;
+    }
+
     static {
         DEMO_SETTINGS = new LevelSettings("Demo World", GameType.SURVIVAL, false, Difficulty.NORMAL, false, new GameRules(), DataPackConfig.DEFAULT);
     }

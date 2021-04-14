@@ -47,7 +47,7 @@ public class SetNameFunction extends LootItemConditionalFunction {
                 CommandSourceStack commandSourceStack = entity.createCommandSourceStack().withPermission(2);
                 return (component) -> {
                     try {
-                        return ComponentUtils.updateForEntity(commandSourceStack, component, entity, 0);
+                        return ComponentUtils.updateForEntity(commandSourceStack, (Component)component, entity, 0);
                     } catch (CommandSyntaxException var4) {
                         LOGGER.warn((String)"Failed to resolve text component", (Throwable)var4);
                         return component;

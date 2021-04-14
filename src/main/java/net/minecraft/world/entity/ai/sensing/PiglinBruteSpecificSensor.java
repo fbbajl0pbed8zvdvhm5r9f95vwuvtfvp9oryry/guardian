@@ -18,14 +18,14 @@ import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 
 public class PiglinBruteSpecificSensor extends Sensor<LivingEntity> {
     public Set<MemoryModuleType<?>> requires() {
-        return ImmutableSet.of(MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_NEMESIS, MemoryModuleType.NEARBY_ADULT_PIGLINS);
+        return ImmutableSet.of(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_NEMESIS, MemoryModuleType.NEARBY_ADULT_PIGLINS);
     }
 
     protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
         Brain<?> brain = livingEntity.getBrain();
         Optional<Mob> optional = Optional.empty();
         List<AbstractPiglin> list = Lists.newArrayList();
-        List<LivingEntity> list2 = (List)brain.getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).orElse(ImmutableList.of());
+        List<LivingEntity> list2 = (List)brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).orElse(ImmutableList.of());
         Iterator var7 = list2.iterator();
 
         while(var7.hasNext()) {
@@ -36,7 +36,7 @@ public class PiglinBruteSpecificSensor extends Sensor<LivingEntity> {
             }
         }
 
-        List<LivingEntity> list3 = (List)brain.getMemory(MemoryModuleType.LIVING_ENTITIES).orElse(ImmutableList.of());
+        List<LivingEntity> list3 = (List)brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of());
         Iterator var11 = list3.iterator();
 
         while(var11.hasNext()) {

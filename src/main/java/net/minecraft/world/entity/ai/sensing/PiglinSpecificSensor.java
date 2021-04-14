@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class PiglinSpecificSensor extends Sensor<LivingEntity> {
     public Set<MemoryModuleType<?>> requires() {
-        return ImmutableSet.of(MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryModuleType.LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_NEMESIS, MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD, MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM, MemoryModuleType.NEAREST_VISIBLE_HUNTABLE_HOGLIN, MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS, MemoryModuleType.NEARBY_ADULT_PIGLINS, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, MemoryModuleType.NEAREST_REPELLENT);
+        return ImmutableSet.of(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_NEMESIS, MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD, MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM, MemoryModuleType.NEAREST_VISIBLE_HUNTABLE_HOGLIN, MemoryModuleType.NEAREST_VISIBLE_BABY_HOGLIN, MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS, MemoryModuleType.NEARBY_ADULT_PIGLINS, MemoryModuleType.VISIBLE_ADULT_PIGLIN_COUNT, MemoryModuleType.VISIBLE_ADULT_HOGLIN_COUNT, MemoryModuleType.NEAREST_REPELLENT);
     }
 
     protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
@@ -45,7 +45,7 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
         int i = 0;
         List<AbstractPiglin> list = Lists.newArrayList();
         List<AbstractPiglin> list2 = Lists.newArrayList();
-        List<LivingEntity> list3 = (List)brain.getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).orElse(ImmutableList.of());
+        List<LivingEntity> list3 = (List)brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).orElse(ImmutableList.of());
         Iterator var15 = list3.iterator();
 
         while(true) {
@@ -89,7 +89,7 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
                     }
                 }
 
-                List<LivingEntity> list4 = (List)brain.getMemory(MemoryModuleType.LIVING_ENTITIES).orElse(ImmutableList.of());
+                List<LivingEntity> list4 = (List)brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of());
                 Iterator var19 = list4.iterator();
 
                 while(var19.hasNext()) {

@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,13 +26,13 @@ public class RandomPatchConfiguration implements FeatureConfiguration {
             return (List)randomPatchConfiguration.whitelist.stream().map(Block::defaultBlockState).collect(Collectors.toList());
         }), BlockState.CODEC.listOf().fieldOf("blacklist").forGetter((randomPatchConfiguration) -> {
             return ImmutableList.copyOf((Collection)randomPatchConfiguration.blacklist);
-        }), Codec.INT.fieldOf("tries").orElse(128).forGetter((randomPatchConfiguration) -> {
+        }), ExtraCodecs.POSITIVE_INT.fieldOf("tries").orElse(128).forGetter((randomPatchConfiguration) -> {
             return randomPatchConfiguration.tries;
-        }), Codec.INT.fieldOf("xspread").orElse(7).forGetter((randomPatchConfiguration) -> {
+        }), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("xspread").orElse(7).forGetter((randomPatchConfiguration) -> {
             return randomPatchConfiguration.xspread;
-        }), Codec.INT.fieldOf("yspread").orElse(3).forGetter((randomPatchConfiguration) -> {
+        }), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("yspread").orElse(3).forGetter((randomPatchConfiguration) -> {
             return randomPatchConfiguration.yspread;
-        }), Codec.INT.fieldOf("zspread").orElse(7).forGetter((randomPatchConfiguration) -> {
+        }), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("zspread").orElse(7).forGetter((randomPatchConfiguration) -> {
             return randomPatchConfiguration.zspread;
         }), Codec.BOOL.fieldOf("can_replace").orElse(false).forGetter((randomPatchConfiguration) -> {
             return randomPatchConfiguration.canReplace;

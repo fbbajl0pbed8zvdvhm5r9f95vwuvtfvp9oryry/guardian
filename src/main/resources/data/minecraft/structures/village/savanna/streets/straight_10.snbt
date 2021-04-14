@@ -67,8 +67,8 @@
         {pos: [5, 0, 8], state: "minecraft:air"},
         {pos: [5, 0, 9], state: "minecraft:air"},
         {pos: [5, 0, 10], state: "minecraft:air"},
-        {pos: [1, 1, 10], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/savanna/streets", target: "minecraft:street"}},
-        {pos: [4, 1, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/savanna/streets", target: "minecraft:street"}}
+        {pos: [1, 1, 10], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:street", pool: "minecraft:village/savanna/streets", target: "minecraft:street"}},
+        {pos: [4, 1, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:street", pool: "minecraft:village/savanna/streets", target: "minecraft:street"}}
     ],
     entities: [],
     palette: [

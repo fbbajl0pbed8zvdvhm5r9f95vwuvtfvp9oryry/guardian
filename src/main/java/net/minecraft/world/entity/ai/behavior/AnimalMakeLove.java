@@ -21,7 +21,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
     private long spawnChildAtTime;
 
     public AnimalMakeLove(EntityType<? extends Animal> entityType, float f) {
-        super(ImmutableMap.of(MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT, MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED), 110);
+        super(ImmutableMap.of(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT, MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED), 110);
         this.partnerType = entityType;
         this.speedModifier = f;
     }
@@ -78,7 +78,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
     }
 
     private Optional<? extends Animal> findValidBreedPartner(Animal animal) {
-        Stream var10000 = ((List)animal.getBrain().getMemory(MemoryModuleType.VISIBLE_LIVING_ENTITIES).get()).stream().filter((livingEntity) -> {
+        Stream var10000 = ((List)animal.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get()).stream().filter((livingEntity) -> {
             return livingEntity.getType() == this.partnerType;
         }).map((livingEntity) -> {
             return (Animal)livingEntity;

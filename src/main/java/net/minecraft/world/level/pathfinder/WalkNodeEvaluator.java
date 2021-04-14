@@ -233,7 +233,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             if (blockPathTypes2 == BlockPathTypes.WALKABLE) {
                 return node;
             } else {
-                if ((node == null || node.costMalus < 0.0F) && l > 0 && blockPathTypes2 != BlockPathTypes.FENCE && blockPathTypes2 != BlockPathTypes.UNPASSABLE_RAIL && blockPathTypes2 != BlockPathTypes.TRAPDOOR) {
+                if ((node == null || node.costMalus < 0.0F) && l > 0 && blockPathTypes2 != BlockPathTypes.FENCE && blockPathTypes2 != BlockPathTypes.UNPASSABLE_RAIL && blockPathTypes2 != BlockPathTypes.TRAPDOOR && blockPathTypes2 != BlockPathTypes.POWDER_SNOW) {
                     node = this.getLandNode(i, j + 1, k, l - 1, d, direction, blockPathTypes);
                     if (node != null && (node.type == BlockPathTypes.OPEN || node.type == BlockPathTypes.WALKABLE) && this.mob.getBbWidth() < 1.0F) {
                         double h = (double)(i - direction.getStepX()) + 0.5;
@@ -479,8 +479,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         Material material = blockState.getMaterial();
         if (blockState.isAir()) {
             return BlockPathTypes.OPEN;
-        } else if (!blockState.is(BlockTags.TRAPDOORS) && !blockState.is(Blocks.LILY_PAD) && !blockState.is(Blocks.POWDER_SNOW)) {
-            if (blockState.is(Blocks.CACTUS)) {
+        } else if (!blockState.is(BlockTags.TRAPDOORS) && !blockState.is(Blocks.LILY_PAD)) {
+            if (blockState.is(Blocks.POWDER_SNOW)) {
+                return BlockPathTypes.POWDER_SNOW;
+            } else if (blockState.is(Blocks.CACTUS)) {
                 return BlockPathTypes.DAMAGE_CACTUS;
             } else if (blockState.is(Blocks.SWEET_BERRY_BUSH)) {
                 return BlockPathTypes.DAMAGE_OTHER;
@@ -506,10 +508,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                     return BlockPathTypes.RAIL;
                 } else if (block instanceof LeavesBlock) {
                     return BlockPathTypes.LEAVES;
-                } else if (!blockState.is(BlockTags.FENCES) && !blockState.is(BlockTags.WALLS) && (!(block instanceof FenceGateBlock) || (Boolean)blockState.getValue(FenceGateBlock.OPEN))) {
-                    return !blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND) ? BlockPathTypes.BLOCKED : BlockPathTypes.OPEN;
-                } else {
+                } else if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
                     return BlockPathTypes.FENCE;
+                } else {
+                    return !blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND) ? BlockPathTypes.BLOCKED : BlockPathTypes.OPEN;
                 }
             }
         } else {

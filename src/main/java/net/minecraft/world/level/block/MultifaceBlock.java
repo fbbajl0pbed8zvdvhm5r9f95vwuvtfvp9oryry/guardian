@@ -77,7 +77,11 @@ public class MultifaceBlock extends Block {
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
-        return hasFace(blockState, direction) && !canAttachTo(levelAccessor, direction, blockPos2, blockState2) ? removeFace(blockState, getFaceProperty(direction)) : blockState;
+        if (hasAnyFace(blockState)) {
+            return hasFace(blockState, direction) && !canAttachTo(levelAccessor, direction, blockPos2, blockState2) ? removeFace(blockState, getFaceProperty(direction)) : blockState;
+        } else {
+            return blockState.hasProperty(BlockStateProperties.WATERLOGGED) && (Boolean)blockState.getValue(BlockStateProperties.WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+        }
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
@@ -131,9 +135,9 @@ public class MultifaceBlock extends Block {
 
                 blockState4 = blockState;
             } else if (this.isWaterloggable() && blockState.getFluidState().isSourceOfType(Fluids.WATER)) {
-                blockState4 = (BlockState)this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true);
+                blockState4 = (BlockState)getEmptyState(this).setValue(BlockStateProperties.WATERLOGGED, true);
             } else {
-                blockState4 = this.defaultBlockState();
+                blockState4 = getEmptyState(this);
             }
 
             BlockPos blockPos2 = blockPos.relative(direction);
@@ -275,14 +279,21 @@ public class MultifaceBlock extends Block {
         return (BooleanProperty)PROPERTY_BY_DIRECTION.get(direction);
     }
 
+    public static BlockState getEmptyState(Block block) {
+        return getMultifaceStateWithAllFaces(block.defaultBlockState(), false);
+    }
+
     private static BlockState getDefaultMultifaceState(StateDefinition<Block, BlockState> stateDefinition) {
-        BlockState blockState = (BlockState)stateDefinition.any();
+        return getMultifaceStateWithAllFaces((BlockState)stateDefinition.any(), true);
+    }
+
+    private static BlockState getMultifaceStateWithAllFaces(BlockState blockState, boolean bl) {
         Iterator var2 = PROPERTY_BY_DIRECTION.values().iterator();
 
         while(var2.hasNext()) {
             BooleanProperty booleanProperty = (BooleanProperty)var2.next();
             if (blockState.hasProperty(booleanProperty)) {
-                blockState = (BlockState)blockState.setValue(booleanProperty, false);
+                blockState = (BlockState)blockState.setValue(booleanProperty, bl);
             }
         }
 

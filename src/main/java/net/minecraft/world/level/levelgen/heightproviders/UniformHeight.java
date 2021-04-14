@@ -1,12 +1,9 @@
 package net.minecraft.world.level.levelgen.heightproviders;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Objects;
 import java.util.Random;
 import java.util.function.BiFunction;
-import java.util.function.Function;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
@@ -20,7 +17,7 @@ public class UniformHeight extends HeightProvider {
         }), VerticalAnchor.CODEC.fieldOf("max_inclusive").forGetter((uniformHeight) -> {
             return uniformHeight.maxInclusive;
         })).apply(instance, (BiFunction)(UniformHeight::new));
-    }).comapFlatMap(DataResult::success, Function.identity());
+    });
     private static final Logger LOGGER = LogManager.getLogger();
     private final VerticalAnchor minInclusive;
     private final VerticalAnchor maxInclusive;
@@ -47,21 +44,6 @@ public class UniformHeight extends HeightProvider {
 
     public HeightProviderType<?> getType() {
         return HeightProviderType.UNIFORM;
-    }
-
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            UniformHeight uniformHeight = (UniformHeight)object;
-            return this.minInclusive.equals(uniformHeight.minInclusive) && this.maxInclusive.equals(uniformHeight.maxInclusive);
-        } else {
-            return false;
-        }
-    }
-
-    public int hashCode() {
-        return Objects.hash(new Object[]{this.minInclusive, this.maxInclusive});
     }
 
     public String toString() {

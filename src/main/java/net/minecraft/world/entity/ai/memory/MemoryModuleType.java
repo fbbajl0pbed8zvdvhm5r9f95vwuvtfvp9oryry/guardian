@@ -21,6 +21,7 @@ import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.Vec3;
 
 public class MemoryModuleType<U> {
     public static final MemoryModuleType<Void> DUMMY = register("dummy");
@@ -29,8 +30,8 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<GlobalPos> POTENTIAL_JOB_SITE;
     public static final MemoryModuleType<GlobalPos> MEETING_POINT;
     public static final MemoryModuleType<List<GlobalPos>> SECONDARY_JOB_SITE;
-    public static final MemoryModuleType<List<LivingEntity>> LIVING_ENTITIES;
-    public static final MemoryModuleType<List<LivingEntity>> VISIBLE_LIVING_ENTITIES;
+    public static final MemoryModuleType<List<LivingEntity>> NEAREST_LIVING_ENTITIES;
+    public static final MemoryModuleType<List<LivingEntity>> NEAREST_VISIBLE_LIVING_ENTITIES;
     public static final MemoryModuleType<List<LivingEntity>> VISIBLE_VILLAGER_BABIES;
     public static final MemoryModuleType<List<Player>> NEAREST_PLAYERS;
     public static final MemoryModuleType<Player> NEAREST_VISIBLE_PLAYER;
@@ -68,6 +69,8 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<Integer> LONG_JUMP_COOLDOWN_TICKS;
     public static final MemoryModuleType<Boolean> LONG_JUMP_MID_JUMP;
     public static final MemoryModuleType<Boolean> HAS_HUNTING_COOLDOWN;
+    public static final MemoryModuleType<Integer> RAM_COOLDOWN_TICKS;
+    public static final MemoryModuleType<Vec3> RAM_TARGET;
     public static final MemoryModuleType<UUID> ANGRY_AT;
     public static final MemoryModuleType<Boolean> UNIVERSAL_ANGER;
     public static final MemoryModuleType<Boolean> ADMIRING_ITEM;
@@ -119,8 +122,8 @@ public class MemoryModuleType<U> {
         POTENTIAL_JOB_SITE = register("potential_job_site", GlobalPos.CODEC);
         MEETING_POINT = register("meeting_point", GlobalPos.CODEC);
         SECONDARY_JOB_SITE = register("secondary_job_site");
-        LIVING_ENTITIES = register("mobs");
-        VISIBLE_LIVING_ENTITIES = register("visible_mobs");
+        NEAREST_LIVING_ENTITIES = register("mobs");
+        NEAREST_VISIBLE_LIVING_ENTITIES = register("visible_mobs");
         VISIBLE_VILLAGER_BABIES = register("visible_villager_babies");
         NEAREST_PLAYERS = register("nearest_players");
         NEAREST_VISIBLE_PLAYER = register("nearest_visible_player");
@@ -158,6 +161,8 @@ public class MemoryModuleType<U> {
         LONG_JUMP_COOLDOWN_TICKS = register("long_jump_cooling_down", Codec.INT);
         LONG_JUMP_MID_JUMP = register("long_jump_mid_jump");
         HAS_HUNTING_COOLDOWN = register("has_hunting_cooldown", Codec.BOOL);
+        RAM_COOLDOWN_TICKS = register("ram_cooldown_ticks", Codec.INT);
+        RAM_TARGET = register("ram_target");
         ANGRY_AT = register("angry_at", SerializableUUID.CODEC);
         UNIVERSAL_ANGER = register("universal_anger", Codec.BOOL);
         ADMIRING_ITEM = register("admiring_item", Codec.BOOL);

@@ -10,6 +10,8 @@ import net.minecraft.core.Registry;
 public abstract class IntProvider {
     private static final Codec<Either<Integer, IntProvider>> CONSTANT_OR_DISPATCH_CODEC;
     public static final Codec<IntProvider> CODEC;
+    public static final Codec<IntProvider> NON_NEGATIVE_CODEC;
+    public static final Codec<IntProvider> POSITIVE_CODEC;
 
     public static Codec<IntProvider> codec(int i, int j) {
         Function<IntProvider, DataResult<IntProvider>> function = (intProvider) -> {
@@ -39,6 +41,8 @@ public abstract class IntProvider {
         }, (intProvider) -> {
             return intProvider.getType() == IntProviderType.CONSTANT ? Either.left(((ConstantInt)intProvider).getValue()) : Either.right(intProvider);
         });
+        NON_NEGATIVE_CODEC = codec(0, Integer.MAX_VALUE);
+        POSITIVE_CODEC = codec(1, Integer.MAX_VALUE);
     }
 }
 

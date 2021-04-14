@@ -4,9 +4,11 @@ import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.datafixers.DataFixUtils;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
@@ -14,6 +16,10 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.world.entity.Entity;
 
 public class ComponentUtils {
+    public static final String DEFAULT_SEPARATOR_TEXT = ", ";
+    public static final Component DEFAULT_SEPARATOR;
+    public static final Component DEFAULT_NO_STYLE_SEPARATOR;
+
     public static MutableComponent mergeStyles(MutableComponent mutableComponent, Style style) {
         if (style.isEmpty()) {
             return mutableComponent;
@@ -25,6 +31,10 @@ public class ComponentUtils {
                 return style2.equals(style) ? mutableComponent : mutableComponent.setStyle(style2.applyTo(style));
             }
         }
+    }
+
+    public static Optional<MutableComponent> updateForEntity(@Nullable CommandSourceStack commandSourceStack, Optional<Component> optional, @Nullable Entity entity, int i) throws CommandSyntaxException {
+        return optional.isPresent() ? Optional.of(updateForEntity(commandSourceStack, (Component)optional.get(), entity, i)) : Optional.empty();
     }
 
     public static MutableComponent updateForEntity(@Nullable CommandSourceStack commandSourceStack, Component component, @Nullable Entity entity, int i) throws CommandSyntaxException {
@@ -82,7 +92,15 @@ public class ComponentUtils {
         }
     }
 
-    public static <T> MutableComponent formatList(Collection<T> collection, Function<T, Component> function) {
+    public static <T> Component formatList(Collection<T> collection, Function<T, Component> function) {
+        return formatList(collection, DEFAULT_SEPARATOR, function);
+    }
+
+    public static <T> MutableComponent formatList(Collection<T> collection, Optional<? extends Component> optional, Function<T, Component> function) {
+        return formatList(collection, (Component)DataFixUtils.orElse(optional, DEFAULT_SEPARATOR), function);
+    }
+
+    public static <T> MutableComponent formatList(Collection<T> collection, Component component, Function<T, Component> function) {
         if (collection.isEmpty()) {
             return new TextComponent("");
         } else if (collection.size() == 1) {
@@ -91,10 +109,10 @@ public class ComponentUtils {
             MutableComponent mutableComponent = new TextComponent("");
             boolean bl = true;
 
-            for(Iterator var4 = collection.iterator(); var4.hasNext(); bl = false) {
-                T object = var4.next();
+            for(Iterator var5 = collection.iterator(); var5.hasNext(); bl = false) {
+                T object = var5.next();
                 if (!bl) {
-                    mutableComponent.append((Component)(new TextComponent(", ")).withStyle(ChatFormatting.GRAY));
+                    mutableComponent.append(component);
                 }
 
                 mutableComponent.append((Component)function.apply(object));
@@ -110,6 +128,11 @@ public class ComponentUtils {
 
     public static Component fromMessage(Message message) {
         return (Component)(message instanceof Component ? (Component)message : new TextComponent(message.getString()));
+    }
+
+    static {
+        DEFAULT_SEPARATOR = (new TextComponent(", ")).withStyle(ChatFormatting.GRAY);
+        DEFAULT_NO_STYLE_SEPARATOR = new TextComponent(", ");
     }
 }
 

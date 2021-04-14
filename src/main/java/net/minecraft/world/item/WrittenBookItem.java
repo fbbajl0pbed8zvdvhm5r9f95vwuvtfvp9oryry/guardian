@@ -142,7 +142,7 @@ public class WrittenBookItem extends Item {
         Object component2;
         try {
             Component component = Component.Serializer.fromJsonLenient(string);
-            component2 = ComponentUtils.updateForEntity(commandSourceStack, component, player, 0);
+            component2 = ComponentUtils.updateForEntity(commandSourceStack, (Component)component, player, 0);
         } catch (Exception var5) {
             component2 = new TextComponent(string);
         }

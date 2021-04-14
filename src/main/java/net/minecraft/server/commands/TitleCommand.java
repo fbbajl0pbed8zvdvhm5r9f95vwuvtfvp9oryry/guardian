@@ -83,7 +83,7 @@ public class TitleCommand {
 
         while(var5.hasNext()) {
             ServerPlayer serverPlayer = (ServerPlayer)var5.next();
-            serverPlayer.connection.send((Packet)function.apply(ComponentUtils.updateForEntity(commandSourceStack, component, serverPlayer, 0)));
+            serverPlayer.connection.send((Packet)function.apply(ComponentUtils.updateForEntity(commandSourceStack, (Component)component, serverPlayer, 0)));
         }
 
         if (collection.size() == 1) {

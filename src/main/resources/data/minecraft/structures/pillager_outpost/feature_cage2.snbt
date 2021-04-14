@@ -192,11 +192,11 @@
         {pos: [6, 3, 4], state: "minecraft:air"},
         {pos: [6, 3, 5], state: "minecraft:air"},
         {pos: [6, 3, 6], state: "minecraft:air"},
-        {pos: [1, 0, 1], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
-        {pos: [1, 0, 6], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
-        {pos: [4, 0, 3], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
-        {pos: [6, 0, 1], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
-        {pos: [6, 0, 6], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}}
+        {pos: [1, 0, 1], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
+        {pos: [1, 0, 6], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
+        {pos: [4, 0, 3], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
+        {pos: [6, 0, 1], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
+        {pos: [6, 0, 6], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}}
     ],
     entities: [],
     palette: [

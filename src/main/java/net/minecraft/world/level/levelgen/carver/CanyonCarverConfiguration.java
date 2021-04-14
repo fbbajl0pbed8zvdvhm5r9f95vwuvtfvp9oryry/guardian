@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Function3;
 import com.mojang.datafixers.util.Function6;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.valueproviders.FloatProvider;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
@@ -37,7 +38,7 @@ public class CanyonCarverConfiguration extends CarverConfiguration {
                 return canyonShapeConfiguration.distanceFactor;
             }), FloatProvider.CODEC.fieldOf("thickness").forGetter((canyonShapeConfiguration) -> {
                 return canyonShapeConfiguration.thickness;
-            }), Codec.intRange(0, Integer.MAX_VALUE).fieldOf("width_smoothness").forGetter((canyonShapeConfiguration) -> {
+            }), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("width_smoothness").forGetter((canyonShapeConfiguration) -> {
                 return canyonShapeConfiguration.widthSmoothness;
             }), FloatProvider.CODEC.fieldOf("horizontal_radius_factor").forGetter((canyonShapeConfiguration) -> {
                 return canyonShapeConfiguration.horizontalRadiusFactor;

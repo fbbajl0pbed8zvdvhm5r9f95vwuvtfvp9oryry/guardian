@@ -194,7 +194,7 @@ public class BossBarCommands {
     }
 
     private static int setName(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent, Component component) throws CommandSyntaxException {
-        Component component2 = ComponentUtils.updateForEntity(commandSourceStack, component, (Entity)null, 0);
+        Component component2 = ComponentUtils.updateForEntity(commandSourceStack, (Component)component, (Entity)null, 0);
         if (customBossEvent.getName().equals(component2)) {
             throw ERROR_NO_NAME_CHANGE.create();
         } else {
@@ -235,7 +235,7 @@ public class BossBarCommands {
         if (customBossEvents.get(resourceLocation) != null) {
             throw ERROR_ALREADY_EXISTS.create(resourceLocation.toString());
         } else {
-            CustomBossEvent customBossEvent = customBossEvents.create(resourceLocation, ComponentUtils.updateForEntity(commandSourceStack, component, (Entity)null, 0));
+            CustomBossEvent customBossEvent = customBossEvents.create(resourceLocation, ComponentUtils.updateForEntity(commandSourceStack, (Component)component, (Entity)null, 0));
             commandSourceStack.sendSuccess(new TranslatableComponent("commands.bossbar.create.success", new Object[]{customBossEvent.getDisplayName()}), true);
             return customBossEvents.getEvents().size();
         }

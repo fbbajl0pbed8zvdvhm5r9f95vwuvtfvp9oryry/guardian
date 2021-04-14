@@ -840,7 +840,7 @@
         {pos: [6, 7, 3], state: "minecraft:air"},
         {pos: [6, 7, 4], state: "minecraft:air"},
         {pos: [6, 7, 5], state: "minecraft:air"},
-        {pos: [6, 1, 5], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {Items: [{Count: 9b, Slot: 4b, id: "minecraft:dark_oak_sapling"}, {Count: 10b, Slot: 10b, id: "minecraft:dark_oak_sapling"}, {Count: 9b, Slot: 23b, id: "minecraft:dark_oak_sapling"}], Lock: "", id: "minecraft:chest"}}
+        {pos: [6, 1, 5], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {Items: [{Count: 9b, Slot: 4b, id: "minecraft:dark_oak_sapling"}, {Count: 10b, Slot: 10b, id: "minecraft:dark_oak_sapling"}, {Count: 9b, Slot: 23b, id: "minecraft:dark_oak_sapling"}], id: "minecraft:chest"}}
     ],
     entities: [],
     palette: [

@@ -21,7 +21,7 @@ public class VillagerMakeLove extends Behavior<Villager> {
     private long birthTimestamp;
 
     public VillagerMakeLove() {
-        super(ImmutableMap.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_PRESENT, MemoryModuleType.VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT), 350, 350);
+        super(ImmutableMap.of(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_PRESENT, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT), 350, 350);
     }
 
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
