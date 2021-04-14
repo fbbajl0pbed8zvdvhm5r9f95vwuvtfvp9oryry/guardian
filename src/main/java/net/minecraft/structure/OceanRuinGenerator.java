@@ -3,7 +3,6 @@ package net.minecraft.structure;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.class_6130;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -112,17 +111,29 @@ public class OceanRuinGenerator {
         return Util.getRandom(BIG_WARM_RUINS, random);
     }
 
-    public static void addPieces(StructureManager manager, BlockPos pos, BlockRotation rotation, class_6130 lvt3, Random random, OceanRuinFeatureConfig config) {
+    public static void addPieces(
+        StructureManager manager,
+        BlockPos pos,
+        BlockRotation rotation,
+        StructurePiecesHolder structurePiecesHolder,
+        Random random,
+        OceanRuinFeatureConfig config
+    ) {
         boolean bl = random.nextFloat() <= config.largeProbability;
         float f = bl ? 0.9F : 0.8F;
-        method_14822(manager, pos, rotation, lvt3, random, config, bl, f);
+        method_14822(manager, pos, rotation, structurePiecesHolder, random, config, bl, f);
         if (bl && random.nextFloat() <= config.clusterProbability) {
-            method_14825(manager, random, rotation, pos, config, lvt3);
+            method_14825(manager, random, rotation, pos, config, structurePiecesHolder);
         }
     }
 
     private static void method_14825(
-        StructureManager manager, Random random, BlockRotation rotation, BlockPos pos, OceanRuinFeatureConfig config, class_6130 lvt5
+        StructureManager manager,
+        Random random,
+        BlockRotation rotation,
+        BlockPos pos,
+        OceanRuinFeatureConfig config,
+        StructurePiecesHolder structurePiecesHolder
     ) {
         BlockPos blockPos = new BlockPos(pos.getX(), 90, pos.getZ());
         BlockPos blockPos2 = Structure.transformAround(new BlockPos(15, 0, 15), BlockMirror.NONE, rotation, BlockPos.ORIGIN).add(blockPos);
@@ -139,7 +150,7 @@ public class OceanRuinGenerator {
                 BlockPos blockPos5 = Structure.transformAround(new BlockPos(5, 0, 6), BlockMirror.NONE, blockRotation, BlockPos.ORIGIN).add(blockPos4);
                 BlockBox blockBox2 = BlockBox.create(blockPos4, blockPos5);
                 if (!blockBox2.intersects(blockBox)) {
-                    method_14822(manager, blockPos4, blockRotation, lvt5, random, config, false, 0.8F);
+                    method_14822(manager, blockPos4, blockRotation, structurePiecesHolder, random, config, false, 0.8F);
                 }
             }
         }
@@ -162,7 +173,7 @@ public class OceanRuinGenerator {
         StructureManager manager,
         BlockPos pos,
         BlockRotation rotation,
-        class_6130 lvt3,
+        StructurePiecesHolder structurePiecesHolder,
         Random random,
         OceanRuinFeatureConfig config,
         boolean large,
@@ -172,16 +183,16 @@ public class OceanRuinGenerator {
             case WARM:
             default:
                 Identifier identifier = large ? getRandomBigWarmRuin(random) : getRandomWarmRuin(random);
-                lvt3.method_35462(new OceanRuinGenerator.Piece(manager, identifier, pos, rotation, integrity, config.biomeType, large));
+                structurePiecesHolder.addPiece(new OceanRuinGenerator.Piece(manager, identifier, pos, rotation, integrity, config.biomeType, large));
                 break;
             case COLD:
                 Identifier[] identifiers = large ? BIG_BRICK_RUINS : BRICK_RUINS;
                 Identifier[] identifiers2 = large ? BIG_CRACKED_RUINS : CRACKED_RUINS;
                 Identifier[] identifiers3 = large ? BIG_MOSSY_RUINS : MOSSY_RUINS;
                 int i = random.nextInt(identifiers.length);
-                lvt3.method_35462(new OceanRuinGenerator.Piece(manager, identifiers[i], pos, rotation, integrity, config.biomeType, large));
-                lvt3.method_35462(new OceanRuinGenerator.Piece(manager, identifiers2[i], pos, rotation, 0.7F, config.biomeType, large));
-                lvt3.method_35462(new OceanRuinGenerator.Piece(manager, identifiers3[i], pos, rotation, 0.5F, config.biomeType, large));
+                structurePiecesHolder.addPiece(new OceanRuinGenerator.Piece(manager, identifiers[i], pos, rotation, integrity, config.biomeType, large));
+                structurePiecesHolder.addPiece(new OceanRuinGenerator.Piece(manager, identifiers2[i], pos, rotation, 0.7F, config.biomeType, large));
+                structurePiecesHolder.addPiece(new OceanRuinGenerator.Piece(manager, identifiers3[i], pos, rotation, 0.5F, config.biomeType, large));
         }
     }
 

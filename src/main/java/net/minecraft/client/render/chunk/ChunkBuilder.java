@@ -512,7 +512,7 @@ public class ChunkBuilder {
 
                     if (data.nonEmptyLayers.contains(RenderLayer.getTranslucent())) {
                         BufferBuilder bufferBuilder3 = buffers.get(RenderLayer.getTranslucent());
-                        bufferBuilder3.method_31948(cameraX - blockPos.getX(), cameraY - blockPos.getY(), cameraZ - blockPos.getZ());
+                        bufferBuilder3.setCameraPosition(cameraX - blockPos.getX(), cameraY - blockPos.getY(), cameraZ - blockPos.getZ());
                         data.bufferState = bufferBuilder3.popState();
                     }
 
@@ -576,7 +576,7 @@ public class ChunkBuilder {
                     BufferBuilder bufferBuilder = buffers.get(RenderLayer.getTranslucent());
                     BuiltChunk.this.beginBufferBuilding(bufferBuilder);
                     bufferBuilder.restoreState(state);
-                    bufferBuilder.method_31948(f - BuiltChunk.this.origin.getX(), g - BuiltChunk.this.origin.getY(), h - BuiltChunk.this.origin.getZ());
+                    bufferBuilder.setCameraPosition(f - BuiltChunk.this.origin.getX(), g - BuiltChunk.this.origin.getY(), h - BuiltChunk.this.origin.getZ());
                     this.data.bufferState = bufferBuilder.popState();
                     bufferBuilder.end();
                     if (this.cancelled.get()) {

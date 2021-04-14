@@ -11,6 +11,7 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.BlockSource;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
 public class LakeFeature extends Feature<SingleStateFeatureConfig> {
@@ -122,6 +123,8 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
         }
 
         if (singleStateFeatureConfig.state.getMaterial() == Material.LAVA) {
+            BlockSource blockSource = context.getGenerator().getBlockSource();
+
             for (int bb = 0; bb < 16; bb++) {
                 for (int cb = 0; cb < 16; cb++) {
                     for (int db = 0; db < 8; db++) {
@@ -135,7 +138,8 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                                     || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]
                             );
                         if (bl2 && (db < 4 || random.nextInt(2) != 0) && structureWorldAccess.getBlockState(blockPos.add(bb, db, cb)).getMaterial().isSolid()) {
-                            structureWorldAccess.setBlockState(blockPos.add(bb, db, cb), Blocks.STONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+                            BlockPos blockPos3 = blockPos.add(bb, db, cb);
+                            structureWorldAccess.setBlockState(blockPos3, blockSource.get(blockPos3), Block.NOTIFY_LISTENERS);
                         }
                     }
                 }
@@ -146,9 +150,9 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
             for (int eb = 0; eb < 16; eb++) {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;
-                    BlockPos blockPos3 = blockPos.add(eb, 4, fb);
-                    if (structureWorldAccess.getBiome(blockPos3).canSetIce(structureWorldAccess, blockPos3, false)) {
-                        structureWorldAccess.setBlockState(blockPos3, Blocks.ICE.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    BlockPos blockPos4 = blockPos.add(eb, 4, fb);
+                    if (structureWorldAccess.getBiome(blockPos4).canSetIce(structureWorldAccess, blockPos4, false)) {
+                        structureWorldAccess.setBlockState(blockPos4, Blocks.ICE.getDefaultState(), Block.NOTIFY_LISTENERS);
                     }
                 }
             }

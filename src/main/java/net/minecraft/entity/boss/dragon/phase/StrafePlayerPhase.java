@@ -62,9 +62,9 @@ public class StrafePlayerPhase extends AbstractPhase {
                     if (this.seenTargetTimes >= 5 && m >= 0.0F && m < 10.0F) {
                         double n = 1.0;
                         Vec3d vec3d3 = this.dragon.getRotationVec(1.0F);
-                        double o = this.dragon.partHead.getX() - vec3d3.x * 1.0;
-                        double p = this.dragon.partHead.getBodyY(0.5) + 0.5;
-                        double q = this.dragon.partHead.getZ() - vec3d3.z * 1.0;
+                        double o = this.dragon.head.getX() - vec3d3.x * 1.0;
+                        double p = this.dragon.head.getBodyY(0.5) + 0.5;
+                        double q = this.dragon.head.getZ() - vec3d3.z * 1.0;
                         double r = this.target.getX() - o;
                         double s = this.target.getBodyY(0.5) - p;
                         double t = this.target.getZ() - q;

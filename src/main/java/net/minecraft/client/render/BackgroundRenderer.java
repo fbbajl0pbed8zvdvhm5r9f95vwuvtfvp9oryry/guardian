@@ -167,10 +167,13 @@ public class BackgroundRenderer {
             gb = 0.0F;
         }
 
-        float kb = Math.min(1.0F / red, Math.min(1.0F / green, 1.0F / blue));
-        red = red * (1.0F - gb) + red * kb * gb;
-        green = green * (1.0F - gb) + green * kb * gb;
-        blue = blue * (1.0F - gb) + blue * kb * gb;
+        if (red != 0.0F && green != 0.0F && blue != 0.0F) {
+            float kb = Math.min(1.0F / red, Math.min(1.0F / green, 1.0F / blue));
+            red = red * (1.0F - gb) + red * kb * gb;
+            green = green * (1.0F - gb) + green * kb * gb;
+            blue = blue * (1.0F - gb) + blue * kb * gb;
+        }
+
         RenderSystem.clearColor(red, green, blue, 0.0F);
     }
 

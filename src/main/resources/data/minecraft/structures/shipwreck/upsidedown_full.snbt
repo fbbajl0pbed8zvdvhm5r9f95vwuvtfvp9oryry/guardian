@@ -6863,7 +6863,6 @@
         {
             nbt: {
                 Items: [],
-                Lock: "",
                 id: "minecraft:chest"
             },
             pos: [
@@ -6905,7 +6904,6 @@
         {
             nbt: {
                 Items: [],
-                Lock: "",
                 id: "minecraft:chest"
             },
             pos: [
@@ -6918,7 +6916,6 @@
         {
             nbt: {
                 Items: [],
-                Lock: "",
                 id: "minecraft:chest"
             },
             pos: [

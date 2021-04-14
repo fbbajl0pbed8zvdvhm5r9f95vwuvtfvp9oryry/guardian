@@ -289,12 +289,12 @@
         {pos: [6, 5, 4], state: "minecraft:air"},
         {pos: [6, 5, 5], state: "minecraft:air"},
         {pos: [6, 5, 6], state: "minecraft:air"},
-        {pos: [3, 0, 2], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:spruce_planks", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/villagers", target: "minecraft:bottom"}},
-        {pos: [3, 0, 6], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}},
+        {pos: [3, 0, 2], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:spruce_planks", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/snowy/zombie/villagers", target: "minecraft:bottom"}},
+        {pos: [3, 0, 6], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}},
         {pos: [2, 1, 2], state: "minecraft:blue_bed{part:head,facing:north,occupied:false}", nbt: {id: "minecraft:bed"}},
         {pos: [2, 1, 3], state: "minecraft:blue_bed{part:foot,facing:north,occupied:false}", nbt: {id: "minecraft:bed"}},
-        {pos: [4, 1, 2], state: "minecraft:furnace{lit:false,facing:west}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], Lock: "", RecipesUsed: {}, id: "minecraft:furnace"}},
-        {pos: [4, 1, 3], state: "minecraft:furnace{lit:false,facing:west}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], Lock: "", RecipesUsed: {}, id: "minecraft:furnace"}}
+        {pos: [4, 1, 2], state: "minecraft:furnace{lit:false,facing:west}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], RecipesUsed: {}, id: "minecraft:furnace"}},
+        {pos: [4, 1, 3], state: "minecraft:furnace{lit:false,facing:west}", nbt: {BurnTime: 0s, CookTime: 0s, CookTimeTotal: 0s, Items: [], RecipesUsed: {}, id: "minecraft:furnace"}}
     ],
     entities: [],
     palette: [

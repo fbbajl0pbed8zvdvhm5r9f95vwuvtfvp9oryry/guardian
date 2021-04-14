@@ -9,9 +9,11 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.class_2991$class_6346;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 
 public class CommandFunction {
     private final CommandFunction.Element[] elements;
@@ -89,9 +91,27 @@ public class CommandFunction {
         }
 
         @Override
-        public void execute(CommandFunctionManager manager, ServerCommandSource source, Deque<CommandFunctionManager.Entry> entries, int maxChainLength) throws CommandSyntaxException {
-            manager.getDispatcher()
-                .execute(new ParseResults<>(this.parsed.getContext().withSource(source), this.parsed.getReader(), this.parsed.getExceptions()));
+        public void execute(
+            CommandFunctionManager manager,
+            ServerCommandSource source,
+            Deque<CommandFunctionManager.Entry> entries,
+            int maxChainLength,
+            int i,
+            @Nullable class_2991$class_6346 lvt6
+        ) throws CommandSyntaxException {
+            if (lvt6 != null) {
+                String string = this.parsed.getReader().getString();
+                lvt6.method_36349(i, string);
+                int j = this.method_36318(manager, source);
+                lvt6.method_36350(i, string, j);
+            } else {
+                this.method_36318(manager, source);
+            }
+        }
+
+        private int method_36318(CommandFunctionManager commandFunctionManager, ServerCommandSource serverCommandSource) throws CommandSyntaxException {
+            return commandFunctionManager.getDispatcher()
+                .execute(new ParseResults<>(this.parsed.getContext().withSource(serverCommandSource), this.parsed.getReader(), this.parsed.getExceptions()));
         }
 
         @Override
@@ -100,8 +120,16 @@ public class CommandFunction {
         }
     }
 
+    @FunctionalInterface
     public interface Element {
-        void execute(CommandFunctionManager manager, ServerCommandSource source, Deque<CommandFunctionManager.Entry> entries, int maxChainLength) throws CommandSyntaxException;
+        void execute(
+            CommandFunctionManager manager,
+            ServerCommandSource source,
+            Deque<CommandFunctionManager.Entry> entries,
+            int maxChainLength,
+            int i,
+            @Nullable class_2991$class_6346 var6
+        ) throws CommandSyntaxException;
     }
 
     public static class FunctionElement implements CommandFunction.Element {
@@ -112,14 +140,29 @@ public class CommandFunction {
         }
 
         @Override
-        public void execute(CommandFunctionManager manager, ServerCommandSource source, Deque<CommandFunctionManager.Entry> entries, int maxChainLength) {
-            this.function.get(manager).ifPresent(commandFunction -> {
+        public void execute(
+            CommandFunctionManager manager,
+            ServerCommandSource source,
+            Deque<CommandFunctionManager.Entry> entries,
+            int maxChainLength,
+            int i,
+            @Nullable class_2991$class_6346 lvt6
+        ) {
+            Util.ifPresentOrElse(this.function.get(manager), commandFunction -> {
                 CommandFunction.Element[] elements = commandFunction.getElements();
-                int j = maxChainLength - entries.size();
-                int k = Math.min(elements.length, j);
+                if (lvt6 != null) {
+                    lvt6.method_36351(i, commandFunction.getId(), elements.length);
+                }
 
-                for (int l = k - 1; l >= 0; l--) {
-                    entries.addFirst(new CommandFunctionManager.Entry(manager, source, elements[l]));
+                int k = maxChainLength - entries.size();
+                int l = Math.min(elements.length, k);
+
+                for (int m = l - 1; m >= 0; m--) {
+                    entries.addFirst(new CommandFunctionManager.Entry(source, i + 1, elements[m]));
+                }
+            }, () -> {
+                if (lvt6 != null) {
+                    lvt6.method_36351(i, this.function.getId(), -1);
                 }
             });
         }

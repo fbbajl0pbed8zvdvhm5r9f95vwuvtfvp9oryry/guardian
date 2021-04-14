@@ -48,23 +48,6 @@ public class ConstantFloatProvider extends FloatProvider {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            ConstantFloatProvider constantFloatProvider = (ConstantFloatProvider)object;
-            return this.value == constantFloatProvider.value;
-        } else {
-            return false;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return Float.hashCode(this.value);
-    }
-
-    @Override
     public FloatProviderType<?> getType() {
         return FloatProviderType.CONSTANT;
     }

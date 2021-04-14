@@ -60,17 +60,17 @@ public final class PerlinNoiseSampler {
         return this.sample(i, j, k, g, h - o, l, h);
     }
 
-    public double method_35477(double d, double e, double f, double[] ds) {
-        double g = d + this.originX;
-        double h = e + this.originY;
-        double i = f + this.originZ;
-        int j = MathHelper.floor(g);
-        int k = MathHelper.floor(h);
-        int l = MathHelper.floor(i);
-        double m = g - j;
-        double n = h - k;
-        double o = i - l;
-        return this.method_35478(j, k, l, m, n, o, ds);
+    public double sampleDerivative(double x, double y, double z, double[] ds) {
+        double d = x + this.originX;
+        double e = y + this.originY;
+        double f = z + this.originZ;
+        int i = MathHelper.floor(d);
+        int j = MathHelper.floor(e);
+        int k = MathHelper.floor(f);
+        double g = d - i;
+        double h = e - j;
+        double l = f - k;
+        return this.sampleDerivative(i, j, k, g, h, l, ds);
     }
 
     private static double grad(int hash, double x, double y, double z) {
@@ -102,56 +102,56 @@ public final class PerlinNoiseSampler {
         return MathHelper.lerp3(r, s, t, d, e, f, g, h, o, p, q);
     }
 
-    private double method_35478(int i, int j, int k, double d, double e, double f, double[] ds) {
-        int l = this.getGradient(i);
-        int m = this.getGradient(i + 1);
-        int n = this.getGradient(l + j);
-        int o = this.getGradient(l + j + 1);
-        int p = this.getGradient(m + j);
-        int q = this.getGradient(m + j + 1);
-        int r = this.getGradient(n + k);
-        int s = this.getGradient(p + k);
-        int t = this.getGradient(o + k);
-        int u = this.getGradient(q + k);
-        int v = this.getGradient(n + k + 1);
-        int w = this.getGradient(p + k + 1);
-        int x = this.getGradient(o + k + 1);
-        int y = this.getGradient(q + k + 1);
-        int[] is = SimplexNoiseSampler.GRADIENTS[r & 15];
-        int[] js = SimplexNoiseSampler.GRADIENTS[s & 15];
-        int[] ks = SimplexNoiseSampler.GRADIENTS[t & 15];
-        int[] ls = SimplexNoiseSampler.GRADIENTS[u & 15];
-        int[] ms = SimplexNoiseSampler.GRADIENTS[v & 15];
-        int[] ns = SimplexNoiseSampler.GRADIENTS[w & 15];
-        int[] os = SimplexNoiseSampler.GRADIENTS[x & 15];
-        int[] ps = SimplexNoiseSampler.GRADIENTS[y & 15];
-        double g = SimplexNoiseSampler.dot(is, d, e, f);
-        double h = SimplexNoiseSampler.dot(js, d - 1.0, e, f);
-        double z = SimplexNoiseSampler.dot(ks, d, e - 1.0, f);
-        double ab = SimplexNoiseSampler.dot(ls, d - 1.0, e - 1.0, f);
-        double bb = SimplexNoiseSampler.dot(ms, d, e, f - 1.0);
-        double cb = SimplexNoiseSampler.dot(ns, d - 1.0, e, f - 1.0);
-        double db = SimplexNoiseSampler.dot(os, d, e - 1.0, f - 1.0);
-        double eb = SimplexNoiseSampler.dot(ps, d - 1.0, e - 1.0, f - 1.0);
-        double fb = MathHelper.perlinFade(d);
-        double gb = MathHelper.perlinFade(e);
-        double hb = MathHelper.perlinFade(f);
-        double ib = MathHelper.lerp3(fb, gb, hb, is[0], js[0], ks[0], ls[0], ms[0], ns[0], os[0], ps[0]);
-        double jb = MathHelper.lerp3(fb, gb, hb, is[1], js[1], ks[1], ls[1], ms[1], ns[1], os[1], ps[1]);
-        double kb = MathHelper.lerp3(fb, gb, hb, is[2], js[2], ks[2], ls[2], ms[2], ns[2], os[2], ps[2]);
-        double lb = MathHelper.lerp2(gb, hb, h - g, ab - z, cb - bb, eb - db);
-        double mb = MathHelper.lerp2(hb, fb, z - g, db - bb, ab - h, eb - cb);
-        double nb = MathHelper.lerp2(fb, gb, bb - g, cb - h, db - z, eb - ab);
-        double ob = MathHelper.method_34956(d);
-        double pb = MathHelper.method_34956(e);
-        double qb = MathHelper.method_34956(f);
-        double rb = ib + ob * lb;
-        double sb = jb + pb * mb;
-        double tb = kb + qb * nb;
-        ds[0] += rb;
-        ds[1] += sb;
-        ds[2] += tb;
-        return MathHelper.lerp3(fb, gb, hb, g, h, z, ab, bb, cb, db, eb);
+    private double sampleDerivative(int sectionX, int sectionY, int sectionZ, double localX, double localY, double localZ, double[] ds) {
+        int i = this.getGradient(sectionX);
+        int j = this.getGradient(sectionX + 1);
+        int k = this.getGradient(i + sectionY);
+        int l = this.getGradient(i + sectionY + 1);
+        int m = this.getGradient(j + sectionY);
+        int n = this.getGradient(j + sectionY + 1);
+        int o = this.getGradient(k + sectionZ);
+        int p = this.getGradient(m + sectionZ);
+        int q = this.getGradient(l + sectionZ);
+        int r = this.getGradient(n + sectionZ);
+        int s = this.getGradient(k + sectionZ + 1);
+        int t = this.getGradient(m + sectionZ + 1);
+        int u = this.getGradient(l + sectionZ + 1);
+        int v = this.getGradient(n + sectionZ + 1);
+        int[] is = SimplexNoiseSampler.GRADIENTS[o & 15];
+        int[] js = SimplexNoiseSampler.GRADIENTS[p & 15];
+        int[] ks = SimplexNoiseSampler.GRADIENTS[q & 15];
+        int[] ls = SimplexNoiseSampler.GRADIENTS[r & 15];
+        int[] ms = SimplexNoiseSampler.GRADIENTS[s & 15];
+        int[] ns = SimplexNoiseSampler.GRADIENTS[t & 15];
+        int[] os = SimplexNoiseSampler.GRADIENTS[u & 15];
+        int[] ps = SimplexNoiseSampler.GRADIENTS[v & 15];
+        double d = SimplexNoiseSampler.dot(is, localX, localY, localZ);
+        double e = SimplexNoiseSampler.dot(js, localX - 1.0, localY, localZ);
+        double f = SimplexNoiseSampler.dot(ks, localX, localY - 1.0, localZ);
+        double g = SimplexNoiseSampler.dot(ls, localX - 1.0, localY - 1.0, localZ);
+        double h = SimplexNoiseSampler.dot(ms, localX, localY, localZ - 1.0);
+        double w = SimplexNoiseSampler.dot(ns, localX - 1.0, localY, localZ - 1.0);
+        double x = SimplexNoiseSampler.dot(os, localX, localY - 1.0, localZ - 1.0);
+        double y = SimplexNoiseSampler.dot(ps, localX - 1.0, localY - 1.0, localZ - 1.0);
+        double z = MathHelper.perlinFade(localX);
+        double ab = MathHelper.perlinFade(localY);
+        double bb = MathHelper.perlinFade(localZ);
+        double cb = MathHelper.lerp3(z, ab, bb, is[0], js[0], ks[0], ls[0], ms[0], ns[0], os[0], ps[0]);
+        double db = MathHelper.lerp3(z, ab, bb, is[1], js[1], ks[1], ls[1], ms[1], ns[1], os[1], ps[1]);
+        double eb = MathHelper.lerp3(z, ab, bb, is[2], js[2], ks[2], ls[2], ms[2], ns[2], os[2], ps[2]);
+        double fb = MathHelper.lerp2(ab, bb, e - d, g - f, w - h, y - x);
+        double gb = MathHelper.lerp2(bb, z, f - d, x - h, g - e, y - w);
+        double hb = MathHelper.lerp2(z, ab, h - d, w - e, x - f, y - g);
+        double ib = MathHelper.perlinFadeDerivative(localX);
+        double jb = MathHelper.perlinFadeDerivative(localY);
+        double kb = MathHelper.perlinFadeDerivative(localZ);
+        double lb = cb + ib * fb;
+        double mb = db + jb * gb;
+        double nb = eb + kb * hb;
+        ds[0] += lb;
+        ds[1] += mb;
+        ds[2] += nb;
+        return MathHelper.lerp3(z, ab, bb, d, e, f, g, h, w, x, y);
     }
 }
 

@@ -737,12 +737,12 @@ public class ClientWorld extends World {
     public void emitGameEvent(@Nullable Entity entity, GameEvent event, BlockPos pos) {
     }
 
-    protected Map<String, MapState> method_35754() {
+    protected Map<String, MapState> getMapStates() {
         return ImmutableMap.copyOf(this.mapStates);
     }
 
-    protected void method_35753(Map<String, MapState> map) {
-        this.mapStates.putAll(map);
+    protected void putMapStates(Map<String, MapState> mapStates) {
+        this.mapStates.putAll(mapStates);
     }
 
     @Override
@@ -941,8 +941,8 @@ public class ClientWorld extends World {
             this.difficultyLocked = difficultyLocked;
         }
 
-        public double getSkyDarknessHeight(HeightLimitView heightLimitView) {
-            return this.flatWorld ? heightLimitView.getBottomY() : 63.0;
+        public double getSkyDarknessHeight(HeightLimitView world) {
+            return this.flatWorld ? world.getBottomY() : 63.0;
         }
 
         public double getHorizonShadingRatio() {

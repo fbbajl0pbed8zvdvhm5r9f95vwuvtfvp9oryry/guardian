@@ -40,23 +40,6 @@ public class ConstantHeightProvider extends HeightProvider {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            ConstantHeightProvider constantHeightProvider = (ConstantHeightProvider)object;
-            return this.offset.equals(constantHeightProvider.offset);
-        } else {
-            return false;
-        }
-    }
-
-    @Override
-    public int hashCode() {
-        return this.offset.hashCode();
-    }
-
-    @Override
     public HeightProviderType<?> getType() {
         return HeightProviderType.CONSTANT;
     }

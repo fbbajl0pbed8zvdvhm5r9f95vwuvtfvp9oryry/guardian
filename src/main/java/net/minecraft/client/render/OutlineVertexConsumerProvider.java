@@ -30,7 +30,7 @@ public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
                 OutlineVertexConsumerProvider.OutlineVertexConsumer outlineVertexConsumer = new OutlineVertexConsumerProvider.OutlineVertexConsumer(
                     vertexConsumer3, this.red, this.green, this.blue, this.alpha
                 );
-                return VertexConsumers.dual(outlineVertexConsumer, vertexConsumer2);
+                return VertexConsumers.union(outlineVertexConsumer, vertexConsumer2);
             } else {
                 return vertexConsumer2;
             }
@@ -63,11 +63,11 @@ public class OutlineVertexConsumerProvider implements VertexConsumerProvider {
         }
 
         @Override
-        public void fixedColor(int i, int j, int k, int l) {
+        public void fixedColor(int red, int green, int blue, int alpha) {
         }
 
         @Override
-        public void method_35666() {
+        public void unfixColor() {
         }
 
         @Override

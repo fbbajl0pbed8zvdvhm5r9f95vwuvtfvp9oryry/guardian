@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Supplier;
-import net.minecraft.class_4693$class_6304;
 
 public class TimedTaskRunner {
     private final GameTestState test;
@@ -35,9 +34,9 @@ public class TimedTaskRunner {
         return this;
     }
 
-    public TimedTaskRunner method_36077(int i, Runnable task) {
+    public TimedTaskRunner method_36077(int delay, Runnable task) {
         this.tasks.add(TimedTask.create(() -> {
-            if (this.test.getTick() < this.tick + i) {
+            if (this.test.getTick() < this.tick + delay) {
                 throw new GameTestException("Waiting");
             }
 
@@ -64,10 +63,10 @@ public class TimedTaskRunner {
         this.tasks.add(TimedTask.create(() -> this.test.fail(supplier.get())));
     }
 
-    public class_4693$class_6304 method_36083() {
-        class_4693$class_6304 lvt1 = new class_4693$class_6304(this);
-        this.tasks.add(TimedTask.create(() -> lvt1.method_36093(this.test.getTick())));
-        return lvt1;
+    public TimedTaskRunner.Trigger method_36083() {
+        TimedTaskRunner.Trigger trigger = new TimedTaskRunner.Trigger();
+        this.tasks.add(TimedTask.create(() -> trigger.trigger(this.test.getTick())));
+        return trigger;
     }
 
     public void runSilently(long tick) {
@@ -106,6 +105,30 @@ public class TimedTaskRunner {
             if (timedTask.duration != null && timedTask.duration != l) {
                 this.test.fail(new GameTestException("Succeeded in invalid tick: expected " + (m + timedTask.duration) + ", but current tick is " + tick));
                 break;
+            }
+        }
+    }
+
+    public class Trigger {
+        private static final long UNTRIGGERED_TICK = -1L;
+        private long triggeredTick = -1L;
+
+        void trigger(long tick) {
+            if (this.triggeredTick != -1L) {
+                throw new IllegalStateException("Condition already triggered at " + this.triggeredTick);
+            }
+
+            this.triggeredTick = tick;
+        }
+
+        public void checkTrigger() {
+            long l = TimedTaskRunner.this.test.getTick();
+            if (this.triggeredTick != l) {
+                if (this.triggeredTick == -1L) {
+                    throw new GameTestException("Condition not triggered (t=" + l + ")");
+                } else {
+                    throw new GameTestException("Condition triggered at " + this.triggeredTick + ", (t=" + l + ")");
+                }
             }
         }
     }

@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.class_6130;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -46,21 +45,28 @@ public class MineshaftGenerator {
     private static final int field_31556 = 8;
 
     private static MineshaftGenerator.MineshaftPart pickPiece(
-        class_6130 lvt0, Random random, int x, int y, int z, @Nullable Direction orientation, int chainLength, MineshaftFeature.Type type
+        StructurePiecesHolder structurePiecesHolder,
+        Random random,
+        int x,
+        int y,
+        int z,
+        @Nullable Direction orientation,
+        int chainLength,
+        MineshaftFeature.Type type
     ) {
         int i = random.nextInt(100);
         if (i >= 80) {
-            BlockBox blockBox = MineshaftGenerator.MineshaftCrossing.getBoundingBox(lvt0, random, x, y, z, orientation);
+            BlockBox blockBox = MineshaftGenerator.MineshaftCrossing.getBoundingBox(structurePiecesHolder, random, x, y, z, orientation);
             if (blockBox != null) {
                 return new MineshaftGenerator.MineshaftCrossing(chainLength, blockBox, orientation, type);
             }
         } else if (i >= 70) {
-            BlockBox blockBox2 = MineshaftGenerator.MineshaftStairs.getBoundingBox(lvt0, random, x, y, z, orientation);
+            BlockBox blockBox2 = MineshaftGenerator.MineshaftStairs.getBoundingBox(structurePiecesHolder, random, x, y, z, orientation);
             if (blockBox2 != null) {
                 return new MineshaftGenerator.MineshaftStairs(chainLength, blockBox2, orientation, type);
             }
         } else {
-            BlockBox blockBox3 = MineshaftGenerator.MineshaftCorridor.getBoundingBox(lvt0, random, x, y, z, orientation);
+            BlockBox blockBox3 = MineshaftGenerator.MineshaftCorridor.getBoundingBox(structurePiecesHolder, random, x, y, z, orientation);
             if (blockBox3 != null) {
                 return new MineshaftGenerator.MineshaftCorridor(chainLength, random, blockBox3, orientation, type);
             }
@@ -70,7 +76,7 @@ public class MineshaftGenerator {
     }
 
     private static MineshaftGenerator.MineshaftPart pieceGenerator(
-        StructurePiece start, class_6130 lvt1, Random random, int x, int y, int z, Direction orientation, int chainLength
+        StructurePiece start, StructurePiecesHolder structurePiecesHolder, Random random, int x, int y, int z, Direction orientation, int chainLength
     ) {
         if (chainLength > 8) {
             return null;
@@ -78,10 +84,10 @@ public class MineshaftGenerator {
 
         if (Math.abs(x - start.getBoundingBox().getMinX()) <= 80 && Math.abs(z - start.getBoundingBox().getMinZ()) <= 80) {
             MineshaftFeature.Type type = ((MineshaftGenerator.MineshaftPart)start).mineshaftType;
-            MineshaftGenerator.MineshaftPart mineshaftPart = pickPiece(lvt1, random, x, y, z, orientation, chainLength + 1, type);
+            MineshaftGenerator.MineshaftPart mineshaftPart = pickPiece(structurePiecesHolder, random, x, y, z, orientation, chainLength + 1, type);
             if (mineshaftPart != null) {
-                lvt1.method_35462(mineshaftPart);
-                mineshaftPart.fillOpenings(start, lvt1, random);
+                structurePiecesHolder.addPiece(mineshaftPart);
+                mineshaftPart.fillOpenings(start, structurePiecesHolder, random);
             }
 
             return mineshaftPart;
@@ -126,7 +132,7 @@ public class MineshaftGenerator {
         }
 
         @Nullable
-        public static BlockBox getBoundingBox(class_6130 lvt0, Random random, int x, int y, int z, Direction orientation) {
+        public static BlockBox getBoundingBox(StructurePiecesHolder structurePiecesHolder, Random random, int x, int y, int z, Direction orientation) {
             for (int i = random.nextInt(3) + 2; i > 0; i--) {
                 int j = i * 5;
                 BlockBox blockBox;
@@ -146,7 +152,7 @@ public class MineshaftGenerator {
                 }
 
                 blockBox.move(x, y, z);
-                if (lvt0.method_35461(blockBox) == null) {
+                if (structurePiecesHolder.getIntersecting(blockBox) == null) {
                     return blockBox;
                 }
             }
@@ -155,7 +161,7 @@ public class MineshaftGenerator {
         }
 
         @Override
-        public void fillOpenings(StructurePiece start, class_6130 lvt2, Random random) {
+        public void fillOpenings(StructurePiece start, StructurePiecesHolder structurePiecesHolder, Random random) {
             int i = this.getChainLength();
             int j = random.nextInt(4);
             Direction direction = this.getFacing();
@@ -166,7 +172,7 @@ public class MineshaftGenerator {
                         if (j <= 1) {
                             MineshaftGenerator.pieceGenerator(
                                 start,
-                                lvt2,
+                                structurePiecesHolder,
                                 random,
                                 this.boundingBox.getMinX(),
                                 this.boundingBox.getMinY() - 1 + random.nextInt(3),
@@ -177,7 +183,7 @@ public class MineshaftGenerator {
                         } else if (j == 2) {
                             MineshaftGenerator.pieceGenerator(
                                 start,
-                                lvt2,
+                                structurePiecesHolder,
                                 random,
                                 this.boundingBox.getMinX() - 1,
                                 this.boundingBox.getMinY() - 1 + random.nextInt(3),
@@ -188,7 +194,7 @@ public class MineshaftGenerator {
                         } else {
                             MineshaftGenerator.pieceGenerator(
                                 start,
-                                lvt2,
+                                structurePiecesHolder,
                                 random,
                                 this.boundingBox.getMaxX() + 1,
                                 this.boundingBox.getMinY() - 1 + random.nextInt(3),
@@ -202,7 +208,7 @@ public class MineshaftGenerator {
                         if (j <= 1) {
                             MineshaftGenerator.pieceGenerator(
                                 start,
-                                lvt2,
+                                structurePiecesHolder,
                                 random,
                                 this.boundingBox.getMinX(),
                                 this.boundingBox.getMinY() - 1 + random.nextInt(3),
@@ -213,7 +219,7 @@ public class MineshaftGenerator {
                         } else if (j == 2) {
                             MineshaftGenerator.pieceGenerator(
                                 start,
-                                lvt2,
+                                structurePiecesHolder,
                                 random,
                                 this.boundingBox.getMinX() - 1,
                                 this.boundingBox.getMinY() - 1 + random.nextInt(3),
@@ -224,7 +230,7 @@ public class MineshaftGenerator {
                         } else {
                             MineshaftGenerator.pieceGenerator(
                                 start,
-                                lvt2,
+                                structurePiecesHolder,
                                 random,
                                 this.boundingBox.getMaxX() + 1,
                                 this.boundingBox.getMinY() - 1 + random.nextInt(3),
@@ -238,7 +244,7 @@ public class MineshaftGenerator {
                         if (j <= 1) {
                             MineshaftGenerator.pieceGenerator(
                                 start,
-                                lvt2,
+                                structurePiecesHolder,
                                 random,
                                 this.boundingBox.getMinX() - 1,
                                 this.boundingBox.getMinY() - 1 + random.nextInt(3),
@@ -249,7 +255,7 @@ public class MineshaftGenerator {
                         } else if (j == 2) {
                             MineshaftGenerator.pieceGenerator(
                                 start,
-                                lvt2,
+                                structurePiecesHolder,
                                 random,
                                 this.boundingBox.getMinX(),
                                 this.boundingBox.getMinY() - 1 + random.nextInt(3),
@@ -260,7 +266,7 @@ public class MineshaftGenerator {
                         } else {
                             MineshaftGenerator.pieceGenerator(
                                 start,
-                                lvt2,
+                                structurePiecesHolder,
                                 random,
                                 this.boundingBox.getMinX(),
                                 this.boundingBox.getMinY() - 1 + random.nextInt(3),
@@ -274,7 +280,7 @@ public class MineshaftGenerator {
                         if (j <= 1) {
                             MineshaftGenerator.pieceGenerator(
                                 start,
-                                lvt2,
+                                structurePiecesHolder,
                                 random,
                                 this.boundingBox.getMaxX() + 1,
                                 this.boundingBox.getMinY() - 1 + random.nextInt(3),
@@ -285,7 +291,7 @@ public class MineshaftGenerator {
                         } else if (j == 2) {
                             MineshaftGenerator.pieceGenerator(
                                 start,
-                                lvt2,
+                                structurePiecesHolder,
                                 random,
                                 this.boundingBox.getMaxX() - 3,
                                 this.boundingBox.getMinY() - 1 + random.nextInt(3),
@@ -296,7 +302,7 @@ public class MineshaftGenerator {
                         } else {
                             MineshaftGenerator.pieceGenerator(
                                 start,
-                                lvt2,
+                                structurePiecesHolder,
                                 random,
                                 this.boundingBox.getMaxX() - 3,
                                 this.boundingBox.getMinY() - 1 + random.nextInt(3),
@@ -314,11 +320,11 @@ public class MineshaftGenerator {
                         int n = random.nextInt(5);
                         if (n == 0) {
                             MineshaftGenerator.pieceGenerator(
-                                start, lvt2, random, m, this.boundingBox.getMinY(), this.boundingBox.getMinZ() - 1, Direction.NORTH, i + 1
+                                start, structurePiecesHolder, random, m, this.boundingBox.getMinY(), this.boundingBox.getMinZ() - 1, Direction.NORTH, i + 1
                             );
                         } else if (n == 1) {
                             MineshaftGenerator.pieceGenerator(
-                                start, lvt2, random, m, this.boundingBox.getMinY(), this.boundingBox.getMaxZ() + 1, Direction.SOUTH, i + 1
+                                start, structurePiecesHolder, random, m, this.boundingBox.getMinY(), this.boundingBox.getMaxZ() + 1, Direction.SOUTH, i + 1
                             );
                         }
                     }
@@ -327,11 +333,11 @@ public class MineshaftGenerator {
                         int l = random.nextInt(5);
                         if (l == 0) {
                             MineshaftGenerator.pieceGenerator(
-                                start, lvt2, random, this.boundingBox.getMinX() - 1, this.boundingBox.getMinY(), k, Direction.WEST, i + 1
+                                start, structurePiecesHolder, random, this.boundingBox.getMinX() - 1, this.boundingBox.getMinY(), k, Direction.WEST, i + 1
                             );
                         } else if (l == 1) {
                             MineshaftGenerator.pieceGenerator(
-                                start, lvt2, random, this.boundingBox.getMaxX() + 1, this.boundingBox.getMinY(), k, Direction.EAST, i + 1
+                                start, structurePiecesHolder, random, this.boundingBox.getMaxX() + 1, this.boundingBox.getMinY(), k, Direction.EAST, i + 1
                             );
                         }
                     }
@@ -593,7 +599,7 @@ public class MineshaftGenerator {
         }
 
         @Nullable
-        public static BlockBox getBoundingBox(class_6130 lvt0, Random random, int x, int y, int z, Direction orientation) {
+        public static BlockBox getBoundingBox(StructurePiecesHolder structurePiecesHolder, Random random, int x, int y, int z, Direction orientation) {
             int i;
             if (random.nextInt(4) == 0) {
                 i = 6;
@@ -618,56 +624,140 @@ public class MineshaftGenerator {
             }
 
             blockBox.move(x, y, z);
-            return lvt0.method_35461(blockBox) != null ? null : blockBox;
+            return structurePiecesHolder.getIntersecting(blockBox) != null ? null : blockBox;
         }
 
         @Override
-        public void fillOpenings(StructurePiece start, class_6130 lvt2, Random random) {
+        public void fillOpenings(StructurePiece start, StructurePiecesHolder structurePiecesHolder, Random random) {
             int i = this.getChainLength();
             switch (this.direction) {
                 case NORTH:
                 default:
                     MineshaftGenerator.pieceGenerator(
-                        start, lvt2, random, this.boundingBox.getMinX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ() - 1, Direction.NORTH, i
+                        start,
+                        structurePiecesHolder,
+                        random,
+                        this.boundingBox.getMinX() + 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMinZ() - 1,
+                        Direction.NORTH,
+                        i
                     );
                     MineshaftGenerator.pieceGenerator(
-                        start, lvt2, random, this.boundingBox.getMinX() - 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ() + 1, Direction.WEST, i
+                        start,
+                        structurePiecesHolder,
+                        random,
+                        this.boundingBox.getMinX() - 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMinZ() + 1,
+                        Direction.WEST,
+                        i
                     );
                     MineshaftGenerator.pieceGenerator(
-                        start, lvt2, random, this.boundingBox.getMaxX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ() + 1, Direction.EAST, i
+                        start,
+                        structurePiecesHolder,
+                        random,
+                        this.boundingBox.getMaxX() + 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMinZ() + 1,
+                        Direction.EAST,
+                        i
                     );
                     break;
                 case SOUTH:
                     MineshaftGenerator.pieceGenerator(
-                        start, lvt2, random, this.boundingBox.getMinX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMaxZ() + 1, Direction.SOUTH, i
+                        start,
+                        structurePiecesHolder,
+                        random,
+                        this.boundingBox.getMinX() + 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMaxZ() + 1,
+                        Direction.SOUTH,
+                        i
                     );
                     MineshaftGenerator.pieceGenerator(
-                        start, lvt2, random, this.boundingBox.getMinX() - 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ() + 1, Direction.WEST, i
+                        start,
+                        structurePiecesHolder,
+                        random,
+                        this.boundingBox.getMinX() - 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMinZ() + 1,
+                        Direction.WEST,
+                        i
                     );
                     MineshaftGenerator.pieceGenerator(
-                        start, lvt2, random, this.boundingBox.getMaxX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ() + 1, Direction.EAST, i
+                        start,
+                        structurePiecesHolder,
+                        random,
+                        this.boundingBox.getMaxX() + 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMinZ() + 1,
+                        Direction.EAST,
+                        i
                     );
                     break;
                 case WEST:
                     MineshaftGenerator.pieceGenerator(
-                        start, lvt2, random, this.boundingBox.getMinX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ() - 1, Direction.NORTH, i
+                        start,
+                        structurePiecesHolder,
+                        random,
+                        this.boundingBox.getMinX() + 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMinZ() - 1,
+                        Direction.NORTH,
+                        i
                     );
                     MineshaftGenerator.pieceGenerator(
-                        start, lvt2, random, this.boundingBox.getMinX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMaxZ() + 1, Direction.SOUTH, i
+                        start,
+                        structurePiecesHolder,
+                        random,
+                        this.boundingBox.getMinX() + 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMaxZ() + 1,
+                        Direction.SOUTH,
+                        i
                     );
                     MineshaftGenerator.pieceGenerator(
-                        start, lvt2, random, this.boundingBox.getMinX() - 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ() + 1, Direction.WEST, i
+                        start,
+                        structurePiecesHolder,
+                        random,
+                        this.boundingBox.getMinX() - 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMinZ() + 1,
+                        Direction.WEST,
+                        i
                     );
                     break;
                 case EAST:
                     MineshaftGenerator.pieceGenerator(
-                        start, lvt2, random, this.boundingBox.getMinX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ() - 1, Direction.NORTH, i
+                        start,
+                        structurePiecesHolder,
+                        random,
+                        this.boundingBox.getMinX() + 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMinZ() - 1,
+                        Direction.NORTH,
+                        i
                     );
                     MineshaftGenerator.pieceGenerator(
-                        start, lvt2, random, this.boundingBox.getMinX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMaxZ() + 1, Direction.SOUTH, i
+                        start,
+                        structurePiecesHolder,
+                        random,
+                        this.boundingBox.getMinX() + 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMaxZ() + 1,
+                        Direction.SOUTH,
+                        i
                     );
                     MineshaftGenerator.pieceGenerator(
-                        start, lvt2, random, this.boundingBox.getMaxX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ() + 1, Direction.EAST, i
+                        start,
+                        structurePiecesHolder,
+                        random,
+                        this.boundingBox.getMaxX() + 1,
+                        this.boundingBox.getMinY(),
+                        this.boundingBox.getMinZ() + 1,
+                        Direction.EAST,
+                        i
                     );
             }
 
@@ -675,7 +765,7 @@ public class MineshaftGenerator {
                 if (random.nextBoolean()) {
                     MineshaftGenerator.pieceGenerator(
                         start,
-                        lvt2,
+                        structurePiecesHolder,
                         random,
                         this.boundingBox.getMinX() + 1,
                         this.boundingBox.getMinY() + 3 + 1,
@@ -688,7 +778,7 @@ public class MineshaftGenerator {
                 if (random.nextBoolean()) {
                     MineshaftGenerator.pieceGenerator(
                         start,
-                        lvt2,
+                        structurePiecesHolder,
                         random,
                         this.boundingBox.getMinX() - 1,
                         this.boundingBox.getMinY() + 3 + 1,
@@ -701,7 +791,7 @@ public class MineshaftGenerator {
                 if (random.nextBoolean()) {
                     MineshaftGenerator.pieceGenerator(
                         start,
-                        lvt2,
+                        structurePiecesHolder,
                         random,
                         this.boundingBox.getMaxX() + 1,
                         this.boundingBox.getMinY() + 3 + 1,
@@ -714,7 +804,7 @@ public class MineshaftGenerator {
                 if (random.nextBoolean()) {
                     MineshaftGenerator.pieceGenerator(
                         start,
-                        lvt2,
+                        structurePiecesHolder,
                         random,
                         this.boundingBox.getMinX() + 1,
                         this.boundingBox.getMinY() + 3 + 1,
@@ -985,7 +1075,7 @@ public class MineshaftGenerator {
         }
 
         @Override
-        public void fillOpenings(StructurePiece start, class_6130 lvt2, Random random) {
+        public void fillOpenings(StructurePiece start, StructurePiecesHolder structurePiecesHolder, Random random) {
             int i = this.getChainLength();
             int j = this.boundingBox.getBlockCountY() - 3 - 1;
             if (j <= 0) {
@@ -1002,7 +1092,7 @@ public class MineshaftGenerator {
 
                 MineshaftGenerator.MineshaftPart mineshaftPart = MineshaftGenerator.pieceGenerator(
                     start,
-                    lvt2,
+                    structurePiecesHolder,
                     random,
                     this.boundingBox.getMinX() + k,
                     this.boundingBox.getMinY() + random.nextInt(j) + 1,
@@ -1038,7 +1128,7 @@ public class MineshaftGenerator {
 
                 MineshaftGenerator.MineshaftPart mineshaftPart2 = MineshaftGenerator.pieceGenerator(
                     start,
-                    lvt2,
+                    structurePiecesHolder,
                     random,
                     this.boundingBox.getMinX() + k,
                     this.boundingBox.getMinY() + random.nextInt(j) + 1,
@@ -1074,7 +1164,7 @@ public class MineshaftGenerator {
 
                 MineshaftGenerator.MineshaftPart mineshaftPart3 = MineshaftGenerator.pieceGenerator(
                     start,
-                    lvt2,
+                    structurePiecesHolder,
                     random,
                     this.boundingBox.getMinX() - 1,
                     this.boundingBox.getMinY() + random.nextInt(j) + 1,
@@ -1110,7 +1200,7 @@ public class MineshaftGenerator {
 
                 StructurePiece structurePiece = MineshaftGenerator.pieceGenerator(
                     start,
-                    lvt2,
+                    structurePiecesHolder,
                     random,
                     this.boundingBox.getMaxX() + 1,
                     this.boundingBox.getMinY() + random.nextInt(j) + 1,
@@ -1240,7 +1330,7 @@ public class MineshaftGenerator {
         }
 
         @Nullable
-        public static BlockBox getBoundingBox(class_6130 lvt0, Random random, int x, int y, int z, Direction orientation) {
+        public static BlockBox getBoundingBox(StructurePiecesHolder structurePiecesHolder, Random random, int x, int y, int z, Direction orientation) {
             BlockBox blockBox;
             switch (orientation) {
                 case NORTH:
@@ -1258,11 +1348,11 @@ public class MineshaftGenerator {
             }
 
             blockBox.move(x, y, z);
-            return lvt0.method_35461(blockBox) != null ? null : blockBox;
+            return structurePiecesHolder.getIntersecting(blockBox) != null ? null : blockBox;
         }
 
         @Override
-        public void fillOpenings(StructurePiece start, class_6130 lvt2, Random random) {
+        public void fillOpenings(StructurePiece start, StructurePiecesHolder structurePiecesHolder, Random random) {
             int i = this.getChainLength();
             Direction direction = this.getFacing();
             if (direction != null) {
@@ -1270,22 +1360,50 @@ public class MineshaftGenerator {
                     case NORTH:
                     default:
                         MineshaftGenerator.pieceGenerator(
-                            start, lvt2, random, this.boundingBox.getMinX(), this.boundingBox.getMinY(), this.boundingBox.getMinZ() - 1, Direction.NORTH, i
+                            start,
+                            structurePiecesHolder,
+                            random,
+                            this.boundingBox.getMinX(),
+                            this.boundingBox.getMinY(),
+                            this.boundingBox.getMinZ() - 1,
+                            Direction.NORTH,
+                            i
                         );
                         break;
                     case SOUTH:
                         MineshaftGenerator.pieceGenerator(
-                            start, lvt2, random, this.boundingBox.getMinX(), this.boundingBox.getMinY(), this.boundingBox.getMaxZ() + 1, Direction.SOUTH, i
+                            start,
+                            structurePiecesHolder,
+                            random,
+                            this.boundingBox.getMinX(),
+                            this.boundingBox.getMinY(),
+                            this.boundingBox.getMaxZ() + 1,
+                            Direction.SOUTH,
+                            i
                         );
                         break;
                     case WEST:
                         MineshaftGenerator.pieceGenerator(
-                            start, lvt2, random, this.boundingBox.getMinX() - 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ(), Direction.WEST, i
+                            start,
+                            structurePiecesHolder,
+                            random,
+                            this.boundingBox.getMinX() - 1,
+                            this.boundingBox.getMinY(),
+                            this.boundingBox.getMinZ(),
+                            Direction.WEST,
+                            i
                         );
                         break;
                     case EAST:
                         MineshaftGenerator.pieceGenerator(
-                            start, lvt2, random, this.boundingBox.getMaxX() + 1, this.boundingBox.getMinY(), this.boundingBox.getMinZ(), Direction.EAST, i
+                            start,
+                            structurePiecesHolder,
+                            random,
+                            this.boundingBox.getMaxX() + 1,
+                            this.boundingBox.getMinY(),
+                            this.boundingBox.getMinZ(),
+                            Direction.EAST,
+                            i
                         );
                 }
             }

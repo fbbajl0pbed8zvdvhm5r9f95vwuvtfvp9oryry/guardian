@@ -2,23 +2,29 @@ package net.minecraft.server.function;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.CommandDispatcher;
-import java.util.ArrayDeque;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
+import net.minecraft.class_2991$class_6345;
+import net.minecraft.class_2991$class_6346;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.tag.Tag;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.GameRules;
 
 public class CommandFunctionManager {
+    private static final Text field_33542 = new TranslatableText("commands.debug.function.noRecursion");
     private static final Identifier TICK_FUNCTION = new Identifier("tick");
     private static final Identifier LOAD_FUNCTION = new Identifier("load");
     private final MinecraftServer server;
-    private boolean executing;
-    private final ArrayDeque<CommandFunctionManager.Entry> chain = new ArrayDeque<>();
-    private final List<CommandFunctionManager.Entry> pending = Lists.newArrayList();
+    @Nullable
+    private class_2991$class_6345 field_33543;
     private final List<CommandFunction> tickFunctions = Lists.newArrayList();
     private boolean needToRunLoadFunctions;
     private FunctionLoader loader;
@@ -57,46 +63,24 @@ public class CommandFunctionManager {
     }
 
     public int execute(CommandFunction function, ServerCommandSource source) {
-        int i = this.getMaxCommandChainLength();
-        if (this.executing) {
-            if (this.chain.size() + this.pending.size() < i) {
-                this.pending.add(new CommandFunctionManager.Entry(this, source, new CommandFunction.FunctionElement(function)));
-            }
+        return this.method_36341(function, source, null);
+    }
 
-            return 0;
+    public int method_36341(CommandFunction commandFunction, ServerCommandSource serverCommandSource, @Nullable class_2991$class_6346 lvt3) {
+        if (this.field_33543 != null) {
+            if (lvt3 != null) {
+                this.field_33543.method_36344(field_33542.getString());
+                return 0;
+            } else {
+                class_2991$class_6345.method_36345(this.field_33543, commandFunction, serverCommandSource);
+                return 0;
+            }
         } else {
             try {
-                this.executing = true;
-                int j = 0;
-                CommandFunction.Element[] elements = function.getElements();
-
-                for (int k = elements.length - 1; k >= 0; k--) {
-                    this.chain.push(new CommandFunctionManager.Entry(this, source, elements[k]));
-                }
-
-                while (!this.chain.isEmpty()) {
-                    try {
-                        CommandFunctionManager.Entry entry = this.chain.removeFirst();
-                        this.server.getProfiler().push(entry::toString);
-                        entry.execute(this.chain, i);
-                        if (!this.pending.isEmpty()) {
-                            Lists.reverse(this.pending).forEach(this.chain::addFirst);
-                            this.pending.clear();
-                        }
-                    } finally {
-                        this.server.getProfiler().pop();
-                    }
-
-                    if (++j >= i) {
-                        return j;
-                    }
-                }
-
-                return j;
+                this.field_33543 = new class_2991$class_6345(this, lvt3);
+                return class_2991$class_6345.method_36347(this.field_33543, commandFunction, serverCommandSource);
             } finally {
-                this.chain.clear();
-                this.pending.clear();
-                this.executing = false;
+                this.field_33543 = null;
             }
         }
     }
@@ -138,20 +122,29 @@ public class CommandFunctionManager {
     }
 
     public static class Entry {
-        private final CommandFunctionManager manager;
         private final ServerCommandSource source;
+        private final int field_33549;
         private final CommandFunction.Element element;
 
-        public Entry(CommandFunctionManager manager, ServerCommandSource source, CommandFunction.Element element) {
-            this.manager = manager;
-            this.source = source;
+        public Entry(ServerCommandSource serverCommandSource, int i, CommandFunction.Element element) {
+            this.source = serverCommandSource;
+            this.field_33549 = i;
             this.element = element;
         }
 
-        public void execute(ArrayDeque<CommandFunctionManager.Entry> stack, int maxChainLength) {
+        public void execute(
+            CommandFunctionManager commandFunctionManager, Deque<CommandFunctionManager.Entry> deque, int i, @Nullable class_2991$class_6346 lvt4
+        ) {
             try {
-                this.element.execute(this.manager, this.source, stack, maxChainLength);
-            } catch (Throwable var4) {
+                this.element.execute(commandFunctionManager, this.source, deque, i, this.field_33549, lvt4);
+            } catch (CommandSyntaxException commandSyntaxException) {
+                if (lvt4 != null) {
+                    lvt4.method_36352(this.field_33549, commandSyntaxException.getRawMessage().getString());
+                }
+            } catch (Exception exception) {
+                if (lvt4 != null) {
+                    lvt4.method_36352(this.field_33549, exception.getMessage());
+                }
             }
         }
 
