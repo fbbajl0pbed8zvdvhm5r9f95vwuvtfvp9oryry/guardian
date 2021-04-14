@@ -490,9 +490,9 @@
         {pos: [7, 6, 6], state: "minecraft:air"},
         {pos: [7, 6, 7], state: "minecraft:air"},
         {pos: [7, 6, 8], state: "minecraft:air"},
-        {pos: [1, 1, 2], state: "minecraft:air", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:empty", pool: "minecraft:empty", target: "minecraft:empty"}},
-        {pos: [1, 1, 4], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:cobblestone_stairs[facing=east]", id: "minecraft:jigsaw", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}},
-        {pos: [1, 1, 6], state: "minecraft:air", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:empty", pool: "minecraft:empty", target: "minecraft:empty"}}
+        {pos: [1, 1, 2], state: "minecraft:jigsaw{orientation:up_west}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", pool: "minecraft:empty", target: "minecraft:empty"}},
+        {pos: [1, 1, 4], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:cobblestone_stairs[facing=east]", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}},
+        {pos: [1, 1, 6], state: "minecraft:jigsaw{orientation:up_west}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", pool: "minecraft:empty", target: "minecraft:empty"}}
     ],
     entities: [],
     palette: [
@@ -517,6 +517,7 @@
         "minecraft:spruce_door{hinge:right,half:upper,powered:false,facing:east,open:false}",
         "minecraft:glass_pane{east:false,waterlogged:false,south:true,north:true,west:false}",
         "minecraft:spruce_trapdoor{half:top,waterlogged:false,powered:false,facing:east,open:true}",
+        "minecraft:jigsaw{orientation:up_west}",
         "minecraft:jigsaw{orientation:west_up}"
     ]
 }

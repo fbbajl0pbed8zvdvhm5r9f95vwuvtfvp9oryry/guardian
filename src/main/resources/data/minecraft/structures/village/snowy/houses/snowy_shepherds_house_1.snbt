@@ -448,9 +448,9 @@
         {pos: [8, 4, 6], state: "minecraft:spruce_slab{waterlogged:false,type:bottom}"},
         {pos: [8, 4, 8], state: "minecraft:spruce_slab{waterlogged:false,type:bottom}"},
         {pos: [8, 4, 9], state: "minecraft:air"},
-        {pos: [0, 0, 6], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:buidling_entrance", pool: "minecraft:empty", target: "minecraft:buidling_entrance"}},
-        {pos: [1, 0, 2], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/common/sheep", target: "minecraft:bottom"}},
-        {pos: [6, 1, 7], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {Items: [], Lock: "", LootTable: "minecraft:chests/village/village_shepherd", LootTableSeed: 0L, id: "minecraft:chest"}}
+        {pos: [0, 0, 6], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:buidling_entrance", pool: "minecraft:empty", target: "minecraft:buidling_entrance"}},
+        {pos: [1, 0, 2], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:grass_block", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/common/sheep", target: "minecraft:bottom"}},
+        {pos: [6, 1, 7], state: "minecraft:chest{waterlogged:false,facing:west,type:single}", nbt: {LootTable: "minecraft:chests/village/village_shepherd", id: "minecraft:chest"}}
     ],
     entities: [],
     palette: [

@@ -48,7 +48,7 @@
         {pos: [1, 2, 2], state: "minecraft:water{level:0}"},
         {pos: [2, 2, 1], state: "minecraft:water{level:0}"},
         {pos: [2, 2, 2], state: "minecraft:water{level:0}"},
-        {pos: [3, 2, 0], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:cobblestone", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/common/well_bottoms", target: "minecraft:bottom"}}
+        {pos: [3, 2, 0], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:cobblestone", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/common/well_bottoms", target: "minecraft:bottom"}}
     ],
     entities: [],
     palette: [

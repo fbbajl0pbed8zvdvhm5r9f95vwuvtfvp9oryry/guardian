@@ -123,10 +123,10 @@
         {pos: [5, 2, 4], state: "minecraft:air"},
         {pos: [5, 2, 5], state: "minecraft:air"},
         {pos: [5, 2, 6], state: "minecraft:air"},
-        {pos: [0, 0, 0], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
-        {pos: [0, 0, 6], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
-        {pos: [5, 0, 0], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
-        {pos: [5, 0, 6], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}}
+        {pos: [0, 0, 0], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
+        {pos: [0, 0, 6], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
+        {pos: [5, 0, 0], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}},
+        {pos: [5, 0, 6], state: "minecraft:jigsaw{orientation:down_south}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:feature", pool: "minecraft:empty", target: "minecraft:feature"}}
     ],
     entities: [],
     palette: [

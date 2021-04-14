@@ -9,6 +9,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.BaseStoneSource;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 import net.minecraft.world.level.material.Material;
 
@@ -120,6 +121,8 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
         }
 
         if (blockStateConfiguration.state.getMaterial() == Material.LAVA) {
+            BaseStoneSource baseStoneSource = featurePlaceContext.chunkGenerator().getBaseStoneSource();
+
             for (int bb = 0; bb < 16; bb++) {
                 for (int cb = 0; cb < 16; cb++) {
                     for (int db = 0; db < 8; db++) {
@@ -133,7 +136,8 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                                     || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]
                             );
                         if (bl2 && (db < 4 || random.nextInt(2) != 0) && worldGenLevel.getBlockState(blockPos.offset(bb, db, cb)).getMaterial().isSolid()) {
-                            worldGenLevel.setBlock(blockPos.offset(bb, db, cb), Blocks.STONE.defaultBlockState(), 2);
+                            BlockPos blockPos3 = blockPos.offset(bb, db, cb);
+                            worldGenLevel.setBlock(blockPos3, baseStoneSource.getBaseStone(blockPos3), 2);
                         }
                     }
                 }
@@ -144,9 +148,9 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
             for (int eb = 0; eb < 16; eb++) {
                 for (int fb = 0; fb < 16; fb++) {
                     int gb = 4;
-                    BlockPos blockPos3 = blockPos.offset(eb, 4, fb);
-                    if (worldGenLevel.getBiome(blockPos3).shouldFreeze(worldGenLevel, blockPos3, false)) {
-                        worldGenLevel.setBlock(blockPos3, Blocks.ICE.defaultBlockState(), 2);
+                    BlockPos blockPos4 = blockPos.offset(eb, 4, fb);
+                    if (worldGenLevel.getBiome(blockPos4).shouldFreeze(worldGenLevel, blockPos4, false)) {
+                        worldGenLevel.setBlock(blockPos4, Blocks.ICE.defaultBlockState(), 2);
                     }
                 }
             }

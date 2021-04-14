@@ -16,9 +16,9 @@
         {pos: [0, 0, 0], state: "minecraft:air"},
         {pos: [2, 0, 3], state: "minecraft:air"},
         {pos: [3, 0, 2], state: "minecraft:air"},
-        {pos: [3, 0, 3], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:sand", id: "minecraft:jigsaw", name: "minecraft:bottom", pool: "minecraft:village/desert/zombie/decor", target: "minecraft:bottom"}},
-        {pos: [0, 1, 2], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/desert/zombie/streets", target: "minecraft:street"}},
-        {pos: [2, 1, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", name: "minecraft:street", pool: "minecraft:village/desert/zombie/streets", target: "minecraft:street"}}
+        {pos: [3, 0, 3], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:sand", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/desert/zombie/decor", target: "minecraft:bottom"}},
+        {pos: [0, 1, 2], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:street", pool: "minecraft:village/desert/zombie/streets", target: "minecraft:street"}},
+        {pos: [2, 1, 0], state: "minecraft:jigsaw{orientation:north_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:street", pool: "minecraft:village/desert/zombie/streets", target: "minecraft:street"}}
     ],
     entities: [],
     palette: [

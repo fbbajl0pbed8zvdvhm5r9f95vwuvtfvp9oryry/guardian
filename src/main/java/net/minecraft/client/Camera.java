@@ -181,8 +181,8 @@ public class Camera {
             Vec3 vec39 = this.position.add(vec38);
             BlockPos blockPos = new BlockPos(vec39);
             FluidState fluidState2 = this.level.getFluidState(blockPos);
-            if (!fluidState2.isEmpty()) {
-                if (!(vec39.y >= this.blockPosition.getY() + fluidState2.getHeight(this.level, this.blockPosition)) && fluidState2.is(FluidTags.LAVA)) {
+            if (fluidState2.is(FluidTags.LAVA)) {
+                if (vec39.y <= fluidState2.getHeight(this.level, blockPos) + blockPos.getY()) {
                     return FogType.LAVA;
                 }
             } else {

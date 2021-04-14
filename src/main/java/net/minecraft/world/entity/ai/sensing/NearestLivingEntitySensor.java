@@ -20,16 +20,16 @@ public class NearestLivingEntitySensor extends Sensor<LivingEntity> {
         );
         list.sort(Comparator.comparingDouble(livingEntity::distanceToSqr));
         Brain<?> brain = livingEntity.getBrain();
-        brain.setMemory(MemoryModuleType.LIVING_ENTITIES, list);
+        brain.setMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES, list);
         brain.setMemory(
-            MemoryModuleType.VISIBLE_LIVING_ENTITIES,
+            MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
             list.stream().filter(livingEntity2 -> isEntityTargetable(livingEntity, livingEntity2)).collect(Collectors.toList())
         );
     }
 
     @Override
     public Set<MemoryModuleType<?>> requires() {
-        return ImmutableSet.of(MemoryModuleType.LIVING_ENTITIES, MemoryModuleType.VISIBLE_LIVING_ENTITIES);
+        return ImmutableSet.of(MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
     }
 }
 
