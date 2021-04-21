@@ -137,7 +137,7 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                             );
                         if (bl2 && (db < 4 || random.nextInt(2) != 0) && worldGenLevel.getBlockState(blockPos.offset(bb, db, cb)).getMaterial().isSolid()) {
                             BlockPos blockPos3 = blockPos.offset(bb, db, cb);
-                            worldGenLevel.setBlock(blockPos3, baseStoneSource.getBaseStone(blockPos3), 2);
+                            worldGenLevel.setBlock(blockPos3, baseStoneSource.getBaseBlock(blockPos3), 2);
                         }
                     }
                 }

@@ -706,6 +706,7 @@ public abstract class AbstractContainerMenu {
             Slot slot2 = this.slots.get(j);
             Integer integer = table.get(slot2.container, slot2.getContainerSlot());
             if (integer != null) {
+                this.lastSlots.set(j, abstractContainerMenu.lastSlots.get(integer));
                 this.remoteSlots.set(j, abstractContainerMenu.remoteSlots.get(integer));
             }
         }
