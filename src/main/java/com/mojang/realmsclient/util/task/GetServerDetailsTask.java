@@ -145,7 +145,7 @@ public class GetServerDetailsTask extends LongRunningTask {
         try {
             return Minecraft.getInstance()
                 .getClientPackSource()
-                .downloadAndSelectResourcePack(realmsServerAddress.resourcePackUrl, realmsServerAddress.resourcePackHash);
+                .downloadAndSelectResourcePack(realmsServerAddress.resourcePackUrl, realmsServerAddress.resourcePackHash, false);
         } catch (Exception exception) {
             CompletableFuture<Void> completableFuture = new CompletableFuture<>();
             completableFuture.completeExceptionally(exception);

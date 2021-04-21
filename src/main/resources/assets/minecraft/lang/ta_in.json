@@ -3795,7 +3795,6 @@
   "multiplayer.player.left": "%s விளையாட்டு விட்டு",
   "multiplayer.requiredTexturePrompt.disconnect": "சேவையகத்திற்கு தனிப்பயன் வள தொகுப்பு தேவை",
   "multiplayer.requiredTexturePrompt.line1": "இந்த சேவையகத்திற்கு தனிப்பயன் வள தொகுப்பைப் பயன்படுத்த வேண்டும்.",
-  "multiplayer.requiredTexturePrompt.line2": "தனிப்பயன் வள தொகுப்பை நிராகரிப்பது இந்த சேவையகத்திலிருந்து உங்களைத் துண்டிக்கும்.",
   "multiplayer.socialInteractions.not_available": "சமூக தொடர்புகள் மல்டிபிளேயர் உலகங்களில் மட்டுமே கிடைக்கின்றன",
   "multiplayer.status.and_more": "... மற்றும் %s மேலும் ...",
   "multiplayer.status.cancelled": "ரத்து",

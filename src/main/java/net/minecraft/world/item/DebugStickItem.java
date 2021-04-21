@@ -46,40 +46,47 @@ public class DebugStickItem extends Item {
         Level level = useOnContext.getLevel();
         if (!level.isClientSide && player != null) {
             BlockPos blockPos = useOnContext.getClickedPos();
-            this.handleInteraction(player, level.getBlockState(blockPos), level, blockPos, true, useOnContext.getItemInHand());
+            if (!this.handleInteraction(player, level.getBlockState(blockPos), level, blockPos, true, useOnContext.getItemInHand())) {
+                return InteractionResult.FAIL;
+            }
         }
 
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private void handleInteraction(Player player, BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, boolean bl, ItemStack itemStack) {
-        if (player.canUseGameMasterBlocks()) {
-            Block block = blockState.getBlock();
-            StateDefinition<Block, BlockState> stateDefinition = block.getStateDefinition();
-            Collection<Property<?>> collection = stateDefinition.getProperties();
-            String string = Registry.BLOCK.getKey(block).toString();
-            if (collection.isEmpty()) {
-                message(player, new TranslatableComponent(this.getDescriptionId() + ".empty", string));
-            } else {
-                CompoundTag compoundTag = itemStack.getOrCreateTagElement("DebugProperty");
-                String string2 = compoundTag.getString(string);
-                Property<?> property = stateDefinition.getProperty(string2);
-                if (bl) {
-                    if (property == null) {
-                        property = collection.iterator().next();
-                    }
-
-                    BlockState blockState2 = cycleState(blockState, property, player.isSecondaryUseActive());
-                    levelAccessor.setBlock(blockPos, blockState2, 18);
-                    message(player, new TranslatableComponent(this.getDescriptionId() + ".update", property.getName(), getNameHelper(blockState2, property)));
-                } else {
-                    property = getRelative(collection, property, player.isSecondaryUseActive());
-                    String string3 = property.getName();
-                    compoundTag.putString(string, string3);
-                    message(player, new TranslatableComponent(this.getDescriptionId() + ".select", string3, getNameHelper(blockState, property)));
-                }
-            }
+    private boolean handleInteraction(Player player, BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, boolean bl, ItemStack itemStack) {
+        if (!player.canUseGameMasterBlocks()) {
+            return false;
         }
+
+        Block block = blockState.getBlock();
+        StateDefinition<Block, BlockState> stateDefinition = block.getStateDefinition();
+        Collection<Property<?>> collection = stateDefinition.getProperties();
+        String string = Registry.BLOCK.getKey(block).toString();
+        if (collection.isEmpty()) {
+            message(player, new TranslatableComponent(this.getDescriptionId() + ".empty", string));
+            return false;
+        }
+
+        CompoundTag compoundTag = itemStack.getOrCreateTagElement("DebugProperty");
+        String string2 = compoundTag.getString(string);
+        Property<?> property = stateDefinition.getProperty(string2);
+        if (bl) {
+            if (property == null) {
+                property = collection.iterator().next();
+            }
+
+            BlockState blockState2 = cycleState(blockState, property, player.isSecondaryUseActive());
+            levelAccessor.setBlock(blockPos, blockState2, 18);
+            message(player, new TranslatableComponent(this.getDescriptionId() + ".update", property.getName(), getNameHelper(blockState2, property)));
+        } else {
+            property = getRelative(collection, property, player.isSecondaryUseActive());
+            String string3 = property.getName();
+            compoundTag.putString(string, string3);
+            message(player, new TranslatableComponent(this.getDescriptionId() + ".select", string3, getNameHelper(blockState, property)));
+        }
+
+        return true;
     }
 
     private static <T extends Comparable<T>> BlockState cycleState(BlockState blockState, Property<T> property, boolean bl) {

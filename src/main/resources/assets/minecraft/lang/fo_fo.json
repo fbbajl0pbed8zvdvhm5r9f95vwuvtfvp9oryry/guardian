@@ -3485,7 +3485,6 @@
   "multiplayer.player.left": "%s fór úr spælinum",
   "multiplayer.requiredTexturePrompt.disconnect": "Ambætarin krevur ein sergjørdan tilfeingispakka",
   "multiplayer.requiredTexturePrompt.line1": "Ambætarin krevur, at tú nýtir ein sergjørdan tilfeingispakka.",
-  "multiplayer.requiredTexturePrompt.line2": "Noktan av sergjørda tilfeingispakka, sløkkur sambandi við hesum ambætaranum.",
   "multiplayer.status.and_more": "... og %s meira ...",
   "multiplayer.status.cancelled": "Avlýst",
   "multiplayer.status.cannot_connect": "Fær ikki bundið í ambætara",
