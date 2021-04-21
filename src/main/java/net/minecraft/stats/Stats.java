@@ -17,7 +17,8 @@ public class Stats {
     public static final StatType<EntityType<?>> ENTITY_KILLED_BY;
     public static final StatType<ResourceLocation> CUSTOM;
     public static final ResourceLocation LEAVE_GAME;
-    public static final ResourceLocation PLAY_ONE_MINUTE;
+    public static final ResourceLocation PLAY_TIME;
+    public static final ResourceLocation TOTAL_WORLD_TIME;
     public static final ResourceLocation TIME_SINCE_DEATH;
     public static final ResourceLocation TIME_SINCE_REST;
     public static final ResourceLocation CROUCH_TIME;
@@ -113,7 +114,8 @@ public class Stats {
         ENTITY_KILLED_BY = makeRegistryStatType("killed_by", Registry.ENTITY_TYPE);
         CUSTOM = makeRegistryStatType("custom", Registry.CUSTOM_STAT);
         LEAVE_GAME = makeCustomStat("leave_game", StatFormatter.DEFAULT);
-        PLAY_ONE_MINUTE = makeCustomStat("play_one_minute", StatFormatter.TIME);
+        PLAY_TIME = makeCustomStat("play_time", StatFormatter.TIME);
+        TOTAL_WORLD_TIME = makeCustomStat("total_world_time", StatFormatter.TIME);
         TIME_SINCE_DEATH = makeCustomStat("time_since_death", StatFormatter.TIME);
         TIME_SINCE_REST = makeCustomStat("time_since_rest", StatFormatter.TIME);
         CROUCH_TIME = makeCustomStat("sneak_time", StatFormatter.TIME);

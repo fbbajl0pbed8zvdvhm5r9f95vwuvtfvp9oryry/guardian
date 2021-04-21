@@ -9,7 +9,7 @@ public class SingleBaseStoneSource implements BaseStoneSource {
         this.state = blockState;
     }
 
-    public BlockState getBaseStone(int i, int j, int k) {
+    public BlockState getBaseBlock(int i, int j, int k) {
         return this.state;
     }
 }

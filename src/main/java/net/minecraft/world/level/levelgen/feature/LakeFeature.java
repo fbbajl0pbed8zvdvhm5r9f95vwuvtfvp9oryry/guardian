@@ -121,7 +121,7 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                                 boolean bl2 = !bls[(bb * 16 + cb) * 8 + db] && (bb < 15 && bls[((bb + 1) * 16 + cb) * 8 + db] || bb > 0 && bls[((bb - 1) * 16 + cb) * 8 + db] || cb < 15 && bls[(bb * 16 + cb + 1) * 8 + db] || cb > 0 && bls[(bb * 16 + (cb - 1)) * 8 + db] || db < 7 && bls[(bb * 16 + cb) * 8 + db + 1] || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]);
                                 if (bl2 && (db < 4 || random.nextInt(2) != 0) && worldGenLevel.getBlockState(blockPos.offset(bb, db, cb)).getMaterial().isSolid()) {
                                     BlockPos blockPos3 = blockPos.offset(bb, db, cb);
-                                    worldGenLevel.setBlock(blockPos3, baseStoneSource.getBaseStone(blockPos3), 2);
+                                    worldGenLevel.setBlock(blockPos3, baseStoneSource.getBaseBlock(blockPos3), 2);
                                 }
                             }
                         }

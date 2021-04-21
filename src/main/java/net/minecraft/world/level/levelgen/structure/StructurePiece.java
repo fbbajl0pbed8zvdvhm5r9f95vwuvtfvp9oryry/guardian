@@ -277,28 +277,9 @@ public abstract class StructurePiece {
 
     }
 
-    protected void maybeGenerateBlock(WorldGenLevel worldGenLevel, BoundingBox boundingBox, Random random, float f, int i, int j, int k, BlockState blockState, boolean bl) {
+    protected void maybeGenerateBlock(WorldGenLevel worldGenLevel, BoundingBox boundingBox, Random random, float f, int i, int j, int k, BlockState blockState) {
         if (random.nextFloat() < f) {
-            if (!bl) {
-                this.placeBlock(worldGenLevel, blockState, i, j, k, boundingBox);
-                return;
-            }
-
-            Direction[] directions = Direction.values();
-            BlockPos.MutableBlockPos mutableBlockPos = this.getWorldPos(i, j, k).mutable();
-            Direction[] var12 = directions;
-            int var13 = directions.length;
-
-            for(int var14 = 0; var14 < var13; ++var14) {
-                Direction direction = var12[var14];
-                mutableBlockPos.move(direction);
-                if (boundingBox.isInside(mutableBlockPos) && !worldGenLevel.isEmptyBlock(mutableBlockPos)) {
-                    this.placeBlock(worldGenLevel, blockState, i, j, k, boundingBox);
-                    return;
-                }
-
-                mutableBlockPos.move(direction.getOpposite());
-            }
+            this.placeBlock(worldGenLevel, blockState, i, j, k, boundingBox);
         }
 
     }

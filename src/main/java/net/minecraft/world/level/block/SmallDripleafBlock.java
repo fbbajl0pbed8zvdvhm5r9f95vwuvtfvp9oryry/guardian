@@ -94,11 +94,13 @@ public class SmallDripleafBlock extends DoublePlantBlock implements Bonemealable
     }
 
     public void performBonemeal(ServerLevel serverLevel, Random random, BlockPos blockPos, BlockState blockState) {
+        BlockPos blockPos2;
         if (blockState.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER) {
-            serverLevel.setBlock(blockPos.above(), Blocks.AIR.defaultBlockState(), 16);
+            blockPos2 = blockPos.above();
+            serverLevel.setBlock(blockPos2, serverLevel.getFluidState(blockPos2).createLegacyBlock(), 18);
             BigDripleafBlock.placeWithRandomHeight(serverLevel, random, blockPos, (Direction)blockState.getValue(FACING));
         } else {
-            BlockPos blockPos2 = blockPos.below();
+            blockPos2 = blockPos.below();
             this.performBonemeal(serverLevel, random, blockPos2, serverLevel.getBlockState(blockPos2));
         }
 

@@ -16,6 +16,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Options;
 import net.minecraft.client.resources.language.I18n;
@@ -134,16 +135,19 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
 
     protected void apply(Preparations preparations, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         preparations.apply(this.registry, this.soundEngine);
-        Iterator var4 = this.registry.keySet().iterator();
-
+        Iterator var4;
         ResourceLocation resourceLocation2;
-        while(var4.hasNext()) {
-            resourceLocation2 = (ResourceLocation)var4.next();
-            WeighedSoundEvents weighedSoundEvents = (WeighedSoundEvents)this.registry.get(resourceLocation2);
-            if (weighedSoundEvents.getSubtitle() instanceof TranslatableComponent) {
-                String string = ((TranslatableComponent)weighedSoundEvents.getSubtitle()).getKey();
-                if (!I18n.exists(string)) {
-                    LOGGER.debug((String)"Missing subtitle {} for event: {}", (Object)string, (Object)resourceLocation2);
+        if (SharedConstants.IS_RUNNING_IN_IDE) {
+            var4 = this.registry.keySet().iterator();
+
+            while(var4.hasNext()) {
+                resourceLocation2 = (ResourceLocation)var4.next();
+                WeighedSoundEvents weighedSoundEvents = (WeighedSoundEvents)this.registry.get(resourceLocation2);
+                if (weighedSoundEvents.getSubtitle() instanceof TranslatableComponent) {
+                    String string = ((TranslatableComponent)weighedSoundEvents.getSubtitle()).getKey();
+                    if (!I18n.exists(string) && Registry.SOUND_EVENT.containsKey(resourceLocation2)) {
+                        throw new IllegalArgumentException(String.format("Missing translation %s for sound event: %s", string, resourceLocation2));
+                    }
                 }
             }
         }

@@ -256,6 +256,10 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
         return MobSpawnSettings.EMPTY_MOB_LIST;
     }
 
+    public WeightedRandomList<MobSpawnSettings.SpawnerData> getSpecialUndergroundWaterAnimals() {
+        return MobSpawnSettings.EMPTY_MOB_LIST;
+    }
+
     static {
         PILLAGER_OUTPOST = register("Pillager_Outpost", new PillagerOutpostFeature(JigsawConfiguration.CODEC), GenerationStep.Decoration.SURFACE_STRUCTURES);
         MINESHAFT = register("Mineshaft", new MineshaftFeature(MineshaftConfiguration.CODEC), GenerationStep.Decoration.UNDERGROUND_STRUCTURES);

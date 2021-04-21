@@ -132,49 +132,48 @@ public class RealmsTextureManager {
     }
 
     private static int getTextureId(String string, String string2) {
-        int j;
-        if (TEXTURES.containsKey(string)) {
-            RealmsTexture realmsTexture = (RealmsTexture)TEXTURES.get(string);
-            if (realmsTexture.image.equals(string2)) {
-                return realmsTexture.textureId;
-            }
-
-            RenderSystem.deleteTexture(realmsTexture.textureId);
-            j = realmsTexture.textureId;
+        RealmsTexture realmsTexture = (RealmsTexture)TEXTURES.get(string);
+        if (realmsTexture != null && realmsTexture.image.equals(string2)) {
+            return realmsTexture.textureId;
         } else {
-            j = GlStateManager._genTexture();
-        }
-
-        IntBuffer intBuffer = null;
-        int k = 0;
-        int l = 0;
-
-        try {
-            InputStream inputStream = new ByteArrayInputStream((new Base64()).decode(string2));
-
-            BufferedImage bufferedImage2;
-            try {
-                bufferedImage2 = ImageIO.read(inputStream);
-            } finally {
-                IOUtils.closeQuietly((InputStream)inputStream);
+            int j;
+            if (realmsTexture != null) {
+                j = realmsTexture.textureId;
+            } else {
+                j = GlStateManager._genTexture();
             }
 
-            k = bufferedImage2.getWidth();
-            l = bufferedImage2.getHeight();
-            int[] is = new int[k * l];
-            bufferedImage2.getRGB(0, 0, k, l, is, 0, k);
-            intBuffer = ByteBuffer.allocateDirect(4 * k * l).order(ByteOrder.nativeOrder()).asIntBuffer();
-            intBuffer.put(is);
-            intBuffer.flip();
-        } catch (IOException var12) {
-            var12.printStackTrace();
-        }
+            IntBuffer intBuffer = null;
+            int k = 0;
+            int l = 0;
 
-        RenderSystem.activeTexture(33984);
-        RenderSystem.bindTextureForSetup(j);
-        TextureUtil.initTexture(intBuffer, k, l);
-        TEXTURES.put(string, new RealmsTexture(string2, j));
-        return j;
+            try {
+                InputStream inputStream = new ByteArrayInputStream((new Base64()).decode(string2));
+
+                BufferedImage bufferedImage2;
+                try {
+                    bufferedImage2 = ImageIO.read(inputStream);
+                } finally {
+                    IOUtils.closeQuietly((InputStream)inputStream);
+                }
+
+                k = bufferedImage2.getWidth();
+                l = bufferedImage2.getHeight();
+                int[] is = new int[k * l];
+                bufferedImage2.getRGB(0, 0, k, l, is, 0, k);
+                intBuffer = ByteBuffer.allocateDirect(4 * k * l).order(ByteOrder.nativeOrder()).asIntBuffer();
+                intBuffer.put(is);
+                intBuffer.flip();
+            } catch (IOException var13) {
+                var13.printStackTrace();
+            }
+
+            RenderSystem.activeTexture(33984);
+            RenderSystem.bindTextureForSetup(j);
+            TextureUtil.initTexture(intBuffer, k, l);
+            TEXTURES.put(string, new RealmsTexture(string2, j));
+            return j;
+        }
     }
 
     @Environment(EnvType.CLIENT)

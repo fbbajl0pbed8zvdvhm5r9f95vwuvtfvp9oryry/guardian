@@ -36,11 +36,9 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerStatsCounter extends StatsCounter {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final int STAT_REQUEST_COOLDOWN = 300;
     private final MinecraftServer server;
     private final File file;
     private final Set<Stat<?>> dirty = Sets.newHashSet();
-    private int lastStatRequest = -300;
 
     public ServerStatsCounter(MinecraftServer minecraftServer, File file) {
         this.server = minecraftServer;
@@ -214,16 +212,12 @@ public class ServerStatsCounter extends StatsCounter {
     }
 
     public void sendStats(ServerPlayer serverPlayer) {
-        int i = this.server.getTickCount();
         Object2IntMap<Stat<?>> object2IntMap = new Object2IntOpenHashMap();
-        if (i - this.lastStatRequest > 300) {
-            this.lastStatRequest = i;
-            Iterator var4 = this.getDirty().iterator();
+        Iterator var3 = this.getDirty().iterator();
 
-            while(var4.hasNext()) {
-                Stat<?> stat = (Stat)var4.next();
-                object2IntMap.put(stat, this.getValue(stat));
-            }
+        while(var3.hasNext()) {
+            Stat<?> stat = (Stat)var3.next();
+            object2IntMap.put(stat, this.getValue(stat));
         }
 
         serverPlayer.connection.send(new ClientboundAwardStatsPacket(object2IntMap));

@@ -223,7 +223,7 @@ public class FallingBlockEntity extends Entity {
                     entity.hurt(damageSource3, h);
                 });
                 boolean bl = this.blockState.is(BlockTags.ANVIL);
-                if (bl && (double)this.random.nextFloat() < 0.05000000074505806 + (double)i * 0.05) {
+                if (bl && h > 0.0F && this.random.nextFloat() < 0.05F + (float)i * 0.05F) {
                     BlockState blockState = AnvilBlock.damage(this.blockState);
                     if (blockState == null) {
                         this.cancelDrop = true;

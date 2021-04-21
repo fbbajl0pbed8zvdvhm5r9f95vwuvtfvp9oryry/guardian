@@ -41,7 +41,11 @@ public class TeleportCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("teleport").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
-        })).then(((RequiredArgumentBuilder)Commands.argument("targets", EntityArgument.entities()).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("location", Vec3Argument.vec3()).executes((commandContext) -> {
+        })).then(Commands.argument("location", Vec3Argument.vec3()).executes((commandContext) -> {
+            return teleportToPos((CommandSourceStack)commandContext.getSource(), Collections.singleton(((CommandSourceStack)commandContext.getSource()).getEntityOrException()), ((CommandSourceStack)commandContext.getSource()).getLevel(), Vec3Argument.getCoordinates(commandContext, "location"), WorldCoordinates.current(), (LookAt)null);
+        }))).then(Commands.argument("destination", EntityArgument.entity()).executes((commandContext) -> {
+            return teleportToEntity((CommandSourceStack)commandContext.getSource(), Collections.singleton(((CommandSourceStack)commandContext.getSource()).getEntityOrException()), EntityArgument.getEntity(commandContext, "destination"));
+        }))).then(((RequiredArgumentBuilder)Commands.argument("targets", EntityArgument.entities()).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("location", Vec3Argument.vec3()).executes((commandContext) -> {
             return teleportToPos((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ((CommandSourceStack)commandContext.getSource()).getLevel(), Vec3Argument.getCoordinates(commandContext, "location"), (Coordinates)null, (LookAt)null);
         })).then(Commands.argument("rotation", RotationArgument.rotation()).executes((commandContext) -> {
             return teleportToPos((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ((CommandSourceStack)commandContext.getSource()).getLevel(), Vec3Argument.getCoordinates(commandContext, "location"), RotationArgument.getRotation(commandContext, "rotation"), (LookAt)null);
@@ -53,11 +57,7 @@ public class TeleportCommand {
             return teleportToPos((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ((CommandSourceStack)commandContext.getSource()).getLevel(), Vec3Argument.getCoordinates(commandContext, "location"), (Coordinates)null, new LookAt(Vec3Argument.getVec3(commandContext, "facingLocation")));
         }))))).then(Commands.argument("destination", EntityArgument.entity()).executes((commandContext) -> {
             return teleportToEntity((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), EntityArgument.getEntity(commandContext, "destination"));
-        })))).then(Commands.argument("location", Vec3Argument.vec3()).executes((commandContext) -> {
-            return teleportToPos((CommandSourceStack)commandContext.getSource(), Collections.singleton(((CommandSourceStack)commandContext.getSource()).getEntityOrException()), ((CommandSourceStack)commandContext.getSource()).getLevel(), Vec3Argument.getCoordinates(commandContext, "location"), WorldCoordinates.current(), (LookAt)null);
-        }))).then(Commands.argument("destination", EntityArgument.entity()).executes((commandContext) -> {
-            return teleportToEntity((CommandSourceStack)commandContext.getSource(), Collections.singleton(((CommandSourceStack)commandContext.getSource()).getEntityOrException()), EntityArgument.getEntity(commandContext, "destination"));
-        })));
+        }))));
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("tp").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         })).redirect(literalCommandNode));

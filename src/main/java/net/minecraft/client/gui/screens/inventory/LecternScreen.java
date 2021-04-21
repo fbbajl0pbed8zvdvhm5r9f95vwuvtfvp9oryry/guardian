@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.inventory;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -55,7 +54,7 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
     protected void createMenuControls() {
         if (this.minecraft.player.mayBuild()) {
             this.addButton(new Button(this.width / 2 - 100, 196, 98, 20, CommonComponents.GUI_DONE, (button) -> {
-                this.minecraft.setScreen((Screen)null);
+                this.onClose();
             }));
             this.addButton(new Button(this.width / 2 + 2, 196, 98, 20, new TranslatableComponent("lectern.take_book"), (button) -> {
                 this.sendButtonClick(3);

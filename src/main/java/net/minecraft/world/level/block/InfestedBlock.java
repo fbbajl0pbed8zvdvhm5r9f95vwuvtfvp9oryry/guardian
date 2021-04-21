@@ -1,7 +1,9 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.Maps;
+import java.util.Iterator;
 import java.util.Map;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -14,10 +16,13 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 
 public class InfestedBlock extends Block {
     private final Block hostBlock;
     private static final Map<Block, Block> BLOCK_BY_HOST_BLOCK = Maps.newIdentityHashMap();
+    private static final Map<BlockState, BlockState> HOST_TO_INFESTED_STATES = Maps.newIdentityHashMap();
+    private static final Map<BlockState, BlockState> INFESTED_TO_HOST_STATES = Maps.newIdentityHashMap();
 
     public InfestedBlock(Block block, BlockBehaviour.Properties properties) {
         super(properties);
@@ -55,8 +60,29 @@ public class InfestedBlock extends Block {
 
     }
 
-    public static BlockState stateByHostBlock(Block block) {
-        return ((Block)BLOCK_BY_HOST_BLOCK.get(block)).defaultBlockState();
+    public static BlockState infestedStateByHost(BlockState blockState) {
+        return getNewStateWithProperties(HOST_TO_INFESTED_STATES, blockState, () -> {
+            return ((Block)BLOCK_BY_HOST_BLOCK.get(blockState.getBlock())).defaultBlockState();
+        });
+    }
+
+    public BlockState hostStateByInfested(BlockState blockState) {
+        return getNewStateWithProperties(INFESTED_TO_HOST_STATES, blockState, () -> {
+            return this.getHostBlock().defaultBlockState();
+        });
+    }
+
+    private static BlockState getNewStateWithProperties(Map<BlockState, BlockState> map, BlockState blockState, Supplier<BlockState> supplier) {
+        return (BlockState)map.computeIfAbsent(blockState, (blockStatex) -> {
+            BlockState blockState2 = (BlockState)supplier.get();
+
+            Property property;
+            for(Iterator var3 = blockStatex.getProperties().iterator(); var3.hasNext(); blockState2 = blockState2.hasProperty(property) ? (BlockState)blockState2.setValue(property, blockStatex.getValue(property)) : blockState2) {
+                property = (Property)var3.next();
+            }
+
+            return blockState2;
+        });
     }
 }
 

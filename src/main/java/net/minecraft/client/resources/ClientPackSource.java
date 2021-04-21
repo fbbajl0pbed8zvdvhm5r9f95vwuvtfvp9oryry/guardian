@@ -23,10 +23,12 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.FilePackResources;
@@ -59,6 +61,7 @@ public class ClientPackSource implements RepositorySource {
     private static final String SERVER_ID = "server";
     private static final String PROGRAMMER_ART_ID = "programer_art";
     private static final String PROGRAMMER_ART_NAME = "Programmer Art";
+    private static final Component APPLYING_PACK_TEXT;
     private final VanillaPackResources vanillaPack;
     private final File serverPackDir;
     private final ReentrantLock downloadLock = new ReentrantLock();
@@ -108,12 +111,12 @@ public class ClientPackSource implements RepositorySource {
         return map;
     }
 
-    public CompletableFuture<?> downloadAndSelectResourcePack(String string, String string2) {
+    public CompletableFuture<?> downloadAndSelectResourcePack(String string, String string2, boolean bl) {
         String string3 = DigestUtils.sha1Hex(string);
         String string4 = SHA1.matcher(string2).matches() ? string2 : "";
         this.downloadLock.lock();
 
-        CompletableFuture var13;
+        CompletableFuture var14;
         try {
             this.clearServerPack();
             this.clearOldDownloads();
@@ -122,7 +125,7 @@ public class ClientPackSource implements RepositorySource {
             if (file.exists()) {
                 completableFuture2 = CompletableFuture.completedFuture("");
             } else {
-                ProgressScreen progressScreen = new ProgressScreen();
+                ProgressScreen progressScreen = new ProgressScreen(bl);
                 Map<String, String> map = getDownloadHeaders();
                 Minecraft minecraft = Minecraft.getInstance();
                 minecraft.executeBlocking(() -> {
@@ -132,7 +135,18 @@ public class ClientPackSource implements RepositorySource {
             }
 
             this.currentDownload = completableFuture2.thenCompose((object) -> {
-                return !this.checkHash(string4, file) ? Util.failedFuture(new RuntimeException("Hash check failure for file " + file + ", see log")) : this.setServerPack(file, PackSource.SERVER);
+                if (!this.checkHash(string4, file)) {
+                    return Util.failedFuture(new RuntimeException("Hash check failure for file " + file + ", see log"));
+                } else {
+                    Minecraft minecraft = Minecraft.getInstance();
+                    minecraft.execute(() -> {
+                        if (!bl) {
+                            minecraft.setScreen(new GenericDirtMessageScreen(APPLYING_PACK_TEXT));
+                        }
+
+                    });
+                    return this.setServerPack(file, PackSource.SERVER);
+                }
             }).whenComplete((void_, throwable) -> {
                 if (throwable != null) {
                     LOGGER.warn((String)"Pack application failed: {}, deleting file {}", (Object)throwable.getMessage(), (Object)file);
@@ -154,12 +168,12 @@ public class ClientPackSource implements RepositorySource {
                 }
 
             });
-            var13 = this.currentDownload;
+            var14 = this.currentDownload;
         } finally {
             this.downloadLock.unlock();
         }
 
-        return var13;
+        return var14;
     }
 
     private static void deleteQuietly(File file) {
@@ -337,6 +351,7 @@ public class ClientPackSource implements RepositorySource {
         BUILT_IN = new PackMetadataSection(new TranslatableComponent("resourcePack.vanilla.description"), PackType.CLIENT_RESOURCES.getVersion(SharedConstants.getCurrentVersion()));
         LOGGER = LogManager.getLogger();
         SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
+        APPLYING_PACK_TEXT = new TranslatableComponent("multiplayer.applyingPack");
     }
 }
 

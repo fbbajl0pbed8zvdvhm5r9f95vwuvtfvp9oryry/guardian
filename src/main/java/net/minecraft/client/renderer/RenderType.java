@@ -57,7 +57,9 @@ public abstract class RenderType extends RenderStateShard {
     private static final RenderType ENTITY_GLINT_DIRECT;
     private static final Function<ResourceLocation, RenderType> CRUMBLING;
     private static final Function<ResourceLocation, RenderType> TEXT;
+    private static final Function<ResourceLocation, RenderType> TEXT_INTENSITY;
     private static final Function<ResourceLocation, RenderType> TEXT_SEE_THROUGH;
+    private static final Function<ResourceLocation, RenderType> TEXT_INTENSITY_SEE_THROUGH;
     private static final RenderType LIGHTNING;
     private static final RenderType TRIPWIRE;
     private static final RenderType END_PORTAL;
@@ -227,8 +229,16 @@ public abstract class RenderType extends RenderStateShard {
         return (RenderType)TEXT.apply(resourceLocation);
     }
 
+    public static RenderType textIntensity(ResourceLocation resourceLocation) {
+        return (RenderType)TEXT_INTENSITY.apply(resourceLocation);
+    }
+
     public static RenderType textSeeThrough(ResourceLocation resourceLocation) {
         return (RenderType)TEXT_SEE_THROUGH.apply(resourceLocation);
+    }
+
+    public static RenderType textIntensitySeeThrough(ResourceLocation resourceLocation) {
+        return (RenderType)TEXT_INTENSITY_SEE_THROUGH.apply(resourceLocation);
     }
 
     public static RenderType lightning() {
@@ -330,7 +340,7 @@ public abstract class RenderType extends RenderStateShard {
         SOLID = create("solid", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 2097152, true, false, RenderType.CompositeState.builder().setLightmapState(LIGHTMAP).setShaderState(RENDERTYPE_SOLID_SHADER).setTextureState(BLOCK_SHEET_MIPPED).createCompositeState(true));
         CUTOUT_MIPPED = create("cutout_mipped", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 131072, true, false, RenderType.CompositeState.builder().setLightmapState(LIGHTMAP).setShaderState(RENDERTYPE_CUTOUT_MIPPED_SHADER).setTextureState(BLOCK_SHEET_MIPPED).createCompositeState(true));
         CUTOUT = create("cutout", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 131072, true, false, RenderType.CompositeState.builder().setLightmapState(LIGHTMAP).setShaderState(RENDERTYPE_CUTOUT_SHADER).setTextureState(BLOCK_SHEET).createCompositeState(true));
-        TRANSLUCENT = create("translucent", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 262144, true, true, translucentState(RENDERTYPE_TRANSLUCENT_SHADER));
+        TRANSLUCENT = create("translucent", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 2097152, true, true, translucentState(RENDERTYPE_TRANSLUCENT_SHADER));
         TRANSLUCENT_MOVING_BLOCK = create("translucent_moving_block", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 262144, false, true, translucentMovingBlockState());
         TRANSLUCENT_NO_CRUMBLING = create("translucent_no_crumbling", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 262144, false, true, translucentState(RENDERTYPE_TRANSLUCENT_NO_CRUMBLING_SHADER));
         ARMOR_CUTOUT_NO_CULL = Util.memoize((resourceLocation) -> {
@@ -409,8 +419,14 @@ public abstract class RenderType extends RenderStateShard {
         TEXT = Util.memoize((resourceLocation) -> {
             return create("text", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, false, true, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_TEXT_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).createCompositeState(false));
         });
+        TEXT_INTENSITY = Util.memoize((resourceLocation) -> {
+            return create("text_intensity", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, false, true, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_TEXT_INTENSITY_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).createCompositeState(false));
+        });
         TEXT_SEE_THROUGH = Util.memoize((resourceLocation) -> {
             return create("text_see_through", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, false, true, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_TEXT_SEE_THROUGH_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setDepthTestState(NO_DEPTH_TEST).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
+        });
+        TEXT_INTENSITY_SEE_THROUGH = Util.memoize((resourceLocation) -> {
+            return create("text_intensity_see_through", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, false, true, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_TEXT_INTENSITY_SEE_THROUGH_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setDepthTestState(NO_DEPTH_TEST).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
         });
         LIGHTNING = create("lightning", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 256, false, true, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_LIGHTNING_SHADER).setWriteMaskState(COLOR_DEPTH_WRITE).setTransparencyState(LIGHTNING_TRANSPARENCY).setOutputState(WEATHER_TARGET).createCompositeState(false));
         TRIPWIRE = create("tripwire", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 262144, true, true, tripwireState());

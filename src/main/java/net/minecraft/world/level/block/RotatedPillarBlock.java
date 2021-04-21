@@ -17,6 +17,10 @@ public class RotatedPillarBlock extends Block {
     }
 
     public BlockState rotate(BlockState blockState, Rotation rotation) {
+        return rotatePillar(blockState, rotation);
+    }
+
+    public static BlockState rotatePillar(BlockState blockState, Rotation rotation) {
         switch (rotation) {
             case COUNTERCLOCKWISE_90:
             case CLOCKWISE_90:

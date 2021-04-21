@@ -24,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
 public class FishingHookRenderer extends EntityRenderer<FishingHook> {
     private static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation("textures/entity/fishing_hook.png");
     private static final RenderType RENDER_TYPE;
+    private static final double VIEW_BOBBING_SCALE = 960.0;
 
     public FishingHookRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -65,11 +66,9 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             float w;
             double x;
             if ((this.entityRenderDispatcher.options == null || this.entityRenderDispatcher.options.getCameraType().isFirstPerson()) && player == Minecraft.getInstance().player) {
-                x = this.entityRenderDispatcher.options.fov;
-                x /= 100.0;
-                Vec3 vec3 = new Vec3((double)j * -0.36 * x, -0.045 * x, 0.4);
-                vec3 = vec3.xRot(-Mth.lerp(g, player.xRotO, player.xRot) * 0.017453292F);
-                vec3 = vec3.yRot(-Mth.lerp(g, player.yRotO, player.yRot) * 0.017453292F);
+                x = 960.0 / this.entityRenderDispatcher.options.fov;
+                Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane((float)j * 0.525F, -0.1F);
+                vec3 = vec3.scale(x);
                 vec3 = vec3.yRot(k * 0.5F);
                 vec3 = vec3.xRot(-k * 0.7F);
                 t = Mth.lerp((double)g, player.xo, player.getX()) + vec3.x;

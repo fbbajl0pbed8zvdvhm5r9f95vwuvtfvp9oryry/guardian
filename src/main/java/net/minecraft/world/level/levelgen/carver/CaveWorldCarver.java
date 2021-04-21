@@ -10,6 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.Aquifer;
 
 public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
     public CaveWorldCarver(Codec<CaveCarverConfiguration> codec) {
@@ -20,36 +21,36 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
         return random.nextFloat() <= caveCarverConfiguration.probability;
     }
 
-    public boolean carve(CarvingContext carvingContext, CaveCarverConfiguration caveCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, Random random, int i, ChunkPos chunkPos, BitSet bitSet) {
-        int j = SectionPos.sectionToBlockCoord(this.getRange() * 2 - 1);
-        int k = random.nextInt(random.nextInt(random.nextInt(this.getCaveBound()) + 1) + 1);
+    public boolean carve(CarvingContext carvingContext, CaveCarverConfiguration caveCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, Random random, Aquifer aquifer, ChunkPos chunkPos, BitSet bitSet) {
+        int i = SectionPos.sectionToBlockCoord(this.getRange() * 2 - 1);
+        int j = random.nextInt(random.nextInt(random.nextInt(this.getCaveBound()) + 1) + 1);
 
-        for(int l = 0; l < k; ++l) {
+        for(int k = 0; k < j; ++k) {
             double d = (double)chunkPos.getBlockX(random.nextInt(16));
             double e = (double)caveCarverConfiguration.y.sample(random, carvingContext);
             double f = (double)chunkPos.getBlockZ(random.nextInt(16));
             double g = (double)caveCarverConfiguration.horizontalRadiusMultiplier.sample(random);
             double h = (double)caveCarverConfiguration.verticalRadiusMultiplier.sample(random);
-            double m = (double)caveCarverConfiguration.floorLevel.sample(random);
+            double l = (double)caveCarverConfiguration.floorLevel.sample(random);
             WorldCarver.CarveSkipChecker carveSkipChecker = (carvingContextx, ex, fx, gx, ix) -> {
-                return shouldSkip(ex, fx, gx, m);
+                return shouldSkip(ex, fx, gx, l);
             };
-            int n = 1;
-            float s;
+            int m = 1;
+            float r;
             if (random.nextInt(4) == 0) {
-                double o = (double)caveCarverConfiguration.yScale.sample(random);
-                s = 1.0F + random.nextFloat() * 6.0F;
-                this.createRoom(carvingContext, caveCarverConfiguration, chunkAccess, function, random.nextLong(), i, d, e, f, s, o, bitSet, carveSkipChecker);
-                n += random.nextInt(4);
+                double n = (double)caveCarverConfiguration.yScale.sample(random);
+                r = 1.0F + random.nextFloat() * 6.0F;
+                this.createRoom(carvingContext, caveCarverConfiguration, chunkAccess, function, random.nextLong(), aquifer, d, e, f, r, n, bitSet, carveSkipChecker);
+                m += random.nextInt(4);
             }
 
-            for(int q = 0; q < n; ++q) {
-                float r = random.nextFloat() * 6.2831855F;
-                s = (random.nextFloat() - 0.5F) / 4.0F;
-                float t = this.getThickness(random);
-                int u = j - random.nextInt(j / 4);
-                int v = false;
-                this.createTunnel(carvingContext, caveCarverConfiguration, chunkAccess, function, random.nextLong(), i, d, e, f, g, h, t, r, s, 0, u, this.getYScale(), bitSet, carveSkipChecker);
+            for(int p = 0; p < m; ++p) {
+                float q = random.nextFloat() * 6.2831855F;
+                r = (random.nextFloat() - 0.5F) / 4.0F;
+                float s = this.getThickness(random);
+                int t = i - random.nextInt(i / 4);
+                int u = false;
+                this.createTunnel(carvingContext, caveCarverConfiguration, chunkAccess, function, random.nextLong(), aquifer, d, e, f, g, h, s, q, r, 0, t, this.getYScale(), bitSet, carveSkipChecker);
             }
         }
 
@@ -73,45 +74,45 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
         return 1.0;
     }
 
-    protected void createRoom(CarvingContext carvingContext, CaveCarverConfiguration caveCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, long l, int i, double d, double e, double f, float g, double h, BitSet bitSet, WorldCarver.CarveSkipChecker carveSkipChecker) {
-        double j = 1.5 + (double)(Mth.sin(1.5707964F) * g);
-        double k = j * h;
-        this.carveEllipsoid(carvingContext, caveCarverConfiguration, chunkAccess, function, l, i, d + 1.0, e, f, j, k, bitSet, carveSkipChecker);
+    protected void createRoom(CarvingContext carvingContext, CaveCarverConfiguration caveCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, long l, Aquifer aquifer, double d, double e, double f, float g, double h, BitSet bitSet, WorldCarver.CarveSkipChecker carveSkipChecker) {
+        double i = 1.5 + (double)(Mth.sin(1.5707964F) * g);
+        double j = i * h;
+        this.carveEllipsoid(carvingContext, caveCarverConfiguration, chunkAccess, function, l, aquifer, d + 1.0, e, f, i, j, bitSet, carveSkipChecker);
     }
 
-    protected void createTunnel(CarvingContext carvingContext, CaveCarverConfiguration caveCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, long l, int i, double d, double e, double f, double g, double h, float j, float k, float m, int n, int o, double p, BitSet bitSet, WorldCarver.CarveSkipChecker carveSkipChecker) {
+    protected void createTunnel(CarvingContext carvingContext, CaveCarverConfiguration caveCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, long l, Aquifer aquifer, double d, double e, double f, double g, double h, float i, float j, float k, int m, int n, double o, BitSet bitSet, WorldCarver.CarveSkipChecker carveSkipChecker) {
         Random random = new Random(l);
-        int q = random.nextInt(o / 2) + o / 4;
+        int p = random.nextInt(n / 2) + n / 4;
         boolean bl = random.nextInt(6) == 0;
+        float q = 0.0F;
         float r = 0.0F;
-        float s = 0.0F;
 
-        for(int t = n; t < o; ++t) {
-            double u = 1.5 + (double)(Mth.sin(3.1415927F * (float)t / (float)o) * j);
-            double v = u * p;
-            float w = Mth.cos(m);
-            d += (double)(Mth.cos(k) * w);
-            e += (double)Mth.sin(m);
-            f += (double)(Mth.sin(k) * w);
-            m *= bl ? 0.92F : 0.7F;
-            m += s * 0.1F;
+        for(int s = m; s < n; ++s) {
+            double t = 1.5 + (double)(Mth.sin(3.1415927F * (float)s / (float)n) * i);
+            double u = t * o;
+            float v = Mth.cos(k);
+            d += (double)(Mth.cos(j) * v);
+            e += (double)Mth.sin(k);
+            f += (double)(Mth.sin(j) * v);
+            k *= bl ? 0.92F : 0.7F;
             k += r * 0.1F;
-            s *= 0.9F;
-            r *= 0.75F;
-            s += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
-            r += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
-            if (t == q && j > 1.0F) {
-                this.createTunnel(carvingContext, caveCarverConfiguration, chunkAccess, function, random.nextLong(), i, d, e, f, g, h, random.nextFloat() * 0.5F + 0.5F, k - 1.5707964F, m / 3.0F, t, o, 1.0, bitSet, carveSkipChecker);
-                this.createTunnel(carvingContext, caveCarverConfiguration, chunkAccess, function, random.nextLong(), i, d, e, f, g, h, random.nextFloat() * 0.5F + 0.5F, k + 1.5707964F, m / 3.0F, t, o, 1.0, bitSet, carveSkipChecker);
+            j += q * 0.1F;
+            r *= 0.9F;
+            q *= 0.75F;
+            r += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
+            q += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
+            if (s == p && i > 1.0F) {
+                this.createTunnel(carvingContext, caveCarverConfiguration, chunkAccess, function, random.nextLong(), aquifer, d, e, f, g, h, random.nextFloat() * 0.5F + 0.5F, j - 1.5707964F, k / 3.0F, s, n, 1.0, bitSet, carveSkipChecker);
+                this.createTunnel(carvingContext, caveCarverConfiguration, chunkAccess, function, random.nextLong(), aquifer, d, e, f, g, h, random.nextFloat() * 0.5F + 0.5F, j + 1.5707964F, k / 3.0F, s, n, 1.0, bitSet, carveSkipChecker);
                 return;
             }
 
             if (random.nextInt(4) != 0) {
-                if (!canReach(chunkAccess.getPos(), d, f, t, o, j)) {
+                if (!canReach(chunkAccess.getPos(), d, f, s, n, i)) {
                     return;
                 }
 
-                this.carveEllipsoid(carvingContext, caveCarverConfiguration, chunkAccess, function, l, i, d, e, f, u * g, v * h, bitSet, carveSkipChecker);
+                this.carveEllipsoid(carvingContext, caveCarverConfiguration, chunkAccess, function, l, aquifer, d, e, f, t * g, u * h, bitSet, carveSkipChecker);
             }
         }
 

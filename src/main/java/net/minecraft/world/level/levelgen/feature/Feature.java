@@ -9,7 +9,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.LevelWriter;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockPileConfiguration;
@@ -55,7 +54,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<BlockPileConfiguration> BLOCK_PILE;
     public static final Feature<SpringConfiguration> SPRING;
     public static final Feature<NoneFeatureConfiguration> CHORUS_PLANT;
-    public static final Feature<ReplaceBlockConfiguration> EMERALD_ORE;
+    public static final Feature<ReplaceBlockConfiguration> REPLACE_SINGLE_BLOCK;
     public static final Feature<NoneFeatureConfiguration> VOID_START_PLATFORM;
     public static final Feature<NoneFeatureConfiguration> DESERT_WELL;
     public static final Feature<FossilFeatureConfiguration> FOSSIL;
@@ -142,7 +141,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     }
 
     public static boolean isDirt(BlockState blockState) {
-        return blockState.is(Blocks.DIRT) || blockState.is(Blocks.GRASS_BLOCK) || blockState.is(Blocks.PODZOL) || blockState.is(Blocks.COARSE_DIRT) || blockState.is(Blocks.MYCELIUM) || blockState.is(Blocks.ROOTED_DIRT);
+        return blockState.is(BlockTags.DIRT);
     }
 
     public static boolean isGrassOrDirt(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
@@ -182,7 +181,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         BLOCK_PILE = register("block_pile", new BlockPileFeature(BlockPileConfiguration.CODEC));
         SPRING = register("spring_feature", new SpringFeature(SpringConfiguration.CODEC));
         CHORUS_PLANT = register("chorus_plant", new ChorusPlantFeature(NoneFeatureConfiguration.CODEC));
-        EMERALD_ORE = register("emerald_ore", new ReplaceBlockFeature(ReplaceBlockConfiguration.CODEC));
+        REPLACE_SINGLE_BLOCK = register("replace_single_block", new ReplaceBlockFeature(ReplaceBlockConfiguration.CODEC));
         VOID_START_PLATFORM = register("void_start_platform", new VoidStartPlatformFeature(NoneFeatureConfiguration.CODEC));
         DESERT_WELL = register("desert_well", new DesertWellFeature(NoneFeatureConfiguration.CODEC));
         FOSSIL = register("fossil", new FossilFeature(FossilFeatureConfiguration.CODEC));

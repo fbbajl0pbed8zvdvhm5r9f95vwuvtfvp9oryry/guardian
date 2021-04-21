@@ -21,7 +21,7 @@ public class MossBlock extends Block implements BonemealableBlock {
     }
 
     public boolean isBonemealSuccess(Level level, Random random, BlockPos blockPos, BlockState blockState) {
-        return level.getBlockState(blockPos.above()).isAir();
+        return true;
     }
 
     public void performBonemeal(ServerLevel serverLevel, Random random, BlockPos blockPos, BlockState blockState) {

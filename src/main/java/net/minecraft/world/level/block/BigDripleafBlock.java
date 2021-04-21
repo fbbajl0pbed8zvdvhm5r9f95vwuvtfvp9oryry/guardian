@@ -108,7 +108,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
         BlockPos blockPos2 = blockPos.below();
         BlockState blockState2 = levelReader.getBlockState(blockPos2);
-        return blockState2.is(Blocks.BIG_DRIPLEAF_STEM) || blockState2.isFaceSturdy(levelReader, blockPos2, Direction.UP);
+        return blockState2.is(Blocks.BIG_DRIPLEAF_STEM) || blockState2.is(this) || blockState2.isFaceSturdy(levelReader, blockPos2, Direction.UP);
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
@@ -119,7 +119,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
                 levelAccessor.getLiquidTicks().scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
             }
 
-            return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
+            return direction == Direction.UP && blockState2.is(this) ? Blocks.BIG_DRIPLEAF_STEM.withPropertiesOf(blockState) : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
         }
     }
 
@@ -222,16 +222,10 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
         BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos().below());
-        Direction direction2;
-        if (blockState.is(Blocks.BIG_DRIPLEAF_STEM)) {
-            direction2 = (Direction)blockState.getValue(BigDripleafStemBlock.FACING);
-        } else {
-            direction2 = blockPlaceContext.getHorizontalDirection().getOpposite();
-        }
-
-        return (BlockState)((BlockState)this.defaultBlockState().setValue(WATERLOGGED, fluidState.isSourceOfType(Fluids.WATER))).setValue(FACING, direction2);
+        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
+        boolean bl = blockState.is(Blocks.BIG_DRIPLEAF) || blockState.is(Blocks.BIG_DRIPLEAF_STEM);
+        return (BlockState)((BlockState)this.defaultBlockState().setValue(WATERLOGGED, fluidState.isSourceOfType(Fluids.WATER))).setValue(FACING, bl ? (Direction)blockState.getValue(FACING) : blockPlaceContext.getHorizontalDirection().getOpposite());
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

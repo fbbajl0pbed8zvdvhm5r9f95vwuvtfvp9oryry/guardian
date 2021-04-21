@@ -24,7 +24,7 @@ public class Marker extends Entity {
     }
 
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.put("data", this.data);
+        compoundTag.put("data", this.data.copy());
     }
 
     public Packet<?> getAddEntityPacket() {

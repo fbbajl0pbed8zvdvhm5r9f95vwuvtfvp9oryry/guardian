@@ -109,7 +109,7 @@ public final class BlockTags {
     public static final Tag.Named<Block> OCCLUDES_VIBRATION_SIGNALS;
     public static final Tag.Named<Block> DRIPSTONE_REPLACEABLE;
     public static final Tag.Named<Block> CAVE_VINES;
-    public static final Tag.Named<Block> LUSH_PLANTS_REPLACEABLE;
+    public static final Tag.Named<Block> MOSS_REPLACEABLE;
     public static final Tag.Named<Block> LUSH_GROUND_REPLACEABLE;
     public static final Tag.Named<Block> SNOW;
 
@@ -230,7 +230,7 @@ public final class BlockTags {
         OCCLUDES_VIBRATION_SIGNALS = bind("occludes_vibration_signals");
         DRIPSTONE_REPLACEABLE = bind("dripstone_replaceable_blocks");
         CAVE_VINES = bind("cave_vines");
-        LUSH_PLANTS_REPLACEABLE = bind("lush_plants_replaceable");
+        MOSS_REPLACEABLE = bind("moss_replaceable");
         LUSH_GROUND_REPLACEABLE = bind("lush_ground_replaceable");
         SNOW = bind("snow");
     }

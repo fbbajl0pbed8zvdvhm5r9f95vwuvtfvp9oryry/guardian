@@ -210,7 +210,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     private boolean invulnerable;
     protected UUID uuid;
     protected String stringUUID;
-    protected boolean glowing;
+    private boolean hasGlowingTag;
     private final Set<String> tags;
     private final double[] pistonDeltas;
     private long pistonDeltasGameTime;
@@ -410,10 +410,6 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public void tick() {
-        if (!this.level.isClientSide) {
-            this.setSharedFlag(6, this.isGlowing());
-        }
-
         this.baseTick();
     }
 
@@ -1493,8 +1489,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                 compoundTag.putBoolean("NoGravity", this.isNoGravity());
             }
 
-            if (this.glowing) {
-                compoundTag.putBoolean("Glowing", this.glowing);
+            if (this.hasGlowingTag) {
+                compoundTag.putBoolean("Glowing", true);
             }
 
             int i = this.getTicksFrozen();
@@ -1589,7 +1585,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                     this.setCustomNameVisible(compoundTag.getBoolean("CustomNameVisible"));
                     this.setSilent(compoundTag.getBoolean("Silent"));
                     this.setNoGravity(compoundTag.getBoolean("NoGravity"));
-                    this.setGlowing(compoundTag.getBoolean("Glowing"));
+                    this.setGlowingTag(compoundTag.getBoolean("Glowing"));
                     this.setTicksFrozen(compoundTag.getInt("TicksFrozen"));
                     if (compoundTag.contains("Tags", 9)) {
                         this.tags.clear();
@@ -2016,16 +2012,17 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.setSharedFlag(4, bl);
     }
 
-    public boolean isGlowing() {
-        return this.glowing || this.level.isClientSide && this.getSharedFlag(6);
+    public final boolean hasGlowingTag() {
+        return this.hasGlowingTag;
     }
 
-    public void setGlowing(boolean bl) {
-        this.glowing = bl;
-        if (!this.level.isClientSide) {
-            this.setSharedFlag(6, this.glowing);
-        }
+    public final void setGlowingTag(boolean bl) {
+        this.hasGlowingTag = bl;
+        this.setSharedFlag(6, this.isCurrentlyGlowing());
+    }
 
+    public boolean isCurrentlyGlowing() {
+        return this.level.isClientSide() ? this.getSharedFlag(6) : this.hasGlowingTag;
     }
 
     public boolean isInvisible() {

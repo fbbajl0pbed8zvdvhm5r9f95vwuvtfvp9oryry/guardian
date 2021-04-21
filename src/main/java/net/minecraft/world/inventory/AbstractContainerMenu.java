@@ -775,6 +775,7 @@ public abstract class AbstractContainerMenu {
             slot2 = (Slot)this.slots.get(j);
             Integer integer = (Integer)table.get(slot2.container, slot2.getContainerSlot());
             if (integer != null) {
+                this.lastSlots.set(j, abstractContainerMenu.lastSlots.get(integer));
                 this.remoteSlots.set(j, abstractContainerMenu.remoteSlots.get(integer));
             }
         }

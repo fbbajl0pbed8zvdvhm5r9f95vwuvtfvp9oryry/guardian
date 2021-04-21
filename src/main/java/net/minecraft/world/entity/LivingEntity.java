@@ -743,6 +743,7 @@ public abstract class LivingEntity extends Entity {
         if (this.effectsDirty) {
             if (!this.level.isClientSide) {
                 this.updateInvisibilityStatus();
+                this.updateGlowingStatus();
             }
 
             this.effectsDirty = false;
@@ -781,6 +782,14 @@ public abstract class LivingEntity extends Entity {
             this.entityData.set(DATA_EFFECT_AMBIENCE_ID, areAllEffectsAmbient(collection));
             this.entityData.set(DATA_EFFECT_COLOR_ID, PotionUtils.getColor(collection));
             this.setInvisible(this.hasEffect(MobEffects.INVISIBILITY));
+        }
+
+    }
+
+    private void updateGlowingStatus() {
+        boolean bl = this.isCurrentlyGlowing();
+        if (this.getSharedFlag(6) != bl) {
+            this.setSharedFlag(6, bl);
         }
 
     }
@@ -2183,15 +2192,6 @@ public abstract class LivingEntity extends Entity {
                 this.getCombatTracker().recheckStatus();
             }
 
-            if (!this.glowing) {
-                boolean bl = this.hasEffect(MobEffects.GLOWING);
-                if (this.getSharedFlag(6) != bl) {
-                    this.setSharedFlag(6, bl);
-                }
-
-                this.glowing = bl;
-            }
-
             if (this.isSleeping() && !this.checkBedExists()) {
                 this.stopSleeping();
             }
@@ -2468,17 +2468,15 @@ public abstract class LivingEntity extends Entity {
 
             boolean bl = this.isInWater() && l > 0.0;
             double m = this.getFluidJumpThreshold();
-            if (!bl || this.onGround && !(l > m)) {
-                if (!this.isInLava() || this.onGround && !(l > m)) {
-                    if ((this.onGround || bl && l <= m) && this.noJumpDelay == 0) {
-                        this.jumpFromGround();
-                        this.noJumpDelay = 10;
-                    }
-                } else {
-                    this.jumpInLiquid(FluidTags.LAVA);
+            if (bl && (!this.onGround || l > m)) {
+                this.jumpInLiquid(FluidTags.WATER);
+            } else if (!this.isInLava() || this.onGround && !(l > m)) {
+                if ((this.onGround || bl && l <= m) && this.noJumpDelay == 0) {
+                    this.jumpFromGround();
+                    this.noJumpDelay = 10;
                 }
             } else {
-                this.jumpInLiquid(FluidTags.WATER);
+                this.jumpInLiquid(FluidTags.LAVA);
             }
         } else {
             this.noJumpDelay = 0;
@@ -2495,7 +2493,7 @@ public abstract class LivingEntity extends Entity {
         this.level.getProfiler().push("freezing");
         boolean bl2 = this.getType().is(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES);
         int o;
-        if (!this.level.isClientSide) {
+        if (!this.level.isClientSide && !this.isDeadOrDying()) {
             o = this.getTicksFrozen();
             if (this.isInPowderSnow && this.canFreeze()) {
                 this.setTicksFrozen(Math.min(this.getTicksRequiredToFreeze(), o + 1));
@@ -3250,6 +3248,10 @@ public abstract class LivingEntity extends Entity {
             boolean bl = !this.getItemBySlot(EquipmentSlot.HEAD).is((net.minecraft.tags.Tag)ItemTags.FREEZE_IMMUNE_WEARABLES) && !this.getItemBySlot(EquipmentSlot.CHEST).is((net.minecraft.tags.Tag)ItemTags.FREEZE_IMMUNE_WEARABLES) && !this.getItemBySlot(EquipmentSlot.LEGS).is((net.minecraft.tags.Tag)ItemTags.FREEZE_IMMUNE_WEARABLES) && !this.getItemBySlot(EquipmentSlot.FEET).is((net.minecraft.tags.Tag)ItemTags.FREEZE_IMMUNE_WEARABLES);
             return bl && super.canFreeze();
         }
+    }
+
+    public boolean isCurrentlyGlowing() {
+        return !this.level.isClientSide() && this.hasEffect(MobEffects.GLOWING) || super.isCurrentlyGlowing();
     }
 
     public void recreateFromPacket(ClientboundAddMobPacket clientboundAddMobPacket) {

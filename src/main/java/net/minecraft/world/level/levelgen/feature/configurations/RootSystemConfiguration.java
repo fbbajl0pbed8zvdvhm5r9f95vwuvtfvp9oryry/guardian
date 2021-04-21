@@ -1,6 +1,6 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
-import com.mojang.datafixers.util.Function11;
+import com.mojang.datafixers.util.Function12;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Supplier;
@@ -32,7 +32,9 @@ public class RootSystemConfiguration implements FeatureConfiguration {
             return rootSystemConfiguration.hangingRootStateProvider;
         }), Codec.intRange(1, 256).fieldOf("hanging_root_placement_attempts").forGetter((rootSystemConfiguration) -> {
             return rootSystemConfiguration.hangingRootPlacementAttempts;
-        })).apply(instance, (Function11)(RootSystemConfiguration::new));
+        }), Codec.intRange(1, 64).fieldOf("allowed_vertical_water_for_tree").forGetter((rootSystemConfiguration) -> {
+            return rootSystemConfiguration.requiredVerticalSpaceForTree;
+        })).apply(instance, (Function12)(RootSystemConfiguration::new));
     });
     public final Supplier<ConfiguredFeature<?, ?>> treeFeature;
     public final int requiredVerticalSpaceForTree;
@@ -45,8 +47,9 @@ public class RootSystemConfiguration implements FeatureConfiguration {
     public final int hangingRootsVerticalSpan;
     public final BlockStateProvider hangingRootStateProvider;
     public final int hangingRootPlacementAttempts;
+    public final int allowedVerticalWaterForTree;
 
-    public RootSystemConfiguration(Supplier<ConfiguredFeature<?, ?>> supplier, int i, int j, ResourceLocation resourceLocation, BlockStateProvider blockStateProvider, int k, int l, int m, int n, BlockStateProvider blockStateProvider2, int o) {
+    public RootSystemConfiguration(Supplier<ConfiguredFeature<?, ?>> supplier, int i, int j, ResourceLocation resourceLocation, BlockStateProvider blockStateProvider, int k, int l, int m, int n, BlockStateProvider blockStateProvider2, int o, int p) {
         this.treeFeature = supplier;
         this.requiredVerticalSpaceForTree = i;
         this.rootRadius = j;
@@ -58,6 +61,7 @@ public class RootSystemConfiguration implements FeatureConfiguration {
         this.hangingRootsVerticalSpan = n;
         this.hangingRootStateProvider = blockStateProvider2;
         this.hangingRootPlacementAttempts = o;
+        this.allowedVerticalWaterForTree = p;
     }
 }
 

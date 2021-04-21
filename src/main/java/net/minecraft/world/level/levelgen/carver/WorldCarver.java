@@ -6,6 +6,7 @@ import java.util.BitSet;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -16,7 +17,11 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.Aquifer;
+import net.minecraft.world.level.levelgen.BaseStoneSource;
+import net.minecraft.world.level.levelgen.SingleBaseStoneSource;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -28,6 +33,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     public static final WorldCarver<CanyonCarverConfiguration> CANYON;
     public static final WorldCarver<CanyonCarverConfiguration> UNDERWATER_CANYON;
     public static final WorldCarver<CaveCarverConfiguration> UNDERWATER_CAVE;
+    protected static final BaseStoneSource STONE_SOURCE;
     protected static final BlockState AIR;
     protected static final BlockState CAVE_AIR;
     protected static final FluidState WATER;
@@ -41,7 +47,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     }
 
     public WorldCarver(Codec<C> codec) {
-        this.replaceableBlocks = ImmutableSet.of(Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE, Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.GRASS_BLOCK, Blocks.TERRACOTTA, Blocks.WHITE_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.MAGENTA_TERRACOTTA, Blocks.LIGHT_BLUE_TERRACOTTA, Blocks.YELLOW_TERRACOTTA, Blocks.LIME_TERRACOTTA, Blocks.PINK_TERRACOTTA, Blocks.GRAY_TERRACOTTA, Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.CYAN_TERRACOTTA, Blocks.PURPLE_TERRACOTTA, Blocks.BLUE_TERRACOTTA, Blocks.BROWN_TERRACOTTA, Blocks.GREEN_TERRACOTTA, Blocks.RED_TERRACOTTA, Blocks.BLACK_TERRACOTTA, Blocks.SANDSTONE, Blocks.RED_SANDSTONE, Blocks.MYCELIUM, Blocks.SNOW, Blocks.PACKED_ICE, Blocks.DEEPSLATE);
+        this.replaceableBlocks = ImmutableSet.of(Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE, Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.GRASS_BLOCK, Blocks.TERRACOTTA, Blocks.WHITE_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.MAGENTA_TERRACOTTA, Blocks.LIGHT_BLUE_TERRACOTTA, Blocks.YELLOW_TERRACOTTA, Blocks.LIME_TERRACOTTA, Blocks.PINK_TERRACOTTA, Blocks.GRAY_TERRACOTTA, Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.CYAN_TERRACOTTA, Blocks.PURPLE_TERRACOTTA, Blocks.BLUE_TERRACOTTA, Blocks.BROWN_TERRACOTTA, Blocks.GREEN_TERRACOTTA, Blocks.RED_TERRACOTTA, Blocks.BLACK_TERRACOTTA, Blocks.SANDSTONE, Blocks.RED_SANDSTONE, Blocks.MYCELIUM, Blocks.SNOW, Blocks.PACKED_ICE, Blocks.DEEPSLATE, Blocks.TUFF, Blocks.GRANITE, Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE, Blocks.COPPER_ORE);
         this.liquids = ImmutableSet.of(Fluids.WATER);
         this.configuredCodec = codec.fieldOf("config").xmap(this::configured, ConfiguredWorldCarver::config).codec();
     }
@@ -58,49 +64,49 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         return 4;
     }
 
-    protected boolean carveEllipsoid(CarvingContext carvingContext, C carverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, long l, int i, double d, double e, double f, double g, double h, BitSet bitSet, CarveSkipChecker carveSkipChecker) {
+    protected boolean carveEllipsoid(CarvingContext carvingContext, C carverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, long l, Aquifer aquifer, double d, double e, double f, double g, double h, BitSet bitSet, CarveSkipChecker carveSkipChecker) {
         ChunkPos chunkPos = chunkAccess.getPos();
-        int j = chunkPos.x;
-        int k = chunkPos.z;
-        Random random = new Random(l + (long)j + (long)k);
-        double m = (double)chunkPos.getMiddleBlockX();
-        double n = (double)chunkPos.getMiddleBlockZ();
-        double o = 16.0 + g * 2.0;
-        if (!(Math.abs(d - m) > o) && !(Math.abs(f - n) > o)) {
-            int p = chunkPos.getMinBlockX();
-            int q = chunkPos.getMinBlockZ();
-            int r = Math.max(Mth.floor(d - g) - p - 1, 0);
-            int s = Math.min(Mth.floor(d + g) - p, 15);
-            int t = Math.max(Mth.floor(e - h) - 1, carvingContext.getMinGenY() + 1);
-            int u = Math.min(Mth.floor(e + h) + 1, carvingContext.getMinGenY() + carvingContext.getGenDepth() - 8);
-            int v = Math.max(Mth.floor(f - g) - q - 1, 0);
-            int w = Math.min(Mth.floor(f + g) - q, 15);
-            if (this.hasDisallowedLiquid(chunkAccess, r, s, t, u, v, w)) {
+        int i = chunkPos.x;
+        int j = chunkPos.z;
+        Random random = new Random(l + (long)i + (long)j);
+        double k = (double)chunkPos.getMiddleBlockX();
+        double m = (double)chunkPos.getMiddleBlockZ();
+        double n = 16.0 + g * 2.0;
+        if (!(Math.abs(d - k) > n) && !(Math.abs(f - m) > n)) {
+            int o = chunkPos.getMinBlockX();
+            int p = chunkPos.getMinBlockZ();
+            int q = Math.max(Mth.floor(d - g) - o - 1, 0);
+            int r = Math.min(Mth.floor(d + g) - o, 15);
+            int s = Math.max(Mth.floor(e - h) - 1, carvingContext.getMinGenY() + 1);
+            int t = Math.min(Mth.floor(e + h) + 1, carvingContext.getMinGenY() + carvingContext.getGenDepth() - 8);
+            int u = Math.max(Mth.floor(f - g) - p - 1, 0);
+            int v = Math.min(Mth.floor(f + g) - p, 15);
+            if (!carverConfiguration.aquifersEnabled && this.hasDisallowedLiquid(chunkAccess, q, r, s, t, u, v)) {
                 return false;
             } else {
                 boolean bl = false;
                 BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
                 BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
 
-                for(int x = r; x <= s; ++x) {
-                    int y = chunkPos.getBlockX(x);
-                    double z = ((double)y + 0.5 - d) / g;
+                for(int w = q; w <= r; ++w) {
+                    int x = chunkPos.getBlockX(w);
+                    double y = ((double)x + 0.5 - d) / g;
 
-                    for(int ab = v; ab <= w; ++ab) {
-                        int bb = chunkPos.getBlockZ(ab);
-                        double cb = ((double)bb + 0.5 - f) / g;
-                        if (!(z * z + cb * cb >= 1.0)) {
+                    for(int z = u; z <= v; ++z) {
+                        int ab = chunkPos.getBlockZ(z);
+                        double bb = ((double)ab + 0.5 - f) / g;
+                        if (!(y * y + bb * bb >= 1.0)) {
                             MutableBoolean mutableBoolean = new MutableBoolean(false);
 
-                            for(int db = u; db > t; --db) {
-                                double eb = ((double)db - 0.5 - e) / h;
-                                if (!carveSkipChecker.shouldSkip(carvingContext, z, eb, cb, db)) {
-                                    int fb = db - carvingContext.getMinGenY();
-                                    int gb = x | ab << 4 | fb << 8;
-                                    if (!bitSet.get(gb) || isDebugEnabled(carverConfiguration)) {
-                                        bitSet.set(gb);
-                                        mutableBlockPos.set(y, db, bb);
-                                        bl |= this.carveBlock(carvingContext, carverConfiguration, chunkAccess, function, bitSet, random, mutableBlockPos, mutableBlockPos2, i, mutableBoolean);
+                            for(int cb = t; cb > s; --cb) {
+                                double db = ((double)cb - 0.5 - e) / h;
+                                if (!carveSkipChecker.shouldSkip(carvingContext, y, db, bb, cb)) {
+                                    int eb = cb - carvingContext.getMinGenY();
+                                    int fb = w | z << 4 | eb << 8;
+                                    if (!bitSet.get(fb) || isDebugEnabled(carverConfiguration)) {
+                                        bitSet.set(fb);
+                                        mutableBlockPos.set(x, cb, ab);
+                                        bl |= this.carveBlock(carvingContext, carverConfiguration, chunkAccess, function, bitSet, random, mutableBlockPos, mutableBlockPos2, aquifer, mutableBoolean);
                                     }
                                 }
                             }
@@ -115,7 +121,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         }
     }
 
-    protected boolean carveBlock(CarvingContext carvingContext, C carverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, BitSet bitSet, Random random, BlockPos.MutableBlockPos mutableBlockPos, BlockPos.MutableBlockPos mutableBlockPos2, int i, MutableBoolean mutableBoolean) {
+    protected boolean carveBlock(CarvingContext carvingContext, C carverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, BitSet bitSet, Random random, BlockPos.MutableBlockPos mutableBlockPos, BlockPos.MutableBlockPos mutableBlockPos2, Aquifer aquifer, MutableBoolean mutableBoolean) {
         BlockState blockState = chunkAccess.getBlockState(mutableBlockPos);
         BlockState blockState2 = chunkAccess.getBlockState(mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)Direction.UP));
         if (blockState.is(Blocks.GRASS_BLOCK) || blockState.is(Blocks.MYCELIUM)) {
@@ -125,27 +131,51 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         if (!this.canReplaceBlock(blockState, blockState2) && !isDebugEnabled(carverConfiguration)) {
             return false;
         } else {
-            if (mutableBlockPos.getY() < carverConfiguration.lavaLevel.resolveY(carvingContext) && !isDebugEnabled(carverConfiguration)) {
-                chunkAccess.setBlockState(mutableBlockPos, LAVA.createLegacyBlock(), false);
+            BlockState blockState3 = this.getCarveState(carvingContext, carverConfiguration, mutableBlockPos, aquifer);
+            if (blockState3 == null) {
+                return false;
             } else {
-                chunkAccess.setBlockState(mutableBlockPos, getCaveAirState(carverConfiguration), false);
+                chunkAccess.setBlockState(mutableBlockPos, blockState3, false);
                 if (mutableBoolean.isTrue()) {
                     mutableBlockPos2.setWithOffset(mutableBlockPos, (Direction)Direction.DOWN);
                     if (chunkAccess.getBlockState(mutableBlockPos2).is(Blocks.DIRT)) {
                         chunkAccess.setBlockState(mutableBlockPos2, ((Biome)function.apply(mutableBlockPos)).getGenerationSettings().getSurfaceBuilderConfig().getTopMaterial(), false);
                     }
                 }
-            }
 
-            return true;
+                return true;
+            }
         }
     }
 
-    private static BlockState getCaveAirState(CarverConfiguration carverConfiguration) {
-        return isDebugEnabled(carverConfiguration) ? carverConfiguration.debugSettings.getAirState() : CAVE_AIR;
+    @Nullable
+    private BlockState getCarveState(CarvingContext carvingContext, C carverConfiguration, BlockPos blockPos, Aquifer aquifer) {
+        if (blockPos.getY() <= carverConfiguration.lavaLevel.resolveY(carvingContext)) {
+            return LAVA.createLegacyBlock();
+        } else if (!carverConfiguration.aquifersEnabled) {
+            return isDebugEnabled(carverConfiguration) ? getDebugState(carverConfiguration, AIR) : AIR;
+        } else {
+            BlockState blockState = aquifer.computeState(STONE_SOURCE, blockPos.getX(), blockPos.getY(), blockPos.getZ(), 0.0);
+            if (blockState == Blocks.STONE.defaultBlockState()) {
+                return isDebugEnabled(carverConfiguration) ? carverConfiguration.debugSettings.getBarrierState() : null;
+            } else {
+                return isDebugEnabled(carverConfiguration) ? getDebugState(carverConfiguration, blockState) : blockState;
+            }
+        }
     }
 
-    public abstract boolean carve(CarvingContext var1, C var2, ChunkAccess var3, Function<BlockPos, Biome> var4, Random var5, int var6, ChunkPos var7, BitSet var8);
+    private static BlockState getDebugState(CarverConfiguration carverConfiguration, BlockState blockState) {
+        if (blockState.is(Blocks.AIR)) {
+            return carverConfiguration.debugSettings.getAirState();
+        } else if (blockState.is(Blocks.WATER)) {
+            BlockState blockState2 = carverConfiguration.debugSettings.getWaterState();
+            return blockState2.hasProperty(BlockStateProperties.WATERLOGGED) ? (BlockState)blockState2.setValue(BlockStateProperties.WATERLOGGED, true) : blockState2;
+        } else {
+            return blockState.is(Blocks.LAVA) ? carverConfiguration.debugSettings.getLavaState() : blockState;
+        }
+    }
+
+    public abstract boolean carve(CarvingContext var1, C var2, ChunkAccess var3, Function<BlockPos, Biome> var4, Random var5, Aquifer var6, ChunkPos var7, BitSet var8);
 
     public abstract boolean isStartChunk(C var1, Random var2);
 
@@ -205,6 +235,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         CANYON = register("canyon", new CanyonWorldCarver(CanyonCarverConfiguration.CODEC));
         UNDERWATER_CANYON = register("underwater_canyon", new UnderwaterCanyonWorldCarver(CanyonCarverConfiguration.CODEC));
         UNDERWATER_CAVE = register("underwater_cave", new UnderwaterCaveWorldCarver(CaveCarverConfiguration.CODEC));
+        STONE_SOURCE = new SingleBaseStoneSource(Blocks.STONE.defaultBlockState());
         AIR = Blocks.AIR.defaultBlockState();
         CAVE_AIR = Blocks.CAVE_AIR.defaultBlockState();
         WATER = Fluids.WATER.defaultFluidState();
