@@ -3,6 +3,7 @@ package net.minecraft.client.render;
 import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_4184$class_6355;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
@@ -158,6 +159,17 @@ public class Camera {
         return this.thirdPerson;
     }
 
+    public class_4184$class_6355 method_36425() {
+        MinecraftClient minecraftClient = MinecraftClient.getInstance();
+        double d = (double)minecraftClient.getWindow().getFramebufferWidth() / minecraftClient.getWindow().getFramebufferHeight();
+        double e = Math.tan(minecraftClient.options.fov * (float) (Math.PI / 180.0) / 2.0) * 0.05F;
+        double f = e * d;
+        Vec3d vec3d = new Vec3d(this.horizontalPlane).multiply(0.05F);
+        Vec3d vec3d2 = new Vec3d(this.diagonalPlane).multiply(f);
+        Vec3d vec3d3 = new Vec3d(this.verticalPlane).multiply(e);
+        return new class_4184$class_6355(vec3d, vec3d2, vec3d3);
+    }
+
     public CameraSubmersionType getSubmersionType() {
         if (!this.ready) {
             return CameraSubmersionType.NONE;
@@ -168,24 +180,16 @@ public class Camera {
             return CameraSubmersionType.WATER;
         }
 
-        MinecraftClient minecraftClient = MinecraftClient.getInstance();
-        double d = (double)minecraftClient.getWindow().getFramebufferWidth() / minecraftClient.getWindow().getFramebufferHeight();
-        double e = Math.tan(minecraftClient.options.fov * (float) (Math.PI / 180.0) / 2.0) * 0.05F;
-        double f = e * d;
-        Vec3d vec3d = new Vec3d(this.horizontalPlane).multiply(0.05F);
-        Vec3d vec3d2 = new Vec3d(this.diagonalPlane).multiply(f);
-        Vec3d vec3d3 = new Vec3d(this.verticalPlane).multiply(e);
-        Vec3d vec3d4 = vec3d.add(vec3d3).add(vec3d2);
-        Vec3d vec3d5 = vec3d.add(vec3d3).subtract(vec3d2);
-        Vec3d vec3d6 = vec3d.subtract(vec3d3).add(vec3d2);
-        Vec3d vec3d7 = vec3d.subtract(vec3d3).subtract(vec3d2);
+        class_4184$class_6355 lvt2 = this.method_36425();
 
-        for (Vec3d vec3d8 : Arrays.asList(vec3d, vec3d4, vec3d5, vec3d6, vec3d7)) {
-            Vec3d vec3d9 = this.pos.add(vec3d8);
-            BlockPos blockPos = new BlockPos(vec3d9);
+        for (Vec3d vec3d : Arrays.asList(
+            class_4184$class_6355.method_36428(lvt2), lvt2.method_36426(), lvt2.method_36429(), lvt2.method_36430(), lvt2.method_36431()
+        )) {
+            Vec3d vec3d2 = this.pos.add(vec3d);
+            BlockPos blockPos = new BlockPos(vec3d2);
             FluidState fluidState2 = this.area.getFluidState(blockPos);
             if (fluidState2.isIn(FluidTags.LAVA)) {
-                if (vec3d9.y <= fluidState2.getHeight(this.area, blockPos) + blockPos.getY()) {
+                if (vec3d2.y <= fluidState2.getHeight(this.area, blockPos) + blockPos.getY()) {
                     return CameraSubmersionType.LAVA;
                 }
             } else {

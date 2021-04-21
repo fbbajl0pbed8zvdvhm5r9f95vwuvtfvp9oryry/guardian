@@ -231,7 +231,7 @@ public class FallingBlockEntity extends Entity {
         float f = Math.min(MathHelper.floor(i * this.fallHurtAmount), this.fallHurtMax);
         this.world.getOtherEntities(this, this.getBoundingBox(), predicate).forEach(entity -> entity.damage(damageSource2, f));
         boolean bl = this.block.isIn(BlockTags.ANVIL);
-        if (bl && this.random.nextFloat() < 0.05F + i * 0.05) {
+        if (bl && f > 0.0F && this.random.nextFloat() < 0.05F + i * 0.05F) {
             BlockState blockState = AnvilBlock.getLandingState(this.block);
             if (blockState == null) {
                 this.destroyedOnLanding = true;

@@ -3531,7 +3531,6 @@
   "multiplayer.player.left": "%s coló de la partida",
   "multiplayer.requiredTexturePrompt.disconnect": "El sirvidor rique un paquete de recursos personalizáu",
   "multiplayer.requiredTexturePrompt.line1": "Esti sirvidor rique l'usu d'un paquete de recursos personalizáu.",
-  "multiplayer.requiredTexturePrompt.line2": "Refugar un paquete de recursos personalizáu va desconectate d'esti sirvidor.",
   "multiplayer.socialInteractions.not_available": "Les interaiciones sociales namás tán disponibles nos mundos multixugador",
   "multiplayer.status.and_more": "… y %s más …",
   "multiplayer.status.cancelled": "Encaboxóse",

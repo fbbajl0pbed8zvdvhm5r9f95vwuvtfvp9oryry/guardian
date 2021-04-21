@@ -63,10 +63,10 @@ public abstract class AbstractCommandBlockScreen extends Screen {
                     20,
                     20,
                     new TranslatableText("advMode.trackOutput"),
-                    (cyclingButtonWidget, boolean_) -> {
+                    (button, trackOutput) -> {
                         CommandBlockExecutor commandBlockExecutor = this.getCommandExecutor();
-                        commandBlockExecutor.setTrackingOutput(boolean_);
-                        this.method_32642(boolean_);
+                        commandBlockExecutor.setTrackingOutput(trackOutput);
+                        this.setPreviousOutputText(trackOutput);
                     }
                 )
         );
@@ -93,7 +93,7 @@ public abstract class AbstractCommandBlockScreen extends Screen {
         );
         this.commandSuggestor.setWindowActive(true);
         this.commandSuggestor.refresh();
-        this.method_32642(bl);
+        this.setPreviousOutputText(bl);
     }
 
     @Override
@@ -104,8 +104,8 @@ public abstract class AbstractCommandBlockScreen extends Screen {
         this.commandSuggestor.refresh();
     }
 
-    protected void method_32642(boolean bl) {
-        this.previousOutputTextField.setText(bl ? this.getCommandExecutor().getLastOutput().getString() : "-");
+    protected void setPreviousOutputText(boolean trackOutput) {
+        this.previousOutputTextField.setText(trackOutput ? this.getCommandExecutor().getLastOutput().getString() : "-");
     }
 
     protected void commitAndClose() {

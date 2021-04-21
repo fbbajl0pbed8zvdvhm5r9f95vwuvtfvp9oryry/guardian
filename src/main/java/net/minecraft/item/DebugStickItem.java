@@ -45,40 +45,47 @@ public class DebugStickItem extends Item {
         World world = context.getWorld();
         if (!world.isClient && playerEntity != null) {
             BlockPos blockPos = context.getBlockPos();
-            this.use(playerEntity, world.getBlockState(blockPos), world, blockPos, true, context.getStack());
+            if (!this.use(playerEntity, world.getBlockState(blockPos), world, blockPos, true, context.getStack())) {
+                return ActionResult.FAIL;
+            }
         }
 
         return ActionResult.success(world.isClient);
     }
 
-    private void use(PlayerEntity player, BlockState state, WorldAccess world, BlockPos pos, boolean update, ItemStack stack) {
-        if (player.isCreativeLevelTwoOp()) {
-            Block block = state.getBlock();
-            StateManager<Block, BlockState> stateManager = block.getStateManager();
-            Collection<Property<?>> collection = stateManager.getProperties();
-            String string = Registry.BLOCK.getId(block).toString();
-            if (collection.isEmpty()) {
-                sendMessage(player, new TranslatableText(this.getTranslationKey() + ".empty", string));
-            } else {
-                NbtCompound nbtCompound = stack.getOrCreateSubTag("DebugProperty");
-                String string2 = nbtCompound.getString(string);
-                Property<?> property = stateManager.getProperty(string2);
-                if (update) {
-                    if (property == null) {
-                        property = collection.iterator().next();
-                    }
-
-                    BlockState blockState = cycle(state, property, player.shouldCancelInteraction());
-                    world.setBlockState(pos, blockState, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
-                    sendMessage(player, new TranslatableText(this.getTranslationKey() + ".update", property.getName(), getValueString(blockState, property)));
-                } else {
-                    property = cycle(collection, property, player.shouldCancelInteraction());
-                    String string3 = property.getName();
-                    nbtCompound.putString(string, string3);
-                    sendMessage(player, new TranslatableText(this.getTranslationKey() + ".select", string3, getValueString(state, property)));
-                }
-            }
+    private boolean use(PlayerEntity player, BlockState state, WorldAccess world, BlockPos pos, boolean update, ItemStack stack) {
+        if (!player.isCreativeLevelTwoOp()) {
+            return false;
         }
+
+        Block block = state.getBlock();
+        StateManager<Block, BlockState> stateManager = block.getStateManager();
+        Collection<Property<?>> collection = stateManager.getProperties();
+        String string = Registry.BLOCK.getId(block).toString();
+        if (collection.isEmpty()) {
+            sendMessage(player, new TranslatableText(this.getTranslationKey() + ".empty", string));
+            return false;
+        }
+
+        NbtCompound nbtCompound = stack.getOrCreateSubTag("DebugProperty");
+        String string2 = nbtCompound.getString(string);
+        Property<?> property = stateManager.getProperty(string2);
+        if (update) {
+            if (property == null) {
+                property = collection.iterator().next();
+            }
+
+            BlockState blockState = cycle(state, property, player.shouldCancelInteraction());
+            world.setBlockState(pos, blockState, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            sendMessage(player, new TranslatableText(this.getTranslationKey() + ".update", property.getName(), getValueString(blockState, property)));
+        } else {
+            property = cycle(collection, property, player.shouldCancelInteraction());
+            String string3 = property.getName();
+            nbtCompound.putString(string, string3);
+            sendMessage(player, new TranslatableText(this.getTranslationKey() + ".select", string3, getValueString(state, property)));
+        }
+
+        return true;
     }
 
     private static <T extends Comparable<T>> BlockState cycle(BlockState state, Property<T> property, boolean inverse) {

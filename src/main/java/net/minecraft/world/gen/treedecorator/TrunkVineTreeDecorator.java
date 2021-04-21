@@ -21,34 +21,34 @@ public class TrunkVineTreeDecorator extends TreeDecorator {
 
     @Override
     public void generate(
-        TestableWorld testableWorld, BiConsumer<BlockPos, BlockState> biConsumer, Random random, List<BlockPos> leavesPositions, List<BlockPos> list
+        TestableWorld world, BiConsumer<BlockPos, BlockState> replacer, Random random, List<BlockPos> logPositions, List<BlockPos> leavesPositions
     ) {
-        leavesPositions.forEach(blockPos -> {
+        logPositions.forEach(pos -> {
             if (random.nextInt(3) > 0) {
-                BlockPos blockPos2 = blockPos.west();
-                if (Feature.isAir(testableWorld, blockPos2)) {
-                    placeVine(biConsumer, blockPos2, VineBlock.EAST);
+                BlockPos blockPos = pos.west();
+                if (Feature.isAir(world, blockPos)) {
+                    placeVine(replacer, blockPos, VineBlock.EAST);
                 }
             }
 
             if (random.nextInt(3) > 0) {
-                BlockPos blockPos3 = blockPos.east();
-                if (Feature.isAir(testableWorld, blockPos3)) {
-                    placeVine(biConsumer, blockPos3, VineBlock.WEST);
+                BlockPos blockPos2 = pos.east();
+                if (Feature.isAir(world, blockPos2)) {
+                    placeVine(replacer, blockPos2, VineBlock.WEST);
                 }
             }
 
             if (random.nextInt(3) > 0) {
-                BlockPos blockPos4 = blockPos.north();
-                if (Feature.isAir(testableWorld, blockPos4)) {
-                    placeVine(biConsumer, blockPos4, VineBlock.SOUTH);
+                BlockPos blockPos3 = pos.north();
+                if (Feature.isAir(world, blockPos3)) {
+                    placeVine(replacer, blockPos3, VineBlock.SOUTH);
                 }
             }
 
             if (random.nextInt(3) > 0) {
-                BlockPos blockPos5 = blockPos.south();
-                if (Feature.isAir(testableWorld, blockPos5)) {
-                    placeVine(biConsumer, blockPos5, VineBlock.NORTH);
+                BlockPos blockPos4 = pos.south();
+                if (Feature.isAir(world, blockPos4)) {
+                    placeVine(replacer, blockPos4, VineBlock.NORTH);
                 }
             }
         });

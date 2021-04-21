@@ -741,6 +741,7 @@ public abstract class ScreenHandler {
             Slot slot2 = this.slots.get(j);
             Integer integer = table.get(slot2.inventory, slot2.getIndex());
             if (integer != null) {
+                this.trackedStacks.set(j, handler.trackedStacks.get(integer));
                 this.previousTrackedStacks.set(j, handler.previousTrackedStacks.get(integer));
             }
         }

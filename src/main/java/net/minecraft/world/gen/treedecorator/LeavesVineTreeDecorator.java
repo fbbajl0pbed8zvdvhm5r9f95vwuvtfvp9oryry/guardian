@@ -22,34 +22,34 @@ public class LeavesVineTreeDecorator extends TreeDecorator {
 
     @Override
     public void generate(
-        TestableWorld testableWorld, BiConsumer<BlockPos, BlockState> biConsumer, Random random, List<BlockPos> leavesPositions, List<BlockPos> list
+        TestableWorld world, BiConsumer<BlockPos, BlockState> replacer, Random random, List<BlockPos> logPositions, List<BlockPos> leavesPositions
     ) {
-        list.forEach(blockPos -> {
+        leavesPositions.forEach(pos -> {
             if (random.nextInt(4) == 0) {
-                BlockPos blockPos2 = blockPos.west();
-                if (Feature.isAir(testableWorld, blockPos2)) {
-                    placeVines(testableWorld, blockPos2, VineBlock.EAST, biConsumer);
+                BlockPos blockPos = pos.west();
+                if (Feature.isAir(world, blockPos)) {
+                    placeVines(world, blockPos, VineBlock.EAST, replacer);
                 }
             }
 
             if (random.nextInt(4) == 0) {
-                BlockPos blockPos3 = blockPos.east();
-                if (Feature.isAir(testableWorld, blockPos3)) {
-                    placeVines(testableWorld, blockPos3, VineBlock.WEST, biConsumer);
+                BlockPos blockPos2 = pos.east();
+                if (Feature.isAir(world, blockPos2)) {
+                    placeVines(world, blockPos2, VineBlock.WEST, replacer);
                 }
             }
 
             if (random.nextInt(4) == 0) {
-                BlockPos blockPos4 = blockPos.north();
-                if (Feature.isAir(testableWorld, blockPos4)) {
-                    placeVines(testableWorld, blockPos4, VineBlock.SOUTH, biConsumer);
+                BlockPos blockPos3 = pos.north();
+                if (Feature.isAir(world, blockPos3)) {
+                    placeVines(world, blockPos3, VineBlock.SOUTH, replacer);
                 }
             }
 
             if (random.nextInt(4) == 0) {
-                BlockPos blockPos5 = blockPos.south();
-                if (Feature.isAir(testableWorld, blockPos5)) {
-                    placeVines(testableWorld, blockPos5, VineBlock.NORTH, biConsumer);
+                BlockPos blockPos4 = pos.south();
+                if (Feature.isAir(world, blockPos4)) {
+                    placeVines(world, blockPos4, VineBlock.NORTH, replacer);
                 }
             }
         });
@@ -58,12 +58,12 @@ public class LeavesVineTreeDecorator extends TreeDecorator {
     /**
      * Places a vine at a given position and then up to 4 more vines going downwards.
      */
-    private static void placeVines(TestableWorld testableWorld, BlockPos blockPos, BooleanProperty booleanProperty, BiConsumer<BlockPos, BlockState> biConsumer) {
-        placeVine(biConsumer, blockPos, booleanProperty);
+    private static void placeVines(TestableWorld world, BlockPos pos, BooleanProperty facing, BiConsumer<BlockPos, BlockState> replacer) {
+        placeVine(replacer, pos, facing);
         int i = 4;
 
-        for (BlockPos var5 = blockPos.down(); Feature.isAir(testableWorld, var5) && i > 0; i--) {
-            placeVine(biConsumer, var5, booleanProperty);
+        for (BlockPos var5 = pos.down(); Feature.isAir(world, var5) && i > 0; i--) {
+            placeVine(replacer, var5, facing);
             var5 = var5.down();
         }
     }

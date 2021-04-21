@@ -131,14 +131,13 @@ public class RealmsTextureManager {
     }
 
     private static int getTextureId(String id, String image) {
-        int i;
-        if (textures.containsKey(id)) {
-            RealmsTextureManager.RealmsTexture realmsTexture = textures.get(id);
-            if (realmsTexture.image.equals(image)) {
-                return realmsTexture.textureId;
-            }
+        RealmsTextureManager.RealmsTexture realmsTexture = textures.get(id);
+        if (realmsTexture != null && realmsTexture.image.equals(image)) {
+            return realmsTexture.textureId;
+        }
 
-            RenderSystem.deleteTexture(realmsTexture.textureId);
+        int i;
+        if (realmsTexture != null) {
             i = realmsTexture.textureId;
         } else {
             i = GlStateManager._genTexture();

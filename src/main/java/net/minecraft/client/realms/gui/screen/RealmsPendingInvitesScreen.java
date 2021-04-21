@@ -230,7 +230,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
                 PendingInvite pendingInvite = list.get(index).mPendingInvite;
                 String string = I18n.translate("narrator.select.list.position", index + 1, list.size());
                 String string2 = Realms.joinNarrations(
-                    Arrays.asList(pendingInvite.worldName, pendingInvite.worldOwnerName, RealmsUtil.method_25282(pendingInvite.date), string)
+                    Arrays.asList(pendingInvite.worldName, pendingInvite.worldOwnerName, RealmsUtil.convertToAgePresentation(pendingInvite.date), string)
                 );
                 Realms.narrateNow(I18n.translate("narrator.select", string2));
             }
@@ -280,7 +280,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         private void renderPendingInvitationItem(MatrixStack matrices, PendingInvite pendingInvite, int i, int j, int k, int l) {
             RealmsPendingInvitesScreen.this.textRenderer.draw(matrices, pendingInvite.worldName, i + 38, j + 1, 16777215);
             RealmsPendingInvitesScreen.this.textRenderer.draw(matrices, pendingInvite.worldOwnerName, i + 38, j + 12, 7105644);
-            RealmsPendingInvitesScreen.this.textRenderer.draw(matrices, RealmsUtil.method_25282(pendingInvite.date), i + 38, j + 24, 7105644);
+            RealmsPendingInvitesScreen.this.textRenderer.draw(matrices, RealmsUtil.convertToAgePresentation(pendingInvite.date), i + 38, j + 24, 7105644);
             RealmsAcceptRejectButton.render(matrices, this.buttons, RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, i, j, k, l);
             RealmsTextureManager.withBoundFace(pendingInvite.worldOwnerUuid, () -> {
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

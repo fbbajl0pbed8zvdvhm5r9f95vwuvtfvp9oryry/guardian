@@ -3693,7 +3693,6 @@
   "multiplayer.player.left": "%s ಆಟವನ್ನು ತೊರೆದರು",
   "multiplayer.requiredTexturePrompt.disconnect": "ಸರ್ವರ್‌ಗೆ ಕಸ್ಟಮ್ ಸಂಪನ್ಮೂಲ ಪ್ಯಾಕ್ ಅಗತ್ಯವಿದೆ",
   "multiplayer.requiredTexturePrompt.line1": "ಈ ಸರ್ವರ್‌ಗೆ ಕಸ್ಟಮ್ ಸಂಪನ್ಮೂಲ ಪ್ಯಾಕ್‌ನ ಬಳಕೆ ಅಗತ್ಯವಿದೆ.",
-  "multiplayer.requiredTexturePrompt.line2": "ಕಸ್ಟಮ್ ಸಂಪನ್ಮೂಲ ಪ್ಯಾಕ್ ಅನ್ನು ತಿರಸ್ಕರಿಸುವುದರಿಂದ ಈ ಸರ್ವರ್‌ನಿಂದ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕ ಕಡಿತಗೊಳಿಸುತ್ತದೆ.",
   "multiplayer.socialInteractions.not_available": "ಸಾಮಾಜಿಕ ಸಂವಹನಗಳು ಮಲ್ಟಿಪ್ಲೇಯರ್ ಜಗತ್ತಿನಲ್ಲಿ ಮಾತ್ರ ಲಭ್ಯವಿದೆ",
   "multiplayer.status.and_more": "... ಮತ್ತು %s ಇನ್ನಷ್ಟು ...",
   "multiplayer.status.cancelled": "ಸ್ಥಗಿತಗೊಳಿಸಲಾಗಿದೆ",

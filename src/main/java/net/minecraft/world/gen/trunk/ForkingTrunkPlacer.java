@@ -29,55 +29,55 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.TreeNode> generate(
-        TestableWorld testableWorld, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int i, BlockPos blockPos, TreeFeatureConfig treeFeatureConfig
+        TestableWorld world, BiConsumer<BlockPos, BlockState> replacer, Random random, int height, BlockPos startPos, TreeFeatureConfig config
     ) {
-        setToDirt(testableWorld, biConsumer, random, blockPos.down(), treeFeatureConfig);
+        setToDirt(world, replacer, random, startPos.down(), config);
         List<FoliagePlacer.TreeNode> list = Lists.newArrayList();
         Direction direction = Direction.Type.HORIZONTAL.random(random);
-        int j = i - random.nextInt(4) - 1;
-        int k = 3 - random.nextInt(3);
+        int i = height - random.nextInt(4) - 1;
+        int j = 3 - random.nextInt(3);
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        int l = blockPos.getX();
-        int m = blockPos.getZ();
-        int n = 0;
+        int k = startPos.getX();
+        int l = startPos.getZ();
+        int m = 0;
 
-        for (int o = 0; o < i; o++) {
-            int p = blockPos.getY() + o;
-            if (o >= j && k > 0) {
-                l += direction.getOffsetX();
-                m += direction.getOffsetZ();
-                k--;
+        for (int n = 0; n < height; n++) {
+            int o = startPos.getY() + n;
+            if (n >= i && j > 0) {
+                k += direction.getOffsetX();
+                l += direction.getOffsetZ();
+                j--;
             }
 
-            if (method_35375(testableWorld, biConsumer, random, mutable.set(l, p, m), treeFeatureConfig)) {
-                n = p + 1;
+            if (getAndSetState(world, replacer, random, mutable.set(k, o, l), config)) {
+                m = o + 1;
             }
         }
 
-        list.add(new FoliagePlacer.TreeNode(new BlockPos(l, n, m), 1, false));
-        l = blockPos.getX();
-        m = blockPos.getZ();
+        list.add(new FoliagePlacer.TreeNode(new BlockPos(k, m, l), 1, false));
+        k = startPos.getX();
+        l = startPos.getZ();
         Direction direction2 = Direction.Type.HORIZONTAL.random(random);
         if (direction2 != direction) {
-            int q = j - random.nextInt(2) - 1;
-            int r = 1 + random.nextInt(3);
-            n = 0;
+            int p = i - random.nextInt(2) - 1;
+            int q = 1 + random.nextInt(3);
+            m = 0;
 
-            for (int s = q; s < i && r > 0; r--) {
-                if (s >= 1) {
-                    int t = blockPos.getY() + s;
-                    l += direction2.getOffsetX();
-                    m += direction2.getOffsetZ();
-                    if (method_35375(testableWorld, biConsumer, random, mutable.set(l, t, m), treeFeatureConfig)) {
-                        n = t + 1;
+            for (int r = p; r < height && q > 0; q--) {
+                if (r >= 1) {
+                    int s = startPos.getY() + r;
+                    k += direction2.getOffsetX();
+                    l += direction2.getOffsetZ();
+                    if (getAndSetState(world, replacer, random, mutable.set(k, s, l), config)) {
+                        m = s + 1;
                     }
                 }
 
-                s++;
+                r++;
             }
 
-            if (n > 1) {
-                list.add(new FoliagePlacer.TreeNode(new BlockPos(l, n, m), 0, false));
+            if (m > 1) {
+                list.add(new FoliagePlacer.TreeNode(new BlockPos(k, m, l), 0, false));
             }
         }
 

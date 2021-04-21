@@ -99,11 +99,7 @@ public class HoverEvent {
             "show_text", true, Text.Serializer::fromJson, Text.Serializer::toJsonTree, Function.identity()
         );
         public static final HoverEvent.Action<HoverEvent.ItemStackContent> SHOW_ITEM = new HoverEvent.Action<>(
-            "show_item",
-            true,
-            jsonElement -> HoverEvent.ItemStackContent.parse(jsonElement),
-            object -> object.toJson(),
-            text -> HoverEvent.ItemStackContent.parse(text)
+            "show_item", true, json -> HoverEvent.ItemStackContent.parse(json), object -> object.toJson(), text -> HoverEvent.ItemStackContent.parse(text)
         );
         public static final HoverEvent.Action<HoverEvent.EntityContent> SHOW_ENTITY = new HoverEvent.Action<>(
             "show_entity", true, HoverEvent.EntityContent::parse, HoverEvent.EntityContent::toJson, HoverEvent.EntityContent::parse

@@ -135,7 +135,7 @@ public class DebugCommand {
                     class_3032$class_6347 commandOutput = new class_3032$class_6347(printWriter);
                     i += serverCommandSource.getMinecraftServer()
                         .getCommandFunctionManager()
-                        .method_36341(commandFunction, serverCommandSource.method_36321(commandOutput).withMaxLevel(2), commandOutput);
+                        .method_36341(commandFunction, serverCommandSource.withOutput(commandOutput).withMaxLevel(2), commandOutput);
                 }
             }
         } catch (UncheckedIOException | IOException exception) {

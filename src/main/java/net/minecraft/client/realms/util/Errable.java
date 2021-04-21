@@ -9,8 +9,8 @@ import net.minecraft.text.Text;
 public interface Errable {
     void error(Text errorMessage);
 
-    default void error(String string) {
-        this.error(new LiteralText(string));
+    default void error(String errorMessage) {
+        this.error(new LiteralText(errorMessage));
     }
 }
 
