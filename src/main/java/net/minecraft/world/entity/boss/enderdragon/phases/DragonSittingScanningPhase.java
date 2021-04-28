@@ -30,13 +30,13 @@ public class DragonSittingScanningPhase extends AbstractDragonSittingPhase {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.SITTING_ATTACKING);
             } else {
                 Vec3 vec3 = (new Vec3(livingEntity.getX() - this.dragon.getX(), 0.0, livingEntity.getZ() - this.dragon.getZ())).normalize();
-                Vec3 vec32 = (new Vec3((double)Mth.sin(this.dragon.yRot * 0.017453292F), 0.0, (double)(-Mth.cos(this.dragon.yRot * 0.017453292F)))).normalize();
+                Vec3 vec32 = (new Vec3((double)Mth.sin(this.dragon.getYRot() * 0.017453292F), 0.0, (double)(-Mth.cos(this.dragon.getYRot() * 0.017453292F)))).normalize();
                 float f = (float)vec32.dot(vec3);
                 float g = (float)(Math.acos((double)f) * 57.2957763671875) + 0.5F;
                 if (g < 0.0F || g > 10.0F) {
                     double d = livingEntity.getX() - this.dragon.head.getX();
                     double e = livingEntity.getZ() - this.dragon.head.getZ();
-                    double h = Mth.clamp(Mth.wrapDegrees(180.0 - Mth.atan2(d, e) * 57.2957763671875 - (double)this.dragon.yRot), -100.0, 100.0);
+                    double h = Mth.clamp(Mth.wrapDegrees(180.0 - Mth.atan2(d, e) * 57.2957763671875 - (double)this.dragon.getYRot()), -100.0, 100.0);
                     EnderDragon var10000 = this.dragon;
                     var10000.yRotA *= 0.8F;
                     float i = Mth.sqrt(d * d + e * e) + 1.0F;
@@ -47,8 +47,7 @@ public class DragonSittingScanningPhase extends AbstractDragonSittingPhase {
 
                     var10000 = this.dragon;
                     var10000.yRotA = (float)((double)var10000.yRotA + h * (double)(0.7F / i / j));
-                    var10000 = this.dragon;
-                    var10000.yRot += this.dragon.yRotA;
+                    this.dragon.setYRot(this.dragon.getYRot() + this.dragon.yRotA);
                 }
             }
         } else if (this.scanningTime >= 100) {

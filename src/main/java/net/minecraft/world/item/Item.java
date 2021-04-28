@@ -287,8 +287,8 @@ public class Item implements ItemLike {
     }
 
     protected static BlockHitResult getPlayerPOVHitResult(Level level, Player player, ClipContext.Fluid fluid) {
-        float f = player.xRot;
-        float g = player.yRot;
+        float f = player.getXRot();
+        float g = player.getYRot();
         Vec3 vec3 = player.getEyePosition();
         float h = Mth.cos(-g * 0.017453292F - 3.1415927F);
         float i = Mth.sin(-g * 0.017453292F - 3.1415927F);

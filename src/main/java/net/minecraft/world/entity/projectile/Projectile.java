@@ -110,10 +110,10 @@ public abstract class Projectile extends Entity {
         Vec3 vec3 = (new Vec3(d, e, f)).normalize().add(this.random.nextGaussian() * 0.007499999832361937 * (double)h, this.random.nextGaussian() * 0.007499999832361937 * (double)h, this.random.nextGaussian() * 0.007499999832361937 * (double)h).scale((double)g);
         this.setDeltaMovement(vec3);
         float i = Mth.sqrt(getHorizontalDistanceSqr(vec3));
-        this.yRot = (float)(Mth.atan2(vec3.x, vec3.z) * 57.2957763671875);
-        this.xRot = (float)(Mth.atan2(vec3.y, (double)i) * 57.2957763671875);
-        this.yRotO = this.yRot;
-        this.xRotO = this.xRot;
+        this.setYRot((float)(Mth.atan2(vec3.x, vec3.z) * 57.2957763671875));
+        this.setXRot((float)(Mth.atan2(vec3.y, (double)i) * 57.2957763671875));
+        this.yRotO = this.getYRot();
+        this.xRotO = this.getXRot();
     }
 
     public void shootFromRotation(Entity entity, float f, float g, float h, float i, float j) {
@@ -151,11 +151,11 @@ public abstract class Projectile extends Entity {
         this.setDeltaMovement(d, e, f);
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
             float g = Mth.sqrt(d * d + f * f);
-            this.xRot = (float)(Mth.atan2(e, (double)g) * 57.2957763671875);
-            this.yRot = (float)(Mth.atan2(d, f) * 57.2957763671875);
-            this.xRotO = this.xRot;
-            this.yRotO = this.yRot;
-            this.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
+            this.setXRot((float)(Mth.atan2(e, (double)g) * 57.2957763671875));
+            this.setYRot((float)(Mth.atan2(d, f) * 57.2957763671875));
+            this.xRotO = this.getXRot();
+            this.yRotO = this.getYRot();
+            this.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
         }
 
     }
@@ -172,8 +172,8 @@ public abstract class Projectile extends Entity {
     protected void updateRotation() {
         Vec3 vec3 = this.getDeltaMovement();
         float f = Mth.sqrt(getHorizontalDistanceSqr(vec3));
-        this.xRot = lerpRotation(this.xRotO, (float)(Mth.atan2(vec3.y, (double)f) * 57.2957763671875));
-        this.yRot = lerpRotation(this.yRotO, (float)(Mth.atan2(vec3.x, vec3.z) * 57.2957763671875));
+        this.setXRot(lerpRotation(this.xRotO, (float)(Mth.atan2(vec3.y, (double)f) * 57.2957763671875)));
+        this.setYRot(lerpRotation(this.yRotO, (float)(Mth.atan2(vec3.x, vec3.z) * 57.2957763671875)));
     }
 
     protected static float lerpRotation(float f, float g) {

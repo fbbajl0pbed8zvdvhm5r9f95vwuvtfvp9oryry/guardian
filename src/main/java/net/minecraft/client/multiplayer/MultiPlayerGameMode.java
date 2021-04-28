@@ -313,7 +313,7 @@ public class MultiPlayerGameMode {
             return InteractionResult.PASS;
         } else {
             this.ensureHasSentCarriedItem();
-            this.connection.send((Packet)(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.yRot, player.xRot, player.isOnGround())));
+            this.connection.send((Packet)(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), player.isOnGround())));
             this.connection.send((Packet)(new ServerboundUseItemPacket(interactionHand)));
             ItemStack itemStack = player.getItemInHand(interactionHand);
             if (player.getCooldowns().isOnCooldown(itemStack.getItem())) {

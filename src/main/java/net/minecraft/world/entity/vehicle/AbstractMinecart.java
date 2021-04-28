@@ -268,15 +268,15 @@ public abstract class AbstractMinecart extends Entity {
                 h = this.getX() + (this.lx - this.getX()) / (double)this.lSteps;
                 double e = this.getY() + (this.ly - this.getY()) / (double)this.lSteps;
                 double f = this.getZ() + (this.lz - this.getZ()) / (double)this.lSteps;
-                double g = Mth.wrapDegrees(this.lyr - (double)this.yRot);
-                this.yRot = (float)((double)this.yRot + g / (double)this.lSteps);
-                this.xRot = (float)((double)this.xRot + (this.lxr - (double)this.xRot) / (double)this.lSteps);
+                double g = Mth.wrapDegrees(this.lyr - (double)this.getYRot());
+                this.setYRot(this.getYRot() + (float)g / (float)this.lSteps);
+                this.setXRot(this.getXRot() + (float)(this.lxr - (double)this.getXRot()) / (float)this.lSteps);
                 --this.lSteps;
                 this.setPos(h, e, f);
-                this.setRot(this.yRot, this.xRot);
+                this.setRot(this.getYRot(), this.getXRot());
             } else {
                 this.reapplyPosition();
-                this.setRot(this.yRot, this.xRot);
+                this.setRot(this.getYRot(), this.getXRot());
             }
 
         } else {
@@ -304,23 +304,23 @@ public abstract class AbstractMinecart extends Entity {
             }
 
             this.checkInsideBlocks();
-            this.xRot = 0.0F;
+            this.setXRot(0.0F);
             double l = this.xo - this.getX();
             double m = this.zo - this.getZ();
             if (l * l + m * m > 0.001) {
-                this.yRot = (float)(Mth.atan2(m, l) * 180.0 / Math.PI);
+                this.setYRot((float)(Mth.atan2(m, l) * 180.0 / Math.PI));
                 if (this.flipped) {
-                    this.yRot += 180.0F;
+                    this.setYRot(this.getYRot() + 180.0F);
                 }
             }
 
-            double n = (double)Mth.wrapDegrees(this.yRot - this.yRotO);
+            double n = (double)Mth.wrapDegrees(this.getYRot() - this.yRotO);
             if (n < -170.0 || n >= 170.0) {
-                this.yRot += 180.0F;
+                this.setYRot(this.getYRot() + 180.0F);
                 this.flipped = !this.flipped;
             }
 
-            this.setRot(this.yRot, this.xRot);
+            this.setRot(this.getYRot(), this.getXRot());
             if (this.getMinecartType() == AbstractMinecart.Type.RIDEABLE && getHorizontalDistanceSqr(this.getDeltaMovement()) > 0.01) {
                 List<Entity> list = this.level.getEntities((Entity)this, this.getBoundingBox().inflate(0.20000000298023224, 0.0, 0.20000000298023224), EntitySelector.pushableBy(this));
                 if (!list.isEmpty()) {
@@ -693,7 +693,7 @@ public abstract class AbstractMinecart extends Entity {
                             double h = entity.getX() - this.getX();
                             double i = entity.getZ() - this.getZ();
                             Vec3 vec3 = (new Vec3(h, 0.0, i)).normalize();
-                            Vec3 vec32 = (new Vec3((double)Mth.cos(this.yRot * 0.017453292F), 0.0, (double)Mth.sin(this.yRot * 0.017453292F))).normalize();
+                            Vec3 vec32 = (new Vec3((double)Mth.cos(this.getYRot() * 0.017453292F), 0.0, (double)Mth.sin(this.getYRot() * 0.017453292F))).normalize();
                             double j = Math.abs(vec3.dot(vec32));
                             if (j < 0.800000011920929) {
                                 return;

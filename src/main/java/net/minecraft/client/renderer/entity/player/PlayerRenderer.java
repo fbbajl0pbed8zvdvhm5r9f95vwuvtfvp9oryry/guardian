@@ -190,7 +190,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             n = (float)abstractClientPlayer.getFallFlyingTicks() + h;
             k = Mth.clamp(n * n / 100.0F, 0.0F, 1.0F);
             if (!abstractClientPlayer.isAutoSpinAttack()) {
-                poseStack.mulPose(Vector3f.XP.rotationDegrees(k * (-90.0F - abstractClientPlayer.xRot)));
+                poseStack.mulPose(Vector3f.XP.rotationDegrees(k * (-90.0F - abstractClientPlayer.getXRot())));
             }
 
             Vec3 vec3 = abstractClientPlayer.getViewVector(h);
@@ -204,7 +204,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             }
         } else if (i > 0.0F) {
             super.setupRotations(abstractClientPlayer, poseStack, f, g, h);
-            n = abstractClientPlayer.isInWater() ? -90.0F - abstractClientPlayer.xRot : -90.0F;
+            n = abstractClientPlayer.isInWater() ? -90.0F - abstractClientPlayer.getXRot() : -90.0F;
             k = Mth.lerp(i, 0.0F, n);
             poseStack.mulPose(Vector3f.XP.rotationDegrees(k));
             if (abstractClientPlayer.isVisuallySwimming()) {

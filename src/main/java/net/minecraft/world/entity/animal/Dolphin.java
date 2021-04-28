@@ -88,7 +88,7 @@ public class Dolphin extends WaterAnimal {
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
         this.setAirSupply(this.getMaxAirSupply());
-        this.xRot = 0.0F;
+        this.setXRot(0.0F);
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
     }
 
@@ -245,7 +245,7 @@ public class Dolphin extends WaterAnimal {
 
                 if (this.onGround) {
                     this.setDeltaMovement(this.getDeltaMovement().add((double)((this.random.nextFloat() * 2.0F - 1.0F) * 0.2F), 0.5, (double)((this.random.nextFloat() * 2.0F - 1.0F) * 0.2F)));
-                    this.yRot = this.random.nextFloat() * 360.0F;
+                    this.setYRot(this.random.nextFloat() * 360.0F);
                     this.onGround = false;
                     this.hasImpulse = true;
                 }
@@ -253,8 +253,8 @@ public class Dolphin extends WaterAnimal {
 
             if (this.level.isClientSide && this.isInWater() && this.getDeltaMovement().lengthSqr() > 0.03) {
                 Vec3 vec3 = this.getViewVector(0.0F);
-                float f = Mth.cos(this.yRot * 0.017453292F) * 0.3F;
-                float g = Mth.sin(this.yRot * 0.017453292F) * 0.3F;
+                float f = Mth.cos(this.getYRot() * 0.017453292F) * 0.3F;
+                float g = Mth.sin(this.getYRot() * 0.017453292F) * 0.3F;
                 float h = 1.2F - this.random.nextFloat() * 0.7F;
 
                 for(int i = 0; i < 2; ++i) {
@@ -557,7 +557,7 @@ public class Dolphin extends WaterAnimal {
                 float f = 0.3F;
                 float g = Dolphin.this.random.nextFloat() * 6.2831855F;
                 float h = 0.02F * Dolphin.this.random.nextFloat();
-                itemEntity.setDeltaMovement((double)(0.3F * -Mth.sin(Dolphin.this.yRot * 0.017453292F) * Mth.cos(Dolphin.this.xRot * 0.017453292F) + Mth.cos(g) * h), (double)(0.3F * Mth.sin(Dolphin.this.xRot * 0.017453292F) * 1.5F), (double)(0.3F * Mth.cos(Dolphin.this.yRot * 0.017453292F) * Mth.cos(Dolphin.this.xRot * 0.017453292F) + Mth.sin(g) * h));
+                itemEntity.setDeltaMovement((double)(0.3F * -Mth.sin(Dolphin.this.getYRot() * 0.017453292F) * Mth.cos(Dolphin.this.getXRot() * 0.017453292F) + Mth.cos(g) * h), (double)(0.3F * Mth.sin(Dolphin.this.getXRot() * 0.017453292F) * 1.5F), (double)(0.3F * Mth.cos(Dolphin.this.getYRot() * 0.017453292F) * Mth.cos(Dolphin.this.getXRot() * 0.017453292F) + Mth.sin(g) * h));
                 Dolphin.this.level.addFreshEntity(itemEntity);
             }
         }

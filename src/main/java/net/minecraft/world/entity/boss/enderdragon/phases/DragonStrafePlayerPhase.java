@@ -54,7 +54,7 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
                 if (this.dragon.canSee(this.attackTarget)) {
                     ++this.fireballCharge;
                     Vec3 vec3 = (new Vec3(this.attackTarget.getX() - this.dragon.getX(), 0.0, this.attackTarget.getZ() - this.dragon.getZ())).normalize();
-                    Vec3 vec32 = (new Vec3((double)Mth.sin(this.dragon.yRot * 0.017453292F), 0.0, (double)(-Mth.cos(this.dragon.yRot * 0.017453292F)))).normalize();
+                    Vec3 vec32 = (new Vec3((double)Mth.sin(this.dragon.getYRot() * 0.017453292F), 0.0, (double)(-Mth.cos(this.dragon.getYRot() * 0.017453292F)))).normalize();
                     float l = (float)vec32.dot(vec3);
                     float m = (float)(Math.acos((double)l) * 57.2957763671875);
                     m += 0.5F;

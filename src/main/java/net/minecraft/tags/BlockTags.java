@@ -111,6 +111,7 @@ public final class BlockTags {
     public static final Tag.Named<Block> CAVE_VINES;
     public static final Tag.Named<Block> MOSS_REPLACEABLE;
     public static final Tag.Named<Block> LUSH_GROUND_REPLACEABLE;
+    public static final Tag.Named<Block> SMALL_DRIPLEAF_PLACEABLE;
     public static final Tag.Named<Block> SNOW;
 
     private BlockTags() {
@@ -232,6 +233,7 @@ public final class BlockTags {
         CAVE_VINES = bind("cave_vines");
         MOSS_REPLACEABLE = bind("moss_replaceable");
         LUSH_GROUND_REPLACEABLE = bind("lush_ground_replaceable");
+        SMALL_DRIPLEAF_PLACEABLE = bind("small_dripleaf_placeable");
         SNOW = bind("snow");
     }
 }

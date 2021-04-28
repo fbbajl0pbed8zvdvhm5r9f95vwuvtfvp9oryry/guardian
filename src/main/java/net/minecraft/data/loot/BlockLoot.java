@@ -163,6 +163,10 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         return LootTable.lootTable().withPool((LootPool.Builder)applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(block).apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY)).apply(CopyNbtFunction.copyData((NbtProvider)ContextNbtProvider.BLOCK_ENTITY).copy("Lock", "BlockEntityTag.Lock").copy("LootTable", "BlockEntityTag.LootTable").copy("LootTableSeed", "BlockEntityTag.LootTableSeed")).apply(SetContainerContents.setContents().withEntry(DynamicLoot.dynamicEntry(ShulkerBoxBlock.CONTENTS))))));
     }
 
+    private static LootTable.Builder createCopperOreDrops(Block block) {
+        return createSilkTouchDispatchTable(block, (LootPoolEntryContainer.Builder)applyExplosionDecay(block, LootItem.lootTableItem(Items.RAW_COPPER).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));
+    }
+
     private static LootTable.Builder createLapisOreDrops(Block block) {
         return createSilkTouchDispatchTable(block, (LootPoolEntryContainer.Builder)applyExplosionDecay(block, LootItem.lootTableItem(Items.LAPIS_LAZULI).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 9.0F))).apply(ApplyBonusCount.addOreBonusCount(Enchantments.BLOCK_FORTUNE))));
     }
@@ -1061,12 +1065,8 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.DEEPSLATE_DIAMOND_ORE, (blockx) -> {
             return createOreDrop(blockx, Items.DIAMOND);
         });
-        this.add(Blocks.COPPER_ORE, (blockx) -> {
-            return createOreDrop(blockx, Items.RAW_COPPER);
-        });
-        this.add(Blocks.DEEPSLATE_COPPER_ORE, (blockx) -> {
-            return createOreDrop(blockx, Items.RAW_COPPER);
-        });
+        this.add(Blocks.COPPER_ORE, BlockLoot::createCopperOreDrops);
+        this.add(Blocks.DEEPSLATE_COPPER_ORE, BlockLoot::createCopperOreDrops);
         this.add(Blocks.IRON_ORE, (blockx) -> {
             return createOreDrop(blockx, Items.RAW_IRON);
         });

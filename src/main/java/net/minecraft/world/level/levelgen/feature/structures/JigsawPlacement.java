@@ -279,10 +279,10 @@ public class JigsawPlacement {
                                         }
                                     }
                                 } else {
-                                    JigsawPlacement.LOGGER.warn((String)"Empty or none existent fallback pool: {}", (Object)resourceLocation2);
+                                    JigsawPlacement.LOGGER.warn((String)"Empty or non-existent fallback pool: {}", (Object)resourceLocation2);
                                 }
                             } else {
-                                JigsawPlacement.LOGGER.warn((String)"Empty or none existent pool: {}", (Object)resourceLocation);
+                                JigsawPlacement.LOGGER.warn((String)"Empty or non-existent pool: {}", (Object)resourceLocation);
                             }
                         }
 

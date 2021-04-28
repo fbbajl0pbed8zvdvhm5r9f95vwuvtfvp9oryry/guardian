@@ -123,7 +123,7 @@ public abstract class BaseSpawner {
                     double f = j >= 3 ? listTag.getDouble(2) : (double)blockPos.getZ() + (serverLevel.random.nextDouble() - serverLevel.random.nextDouble()) * (double)this.spawnRange + 0.5;
                     if (serverLevel.noCollision(((EntityType)optional.get()).getAABB(d, e, f)) && SpawnPlacements.checkSpawnRules((EntityType)optional.get(), serverLevel, MobSpawnType.SPAWNER, new BlockPos(d, e, f), serverLevel.getRandom())) {
                         Entity entity = EntityType.loadEntityRecursive(compoundTag, serverLevel, (entityx) -> {
-                            entityx.moveTo(d, e, f, entityx.yRot, entityx.xRot);
+                            entityx.moveTo(d, e, f, entityx.getYRot(), entityx.getXRot());
                             return entityx;
                         });
                         if (entity == null) {

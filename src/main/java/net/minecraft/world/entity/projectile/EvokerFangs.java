@@ -38,7 +38,7 @@ public class EvokerFangs extends Entity {
         this(EntityType.EVOKER_FANGS, level);
         this.warmupDelayTicks = i;
         this.setOwner(livingEntity);
-        this.yRot = g * 57.295776F;
+        this.setYRot(g * 57.295776F);
         this.setPos(d, e, f);
     }
 

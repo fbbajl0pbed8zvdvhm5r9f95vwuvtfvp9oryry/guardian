@@ -93,7 +93,7 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             int db = true;
 
             for(int eb = 0; eb <= 16; ++eb) {
-                stringVertex(ab, bb, cb, vertexConsumer2, pose2, fraction(eb, 16), fraction(eb + 1, 17));
+                stringVertex(ab, bb, cb, vertexConsumer2, pose2, fraction(eb, 16), fraction(eb + 1, 16));
             }
 
             poseStack.popPose();

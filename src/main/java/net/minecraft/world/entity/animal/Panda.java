@@ -357,7 +357,7 @@ public class Panda extends Animal {
         }
 
         if (this.isSitting()) {
-            this.xRot = 0.0F;
+            this.setXRot(0.0F);
         }
 
         this.updateSitAmount();
@@ -404,8 +404,8 @@ public class Panda extends Animal {
 
             for(int i = 0; i < 6; ++i) {
                 Vec3 vec3 = new Vec3(((double)this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, ((double)this.random.nextFloat() - 0.5) * 0.1);
-                vec3 = vec3.xRot(-this.xRot * 0.017453292F);
-                vec3 = vec3.yRot(-this.yRot * 0.017453292F);
+                vec3 = vec3.xRot(-this.getXRot() * 0.017453292F);
+                vec3 = vec3.yRot(-this.getYRot() * 0.017453292F);
                 double d = (double)(-this.random.nextFloat()) * 0.6 - 0.3;
                 Vec3 vec32 = new Vec3(((double)this.random.nextFloat() - 0.5) * 0.8, d, 1.0 + ((double)this.random.nextFloat() - 0.5) * 0.4);
                 vec32 = vec32.yRot(-this.yBodyRot * 0.017453292F);
@@ -466,7 +466,7 @@ public class Panda extends Animal {
             if (!this.level.isClientSide) {
                 Vec3 vec3 = this.getDeltaMovement();
                 if (this.rollCounter == 1) {
-                    float f = this.yRot * 0.017453292F;
+                    float f = this.getYRot() * 0.017453292F;
                     float g = this.isBaby() ? 0.1F : 0.2F;
                     this.rollDelta = new Vec3(vec3.x + (double)(-Mth.sin(f) * g), 0.0, vec3.z + (double)(Mth.cos(f) * g));
                     this.setDeltaMovement(this.rollDelta.add(0.0, 0.27, 0.0));
@@ -922,7 +922,7 @@ public class Panda extends Animal {
                 if (!this.panda.canPerformAction()) {
                     return false;
                 } else {
-                    float f = this.panda.yRot * 0.017453292F;
+                    float f = this.panda.getYRot() * 0.017453292F;
                     int i = 0;
                     int j = 0;
                     float g = -Mth.sin(f);

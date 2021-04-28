@@ -149,9 +149,9 @@ public class Bat extends AmbientCreature {
             Vec3 vec32 = vec3.add((Math.signum(d) * 0.5 - vec3.x) * 0.10000000149011612, (Math.signum(e) * 0.699999988079071 - vec3.y) * 0.10000000149011612, (Math.signum(f) * 0.5 - vec3.z) * 0.10000000149011612);
             this.setDeltaMovement(vec32);
             float g = (float)(Mth.atan2(vec32.z, vec32.x) * 57.2957763671875) - 90.0F;
-            float h = Mth.wrapDegrees(g - this.yRot);
+            float h = Mth.wrapDegrees(g - this.getYRot());
             this.zza = 0.5F;
-            this.yRot += h;
+            this.setYRot(this.getYRot() + h);
             if (this.random.nextInt(100) == 0 && this.level.getBlockState(blockPos2).isRedstoneConductor(this.level, blockPos2)) {
                 this.setResting(true);
             }

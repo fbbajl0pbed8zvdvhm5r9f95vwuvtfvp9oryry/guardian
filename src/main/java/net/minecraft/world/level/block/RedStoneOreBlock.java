@@ -34,9 +34,9 @@ public class RedStoneOreBlock extends Block {
         super.attack(blockState, level, blockPos, player);
     }
 
-    public void stepOn(Level level, BlockPos blockPos, Entity entity) {
-        interact(level.getBlockState(blockPos), level, blockPos);
-        super.stepOn(level, blockPos, entity);
+    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
+        interact(blockState, level, blockPos);
+        super.stepOn(level, blockPos, blockState, entity);
     }
 
     public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {

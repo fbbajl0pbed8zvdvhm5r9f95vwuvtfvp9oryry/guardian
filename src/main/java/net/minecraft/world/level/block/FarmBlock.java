@@ -81,12 +81,12 @@ public class FarmBlock extends Block {
 
     }
 
-    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
         if (!level.isClientSide && level.random.nextFloat() < f - 0.5F && entity instanceof LivingEntity && (entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512F) {
-            turnToDirt(level.getBlockState(blockPos), level, blockPos);
+            turnToDirt(blockState, level, blockPos);
         }
 
-        super.fallOn(level, blockPos, entity, f);
+        super.fallOn(level, blockState, blockPos, entity, f);
     }
 
     public static void turnToDirt(BlockState blockState, Level level, BlockPos blockPos) {

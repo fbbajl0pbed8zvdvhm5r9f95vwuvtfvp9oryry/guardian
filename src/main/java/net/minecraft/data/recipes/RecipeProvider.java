@@ -433,18 +433,9 @@ public class RecipeProvider implements DataProvider {
         ShapedRecipeBuilder.shaped(Blocks.LOOM).define('#', (Tag)ItemTags.PLANKS).define('@', (ItemLike)Items.STRING).pattern("@@").pattern("##").unlockedBy("has_string", has((ItemLike)Items.STRING)).save(consumer);
         chiseledBuilder(Blocks.CHISELED_RED_SANDSTONE, Ingredient.of(Blocks.RED_SANDSTONE_SLAB)).unlockedBy("has_red_sandstone", has((ItemLike)Blocks.RED_SANDSTONE)).unlockedBy("has_chiseled_red_sandstone", has((ItemLike)Blocks.CHISELED_RED_SANDSTONE)).unlockedBy("has_cut_red_sandstone", has((ItemLike)Blocks.CUT_RED_SANDSTONE)).save(consumer);
         chiseled(consumer, Blocks.CHISELED_SANDSTONE, Blocks.SANDSTONE_SLAB);
-        ShapedRecipeBuilder.shaped(Blocks.COPPER_BLOCK).define('#', (ItemLike)Items.COPPER_INGOT).pattern("##").pattern("##").unlockedBy("has_copper_ingot", has((ItemLike)Items.COPPER_INGOT)).save(consumer);
-        ShapelessRecipeBuilder.shapeless(Items.COPPER_INGOT, 4).requires((ItemLike)Blocks.COPPER_BLOCK).group(getItemName(Items.COPPER_INGOT)).unlockedBy(getHasName(Blocks.COPPER_BLOCK), has((ItemLike)Blocks.COPPER_BLOCK)).save(consumer, getConversionRecipeName(Items.COPPER_INGOT, Blocks.COPPER_BLOCK));
-        ShapelessRecipeBuilder.shapeless(Items.COPPER_INGOT, 4).requires((ItemLike)Blocks.WAXED_COPPER_BLOCK).group(getItemName(Items.COPPER_INGOT)).unlockedBy(getHasName(Blocks.WAXED_COPPER_BLOCK), has((ItemLike)Blocks.WAXED_COPPER_BLOCK)).save(consumer, getConversionRecipeName(Items.COPPER_INGOT, Blocks.WAXED_COPPER_BLOCK));
-        cut(consumer, Blocks.CUT_COPPER, Blocks.COPPER_BLOCK);
-        cut(consumer, Blocks.EXPOSED_CUT_COPPER, Blocks.EXPOSED_COPPER);
-        cut(consumer, Blocks.WEATHERED_CUT_COPPER, Blocks.WEATHERED_COPPER);
-        cut(consumer, Blocks.OXIDIZED_CUT_COPPER, Blocks.OXIDIZED_COPPER);
+        nineBlockStorageRecipes(consumer, Items.COPPER_INGOT, Items.COPPER_BLOCK);
+        ShapelessRecipeBuilder.shapeless(Items.COPPER_INGOT, 9).requires((ItemLike)Blocks.WAXED_COPPER_BLOCK).group(getItemName(Items.COPPER_INGOT)).unlockedBy(getHasName(Blocks.WAXED_COPPER_BLOCK), has((ItemLike)Blocks.WAXED_COPPER_BLOCK)).save(consumer, getConversionRecipeName(Items.COPPER_INGOT, Blocks.WAXED_COPPER_BLOCK));
         waxRecipes(consumer);
-        cut(consumer, Blocks.WAXED_CUT_COPPER, Blocks.WAXED_COPPER_BLOCK);
-        cut(consumer, Blocks.WAXED_EXPOSED_CUT_COPPER, Blocks.WAXED_EXPOSED_COPPER);
-        cut(consumer, Blocks.WAXED_WEATHERED_CUT_COPPER, Blocks.WAXED_WEATHERED_COPPER);
-        cut(consumer, Blocks.WAXED_OXIDIZED_CUT_COPPER, Blocks.WAXED_OXIDIZED_COPPER);
         ShapelessRecipeBuilder.shapeless(Items.CYAN_DYE, 2).requires((ItemLike)Items.BLUE_DYE).requires((ItemLike)Items.GREEN_DYE).unlockedBy("has_green_dye", has((ItemLike)Items.GREEN_DYE)).unlockedBy("has_blue_dye", has((ItemLike)Items.BLUE_DYE)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.DARK_PRISMARINE).define('S', (ItemLike)Items.PRISMARINE_SHARD).define('I', (ItemLike)Items.BLACK_DYE).pattern("SSS").pattern("SIS").pattern("SSS").unlockedBy("has_prismarine_shard", has((ItemLike)Items.PRISMARINE_SHARD)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.DAYLIGHT_DETECTOR).define('Q', (ItemLike)Items.QUARTZ).define('G', (ItemLike)Blocks.GLASS).define('W', Ingredient.of((Tag)ItemTags.WOODEN_SLABS)).pattern("GGG").pattern("QQQ").pattern("WWW").unlockedBy("has_quartz", has((ItemLike)Items.QUARTZ)).save(consumer);
@@ -556,10 +547,10 @@ public class RecipeProvider implements DataProvider {
         ShapedRecipeBuilder.shaped(Blocks.MELON).define('M', (ItemLike)Items.MELON_SLICE).pattern("MMM").pattern("MMM").pattern("MMM").unlockedBy("has_melon", has((ItemLike)Items.MELON_SLICE)).save(consumer);
         ShapelessRecipeBuilder.shapeless(Items.MELON_SEEDS).requires((ItemLike)Items.MELON_SLICE).unlockedBy("has_melon", has((ItemLike)Items.MELON_SLICE)).save(consumer);
         ShapedRecipeBuilder.shaped(Items.MINECART).define('#', (ItemLike)Items.IRON_INGOT).pattern("# #").pattern("###").unlockedBy("has_iron_ingot", has((ItemLike)Items.IRON_INGOT)).save(consumer);
-        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_COBBLESTONE).requires((ItemLike)Blocks.COBBLESTONE).requires((ItemLike)Blocks.VINE).unlockedBy("has_vine", has((ItemLike)Blocks.VINE)).save(consumer, getConversionRecipeName(Blocks.MOSSY_COBBLESTONE, Blocks.VINE));
-        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_STONE_BRICKS).requires((ItemLike)Blocks.STONE_BRICKS).requires((ItemLike)Blocks.VINE).unlockedBy("has_mossy_cobblestone", has((ItemLike)Blocks.MOSSY_COBBLESTONE)).save(consumer, getConversionRecipeName(Blocks.MOSSY_STONE_BRICKS, Blocks.VINE));
-        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_COBBLESTONE).requires((ItemLike)Blocks.COBBLESTONE).requires((ItemLike)Blocks.MOSS_BLOCK).unlockedBy("has_moss_block", has((ItemLike)Blocks.MOSS_BLOCK)).save(consumer, getConversionRecipeName(Blocks.MOSSY_COBBLESTONE, Blocks.MOSS_BLOCK));
-        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_STONE_BRICKS).requires((ItemLike)Blocks.STONE_BRICKS).requires((ItemLike)Blocks.MOSS_BLOCK).unlockedBy("has_mossy_cobblestone", has((ItemLike)Blocks.MOSSY_COBBLESTONE)).save(consumer, getConversionRecipeName(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSS_BLOCK));
+        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_COBBLESTONE).requires((ItemLike)Blocks.COBBLESTONE).requires((ItemLike)Blocks.VINE).group("mossy_cobblestone").unlockedBy("has_vine", has((ItemLike)Blocks.VINE)).save(consumer, getConversionRecipeName(Blocks.MOSSY_COBBLESTONE, Blocks.VINE));
+        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_STONE_BRICKS).requires((ItemLike)Blocks.STONE_BRICKS).requires((ItemLike)Blocks.VINE).group("mossy_stone_bricks").unlockedBy("has_vine", has((ItemLike)Blocks.VINE)).save(consumer, getConversionRecipeName(Blocks.MOSSY_STONE_BRICKS, Blocks.VINE));
+        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_COBBLESTONE).requires((ItemLike)Blocks.COBBLESTONE).requires((ItemLike)Blocks.MOSS_BLOCK).group("mossy_cobblestone").unlockedBy("has_moss_block", has((ItemLike)Blocks.MOSS_BLOCK)).save(consumer, getConversionRecipeName(Blocks.MOSSY_COBBLESTONE, Blocks.MOSS_BLOCK));
+        ShapelessRecipeBuilder.shapeless(Blocks.MOSSY_STONE_BRICKS).requires((ItemLike)Blocks.STONE_BRICKS).requires((ItemLike)Blocks.MOSS_BLOCK).group("mossy_stone_bricks").unlockedBy("has_moss_block", has((ItemLike)Blocks.MOSS_BLOCK)).save(consumer, getConversionRecipeName(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSS_BLOCK));
         ShapelessRecipeBuilder.shapeless(Items.MUSHROOM_STEW).requires((ItemLike)Blocks.BROWN_MUSHROOM).requires((ItemLike)Blocks.RED_MUSHROOM).requires((ItemLike)Items.BOWL).unlockedBy("has_mushroom_stew", has((ItemLike)Items.MUSHROOM_STEW)).unlockedBy("has_bowl", has((ItemLike)Items.BOWL)).unlockedBy("has_brown_mushroom", has((ItemLike)Blocks.BROWN_MUSHROOM)).unlockedBy("has_red_mushroom", has((ItemLike)Blocks.RED_MUSHROOM)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.NETHER_BRICKS).define('N', (ItemLike)Items.NETHER_BRICK).pattern("NN").pattern("NN").unlockedBy("has_netherbrick", has((ItemLike)Items.NETHER_BRICK)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.NETHER_WART_BLOCK).define('#', (ItemLike)Items.NETHER_WART).pattern("###").pattern("###").pattern("###").unlockedBy("has_nether_wart", has((ItemLike)Items.NETHER_WART)).save(consumer);
@@ -707,14 +698,14 @@ public class RecipeProvider implements DataProvider {
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.MUTTON), Items.COOKED_MUTTON, 0.35F, 200).unlockedBy("has_mutton", has((ItemLike)Items.MUTTON)).save(consumer);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.PORKCHOP), Items.COOKED_PORKCHOP, 0.35F, 200).unlockedBy("has_porkchop", has((ItemLike)Items.PORKCHOP)).save(consumer);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.RABBIT), Items.COOKED_RABBIT, 0.35F, 200).unlockedBy("has_rabbit", has((ItemLike)Items.RABBIT)).save(consumer);
-        oreSmelting(consumer, COAL_SMELTABLES, Items.COAL, 0.1F, 200);
-        oreSmelting(consumer, IRON_SMELTABLES, Items.IRON_INGOT, 0.7F, 200);
-        oreSmelting(consumer, COPPER_SMELTABLES, Items.COPPER_INGOT, 0.7F, 200);
-        oreSmelting(consumer, GOLD_SMELTABLES, Items.GOLD_INGOT, 1.0F, 200);
-        oreSmelting(consumer, DIAMOND_SMELTABLES, Items.DIAMOND, 1.0F, 200);
-        oreSmelting(consumer, LAPIS_SMELTABLES, Items.LAPIS_LAZULI, 0.2F, 200);
-        oreSmelting(consumer, REDSTONE_SMELTABLES, Items.REDSTONE, 0.7F, 200);
-        oreSmelting(consumer, EMERALD_SMELTABLES, Items.EMERALD, 1.0F, 200);
+        oreSmelting(consumer, COAL_SMELTABLES, Items.COAL, 0.1F, 200, "coal");
+        oreSmelting(consumer, IRON_SMELTABLES, Items.IRON_INGOT, 0.7F, 200, "iron_ingot");
+        oreSmelting(consumer, COPPER_SMELTABLES, Items.COPPER_INGOT, 0.7F, 200, "copper_ingot");
+        oreSmelting(consumer, GOLD_SMELTABLES, Items.GOLD_INGOT, 1.0F, 200, "gold_ingot");
+        oreSmelting(consumer, DIAMOND_SMELTABLES, Items.DIAMOND, 1.0F, 200, "diamond");
+        oreSmelting(consumer, LAPIS_SMELTABLES, Items.LAPIS_LAZULI, 0.2F, 200, "lapus_lazuli");
+        oreSmelting(consumer, REDSTONE_SMELTABLES, Items.REDSTONE, 0.7F, 200, "redstone");
+        oreSmelting(consumer, EMERALD_SMELTABLES, Items.EMERALD, 1.0F, 200, "emerald");
         nineBlockStorageRecipes(consumer, Items.RAW_IRON, Items.RAW_IRON_BLOCK);
         nineBlockStorageRecipes(consumer, Items.RAW_COPPER, Items.RAW_COPPER_BLOCK);
         nineBlockStorageRecipes(consumer, Items.RAW_GOLD, Items.RAW_GOLD_BLOCK);
@@ -752,14 +743,14 @@ public class RecipeProvider implements DataProvider {
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.ANCIENT_DEBRIS), Items.NETHERITE_SCRAP, 2.0F, 200).unlockedBy("has_ancient_debris", has((ItemLike)Blocks.ANCIENT_DEBRIS)).save(consumer);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.BASALT), Blocks.SMOOTH_BASALT, 0.1F, 200).unlockedBy("has_basalt", has((ItemLike)Blocks.BASALT)).save(consumer);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.COBBLED_DEEPSLATE), Blocks.DEEPSLATE, 0.1F, 200).unlockedBy("has_cobbled_deepslate", has((ItemLike)Blocks.COBBLED_DEEPSLATE)).save(consumer);
-        oreBlasting(consumer, COAL_SMELTABLES, Items.COAL, 0.1F, 100);
-        oreBlasting(consumer, IRON_SMELTABLES, Items.IRON_INGOT, 0.7F, 100);
-        oreBlasting(consumer, COPPER_SMELTABLES, Items.COPPER_INGOT, 0.7F, 100);
-        oreBlasting(consumer, GOLD_SMELTABLES, Items.GOLD_INGOT, 1.0F, 100);
-        oreBlasting(consumer, DIAMOND_SMELTABLES, Items.DIAMOND, 1.0F, 100);
-        oreBlasting(consumer, LAPIS_SMELTABLES, Items.LAPIS_LAZULI, 0.2F, 100);
-        oreBlasting(consumer, REDSTONE_SMELTABLES, Items.REDSTONE, 0.7F, 100);
-        oreBlasting(consumer, EMERALD_SMELTABLES, Items.EMERALD, 1.0F, 100);
+        oreBlasting(consumer, COAL_SMELTABLES, Items.COAL, 0.1F, 100, "coal");
+        oreBlasting(consumer, IRON_SMELTABLES, Items.IRON_INGOT, 0.7F, 100, "iron_ingot");
+        oreBlasting(consumer, COPPER_SMELTABLES, Items.COPPER_INGOT, 0.7F, 100, "copper_ingot");
+        oreBlasting(consumer, GOLD_SMELTABLES, Items.GOLD_INGOT, 1.0F, 100, "gold_ingot");
+        oreBlasting(consumer, DIAMOND_SMELTABLES, Items.DIAMOND, 1.0F, 100, "diamond");
+        oreBlasting(consumer, LAPIS_SMELTABLES, Items.LAPIS_LAZULI, 0.2F, 100, "lapus_lazuli");
+        oreBlasting(consumer, REDSTONE_SMELTABLES, Items.REDSTONE, 0.7F, 100, "redstone");
+        oreBlasting(consumer, EMERALD_SMELTABLES, Items.EMERALD, 1.0F, 100, "emerald");
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(Blocks.NETHER_QUARTZ_ORE), Items.QUARTZ, 0.2F, 100).unlockedBy("has_nether_quartz_ore", has((ItemLike)Blocks.NETHER_QUARTZ_ORE)).save(consumer, getBlastingRecipeName(Items.QUARTZ));
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(Items.GOLDEN_PICKAXE, Items.GOLDEN_SHOVEL, Items.GOLDEN_AXE, Items.GOLDEN_HOE, Items.GOLDEN_SWORD, Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS, Items.GOLDEN_HORSE_ARMOR), Items.GOLD_NUGGET, 0.1F, 100).unlockedBy("has_golden_pickaxe", has((ItemLike)Items.GOLDEN_PICKAXE)).unlockedBy("has_golden_shovel", has((ItemLike)Items.GOLDEN_SHOVEL)).unlockedBy("has_golden_axe", has((ItemLike)Items.GOLDEN_AXE)).unlockedBy("has_golden_hoe", has((ItemLike)Items.GOLDEN_HOE)).unlockedBy("has_golden_sword", has((ItemLike)Items.GOLDEN_SWORD)).unlockedBy("has_golden_helmet", has((ItemLike)Items.GOLDEN_HELMET)).unlockedBy("has_golden_chestplate", has((ItemLike)Items.GOLDEN_CHESTPLATE)).unlockedBy("has_golden_leggings", has((ItemLike)Items.GOLDEN_LEGGINGS)).unlockedBy("has_golden_boots", has((ItemLike)Items.GOLDEN_BOOTS)).unlockedBy("has_golden_horse_armor", has((ItemLike)Items.GOLDEN_HORSE_ARMOR)).save(consumer, getBlastingRecipeName(Items.GOLD_NUGGET));
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(Items.IRON_PICKAXE, Items.IRON_SHOVEL, Items.IRON_AXE, Items.IRON_HOE, Items.IRON_SWORD, Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.IRON_HORSE_ARMOR, Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS), Items.IRON_NUGGET, 0.1F, 100).unlockedBy("has_iron_pickaxe", has((ItemLike)Items.IRON_PICKAXE)).unlockedBy("has_iron_shovel", has((ItemLike)Items.IRON_SHOVEL)).unlockedBy("has_iron_axe", has((ItemLike)Items.IRON_AXE)).unlockedBy("has_iron_hoe", has((ItemLike)Items.IRON_HOE)).unlockedBy("has_iron_sword", has((ItemLike)Items.IRON_SWORD)).unlockedBy("has_iron_helmet", has((ItemLike)Items.IRON_HELMET)).unlockedBy("has_iron_chestplate", has((ItemLike)Items.IRON_CHESTPLATE)).unlockedBy("has_iron_leggings", has((ItemLike)Items.IRON_LEGGINGS)).unlockedBy("has_iron_boots", has((ItemLike)Items.IRON_BOOTS)).unlockedBy("has_iron_horse_armor", has((ItemLike)Items.IRON_HORSE_ARMOR)).unlockedBy("has_chainmail_helmet", has((ItemLike)Items.CHAINMAIL_HELMET)).unlockedBy("has_chainmail_chestplate", has((ItemLike)Items.CHAINMAIL_CHESTPLATE)).unlockedBy("has_chainmail_leggings", has((ItemLike)Items.CHAINMAIL_LEGGINGS)).unlockedBy("has_chainmail_boots", has((ItemLike)Items.CHAINMAIL_BOOTS)).save(consumer, getBlastingRecipeName(Items.IRON_NUGGET));
@@ -983,20 +974,20 @@ public class RecipeProvider implements DataProvider {
         ShapelessRecipeBuilder.shapeless(itemLike, i).requires(itemLike2).group(string).unlockedBy(getHasName(itemLike2), has(itemLike2)).save(consumer, getConversionRecipeName(itemLike, itemLike2));
     }
 
-    private static void oreSmelting(Consumer<FinishedRecipe> consumer, List<ItemLike> list, ItemLike itemLike, float f, int i) {
-        oreCooking(consumer, RecipeSerializer.SMELTING_RECIPE, list, itemLike, f, i, "_from_smelting");
+    private static void oreSmelting(Consumer<FinishedRecipe> consumer, List<ItemLike> list, ItemLike itemLike, float f, int i, String string) {
+        oreCooking(consumer, RecipeSerializer.SMELTING_RECIPE, list, itemLike, f, i, string, "_from_smelting");
     }
 
-    private static void oreBlasting(Consumer<FinishedRecipe> consumer, List<ItemLike> list, ItemLike itemLike, float f, int i) {
-        oreCooking(consumer, RecipeSerializer.BLASTING_RECIPE, list, itemLike, f, i, "_from_blasting");
+    private static void oreBlasting(Consumer<FinishedRecipe> consumer, List<ItemLike> list, ItemLike itemLike, float f, int i, String string) {
+        oreCooking(consumer, RecipeSerializer.BLASTING_RECIPE, list, itemLike, f, i, string, "_from_blasting");
     }
 
-    private static void oreCooking(Consumer<FinishedRecipe> consumer, SimpleCookingSerializer<?> simpleCookingSerializer, List<ItemLike> list, ItemLike itemLike, float f, int i, String string) {
-        Iterator var7 = list.iterator();
+    private static void oreCooking(Consumer<FinishedRecipe> consumer, SimpleCookingSerializer<?> simpleCookingSerializer, List<ItemLike> list, ItemLike itemLike, float f, int i, String string, String string2) {
+        Iterator var8 = list.iterator();
 
-        while(var7.hasNext()) {
-            ItemLike itemLike2 = (ItemLike)var7.next();
-            SimpleCookingRecipeBuilder.cooking(Ingredient.of(itemLike2), itemLike, f, i, simpleCookingSerializer).unlockedBy(getHasName(itemLike2), has(itemLike2)).save(consumer, getItemName(itemLike) + string + "_" + getItemName(itemLike2));
+        while(var8.hasNext()) {
+            ItemLike itemLike2 = (ItemLike)var8.next();
+            SimpleCookingRecipeBuilder.cooking(Ingredient.of(itemLike2), itemLike, f, i, simpleCookingSerializer).group(string).unlockedBy(getHasName(itemLike2), has(itemLike2)).save(consumer, getItemName(itemLike) + string2 + "_" + getItemName(itemLike2));
         }
 
     }
@@ -1112,7 +1103,7 @@ public class RecipeProvider implements DataProvider {
     }
 
     public static void candle(Consumer<FinishedRecipe> consumer, ItemLike itemLike, ItemLike itemLike2) {
-        ShapelessRecipeBuilder.shapeless(itemLike).requires((ItemLike)Blocks.CANDLE).requires(itemLike2).unlockedBy(getHasName(itemLike2), has(itemLike2)).save(consumer);
+        ShapelessRecipeBuilder.shapeless(itemLike).requires((ItemLike)Blocks.CANDLE).requires(itemLike2).group("dyed_candle").unlockedBy(getHasName(itemLike2), has(itemLike2)).save(consumer);
     }
 
     public static void wall(Consumer<FinishedRecipe> consumer, ItemLike itemLike, ItemLike itemLike2) {
@@ -1132,7 +1123,11 @@ public class RecipeProvider implements DataProvider {
     }
 
     public static void cut(Consumer<FinishedRecipe> consumer, ItemLike itemLike, ItemLike itemLike2) {
-        ShapedRecipeBuilder.shaped(itemLike, 4).define('#', itemLike2).pattern("##").pattern("##").unlockedBy(getHasName(itemLike2), has(itemLike2)).save(consumer);
+        cutBuilder(itemLike, Ingredient.of(itemLike2)).unlockedBy(getHasName(itemLike2), has(itemLike2)).save(consumer);
+    }
+
+    public static ShapedRecipeBuilder cutBuilder(ItemLike itemLike, Ingredient ingredient) {
+        return ShapedRecipeBuilder.shaped(itemLike, 4).define('#', ingredient).pattern("##").pattern("##");
     }
 
     public static void chiseled(Consumer<FinishedRecipe> consumer, ItemLike itemLike, ItemLike itemLike2) {
@@ -1190,7 +1185,7 @@ public class RecipeProvider implements DataProvider {
 
     private static void waxRecipes(Consumer<FinishedRecipe> consumer) {
         ((BiMap)HoneycombItem.WAXABLES.get()).forEach((block, block2) -> {
-            ShapelessRecipeBuilder.shapeless(block2).requires((ItemLike)block).requires((ItemLike)Items.HONEYCOMB).unlockedBy(getHasName(block), has((ItemLike)block)).save(consumer, getConversionRecipeName(block2, Items.HONEYCOMB));
+            ShapelessRecipeBuilder.shapeless(block2).requires((ItemLike)block).requires((ItemLike)Items.HONEYCOMB).group(getItemName(block2)).unlockedBy(getHasName(block), has((ItemLike)block)).save(consumer, getConversionRecipeName(block2, Items.HONEYCOMB));
         });
     }
 
@@ -1201,7 +1196,7 @@ public class RecipeProvider implements DataProvider {
             if (biFunction != null) {
                 RecipeBuilder recipeBuilder = (RecipeBuilder)biFunction.apply(block, itemLike);
                 blockFamily.getRecipeGroupPrefix().ifPresent((string) -> {
-                    recipeBuilder.group(string + "_" + variant.getName());
+                    recipeBuilder.group(string + (variant == BlockFamily.Variant.CUT ? "" : "_" + variant.getName()));
                 });
                 recipeBuilder.unlockedBy((String)blockFamily.getRecipeUnlockedBy().orElseGet(() -> {
                     return getHasName(itemLike);
@@ -1289,6 +1284,8 @@ public class RecipeProvider implements DataProvider {
             return buttonBuilder(itemLike, Ingredient.of(itemLike2));
         }).put(BlockFamily.Variant.CHISELED, (itemLike, itemLike2) -> {
             return chiseledBuilder(itemLike, Ingredient.of(itemLike2));
+        }).put(BlockFamily.Variant.CUT, (itemLike, itemLike2) -> {
+            return cutBuilder(itemLike, Ingredient.of(itemLike2));
         }).put(BlockFamily.Variant.DOOR, (itemLike, itemLike2) -> {
             return doorBuilder(itemLike, Ingredient.of(itemLike2));
         }).put(BlockFamily.Variant.FENCE, (itemLike, itemLike2) -> {

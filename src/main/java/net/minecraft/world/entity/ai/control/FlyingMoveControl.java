@@ -29,7 +29,7 @@ public class FlyingMoveControl extends MoveControl {
             }
 
             float h = (float)(Mth.atan2(f, d) * 57.2957763671875) - 90.0F;
-            this.mob.yRot = this.rotlerp(this.mob.yRot, h, 90.0F);
+            this.mob.setYRot(this.rotlerp(this.mob.getYRot(), h, 90.0F));
             float j;
             if (this.mob.isOnGround()) {
                 j = (float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
@@ -40,7 +40,7 @@ public class FlyingMoveControl extends MoveControl {
             this.mob.setSpeed(j);
             double k = (double)Mth.sqrt(d * d + f * f);
             float l = (float)(-(Mth.atan2(e, k) * 57.2957763671875));
-            this.mob.xRot = this.rotlerp(this.mob.xRot, l, (float)this.maxTurn);
+            this.mob.setXRot(this.rotlerp(this.mob.getXRot(), l, (float)this.maxTurn));
             this.mob.setYya(e > 0.0 ? j : -j);
         } else {
             if (!this.hoversInPlace) {

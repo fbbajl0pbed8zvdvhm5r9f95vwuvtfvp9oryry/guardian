@@ -190,8 +190,8 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
 
                 if (d != 0.0 || g != 0.0) {
                     float i = (float)(Mth.atan2(g, d) * 57.2957763671875) - 90.0F;
-                    this.fish.yRot = this.rotlerp(this.fish.yRot, i, 90.0F);
-                    this.fish.yBodyRot = this.fish.yRot;
+                    this.fish.setYRot(this.rotlerp(this.fish.getYRot(), i, 90.0F));
+                    this.fish.yBodyRot = this.fish.getYRot();
                 }
 
             } else {

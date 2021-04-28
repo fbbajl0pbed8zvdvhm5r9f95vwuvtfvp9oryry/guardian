@@ -129,8 +129,8 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
         }
     }
 
-    public void stepOn(Level level, BlockPos blockPos, Entity entity) {
-        this.base.stepOn(level, blockPos, entity);
+    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
+        this.base.stepOn(level, blockPos, blockState, entity);
     }
 
     public boolean isRandomlyTicking(BlockState blockState) {

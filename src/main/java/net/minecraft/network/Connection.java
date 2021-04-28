@@ -134,6 +134,9 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             try {
                 genericsFtw(packet, this.packetListener);
             } catch (RunningOnDifferentThreadException var4) {
+            } catch (ClassCastException var5) {
+                LOGGER.error((String)"Received {} that couldn't be processed", (Object)packet.getClass(), (Object)var5);
+                this.disconnect(new TranslatableComponent("multiplayer.disconnect.invalid_packet"));
             }
 
             ++this.receivedPackets;
@@ -225,6 +228,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
         if (this.packetListener instanceof ServerGamePacketListenerImpl) {
             ((ServerGamePacketListenerImpl)this.packetListener).tick();
+        }
+
+        if (!this.isConnected() && !this.disconnectionHandled) {
+            this.handleDisconnection();
         }
 
         if (this.channel != null) {

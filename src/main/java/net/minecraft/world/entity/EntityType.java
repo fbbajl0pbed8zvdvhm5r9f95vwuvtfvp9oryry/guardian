@@ -337,8 +337,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
             entity.moveTo((double)blockPos.getX() + 0.5, (double)blockPos.getY() + e, (double)blockPos.getZ() + 0.5, Mth.wrapDegrees(serverLevel.random.nextFloat() * 360.0F), 0.0F);
             if (entity instanceof Mob) {
                 Mob mob = (Mob)entity;
-                mob.yHeadRot = mob.yRot;
-                mob.yBodyRot = mob.yRot;
+                mob.yHeadRot = mob.getYRot();
+                mob.yBodyRot = mob.getYRot();
                 mob.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(mob.blockPosition()), mobSpawnType, (SpawnGroupData)null, compoundTag);
                 mob.playAmbientSound();
             }

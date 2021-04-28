@@ -71,8 +71,8 @@ public class MoveControl implements Control {
             j = g / j;
             h *= j;
             i *= j;
-            float k = Mth.sin(this.mob.yRot * 0.017453292F);
-            float l = Mth.cos(this.mob.yRot * 0.017453292F);
+            float k = Mth.sin(this.mob.getYRot() * 0.017453292F);
+            float l = Mth.cos(this.mob.getYRot() * 0.017453292F);
             float m = h * l - i * k;
             q = i * l + h * k;
             if (!this.isWalkable(m, q)) {
@@ -96,7 +96,7 @@ public class MoveControl implements Control {
             }
 
             q = (float)(Mth.atan2(e, d) * 57.2957763671875) - 90.0F;
-            this.mob.yRot = this.rotlerp(this.mob.yRot, q, 90.0F);
+            this.mob.setYRot(this.rotlerp(this.mob.getYRot(), q, 90.0F));
             this.mob.setSpeed((float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)));
             BlockPos blockPos = this.mob.blockPosition();
             BlockState blockState = this.mob.level.getBlockState(blockPos);

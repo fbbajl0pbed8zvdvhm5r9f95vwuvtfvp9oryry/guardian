@@ -54,7 +54,7 @@ public class ArmorStandModel extends ArmorStandArmorModel {
 
     public void prepareMobModel(ArmorStand armorStand, float f, float g, float h) {
         this.basePlate.xRot = 0.0F;
-        this.basePlate.yRot = 0.017453292F * -Mth.rotLerp(h, armorStand.yRotO, armorStand.yRot);
+        this.basePlate.yRot = 0.017453292F * -Mth.rotLerp(h, armorStand.yRotO, armorStand.getYRot());
         this.basePlate.zRot = 0.0F;
     }
 

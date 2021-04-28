@@ -461,7 +461,7 @@ public abstract class Player extends LivingEntity {
     protected void serverAiStep() {
         super.serverAiStep();
         this.updateSwingTime();
-        this.yHeadRot = this.yRot;
+        this.yHeadRot = this.getYRot();
     }
 
     public void aiStep() {
@@ -569,7 +569,7 @@ public abstract class Player extends LivingEntity {
         }
 
         if (damageSource != null) {
-            this.setDeltaMovement((double)(-Mth.cos((this.hurtDir + this.yRot) * 0.017453292F) * 0.1F), 0.10000000149011612, (double)(-Mth.sin((this.hurtDir + this.yRot) * 0.017453292F) * 0.1F));
+            this.setDeltaMovement((double)(-Mth.cos((this.hurtDir + this.getYRot()) * 0.017453292F) * 0.1F), 0.10000000149011612, (double)(-Mth.sin((this.hurtDir + this.getYRot()) * 0.017453292F) * 0.1F));
         } else {
             this.setDeltaMovement(0.0, 0.1, 0.0);
         }
@@ -649,10 +649,10 @@ public abstract class Player extends LivingEntity {
                 itemEntity.setDeltaMovement((double)(-Mth.sin(g) * f), 0.20000000298023224, (double)(Mth.cos(g) * f));
             } else {
                 f = 0.3F;
-                g = Mth.sin(this.xRot * 0.017453292F);
-                float j = Mth.cos(this.xRot * 0.017453292F);
-                float k = Mth.sin(this.yRot * 0.017453292F);
-                float l = Mth.cos(this.yRot * 0.017453292F);
+                g = Mth.sin(this.getXRot() * 0.017453292F);
+                float j = Mth.cos(this.getXRot() * 0.017453292F);
+                float k = Mth.sin(this.getYRot() * 0.017453292F);
+                float l = Mth.cos(this.getYRot() * 0.017453292F);
                 float m = this.random.nextFloat() * 6.2831855F;
                 float n = 0.02F * this.random.nextFloat();
                 itemEntity.setDeltaMovement((double)(-k * j * 0.3F) + Math.cos((double)m) * (double)n, (double)(-g * 0.3F + 0.1F + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F), (double)(l * j * 0.3F) + Math.sin((double)m) * (double)n);
@@ -1098,9 +1098,9 @@ public abstract class Player extends LivingEntity {
                     if (bl6) {
                         if (j > 0) {
                             if (entity instanceof LivingEntity) {
-                                ((LivingEntity)entity).knockback((float)j * 0.5F, (double)Mth.sin(this.yRot * 0.017453292F), (double)(-Mth.cos(this.yRot * 0.017453292F)));
+                                ((LivingEntity)entity).knockback((float)j * 0.5F, (double)Mth.sin(this.getYRot() * 0.017453292F), (double)(-Mth.cos(this.getYRot() * 0.017453292F)));
                             } else {
-                                entity.push((double)(-Mth.sin(this.yRot * 0.017453292F) * (float)j * 0.5F), 0.1, (double)(Mth.cos(this.yRot * 0.017453292F) * (float)j * 0.5F));
+                                entity.push((double)(-Mth.sin(this.getYRot() * 0.017453292F) * (float)j * 0.5F), 0.1, (double)(Mth.cos(this.getYRot() * 0.017453292F) * (float)j * 0.5F));
                             }
 
                             this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
@@ -1132,7 +1132,7 @@ public abstract class Player extends LivingEntity {
                                 } while(livingEntity instanceof ArmorStand && ((ArmorStand)livingEntity).isMarker());
 
                                 if (this.distanceToSqr(livingEntity) < 9.0) {
-                                    livingEntity.knockback(0.4F, (double)Mth.sin(this.yRot * 0.017453292F), (double)(-Mth.cos(this.yRot * 0.017453292F)));
+                                    livingEntity.knockback(0.4F, (double)Mth.sin(this.getYRot() * 0.017453292F), (double)(-Mth.cos(this.getYRot() * 0.017453292F)));
                                     livingEntity.hurt(DamageSource.playerAttack(this), m);
                                 }
                             }
@@ -1231,8 +1231,8 @@ public abstract class Player extends LivingEntity {
     }
 
     public void sweepAttack() {
-        double d = (double)(-Mth.sin(this.yRot * 0.017453292F));
-        double e = (double)Mth.cos(this.yRot * 0.017453292F);
+        double d = (double)(-Mth.sin(this.getYRot() * 0.017453292F));
+        double e = (double)Mth.cos(this.getYRot() * 0.017453292F);
         if (this.level instanceof ServerLevel) {
             ((ServerLevel)this.level).sendParticles(ParticleTypes.SWEEP_ATTACK, this.getX() + d, this.getY(0.5), this.getZ() + e, 0, d, 0.0, e, 0.0);
         }
@@ -1946,7 +1946,7 @@ public abstract class Player extends LivingEntity {
 
     public Vec3 getRopeHoldPosition(float f) {
         double d = 0.22 * (this.getMainArm() == HumanoidArm.RIGHT ? -1.0 : 1.0);
-        float g = Mth.lerp(f * 0.5F, this.xRot, this.xRotO) * 0.017453292F;
+        float g = Mth.lerp(f * 0.5F, this.getXRot(), this.xRotO) * 0.017453292F;
         float h = Mth.lerp(f, this.yBodyRotO, this.yBodyRot) * 0.017453292F;
         double e;
         if (!this.isFallFlying() && !this.isAutoSpinAttack()) {

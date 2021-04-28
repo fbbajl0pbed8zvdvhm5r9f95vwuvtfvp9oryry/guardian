@@ -189,7 +189,7 @@ public class Sheep extends Animal implements Shearable {
             float g = ((float)(this.eatAnimationTick - 4) - f) / 32.0F;
             return 0.62831855F + 0.21991149F * Mth.sin(g * 28.7F);
         } else {
-            return this.eatAnimationTick > 0 ? 0.62831855F : this.xRot * 0.017453292F;
+            return this.eatAnimationTick > 0 ? 0.62831855F : this.getXRot() * 0.017453292F;
         }
     }
 

@@ -749,8 +749,8 @@ public abstract class Mob extends LivingEntity {
         double j = (double)Mth.sqrt(d * d + e * e);
         float k = (float)(Mth.atan2(e, d) * 57.2957763671875) - 90.0F;
         float l = (float)(-(Mth.atan2(i, j) * 57.2957763671875));
-        this.xRot = this.rotlerp(this.xRot, l, g);
-        this.yRot = this.rotlerp(this.yRot, k, f);
+        this.setXRot(this.rotlerp(this.getXRot(), l, g));
+        this.setYRot(this.rotlerp(this.getYRot(), k, f));
     }
 
     private float rotlerp(float f, float g, float h) {
@@ -1344,7 +1344,7 @@ public abstract class Mob extends LivingEntity {
         boolean bl = entity.hurt(DamageSource.mobAttack(this), f);
         if (bl) {
             if (g > 0.0F && entity instanceof LivingEntity) {
-                ((LivingEntity)entity).knockback(g * 0.5F, (double)Mth.sin(this.yRot * 0.017453292F), (double)(-Mth.cos(this.yRot * 0.017453292F)));
+                ((LivingEntity)entity).knockback(g * 0.5F, (double)Mth.sin(this.getYRot() * 0.017453292F), (double)(-Mth.cos(this.getYRot() * 0.017453292F)));
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
             }
 

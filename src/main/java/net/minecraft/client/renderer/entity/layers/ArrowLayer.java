@@ -29,10 +29,10 @@ public class ArrowLayer<T extends LivingEntity, M extends PlayerModel<T>> extend
     protected void renderStuckItem(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Entity entity, float f, float g, float h, float j) {
         float k = Mth.sqrt(f * f + h * h);
         Arrow arrow = new Arrow(entity.level, entity.getX(), entity.getY(), entity.getZ());
-        arrow.yRot = (float)(Math.atan2((double)f, (double)h) * 57.2957763671875);
-        arrow.xRot = (float)(Math.atan2((double)g, (double)k) * 57.2957763671875);
-        arrow.yRotO = arrow.yRot;
-        arrow.xRotO = arrow.xRot;
+        arrow.setYRot((float)(Math.atan2((double)f, (double)h) * 57.2957763671875));
+        arrow.setXRot((float)(Math.atan2((double)g, (double)k) * 57.2957763671875));
+        arrow.yRotO = arrow.getYRot();
+        arrow.xRotO = arrow.getXRot();
         this.dispatcher.render(arrow, 0.0, 0.0, 0.0, 0.0F, j, poseStack, multiBufferSource, i);
     }
 }

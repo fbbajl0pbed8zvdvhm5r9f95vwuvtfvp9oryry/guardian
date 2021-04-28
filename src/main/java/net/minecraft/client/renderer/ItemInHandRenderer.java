@@ -281,7 +281,7 @@ public class ItemInHandRenderer {
     public void renderHandsWithItems(float f, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, LocalPlayer localPlayer, int i) {
         float g = localPlayer.getAttackAnim(f);
         InteractionHand interactionHand = (InteractionHand)MoreObjects.firstNonNull(localPlayer.swingingArm, InteractionHand.MAIN_HAND);
-        float h = Mth.lerp(f, localPlayer.xRotO, localPlayer.xRot);
+        float h = Mth.lerp(f, localPlayer.xRotO, localPlayer.getXRot());
         HandRenderSelection handRenderSelection = evaluateWhichHandsToRender(localPlayer);
         float j = Mth.lerp(f, localPlayer.xBobO, localPlayer.xBob);
         float k = Mth.lerp(f, localPlayer.yBobO, localPlayer.yBob);

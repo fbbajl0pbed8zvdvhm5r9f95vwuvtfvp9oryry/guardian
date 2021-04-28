@@ -85,12 +85,12 @@ public class Endermite extends Monster {
     }
 
     public void tick() {
-        this.yBodyRot = this.yRot;
+        this.yBodyRot = this.getYRot();
         super.tick();
     }
 
     public void setYBodyRot(float f) {
-        this.yRot = f;
+        this.setYRot(f);
         super.setYBodyRot(f);
     }
 

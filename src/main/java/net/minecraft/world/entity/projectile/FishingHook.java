@@ -81,8 +81,8 @@ public class FishingHook extends Projectile {
     public FishingHook(Player player, Level level, int i, int j) {
         this(EntityType.FISHING_BOBBER, level, i, j);
         this.setOwner(player);
-        float f = player.xRot;
-        float g = player.yRot;
+        float f = player.getXRot();
+        float g = player.getYRot();
         float h = Mth.cos(-g * 0.017453292F - 3.1415927F);
         float k = Mth.sin(-g * 0.017453292F - 3.1415927F);
         float l = -Mth.cos(-f * 0.017453292F);
@@ -95,10 +95,10 @@ public class FishingHook extends Projectile {
         double o = vec3.length();
         vec3 = vec3.multiply(0.6 / o + 0.5 + this.random.nextGaussian() * 0.0045, 0.6 / o + 0.5 + this.random.nextGaussian() * 0.0045, 0.6 / o + 0.5 + this.random.nextGaussian() * 0.0045);
         this.setDeltaMovement(vec3);
-        this.yRot = (float)(Mth.atan2(vec3.x, vec3.z) * 57.2957763671875);
-        this.xRot = (float)(Mth.atan2(vec3.y, (double)Mth.sqrt(getHorizontalDistanceSqr(vec3))) * 57.2957763671875);
-        this.yRotO = this.yRot;
-        this.xRotO = this.xRot;
+        this.setYRot((float)(Mth.atan2(vec3.x, vec3.z) * 57.2957763671875));
+        this.setXRot((float)(Mth.atan2(vec3.y, (double)Mth.sqrt(getHorizontalDistanceSqr(vec3))) * 57.2957763671875));
+        this.yRotO = this.getYRot();
+        this.xRotO = this.getXRot();
     }
 
     protected void defineSynchedData() {

@@ -14,7 +14,7 @@ public class HayBlock extends RotatedPillarBlock {
         this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(AXIS, Direction.Axis.Y));
     }
 
-    public void fallOn(Level level, BlockPos blockPos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, float f) {
         entity.causeFallDamage(f, 0.2F, DamageSource.FALL);
     }
 }

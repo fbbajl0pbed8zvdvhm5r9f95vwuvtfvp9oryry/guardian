@@ -727,7 +727,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         if (serverLevel.getDifficulty() != Difficulty.PEACEFUL) {
             LOGGER.info((String)"Villager {} was struck by lightning {}.", (Object)this, (Object)lightningBolt);
             Witch witch = (Witch)EntityType.WITCH.create(serverLevel);
-            witch.moveTo(this.getX(), this.getY(), this.getZ(), this.yRot, this.xRot);
+            witch.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
             witch.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(witch.blockPosition()), MobSpawnType.CONVERSION, (SpawnGroupData)null, (CompoundTag)null);
             witch.setNoAi(this.isNoAi());
             if (this.hasCustomName()) {

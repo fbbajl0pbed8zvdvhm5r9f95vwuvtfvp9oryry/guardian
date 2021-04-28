@@ -68,7 +68,7 @@ public class TeleportCommand {
 
         while(var3.hasNext()) {
             Entity entity2 = (Entity)var3.next();
-            performTeleport(commandSourceStack, entity2, (ServerLevel)entity.level, entity.getX(), entity.getY(), entity.getZ(), EnumSet.noneOf(ClientboundPlayerPositionPacket.RelativeArgument.class), entity.yRot, entity.xRot, (LookAt)null);
+            performTeleport(commandSourceStack, entity2, (ServerLevel)entity.level, entity.getX(), entity.getY(), entity.getZ(), EnumSet.noneOf(ClientboundPlayerPositionPacket.RelativeArgument.class), entity.getYRot(), entity.getXRot(), (LookAt)null);
         }
 
         if (collection.size() == 1) {
@@ -114,7 +114,7 @@ public class TeleportCommand {
         while(var9.hasNext()) {
             Entity entity = (Entity)var9.next();
             if (coordinates2 == null) {
-                performTeleport(commandSourceStack, entity, serverLevel, vec3.x, vec3.y, vec3.z, set, entity.yRot, entity.xRot, lookAt);
+                performTeleport(commandSourceStack, entity, serverLevel, vec3.x, vec3.y, vec3.z, set, entity.getYRot(), entity.getXRot(), lookAt);
             } else {
                 performTeleport(commandSourceStack, entity, serverLevel, vec3.x, vec3.y, vec3.z, set, vec2.y, vec2.x, lookAt);
             }
@@ -167,8 +167,8 @@ public class TeleportCommand {
                     entity.restoreFrom(entity2);
                     entity.moveTo(d, e, f, i, k);
                     entity.setYHeadRot(i);
-                    serverLevel.addDuringTeleport(entity);
                     entity2.setRemoved(Entity.RemovalReason.CHANGED_DIMENSION);
+                    serverLevel.addDuringTeleport(entity);
                 }
             }
 
