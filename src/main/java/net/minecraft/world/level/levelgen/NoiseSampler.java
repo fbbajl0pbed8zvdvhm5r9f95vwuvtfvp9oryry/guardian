@@ -37,8 +37,7 @@ public class NoiseSampler {
     private final double bottomSlideOffset;
     private final double dimensionDensityFactor;
     private final double dimensionDensityOffset;
-    @Nullable
-    private final Cavifier cavifier;
+    private final NoiseModifier caveNoiseModifier;
 
     public NoiseSampler(
         BiomeSource biomeSource,
@@ -49,7 +48,7 @@ public class NoiseSampler {
         BlendedNoise blendedNoise,
         @Nullable SimplexNoise simplexNoise,
         PerlinNoise perlinNoise,
-        @Nullable Cavifier cavifier
+        NoiseModifier noiseModifier
     ) {
         this.cellWidth = i;
         this.cellHeight = j;
@@ -67,7 +66,7 @@ public class NoiseSampler {
         this.bottomSlideOffset = noiseSettings.bottomSlideSettings().offset();
         this.dimensionDensityFactor = noiseSettings.densityFactor();
         this.dimensionDensityOffset = noiseSettings.densityOffset();
-        this.cavifier = cavifier;
+        this.caveNoiseModifier = noiseModifier;
     }
 
     public void fillNoiseColumn(double[] ds, int i, int j, NoiseSettings noiseSettings, int k, int l, int m) {
@@ -129,14 +128,10 @@ public class NoiseSampler {
             int nb = mb + l;
             double ob = this.blendedNoise.sampleAndClampNoise(i, nb, j, hb, ib, jb, kb);
             double pb = this.computeInitialDensity(nb, d, e, lb) + ob;
-            pb = this.cavify(i * this.cellWidth, nb * this.cellHeight, j * this.cellWidth, pb);
+            pb = this.caveNoiseModifier.modifyNoise(pb, nb * this.cellHeight, j * this.cellWidth, i * this.cellWidth);
             pb = this.applySlide(pb, nb);
             ds[mb] = pb;
         }
-    }
-
-    private double cavify(int i, int j, int k, double d) {
-        return this.cavifier != null ? this.cavifier.cavify(i, j, k, d) : d;
     }
 
     private double computeInitialDensity(int i, double d, double e, double f) {

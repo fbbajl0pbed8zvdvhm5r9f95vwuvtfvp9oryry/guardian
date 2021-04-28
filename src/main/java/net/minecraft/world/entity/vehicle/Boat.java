@@ -414,12 +414,12 @@ public class Boat extends Entity {
             double d = this.getX() + (this.lerpX - this.getX()) / this.lerpSteps;
             double e = this.getY() + (this.lerpY - this.getY()) / this.lerpSteps;
             double f = this.getZ() + (this.lerpZ - this.getZ()) / this.lerpSteps;
-            double g = Mth.wrapDegrees(this.lerpYRot - this.yRot);
-            this.yRot = (float)(this.yRot + g / this.lerpSteps);
-            this.xRot = (float)(this.xRot + (this.lerpXRot - this.xRot) / this.lerpSteps);
+            double g = Mth.wrapDegrees(this.lerpYRot - this.getYRot());
+            this.setYRot(this.getYRot() + (float)g / this.lerpSteps);
+            this.setXRot(this.getXRot() + (float)(this.lerpXRot - this.getXRot()) / this.lerpSteps);
             this.lerpSteps--;
             this.setPos(d, e, f);
-            this.setRot(this.yRot, this.xRot);
+            this.setRot(this.getYRot(), this.getXRot());
         }
     }
 
@@ -638,7 +638,7 @@ public class Boat extends Entity {
                 f += 0.005F;
             }
 
-            this.yRot = this.yRot + this.deltaRotation;
+            this.setYRot(this.getYRot() + this.deltaRotation);
             if (this.inputUp) {
                 f += 0.04F;
             }
@@ -648,7 +648,8 @@ public class Boat extends Entity {
             }
 
             this.setDeltaMovement(
-                this.getDeltaMovement().add(Mth.sin(-this.yRot * (float) (Math.PI / 180.0)) * f, 0.0, Mth.cos(this.yRot * (float) (Math.PI / 180.0)) * f)
+                this.getDeltaMovement()
+                    .add(Mth.sin(-this.getYRot() * (float) (Math.PI / 180.0)) * f, 0.0, Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * f)
             );
             this.setPaddleState(this.inputRight && !this.inputLeft || this.inputUp, this.inputLeft && !this.inputRight || this.inputUp);
         }
@@ -672,9 +673,9 @@ public class Boat extends Entity {
                 }
             }
 
-            Vec3 vec3 = new Vec3(f, 0.0, 0.0).yRot(-this.yRot * (float) (Math.PI / 180.0) - (float) (Math.PI / 2));
+            Vec3 vec3 = new Vec3(f, 0.0, 0.0).yRot(-this.getYRot() * (float) (Math.PI / 180.0) - (float) (Math.PI / 2));
             entity.setPos(this.getX() + vec3.x, this.getY() + g, this.getZ() + vec3.z);
-            entity.yRot = entity.yRot + this.deltaRotation;
+            entity.setYRot(entity.getYRot() + this.deltaRotation);
             entity.setYHeadRot(entity.getYHeadRot() + this.deltaRotation);
             this.clampRotation(entity);
             if (entity instanceof Animal && this.getPassengers().size() > 1) {
@@ -687,7 +688,7 @@ public class Boat extends Entity {
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
-        Vec3 vec3 = getCollisionHorizontalEscapeVector(this.getBbWidth() * Mth.SQRT_OF_TWO, livingEntity.getBbWidth(), livingEntity.yRot);
+        Vec3 vec3 = getCollisionHorizontalEscapeVector(this.getBbWidth() * Mth.SQRT_OF_TWO, livingEntity.getBbWidth(), livingEntity.getYRot());
         double d = this.getX() + vec3.x;
         double e = this.getZ() + vec3.z;
         BlockPos blockPos = new BlockPos(d, this.getBoundingBox().maxY, e);
@@ -718,12 +719,12 @@ public class Boat extends Entity {
     }
 
     protected void clampRotation(Entity entity) {
-        entity.setYBodyRot(this.yRot);
-        float f = Mth.wrapDegrees(entity.yRot - this.yRot);
+        entity.setYBodyRot(this.getYRot());
+        float f = Mth.wrapDegrees(entity.getYRot() - this.getYRot());
         float g = Mth.clamp(f, -105.0F, 105.0F);
         entity.yRotO += g - f;
-        entity.yRot += g - f;
-        entity.setYHeadRot(entity.yRot);
+        entity.setYRot(entity.getYRot() + g - f);
+        entity.setYHeadRot(entity.getYRot());
     }
 
     @Override

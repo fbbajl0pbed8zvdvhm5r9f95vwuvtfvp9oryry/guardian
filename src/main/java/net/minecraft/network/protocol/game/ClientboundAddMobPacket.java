@@ -29,8 +29,8 @@ public class ClientboundAddMobPacket implements Packet<ClientGamePacketListener>
         this.x = livingEntity.getX();
         this.y = livingEntity.getY();
         this.z = livingEntity.getZ();
-        this.yRot = (byte)(livingEntity.yRot * 256.0F / 360.0F);
-        this.xRot = (byte)(livingEntity.xRot * 256.0F / 360.0F);
+        this.yRot = (byte)(livingEntity.getYRot() * 256.0F / 360.0F);
+        this.xRot = (byte)(livingEntity.getXRot() * 256.0F / 360.0F);
         this.yHeadRot = (byte)(livingEntity.yHeadRot * 256.0F / 360.0F);
         double d = 3.9;
         Vec3 vec3 = livingEntity.getDeltaMovement();

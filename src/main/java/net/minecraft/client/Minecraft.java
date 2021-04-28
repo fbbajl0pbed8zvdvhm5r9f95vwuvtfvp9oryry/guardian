@@ -15,6 +15,7 @@ import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.DisplayData;
+import com.mojang.blaze3d.platform.GlDebug;
 import com.mojang.blaze3d.platform.GlUtil;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.WindowEventHandler;
@@ -2147,6 +2148,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         crashReportCategory.setDetail("Backend library", RenderSystem::getBackendDescription);
         crashReportCategory.setDetail("Backend API", RenderSystem::getApiDescription);
         crashReportCategory.setDetail("GL Caps", RenderSystem::getCapsString);
+        crashReportCategory.setDetail(
+            "GL debug messages", () -> GlDebug.isDebugEnabled() ? String.join("\n", GlDebug.getLastOpenGlDebugMessages()) : "<disabled>"
+        );
         crashReportCategory.setDetail("Using VBOs", () -> "Yes");
         crashReportCategory.setDetail(
             "Is Modded",
@@ -2508,8 +2512,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         int k = this.window.getWidth();
         int l = this.window.getHeight();
         RenderTarget renderTarget = new RenderTarget(i, j, true, ON_OSX);
-        float f = this.player.xRot;
-        float g = this.player.yRot;
+        float f = this.player.getXRot();
+        float g = this.player.getYRot();
         float h = this.player.xRotO;
         float m = this.player.yRotO;
         this.gameRenderer.setRenderBlockOutline(false);
@@ -2523,31 +2527,33 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             for (int n = 0; n < 6; n++) {
                 switch (n) {
                     case 0:
-                        this.player.yRotO = this.player.yRot = g;
-                        this.player.xRotO = this.player.xRot = 0.0F;
+                        this.player.setYRot(g);
+                        this.player.setXRot(0.0F);
                         break;
                     case 1:
-                        this.player.yRotO = this.player.yRot = (g + 90.0F) % 360.0F;
-                        this.player.xRotO = this.player.xRot = 0.0F;
+                        this.player.setYRot((g + 90.0F) % 360.0F);
+                        this.player.setXRot(0.0F);
                         break;
                     case 2:
-                        this.player.yRotO = this.player.yRot = (g + 180.0F) % 360.0F;
-                        this.player.xRotO = this.player.xRot = 0.0F;
+                        this.player.setYRot((g + 180.0F) % 360.0F);
+                        this.player.setXRot(0.0F);
                         break;
                     case 3:
-                        this.player.yRotO = this.player.yRot = (g - 90.0F) % 360.0F;
-                        this.player.xRotO = this.player.xRot = 0.0F;
+                        this.player.setYRot((g - 90.0F) % 360.0F);
+                        this.player.setXRot(0.0F);
                         break;
                     case 4:
-                        this.player.yRotO = this.player.yRot = g;
-                        this.player.xRotO = this.player.xRot = -90.0F;
+                        this.player.setYRot(g);
+                        this.player.setXRot(-90.0F);
                         break;
                     case 5:
                     default:
-                        this.player.yRotO = this.player.yRot = g;
-                        this.player.xRotO = this.player.xRot = 90.0F;
+                        this.player.setYRot(g);
+                        this.player.setXRot(90.0F);
                 }
 
+                this.player.yRotO = this.player.getYRot();
+                this.player.xRotO = this.player.getXRot();
                 renderTarget.bindWrite(true);
                 this.gameRenderer.renderLevel(1.0F, 0L, new PoseStack());
 
@@ -2567,8 +2573,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             LOGGER.error("Couldn't save image", exception);
             return new TranslatableComponent("screenshot.failure", exception.getMessage());
         } finally {
-            this.player.xRot = f;
-            this.player.yRot = g;
+            this.player.setXRot(f);
+            this.player.setYRot(g);
             this.player.xRotO = h;
             this.player.yRotO = m;
             this.gameRenderer.setRenderBlockOutline(true);

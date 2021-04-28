@@ -46,11 +46,11 @@ public class RemotePlayer extends AbstractClientPlayer {
             double d = this.getX() + (this.lerpX - this.getX()) / this.lerpSteps;
             double e = this.getY() + (this.lerpY - this.getY()) / this.lerpSteps;
             double f = this.getZ() + (this.lerpZ - this.getZ()) / this.lerpSteps;
-            this.yRot = (float)(this.yRot + Mth.wrapDegrees(this.lerpYRot - this.yRot) / this.lerpSteps);
-            this.xRot = (float)(this.xRot + (this.lerpXRot - this.xRot) / this.lerpSteps);
+            this.setYRot(this.getYRot() + (float)Mth.wrapDegrees(this.lerpYRot - this.getYRot()) / this.lerpSteps);
+            this.setXRot(this.getXRot() + (float)(this.lerpXRot - this.getXRot()) / this.lerpSteps);
             this.lerpSteps--;
             this.setPos(d, e, f);
-            this.setRot(this.yRot, this.xRot);
+            this.setRot(this.getYRot(), this.getXRot());
         }
 
         if (this.lerpHeadSteps > 0) {

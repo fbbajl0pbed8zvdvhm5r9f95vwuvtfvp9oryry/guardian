@@ -184,7 +184,7 @@ public class MapItemSavedData extends SavedData {
                         string,
                         holdingPlayer2.player.getX(),
                         holdingPlayer2.player.getZ(),
-                        holdingPlayer2.player.yRot,
+                        holdingPlayer2.player.getYRot(),
                         null
                     );
                 }
