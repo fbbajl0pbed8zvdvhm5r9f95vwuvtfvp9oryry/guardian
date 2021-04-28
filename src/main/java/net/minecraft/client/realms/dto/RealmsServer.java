@@ -228,20 +228,20 @@ public class RealmsServer extends ValueObject {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (obj == null) {
+    public boolean equals(Object o) {
+        if (o == null) {
             return false;
         }
 
-        if (obj == this) {
+        if (o == this) {
             return true;
         }
 
-        if (obj.getClass() != this.getClass()) {
+        if (o.getClass() != this.getClass()) {
             return false;
         }
 
-        RealmsServer realmsServer = (RealmsServer)obj;
+        RealmsServer realmsServer = (RealmsServer)o;
         return new EqualsBuilder()
             .append(this.id, realmsServer.id)
             .append(this.name, realmsServer.name)

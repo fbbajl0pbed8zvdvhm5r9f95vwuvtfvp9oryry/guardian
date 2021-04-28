@@ -286,15 +286,15 @@ public abstract class AbstractMinecartEntity extends Entity {
                 double d = this.getX() + (this.clientX - this.getX()) / this.clientInterpolationSteps;
                 double e = this.getY() + (this.clientY - this.getY()) / this.clientInterpolationSteps;
                 double f = this.getZ() + (this.clientZ - this.getZ()) / this.clientInterpolationSteps;
-                double g = MathHelper.wrapDegrees(this.clientYaw - this.yaw);
-                this.yaw = (float)(this.yaw + g / this.clientInterpolationSteps);
-                this.pitch = (float)(this.pitch + (this.clientPitch - this.pitch) / this.clientInterpolationSteps);
+                double g = MathHelper.wrapDegrees(this.clientYaw - this.getYaw());
+                this.setYaw(this.getYaw() + (float)g / this.clientInterpolationSteps);
+                this.setPitch(this.getPitch() + (float)(this.clientPitch - this.getPitch()) / this.clientInterpolationSteps);
                 this.clientInterpolationSteps--;
                 this.setPosition(d, e, f);
-                this.setRotation(this.yaw, this.pitch);
+                this.setRotation(this.getYaw(), this.getPitch());
             } else {
                 this.refreshPosition();
-                this.setRotation(this.yaw, this.pitch);
+                this.setRotation(this.getYaw(), this.getPitch());
             }
         } else {
             if (!this.hasNoGravity()) {
@@ -321,23 +321,23 @@ public abstract class AbstractMinecartEntity extends Entity {
             }
 
             this.checkBlockCollision();
-            this.pitch = 0.0F;
+            this.setPitch(0.0F);
             double l = this.prevX - this.getX();
             double m = this.prevZ - this.getZ();
             if (l * l + m * m > 0.001) {
-                this.yaw = (float)(MathHelper.atan2(m, l) * 180.0 / Math.PI);
+                this.setYaw((float)(MathHelper.atan2(m, l) * 180.0 / Math.PI));
                 if (this.yawFlipped) {
-                    this.yaw += 180.0F;
+                    this.setYaw(this.getYaw() + 180.0F);
                 }
             }
 
-            double n = MathHelper.wrapDegrees(this.yaw - this.prevYaw);
+            double n = MathHelper.wrapDegrees(this.getYaw() - this.prevYaw);
             if (n < -170.0 || n >= 170.0) {
-                this.yaw += 180.0F;
+                this.setYaw(this.getYaw() + 180.0F);
                 this.yawFlipped = !this.yawFlipped;
             }
 
-            this.setRotation(this.yaw, this.pitch);
+            this.setRotation(this.getYaw(), this.getPitch());
             if (this.getMinecartType() == AbstractMinecartEntity.Type.RIDEABLE && squaredHorizontalLength(this.getVelocity()) > 0.01) {
                 List<Entity> list = this.world.getOtherEntities(this, this.getBoundingBox().expand(0.2F, 0.0, 0.2F), EntityPredicates.canBePushedBy(this));
                 if (!list.isEmpty()) {
@@ -712,7 +712,7 @@ public abstract class AbstractMinecartEntity extends Entity {
                             double i = entity.getZ() - this.getZ();
                             Vec3d vec3d = new Vec3d(h, 0.0, i).normalize();
                             Vec3d vec3d2 = new Vec3d(
-                                    MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)), 0.0, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0))
+                                    MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0)), 0.0, MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0))
                                 )
                                 .normalize();
                             double j = Math.abs(vec3d.dotProduct(vec3d2));

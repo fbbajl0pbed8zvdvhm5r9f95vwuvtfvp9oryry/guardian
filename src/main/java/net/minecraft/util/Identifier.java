@@ -107,16 +107,16 @@ public class Identifier implements Comparable<Identifier> {
     }
 
     @Override
-    public boolean equals(Object other) {
-        if (this == other) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
 
-        if (!(other instanceof Identifier)) {
+        if (!(o instanceof Identifier)) {
             return false;
         }
 
-        Identifier identifier = (Identifier)other;
+        Identifier identifier = (Identifier)o;
         return this.namespace.equals(identifier.namespace) && this.path.equals(identifier.path);
     }
 

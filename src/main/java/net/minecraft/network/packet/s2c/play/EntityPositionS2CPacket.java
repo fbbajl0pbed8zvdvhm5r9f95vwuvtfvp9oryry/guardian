@@ -19,8 +19,8 @@ public class EntityPositionS2CPacket implements Packet<ClientPlayPacketListener>
         this.x = entity.getX();
         this.y = entity.getY();
         this.z = entity.getZ();
-        this.yaw = (byte)(entity.yaw * 256.0F / 360.0F);
-        this.pitch = (byte)(entity.pitch * 256.0F / 360.0F);
+        this.yaw = (byte)(entity.getYaw() * 256.0F / 360.0F);
+        this.pitch = (byte)(entity.getPitch() * 256.0F / 360.0F);
         this.onGround = entity.isOnGround();
     }
 

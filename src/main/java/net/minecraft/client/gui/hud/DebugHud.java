@@ -270,7 +270,12 @@ public class DebugHud extends DrawableHelper {
         );
         list.add(
             String.format(
-                Locale.ROOT, "Facing: %s (%s) (%.1f / %.1f)", direction, string3, MathHelper.wrapDegrees(entity.yaw), MathHelper.wrapDegrees(entity.pitch)
+                Locale.ROOT,
+                "Facing: %s (%s) (%.1f / %.1f)",
+                direction,
+                string3,
+                MathHelper.wrapDegrees(entity.getYaw()),
+                MathHelper.wrapDegrees(entity.getPitch())
             )
         );
         WorldChunk worldChunk = this.getClientChunk();

@@ -173,7 +173,7 @@ public class ModelPredicateProviderRegistry {
                         boolean bl = entity instanceof PlayerEntity && ((PlayerEntity)entity).isMainPlayer();
                         double e = 0.0;
                         if (bl) {
-                            e = entity.yaw;
+                            e = entity.getYaw();
                         } else if (entity2 instanceof ItemFrameEntity) {
                             e = this.getItemFrameAngleOffset((ItemFrameEntity)entity2);
                         } else if (entity2 instanceof ItemEntity) {

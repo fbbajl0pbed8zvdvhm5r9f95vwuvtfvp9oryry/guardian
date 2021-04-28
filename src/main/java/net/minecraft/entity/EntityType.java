@@ -746,8 +746,8 @@ public class EntityType<T extends Entity> implements TypeFilter<Entity, T> {
         entity.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY() + d, pos.getZ() + 0.5, MathHelper.wrapDegrees(world.random.nextFloat() * 360.0F), 0.0F);
         if (entity instanceof MobEntity) {
             MobEntity mobEntity = (MobEntity)entity;
-            mobEntity.headYaw = mobEntity.yaw;
-            mobEntity.bodyYaw = mobEntity.yaw;
+            mobEntity.headYaw = mobEntity.getYaw();
+            mobEntity.bodyYaw = mobEntity.getYaw();
             mobEntity.initialize(world, world.getLocalDifficulty(mobEntity.getBlockPos()), spawnReason, null, itemNbt);
             mobEntity.playAmbientSound();
         }

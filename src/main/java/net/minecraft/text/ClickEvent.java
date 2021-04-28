@@ -22,13 +22,13 @@ public class ClickEvent {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
 
-        if (obj != null && this.getClass() == obj.getClass()) {
-            ClickEvent clickEvent = (ClickEvent)obj;
+        if (o != null && this.getClass() == o.getClass()) {
+            ClickEvent clickEvent = (ClickEvent)o;
             if (this.action != clickEvent.action) {
                 return false;
             } else {

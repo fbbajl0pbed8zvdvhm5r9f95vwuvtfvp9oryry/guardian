@@ -19,16 +19,16 @@ public class ColumnPos {
         this.z = pos.getZ();
     }
 
-    public ChunkPos method_34873() {
+    public ChunkPos toChunkPos() {
         return new ChunkPos(ChunkSectionPos.getSectionCoord(this.x), ChunkSectionPos.getSectionCoord(this.z));
     }
 
-    public long method_34875() {
-        return method_34874(this.x, this.z);
+    public long pack() {
+        return pack(this.x, this.z);
     }
 
-    public static long method_34874(int i, int j) {
-        return i & 4294967295L | (j & 4294967295L) << 32;
+    public static long pack(int x, int z) {
+        return x & 4294967295L | (z & 4294967295L) << 32;
     }
 
     @Override
@@ -44,16 +44,16 @@ public class ColumnPos {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
 
-        if (!(object instanceof ColumnPos)) {
+        if (!(o instanceof ColumnPos)) {
             return false;
         }
 
-        ColumnPos columnPos = (ColumnPos)object;
+        ColumnPos columnPos = (ColumnPos)o;
         return this.x == columnPos.x && this.z == columnPos.z;
     }
 }

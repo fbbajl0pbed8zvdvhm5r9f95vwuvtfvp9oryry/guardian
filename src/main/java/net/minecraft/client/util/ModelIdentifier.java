@@ -53,11 +53,11 @@ public class ModelIdentifier extends Identifier {
     }
 
     @Override
-    public boolean equals(Object other) {
-        if (this == other) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
-        } else if (other instanceof ModelIdentifier && super.equals(other)) {
-            ModelIdentifier modelIdentifier = (ModelIdentifier)other;
+        } else if (o instanceof ModelIdentifier && super.equals(o)) {
+            ModelIdentifier modelIdentifier = (ModelIdentifier)o;
             return this.variant.equals(modelIdentifier.variant);
         } else {
             return false;

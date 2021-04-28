@@ -107,12 +107,12 @@ public class TrueTypeFont implements Font {
         private final float advance;
         private final int glyphIndex;
 
-        private TtfGlyph(int xMin, int xMax, int yMax, int yMin, float advance, float bearing, int index) {
-            this.width = xMax - xMin;
-            this.height = yMax - yMin;
+        private TtfGlyph(int minX, int maxX, int maxY, int minY, float advance, float bearing, int index) {
+            this.width = maxX - minX;
+            this.height = maxY - minY;
             this.advance = advance / TrueTypeFont.this.oversample;
-            this.bearingX = (bearing + xMin + TrueTypeFont.this.shiftX) / TrueTypeFont.this.oversample;
-            this.ascent = (TrueTypeFont.this.ascent - yMax + TrueTypeFont.this.shiftY) / TrueTypeFont.this.oversample;
+            this.bearingX = (bearing + minX + TrueTypeFont.this.shiftX) / TrueTypeFont.this.oversample;
+            this.ascent = (TrueTypeFont.this.ascent - maxY + TrueTypeFont.this.shiftY) / TrueTypeFont.this.oversample;
             this.glyphIndex = index;
         }
 

@@ -60,7 +60,7 @@ public class TemptGoal extends Goal {
                     return false;
                 }
 
-                if (Math.abs(this.closestPlayer.pitch - this.lastPlayerPitch) > 5.0 || Math.abs(this.closestPlayer.yaw - this.lastPlayerYaw) > 5.0) {
+                if (Math.abs(this.closestPlayer.getPitch() - this.lastPlayerPitch) > 5.0 || Math.abs(this.closestPlayer.getYaw() - this.lastPlayerYaw) > 5.0) {
                     return false;
                 }
             } else {
@@ -69,8 +69,8 @@ public class TemptGoal extends Goal {
                 this.lastPlayerZ = this.closestPlayer.getZ();
             }
 
-            this.lastPlayerPitch = this.closestPlayer.pitch;
-            this.lastPlayerYaw = this.closestPlayer.yaw;
+            this.lastPlayerPitch = this.closestPlayer.getPitch();
+            this.lastPlayerYaw = this.closestPlayer.getYaw();
         }
 
         return this.canStart();

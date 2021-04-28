@@ -246,7 +246,7 @@ public class WitchEntity extends RaiderEntity implements RangedAttackMob {
 
             PotionEntity potionEntity = new PotionEntity(this.world, this);
             potionEntity.setItem(PotionUtil.setPotion(new ItemStack(Items.SPLASH_POTION), potion));
-            potionEntity.pitch -= -20.0F;
+            potionEntity.setPitch(potionEntity.getPitch() - -20.0F);
             potionEntity.setVelocity(d, e + g * 0.2F, f, 0.75F, 8.0F);
             if (!this.isSilent()) {
                 this.world

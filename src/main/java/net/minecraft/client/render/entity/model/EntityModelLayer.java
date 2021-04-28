@@ -23,16 +23,16 @@ public final class EntityModelLayer {
     }
 
     @Override
-    public boolean equals(Object other) {
-        if (this == other) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
 
-        if (!(other instanceof EntityModelLayer)) {
+        if (!(o instanceof EntityModelLayer)) {
             return false;
         }
 
-        EntityModelLayer entityModelLayer = (EntityModelLayer)other;
+        EntityModelLayer entityModelLayer = (EntityModelLayer)o;
         return this.id.equals(entityModelLayer.id) && this.name.equals(entityModelLayer.name);
     }
 

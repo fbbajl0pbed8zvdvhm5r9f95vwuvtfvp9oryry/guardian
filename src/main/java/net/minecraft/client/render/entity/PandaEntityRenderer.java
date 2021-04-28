@@ -75,7 +75,7 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
         float bb = pandaEntity.getScaredAnimationProgress(h);
         if (bb > 0.0F) {
             matrixStack.translate(0.0, 0.8F * bb, 0.0);
-            matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(MathHelper.lerp(bb, pandaEntity.pitch, pandaEntity.pitch + 90.0F)));
+            matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(MathHelper.lerp(bb, pandaEntity.getPitch(), pandaEntity.getPitch() + 90.0F)));
             matrixStack.translate(0.0, -1.0F * bb, 0.0);
             if (pandaEntity.isScaredByThunderstorm()) {
                 float cb = (float)(Math.cos(pandaEntity.age * 1.25) * Math.PI * 0.05F);
@@ -90,7 +90,7 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
         if (db > 0.0F) {
             float eb = pandaEntity.isBaby() ? 0.5F : 1.3F;
             matrixStack.translate(0.0, eb * db, 0.0);
-            matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(MathHelper.lerp(db, pandaEntity.pitch, pandaEntity.pitch + 180.0F)));
+            matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(MathHelper.lerp(db, pandaEntity.getPitch(), pandaEntity.getPitch() + 180.0F)));
         }
     }
 

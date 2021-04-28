@@ -153,17 +153,17 @@ public abstract class NbtText extends BaseText implements ParsableText {
         }
 
         @Override
-        public boolean equals(Object obj) {
-            if (this == obj) {
+        public boolean equals(Object o) {
+            if (this == o) {
                 return true;
             }
 
-            if (!(obj instanceof NbtText.BlockNbtText)) {
+            if (!(o instanceof NbtText.BlockNbtText)) {
                 return false;
             }
 
-            NbtText.BlockNbtText blockNbtText = (NbtText.BlockNbtText)obj;
-            return Objects.equals(this.rawPos, blockNbtText.rawPos) && Objects.equals(this.rawPath, blockNbtText.rawPath) && super.equals(obj);
+            NbtText.BlockNbtText blockNbtText = (NbtText.BlockNbtText)o;
+            return Objects.equals(this.rawPos, blockNbtText.rawPos) && Objects.equals(this.rawPath, blockNbtText.rawPath) && super.equals(o);
         }
 
         @Override
@@ -235,17 +235,17 @@ public abstract class NbtText extends BaseText implements ParsableText {
         }
 
         @Override
-        public boolean equals(Object obj) {
-            if (this == obj) {
+        public boolean equals(Object o) {
+            if (this == o) {
                 return true;
             }
 
-            if (!(obj instanceof NbtText.EntityNbtText)) {
+            if (!(o instanceof NbtText.EntityNbtText)) {
                 return false;
             }
 
-            NbtText.EntityNbtText entityNbtText = (NbtText.EntityNbtText)obj;
-            return Objects.equals(this.rawSelector, entityNbtText.rawSelector) && Objects.equals(this.rawPath, entityNbtText.rawPath) && super.equals(obj);
+            NbtText.EntityNbtText entityNbtText = (NbtText.EntityNbtText)o;
+            return Objects.equals(this.rawSelector, entityNbtText.rawSelector) && Objects.equals(this.rawPath, entityNbtText.rawPath) && super.equals(o);
         }
 
         @Override
@@ -292,17 +292,17 @@ public abstract class NbtText extends BaseText implements ParsableText {
         }
 
         @Override
-        public boolean equals(Object obj) {
-            if (this == obj) {
+        public boolean equals(Object o) {
+            if (this == o) {
                 return true;
             }
 
-            if (!(obj instanceof NbtText.StorageNbtText)) {
+            if (!(o instanceof NbtText.StorageNbtText)) {
                 return false;
             }
 
-            NbtText.StorageNbtText storageNbtText = (NbtText.StorageNbtText)obj;
-            return Objects.equals(this.id, storageNbtText.id) && Objects.equals(this.rawPath, storageNbtText.rawPath) && super.equals(obj);
+            NbtText.StorageNbtText storageNbtText = (NbtText.StorageNbtText)o;
+            return Objects.equals(this.id, storageNbtText.id) && Objects.equals(this.rawPath, storageNbtText.rawPath) && super.equals(o);
         }
 
         @Override

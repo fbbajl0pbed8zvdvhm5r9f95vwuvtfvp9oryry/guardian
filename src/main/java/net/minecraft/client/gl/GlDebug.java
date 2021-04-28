@@ -1,11 +1,16 @@
 package net.minecraft.client.gl;
 
+import com.google.common.collect.EvictingQueue;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
+import java.util.Queue;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_1008$class_6359;
 import net.minecraft.client.util.Untracker;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -20,8 +25,13 @@ import org.lwjgl.opengl.KHRDebug;
 @Environment(EnvType.CLIENT)
 public class GlDebug {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int field_33669 = 10;
+    private static final Queue<class_1008$class_6359> field_33670 = EvictingQueue.create(10);
+    @Nullable
+    private static volatile class_1008$class_6359 field_33671;
     private static final List<Integer> KHR_VERBOSITY_LEVELS = ImmutableList.of(37190, 37191, 37192, 33387);
     private static final List<Integer> ARB_VERBOSITY_LEVELS = ImmutableList.of(37190, 37191, 37192);
+    private static boolean field_33672;
 
     private static String unknown(int opcode) {
         return "Unknown (0x" + Integer.toHexString(opcode).toUpperCase() + ")";
@@ -83,14 +93,37 @@ public class GlDebug {
     }
 
     private static void info(int source, int type, int id, int severity, int messageLength, long message, long l) {
-        LOGGER.info(
-            "OpenGL debug message, id={}, source={}, type={}, severity={}, message={}",
-            id,
-            getSource(source),
-            getType(type),
-            getSeverity(severity),
-            GLDebugMessageCallback.getMessage(messageLength, message)
-        );
+        String string = GLDebugMessageCallback.getMessage(messageLength, message);
+        class_1008$class_6359 lvt10;
+        synchronized (field_33670) {
+            lvt10 = field_33671;
+            if (lvt10 != null && class_1008$class_6359.method_36483(lvt10, source, type, id, severity, string)) {
+                class_1008$class_6359 var12 = lvt10;
+                class_1008$class_6359.method_36482(var12, class_1008$class_6359.method_36481(var12) + 1);
+            } else {
+                lvt10 = new class_1008$class_6359(source, type, id, severity, string);
+                field_33670.add(lvt10);
+                field_33671 = lvt10;
+            }
+        }
+
+        LOGGER.info("OpenGL debug message: {}", lvt10);
+    }
+
+    public static List<String> method_36478() {
+        synchronized (field_33670) {
+            List<String> list = Lists.newArrayListWithCapacity(field_33670.size());
+
+            for (class_1008$class_6359 lvt3 : field_33670) {
+                list.add(lvt3 + " x " + class_1008$class_6359.method_36481(lvt3));
+            }
+
+            return list;
+        }
+    }
+
+    public static boolean method_36479() {
+        return field_33672;
     }
 
     public static void enableDebug(int verbosity, boolean sync) {
@@ -98,6 +131,7 @@ public class GlDebug {
         if (verbosity > 0) {
             GLCapabilities gLCapabilities = GL.getCapabilities();
             if (gLCapabilities.GL_KHR_debug) {
+                field_33672 = true;
                 GL11.glEnable(37600);
                 if (sync) {
                     GL11.glEnable(33346);
@@ -110,6 +144,7 @@ public class GlDebug {
 
                 KHRDebug.glDebugMessageCallback(GLX.make(GLDebugMessageCallback.create(GlDebug::info), Untracker::untrack), 0L);
             } else if (gLCapabilities.GL_ARB_debug_output) {
+                field_33672 = true;
                 if (sync) {
                     GL11.glEnable(33346);
                 }

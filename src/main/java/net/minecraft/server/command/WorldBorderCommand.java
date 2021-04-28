@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -20,10 +21,10 @@ public class WorldBorderCommand {
         new TranslatableText("commands.worldborder.set.failed.nochange")
     );
     private static final SimpleCommandExceptionType SET_FAILED_SMALL_EXCEPTION = new SimpleCommandExceptionType(
-        new TranslatableText("commands.worldborder.set.failed.small.")
+        new TranslatableText("commands.worldborder.set.failed.small")
     );
     private static final SimpleCommandExceptionType SET_FAILED_BIG_EXCEPTION = new SimpleCommandExceptionType(
-        new TranslatableText("commands.worldborder.set.failed.big.")
+        new TranslatableText("commands.worldborder.set.failed.big", 5.999997E7F)
     );
     private static final SimpleCommandExceptionType WARNING_TIME_FAILED_EXCEPTION = new SimpleCommandExceptionType(
         new TranslatableText("commands.worldborder.warning.time.failed")
@@ -45,11 +46,11 @@ public class WorldBorderCommand {
                 .then(
                     CommandManager.literal("add")
                         .then(
-                            CommandManager.argument("distance", FloatArgumentType.floatArg(-6.0E7F, 6.0E7F))
+                            CommandManager.argument("distance", DoubleArgumentType.doubleArg(-5.999997E7F, 5.999997E7F))
                                 .executes(
                                     context -> executeSet(
                                         context.getSource(),
-                                        context.getSource().getWorld().getWorldBorder().getSize() + FloatArgumentType.getFloat(context, "distance"),
+                                        context.getSource().getWorld().getWorldBorder().getSize() + DoubleArgumentType.getDouble(context, "distance"),
                                         0L
                                     )
                                 )
@@ -58,7 +59,7 @@ public class WorldBorderCommand {
                                         .executes(
                                             context -> executeSet(
                                                 context.getSource(),
-                                                context.getSource().getWorld().getWorldBorder().getSize() + FloatArgumentType.getFloat(context, "distance"),
+                                                context.getSource().getWorld().getWorldBorder().getSize() + DoubleArgumentType.getDouble(context, "distance"),
                                                 context.getSource().getWorld().getWorldBorder().getSizeLerpTime()
                                                     + IntegerArgumentType.getInteger(context, "time") * 1000L
                                             )
@@ -69,14 +70,14 @@ public class WorldBorderCommand {
                 .then(
                     CommandManager.literal("set")
                         .then(
-                            CommandManager.argument("distance", FloatArgumentType.floatArg(-6.0E7F, 6.0E7F))
-                                .executes(context -> executeSet(context.getSource(), FloatArgumentType.getFloat(context, "distance"), 0L))
+                            CommandManager.argument("distance", DoubleArgumentType.doubleArg(-5.999997E7F, 5.999997E7F))
+                                .executes(context -> executeSet(context.getSource(), DoubleArgumentType.getDouble(context, "distance"), 0L))
                                 .then(
                                     CommandManager.argument("time", IntegerArgumentType.integer(0))
                                         .executes(
                                             context -> executeSet(
                                                 context.getSource(),
-                                                FloatArgumentType.getFloat(context, "distance"),
+                                                DoubleArgumentType.getDouble(context, "distance"),
                                                 IntegerArgumentType.getInteger(context, "time") * 1000L
                                             )
                                         )
@@ -202,7 +203,7 @@ public class WorldBorderCommand {
             throw SET_FAILED_SMALL_EXCEPTION.create();
         }
 
-        if (distance > 6.0E7) {
+        if (distance > 5.999997E7F) {
             throw SET_FAILED_BIG_EXCEPTION.create();
         }
 

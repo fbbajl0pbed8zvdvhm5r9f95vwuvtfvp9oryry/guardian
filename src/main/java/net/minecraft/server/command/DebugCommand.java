@@ -18,13 +18,17 @@ import java.text.SimpleDateFormat;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Locale;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_3032$class_6347;
 import net.minecraft.command.argument.CommandFunctionArgumentType;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.function.CommandFunction;
+import net.minecraft.server.function.CommandFunctionManager;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.ProfileResult;
 import org.apache.logging.log4j.LogManager;
@@ -55,9 +59,7 @@ public class DebugCommand {
                         .then(
                             CommandManager.argument("name", CommandFunctionArgumentType.commandFunction())
                                 .suggests(FunctionCommand.SUGGESTION_PROVIDER)
-                                .executes(
-                                    commandContext -> method_36354(commandContext.getSource(), CommandFunctionArgumentType.getFunctions(commandContext, "name"))
-                                )
+                                .executes(context -> executeFunction(context.getSource(), CommandFunctionArgumentType.getFunctions(context, "name")))
                         )
                 )
         );
@@ -118,9 +120,9 @@ public class DebugCommand {
         }
     }
 
-    private static int method_36354(ServerCommandSource serverCommandSource, Collection<CommandFunction> collection) {
+    private static int executeFunction(ServerCommandSource source, Collection<CommandFunction> functions) {
         int i = 0;
-        MinecraftServer minecraftServer = serverCommandSource.getMinecraftServer();
+        MinecraftServer minecraftServer = source.getMinecraftServer();
         String string = "debug-trace-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".txt";
 
         try {
@@ -130,28 +132,128 @@ public class DebugCommand {
             try (Writer writer = Files.newBufferedWriter(path.resolve(string), StandardCharsets.UTF_8)) {
                 PrintWriter printWriter = new PrintWriter(writer);
 
-                for (CommandFunction commandFunction : collection) {
+                for (CommandFunction commandFunction : functions) {
                     printWriter.println(commandFunction.getId());
-                    class_3032$class_6347 commandOutput = new class_3032$class_6347(printWriter);
-                    i += serverCommandSource.getMinecraftServer()
-                        .getCommandFunctionManager()
-                        .method_36341(commandFunction, serverCommandSource.withOutput(commandOutput).withMaxLevel(2), commandOutput);
+                    DebugCommand.Tracer tracer = new DebugCommand.Tracer(printWriter);
+                    i += source.getMinecraftServer().getCommandFunctionManager().execute(commandFunction, source.withOutput(tracer).withMaxLevel(2), tracer);
                 }
             }
         } catch (UncheckedIOException | IOException exception) {
             LOGGER.warn("Tracing failed", exception);
-            serverCommandSource.sendError(new TranslatableText("commands.debug.function.traceFailed"));
+            source.sendError(new TranslatableText("commands.debug.function.traceFailed"));
         }
 
-        if (collection.size() == 1) {
-            serverCommandSource.sendFeedback(
-                new TranslatableText("commands.debug.function.success.single", i, collection.iterator().next().getId(), string), true
-            );
+        if (functions.size() == 1) {
+            source.sendFeedback(new TranslatableText("commands.debug.function.success.single", i, functions.iterator().next().getId(), string), true);
         } else {
-            serverCommandSource.sendFeedback(new TranslatableText("commands.debug.function.success.multiple", i, collection.size(), string), true);
+            source.sendFeedback(new TranslatableText("commands.debug.function.success.multiple", i, functions.size(), string), true);
         }
 
         return i;
+    }
+
+    static class Tracer implements CommandOutput, CommandFunctionManager.Tracer {
+        public static final int MARGIN = 1;
+        private final PrintWriter writer;
+        private int lastIndentWidth;
+        private boolean expectsCommandResult;
+
+        private Tracer(PrintWriter writer) {
+            this.writer = writer;
+        }
+
+        private void writeIndent(int width) {
+            this.writeIndentWithoutRememberingWidth(width);
+            this.lastIndentWidth = width;
+        }
+
+        private void writeIndentWithoutRememberingWidth(int width) {
+            for (int i = 0; i < width + 1; i++) {
+                this.writer.write("    ");
+            }
+        }
+
+        private void writeNewLine() {
+            if (this.expectsCommandResult) {
+                this.writer.println();
+                this.expectsCommandResult = false;
+            }
+        }
+
+        @Override
+        public void traceCommandStart(int depth, String command) {
+            this.writeNewLine();
+            this.writeIndent(depth);
+            this.writer.print("[C] ");
+            this.writer.print(command);
+            this.expectsCommandResult = true;
+        }
+
+        @Override
+        public void traceCommandEnd(int depth, String command, int result) {
+            if (this.expectsCommandResult) {
+                this.writer.print(" -> ");
+                this.writer.println(result);
+                this.expectsCommandResult = false;
+            } else {
+                this.writeIndent(depth);
+                this.writer.print("[R = ");
+                this.writer.print(result);
+                this.writer.print("] ");
+                this.writer.println(command);
+            }
+        }
+
+        @Override
+        public void traceFunctionCall(int depth, Identifier function, int size) {
+            this.writeNewLine();
+            this.writeIndent(depth);
+            this.writer.print("[F] ");
+            this.writer.print(function);
+            this.writer.print(" size=");
+            this.writer.println(size);
+        }
+
+        @Override
+        public void traceError(int depth, String message) {
+            this.writeNewLine();
+            this.writeIndent(depth + 1);
+            this.writer.print("[E] ");
+            this.writer.print(message);
+        }
+
+        @Override
+        public void sendSystemMessage(Text message, UUID sender) {
+            this.writeNewLine();
+            this.writeIndentWithoutRememberingWidth(this.lastIndentWidth + 1);
+            this.writer.print("[M] ");
+            if (sender != Util.NIL_UUID) {
+                this.writer.print(sender);
+                this.writer.print(": ");
+            }
+
+            this.writer.println(message.getString());
+        }
+
+        @Override
+        public boolean shouldReceiveFeedback() {
+            return true;
+        }
+
+        @Override
+        public boolean shouldTrackOutput() {
+            return true;
+        }
+
+        @Override
+        public boolean shouldBroadcastConsoleToOps() {
+            return false;
+        }
+
+        @Override
+        public boolean method_36320() {
+            return true;
+        }
     }
 }
 

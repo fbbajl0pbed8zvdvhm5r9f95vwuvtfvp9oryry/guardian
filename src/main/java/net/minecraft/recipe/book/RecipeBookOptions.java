@@ -113,8 +113,8 @@ public final class RecipeBookOptions {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object || object instanceof RecipeBookOptions && this.categoryOptions.equals(((RecipeBookOptions)object).categoryOptions);
+    public boolean equals(Object o) {
+        return this == o || o instanceof RecipeBookOptions && this.categoryOptions.equals(((RecipeBookOptions)o).categoryOptions);
     }
 
     @Override
@@ -136,16 +136,16 @@ public final class RecipeBookOptions {
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(Object o) {
+            if (this == o) {
                 return true;
             }
 
-            if (!(object instanceof RecipeBookOptions.CategoryOption)) {
+            if (!(o instanceof RecipeBookOptions.CategoryOption)) {
                 return false;
             }
 
-            RecipeBookOptions.CategoryOption categoryOption = (RecipeBookOptions.CategoryOption)object;
+            RecipeBookOptions.CategoryOption categoryOption = (RecipeBookOptions.CategoryOption)o;
             return this.guiOpen == categoryOption.guiOpen && this.filteringCraftable == categoryOption.filteringCraftable;
         }
 

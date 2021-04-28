@@ -93,7 +93,7 @@ public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEnt
             int db = 16;
 
             for (int eb = 0; eb <= 16; eb++) {
-                method_23172(ab, bb, cb, vertexConsumer2, entry2, percentage(eb, 16), percentage(eb + 1, 17));
+                method_23172(ab, bb, cb, vertexConsumer2, entry2, percentage(eb, 16), percentage(eb + 1, 16));
             }
 
             matrixStack.pop();

@@ -473,16 +473,16 @@ public class Style {
     }
 
     @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
 
-        if (!(obj instanceof Style)) {
+        if (!(o instanceof Style)) {
             return false;
         }
 
-        Style style = (Style)obj;
+        Style style = (Style)o;
         return this.isBold() == style.isBold()
             && Objects.equals(this.getColor(), style.getColor())
             && this.isItalic() == style.isItalic()

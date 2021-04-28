@@ -749,8 +749,8 @@ public abstract class MobEntity extends LivingEntity {
         double h = MathHelper.sqrt(d * d + e * e);
         float i = (float)(MathHelper.atan2(e, d) * 180.0F / (float)Math.PI) - 90.0F;
         float j = (float)(-(MathHelper.atan2(f, h) * 180.0F / (float)Math.PI));
-        this.pitch = this.changeAngle(this.pitch, j, maxPitchChange);
-        this.yaw = this.changeAngle(this.yaw, i, maxYawChange);
+        this.setPitch(this.changeAngle(this.getPitch(), j, maxPitchChange));
+        this.setYaw(this.changeAngle(this.getYaw(), i, maxYawChange));
     }
 
     private float changeAngle(float oldAngle, float newAngle, float maxChangeInAngle) {
@@ -1355,7 +1355,9 @@ public abstract class MobEntity extends LivingEntity {
         if (bl) {
             if (g > 0.0F && target instanceof LivingEntity) {
                 ((LivingEntity)target)
-                    .takeKnockback(g * 0.5F, MathHelper.sin(this.yaw * (float) (Math.PI / 180.0)), -MathHelper.cos(this.yaw * (float) (Math.PI / 180.0)));
+                    .takeKnockback(
+                        g * 0.5F, MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0)), -MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0))
+                    );
                 this.setVelocity(this.getVelocity().multiply(0.6, 1.0, 0.6));
             }
 

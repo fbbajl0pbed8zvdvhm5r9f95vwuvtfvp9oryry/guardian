@@ -49,11 +49,11 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
             double d = this.getX() + (this.serverX - this.getX()) / this.bodyTrackingIncrements;
             double e = this.getY() + (this.serverY - this.getY()) / this.bodyTrackingIncrements;
             double f = this.getZ() + (this.serverZ - this.getZ()) / this.bodyTrackingIncrements;
-            this.yaw = (float)(this.yaw + MathHelper.wrapDegrees(this.serverYaw - this.yaw) / this.bodyTrackingIncrements);
-            this.pitch = (float)(this.pitch + (this.serverPitch - this.pitch) / this.bodyTrackingIncrements);
+            this.setYaw(this.getYaw() + (float)MathHelper.wrapDegrees(this.serverYaw - this.getYaw()) / this.bodyTrackingIncrements);
+            this.setPitch(this.getPitch() + (float)(this.serverPitch - this.getPitch()) / this.bodyTrackingIncrements);
             this.bodyTrackingIncrements--;
             this.setPosition(d, e, f);
-            this.setRotation(this.yaw, this.pitch);
+            this.setRotation(this.getYaw(), this.getPitch());
         }
 
         if (this.headTrackingIncrements > 0) {

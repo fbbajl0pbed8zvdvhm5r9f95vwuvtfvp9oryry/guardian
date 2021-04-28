@@ -200,7 +200,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
             float j = abstractClientPlayerEntity.getRoll() + h;
             float k = MathHelper.clamp(j * j / 100.0F, 0.0F, 1.0F);
             if (!abstractClientPlayerEntity.isUsingRiptide()) {
-                matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(k * (-90.0F - abstractClientPlayerEntity.pitch)));
+                matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(k * (-90.0F - abstractClientPlayerEntity.getPitch())));
             }
 
             Vec3d vec3d = abstractClientPlayerEntity.getRotationVec(h);
@@ -214,7 +214,7 @@ public class PlayerEntityRenderer extends LivingEntityRenderer<AbstractClientPla
             }
         } else if (i > 0.0F) {
             super.setupTransforms(abstractClientPlayerEntity, matrixStack, f, g, h);
-            float n = abstractClientPlayerEntity.isTouchingWater() ? -90.0F - abstractClientPlayerEntity.pitch : -90.0F;
+            float n = abstractClientPlayerEntity.isTouchingWater() ? -90.0F - abstractClientPlayerEntity.getPitch() : -90.0F;
             float o = MathHelper.lerp(i, 0.0F, n);
             matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(o));
             if (abstractClientPlayerEntity.isInSwimmingPose()) {
