@@ -29,7 +29,7 @@ public class VoidStartPlatformFeature extends Feature<NoneFeatureConfiguration> 
             return true;
         }
 
-        BlockPos blockPos = featurePlaceContext.origin().offset(PLATFORM_OFFSET);
+        BlockPos blockPos = PLATFORM_OFFSET.atY(featurePlaceContext.origin().getY() + PLATFORM_OFFSET.getY());
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int i = chunkPos.getMinBlockZ(); i <= chunkPos.getMaxBlockZ(); i++) {

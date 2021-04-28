@@ -52,8 +52,8 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
             entity.getX(),
             entity.getY(),
             entity.getZ(),
-            entity.xRot,
-            entity.yRot,
+            entity.getXRot(),
+            entity.getYRot(),
             entity.getType(),
             i,
             entity.getDeltaMovement()
@@ -67,8 +67,8 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
             blockPos.getX(),
             blockPos.getY(),
             blockPos.getZ(),
-            entity.xRot,
-            entity.yRot,
+            entity.getXRot(),
+            entity.getYRot(),
             entityType,
             i,
             entity.getDeltaMovement()

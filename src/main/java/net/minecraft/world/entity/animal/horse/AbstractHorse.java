@@ -509,8 +509,8 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         this.setEating(false);
         this.setStanding(false);
         if (!this.level.isClientSide) {
-            player.yRot = this.yRot;
-            player.xRot = this.xRot;
+            player.setYRot(this.getYRot());
+            player.setXRot(this.getXRot());
             player.startRiding(this);
         }
     }
@@ -705,11 +705,11 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         if (this.isAlive()) {
             if (this.isVehicle() && this.canBeControlledByRider() && this.isSaddled()) {
                 LivingEntity livingEntity = (LivingEntity)this.getControllingPassenger();
-                this.yRot = livingEntity.yRot;
-                this.yRotO = this.yRot;
-                this.xRot = livingEntity.xRot * 0.5F;
-                this.setRot(this.yRot, this.xRot);
-                this.yBodyRot = this.yRot;
+                this.setYRot(livingEntity.getYRot());
+                this.yRotO = this.getYRot();
+                this.setXRot(livingEntity.getXRot() * 0.5F);
+                this.setRot(this.getYRot(), this.getXRot());
+                this.yBodyRot = this.getYRot();
                 this.yHeadRot = this.yBodyRot;
                 float f = livingEntity.xxa * 0.5F;
                 float g = livingEntity.zza;
@@ -737,8 +737,8 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                     this.setIsJumping(true);
                     this.hasImpulse = true;
                     if (g > 0.0F) {
-                        float i = Mth.sin(this.yRot * (float) (Math.PI / 180.0));
-                        float j = Mth.cos(this.yRot * (float) (Math.PI / 180.0));
+                        float i = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
+                        float j = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
                         this.setDeltaMovement(this.getDeltaMovement().add(-0.4F * i * this.playerJumpPendingScale, 0.0, 0.4F * j * this.playerJumpPendingScale));
                     }
 
@@ -1053,7 +1053,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
         Vec3 vec3 = getCollisionHorizontalEscapeVector(
-            this.getBbWidth(), livingEntity.getBbWidth(), this.yRot + (livingEntity.getMainArm() == HumanoidArm.RIGHT ? 90.0F : -90.0F)
+            this.getBbWidth(), livingEntity.getBbWidth(), this.getYRot() + (livingEntity.getMainArm() == HumanoidArm.RIGHT ? 90.0F : -90.0F)
         );
         Vec3 vec32 = this.getDismountLocationInDirection(vec3, livingEntity);
         if (vec32 != null) {
@@ -1061,7 +1061,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
 
         Vec3 vec33 = getCollisionHorizontalEscapeVector(
-            this.getBbWidth(), livingEntity.getBbWidth(), this.yRot + (livingEntity.getMainArm() == HumanoidArm.LEFT ? 90.0F : -90.0F)
+            this.getBbWidth(), livingEntity.getBbWidth(), this.getYRot() + (livingEntity.getMainArm() == HumanoidArm.LEFT ? 90.0F : -90.0F)
         );
         Vec3 vec34 = this.getDismountLocationInDirection(vec33, livingEntity);
         return vec34 != null ? vec34 : this.position();

@@ -136,8 +136,8 @@ public class Phantom extends FlyingMob implements Enemy {
             }
 
             int i = this.getPhantomSize();
-            float h = Mth.cos(this.yRot * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
-            float j = Mth.sin(this.yRot * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
+            float h = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
+            float j = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)) * (1.3F + 0.21F * i);
             float k = (0.3F + f * 0.45F) * (i * 0.2F + 1.0F);
             this.level.addParticle(ParticleTypes.MYCELIUM, this.getX() + h, this.getY() + k, this.getZ() + j, 0.0, 0.0, 0.0);
             this.level.addParticle(ParticleTypes.MYCELIUM, this.getX() - h, this.getY() + k, this.getZ() - j, 0.0, 0.0, 0.0);
@@ -336,7 +336,7 @@ public class Phantom extends FlyingMob implements Enemy {
         @Override
         public void clientTick() {
             Phantom.this.yHeadRot = Phantom.this.yBodyRot;
-            Phantom.this.yBodyRot = Phantom.this.yRot;
+            Phantom.this.yBodyRot = Phantom.this.getYRot();
         }
     }
 
@@ -427,7 +427,7 @@ public class Phantom extends FlyingMob implements Enemy {
         @Override
         public void tick() {
             if (Phantom.this.horizontalCollision) {
-                Phantom.this.yRot += 180.0F;
+                Phantom.this.setYRot(Phantom.this.getYRot() + 180.0F);
                 this.speed = 0.1F;
             }
 
@@ -435,31 +435,33 @@ public class Phantom extends FlyingMob implements Enemy {
             float g = (float)(Phantom.this.moveTargetPoint.y - Phantom.this.getY());
             float h = (float)(Phantom.this.moveTargetPoint.z - Phantom.this.getZ());
             double d = Mth.sqrt(f * f + h * h);
-            double e = 1.0 - Mth.abs(g * 0.7F) / d;
-            f = (float)(f * e);
-            h = (float)(h * e);
-            d = Mth.sqrt(f * f + h * h);
-            double i = Mth.sqrt(f * f + h * h + g * g);
-            float j = Phantom.this.yRot;
-            float k = (float)Mth.atan2(h, f);
-            float l = Mth.wrapDegrees(Phantom.this.yRot + 90.0F);
-            float m = Mth.wrapDegrees(k * (180.0F / (float)Math.PI));
-            Phantom.this.yRot = Mth.approachDegrees(l, m, 4.0F) - 90.0F;
-            Phantom.this.yBodyRot = Phantom.this.yRot;
-            if (Mth.degreesDifferenceAbs(j, Phantom.this.yRot) < 3.0F) {
-                this.speed = Mth.approach(this.speed, 1.8F, 0.005F * (1.8F / this.speed));
-            } else {
-                this.speed = Mth.approach(this.speed, 0.2F, 0.025F);
-            }
+            if (Math.abs(d) > 1.0E-5F) {
+                double e = 1.0 - Mth.abs(g * 0.7F) / d;
+                f = (float)(f * e);
+                h = (float)(h * e);
+                d = Mth.sqrt(f * f + h * h);
+                double i = Mth.sqrt(f * f + h * h + g * g);
+                float j = Phantom.this.getYRot();
+                float k = (float)Mth.atan2(h, f);
+                float l = Mth.wrapDegrees(Phantom.this.getYRot() + 90.0F);
+                float m = Mth.wrapDegrees(k * (180.0F / (float)Math.PI));
+                Phantom.this.setYRot(Mth.approachDegrees(l, m, 4.0F) - 90.0F);
+                Phantom.this.yBodyRot = Phantom.this.getYRot();
+                if (Mth.degreesDifferenceAbs(j, Phantom.this.getYRot()) < 3.0F) {
+                    this.speed = Mth.approach(this.speed, 1.8F, 0.005F * (1.8F / this.speed));
+                } else {
+                    this.speed = Mth.approach(this.speed, 0.2F, 0.025F);
+                }
 
-            float n = (float)(-(Mth.atan2(-g, d) * 180.0F / (float)Math.PI));
-            Phantom.this.xRot = n;
-            float o = Phantom.this.yRot + 90.0F;
-            double p = this.speed * Mth.cos(o * (float) (Math.PI / 180.0)) * Math.abs(f / i);
-            double q = this.speed * Mth.sin(o * (float) (Math.PI / 180.0)) * Math.abs(h / i);
-            double r = this.speed * Mth.sin(n * (float) (Math.PI / 180.0)) * Math.abs(g / i);
-            Vec3 vec3 = Phantom.this.getDeltaMovement();
-            Phantom.this.setDeltaMovement(vec3.add(new Vec3(p, r, q).subtract(vec3).scale(0.2)));
+                float n = (float)(-(Mth.atan2(-g, d) * 180.0F / (float)Math.PI));
+                Phantom.this.setXRot(n);
+                float o = Phantom.this.getYRot() + 90.0F;
+                double p = this.speed * Mth.cos(o * (float) (Math.PI / 180.0)) * Math.abs(f / i);
+                double q = this.speed * Mth.sin(o * (float) (Math.PI / 180.0)) * Math.abs(h / i);
+                double r = this.speed * Mth.sin(n * (float) (Math.PI / 180.0)) * Math.abs(g / i);
+                Vec3 vec3 = Phantom.this.getDeltaMovement();
+                Phantom.this.setDeltaMovement(vec3.add(new Vec3(p, r, q).subtract(vec3).scale(0.2)));
+            }
         }
     }
 
