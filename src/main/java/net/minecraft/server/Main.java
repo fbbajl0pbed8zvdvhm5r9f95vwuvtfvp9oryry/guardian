@@ -142,7 +142,7 @@ public class Main {
             }
 
             serverResources2.updateGlobals();
-            RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(NbtOps.INSTANCE, (ResourceManager)serverResources2.getResourceManager(), registryHolder);
+            RegistryReadOps<Tag> registryReadOps = RegistryReadOps.createAndLoad(NbtOps.INSTANCE, (ResourceManager)serverResources2.getResourceManager(), registryHolder);
             WorldData worldData = levelStorageAccess.getDataTag(registryReadOps, dataPackConfig2);
             if (worldData == null) {
                 LevelSettings levelSettings2;

@@ -151,7 +151,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
                     return;
                 }
 
-                RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.create(JsonOps.INSTANCE, (ResourceManager)serverResources2.getResourceManager(), registryHolder);
+                RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.createAndLoad(JsonOps.INSTANCE, (ResourceManager)serverResources2.getResourceManager(), registryHolder);
                 JsonParser jsonParser = new JsonParser();
 
                 DataResult dataResult3;
@@ -324,7 +324,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
     void updateDataPacks(ServerResources serverResources) {
         RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
         RegistryWriteOps<JsonElement> registryWriteOps = RegistryWriteOps.create(JsonOps.INSTANCE, this.registryHolder);
-        RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.create(JsonOps.INSTANCE, (ResourceManager)serverResources.getResourceManager(), registryHolder);
+        RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.createAndLoad(JsonOps.INSTANCE, (ResourceManager)serverResources.getResourceManager(), registryHolder);
         DataResult<WorldGenSettings> dataResult = WorldGenSettings.CODEC.encodeStart(registryWriteOps, this.settings).flatMap((jsonElement) -> {
             return WorldGenSettings.CODEC.parse(registryReadOps, jsonElement);
         });

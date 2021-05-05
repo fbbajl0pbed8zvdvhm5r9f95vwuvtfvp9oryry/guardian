@@ -53,6 +53,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
 import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -696,11 +697,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             LOGGER.error("Encountered an unexpected exception", var44);
             CrashReport crashReport2;
             if (var44 instanceof ReportedException) {
-                crashReport2 = this.fillReport(((ReportedException)var44).getReport());
+                crashReport2 = ((ReportedException)var44).getReport();
             } else {
-                crashReport2 = this.fillReport(new CrashReport("Exception in server tick loop", var44));
+                crashReport2 = new CrashReport("Exception in server tick loop", var44);
             }
 
+            this.fillReport(crashReport2.getSystemDetails());
             File file = new File(new File(this.getServerDirectory(), "crash-reports"), "crash-" + (new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date()) + "-server.txt");
             if (crashReport2.saveToFile(file)) {
                 LOGGER.error((String)"This crash report has been saved to: {}", (Object)file.getAbsolutePath());
@@ -967,14 +969,14 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return "vanilla";
     }
 
-    public CrashReport fillReport(CrashReport crashReport) {
+    public void fillReport(CrashReportCategory crashReportCategory) {
         if (this.playerList != null) {
-            crashReport.getSystemDetails().setDetail("Player Count", () -> {
+            crashReportCategory.setDetail("Player Count", () -> {
                 return this.playerList.getPlayerCount() + " / " + this.playerList.getMaxPlayers() + "; " + this.playerList.getPlayers();
             });
         }
 
-        crashReport.getSystemDetails().setDetail("Data Packs", () -> {
+        crashReportCategory.setDetail("Data Packs", () -> {
             StringBuilder stringBuilder = new StringBuilder();
             Iterator var2 = this.packRepository.getSelectedPacks().iterator();
 
@@ -993,12 +995,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             return stringBuilder.toString();
         });
         if (this.serverId != null) {
-            crashReport.getSystemDetails().setDetail("Server Id", () -> {
+            crashReportCategory.setDetail("Server Id", () -> {
                 return this.serverId;
             });
         }
 
-        return crashReport;
     }
 
     public abstract Optional<String> getModdedStatus();
@@ -1563,7 +1564,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     private void dumpCrashCategory(Path path) throws IOException {
         CrashReport crashReport = new CrashReport("Server dump", new Exception("dummy"));
-        this.fillReport(crashReport);
+        this.fillReport(crashReport.getSystemDetails());
         Writer writer = Files.newBufferedWriter(path);
         Throwable var4 = null;
 

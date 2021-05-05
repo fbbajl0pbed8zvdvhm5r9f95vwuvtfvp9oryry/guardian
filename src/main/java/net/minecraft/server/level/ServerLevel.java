@@ -1202,8 +1202,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var169 != null) {
                     try {
                         writer2.close();
-                    } catch (Throwable var149) {
-                        var169.addSuppressed(var149);
+                    } catch (Throwable var154) {
+                        var169.addSuppressed(var154);
                     }
                 } else {
                     writer2.close();
@@ -1250,8 +1250,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var175 != null) {
                     try {
                         writer4.close();
-                    } catch (Throwable var150) {
-                        var175.addSuppressed(var150);
+                    } catch (Throwable var149) {
+                        var175.addSuppressed(var149);
                     }
                 } else {
                     writer4.close();
@@ -1298,8 +1298,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 if (var9 != null) {
                     try {
                         writer6.close();
-                    } catch (Throwable var154) {
-                        var9.addSuppressed(var154);
+                    } catch (Throwable var150) {
+                        var9.addSuppressed(var150);
                     }
                 } else {
                     writer6.close();

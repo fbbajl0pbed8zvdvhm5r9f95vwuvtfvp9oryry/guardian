@@ -46,14 +46,22 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
     private final Map<ResourceKey<? extends Registry<?>>, ReadCache<?>> readCache;
     private final RegistryReadOps<JsonElement> jsonOps;
 
+    public static <T> RegistryReadOps<T> createAndLoad(DynamicOps<T> dynamicOps, ResourceManager resourceManager, RegistryAccess registryAccess) {
+        return createAndLoad(dynamicOps, RegistryReadOps.ResourceAccess.forResourceManager(resourceManager), registryAccess);
+    }
+
+    public static <T> RegistryReadOps<T> createAndLoad(DynamicOps<T> dynamicOps, ResourceAccess resourceAccess, RegistryAccess registryAccess) {
+        RegistryReadOps<T> registryReadOps = new RegistryReadOps(dynamicOps, resourceAccess, registryAccess, Maps.newIdentityHashMap());
+        RegistryAccess.load(registryAccess, registryReadOps);
+        return registryReadOps;
+    }
+
     public static <T> RegistryReadOps<T> create(DynamicOps<T> dynamicOps, ResourceManager resourceManager, RegistryAccess registryAccess) {
         return create(dynamicOps, RegistryReadOps.ResourceAccess.forResourceManager(resourceManager), registryAccess);
     }
 
     public static <T> RegistryReadOps<T> create(DynamicOps<T> dynamicOps, ResourceAccess resourceAccess, RegistryAccess registryAccess) {
-        RegistryReadOps<T> registryReadOps = new RegistryReadOps(dynamicOps, resourceAccess, registryAccess, Maps.newIdentityHashMap());
-        RegistryAccess.load(registryAccess, registryReadOps);
-        return registryReadOps;
+        return new RegistryReadOps(dynamicOps, resourceAccess, registryAccess, Maps.newIdentityHashMap());
     }
 
     private RegistryReadOps(DynamicOps<T> dynamicOps, ResourceAccess resourceAccess, RegistryAccess registryAccess, IdentityHashMap<ResourceKey<? extends Registry<?>>, ReadCache<?>> identityHashMap) {

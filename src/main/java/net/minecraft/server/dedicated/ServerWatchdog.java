@@ -57,7 +57,7 @@ public class ServerWatchdog implements Runnable {
                 }
 
                 CrashReport crashReport = new CrashReport("Watching Server", error);
-                this.server.fillReport(crashReport);
+                this.server.fillReport(crashReport.getSystemDetails());
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Thread Dump");
                 crashReportCategory.setDetail("Threads", (Object)stringBuilder);
                 CrashReportCategory crashReportCategory2 = crashReport.addCategory("Performance stats");

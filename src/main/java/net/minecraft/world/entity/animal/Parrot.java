@@ -296,7 +296,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         this.nextFlap = this.flyDist + this.flapSpeed / 2.0F;
     }
 
-    protected float getVoicePitch() {
+    public float getVoicePitch() {
         return getPitch(this.random);
     }
 

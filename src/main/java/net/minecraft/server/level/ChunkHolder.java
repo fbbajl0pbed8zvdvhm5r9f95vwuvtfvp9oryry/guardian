@@ -334,7 +334,7 @@ public class ChunkHolder {
         boolean bl2 = this.ticketLevel <= ChunkMap.MAX_CHUNK_DISTANCE;
         FullChunkStatus fullChunkStatus = getFullChunkStatus(this.oldTicketLevel);
         FullChunkStatus fullChunkStatus2 = getFullChunkStatus(this.ticketLevel);
-        CompletableFuture completableFuture;
+        CompletableFuture completableFuture2;
         if (bl) {
             Either<ChunkAccess, ChunkLoadingFailure> either = Either.right(new ChunkLoadingFailure() {
                 public String toString() {
@@ -343,12 +343,8 @@ public class ChunkHolder {
             });
 
             for(int i = bl2 ? chunkStatus2.getIndex() + 1 : 0; i <= chunkStatus.getIndex(); ++i) {
-                completableFuture = (CompletableFuture)this.futures.get(i);
-                if (completableFuture != null) {
-                    this.futures.set(i, completableFuture.thenApply((either2) -> {
-                        return either;
-                    }));
-                } else {
+                completableFuture2 = (CompletableFuture)this.futures.get(i);
+                if (completableFuture2 == null) {
                     this.futures.set(i, CompletableFuture.completedFuture(either));
                 }
             }
@@ -364,9 +360,9 @@ public class ChunkHolder {
         }
 
         if (bl3 && !bl4) {
-            completableFuture = this.fullChunkFuture;
+            completableFuture2 = this.fullChunkFuture;
             this.fullChunkFuture = UNLOADED_LEVEL_CHUNK_FUTURE;
-            this.updateChunkToSave(completableFuture.thenApply((eitherx) -> {
+            this.updateChunkToSave(completableFuture2.thenApply((eitherx) -> {
                 chunkMap.getClass();
                 return eitherx.ifLeft(chunkMap::packTicks);
             }), "unfull");

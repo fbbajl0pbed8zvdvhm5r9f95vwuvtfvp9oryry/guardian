@@ -1344,7 +1344,7 @@ public abstract class Mob extends LivingEntity {
         boolean bl = entity.hurt(DamageSource.mobAttack(this), f);
         if (bl) {
             if (g > 0.0F && entity instanceof LivingEntity) {
-                ((LivingEntity)entity).knockback(g * 0.5F, (double)Mth.sin(this.getYRot() * 0.017453292F), (double)(-Mth.cos(this.getYRot() * 0.017453292F)));
+                ((LivingEntity)entity).knockback((double)(g * 0.5F), (double)Mth.sin(this.getYRot() * 0.017453292F), (double)(-Mth.cos(this.getYRot() * 0.017453292F)));
                 this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
             }
 

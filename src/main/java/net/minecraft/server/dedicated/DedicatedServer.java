@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
-import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.DefaultUncaughtExceptionHandlerWithName;
 import net.minecraft.SharedConstants;
@@ -254,15 +254,14 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.getProperties().hardcore;
     }
 
-    public CrashReport fillReport(CrashReport crashReport) {
-        crashReport = super.fillReport(crashReport);
-        crashReport.getSystemDetails().setDetail("Is Modded", () -> {
+    public void fillReport(CrashReportCategory crashReportCategory) {
+        super.fillReport(crashReportCategory);
+        crashReportCategory.setDetail("Is Modded", () -> {
             return (String)this.getModdedStatus().orElse("Unknown (can't tell)");
         });
-        crashReport.getSystemDetails().setDetail("Type", () -> {
+        crashReportCategory.setDetail("Type", () -> {
             return "Dedicated Server (map_server.txt)";
         });
-        return crashReport;
     }
 
     public Optional<String> getModdedStatus() {

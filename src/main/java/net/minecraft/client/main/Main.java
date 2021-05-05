@@ -155,7 +155,7 @@ public class Main {
         } catch (Throwable var69) {
             CrashReport crashReport = CrashReport.forThrowable(var69, "Initializing game");
             crashReport.addCategory("Initialization");
-            Minecraft.fillReport((LanguageManager)null, gameConfig.game.launchVersion, (Options)null, crashReport);
+            Minecraft.fillReport((Minecraft)null, (LanguageManager)null, gameConfig.game.launchVersion, (Options)null, crashReport);
             Minecraft.crash(crashReport);
             return;
         }

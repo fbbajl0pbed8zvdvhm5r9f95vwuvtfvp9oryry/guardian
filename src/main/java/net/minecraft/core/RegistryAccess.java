@@ -92,7 +92,7 @@ public abstract class RegistryAccess {
             addBuiltinElements(registryHolder, memoryMap, registryData);
         }
 
-        RegistryReadOps.create(JsonOps.INSTANCE, (RegistryReadOps.ResourceAccess)memoryMap, registryHolder);
+        RegistryReadOps.createAndLoad(JsonOps.INSTANCE, (RegistryReadOps.ResourceAccess)memoryMap, registryHolder);
         return registryHolder;
     }
 

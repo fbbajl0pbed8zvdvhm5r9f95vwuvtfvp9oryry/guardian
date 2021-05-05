@@ -551,8 +551,8 @@ public class Items {
     public static final Item DIORITE_STAIRS;
     public static final Item COBBLED_DEEPSLATE_STAIRS;
     public static final Item POLISHED_DEEPSLATE_STAIRS;
-    public static final Item DEEPSLATE_TILE_STAIRS;
     public static final Item DEEPSLATE_BRICK_STAIRS;
+    public static final Item DEEPSLATE_TILE_STAIRS;
     public static final Item POLISHED_GRANITE_SLAB;
     public static final Item SMOOTH_RED_SANDSTONE_SLAB;
     public static final Item MOSSY_STONE_BRICK_SLAB;
@@ -1694,8 +1694,8 @@ public class Items {
         DIORITE_STAIRS = registerBlock(Blocks.DIORITE_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         COBBLED_DEEPSLATE_STAIRS = registerBlock(Blocks.COBBLED_DEEPSLATE_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         POLISHED_DEEPSLATE_STAIRS = registerBlock(Blocks.POLISHED_DEEPSLATE_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        DEEPSLATE_TILE_STAIRS = registerBlock(Blocks.DEEPSLATE_TILE_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         DEEPSLATE_BRICK_STAIRS = registerBlock(Blocks.DEEPSLATE_BRICK_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        DEEPSLATE_TILE_STAIRS = registerBlock(Blocks.DEEPSLATE_TILE_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         POLISHED_GRANITE_SLAB = registerBlock(Blocks.POLISHED_GRANITE_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         SMOOTH_RED_SANDSTONE_SLAB = registerBlock(Blocks.SMOOTH_RED_SANDSTONE_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         MOSSY_STONE_BRICK_SLAB = registerBlock(Blocks.MOSSY_STONE_BRICK_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);

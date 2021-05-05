@@ -54,7 +54,7 @@ public class Bat extends AmbientCreature {
         return 0.1F;
     }
 
-    protected float getVoicePitch() {
+    public float getVoicePitch() {
         return super.getVoicePitch() * 0.95F;
     }
 

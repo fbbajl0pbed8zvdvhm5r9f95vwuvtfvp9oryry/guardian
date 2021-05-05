@@ -347,6 +347,10 @@ public abstract class BlockBehaviour {
         return (MaterialColor)this.properties.materialColor.apply(this.asBlock().defaultBlockState());
     }
 
+    public float defaultDestroyTime() {
+        return this.properties.destroyTime;
+    }
+
     static {
         UPDATE_SHAPE_ORDER = new Direction[]{Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP};
     }
@@ -938,9 +942,7 @@ public abstract class BlockBehaviour {
         }
 
         public Properties strength(float f, float g) {
-            this.destroyTime = f;
-            this.explosionResistance = Math.max(0.0F, g);
-            return this;
+            return this.destroyTime(f).explosionResistance(g);
         }
 
         public Properties instabreak() {
@@ -1016,6 +1018,16 @@ public abstract class BlockBehaviour {
             this.materialColor = (blockState) -> {
                 return materialColor;
             };
+            return this;
+        }
+
+        public Properties destroyTime(float f) {
+            this.destroyTime = f;
+            return this;
+        }
+
+        public Properties explosionResistance(float f) {
+            this.explosionResistance = Math.max(0.0F, f);
             return this;
         }
     }
