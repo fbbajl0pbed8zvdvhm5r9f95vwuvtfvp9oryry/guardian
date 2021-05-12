@@ -62,14 +62,9 @@ public class ChunkPos {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof ChunkPos chunkPos) ? false : this.x == chunkPos.x && this.z == chunkPos.z;
         }
-
-        if (!(object instanceof ChunkPos)) {
-            return false;
-        }
-
-        ChunkPos chunkPos = (ChunkPos)object;
-        return this.x == chunkPos.x && this.z == chunkPos.z;
     }
 
     public int getMiddleBlockX() {

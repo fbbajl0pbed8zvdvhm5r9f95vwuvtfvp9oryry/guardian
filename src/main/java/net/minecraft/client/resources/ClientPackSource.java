@@ -203,11 +203,22 @@ public class ClientPackSource implements RepositorySource {
 
     private boolean checkHash(String string, File file) {
         try {
+            FileInputStream fileInputStream = new FileInputStream(file);
+
             String string2;
-            try (FileInputStream fileInputStream = new FileInputStream(file)) {
+            try {
                 string2 = DigestUtils.sha1Hex(fileInputStream);
+            } catch (Throwable var8) {
+                try {
+                    fileInputStream.close();
+                } catch (Throwable var7) {
+                    var8.addSuppressed(var7);
+                }
+
+                throw var8;
             }
 
+            fileInputStream.close();
             if (string.isEmpty()) {
                 LOGGER.info("Found file {} without verification hash", file);
                 return true;

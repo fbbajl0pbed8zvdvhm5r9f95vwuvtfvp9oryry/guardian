@@ -7,7 +7,6 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -141,7 +140,7 @@ public class Screenshot {
         this.rowHeight = n;
 
         for (int o = 0; o < n; o++) {
-            ((Buffer)byteBuffer).position((l - n) * k * 3 + o * k * 3);
+            byteBuffer.position((l - n) * k * 3 + o * k * 3);
             int p = (i + o * this.width) * 3;
             byteBuffer.get(this.bytes, p, m * 3);
         }

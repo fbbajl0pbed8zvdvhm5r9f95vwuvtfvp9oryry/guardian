@@ -66,14 +66,11 @@ public abstract class BaseComponent implements MutableComponent {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof BaseComponent baseComponent)
+                ? false
+                : this.siblings.equals(baseComponent.siblings) && Objects.equals(this.getStyle(), baseComponent.getStyle());
         }
-
-        if (!(object instanceof BaseComponent)) {
-            return false;
-        }
-
-        BaseComponent baseComponent = (BaseComponent)object;
-        return this.siblings.equals(baseComponent.siblings) && Objects.equals(this.getStyle(), baseComponent.getStyle());
     }
 
     @Override
@@ -83,7 +80,7 @@ public abstract class BaseComponent implements MutableComponent {
 
     @Override
     public String toString() {
-        return "BaseComponent{style=" + this.style + ", siblings=" + this.siblings + '}';
+        return "BaseComponent{style=" + this.style + ", siblings=" + this.siblings + "}";
     }
 }
 

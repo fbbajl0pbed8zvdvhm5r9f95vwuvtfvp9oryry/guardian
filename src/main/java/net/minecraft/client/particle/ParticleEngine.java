@@ -515,9 +515,6 @@ public class ParticleEngine implements PreparableReloadListener {
     class MutableSpriteSet implements SpriteSet {
         private List<TextureAtlasSprite> sprites;
 
-        private MutableSpriteSet() {
-        }
-
         @Override
         public TextureAtlasSprite get(int i, int j) {
             return this.sprites.get(i * (this.sprites.size() - 1) / j);

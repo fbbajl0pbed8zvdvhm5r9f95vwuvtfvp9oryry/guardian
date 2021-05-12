@@ -40,7 +40,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class SoundManager extends SimplePreparableReloadListener<SoundManager.Preparations> {
     public static final Sound EMPTY_SOUND = new Sound("meta:missing_sound", 1.0F, 1.0F, 1, Sound.Type.FILE, false, false, 16);
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final String SOUNDS_PATH = "sounds.json";
     private static final Gson GSON = new GsonBuilder()
         .registerTypeHierarchyAdapter(Component.class, new Component.Serializer())
@@ -84,7 +84,7 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
 
                     profilerFiller.pop();
                 }
-            } catch (IOException var46) {
+            } catch (IOException var19) {
             }
 
             profilerFiller.pop();
@@ -119,7 +119,7 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.reload();
     }
 
-    private static boolean validateSoundResource(Sound sound, ResourceLocation resourceLocation, ResourceManager resourceManager) {
+    static boolean validateSoundResource(Sound sound, ResourceLocation resourceLocation, ResourceManager resourceManager) {
         ResourceLocation resourceLocation2 = sound.getPath();
         if (!resourceManager.hasResource(resourceLocation2)) {
             LOGGER.warn("File {} does not exist, cannot add it to event {}", resourceLocation2, resourceLocation);
@@ -207,13 +207,10 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Preparations {
-        private final Map<ResourceLocation, WeighedSoundEvents> registry = Maps.newHashMap();
+    protected static class Preparations {
+        final Map<ResourceLocation, WeighedSoundEvents> registry = Maps.newHashMap();
 
-        protected Preparations() {
-        }
-
-        private void handleRegistration(ResourceLocation resourceLocation, SoundEventRegistration soundEventRegistration, ResourceManager resourceManager) {
+        void handleRegistration(ResourceLocation resourceLocation, SoundEventRegistration soundEventRegistration, ResourceManager resourceManager) {
             WeighedSoundEvents weighedSoundEvents = this.registry.get(resourceLocation);
             boolean bl = weighedSoundEvents == null;
             if (bl || soundEventRegistration.isReplace()) {

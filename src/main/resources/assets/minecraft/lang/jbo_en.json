@@ -3169,7 +3169,7 @@
   "subtitles.entity.boat.paddle_water": ".i blocpu",
   "subtitles.entity.cat.beg_for_food": ".i lo mlatu cu pikci",
   "subtitles.entity.cat.death": "lo mlatu cu mrobi'o",
-  "subtitles.entity.cat.eat": "lo mlatu cu citka",
+  "subtitles.entity.cat.eat": ".i lo mlatu cu citka",
   "subtitles.entity.cat.hiss": ".i lo mlatu cu cmoni",
   "subtitles.entity.cat.hurt": "lo mlatu cu cortu",
   "subtitles.entity.cat.purr": ".i lo mlatu cu cmoni",

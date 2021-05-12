@@ -67,7 +67,7 @@ public class CreateWorldScreen extends Screen {
     private static final Component COMMANDS_INFO = new TranslatableComponent("selectWorld.allowCommands.info");
     private final Screen lastScreen;
     private EditBox nameEdit;
-    private String resultFolder;
+    String resultFolder;
     private CreateWorldScreen.SelectedGameMode gameMode = CreateWorldScreen.SelectedGameMode.SURVIVAL;
     @Nullable
     private CreateWorldScreen.SelectedGameMode oldGameMode;
@@ -625,8 +625,8 @@ public class CreateWorldScreen extends Screen {
         CREATIVE("creative", GameType.CREATIVE),
         DEBUG("spectator", GameType.SPECTATOR);
 
-        private final String name;
-        private final GameType gameType;
+        final String name;
+        final GameType gameType;
         private final Component displayName;
 
         SelectedGameMode(String string, GameType gameType) {

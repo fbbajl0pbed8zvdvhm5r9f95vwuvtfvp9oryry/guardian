@@ -20,10 +20,10 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Scoreboard;
 
 public class EntityHasScoreCondition implements LootItemCondition {
-    private final Map<String, IntRange> scores;
-    private final LootContext.EntityTarget entityTarget;
+    final Map<String, IntRange> scores;
+    final LootContext.EntityTarget entityTarget;
 
-    private EntityHasScoreCondition(Map<String, IntRange> map, LootContext.EntityTarget entityTarget) {
+    EntityHasScoreCondition(Map<String, IntRange> map, LootContext.EntityTarget entityTarget) {
         this.scores = ImmutableMap.copyOf(map);
         this.entityTarget = entityTarget;
     }

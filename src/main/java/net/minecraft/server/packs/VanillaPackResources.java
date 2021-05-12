@@ -228,7 +228,7 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
                     return object;
                 }
             }
-        } catch (RuntimeException | FileNotFoundException var18) {
+        } catch (RuntimeException | FileNotFoundException var7) {
         }
 
         return (T)(metadataSectionSerializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null);

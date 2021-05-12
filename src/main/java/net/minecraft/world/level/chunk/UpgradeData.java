@@ -40,8 +40,8 @@ public class UpgradeData {
     private static final Direction8[] DIRECTIONS = Direction8.values();
     private final EnumSet<Direction8> sides = EnumSet.noneOf(Direction8.class);
     private final int[][] index;
-    private static final Map<Block, UpgradeData.BlockFixer> MAP = new IdentityHashMap<>();
-    private static final Set<UpgradeData.BlockFixer> CHUNKY_FIXERS = Sets.newHashSet();
+    static final Map<Block, UpgradeData.BlockFixer> MAP = new IdentityHashMap<>();
+    static final Set<UpgradeData.BlockFixer> CHUNKY_FIXERS = Sets.newHashSet();
 
     private UpgradeData(LevelHeightAccessor levelHeightAccessor) {
         this.index = new int[levelHeightAccessor.getSectionsCount()][];

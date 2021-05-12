@@ -42,7 +42,7 @@ public class DirectAssetIndex extends AssetIndex {
                 .filter(pathx -> predicate.test(pathx.getFileName().toString()))
                 .map(path2 -> new ResourceLocation(string2, path.relativize(path2).toString().replaceAll("\\\\", "/")))
                 .collect(Collectors.toList());
-        } catch (NoSuchFileException var21) {
+        } catch (NoSuchFileException var11) {
         } catch (IOException iOException) {
             LOGGER.warn("Unable to getFiles on {}", string, iOException);
         }

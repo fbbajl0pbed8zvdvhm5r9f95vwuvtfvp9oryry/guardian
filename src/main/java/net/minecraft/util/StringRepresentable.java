@@ -19,7 +19,7 @@ public interface StringRepresentable {
 
     static <E extends Enum<E> & StringRepresentable> Codec<E> fromEnum(Supplier<E[]> supplier, Function<? super String, ? extends E> function) {
         E[] enums = (E[])supplier.get();
-        return fromStringResolver(Enum::ordinal, i -> enums[i], function);
+        return fromStringResolver(object -> object.ordinal(), i -> enums[i], function);
     }
 
     static <E extends StringRepresentable> Codec<E> fromStringResolver(

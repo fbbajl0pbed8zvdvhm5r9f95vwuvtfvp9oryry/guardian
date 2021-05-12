@@ -95,14 +95,11 @@ public class LocalCoordinates implements Coordinates {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof LocalCoordinates localCoordinates)
+                ? false
+                : this.left == localCoordinates.left && this.up == localCoordinates.up && this.forwards == localCoordinates.forwards;
         }
-
-        if (!(object instanceof LocalCoordinates)) {
-            return false;
-        }
-
-        LocalCoordinates localCoordinates = (LocalCoordinates)object;
-        return this.left == localCoordinates.left && this.up == localCoordinates.up && this.forwards == localCoordinates.forwards;
     }
 
     @Override

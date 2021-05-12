@@ -97,12 +97,7 @@ public class Node {
 
     @Override
     public boolean equals(Object object) {
-        if (!(object instanceof Node)) {
-            return false;
-        }
-
-        Node node = (Node)object;
-        return this.hash == node.hash && this.x == node.x && this.y == node.y && this.z == node.z;
+        return !(object instanceof Node node) ? false : this.hash == node.hash && this.x == node.x && this.y == node.y && this.z == node.z;
     }
 
     @Override
@@ -116,7 +111,7 @@ public class Node {
 
     @Override
     public String toString() {
-        return "Node{x=" + this.x + ", y=" + this.y + ", z=" + this.z + '}';
+        return "Node{x=" + this.x + ", y=" + this.y + ", z=" + this.z + "}";
     }
 
     public void writeToStream(FriendlyByteBuf friendlyByteBuf) {

@@ -152,53 +152,46 @@ public class AreaEffectCloud extends Entity {
         boolean bl = this.isWaiting();
         float f = this.getRadius();
         if (this.level.isClientSide) {
-            ParticleOptions particleOptions = this.getParticle();
-            if (bl) {
-                if (this.random.nextBoolean()) {
-                    for (int i = 0; i < 2; i++) {
-                        float g = this.random.nextFloat() * (float) (Math.PI * 2);
-                        float h = Mth.sqrt(this.random.nextFloat()) * 0.2F;
-                        float j = Mth.cos(g) * h;
-                        float k = Mth.sin(g) * h;
-                        if (particleOptions.getType() == ParticleTypes.ENTITY_EFFECT) {
-                            int l = this.random.nextBoolean() ? 16777215 : this.getColor();
-                            int m = l >> 16 & 0xFF;
-                            int n = l >> 8 & 0xFF;
-                            int o = l & 0xFF;
-                            this.level
-                                .addAlwaysVisibleParticle(particleOptions, this.getX() + j, this.getY(), this.getZ() + k, m / 255.0F, n / 255.0F, o / 255.0F);
-                        } else {
-                            this.level.addAlwaysVisibleParticle(particleOptions, this.getX() + j, this.getY(), this.getZ() + k, 0.0, 0.0, 0.0);
-                        }
-                    }
-                }
-            } else {
-                float p = (float) Math.PI * f * f;
+            if (bl && this.random.nextBoolean()) {
+                return;
+            }
 
-                for (int q = 0; q < p; q++) {
-                    float r = this.random.nextFloat() * (float) (Math.PI * 2);
-                    float s = Mth.sqrt(this.random.nextFloat()) * f;
-                    float t = Mth.cos(r) * s;
-                    float u = Mth.sin(r) * s;
-                    if (particleOptions.getType() == ParticleTypes.ENTITY_EFFECT) {
-                        int v = this.getColor();
-                        int w = v >> 16 & 0xFF;
-                        int x = v >> 8 & 0xFF;
-                        int y = v & 0xFF;
-                        this.level.addAlwaysVisibleParticle(particleOptions, this.getX() + t, this.getY(), this.getZ() + u, w / 255.0F, x / 255.0F, y / 255.0F);
-                    } else {
-                        this.level
-                            .addAlwaysVisibleParticle(
-                                particleOptions,
-                                this.getX() + t,
-                                this.getY(),
-                                this.getZ() + u,
-                                (0.5 - this.random.nextDouble()) * 0.15,
-                                0.01F,
-                                (0.5 - this.random.nextDouble()) * 0.15
-                            );
-                    }
+            ParticleOptions particleOptions = this.getParticle();
+            int i;
+            float g;
+            if (bl) {
+                i = 2;
+                g = 0.2F;
+            } else {
+                i = Mth.ceil((float) Math.PI * f * f);
+                g = f;
+            }
+
+            for (int k = 0; k < i; k++) {
+                float l = this.random.nextFloat() * (float) (Math.PI * 2);
+                float m = Mth.sqrt(this.random.nextFloat()) * g;
+                double d = this.getX() + Mth.cos(l) * m;
+                double e = this.getY();
+                double n = this.getZ() + Mth.sin(l) * m;
+                double p;
+                double q;
+                double r;
+                if (particleOptions.getType() == ParticleTypes.ENTITY_EFFECT) {
+                    int o = bl && this.random.nextBoolean() ? 16777215 : this.getColor();
+                    p = (o >> 16 & 0xFF) / 255.0F;
+                    q = (o >> 8 & 0xFF) / 255.0F;
+                    r = (o & 0xFF) / 255.0F;
+                } else if (bl) {
+                    p = 0.0;
+                    q = 0.0;
+                    r = 0.0;
+                } else {
+                    p = (0.5 - this.random.nextDouble()) * 0.15;
+                    q = 0.01F;
+                    r = (0.5 - this.random.nextDouble()) * 0.15;
                 }
+
+                this.level.addAlwaysVisibleParticle(particleOptions, d, e, n, p, q, r);
             }
         } else {
             if (this.tickCount >= this.waitTime + this.duration) {
@@ -249,10 +242,10 @@ public class AreaEffectCloud extends Entity {
                     if (!list2.isEmpty()) {
                         for (LivingEntity livingEntity : list2) {
                             if (!this.victims.containsKey(livingEntity) && livingEntity.isAffectedByPotions()) {
-                                double d = livingEntity.getX() - this.getX();
-                                double e = livingEntity.getZ() - this.getZ();
-                                double z = d * d + e * e;
-                                if (z <= f * f) {
+                                double y = livingEntity.getX() - this.getX();
+                                double z = livingEntity.getZ() - this.getZ();
+                                double ab = y * y + z * z;
+                                if (ab <= f * f) {
                                     this.victims.put(livingEntity, this.tickCount + this.reapplicationDelay);
 
                                     for (MobEffectInstance mobEffectInstance2 : list) {

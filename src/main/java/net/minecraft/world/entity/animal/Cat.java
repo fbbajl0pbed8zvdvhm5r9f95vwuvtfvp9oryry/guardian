@@ -358,14 +358,9 @@ public class Cat extends TamableAnimal {
     public boolean canMate(Animal animal) {
         if (!this.isTame()) {
             return false;
+        } else {
+            return !(animal instanceof Cat cat) ? false : cat.isTame() && super.canMate(animal);
         }
-
-        if (!(animal instanceof Cat)) {
-            return false;
-        }
-
-        Cat cat = (Cat)animal;
-        return cat.isTame() && super.canMate(animal);
     }
 
     @Nullable

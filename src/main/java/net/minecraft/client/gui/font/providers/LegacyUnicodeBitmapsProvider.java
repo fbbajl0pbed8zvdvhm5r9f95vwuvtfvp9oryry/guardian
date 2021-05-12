@@ -23,7 +23,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int UNICODE_SHEETS = 256;
     private static final int CHARS_PER_SHEET = 256;
     private static final int TEXTURE_SIZE = 256;
@@ -54,7 +54,7 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
                     }
                     continue;
                 }
-            } catch (IOException var43) {
+            } catch (IOException var15) {
             }
 
             Arrays.fill(bs, j, j + 256, (byte)0);
@@ -159,7 +159,7 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
         private final int sourceY;
         private final NativeImage source;
 
-        private Glyph(int i, int j, int k, int l, NativeImage nativeImage) {
+        Glyph(int i, int j, int k, int l, NativeImage nativeImage) {
             this.width = k;
             this.height = l;
             this.sourceX = i;

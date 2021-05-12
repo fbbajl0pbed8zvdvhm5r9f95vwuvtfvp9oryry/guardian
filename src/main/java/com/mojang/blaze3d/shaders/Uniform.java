@@ -5,7 +5,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
-import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
@@ -118,28 +117,28 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void set(float f) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, f);
         this.markDirty();
     }
 
     @Override
     public final void set(float f, float g) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, f);
         this.floatValues.put(1, g);
         this.markDirty();
     }
 
     public final void set(int i, float f) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(i, f);
         this.markDirty();
     }
 
     @Override
     public final void set(float f, float g, float h) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, f);
         this.floatValues.put(1, g);
         this.floatValues.put(2, h);
@@ -148,7 +147,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void set(Vector3f vector3f) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, vector3f.x());
         this.floatValues.put(1, vector3f.y());
         this.floatValues.put(2, vector3f.z());
@@ -157,18 +156,18 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void set(float f, float g, float h, float i) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(f);
         this.floatValues.put(g);
         this.floatValues.put(h);
         this.floatValues.put(i);
-        ((Buffer)this.floatValues).flip();
+        this.floatValues.flip();
         this.markDirty();
     }
 
     @Override
     public final void set(Vector4f vector4f) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, vector4f.x());
         this.floatValues.put(1, vector4f.y());
         this.floatValues.put(2, vector4f.z());
@@ -178,7 +177,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void setSafe(float f, float g, float h, float i) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         if (this.type >= 4) {
             this.floatValues.put(0, f);
         }
@@ -200,7 +199,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void setSafe(int i, int j, int k, int l) {
-        ((Buffer)this.intValues).position(0);
+        this.intValues.position(0);
         if (this.type >= 0) {
             this.intValues.put(0, i);
         }
@@ -222,14 +221,14 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void set(int i) {
-        ((Buffer)this.intValues).position(0);
+        this.intValues.position(0);
         this.intValues.put(0, i);
         this.markDirty();
     }
 
     @Override
     public final void set(int i, int j) {
-        ((Buffer)this.intValues).position(0);
+        this.intValues.position(0);
         this.intValues.put(0, i);
         this.intValues.put(1, j);
         this.markDirty();
@@ -237,7 +236,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void set(int i, int j, int k) {
-        ((Buffer)this.intValues).position(0);
+        this.intValues.position(0);
         this.intValues.put(0, i);
         this.intValues.put(1, j);
         this.intValues.put(2, k);
@@ -246,7 +245,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void set(int i, int j, int k, int l) {
-        ((Buffer)this.intValues).position(0);
+        this.intValues.position(0);
         this.intValues.put(0, i);
         this.intValues.put(1, j);
         this.intValues.put(2, k);
@@ -259,16 +258,16 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
         if (fs.length < this.count) {
             LOGGER.warn("Uniform.set called with a too-small value array (expected {}, got {}). Ignoring.", this.count, fs.length);
         } else {
-            ((Buffer)this.floatValues).position(0);
+            this.floatValues.position(0);
             this.floatValues.put(fs);
-            ((Buffer)this.floatValues).position(0);
+            this.floatValues.position(0);
             this.markDirty();
         }
     }
 
     @Override
     public final void setMat2x2(float f, float g, float h, float i) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, f);
         this.floatValues.put(1, g);
         this.floatValues.put(2, h);
@@ -278,7 +277,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void setMat2x3(float f, float g, float h, float i, float j, float k) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, f);
         this.floatValues.put(1, g);
         this.floatValues.put(2, h);
@@ -290,7 +289,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void setMat2x4(float f, float g, float h, float i, float j, float k, float l, float m) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, f);
         this.floatValues.put(1, g);
         this.floatValues.put(2, h);
@@ -304,7 +303,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void setMat3x2(float f, float g, float h, float i, float j, float k) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, f);
         this.floatValues.put(1, g);
         this.floatValues.put(2, h);
@@ -316,7 +315,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void setMat3x3(float f, float g, float h, float i, float j, float k, float l, float m, float n) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, f);
         this.floatValues.put(1, g);
         this.floatValues.put(2, h);
@@ -331,7 +330,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void setMat3x4(float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, f);
         this.floatValues.put(1, g);
         this.floatValues.put(2, h);
@@ -349,7 +348,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void setMat4x2(float f, float g, float h, float i, float j, float k, float l, float m) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, f);
         this.floatValues.put(1, g);
         this.floatValues.put(2, h);
@@ -363,7 +362,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void setMat4x3(float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, f);
         this.floatValues.put(1, g);
         this.floatValues.put(2, h);
@@ -383,7 +382,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
     public final void setMat4x4(
         float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q, float r, float s, float t, float u
     ) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         this.floatValues.put(0, f);
         this.floatValues.put(1, g);
         this.floatValues.put(2, h);
@@ -405,7 +404,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
 
     @Override
     public final void set(Matrix4f matrix4f) {
-        ((Buffer)this.floatValues).position(0);
+        this.floatValues.position(0);
         matrix4f.store(this.floatValues);
         this.markDirty();
     }
@@ -430,7 +429,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
     }
 
     private void uploadAsInteger() {
-        ((Buffer)this.intValues).rewind();
+        this.intValues.rewind();
         switch (this.type) {
             case 0:
                 RenderSystem.glUniform1(this.location, this.intValues);
@@ -450,7 +449,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
     }
 
     private void uploadAsFloat() {
-        ((Buffer)this.floatValues).rewind();
+        this.floatValues.rewind();
         switch (this.type) {
             case 4:
                 RenderSystem.glUniform1(this.location, this.floatValues);
@@ -470,7 +469,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
     }
 
     private void uploadAsMatrix() {
-        ((Buffer)this.floatValues).clear();
+        this.floatValues.clear();
         switch (this.type) {
             case 8:
                 RenderSystem.glUniformMatrix2(this.location, false, this.floatValues);

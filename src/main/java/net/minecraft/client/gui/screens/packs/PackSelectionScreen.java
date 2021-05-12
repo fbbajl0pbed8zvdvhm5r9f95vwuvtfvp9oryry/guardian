@@ -47,7 +47,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class PackSelectionScreen extends Screen {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int LIST_WIDTH = 200;
     private static final Component DRAG_AND_DROP = new TranslatableComponent("pack.dropInfo").withStyle(ChatFormatting.GRAY);
     private static final Component DIRECTORY_BUTTON_TOOLTIP = new TranslatableComponent("pack.folderInfo");
@@ -200,18 +200,19 @@ public class PackSelectionScreen extends Screen {
             PackResources packResources = pack.open();
             InputStream inputStream = packResources.getRootResource("pack.png");
         ) {
-            if (inputStream == null) {
-                return DEFAULT_ICON;
+            if (inputStream != null) {
+                String string = pack.getId();
+                ResourceLocation resourceLocation = new ResourceLocation(
+                    "minecraft",
+                    "pack/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
+                );
+                NativeImage nativeImage = NativeImage.read(inputStream);
+                textureManager.register(resourceLocation, new DynamicTexture(nativeImage));
+                return resourceLocation;
             }
 
-            String string = pack.getId();
-            ResourceLocation resourceLocation = new ResourceLocation(
-                "minecraft", "pack/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
-            );
-            NativeImage nativeImage = NativeImage.read(inputStream);
-            textureManager.register(resourceLocation, new DynamicTexture(nativeImage));
-            return resourceLocation;
-        } catch (FileNotFoundException var44) {
+            return DEFAULT_ICON;
+        } catch (FileNotFoundException var13) {
         } catch (Exception exception) {
             LOGGER.warn("Failed to load icon from pack {}", pack.getId(), exception);
         }

@@ -39,7 +39,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class RegistryReadOps<T> extends DelegatingOps<T> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final String JSON = ".json";
     private final RegistryReadOps.ResourceAccess resources;
     private final RegistryAccess registryAccess;
@@ -169,10 +169,7 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
     }
 
     static final class ReadCache<E> {
-        private final Map<ResourceKey<E>, DataResult<Supplier<E>>> values = Maps.newIdentityHashMap();
-
-        private ReadCache() {
-        }
+        final Map<ResourceKey<E>, DataResult<Supplier<E>>> values = Maps.newIdentityHashMap();
     }
 
     public interface ResourceAccess {

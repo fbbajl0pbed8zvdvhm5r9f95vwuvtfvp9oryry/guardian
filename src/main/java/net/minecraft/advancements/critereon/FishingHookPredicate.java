@@ -45,14 +45,9 @@ public class FishingHookPredicate {
     public boolean matches(Entity entity) {
         if (this == ANY) {
             return true;
+        } else {
+            return !(entity instanceof FishingHook fishingHook) ? false : this.inOpenWater == fishingHook.isOpenWaterFishing();
         }
-
-        if (!(entity instanceof FishingHook)) {
-            return false;
-        }
-
-        FishingHook fishingHook = (FishingHook)entity;
-        return this.inOpenWater == fishingHook.isOpenWaterFishing();
     }
 }
 

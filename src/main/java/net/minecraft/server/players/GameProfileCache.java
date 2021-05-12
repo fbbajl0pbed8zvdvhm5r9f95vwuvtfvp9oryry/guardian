@@ -178,7 +178,7 @@ public class GameProfileCache {
                     list.add(gameProfileInfo);
                 }
             });
-        } catch (FileNotFoundException var19) {
+        } catch (FileNotFoundException var7) {
         } catch (IOException | JsonParseException exception) {
             LOGGER.warn("Failed to load profile cache {}", this.file, exception);
         }
@@ -194,7 +194,7 @@ public class GameProfileCache {
 
         try (Writer writer = Files.newWriter(this.file, StandardCharsets.UTF_8)) {
             writer.write(string);
-        } catch (IOException var17) {
+        } catch (IOException var9) {
         }
     }
 
@@ -254,10 +254,10 @@ public class GameProfileCache {
 
     static class GameProfileInfo {
         private final GameProfile profile;
-        private final Date expirationDate;
+        final Date expirationDate;
         private volatile long lastAccess;
 
-        private GameProfileInfo(GameProfile gameProfile, Date date) {
+        GameProfileInfo(GameProfile gameProfile, Date date) {
             this.profile = gameProfile;
             this.expirationDate = date;
         }

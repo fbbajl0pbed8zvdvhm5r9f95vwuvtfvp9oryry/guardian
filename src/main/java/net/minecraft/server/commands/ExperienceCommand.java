@@ -193,7 +193,7 @@ public class ExperienceCommand {
         public final BiConsumer<ServerPlayer, Integer> add;
         public final BiPredicate<ServerPlayer, Integer> set;
         public final String name;
-        private final ToIntFunction<ServerPlayer> query;
+        final ToIntFunction<ServerPlayer> query;
 
         Type(
             String string,

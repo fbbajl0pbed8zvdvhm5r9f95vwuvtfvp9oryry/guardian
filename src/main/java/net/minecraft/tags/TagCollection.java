@@ -113,9 +113,9 @@ public interface TagCollection<T> {
     }
 
     class NetworkPayload {
-        private final Map<ResourceLocation, IntList> tags;
+        final Map<ResourceLocation, IntList> tags;
 
-        private NetworkPayload(Map<ResourceLocation, IntList> map) {
+        NetworkPayload(Map<ResourceLocation, IntList> map) {
             this.tags = map;
         }
 

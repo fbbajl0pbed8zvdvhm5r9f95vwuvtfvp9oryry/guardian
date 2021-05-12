@@ -86,7 +86,7 @@ public class VillagerProfessionLayer<T extends LivingEntity & VillagerDataHolder
                 if (villagerMetaDataSection != null) {
                     return villagerMetaDataSection.getHat();
                 }
-            } catch (IOException var21) {
+            } catch (IOException var10) {
             }
 
             return VillagerMetaDataSection.Hat.NONE;

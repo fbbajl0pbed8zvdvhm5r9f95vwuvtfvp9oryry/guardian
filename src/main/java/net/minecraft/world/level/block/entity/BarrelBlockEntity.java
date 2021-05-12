@@ -118,11 +118,11 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
         }
     }
 
-    private void updateBlockState(BlockState blockState, boolean bl) {
+    void updateBlockState(BlockState blockState, boolean bl) {
         this.level.setBlock(this.getBlockPos(), blockState.setValue(BarrelBlock.OPEN, bl), 3);
     }
 
-    private void playSound(BlockState blockState, SoundEvent soundEvent) {
+    void playSound(BlockState blockState, SoundEvent soundEvent) {
         Vec3i vec3i = blockState.getValue(BarrelBlock.FACING).getNormal();
         double d = this.worldPosition.getX() + 0.5 + vec3i.getX() / 2.0;
         double e = this.worldPosition.getY() + 0.5 + vec3i.getY() / 2.0;

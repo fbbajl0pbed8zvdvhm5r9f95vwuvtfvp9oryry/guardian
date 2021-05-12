@@ -148,11 +148,11 @@ public class SnbtToNbt implements DataProvider {
     }
 
     static class TaskResult {
-        private final String name;
-        private final byte[] payload;
+        final String name;
+        final byte[] payload;
         @Nullable
-        private final String snbtPayload;
-        private final String hash;
+        final String snbtPayload;
+        final String hash;
 
         public TaskResult(String string, byte[] bs, @Nullable String string2, String string3) {
             this.name = string;

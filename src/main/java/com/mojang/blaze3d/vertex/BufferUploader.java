@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -75,12 +74,12 @@ public class BufferUploader {
         ByteBuffer byteBuffer, VertexFormat.Mode mode, VertexFormat vertexFormat, int i, VertexFormat.IndexType indexType, int j, boolean bl
     ) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
-        ((Buffer)byteBuffer).clear();
+        byteBuffer.clear();
         if (i > 0) {
             int k = i * vertexFormat.getVertexSize();
             updateVertexSetup(vertexFormat);
-            ((Buffer)byteBuffer).position(0);
-            ((Buffer)byteBuffer).limit(k);
+            byteBuffer.position(0);
+            byteBuffer.limit(k);
             GlStateManager._glBufferData(34962, byteBuffer, 35048);
             int m;
             if (bl) {
@@ -99,8 +98,8 @@ public class BufferUploader {
                     lastIndexBufferObject = n;
                 }
 
-                ((Buffer)byteBuffer).position(k);
-                ((Buffer)byteBuffer).limit(k + j * indexType.bytes);
+                byteBuffer.position(k);
+                byteBuffer.limit(k + j * indexType.bytes);
                 GlStateManager._glBufferData(34963, byteBuffer, 35048);
                 m = indexType.asGLType;
             }
@@ -157,7 +156,7 @@ public class BufferUploader {
             shaderInstance.apply();
             GlStateManager._drawElements(mode.asGLMode, j, m, 0L);
             shaderInstance.clear();
-            ((Buffer)byteBuffer).position(0);
+            byteBuffer.position(0);
         }
     }
 
@@ -168,12 +167,12 @@ public class BufferUploader {
         ByteBuffer byteBuffer = pair.getSecond();
         VertexFormat vertexFormat = drawState.format();
         int i = drawState.vertexCount();
-        ((Buffer)byteBuffer).clear();
+        byteBuffer.clear();
         if (i > 0) {
             int j = i * vertexFormat.getVertexSize();
             updateVertexSetup(vertexFormat);
-            ((Buffer)byteBuffer).position(0);
-            ((Buffer)byteBuffer).limit(j);
+            byteBuffer.position(0);
+            byteBuffer.limit(j);
             GlStateManager._glBufferData(34962, byteBuffer, 35048);
             RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(drawState.mode(), drawState.indexCount());
             int k = autoStorageIndexBuffer.name();
@@ -184,7 +183,7 @@ public class BufferUploader {
 
             int l = autoStorageIndexBuffer.type().asGLType;
             GlStateManager._drawElements(drawState.mode().asGLMode, drawState.indexCount(), l, 0L);
-            ((Buffer)byteBuffer).position(0);
+            byteBuffer.position(0);
         }
     }
 

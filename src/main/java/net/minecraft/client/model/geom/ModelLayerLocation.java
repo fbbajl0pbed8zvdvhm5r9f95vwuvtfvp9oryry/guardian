@@ -26,14 +26,11 @@ public final class ModelLayerLocation {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof ModelLayerLocation modelLayerLocation)
+                ? false
+                : this.model.equals(modelLayerLocation.model) && this.layer.equals(modelLayerLocation.layer);
         }
-
-        if (!(object instanceof ModelLayerLocation)) {
-            return false;
-        }
-
-        ModelLayerLocation modelLayerLocation = (ModelLayerLocation)object;
-        return this.model.equals(modelLayerLocation.model) && this.layer.equals(modelLayerLocation.layer);
     }
 
     @Override

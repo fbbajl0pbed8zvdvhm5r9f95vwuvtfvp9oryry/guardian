@@ -7,12 +7,10 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Map.Entry;
-import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
@@ -34,7 +32,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +40,6 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
@@ -183,26 +179,17 @@ public class EntitySelectorOptions {
                             Arrays.asList("nearest", "furthest", "random", "arbitrary"), suggestionsBuilder
                         )
                     );
-                    BiConsumer<Vec3, List<? extends Entity>> biConsumer;
-                    switch (string) {
-                        case "nearest":
-                            biConsumer = EntitySelectorParser.ORDER_NEAREST;
-                            break;
-                        case "furthest":
-                            biConsumer = EntitySelectorParser.ORDER_FURTHEST;
-                            break;
-                        case "random":
-                            biConsumer = EntitySelectorParser.ORDER_RANDOM;
-                            break;
-                        case "arbitrary":
-                            biConsumer = EntitySelectorParser.ORDER_ARBITRARY;
-                            break;
-                        default:
+
+                    entitySelectorParser.setOrder(switch (string) {
+                        case "nearest" -> EntitySelectorParser.ORDER_NEAREST;
+                        case "furthest" -> EntitySelectorParser.ORDER_FURTHEST;
+                        case "random" -> EntitySelectorParser.ORDER_RANDOM;
+                        case "arbitrary" -> EntitySelectorParser.ORDER_ARBITRARY;
+                        default -> {
                             entitySelectorParser.getReader().setCursor(i);
                             throw ERROR_SORT_UNKNOWN.createWithContext(entitySelectorParser.getReader(), string);
-                    }
-
-                    entitySelectorParser.setOrder(biConsumer);
+                        }
+                    });
                     entitySelectorParser.setSorted(true);
                 },
                 entitySelectorParser -> !entitySelectorParser.isCurrentEntity() && !entitySelectorParser.isSorted(),
@@ -225,7 +212,7 @@ public class EntitySelectorOptions {
                     for (GameType gameTypex : GameType.values()) {
                         if (gameTypex.getName().toLowerCase(Locale.ROOT).startsWith(stringx)) {
                             if (bl2) {
-                                suggestionsBuilder.suggest('!' + gameTypex.getName());
+                                suggestionsBuilder.suggest("!" + gameTypex.getName());
                             }
 
                             if (blx) {
@@ -461,22 +448,21 @@ public class EntitySelectorOptions {
                 stringReader.expect('}');
                 if (!map.isEmpty()) {
                     entitySelectorParser.addPredicate(entity -> {
-                        if (!(entity instanceof ServerPlayer)) {
+                        if (!(entity instanceof ServerPlayer serverPlayer)) {
                             return false;
-                        }
+                        } else {
+                            PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
+                            ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
 
-                        ServerPlayer serverPlayer = (ServerPlayer)entity;
-                        PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
-                        ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
-
-                        for (Entry<ResourceLocation, Predicate<AdvancementProgress>> entry : map.entrySet()) {
-                            Advancement advancement = serverAdvancementManager.getAdvancement(entry.getKey());
-                            if (advancement == null || !entry.getValue().test(playerAdvancements.getOrStartProgress(advancement))) {
-                                return false;
+                            for (Entry<ResourceLocation, Predicate<AdvancementProgress>> entry : map.entrySet()) {
+                                Advancement advancement = serverAdvancementManager.getAdvancement(entry.getKey());
+                                if (advancement == null || !entry.getValue().test(playerAdvancements.getOrStartProgress(advancement))) {
+                                    return false;
+                                }
                             }
-                        }
 
-                        return true;
+                            return true;
+                        }
                     });
                     entitySelectorParser.setIncludesEntities(false);
                 }
@@ -490,21 +476,20 @@ public class EntitySelectorOptions {
                     ResourceLocation resourceLocation = ResourceLocation.read(entitySelectorParser.getReader());
                     entitySelectorParser.addPredicate(
                         entity -> {
-                            if (!(entity.level instanceof ServerLevel)) {
+                            if (!(entity.level instanceof ServerLevel serverLevel)) {
                                 return false;
-                            }
+                            } else {
+                                LootItemCondition lootItemCondition = serverLevel.getServer().getPredicateManager().get(resourceLocation);
+                                if (lootItemCondition == null) {
+                                    return false;
+                                }
 
-                            ServerLevel serverLevel = (ServerLevel)entity.level;
-                            LootItemCondition lootItemCondition = serverLevel.getServer().getPredicateManager().get(resourceLocation);
-                            if (lootItemCondition == null) {
-                                return false;
+                                LootContext lootContext = new LootContext.Builder(serverLevel)
+                                    .withParameter(LootContextParams.THIS_ENTITY, entity)
+                                    .withParameter(LootContextParams.ORIGIN, entity.position())
+                                    .create(LootContextParamSets.SELECTOR);
+                                return bl ^ lootItemCondition.test(lootContext);
                             }
-
-                            LootContext lootContext = new LootContext.Builder(serverLevel)
-                                .withParameter(LootContextParams.THIS_ENTITY, entity)
-                                .withParameter(LootContextParams.ORIGIN, entity.position())
-                                .create(LootContextParamSets.SELECTOR);
-                            return bl ^ lootItemCondition.test(lootContext);
                         }
                     );
                 },
@@ -533,7 +518,7 @@ public class EntitySelectorOptions {
 
         for (Entry<String, EntitySelectorOptions.Option> entry : OPTIONS.entrySet()) {
             if (entry.getValue().predicate.test(entitySelectorParser) && entry.getKey().toLowerCase(Locale.ROOT).startsWith(string)) {
-                suggestionsBuilder.suggest(entry.getKey() + '=', entry.getValue().description);
+                suggestionsBuilder.suggest(entry.getKey() + "=", entry.getValue().description);
             }
         }
     }
@@ -547,7 +532,7 @@ public class EntitySelectorOptions {
         public final Predicate<EntitySelectorParser> predicate;
         public final Component description;
 
-        private Option(EntitySelectorOptions.Modifier modifier, Predicate<EntitySelectorParser> predicate, Component component) {
+        Option(EntitySelectorOptions.Modifier modifier, Predicate<EntitySelectorParser> predicate, Component component) {
             this.modifier = modifier;
             this.predicate = predicate;
             this.description = component;

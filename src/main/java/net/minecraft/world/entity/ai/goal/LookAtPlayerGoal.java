@@ -28,14 +28,9 @@ public class LookAtPlayerGoal extends Goal {
         this.probability = g;
         this.setFlags(EnumSet.of(Goal.Flag.LOOK));
         if (class_ == Player.class) {
-            this.lookAtContext = new TargetingConditions()
-                .range(f)
-                .allowSameTeam()
-                .allowInvulnerable()
-                .allowNonAttackable()
-                .selector(livingEntity -> EntitySelector.notRiding(mob).test(livingEntity));
+            this.lookAtContext = TargetingConditions.forNonCombat().range(f).selector(livingEntity -> EntitySelector.notRiding(mob).test(livingEntity));
         } else {
-            this.lookAtContext = new TargetingConditions().range(f).allowSameTeam().allowInvulnerable().allowNonAttackable();
+            this.lookAtContext = TargetingConditions.forNonCombat().range(f);
         }
     }
 

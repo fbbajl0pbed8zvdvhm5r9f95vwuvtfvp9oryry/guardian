@@ -4,7 +4,6 @@ import java.io.EOFException;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.Channels;
@@ -59,9 +58,6 @@ public class PngInfo {
     abstract static class StbReader implements AutoCloseable {
         protected boolean closed;
 
-        private StbReader() {
-        }
-
         int read(long l, long m, int i) {
             try {
                 return this.read(m, i);
@@ -100,7 +96,7 @@ public class PngInfo {
         private int read;
         private int consumed;
 
-        private StbReaderBufferedChannel(ReadableByteChannel readableByteChannel) {
+        StbReaderBufferedChannel(ReadableByteChannel readableByteChannel) {
             this.channel = readableByteChannel;
         }
 
@@ -112,7 +108,7 @@ public class PngInfo {
                 this.readBufferAddress = MemoryUtil.memAddress(byteBuffer);
             }
 
-            ((Buffer)byteBuffer).position(this.read);
+            byteBuffer.position(this.read);
 
             while (i + this.consumed > this.read) {
                 try {
@@ -165,7 +161,7 @@ public class PngInfo {
     static class StbReaderSeekableByteChannel extends PngInfo.StbReader {
         private final SeekableByteChannel channel;
 
-        private StbReaderSeekableByteChannel(SeekableByteChannel seekableByteChannel) {
+        StbReaderSeekableByteChannel(SeekableByteChannel seekableByteChannel) {
             this.channel = seekableByteChannel;
         }
 

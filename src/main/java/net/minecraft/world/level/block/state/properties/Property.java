@@ -70,14 +70,9 @@ public abstract class Property<T extends Comparable<T>> {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof Property<?> property) ? false : this.clazz.equals(property.clazz) && this.name.equals(property.name);
         }
-
-        if (!(object instanceof Property)) {
-            return false;
-        }
-
-        Property<?> property = (Property<?>)object;
-        return this.clazz.equals(property.clazz) && this.name.equals(property.name);
     }
 
     @Override
@@ -102,7 +97,7 @@ public abstract class Property<T extends Comparable<T>> {
         private final Property<T> property;
         private final T value;
 
-        private Value(Property<T> property, T comparable) {
+        Value(Property<T> property, T comparable) {
             if (!property.getPossibleValues().contains(comparable)) {
                 throw new IllegalArgumentException("Value " + comparable + " does not belong to property " + property);
             }
@@ -128,14 +123,9 @@ public abstract class Property<T extends Comparable<T>> {
         public boolean equals(Object object) {
             if (this == object) {
                 return true;
+            } else {
+                return !(object instanceof Property.Value<?> value) ? false : this.property == value.property && this.value.equals(value.value);
             }
-
-            if (!(object instanceof Property.Value)) {
-                return false;
-            }
-
-            Property.Value<?> value = (Property.Value<?>)object;
-            return this.property == value.property && this.value.equals(value.value);
         }
 
         @Override

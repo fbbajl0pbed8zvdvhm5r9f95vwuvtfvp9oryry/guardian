@@ -590,7 +590,7 @@ public class Gui extends GuiComponent {
         this.minecraft.getProfiler().pop();
         if (this.minecraft.player.experienceLevel > 0) {
             this.minecraft.getProfiler().push("expLevel");
-            String string = "" + this.minecraft.player.experienceLevel;
+            String string = this.minecraft.player.experienceLevel + "";
             int n = (this.screenWidth - this.getFont().width(string)) / 2;
             int o = this.screenHeight - 31 - 4;
             this.getFont().draw(poseStack, string, n + 1, o, 0);
@@ -685,7 +685,7 @@ public class Gui extends GuiComponent {
             p++;
             Score score2 = pair.getFirst();
             Component component3 = pair.getSecond();
-            String string = ChatFormatting.RED + "" + score2.getScore();
+            String string = "" + ChatFormatting.RED + score2.getScore();
             int s = o;
             int t = m - p * 9;
             int u = this.screenWidth - 3 + 2;

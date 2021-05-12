@@ -50,7 +50,7 @@ public enum ChatFormatting {
         return string.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
     }
 
-    ChatFormatting(String string, char c, int i, Integer integer) {
+    ChatFormatting(String string, char c, int i, @Nullable Integer integer) {
         this(string, c, false, i, integer);
     }
 
@@ -58,7 +58,7 @@ public enum ChatFormatting {
         this(string, c, bl, -1, null);
     }
 
-    ChatFormatting(String string, char c, boolean bl, int i, Integer integer) {
+    ChatFormatting(String string, char c, boolean bl, int i, @Nullable Integer integer) {
         this.name = string;
         this.code = c;
         this.isFormat = bl;

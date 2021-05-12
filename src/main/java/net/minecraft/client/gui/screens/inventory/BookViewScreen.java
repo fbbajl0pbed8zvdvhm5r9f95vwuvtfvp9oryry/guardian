@@ -262,7 +262,7 @@ public class BookViewScreen extends Screen {
         }
     }
 
-    private static List<String> loadPages(CompoundTag compoundTag) {
+    static List<String> loadPages(CompoundTag compoundTag) {
         Builder<String> builder = ImmutableList.builder();
         loadPages(compoundTag, builder::add);
         return builder.build();

@@ -77,16 +77,11 @@ public class BlockModelDefinition {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else if (object instanceof BlockModelDefinition blockModelDefinition && this.variants.equals(blockModelDefinition.variants)) {
+            return this.isMultiPart() ? this.multiPart.equals(blockModelDefinition.multiPart) : !blockModelDefinition.isMultiPart();
+        } else {
+            return false;
         }
-
-        if (object instanceof BlockModelDefinition) {
-            BlockModelDefinition blockModelDefinition = (BlockModelDefinition)object;
-            if (this.variants.equals(blockModelDefinition.variants)) {
-                return this.isMultiPart() ? this.multiPart.equals(blockModelDefinition.multiPart) : !blockModelDefinition.isMultiPart();
-            }
-        }
-
-        return false;
     }
 
     @Override
@@ -174,9 +169,7 @@ public class BlockModelDefinition {
     }
 
     @Environment(EnvType.CLIENT)
-    public class MissingVariantException extends RuntimeException {
-        protected MissingVariantException() {
-        }
+    protected class MissingVariantException extends RuntimeException {
     }
 }
 

@@ -147,9 +147,7 @@ public class TagLoader<T> {
                                 collection.stream().map(Objects::toString).collect(Collectors.joining(","))
                             )
                         )
-                        .ifRight(tag -> {
-                            Tag var10000 = map2.put(resourceLocationx, (Tag<T>)tag);
-                        })
+                        .ifRight(tag -> map2.put(resourceLocationx, (Tag<T>)tag))
                 )
             );
         return TagCollection.of(map2);
