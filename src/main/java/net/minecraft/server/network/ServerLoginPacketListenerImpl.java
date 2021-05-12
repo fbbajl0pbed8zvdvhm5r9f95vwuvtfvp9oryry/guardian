@@ -38,16 +38,16 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener {
     private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int MAX_TICKS_BEFORE_LOGIN = 600;
     private static final Random RANDOM = new Random();
     private final byte[] nonce = new byte[4];
-    private final MinecraftServer server;
+    final MinecraftServer server;
     public final Connection connection;
-    private State state;
+    State state;
     private int tick;
     @Nullable
-    private GameProfile gameProfile;
+    GameProfile gameProfile;
     private final String serverId;
     @Nullable
     private ServerPlayer delayedAcceptPlayer;
@@ -138,7 +138,12 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
     }
 
     public String getUserName() {
-        return this.gameProfile != null ? this.gameProfile + " (" + this.connection.getRemoteAddress() + ")" : String.valueOf(this.connection.getRemoteAddress());
+        if (this.gameProfile != null) {
+            GameProfile var10000 = this.gameProfile;
+            return "" + var10000 + " (" + this.connection.getRemoteAddress() + ")";
+        } else {
+            return String.valueOf(this.connection.getRemoteAddress());
+        }
     }
 
     public void handleHello(ServerboundHelloPacket serverboundHelloPacket) {

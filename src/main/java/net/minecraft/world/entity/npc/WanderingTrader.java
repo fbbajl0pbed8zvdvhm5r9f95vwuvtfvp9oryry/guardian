@@ -212,11 +212,11 @@ public class WanderingTrader extends AbstractVillager {
     }
 
     @Nullable
-    private BlockPos getWanderTarget() {
+    BlockPos getWanderTarget() {
         return this.wanderTarget;
     }
 
-    class WanderToPositionGoal extends Goal {
+    private class WanderToPositionGoal extends Goal {
         final WanderingTrader trader;
         final double stopDistance;
         final double speedModifier;

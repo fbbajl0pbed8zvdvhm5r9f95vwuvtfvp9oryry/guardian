@@ -19,9 +19,9 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 
 public class IntRange {
     @Nullable
-    private final NumberProvider min;
+    final NumberProvider min;
     @Nullable
-    private final NumberProvider max;
+    final NumberProvider max;
     private final IntLimiter limiter;
     private final IntChecker predicate;
 
@@ -38,7 +38,7 @@ public class IntRange {
         return builder.build();
     }
 
-    private IntRange(@Nullable NumberProvider numberProvider, @Nullable NumberProvider numberProvider2) {
+    IntRange(@Nullable NumberProvider numberProvider, @Nullable NumberProvider numberProvider2) {
         this.min = numberProvider;
         this.max = numberProvider2;
         if (numberProvider == null) {
@@ -100,6 +100,16 @@ public class IntRange {
         return this.predicate.test(lootContext, i);
     }
 
+    @FunctionalInterface
+    private interface IntLimiter {
+        int apply(LootContext var1, int var2);
+    }
+
+    @FunctionalInterface
+    interface IntChecker {
+        boolean test(LootContext var1, int var2);
+    }
+
     public static class Serializer implements JsonDeserializer<IntRange>, JsonSerializer<IntRange> {
         public IntRange deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) {
             if (jsonElement.isJsonPrimitive()) {
@@ -128,16 +138,6 @@ public class IntRange {
                 return jsonObject;
             }
         }
-    }
-
-    @FunctionalInterface
-    interface IntLimiter {
-        int apply(LootContext var1, int var2);
-    }
-
-    @FunctionalInterface
-    interface IntChecker {
-        boolean test(LootContext var1, int var2);
     }
 }
 

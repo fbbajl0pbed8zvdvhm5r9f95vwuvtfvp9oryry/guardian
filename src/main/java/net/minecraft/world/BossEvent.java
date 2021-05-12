@@ -85,38 +85,6 @@ public abstract class BossEvent {
         return this.createWorldFog;
     }
 
-    public static enum BossBarOverlay {
-        PROGRESS("progress"),
-        NOTCHED_6("notched_6"),
-        NOTCHED_10("notched_10"),
-        NOTCHED_12("notched_12"),
-        NOTCHED_20("notched_20");
-
-        private final String name;
-
-        private BossBarOverlay(String string) {
-            this.name = string;
-        }
-
-        public String getName() {
-            return this.name;
-        }
-
-        public static BossBarOverlay byName(String string) {
-            BossBarOverlay[] var1 = values();
-            int var2 = var1.length;
-
-            for(int var3 = 0; var3 < var2; ++var3) {
-                BossBarOverlay bossBarOverlay = var1[var3];
-                if (bossBarOverlay.name.equals(string)) {
-                    return bossBarOverlay;
-                }
-            }
-
-            return PROGRESS;
-        }
-    }
-
     public static enum BossBarColor {
         PINK("pink", ChatFormatting.RED),
         BLUE("blue", ChatFormatting.BLUE),
@@ -154,6 +122,38 @@ public abstract class BossEvent {
             }
 
             return WHITE;
+        }
+    }
+
+    public static enum BossBarOverlay {
+        PROGRESS("progress"),
+        NOTCHED_6("notched_6"),
+        NOTCHED_10("notched_10"),
+        NOTCHED_12("notched_12"),
+        NOTCHED_20("notched_20");
+
+        private final String name;
+
+        private BossBarOverlay(String string) {
+            this.name = string;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public static BossBarOverlay byName(String string) {
+            BossBarOverlay[] var1 = values();
+            int var2 = var1.length;
+
+            for(int var3 = 0; var3 < var2; ++var3) {
+                BossBarOverlay bossBarOverlay = var1[var3];
+                if (bossBarOverlay.name.equals(string)) {
+                    return bossBarOverlay;
+                }
+            }
+
+            return PROGRESS;
         }
     }
 }

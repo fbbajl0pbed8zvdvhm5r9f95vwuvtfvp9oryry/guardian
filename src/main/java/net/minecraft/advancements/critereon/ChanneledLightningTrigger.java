@@ -12,7 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class ChanneledLightningTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("channeled_lightning");
+    static final ResourceLocation ID = new ResourceLocation("channeled_lightning");
 
     public ResourceLocation getId() {
         return ID;

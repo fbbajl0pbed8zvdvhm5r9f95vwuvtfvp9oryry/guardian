@@ -153,7 +153,8 @@ public class EffectInstance implements Effect, AutoCloseable {
                 }
 
                 ChainedJsonException chainedJsonException4 = ChainedJsonException.forException(var25);
-                chainedJsonException4.setFilenameAndFlush(resourceLocation.getPath() + string3);
+                String var10001 = resourceLocation.getPath();
+                chainedJsonException4.setFilenameAndFlush(var10001 + string3);
                 throw chainedJsonException4;
             }
         } finally {

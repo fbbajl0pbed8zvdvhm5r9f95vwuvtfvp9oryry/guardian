@@ -180,7 +180,7 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         if (collection.isEmpty()) {
             return "-";
         } else {
-            return collection.size() > 3 ? "" + collection.size() + " bees" : ((Set)collection.stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet())).toString();
+            return collection.size() > 3 ? collection.size() + " bees" : ((Set)collection.stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet())).toString();
         }
     }
 
@@ -217,7 +217,8 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             renderTextOverHive("In: " + hiveInfo.occupantCount + " bees", hiveInfo, i++, -256);
         }
 
-        renderTextOverHive("Honey: " + hiveInfo.honeyLevel, hiveInfo, i++, -23296);
+        int var4 = hiveInfo.honeyLevel;
+        renderTextOverHive("Honey: " + var4, hiveInfo, i++, -23296);
         renderTextOverHive(hiveInfo.hiveType + (hiveInfo.sedated ? " (sedated)" : ""), hiveInfo, i++, -1);
     }
 
@@ -298,7 +299,8 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private String getPosDescription(BeeInfo beeInfo, BlockPos blockPos) {
         float f = Mth.sqrt(blockPos.distSqr(beeInfo.pos.x(), beeInfo.pos.y(), beeInfo.pos.z(), true));
         double d = (double)Math.round(f * 10.0F) / 10.0;
-        return blockPos.toShortString() + " (dist " + d + ")";
+        String var10000 = blockPos.toShortString();
+        return var10000 + " (dist " + d + ")";
     }
 
     private boolean isBeeSelected(BeeInfo beeInfo) {
@@ -338,6 +340,25 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         DebugRenderer.getTargetedEntity(this.minecraft.getCameraEntity(), 8).ifPresent((entity) -> {
             this.lastLookedAtUuid = entity.getUUID();
         });
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class HiveInfo {
+        public final BlockPos pos;
+        public final String hiveType;
+        public final int occupantCount;
+        public final int honeyLevel;
+        public final boolean sedated;
+        public final long lastSeen;
+
+        public HiveInfo(BlockPos blockPos, String string, int i, int j, boolean bl, long l) {
+            this.pos = blockPos;
+            this.hiveType = string;
+            this.occupantCount = i;
+            this.honeyLevel = j;
+            this.sedated = bl;
+            this.lastSeen = l;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -383,25 +404,6 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         public boolean hasFlower() {
             return this.flowerPos != null;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class HiveInfo {
-        public final BlockPos pos;
-        public final String hiveType;
-        public final int occupantCount;
-        public final int honeyLevel;
-        public final boolean sedated;
-        public final long lastSeen;
-
-        public HiveInfo(BlockPos blockPos, String string, int i, int j, boolean bl, long l) {
-            this.pos = blockPos;
-            this.hiveType = string;
-            this.occupantCount = i;
-            this.honeyLevel = j;
-            this.sedated = bl;
-            this.lastSeen = l;
         }
     }
 }

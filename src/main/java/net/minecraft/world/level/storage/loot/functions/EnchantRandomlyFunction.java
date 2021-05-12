@@ -32,9 +32,9 @@ import org.apache.logging.log4j.Logger;
 
 public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List<Enchantment> enchantments;
+    final List<Enchantment> enchantments;
 
-    private EnchantRandomlyFunction(LootItemCondition[] lootItemConditions, Collection<Enchantment> collection) {
+    EnchantRandomlyFunction(LootItemCondition[] lootItemConditions, Collection<Enchantment> collection) {
         super(lootItemConditions);
         this.enchantments = ImmutableList.copyOf(collection);
     }
@@ -86,6 +86,23 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         });
     }
 
+    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
+        private final Set<Enchantment> enchantments = Sets.newHashSet();
+
+        protected Builder getThis() {
+            return this;
+        }
+
+        public Builder withEnchantment(Enchantment enchantment) {
+            this.enchantments.add(enchantment);
+            return this;
+        }
+
+        public LootItemFunction build() {
+            return new EnchantRandomlyFunction(this.getConditions(), this.enchantments);
+        }
+    }
+
     public static class Serializer extends LootItemConditionalFunction.Serializer<EnchantRandomlyFunction> {
         public void serialize(JsonObject jsonObject, EnchantRandomlyFunction enchantRandomlyFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)enchantRandomlyFunction, jsonSerializationContext);
@@ -125,23 +142,6 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
             }
 
             return new EnchantRandomlyFunction(lootItemConditions, list);
-        }
-    }
-
-    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
-        private final Set<Enchantment> enchantments = Sets.newHashSet();
-
-        protected Builder getThis() {
-            return this;
-        }
-
-        public Builder withEnchantment(Enchantment enchantment) {
-            this.enchantments.add(enchantment);
-            return this;
-        }
-
-        public LootItemFunction build() {
-            return new EnchantRandomlyFunction(this.getConditions(), this.enchantments);
         }
     }
 }

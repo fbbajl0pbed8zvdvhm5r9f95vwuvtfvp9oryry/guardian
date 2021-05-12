@@ -3,10 +3,11 @@ package net.minecraft.gametest.framework;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 public class GameTestSequence {
-    private final GameTestInfo parent;
+    final GameTestInfo parent;
     private final List<GameTestEvent> events = Lists.newArrayList();
     private long lastTick;
 
@@ -61,7 +62,7 @@ public class GameTestSequence {
     public void thenSucceed() {
         List var10000 = this.events;
         GameTestInfo var10001 = this.parent;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         var10000.add(GameTestEvent.create(var10001::succeed));
     }
 
@@ -116,7 +117,9 @@ public class GameTestSequence {
             long n = this.lastTick;
             this.lastTick = l;
             if (gameTestEvent.expectedDelay != null && gameTestEvent.expectedDelay != m) {
-                this.parent.fail(new GameTestAssertException("Succeeded in invalid tick: expected " + (n + gameTestEvent.expectedDelay) + ", but current tick is " + l));
+                GameTestInfo var10000 = this.parent;
+                long var10003 = n + gameTestEvent.expectedDelay;
+                var10000.fail(new GameTestAssertException("Succeeded in invalid tick: expected " + var10003 + ", but current tick is " + l));
                 break;
             }
         }

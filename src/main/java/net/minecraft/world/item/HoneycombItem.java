@@ -40,7 +40,7 @@ public class HoneycombItem extends Item {
     }
 
     public static Optional<BlockState> getWaxed(BlockState blockState) {
-        return Optional.ofNullable(((BiMap)WAXABLES.get()).get(blockState.getBlock())).map((block) -> {
+        return Optional.ofNullable((Block)((BiMap)WAXABLES.get()).get(blockState.getBlock())).map((block) -> {
             return block.withPropertiesOf(blockState);
         });
     }

@@ -100,7 +100,7 @@ public class IOWorker implements AutoCloseable {
         return this.mailbox.askEither((processorHandle) -> {
             return new StrictQueue.IntRunnable(IOWorker.Priority.FOREGROUND.ordinal(), () -> {
                 if (!this.shutdownRequested.get()) {
-                    processorHandle.tell(supplier.get());
+                    processorHandle.tell((Either)supplier.get());
                 }
 
                 this.tellStorePending();
@@ -151,20 +151,20 @@ public class IOWorker implements AutoCloseable {
         }
     }
 
+    private static enum Priority {
+        FOREGROUND,
+        BACKGROUND,
+        SHUTDOWN;
+    }
+
     static class PendingStore {
         @Nullable
-        private CompoundTag data;
-        private final CompletableFuture<Void> result = new CompletableFuture();
+        CompoundTag data;
+        final CompletableFuture<Void> result = new CompletableFuture();
 
         public PendingStore(@Nullable CompoundTag compoundTag) {
             this.data = compoundTag;
         }
-    }
-
-    static enum Priority {
-        FOREGROUND,
-        BACKGROUND,
-        SHUTDOWN;
     }
 }
 

@@ -100,8 +100,7 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
         BlockState blockState = bl ? blockEntity.getBlockState() : (BlockState)Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH);
         ChestType chestType = blockState.hasProperty(ChestBlock.TYPE) ? (ChestType)blockState.getValue(ChestBlock.TYPE) : ChestType.SINGLE;
         Block block = blockState.getBlock();
-        if (block instanceof AbstractChestBlock) {
-            AbstractChestBlock<?> abstractChestBlock = (AbstractChestBlock)block;
+        if (block instanceof AbstractChestBlock<?> abstractChestBlock) {
             boolean bl2 = chestType != ChestType.SINGLE;
             poseStack.pushPose();
             float g = ((Direction)blockState.getValue(ChestBlock.FACING)).toYRot();

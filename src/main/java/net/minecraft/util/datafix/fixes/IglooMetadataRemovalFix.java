@@ -6,6 +6,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import java.util.Objects;
 
 public class IglooMetadataRemovalFix extends DataFix {
     public IglooMetadataRemovalFix(Schema schema, boolean bl) {
@@ -31,7 +32,7 @@ public class IglooMetadataRemovalFix extends DataFix {
                 return !isIglooPiece(dynamic);
             });
         });
-        dynamic.getClass();
+        Objects.requireNonNull(dynamic);
         return (Dynamic)var10000.map(dynamic::createList).result().orElse(dynamic);
     }
 

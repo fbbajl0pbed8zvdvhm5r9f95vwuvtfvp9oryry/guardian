@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.objects.ObjectSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -94,7 +95,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         Font var10003 = this.minecraft.font;
         int var10004 = i + 25;
         int var10005 = j + 14;
-        this.minecraft.font.getClass();
+        Objects.requireNonNull(this.minecraft.font);
         this.searchBox = new EditBox(var10003, var10004, var10005, 80, 9 + 5, new TranslatableComponent("itemGroup.search"));
         this.searchBox.setMaxLength(50);
         this.searchBox.setBordered(false);

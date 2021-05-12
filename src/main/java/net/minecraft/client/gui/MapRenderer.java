@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Iterator;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -26,10 +27,10 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 @Environment(EnvType.CLIENT)
 public class MapRenderer implements AutoCloseable {
     private static final ResourceLocation MAP_ICONS_LOCATION = new ResourceLocation("textures/map/map_icons.png");
-    private static final RenderType MAP_ICONS;
+    static final RenderType MAP_ICONS;
     private static final int WIDTH = 128;
     private static final int HEIGHT = 128;
-    private final TextureManager textureManager;
+    final TextureManager textureManager;
     private final Int2ObjectMap<MapInstance> maps = new Int2ObjectOpenHashMap();
 
     public MapRenderer(TextureManager textureManager) {
@@ -70,19 +71,19 @@ public class MapRenderer implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    class MapInstance implements AutoCloseable {
+    private class MapInstance implements AutoCloseable {
         private final MapItemSavedData data;
         private final DynamicTexture texture;
         private final RenderType renderType;
 
-        private MapInstance(int i, MapItemSavedData mapItemSavedData) {
+        MapInstance(int i, MapItemSavedData mapItemSavedData) {
             this.data = mapItemSavedData;
             this.texture = new DynamicTexture(128, 128, true);
             ResourceLocation resourceLocation = MapRenderer.this.textureManager.register("map/" + i, this.texture);
             this.renderType = RenderType.text(resourceLocation);
         }
 
-        private void updateTexture() {
+        void updateTexture() {
             for(int i = 0; i < 128; ++i) {
                 for(int j = 0; j < 128; ++j) {
                     int k = j + i * 128;
@@ -98,7 +99,7 @@ public class MapRenderer implements AutoCloseable {
             this.texture.upload();
         }
 
-        private void draw(PoseStack poseStack, MultiBufferSource multiBufferSource, boolean bl, int i) {
+        void draw(PoseStack poseStack, MultiBufferSource multiBufferSource, boolean bl, int i) {
             int j = false;
             int k = false;
             float f = 0.0F;
@@ -144,7 +145,7 @@ public class MapRenderer implements AutoCloseable {
                     Component component = mapDecoration.getName();
                     float p = (float)font.width((FormattedText)component);
                     float var10000 = 25.0F / p;
-                    font.getClass();
+                    Objects.requireNonNull(font);
                     float q = Mth.clamp(var10000, 0.0F, 6.0F / 9.0F);
                     poseStack.pushPose();
                     poseStack.translate((double)(0.0F + (float)mapDecoration.getX() / 2.0F + 64.0F - p * q / 2.0F), (double)(0.0F + (float)mapDecoration.getY() / 2.0F + 64.0F + 4.0F), -0.02500000037252903);

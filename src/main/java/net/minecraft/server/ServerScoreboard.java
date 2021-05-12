@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
@@ -226,6 +227,7 @@ public class ServerScoreboard extends Scoreboard {
 
     public ScoreboardSaveData createData() {
         ScoreboardSaveData scoreboardSaveData = new ScoreboardSaveData(this);
+        Objects.requireNonNull(scoreboardSaveData);
         this.addDirtyListener(scoreboardSaveData::setDirty);
         return scoreboardSaveData;
     }

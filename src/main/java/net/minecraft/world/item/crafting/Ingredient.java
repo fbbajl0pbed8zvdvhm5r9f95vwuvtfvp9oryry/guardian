@@ -144,9 +144,7 @@ public final class Ingredient implements Predicate<ItemStack> {
     public static Ingredient of(Stream<ItemStack> stream) {
         return fromValues(stream.filter((itemStack) -> {
             return !itemStack.isEmpty();
-        }).map((itemStack) -> {
-            return new ItemValue(itemStack);
-        }));
+        }).map(ItemValue::new));
     }
 
     public static Ingredient of(Tag<Item> tag) {
@@ -154,9 +152,7 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     public static Ingredient fromNetwork(FriendlyByteBuf friendlyByteBuf) {
-        return fromValues(friendlyByteBuf.readList(FriendlyByteBuf::readItem).stream().map((itemStack) -> {
-            return new ItemValue(itemStack);
-        }));
+        return fromValues(friendlyByteBuf.readList(FriendlyByteBuf::readItem).stream().map(ItemValue::new));
     }
 
     public static Ingredient fromJson(@Nullable JsonElement jsonElement) {
@@ -197,10 +193,16 @@ public final class Ingredient implements Predicate<ItemStack> {
         }
     }
 
+    private interface Value {
+        Collection<ItemStack> getItems();
+
+        JsonObject serialize();
+    }
+
     static class TagValue implements Value {
         private final Tag<Item> tag;
 
-        private TagValue(Tag<Item> tag) {
+        TagValue(Tag<Item> tag) {
             this.tag = tag;
         }
 
@@ -228,7 +230,7 @@ public final class Ingredient implements Predicate<ItemStack> {
     static class ItemValue implements Value {
         private final ItemStack item;
 
-        private ItemValue(ItemStack itemStack) {
+        ItemValue(ItemStack itemStack) {
             this.item = itemStack;
         }
 
@@ -241,12 +243,6 @@ public final class Ingredient implements Predicate<ItemStack> {
             jsonObject.addProperty("item", Registry.ITEM.getKey(this.item.getItem()).toString());
             return jsonObject;
         }
-    }
-
-    interface Value {
-        Collection<ItemStack> getItems();
-
-        JsonObject serialize();
     }
 }
 

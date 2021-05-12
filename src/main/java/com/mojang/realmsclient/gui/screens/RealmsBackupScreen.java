@@ -18,6 +18,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -36,26 +37,26 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsBackupScreen extends RealmsScreen {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final ResourceLocation PLUS_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/plus_icon.png");
-    private static final ResourceLocation RESTORE_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/restore_icon.png");
-    private static final Component RESTORE_TOOLTIP = new TranslatableComponent("mco.backup.button.restore");
-    private static final Component HAS_CHANGES_TOOLTIP = new TranslatableComponent("mco.backup.changes.tooltip");
+    static final Logger LOGGER = LogManager.getLogger();
+    static final ResourceLocation PLUS_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/plus_icon.png");
+    static final ResourceLocation RESTORE_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/restore_icon.png");
+    static final Component RESTORE_TOOLTIP = new TranslatableComponent("mco.backup.button.restore");
+    static final Component HAS_CHANGES_TOOLTIP = new TranslatableComponent("mco.backup.changes.tooltip");
     private static final Component TITLE = new TranslatableComponent("mco.configure.world.backup");
     private static final Component NO_BACKUPS_LABEL = new TranslatableComponent("mco.backup.nobackups");
-    private static int lastScrollPosition = -1;
+    static int lastScrollPosition = -1;
     private final RealmsConfigureWorldScreen lastScreen;
-    private List<Backup> backups = Collections.emptyList();
+    List<Backup> backups = Collections.emptyList();
     @Nullable
-    private Component toolTip;
-    private BackupObjectSelectionList backupObjectSelectionList;
-    private int selectedBackup = -1;
+    Component toolTip;
+    BackupObjectSelectionList backupObjectSelectionList;
+    int selectedBackup = -1;
     private final int slotId;
     private Button downloadButton;
     private Button restoreButton;
     private Button changesButton;
-    private Boolean noBackups = false;
-    private final RealmsServer serverData;
+    Boolean noBackups = false;
+    final RealmsServer serverData;
     private static final String UPLOADED_KEY = "Uploaded";
     private RealmsLabel titleLabel;
 
@@ -117,7 +118,7 @@ public class RealmsBackupScreen extends RealmsScreen {
         this.narrateLabels();
     }
 
-    private void generateChangeList() {
+    void generateChangeList() {
         if (this.backups.size() > 1) {
             label42:
             for(int i = 0; i < this.backups.size() - 1; ++i) {
@@ -154,12 +155,12 @@ public class RealmsBackupScreen extends RealmsScreen {
             backup.changeList.put(string, string2);
             backup.setUploadedVersion(true);
         } else {
-            backup.changeList.put(string, backup.metadata.get(string));
+            backup.changeList.put(string, (String)backup.metadata.get(string));
         }
 
     }
 
-    private void updateButtonStates() {
+    void updateButtonStates() {
         this.restoreButton.visible = this.shouldRestoreButtonBeVisible();
         this.changesButton.visible = this.shouldChangesButtonBeVisible();
     }
@@ -189,7 +190,7 @@ public class RealmsBackupScreen extends RealmsScreen {
         }
     }
 
-    private void restoreClicked(int i) {
+    void restoreClicked(int i) {
         if (i >= 0 && i < this.backups.size() && !this.serverData.expired) {
             this.selectedBackup = i;
             Date date = ((Backup)this.backups.get(i)).lastModifiedDate;
@@ -224,7 +225,10 @@ public class RealmsBackupScreen extends RealmsScreen {
     }
 
     private void downloadWorldData() {
-        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen.getNewScreen(), new DownloadTask(this.serverData.id, this.slotId, this.serverData.name + " (" + ((RealmsWorldOptions)this.serverData.slots.get(this.serverData.activeSlot)).getSlotName(this.serverData.activeSlot) + ")", this)));
+        Minecraft var10000 = this.minecraft;
+        RealmsConfigureWorldScreen var10003 = this.lastScreen.getNewScreen();
+        String var10008 = this.serverData.name;
+        var10000.setScreen(new RealmsLongRunningMcoTaskScreen(var10003, new DownloadTask(this.serverData.id, this.slotId, var10008 + " (" + ((RealmsWorldOptions)this.serverData.slots.get(this.serverData.activeSlot)).getSlotName(this.serverData.activeSlot) + ")", this)));
     }
 
     private void restore() {
@@ -262,72 +266,7 @@ public class RealmsBackupScreen extends RealmsScreen {
     }
 
     @Environment(EnvType.CLIENT)
-    class Entry extends ObjectSelectionList.Entry<Entry> {
-        private final Backup backup;
-
-        public Entry(Backup backup) {
-            this.backup = backup;
-        }
-
-        public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            this.renderBackupItem(poseStack, this.backup, k - 40, j, n, o);
-        }
-
-        private void renderBackupItem(PoseStack poseStack, Backup backup, int i, int j, int k, int l) {
-            int m = backup.isUploadedVersion() ? -8388737 : 16777215;
-            RealmsBackupScreen.this.font.draw(poseStack, "Backup (" + RealmsUtil.convertToAgePresentationFromInstant(backup.lastModifiedDate) + ")", (float)(i + 40), (float)(j + 1), m);
-            RealmsBackupScreen.this.font.draw(poseStack, this.getMediumDatePresentation(backup.lastModifiedDate), (float)(i + 40), (float)(j + 12), 5000268);
-            int n = RealmsBackupScreen.this.width - 175;
-            int o = true;
-            int p = n - 10;
-            int q = false;
-            if (!RealmsBackupScreen.this.serverData.expired) {
-                this.drawRestore(poseStack, n, j + -3, k, l);
-            }
-
-            if (!backup.changeList.isEmpty()) {
-                this.drawInfo(poseStack, p, j + 0, k, l);
-            }
-
-        }
-
-        private String getMediumDatePresentation(Date date) {
-            return DateFormat.getDateTimeInstance(3, 3).format(date);
-        }
-
-        private void drawRestore(PoseStack poseStack, int i, int j, int k, int l) {
-            boolean bl = k >= i && k <= i + 12 && l >= j && l <= j + 14 && l < RealmsBackupScreen.this.height - 15 && l > 32;
-            RenderSystem.setShaderTexture(0, RealmsBackupScreen.RESTORE_ICON_LOCATION);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            poseStack.pushPose();
-            poseStack.scale(0.5F, 0.5F, 0.5F);
-            float f = bl ? 28.0F : 0.0F;
-            GuiComponent.blit(poseStack, i * 2, j * 2, 0.0F, f, 23, 28, 23, 56);
-            poseStack.popPose();
-            if (bl) {
-                RealmsBackupScreen.this.toolTip = RealmsBackupScreen.RESTORE_TOOLTIP;
-            }
-
-        }
-
-        private void drawInfo(PoseStack poseStack, int i, int j, int k, int l) {
-            boolean bl = k >= i && k <= i + 8 && l >= j && l <= j + 8 && l < RealmsBackupScreen.this.height - 15 && l > 32;
-            RenderSystem.setShaderTexture(0, RealmsBackupScreen.PLUS_ICON_LOCATION);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            poseStack.pushPose();
-            poseStack.scale(0.5F, 0.5F, 0.5F);
-            float f = bl ? 15.0F : 0.0F;
-            GuiComponent.blit(poseStack, i * 2, j * 2, 0.0F, f, 15, 15, 15, 30);
-            poseStack.popPose();
-            if (bl) {
-                RealmsBackupScreen.this.toolTip = RealmsBackupScreen.HAS_CHANGES_TOOLTIP;
-            }
-
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class BackupObjectSelectionList extends RealmsObjectSelectionList<Entry> {
+    private class BackupObjectSelectionList extends RealmsObjectSelectionList<Entry> {
         public BackupObjectSelectionList() {
             super(RealmsBackupScreen.this.width - 150, RealmsBackupScreen.this.height, 32, RealmsBackupScreen.this.height - 15, 36);
         }
@@ -411,6 +350,71 @@ public class RealmsBackupScreen extends RealmsScreen {
             super.setSelected(entry);
             RealmsBackupScreen.this.selectedBackup = this.children().indexOf(entry);
             RealmsBackupScreen.this.updateButtonStates();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class Entry extends ObjectSelectionList.Entry<Entry> {
+        private final Backup backup;
+
+        public Entry(Backup backup) {
+            this.backup = backup;
+        }
+
+        public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            this.renderBackupItem(poseStack, this.backup, k - 40, j, n, o);
+        }
+
+        private void renderBackupItem(PoseStack poseStack, Backup backup, int i, int j, int k, int l) {
+            int m = backup.isUploadedVersion() ? -8388737 : 16777215;
+            RealmsBackupScreen.this.font.draw(poseStack, "Backup (" + RealmsUtil.convertToAgePresentationFromInstant(backup.lastModifiedDate) + ")", (float)(i + 40), (float)(j + 1), m);
+            RealmsBackupScreen.this.font.draw(poseStack, this.getMediumDatePresentation(backup.lastModifiedDate), (float)(i + 40), (float)(j + 12), 5000268);
+            int n = RealmsBackupScreen.this.width - 175;
+            int o = true;
+            int p = n - 10;
+            int q = false;
+            if (!RealmsBackupScreen.this.serverData.expired) {
+                this.drawRestore(poseStack, n, j + -3, k, l);
+            }
+
+            if (!backup.changeList.isEmpty()) {
+                this.drawInfo(poseStack, p, j + 0, k, l);
+            }
+
+        }
+
+        private String getMediumDatePresentation(Date date) {
+            return DateFormat.getDateTimeInstance(3, 3).format(date);
+        }
+
+        private void drawRestore(PoseStack poseStack, int i, int j, int k, int l) {
+            boolean bl = k >= i && k <= i + 12 && l >= j && l <= j + 14 && l < RealmsBackupScreen.this.height - 15 && l > 32;
+            RenderSystem.setShaderTexture(0, RealmsBackupScreen.RESTORE_ICON_LOCATION);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            poseStack.pushPose();
+            poseStack.scale(0.5F, 0.5F, 0.5F);
+            float f = bl ? 28.0F : 0.0F;
+            GuiComponent.blit(poseStack, i * 2, j * 2, 0.0F, f, 23, 28, 23, 56);
+            poseStack.popPose();
+            if (bl) {
+                RealmsBackupScreen.this.toolTip = RealmsBackupScreen.RESTORE_TOOLTIP;
+            }
+
+        }
+
+        private void drawInfo(PoseStack poseStack, int i, int j, int k, int l) {
+            boolean bl = k >= i && k <= i + 8 && l >= j && l <= j + 8 && l < RealmsBackupScreen.this.height - 15 && l > 32;
+            RenderSystem.setShaderTexture(0, RealmsBackupScreen.PLUS_ICON_LOCATION);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            poseStack.pushPose();
+            poseStack.scale(0.5F, 0.5F, 0.5F);
+            float f = bl ? 15.0F : 0.0F;
+            GuiComponent.blit(poseStack, i * 2, j * 2, 0.0F, f, 15, 15, 15, 30);
+            poseStack.popPose();
+            if (bl) {
+                RealmsBackupScreen.this.toolTip = RealmsBackupScreen.HAS_CHANGES_TOOLTIP;
+            }
+
         }
     }
 }

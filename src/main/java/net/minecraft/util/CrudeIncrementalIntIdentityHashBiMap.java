@@ -20,9 +20,9 @@ public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
 
     public CrudeIncrementalIntIdentityHashBiMap(int i) {
         i = (int)((float)i / 0.8F);
-        this.keys = (Object[])(new Object[i]);
+        this.keys = new Object[i];
         this.values = new int[i];
-        this.byId = (Object[])(new Object[i]);
+        this.byId = new Object[i];
     }
 
     public int getId(@Nullable K object) {
@@ -63,9 +63,9 @@ public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
     private void grow(int i) {
         K[] objects = this.keys;
         int[] is = this.values;
-        this.keys = (Object[])(new Object[i]);
+        this.keys = new Object[i];
         this.values = new int[i];
-        this.byId = (Object[])(new Object[i]);
+        this.byId = new Object[i];
         this.nextId = 0;
         this.size = 0;
 

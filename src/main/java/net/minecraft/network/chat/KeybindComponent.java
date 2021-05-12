@@ -53,7 +53,8 @@ public class KeybindComponent extends BaseComponent {
     }
 
     public String toString() {
-        return "KeybindComponent{keybind='" + this.name + '\'' + ", siblings=" + this.siblings + ", style=" + this.getStyle() + '}';
+        String var10000 = this.name;
+        return "KeybindComponent{keybind='" + var10000 + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
     }
 
     public String getName() {

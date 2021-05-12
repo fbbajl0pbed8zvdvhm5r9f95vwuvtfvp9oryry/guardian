@@ -9,6 +9,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.TaggedChoice;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import java.util.List;
 import java.util.Objects;
@@ -38,7 +39,7 @@ public class EntityMinecartIdentifiersFix extends DataFix {
                         string2 = "MinecartRideable";
                     }
 
-                    return Pair.of(string2, typed.write().map((dynamicx) -> {
+                    return Pair.of(string2, (DataResult)typed.write().map((dynamicx) -> {
                         return ((Type)taggedChoiceType2.types().get(string2)).read(dynamicx);
                     }).result().orElseThrow(() -> {
                         return new IllegalStateException("Could not read the new minecart.");

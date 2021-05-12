@@ -39,7 +39,7 @@ public class ExtraCodecs {
         };
     }
 
-    static final class XorCodec<F, S> implements Codec<Either<F, S>> {
+    private static final class XorCodec<F, S> implements Codec<Either<F, S>> {
         private final Codec<F> first;
         private final Codec<S> second;
 
@@ -58,7 +58,7 @@ public class ExtraCodecs {
             Optional<Pair<Either<F, S>, T>> optional = dataResult.result();
             Optional<Pair<Either<F, S>, T>> optional2 = dataResult2.result();
             if (optional.isPresent() && optional2.isPresent()) {
-                return DataResult.error("Both alternatives read successfully, can not pick the correct one; first: " + optional.get() + " second: " + optional2.get(), optional.get());
+                return DataResult.error("Both alternatives read successfully, can not pick the correct one; first: " + optional.get() + " second: " + optional2.get(), (Object)((Pair)optional.get()));
             } else {
                 return optional.isPresent() ? dataResult : dataResult2;
             }
@@ -88,7 +88,7 @@ public class ExtraCodecs {
         }
 
         public String toString() {
-            return "XorCodec[" + this.first + ", " + this.second + ']';
+            return "XorCodec[" + this.first + ", " + this.second + "]";
         }
     }
 }

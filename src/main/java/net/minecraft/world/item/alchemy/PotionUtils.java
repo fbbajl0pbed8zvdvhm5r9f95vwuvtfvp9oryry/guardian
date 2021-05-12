@@ -177,7 +177,7 @@ public class PotionUtils {
                         Map.Entry<Attribute, AttributeModifier> entry = (Map.Entry)var10.next();
                         AttributeModifier attributeModifier = (AttributeModifier)entry.getValue();
                         AttributeModifier attributeModifier2 = new AttributeModifier(attributeModifier.getName(), mobEffect.getAttributeModifierValue(mobEffectInstance.getAmplifier(), attributeModifier), attributeModifier.getOperation());
-                        list3.add(new Pair(entry.getKey(), attributeModifier2));
+                        list3.add(new Pair((Attribute)entry.getKey(), attributeModifier2));
                     }
                 }
 

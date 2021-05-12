@@ -69,7 +69,7 @@ public class CreateWorldScreen extends Screen {
     private static final Component COMMANDS_INFO = new TranslatableComponent("selectWorld.allowCommands.info");
     private final Screen lastScreen;
     private EditBox nameEdit;
-    private String resultFolder;
+    String resultFolder;
     private SelectedGameMode gameMode;
     @Nullable
     private SelectedGameMode oldGameMode;
@@ -441,7 +441,6 @@ public class CreateWorldScreen extends Screen {
         if (this.tempDataPackDir != null) {
             try {
                 Stream<Path> stream = Files.walk(this.tempDataPackDir);
-                Throwable var2 = null;
 
                 try {
                     stream.sorted(Comparator.reverseOrder()).forEach((path) -> {
@@ -452,24 +451,22 @@ public class CreateWorldScreen extends Screen {
                         }
 
                     });
-                } catch (Throwable var12) {
-                    var2 = var12;
-                    throw var12;
-                } finally {
+                } catch (Throwable var5) {
                     if (stream != null) {
-                        if (var2 != null) {
-                            try {
-                                stream.close();
-                            } catch (Throwable var11) {
-                                var2.addSuppressed(var11);
-                            }
-                        } else {
+                        try {
                             stream.close();
+                        } catch (Throwable var4) {
+                            var5.addSuppressed(var4);
                         }
                     }
 
+                    throw var5;
                 }
-            } catch (IOException var14) {
+
+                if (stream != null) {
+                    stream.close();
+                }
+            } catch (IOException var6) {
                 LOGGER.warn((String)"Failed to list temporary dir {}", (Object)this.tempDataPackDir);
             }
 
@@ -491,11 +488,9 @@ public class CreateWorldScreen extends Screen {
         if (this.tempDataPackDir != null) {
             try {
                 LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(this.resultFolder);
-                Throwable var2 = null;
 
                 try {
                     Stream<Path> stream = Files.walk(this.tempDataPackDir);
-                    Throwable var4 = null;
 
                     try {
                         Path path = levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR);
@@ -505,42 +500,38 @@ public class CreateWorldScreen extends Screen {
                         }).forEach((path2) -> {
                             copyBetweenDirs(this.tempDataPackDir, path, path2);
                         });
-                    } catch (Throwable var29) {
-                        var4 = var29;
-                        throw var29;
-                    } finally {
+                    } catch (Throwable var7) {
                         if (stream != null) {
-                            if (var4 != null) {
-                                try {
-                                    stream.close();
-                                } catch (Throwable var28) {
-                                    var4.addSuppressed(var28);
-                                }
-                            } else {
-                                stream.close();
-                            }
-                        }
-
-                    }
-                } catch (Throwable var31) {
-                    var2 = var31;
-                    throw var31;
-                } finally {
-                    if (levelStorageAccess != null) {
-                        if (var2 != null) {
                             try {
-                                levelStorageAccess.close();
-                            } catch (Throwable var27) {
-                                var2.addSuppressed(var27);
+                                stream.close();
+                            } catch (Throwable var6) {
+                                var7.addSuppressed(var6);
                             }
-                        } else {
+                        }
+
+                        throw var7;
+                    }
+
+                    if (stream != null) {
+                        stream.close();
+                    }
+                } catch (Throwable var8) {
+                    if (levelStorageAccess != null) {
+                        try {
                             levelStorageAccess.close();
+                        } catch (Throwable var5) {
+                            var8.addSuppressed(var5);
                         }
                     }
 
+                    throw var8;
                 }
-            } catch (OperationFailedException | IOException var33) {
-                LOGGER.warn((String)"Failed to copy datapacks to world {}", (Object)this.resultFolder, (Object)var33);
+
+                if (levelStorageAccess != null) {
+                    levelStorageAccess.close();
+                }
+            } catch (OperationFailedException | IOException var9) {
+                LOGGER.warn((String)"Failed to copy datapacks to world {}", (Object)this.resultFolder, (Object)var9);
                 SystemToast.onPackCopyFailure(this.minecraft, this.resultFolder);
                 this.popScreen();
                 return false;
@@ -556,7 +547,6 @@ public class CreateWorldScreen extends Screen {
 
         try {
             Stream<Path> stream = Files.walk(path);
-            Throwable var4 = null;
 
             try {
                 stream.filter((path2) -> {
@@ -576,25 +566,23 @@ public class CreateWorldScreen extends Screen {
 
                     copyBetweenDirs(path, path3, path2);
                 });
-            } catch (Throwable var14) {
-                var4 = var14;
-                throw var14;
-            } finally {
+            } catch (Throwable var7) {
                 if (stream != null) {
-                    if (var4 != null) {
-                        try {
-                            stream.close();
-                        } catch (Throwable var13) {
-                            var4.addSuppressed(var13);
-                        }
-                    } else {
+                    try {
                         stream.close();
+                    } catch (Throwable var6) {
+                        var7.addSuppressed(var6);
                     }
                 }
 
+                throw var7;
             }
-        } catch (OperationFailedException | IOException var16) {
-            LOGGER.warn((String)"Failed to copy datapacks from world {}", (Object)path, (Object)var16);
+
+            if (stream != null) {
+                stream.close();
+            }
+        } catch (OperationFailedException | IOException var8) {
+            LOGGER.warn((String)"Failed to copy datapacks from world {}", (Object)path, (Object)var8);
             SystemToast.onPackCopyFailure(minecraft, path.toString());
             return null;
         }
@@ -620,21 +608,14 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    static class OperationFailedException extends RuntimeException {
-        public OperationFailedException(Throwable throwable) {
-            super(throwable);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     static enum SelectedGameMode {
         SURVIVAL("survival", GameType.SURVIVAL),
         HARDCORE("hardcore", GameType.SURVIVAL),
         CREATIVE("creative", GameType.CREATIVE),
         DEBUG("spectator", GameType.SPECTATOR);
 
-        private final String name;
-        private final GameType gameType;
+        final String name;
+        final GameType gameType;
         private final Component displayName;
 
         private SelectedGameMode(String string, GameType gameType) {
@@ -645,6 +626,13 @@ public class CreateWorldScreen extends Screen {
 
         public Component getDisplayName() {
             return this.displayName;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class OperationFailedException extends RuntimeException {
+        public OperationFailedException(Throwable throwable) {
+            super(throwable);
         }
     }
 }

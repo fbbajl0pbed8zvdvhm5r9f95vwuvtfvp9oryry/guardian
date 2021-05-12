@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -55,7 +56,7 @@ public class DemoIntroScreen extends Screen {
         l = this.movementMessage.renderLeftAlignedNoShadow(poseStack, k, l + 12, 12, 5197647);
         MultiLineLabel var10000 = this.durationMessage;
         int var10003 = l + 20;
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         var10000.renderLeftAlignedNoShadow(poseStack, k, var10003, 9, 2039583);
         super.render(poseStack, i, j, f);
     }

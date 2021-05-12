@@ -31,12 +31,12 @@ public class TextureMapping {
     }
 
     public TextureMapping copySlot(TextureSlot textureSlot, TextureSlot textureSlot2) {
-        this.slots.put(textureSlot2, this.slots.get(textureSlot));
+        this.slots.put(textureSlot2, (ResourceLocation)this.slots.get(textureSlot));
         return this;
     }
 
     public TextureMapping copyForced(TextureSlot textureSlot, TextureSlot textureSlot2) {
-        this.slots.put(textureSlot2, this.slots.get(textureSlot));
+        this.slots.put(textureSlot2, (ResourceLocation)this.slots.get(textureSlot));
         this.forcedSlots.add(textureSlot2);
         return this;
     }
@@ -267,7 +267,9 @@ public class TextureMapping {
 
     public static ResourceLocation getBlockTexture(Block block, String string) {
         ResourceLocation resourceLocation = Registry.BLOCK.getKey(block);
-        return new ResourceLocation(resourceLocation.getNamespace(), "block/" + resourceLocation.getPath() + string);
+        String var10002 = resourceLocation.getNamespace();
+        String var10003 = resourceLocation.getPath();
+        return new ResourceLocation(var10002, "block/" + var10003 + string);
     }
 
     public static ResourceLocation getItemTexture(Item item) {
@@ -277,7 +279,9 @@ public class TextureMapping {
 
     public static ResourceLocation getItemTexture(Item item, String string) {
         ResourceLocation resourceLocation = Registry.ITEM.getKey(item);
-        return new ResourceLocation(resourceLocation.getNamespace(), "item/" + resourceLocation.getPath() + string);
+        String var10002 = resourceLocation.getNamespace();
+        String var10003 = resourceLocation.getPath();
+        return new ResourceLocation(var10002, "item/" + var10003 + string);
     }
 }
 

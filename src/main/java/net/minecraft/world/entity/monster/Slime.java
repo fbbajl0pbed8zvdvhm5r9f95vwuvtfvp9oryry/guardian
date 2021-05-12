@@ -223,7 +223,7 @@ public class Slime extends Mob implements Enemy {
     protected void dealDamage(LivingEntity livingEntity) {
         if (this.isAlive()) {
             int i = this.getSize();
-            if (this.distanceToSqr(livingEntity) < 0.6 * (double)i * 0.6 * (double)i && this.canSee(livingEntity) && livingEntity.hurt(DamageSource.mobAttack(this), this.getAttackDamage())) {
+            if (this.distanceToSqr(livingEntity) < 0.6 * (double)i * 0.6 * (double)i && this.hasLineOfSight(livingEntity) && livingEntity.hurt(DamageSource.mobAttack(this), this.getAttackDamage())) {
                 this.playSound(SoundEvents.SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                 this.doEnchantDamageEffects(this, livingEntity);
             }
@@ -309,7 +309,7 @@ public class Slime extends Mob implements Enemy {
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
     }
 
-    private float getSoundPitch() {
+    float getSoundPitch() {
         float f = this.isTiny() ? 1.4F : 0.8F;
         return ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * f;
     }
@@ -326,114 +326,7 @@ public class Slime extends Mob implements Enemy {
         ID_SIZE = SynchedEntityData.defineId(Slime.class, EntityDataSerializers.INT);
     }
 
-    static class SlimeKeepOnJumpingGoal extends Goal {
-        private final Slime slime;
-
-        public SlimeKeepOnJumpingGoal(Slime slime) {
-            this.slime = slime;
-            this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
-        }
-
-        public boolean canUse() {
-            return !this.slime.isPassenger();
-        }
-
-        public void tick() {
-            ((SlimeMoveControl)this.slime.getMoveControl()).setWantedMovement(1.0);
-        }
-    }
-
-    static class SlimeFloatGoal extends Goal {
-        private final Slime slime;
-
-        public SlimeFloatGoal(Slime slime) {
-            this.slime = slime;
-            this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
-            slime.getNavigation().setCanFloat(true);
-        }
-
-        public boolean canUse() {
-            return (this.slime.isInWater() || this.slime.isInLava()) && this.slime.getMoveControl() instanceof SlimeMoveControl;
-        }
-
-        public void tick() {
-            if (this.slime.getRandom().nextFloat() < 0.8F) {
-                this.slime.getJumpControl().jump();
-            }
-
-            ((SlimeMoveControl)this.slime.getMoveControl()).setWantedMovement(1.2);
-        }
-    }
-
-    static class SlimeRandomDirectionGoal extends Goal {
-        private final Slime slime;
-        private float chosenDegrees;
-        private int nextRandomizeTime;
-
-        public SlimeRandomDirectionGoal(Slime slime) {
-            this.slime = slime;
-            this.setFlags(EnumSet.of(Goal.Flag.LOOK));
-        }
-
-        public boolean canUse() {
-            return this.slime.getTarget() == null && (this.slime.onGround || this.slime.isInWater() || this.slime.isInLava() || this.slime.hasEffect(MobEffects.LEVITATION)) && this.slime.getMoveControl() instanceof SlimeMoveControl;
-        }
-
-        public void tick() {
-            if (--this.nextRandomizeTime <= 0) {
-                this.nextRandomizeTime = 40 + this.slime.getRandom().nextInt(60);
-                this.chosenDegrees = (float)this.slime.getRandom().nextInt(360);
-            }
-
-            ((SlimeMoveControl)this.slime.getMoveControl()).setDirection(this.chosenDegrees, false);
-        }
-    }
-
-    static class SlimeAttackGoal extends Goal {
-        private final Slime slime;
-        private int growTiredTimer;
-
-        public SlimeAttackGoal(Slime slime) {
-            this.slime = slime;
-            this.setFlags(EnumSet.of(Goal.Flag.LOOK));
-        }
-
-        public boolean canUse() {
-            LivingEntity livingEntity = this.slime.getTarget();
-            if (livingEntity == null) {
-                return false;
-            } else if (!livingEntity.isAlive()) {
-                return false;
-            } else {
-                return livingEntity instanceof Player && ((Player)livingEntity).getAbilities().invulnerable ? false : this.slime.getMoveControl() instanceof SlimeMoveControl;
-            }
-        }
-
-        public void start() {
-            this.growTiredTimer = 300;
-            super.start();
-        }
-
-        public boolean canContinueToUse() {
-            LivingEntity livingEntity = this.slime.getTarget();
-            if (livingEntity == null) {
-                return false;
-            } else if (!livingEntity.isAlive()) {
-                return false;
-            } else if (livingEntity instanceof Player && ((Player)livingEntity).getAbilities().invulnerable) {
-                return false;
-            } else {
-                return --this.growTiredTimer > 0;
-            }
-        }
-
-        public void tick() {
-            this.slime.lookAt(this.slime.getTarget(), 10.0F, 10.0F);
-            ((SlimeMoveControl)this.slime.getMoveControl()).setDirection(this.slime.getYRot(), this.slime.isDealsDamage());
-        }
-    }
-
-    static class SlimeMoveControl extends MoveControl {
+    private static class SlimeMoveControl extends MoveControl {
         private float yRot;
         private int jumpDelay;
         private final Slime slime;
@@ -485,6 +378,113 @@ public class Slime extends Mob implements Enemy {
                 }
 
             }
+        }
+    }
+
+    static class SlimeFloatGoal extends Goal {
+        private final Slime slime;
+
+        public SlimeFloatGoal(Slime slime) {
+            this.slime = slime;
+            this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
+            slime.getNavigation().setCanFloat(true);
+        }
+
+        public boolean canUse() {
+            return (this.slime.isInWater() || this.slime.isInLava()) && this.slime.getMoveControl() instanceof SlimeMoveControl;
+        }
+
+        public void tick() {
+            if (this.slime.getRandom().nextFloat() < 0.8F) {
+                this.slime.getJumpControl().jump();
+            }
+
+            ((SlimeMoveControl)this.slime.getMoveControl()).setWantedMovement(1.2);
+        }
+    }
+
+    static class SlimeAttackGoal extends Goal {
+        private final Slime slime;
+        private int growTiredTimer;
+
+        public SlimeAttackGoal(Slime slime) {
+            this.slime = slime;
+            this.setFlags(EnumSet.of(Goal.Flag.LOOK));
+        }
+
+        public boolean canUse() {
+            LivingEntity livingEntity = this.slime.getTarget();
+            if (livingEntity == null) {
+                return false;
+            } else if (!livingEntity.isAlive()) {
+                return false;
+            } else {
+                return livingEntity instanceof Player && ((Player)livingEntity).getAbilities().invulnerable ? false : this.slime.getMoveControl() instanceof SlimeMoveControl;
+            }
+        }
+
+        public void start() {
+            this.growTiredTimer = 300;
+            super.start();
+        }
+
+        public boolean canContinueToUse() {
+            LivingEntity livingEntity = this.slime.getTarget();
+            if (livingEntity == null) {
+                return false;
+            } else if (!livingEntity.isAlive()) {
+                return false;
+            } else if (livingEntity instanceof Player && ((Player)livingEntity).getAbilities().invulnerable) {
+                return false;
+            } else {
+                return --this.growTiredTimer > 0;
+            }
+        }
+
+        public void tick() {
+            this.slime.lookAt(this.slime.getTarget(), 10.0F, 10.0F);
+            ((SlimeMoveControl)this.slime.getMoveControl()).setDirection(this.slime.getYRot(), this.slime.isDealsDamage());
+        }
+    }
+
+    static class SlimeRandomDirectionGoal extends Goal {
+        private final Slime slime;
+        private float chosenDegrees;
+        private int nextRandomizeTime;
+
+        public SlimeRandomDirectionGoal(Slime slime) {
+            this.slime = slime;
+            this.setFlags(EnumSet.of(Goal.Flag.LOOK));
+        }
+
+        public boolean canUse() {
+            return this.slime.getTarget() == null && (this.slime.onGround || this.slime.isInWater() || this.slime.isInLava() || this.slime.hasEffect(MobEffects.LEVITATION)) && this.slime.getMoveControl() instanceof SlimeMoveControl;
+        }
+
+        public void tick() {
+            if (--this.nextRandomizeTime <= 0) {
+                this.nextRandomizeTime = 40 + this.slime.getRandom().nextInt(60);
+                this.chosenDegrees = (float)this.slime.getRandom().nextInt(360);
+            }
+
+            ((SlimeMoveControl)this.slime.getMoveControl()).setDirection(this.chosenDegrees, false);
+        }
+    }
+
+    static class SlimeKeepOnJumpingGoal extends Goal {
+        private final Slime slime;
+
+        public SlimeKeepOnJumpingGoal(Slime slime) {
+            this.slime = slime;
+            this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
+        }
+
+        public boolean canUse() {
+            return !this.slime.isPassenger();
+        }
+
+        public void tick() {
+            ((SlimeMoveControl)this.slime.getMoveControl()).setWantedMovement(1.0);
         }
     }
 }

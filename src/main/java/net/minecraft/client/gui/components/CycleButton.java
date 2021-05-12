@@ -17,7 +17,7 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
-    private static final BooleanSupplier DEFAULT_ALT_LIST_SELECTOR = Screen::hasAltDown;
+    static final BooleanSupplier DEFAULT_ALT_LIST_SELECTOR = Screen::hasAltDown;
     private static final List<Boolean> BOOLEAN_OPTIONS;
     private final Component name;
     private int index;
@@ -29,7 +29,7 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
     private final TooltipSupplier<T> tooltipSupplier;
     private final boolean displayOnlyValue;
 
-    private CycleButton(int i, int j, int k, int l, Component component, Component component2, int m, T object, ValueListSupplier<T> valueListSupplier, Function<T, Component> function, Function<CycleButton<T>, MutableComponent> function2, OnValueChange<T> onValueChange, TooltipSupplier<T> tooltipSupplier, boolean bl) {
+    CycleButton(int i, int j, int k, int l, Component component, Component component2, int m, T object, ValueListSupplier<T> valueListSupplier, Function<T, Component> function, Function<CycleButton<T>, MutableComponent> function2, OnValueChange<T> onValueChange, TooltipSupplier<T> tooltipSupplier, boolean bl) {
         super(i, j, k, l, component);
         this.name = component2;
         this.index = m;
@@ -130,7 +130,7 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
     }
 
     @Environment(EnvType.CLIENT)
-    interface ValueListSupplier<T> {
+    private interface ValueListSupplier<T> {
         List<T> getSelectedList();
 
         List<T> getDefaultList();
@@ -161,6 +161,16 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
                 }
             };
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface OnValueChange<T> {
+        void onValueChange(CycleButton var1, T var2);
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface TooltipSupplier<T> extends Function<T, List<FormattedCharSequence>> {
     }
 
     @Environment(EnvType.CLIENT)
@@ -241,16 +251,6 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
                 return new CycleButton(i, j, k, l, (Component)component3, component, this.initialIndex, object, this.values, this.valueStringifier, this.narrationProvider, onValueChange, this.tooltipSupplier, this.displayOnlyValue);
             }
         }
-    }
-
-    @FunctionalInterface
-    @Environment(EnvType.CLIENT)
-    public interface TooltipSupplier<T> extends Function<T, List<FormattedCharSequence>> {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public interface OnValueChange<T> {
-        void onValueChange(CycleButton var1, T var2);
     }
 }
 

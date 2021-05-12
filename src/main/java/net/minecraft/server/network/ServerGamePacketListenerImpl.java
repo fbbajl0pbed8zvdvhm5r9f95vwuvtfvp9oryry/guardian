@@ -12,6 +12,7 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -79,6 +80,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
+import net.minecraft.network.protocol.game.ServerboundPongPacket;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookSeenRecipePacket;
 import net.minecraft.network.protocol.game.ServerboundRenameItemPacket;
@@ -155,7 +157,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class ServerGamePacketListenerImpl implements ServerPlayerConnection, ServerGamePacketListener {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int LATENCY_CHECK_INTERVAL = 15000;
     public final Connection connection;
     private final MinecraftServer server;
@@ -294,8 +296,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
             this.connection.disconnect(component);
         });
         this.connection.setReadOnly();
+        MinecraftServer var10000 = this.server;
         Connection var10001 = this.connection;
-        this.server.executeBlocking(var10001::handleDisconnection);
+        Objects.requireNonNull(var10001);
+        var10000.executeBlocking(var10001::handleDisconnection);
     }
 
     private <T, R> void filterTextPacket(T object, Consumer<R> consumer, BiFunction<TextFilter, T, CompletableFuture<R>> biFunction) {
@@ -426,6 +430,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         PacketUtils.ensureRunningOnSameThread(serverboundRecipeBookSeenRecipePacket, this, (ServerLevel)this.player.getLevel());
         Optional var10000 = this.server.getRecipeManager().byKey(serverboundRecipeBookSeenRecipePacket.getRecipe());
         ServerRecipeBook var10001 = this.player.getRecipeBook();
+        Objects.requireNonNull(var10001);
         var10000.ifPresent(var10001::removeHighlight);
     }
 
@@ -556,7 +561,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         if (this.player.containerMenu instanceof AnvilMenu) {
             AnvilMenu anvilMenu = (AnvilMenu)this.player.containerMenu;
             String string = SharedConstants.filterText(serverboundRenameItemPacket.getName());
-            if (string.length() <= 35) {
+            if (string.length() <= 50) {
                 anvilMenu.setItemName(string);
             }
         }
@@ -662,8 +667,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         PacketUtils.ensureRunningOnSameThread(serverboundSelectTradePacket, this, (ServerLevel)this.player.getLevel());
         int i = serverboundSelectTradePacket.getItem();
         AbstractContainerMenu abstractContainerMenu = this.player.containerMenu;
-        if (abstractContainerMenu instanceof MerchantMenu) {
-            MerchantMenu merchantMenu = (MerchantMenu)abstractContainerMenu;
+        if (abstractContainerMenu instanceof MerchantMenu merchantMenu) {
             merchantMenu.setSelectionHint(i);
             merchantMenu.tryMoveItems(i);
         }
@@ -733,9 +737,11 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     private void updateBookPages(List<TextFilter.FilteredText> list, UnaryOperator<String> unaryOperator, ItemStack itemStack) {
         ListTag listTag = new ListTag();
         if (this.player.isTextFilteringEnabled()) {
-            list.stream().map((filteredTextx) -> {
+            Stream var10000 = list.stream().map((filteredTextx) -> {
                 return StringTag.valueOf((String)unaryOperator.apply(filteredTextx.getFiltered()));
-            }).forEach(listTag::add);
+            });
+            Objects.requireNonNull(listTag);
+            var10000.forEach(listTag::add);
         } else {
             CompoundTag compoundTag = new CompoundTag();
             int i = 0;
@@ -1051,6 +1057,9 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
             ((Boat)entity).setPaddleState(serverboundPaddleBoatPacket.getLeft(), serverboundPaddleBoatPacket.getRight());
         }
 
+    }
+
+    public void handlePong(ServerboundPongPacket serverboundPongPacket) {
     }
 
     public void onDisconnect(Component component) {
@@ -1447,7 +1456,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     }
 
     @FunctionalInterface
-    interface EntityInteraction {
+    private interface EntityInteraction {
         InteractionResult run(ServerPlayer var1, Entity var2, InteractionHand var3);
     }
 }

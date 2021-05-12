@@ -118,15 +118,18 @@ public class ChunkSerializer {
         Object chunkAccess2;
         if (chunkType == ChunkStatus.ChunkType.LEVELCHUNK) {
             ListTag var10000;
-            Function var10001;
+            DefaultedRegistry var10001;
             DefaultedRegistry var10002;
             Object tickList2;
+            Function var36;
             if (compoundTag2.contains("TileTicks", 9)) {
                 var10000 = compoundTag2.getList("TileTicks", 10);
-                var10001 = Registry.BLOCK::getKey;
+                var10001 = Registry.BLOCK;
+                Objects.requireNonNull(var10001);
+                var36 = var10001::getKey;
                 var10002 = Registry.BLOCK;
-                var10002.getClass();
-                tickList2 = ChunkTickList.create(var10000, var10001, var10002::get);
+                Objects.requireNonNull(var10002);
+                tickList2 = ChunkTickList.create(var10000, var36, var10002::get);
             } else {
                 tickList2 = protoTickList;
             }
@@ -134,10 +137,12 @@ public class ChunkSerializer {
             Object tickList4;
             if (compoundTag2.contains("LiquidTicks", 9)) {
                 var10000 = compoundTag2.getList("LiquidTicks", 10);
-                var10001 = Registry.FLUID::getKey;
+                var10001 = Registry.FLUID;
+                Objects.requireNonNull(var10001);
+                var36 = var10001::getKey;
                 var10002 = Registry.FLUID;
-                var10002.getClass();
-                tickList4 = ChunkTickList.create(var10000, var10001, var10002::get);
+                Objects.requireNonNull(var10002);
+                tickList4 = ChunkTickList.create(var10000, var36, var10002::get);
             } else {
                 tickList4 = protoTickList2;
             }
@@ -156,10 +161,10 @@ public class ChunkSerializer {
             }
 
             if (!bl && protoChunk.getStatus().isOrAfter(ChunkStatus.LIGHT)) {
-                Iterator var41 = BlockPos.betweenClosed(chunkPos.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos.getMinBlockZ(), chunkPos.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos.getMaxBlockZ()).iterator();
+                Iterator var42 = BlockPos.betweenClosed(chunkPos.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos.getMinBlockZ(), chunkPos.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos.getMaxBlockZ()).iterator();
 
-                while(var41.hasNext()) {
-                    BlockPos blockPos = (BlockPos)var41.next();
+                while(var42.hasNext()) {
+                    BlockPos blockPos = (BlockPos)var42.next();
                     if (((ChunkAccess)chunkAccess2).getBlockState(blockPos).getLightEmission() != 0) {
                         protoChunk.addLight(blockPos);
                     }
@@ -170,10 +175,10 @@ public class ChunkSerializer {
         ((ChunkAccess)chunkAccess2).setLightCorrect(bl);
         CompoundTag compoundTag4 = compoundTag2.getCompound("Heightmaps");
         EnumSet<Heightmap.Types> enumSet = EnumSet.noneOf(Heightmap.Types.class);
-        Iterator var43 = ((ChunkAccess)chunkAccess2).getStatus().heightmapsAfter().iterator();
+        Iterator var44 = ((ChunkAccess)chunkAccess2).getStatus().heightmapsAfter().iterator();
 
-        while(var43.hasNext()) {
-            Heightmap.Types types = (Heightmap.Types)var43.next();
+        while(var44.hasNext()) {
+            Heightmap.Types types = (Heightmap.Types)var44.next();
             String string = types.getSerializationKey();
             if (compoundTag4.contains(string, 12)) {
                 ((ChunkAccess)chunkAccess2).setHeightmap(types, compoundTag4.getLongArray(string));
@@ -231,10 +236,10 @@ public class ChunkSerializer {
             }
 
             compoundTag7 = compoundTag2.getCompound("CarvingMasks");
-            Iterator var51 = compoundTag7.getAllKeys().iterator();
+            Iterator var52 = compoundTag7.getAllKeys().iterator();
 
-            while(var51.hasNext()) {
-                String string2 = (String)var51.next();
+            while(var52.hasNext()) {
+                String string2 = (String)var52.next();
                 GenerationStep.Carving carving = GenerationStep.Carving.valueOf(string2);
                 protoChunk2.setCarvingMask(carving, BitSet.valueOf(compoundTag7.getByteArray(string2)));
             }
@@ -457,7 +462,7 @@ public class ChunkSerializer {
 
         while(var4.hasNext()) {
             String string = (String)var4.next();
-            map.put(StructureFeature.STRUCTURES_REGISTRY.get(string.toLowerCase(Locale.ROOT)), new LongOpenHashSet(Arrays.stream(compoundTag2.getLongArray(string)).filter((l) -> {
+            map.put((StructureFeature)StructureFeature.STRUCTURES_REGISTRY.get(string.toLowerCase(Locale.ROOT)), new LongOpenHashSet(Arrays.stream(compoundTag2.getLongArray(string)).filter((l) -> {
                 ChunkPos chunkPos2 = new ChunkPos(l);
                 if (chunkPos2.getChessboardDistance(chunkPos) > 8) {
                     LOGGER.warn((String)"Found invalid structure reference [ {} @ {} ] for chunk {}.", (Object)string, chunkPos2, chunkPos);

@@ -30,9 +30,9 @@ public class RepeatedNarrator {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Params {
-        private final String narration;
-        private final RateLimiter rateLimiter;
+    private static class Params {
+        final String narration;
+        final RateLimiter rateLimiter;
 
         Params(String string, RateLimiter rateLimiter) {
             this.narration = string;

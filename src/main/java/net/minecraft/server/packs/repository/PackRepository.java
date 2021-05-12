@@ -50,7 +50,7 @@ public class PackRepository implements AutoCloseable {
         while(var2.hasNext()) {
             RepositorySource repositorySource = (RepositorySource)var2.next();
             repositorySource.loadPacks((pack) -> {
-                Pack var10000 = (Pack)map.put(pack.getId(), pack);
+                map.put(pack.getId(), pack);
             }, this.constructor);
         }
 
@@ -78,7 +78,7 @@ public class PackRepository implements AutoCloseable {
     private Stream<Pack> getAvailablePacks(Collection<String> collection) {
         Stream var10000 = collection.stream();
         Map var10001 = this.available;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         return var10000.map(var10001::get).filter(Objects::nonNull);
     }
 

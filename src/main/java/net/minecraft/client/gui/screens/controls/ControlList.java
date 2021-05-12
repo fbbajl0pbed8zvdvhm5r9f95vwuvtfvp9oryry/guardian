@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -23,8 +24,8 @@ import org.apache.commons.lang3.ArrayUtils;
 
 @Environment(EnvType.CLIENT)
 public class ControlList extends ContainerObjectSelectionList<Entry> {
-    private final ControlsScreen controlsScreen;
-    private int maxNameWidth;
+    final ControlsScreen controlsScreen;
+    int maxNameWidth;
 
     public ControlList(ControlsScreen controlsScreen, Minecraft minecraft) {
         super(minecraft, controlsScreen.width + 45, controlsScreen.height, 43, controlsScreen.height - 32, 20);
@@ -63,13 +64,41 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
     }
 
     @Environment(EnvType.CLIENT)
+    public class CategoryEntry extends Entry {
+        private final Component name;
+        private final int width;
+
+        public CategoryEntry(Component component) {
+            this.name = component;
+            this.width = ControlList.this.minecraft.font.width((FormattedText)this.name);
+        }
+
+        public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            Font var10000 = ControlList.this.minecraft.font;
+            Component var10002 = this.name;
+            float var10003 = (float)(ControlList.this.minecraft.screen.width / 2 - this.width / 2);
+            int var10004 = j + m;
+            Objects.requireNonNull(ControlList.this.minecraft.font);
+            var10000.draw(poseStack, var10002, var10003, (float)(var10004 - 9 - 1), 16777215);
+        }
+
+        public boolean changeFocus(boolean bl) {
+            return false;
+        }
+
+        public List<? extends GuiEventListener> children() {
+            return Collections.emptyList();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public class KeyEntry extends Entry {
         private final KeyMapping key;
         private final Component name;
         private final Button changeButton;
         private final Button resetButton;
 
-        private KeyEntry(final KeyMapping keyMapping, final Component component) {
+        KeyEntry(final KeyMapping keyMapping, final Component component) {
             this.key = keyMapping;
             this.name = component;
             this.changeButton = new Button(0, 0, 75, 20, component, (button) -> {
@@ -95,7 +124,7 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
             Component var10002 = this.name;
             float var10003 = (float)(k + 90 - ControlList.this.maxNameWidth);
             int var10004 = j + m / 2;
-            ControlList.this.minecraft.font.getClass();
+            Objects.requireNonNull(ControlList.this.minecraft.font);
             var10000.draw(poseStack, var10002, var10003, (float)(var10004 - 9 / 2), 16777215);
             this.resetButton.x = k + 190;
             this.resetButton.y = j;
@@ -141,34 +170,6 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
 
         public boolean mouseReleased(double d, double e, int i) {
             return this.changeButton.mouseReleased(d, e, i) || this.resetButton.mouseReleased(d, e, i);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public class CategoryEntry extends Entry {
-        private final Component name;
-        private final int width;
-
-        public CategoryEntry(Component component) {
-            this.name = component;
-            this.width = ControlList.this.minecraft.font.width((FormattedText)this.name);
-        }
-
-        public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            Font var10000 = ControlList.this.minecraft.font;
-            Component var10002 = this.name;
-            float var10003 = (float)(ControlList.this.minecraft.screen.width / 2 - this.width / 2);
-            int var10004 = j + m;
-            ControlList.this.minecraft.font.getClass();
-            var10000.draw(poseStack, var10002, var10003, (float)(var10004 - 9 - 1), 16777215);
-        }
-
-        public boolean changeFocus(boolean bl) {
-            return false;
-        }
-
-        public List<? extends GuiEventListener> children() {
-            return Collections.emptyList();
         }
     }
 

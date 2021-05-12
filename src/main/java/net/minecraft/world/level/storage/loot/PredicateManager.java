@@ -5,6 +5,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -12,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
@@ -50,7 +52,9 @@ public class PredicateManager extends SimpleJsonResourceReloadListener {
 
         });
         Map<ResourceLocation, LootItemCondition> map2 = builder.build();
-        ValidationContext validationContext = new ValidationContext(LootContextParamSets.ALL_PARAMS, map2::get, (resourceLocation) -> {
+        LootContextParamSet var10002 = LootContextParamSets.ALL_PARAMS;
+        Objects.requireNonNull(map2);
+        ValidationContext validationContext = new ValidationContext(var10002, map2::get, (resourceLocation) -> {
             return null;
         });
         map2.forEach((resourceLocation, lootItemCondition) -> {
@@ -70,7 +74,7 @@ public class PredicateManager extends SimpleJsonResourceReloadListener {
         private final LootItemCondition[] terms;
         private final Predicate<LootContext> composedPredicate;
 
-        private CompositePredicate(LootItemCondition[] lootItemConditions) {
+        CompositePredicate(LootItemCondition[] lootItemConditions) {
             this.terms = lootItemConditions;
             this.composedPredicate = LootItemConditions.andConditions(lootItemConditions);
         }

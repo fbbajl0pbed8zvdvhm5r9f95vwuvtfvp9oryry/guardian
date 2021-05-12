@@ -122,7 +122,8 @@ public class FileUpload {
     }
 
     private void setupRequest(HttpPost httpPost) throws FileNotFoundException {
-        httpPost.setHeader("Cookie", "sid=" + this.sessionId + ";token=" + this.uploadInfo.getToken() + ";user=" + this.username + ";version=" + this.clientVersion);
+        String var10002 = this.sessionId;
+        httpPost.setHeader("Cookie", "sid=" + var10002 + ";token=" + this.uploadInfo.getToken() + ";user=" + this.username + ";version=" + this.clientVersion);
         CustomInputStreamEntity customInputStreamEntity = new CustomInputStreamEntity(new FileInputStream(this.file), this.file.length(), this.uploadStatus);
         customInputStreamEntity.setContentType("application/octet-stream");
         httpPost.setEntity(customInputStreamEntity);

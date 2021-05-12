@@ -11,6 +11,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.Objects;
 import java.util.Optional;
 
 public class ItemStackEnchantmentNamesFix extends DataFix {
@@ -71,7 +72,7 @@ public class ItemStackEnchantmentNamesFix extends DataFix {
                 return dynamic.set("id", dynamic.createString((String)MAP.getOrDefault(dynamic.get("id").asInt(0), "null")));
             });
         });
-        dynamic.getClass();
+        Objects.requireNonNull(dynamic);
         Optional<? extends Dynamic<?>> optional = var10000.map(dynamic::createList).result();
         if (optional.isPresent()) {
             dynamic = dynamic.remove("ench").set("Enchantments", (Dynamic)optional.get());
@@ -83,7 +84,7 @@ public class ItemStackEnchantmentNamesFix extends DataFix {
                     return dynamic.set("id", dynamic.createString((String)MAP.getOrDefault(dynamic.get("id").asInt(0), "null")));
                 });
             });
-            dynamicx.getClass();
+            Objects.requireNonNull(dynamicx);
             return (Dynamic)DataFixUtils.orElse(var10000.map(dynamicx::createList).result(), dynamicx);
         });
     }

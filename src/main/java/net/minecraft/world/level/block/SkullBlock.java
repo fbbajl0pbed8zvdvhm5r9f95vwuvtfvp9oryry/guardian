@@ -53,6 +53,9 @@ public class SkullBlock extends AbstractSkullBlock {
         SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 8.0, 12.0);
     }
 
+    public interface Type {
+    }
+
     public static enum Types implements Type {
         SKELETON,
         WITHER_SKELETON,
@@ -60,9 +63,6 @@ public class SkullBlock extends AbstractSkullBlock {
         ZOMBIE,
         CREEPER,
         DRAGON;
-    }
-
-    public interface Type {
     }
 }
 

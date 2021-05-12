@@ -1,6 +1,7 @@
 package net.minecraft.world.item;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
@@ -59,7 +60,9 @@ public class BundleItem extends Item {
     public boolean overrideOtherStackedOnMe(ItemStack itemStack, ItemStack itemStack2, Slot slot, ClickAction clickAction, Player player, SlotAccess slotAccess) {
         if (clickAction == ClickAction.SECONDARY && slot.allowModification(player)) {
             if (itemStack2.isEmpty()) {
-                removeOne(itemStack).ifPresent(slotAccess::set);
+                Optional var10000 = removeOne(itemStack);
+                Objects.requireNonNull(slotAccess);
+                var10000.ifPresent(slotAccess::set);
             } else {
                 itemStack2.shrink(add(itemStack, itemStack2));
             }
@@ -134,9 +137,9 @@ public class BundleItem extends Item {
             return Optional.empty();
         } else {
             Stream var10000 = listTag.stream();
-            CompoundTag.class.getClass();
+            Objects.requireNonNull(CompoundTag.class);
             var10000 = var10000.filter(CompoundTag.class::isInstance);
-            CompoundTag.class.getClass();
+            Objects.requireNonNull(CompoundTag.class);
             return var10000.map(CompoundTag.class::cast).filter((compoundTag) -> {
                 return ItemStack.isSameItemSameTags(ItemStack.of(compoundTag), itemStack);
             }).findFirst();
@@ -144,7 +147,18 @@ public class BundleItem extends Item {
     }
 
     private static int getWeight(ItemStack itemStack) {
-        return itemStack.is(Items.BUNDLE) ? 4 + getContentWeight(itemStack) : 64 / itemStack.getMaxStackSize();
+        if (itemStack.is(Items.BUNDLE)) {
+            return 4 + getContentWeight(itemStack);
+        } else {
+            if ((itemStack.is(Items.BEEHIVE) || itemStack.is(Items.BEE_NEST)) && itemStack.hasTag()) {
+                CompoundTag compoundTag = itemStack.getTagElement("BlockEntityTag");
+                if (compoundTag != null && !compoundTag.getList("Bees", 10).isEmpty()) {
+                    return 64;
+                }
+            }
+
+            return 64 / itemStack.getMaxStackSize();
+        }
     }
 
     private static int getContentWeight(ItemStack itemStack) {
@@ -202,14 +216,16 @@ public class BundleItem extends Item {
         } else {
             ListTag listTag = compoundTag.getList("Items", 10);
             Stream var10000 = listTag.stream();
-            CompoundTag.class.getClass();
+            Objects.requireNonNull(CompoundTag.class);
             return var10000.map(CompoundTag.class::cast).map(ItemStack::of);
         }
     }
 
     public Optional<TooltipComponent> getTooltipImage(ItemStack itemStack) {
         NonNullList<ItemStack> nonNullList = NonNullList.create();
-        getContents(itemStack).forEach(nonNullList::add);
+        Stream var10000 = getContents(itemStack);
+        Objects.requireNonNull(nonNullList);
+        var10000.forEach(nonNullList::add);
         return Optional.of(new BundleTooltip(nonNullList, getContentWeight(itemStack)));
     }
 

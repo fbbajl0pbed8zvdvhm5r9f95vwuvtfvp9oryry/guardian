@@ -6,6 +6,7 @@ import com.mojang.datafixers.util.Pair;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
@@ -186,7 +187,9 @@ public class PiglinAi {
         brain.setActiveActivityToFirstValid(ImmutableList.of(Activity.ADMIRE_ITEM, Activity.FIGHT, Activity.AVOID, Activity.CELEBRATE, Activity.RIDE, Activity.IDLE));
         Activity activity2 = (Activity)brain.getActiveNonCoreActivity().orElse((Object)null);
         if (activity != activity2) {
-            getSoundForCurrentActivity(piglin).ifPresent(piglin::playSound);
+            Optional var10000 = getSoundForCurrentActivity(piglin);
+            Objects.requireNonNull(piglin);
+            var10000.ifPresent(piglin::playSound);
         }
 
         piglin.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
@@ -372,10 +375,9 @@ public class PiglinAi {
     }
 
     private static boolean wantsToStopRiding(Piglin piglin, Entity entity) {
-        if (!(entity instanceof Mob)) {
+        if (!(entity instanceof Mob mob)) {
             return false;
         } else {
-            Mob mob = (Mob)entity;
             return !mob.isBaby() || !mob.isAlive() || wasHurtRecently(piglin) || wasHurtRecently(mob) || mob instanceof Piglin && mob.getVehicle() == null;
         }
     }

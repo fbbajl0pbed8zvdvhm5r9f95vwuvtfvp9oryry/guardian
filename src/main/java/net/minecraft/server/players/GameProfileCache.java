@@ -167,46 +167,49 @@ public class GameProfileCache {
 
         try {
             Reader reader = Files.newReader(this.file, StandardCharsets.UTF_8);
-            Throwable var3 = null;
 
-            ArrayList var5;
-            try {
-                JsonArray jsonArray = (JsonArray)this.gson.fromJson((Reader)reader, (Class)JsonArray.class);
-                if (jsonArray != null) {
-                    DateFormat dateFormat = createDateFormat();
-                    jsonArray.forEach((jsonElement) -> {
-                        GameProfileInfo gameProfileInfo = readGameProfile(jsonElement, dateFormat);
-                        if (gameProfileInfo != null) {
-                            list.add(gameProfileInfo);
-                        }
+            label54: {
+                ArrayList var4;
+                try {
+                    JsonArray jsonArray = (JsonArray)this.gson.fromJson((Reader)reader, (Class)JsonArray.class);
+                    if (jsonArray != null) {
+                        DateFormat dateFormat = createDateFormat();
+                        jsonArray.forEach((jsonElement) -> {
+                            GameProfileInfo gameProfileInfo = readGameProfile(jsonElement, dateFormat);
+                            if (gameProfileInfo != null) {
+                                list.add(gameProfileInfo);
+                            }
 
-                    });
-                    return list;
-                }
+                        });
+                        break label54;
+                    }
 
-                var5 = list;
-            } catch (Throwable var17) {
-                var3 = var17;
-                throw var17;
-            } finally {
-                if (reader != null) {
-                    if (var3 != null) {
+                    var4 = list;
+                } catch (Throwable var6) {
+                    if (reader != null) {
                         try {
                             reader.close();
-                        } catch (Throwable var16) {
-                            var3.addSuppressed(var16);
+                        } catch (Throwable var5) {
+                            var6.addSuppressed(var5);
                         }
-                    } else {
-                        reader.close();
                     }
+
+                    throw var6;
                 }
 
+                if (reader != null) {
+                    reader.close();
+                }
+
+                return var4;
             }
 
-            return var5;
-        } catch (FileNotFoundException var19) {
-        } catch (JsonParseException | IOException var20) {
-            LOGGER.warn((String)"Failed to load profile cache {}", (Object)this.file, (Object)var20);
+            if (reader != null) {
+                reader.close();
+            }
+        } catch (FileNotFoundException var7) {
+        } catch (JsonParseException | IOException var8) {
+            LOGGER.warn((String)"Failed to load profile cache {}", (Object)this.file, (Object)var8);
         }
 
         return list;
@@ -222,28 +225,25 @@ public class GameProfileCache {
 
         try {
             Writer writer = Files.newWriter(this.file, StandardCharsets.UTF_8);
-            Throwable var5 = null;
 
             try {
                 writer.write(string);
-            } catch (Throwable var15) {
-                var5 = var15;
-                throw var15;
-            } finally {
+            } catch (Throwable var8) {
                 if (writer != null) {
-                    if (var5 != null) {
-                        try {
-                            writer.close();
-                        } catch (Throwable var14) {
-                            var5.addSuppressed(var14);
-                        }
-                    } else {
+                    try {
                         writer.close();
+                    } catch (Throwable var7) {
+                        var8.addSuppressed(var7);
                     }
                 }
 
+                throw var8;
             }
-        } catch (IOException var17) {
+
+            if (writer != null) {
+                writer.close();
+            }
+        } catch (IOException var9) {
         }
 
     }
@@ -299,12 +299,12 @@ public class GameProfileCache {
         }
     }
 
-    static class GameProfileInfo {
+    private static class GameProfileInfo {
         private final GameProfile profile;
-        private final Date expirationDate;
+        final Date expirationDate;
         private volatile long lastAccess;
 
-        private GameProfileInfo(GameProfile gameProfile, Date date) {
+        GameProfileInfo(GameProfile gameProfile, Date date) {
             this.profile = gameProfile;
             this.expirationDate = date;
         }

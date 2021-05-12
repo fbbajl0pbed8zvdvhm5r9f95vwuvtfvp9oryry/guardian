@@ -1,6 +1,7 @@
 package net.minecraft.realms;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -30,14 +31,15 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.setConnectedToRealms(false);
         minecraft.getClientPackSource().clearServerPack();
-        NarrationHelper.now(this.title.getString() + ": " + this.reason.getString());
+        String var10000 = this.title.getString();
+        NarrationHelper.now(var10000 + ": " + this.reason.getString());
         this.message = MultiLineLabel.create(this.font, this.reason, this.width - 50);
         int var10001 = this.message.getLineCount();
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         this.textHeight = var10001 * 9;
         int var10003 = this.width / 2 - 100;
         int var10004 = this.height / 2 + this.textHeight / 2;
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         this.addButton(new Button(var10003, var10004 + 9, 200, 20, CommonComponents.GUI_BACK, (button) -> {
             minecraft.setScreen(this.parent);
         }));
@@ -53,7 +55,7 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
         Component var10002 = this.title;
         int var10003 = this.width / 2;
         int var10004 = this.height / 2 - this.textHeight / 2;
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         drawCenteredString(poseStack, var10001, var10002, var10003, var10004 - 9 * 2, 11184810);
         this.message.renderCentered(poseStack, this.width / 2, this.height / 2 - this.textHeight / 2);
         super.render(poseStack, i, j, f);

@@ -5,6 +5,7 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 public class SavedDataVillageCropFix extends DataFix {
@@ -22,7 +23,7 @@ public class SavedDataVillageCropFix extends DataFix {
 
     private static <T> Dynamic<T> updateChildren(Dynamic<T> dynamic) {
         DataResult var10000 = dynamic.asStreamOpt().map(SavedDataVillageCropFix::updateChildren);
-        dynamic.getClass();
+        Objects.requireNonNull(dynamic);
         return (Dynamic)var10000.map(dynamic::createList).result().orElse(dynamic);
     }
 

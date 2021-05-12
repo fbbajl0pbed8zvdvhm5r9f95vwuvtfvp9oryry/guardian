@@ -230,7 +230,7 @@ public class EntitySelectorOptions {
                         GameType gameType = var6[var8];
                         if (gameType.getName().toLowerCase(Locale.ROOT).startsWith(string)) {
                             if (bl2) {
-                                suggestionsBuilder.suggest('!' + gameType.getName());
+                                suggestionsBuilder.suggest("!" + gameType.getName());
                             }
 
                             if (bl) {
@@ -498,10 +498,9 @@ public class EntitySelectorOptions {
                 stringReader.expect('}');
                 if (!map.isEmpty()) {
                     entitySelectorParser.addPredicate((entity) -> {
-                        if (!(entity instanceof ServerPlayer)) {
+                        if (!(entity instanceof ServerPlayer serverPlayer)) {
                             return false;
                         } else {
-                            ServerPlayer serverPlayer = (ServerPlayer)entity;
                             PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
                             ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
                             Iterator var5 = map.entrySet().iterator();
@@ -571,7 +570,7 @@ public class EntitySelectorOptions {
         while(var3.hasNext()) {
             Map.Entry<String, Option> entry = (Map.Entry)var3.next();
             if (((Option)entry.getValue()).predicate.test(entitySelectorParser) && ((String)entry.getKey()).toLowerCase(Locale.ROOT).startsWith(string)) {
-                suggestionsBuilder.suggest((String)entry.getKey() + '=', ((Option)entry.getValue()).description);
+                suggestionsBuilder.suggest((String)entry.getKey() + "=", ((Option)entry.getValue()).description);
             }
         }
 
@@ -582,7 +581,7 @@ public class EntitySelectorOptions {
         public final Predicate<EntitySelectorParser> predicate;
         public final Component description;
 
-        private Option(Modifier modifier, Predicate<EntitySelectorParser> predicate, Component component) {
+        Option(Modifier modifier, Predicate<EntitySelectorParser> predicate, Component component) {
             this.modifier = modifier;
             this.predicate = predicate;
             this.description = component;

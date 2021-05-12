@@ -70,7 +70,7 @@ public class DoorBlock extends Block {
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         DoubleBlockHalf doubleBlockHalf = (DoubleBlockHalf)blockState.getValue(HALF);
         if (direction.getAxis() == Direction.Axis.Y && doubleBlockHalf == DoubleBlockHalf.LOWER == (direction == Direction.UP)) {
-            return blockState2.is(this) && blockState2.getValue(HALF) != doubleBlockHalf ? (BlockState)((BlockState)((BlockState)((BlockState)blockState.setValue(FACING, blockState2.getValue(FACING))).setValue(OPEN, blockState2.getValue(OPEN))).setValue(HINGE, blockState2.getValue(HINGE))).setValue(POWERED, blockState2.getValue(POWERED)) : Blocks.AIR.defaultBlockState();
+            return blockState2.is(this) && blockState2.getValue(HALF) != doubleBlockHalf ? (BlockState)((BlockState)((BlockState)((BlockState)blockState.setValue(FACING, (Direction)blockState2.getValue(FACING))).setValue(OPEN, (Boolean)blockState2.getValue(OPEN))).setValue(HINGE, (DoorHingeSide)blockState2.getValue(HINGE))).setValue(POWERED, (Boolean)blockState2.getValue(POWERED)) : Blocks.AIR.defaultBlockState();
         } else {
             return doubleBlockHalf == DoubleBlockHalf.LOWER && direction == Direction.DOWN && !blockState.canSurvive(levelAccessor, blockPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
         }

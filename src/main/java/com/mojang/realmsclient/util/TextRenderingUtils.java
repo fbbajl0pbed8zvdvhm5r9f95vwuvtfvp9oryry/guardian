@@ -42,7 +42,7 @@ public class TextRenderingUtils {
             while(var8.hasNext()) {
                 String string2 = (String)var8.next();
                 if ("%link".equals(string2)) {
-                    list4.add(list2.get(i++));
+                    list4.add((LineSegment)list2.get(i++));
                 } else {
                     list4.add(TextRenderingUtils.LineSegment.text(string2));
                 }
@@ -112,7 +112,7 @@ public class TextRenderingUtils {
         }
 
         public String toString() {
-            return "Segment{fullText='" + this.fullText + '\'' + ", linkTitle='" + this.linkTitle + '\'' + ", linkUrl='" + this.linkUrl + '\'' + '}';
+            return "Segment{fullText='" + this.fullText + "', linkTitle='" + this.linkTitle + "', linkUrl='" + this.linkUrl + "'}";
         }
 
         public String renderedText() {
@@ -154,7 +154,7 @@ public class TextRenderingUtils {
         }
 
         public String toString() {
-            return "Line{segments=" + this.segments + '}';
+            return "Line{segments=" + this.segments + "}";
         }
 
         public boolean equals(Object object) {

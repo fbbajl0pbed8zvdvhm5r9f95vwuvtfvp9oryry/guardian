@@ -29,7 +29,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     private static final int DEFAULT_GAME_MODE = 0;
     public static final List<GameType> GAME_MODES;
     private static final Component NAME_LABEL;
-    private static final Component SPAWN_PROTECTION_TEXT;
+    static final Component SPAWN_PROTECTION_TEXT;
     private EditBox nameEdit;
     protected final RealmsConfigureWorldScreen parent;
     private int column1X;
@@ -43,10 +43,10 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     private boolean spawnNPCs;
     private boolean spawnAnimals;
     private boolean spawnMonsters;
-    private int spawnProtection;
+    int spawnProtection;
     private boolean commandBlocks;
     private boolean forceGameMode;
-    private SettingsSlider spawnProtectionButton;
+    SettingsSlider spawnProtectionButton;
     private RealmsLabel titleLabel;
     private RealmsLabel warningLabel;
 

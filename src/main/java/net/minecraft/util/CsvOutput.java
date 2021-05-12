@@ -15,7 +15,7 @@ public class CsvOutput {
     private final Writer output;
     private final int columnCount;
 
-    private CsvOutput(Writer writer, List<String> list) throws IOException {
+    CsvOutput(Writer writer, List<String> list) throws IOException {
         this.output = writer;
         this.columnCount = list.size();
         this.writeLine(list.stream());
@@ -34,7 +34,9 @@ public class CsvOutput {
     }
 
     private void writeLine(Stream<?> stream) throws IOException {
-        this.output.write((String)stream.map(CsvOutput::getStringValue).collect(Collectors.joining(",")) + "\r\n");
+        Writer var10000 = this.output;
+        Stream var10001 = stream.map(CsvOutput::getStringValue);
+        var10000.write((String)var10001.collect(Collectors.joining(",")) + "\r\n");
     }
 
     private static String getStringValue(@Nullable Object object) {

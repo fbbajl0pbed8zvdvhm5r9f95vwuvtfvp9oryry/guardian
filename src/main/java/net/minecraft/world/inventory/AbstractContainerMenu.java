@@ -9,6 +9,7 @@ import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -169,7 +170,7 @@ public abstract class AbstractContainerMenu {
         int j;
         for(j = 0; j < this.slots.size(); ++j) {
             ItemStack itemStack = ((Slot)this.slots.get(j)).getItem();
-            itemStack.getClass();
+            Objects.requireNonNull(itemStack);
             Supplier<ItemStack> supplier = Suppliers.memoize(itemStack::copy);
             this.triggerSlotListeners(j, itemStack, supplier);
             this.synchronizeSlotToRemote(j, itemStack, supplier);
@@ -780,8 +781,8 @@ public abstract class AbstractContainerMenu {
             slot2 = (Slot)this.slots.get(j);
             Integer integer = (Integer)table.get(slot2.container, slot2.getContainerSlot());
             if (integer != null) {
-                this.lastSlots.set(j, abstractContainerMenu.lastSlots.get(integer));
-                this.remoteSlots.set(j, abstractContainerMenu.remoteSlots.get(integer));
+                this.lastSlots.set(j, (ItemStack)abstractContainerMenu.lastSlots.get(integer));
+                this.remoteSlots.set(j, (ItemStack)abstractContainerMenu.remoteSlots.get(integer));
             }
         }
 

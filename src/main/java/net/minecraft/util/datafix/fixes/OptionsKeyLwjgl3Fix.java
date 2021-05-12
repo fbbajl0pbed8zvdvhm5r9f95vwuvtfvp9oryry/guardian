@@ -153,13 +153,13 @@ public class OptionsKeyLwjgl3Fix extends DataFix {
                                     string4 = "key.mouse." + (j + 1);
                                 }
 
-                                return Pair.of(entry.getKey(), ((Dynamic)entry.getValue()).createString(string4));
+                                return Pair.of((Dynamic)entry.getKey(), ((Dynamic)entry.getValue()).createString(string4));
                             } else {
                                 String string5 = (String)MAP.getOrDefault(i, "key.unknown");
-                                return Pair.of(entry.getKey(), ((Dynamic)entry.getValue()).createString(string5));
+                                return Pair.of((Dynamic)entry.getKey(), ((Dynamic)entry.getValue()).createString(string5));
                             }
                         } else {
-                            return Pair.of(entry.getKey(), entry.getValue());
+                            return Pair.of((Dynamic)entry.getKey(), (Dynamic)entry.getValue());
                         }
                     }).collect(Collectors.toMap(Pair::getFirst, Pair::getSecond)));
                 }).result().orElse(dynamic);

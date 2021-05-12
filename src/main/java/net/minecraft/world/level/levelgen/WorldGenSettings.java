@@ -126,7 +126,7 @@ public class WorldGenSettings {
             Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var4.next();
             ResourceKey<LevelStem> resourceKey = (ResourceKey)entry.getKey();
             if (resourceKey != LevelStem.OVERWORLD) {
-                mappedRegistry2.register(resourceKey, entry.getValue(), mappedRegistry.lifecycle(entry.getValue()));
+                mappedRegistry2.register(resourceKey, (LevelStem)entry.getValue(), mappedRegistry.lifecycle((LevelStem)entry.getValue()));
             }
         }
 
@@ -211,7 +211,7 @@ public class WorldGenSettings {
                 Dynamic<JsonElement> dynamic = new Dynamic(JsonOps.INSTANCE, jsonObject);
                 DataResult var10009 = FlatLevelGeneratorSettings.CODEC.parse(dynamic);
                 Logger var10010 = LOGGER;
-                var10010.getClass();
+                Objects.requireNonNull(var10010);
                 return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, new FlatLevelSource((FlatLevelGeneratorSettings)var10009.resultOrPartial(var10010::error).orElseGet(() -> {
                     return FlatLevelGeneratorSettings.getDefault(registry2);
                 }))));
@@ -241,7 +241,7 @@ public class WorldGenSettings {
             while(var9.hasNext()) {
                 Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var9.next();
                 ResourceKey<LevelStem> resourceKey = (ResourceKey)entry.getKey();
-                mappedRegistry2.register(resourceKey, new LevelStem(((LevelStem)entry.getValue()).typeSupplier(), ((LevelStem)entry.getValue()).generator().withSeed(m)), this.dimensions.lifecycle(entry.getValue()));
+                mappedRegistry2.register(resourceKey, new LevelStem(((LevelStem)entry.getValue()).typeSupplier(), ((LevelStem)entry.getValue()).generator().withSeed(m)), this.dimensions.lifecycle((LevelStem)entry.getValue()));
             }
         } else {
             mappedRegistry2 = this.dimensions;

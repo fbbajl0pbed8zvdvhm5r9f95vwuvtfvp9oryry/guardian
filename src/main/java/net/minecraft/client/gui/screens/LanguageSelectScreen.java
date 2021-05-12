@@ -23,7 +23,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 public class LanguageSelectScreen extends OptionsSubScreen {
     private static final Component WARNING_LABEL;
     private LanguageSelectionList packSelectionList;
-    private final LanguageManager languageManager;
+    final LanguageManager languageManager;
 
     public LanguageSelectScreen(Screen screen, Options options, LanguageManager languageManager) {
         super(screen, options, new TranslatableComponent("options.language"));
@@ -60,7 +60,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     }
 
     @Environment(EnvType.CLIENT)
-    class LanguageSelectionList extends ObjectSelectionList<Entry> {
+    private class LanguageSelectionList extends ObjectSelectionList<Entry> {
         public LanguageSelectionList(Minecraft minecraft) {
             super(minecraft, LanguageSelectScreen.this.width, LanguageSelectScreen.this.height, 32, LanguageSelectScreen.this.height - 65 + 4, 18);
             Iterator var3 = LanguageSelectScreen.this.languageManager.getLanguages().iterator();
@@ -75,7 +75,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             }
 
             if (this.getSelected() != null) {
-                this.centerScrollOn(this.getSelected());
+                this.centerScrollOn((Entry)this.getSelected());
             }
 
         }
@@ -106,7 +106,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
 
         @Environment(EnvType.CLIENT)
         public class Entry extends ObjectSelectionList.Entry<Entry> {
-            private final LanguageInfo language;
+            final LanguageInfo language;
 
             public Entry(LanguageInfo languageInfo) {
                 this.language = languageInfo;

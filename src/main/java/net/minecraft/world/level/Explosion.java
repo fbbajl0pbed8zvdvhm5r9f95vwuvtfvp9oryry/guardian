@@ -298,7 +298,7 @@ public class Explosion {
             ItemStack itemStack2 = (ItemStack)pair.getFirst();
             if (ItemEntity.areMergable(itemStack2, itemStack)) {
                 ItemStack itemStack3 = ItemEntity.merge(itemStack2, itemStack, 16);
-                objectArrayList.set(j, Pair.of(itemStack3, pair.getSecond()));
+                objectArrayList.set(j, Pair.of(itemStack3, (BlockPos)pair.getSecond()));
                 if (itemStack.isEmpty()) {
                     return;
                 }

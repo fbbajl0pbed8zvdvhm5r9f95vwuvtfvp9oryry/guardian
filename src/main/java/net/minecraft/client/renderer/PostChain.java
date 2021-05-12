@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Matrix4f;
@@ -19,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -111,7 +113,8 @@ public class PostChain implements AutoCloseable {
             }
 
             ChainedJsonException chainedJsonException3 = ChainedJsonException.forException(var18);
-            chainedJsonException3.setFilenameAndFlush(resourceLocation.getPath() + string2);
+            String var10001 = resourceLocation.getPath();
+            chainedJsonException3.setFilenameAndFlush(var10001 + string2);
             throw chainedJsonException3;
         } finally {
             IOUtils.closeQuietly((Closeable)resource);
@@ -201,10 +204,13 @@ public class PostChain implements AutoCloseable {
                                 RenderSystem.texParameter(3553, 10240, 9728);
                             }
 
+                            Objects.requireNonNull(abstractTexture);
                             postPass.addAuxAsset(string4, abstractTexture::getId, j, k);
                         } else if (bl2) {
+                            Objects.requireNonNull(renderTarget3);
                             postPass.addAuxAsset(string4, renderTarget3::getDepthTextureId, renderTarget3.width, renderTarget3.height);
                         } else {
+                            Objects.requireNonNull(renderTarget3);
                             postPass.addAuxAsset(string4, renderTarget3::getColorTextureId, renderTarget3.width, renderTarget3.height);
                         }
                     } catch (Exception var33) {
@@ -283,7 +289,7 @@ public class PostChain implements AutoCloseable {
     }
 
     public void addTempTarget(String string, int i, int j) {
-        RenderTarget renderTarget = new RenderTarget(i, j, true, Minecraft.ON_OSX);
+        RenderTarget renderTarget = new TextureTarget(i, j, true, Minecraft.ON_OSX);
         renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.customRenderTargets.put(string, renderTarget);
         if (i == this.screenWidth && j == this.screenHeight) {

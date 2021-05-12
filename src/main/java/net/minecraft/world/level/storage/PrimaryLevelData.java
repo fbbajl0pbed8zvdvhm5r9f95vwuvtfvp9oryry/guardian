@@ -7,9 +7,11 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.SharedConstants;
@@ -136,7 +138,9 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
 
     private void setTagData(RegistryAccess registryAccess, CompoundTag compoundTag, @Nullable CompoundTag compoundTag2) {
         ListTag listTag = new ListTag();
-        this.knownServerBrands.stream().map(StringTag::valueOf).forEach(listTag::add);
+        Stream var10000 = this.knownServerBrands.stream().map(StringTag::valueOf);
+        Objects.requireNonNull(listTag);
+        var10000.forEach(listTag::add);
         compoundTag.put("ServerBrands", listTag);
         compoundTag.putBoolean("WasModded", this.wasModded);
         CompoundTag compoundTag3 = new CompoundTag();
@@ -146,10 +150,10 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag.put("Version", compoundTag3);
         compoundTag.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
         RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, registryAccess);
-        DataResult var10000 = WorldGenSettings.CODEC.encodeStart(registryWriteOps, this.worldGenSettings);
+        DataResult var7 = WorldGenSettings.CODEC.encodeStart(registryWriteOps, this.worldGenSettings);
         Logger var10002 = LOGGER;
-        var10002.getClass();
-        var10000.resultOrPartial(Util.prefix("WorldGenSettings: ", var10002::error)).ifPresent((tag) -> {
+        Objects.requireNonNull(var10002);
+        var7.resultOrPartial(Util.prefix("WorldGenSettings: ", var10002::error)).ifPresent((tag) -> {
             compoundTag.put("WorldGenSettings", tag);
         });
         compoundTag.putInt("GameType", this.settings.gameType().getId());

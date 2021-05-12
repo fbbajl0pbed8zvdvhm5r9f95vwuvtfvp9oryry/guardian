@@ -34,10 +34,10 @@ public enum Unit {
     public static String humanReadable(long l) {
         int i = true;
         if (l < 1024L) {
-            return l + " B";
+            return "" + l + " B";
         } else {
             int j = (int)(Math.log((double)l) / Math.log(1024.0));
-            String string = "KMGTPE".charAt(j - 1) + "";
+            String string = "" + "KMGTPE".charAt(j - 1);
             return String.format(Locale.ROOT, "%.1f %sB", (double)l / Math.pow(1024.0, (double)j), string);
         }
     }

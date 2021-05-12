@@ -6,6 +6,7 @@ import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import java.util.Objects;
 
 public class BlockEntityBannerColorFix extends NamedEntityFix {
     public BlockEntityBannerColorFix(Schema schema, boolean bl) {
@@ -24,7 +25,7 @@ public class BlockEntityBannerColorFix extends NamedEntityFix {
                     });
                 });
             });
-            dynamicx.getClass();
+            Objects.requireNonNull(dynamicx);
             return (Dynamic)DataFixUtils.orElse(var10000.map(dynamicx::createList).result(), dynamicx);
         });
         return dynamic;

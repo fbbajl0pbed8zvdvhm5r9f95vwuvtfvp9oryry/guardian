@@ -64,7 +64,8 @@ public class IntegratedServer extends MinecraftServer {
         this.setFlightAllowed(true);
         this.initializeKeyPair();
         this.loadLevel();
-        this.setMotd(this.getSingleplayerName() + " - " + this.getWorldData().getLevelName());
+        String var10001 = this.getSingleplayerName();
+        this.setMotd(var10001 + " - " + this.getWorldData().getLevelName());
         return true;
     }
 
@@ -167,7 +168,7 @@ public class IntegratedServer extends MinecraftServer {
             this.getConnection().startTcpServerListener((InetAddress)null, i);
             LOGGER.info((String)"Started serving on {}", (Object)i);
             this.publishedPort = i;
-            this.lanPinger = new LanServerPinger(this.getMotd(), i + "");
+            this.lanPinger = new LanServerPinger(this.getMotd(), "" + i);
             this.lanPinger.start();
             this.publishedGameType = gameType;
             this.getPlayerList().setAllowCheatsForAllPlayers(bl);

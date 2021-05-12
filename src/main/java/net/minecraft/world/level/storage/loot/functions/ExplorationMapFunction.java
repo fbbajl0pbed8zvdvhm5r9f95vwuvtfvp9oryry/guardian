@@ -25,20 +25,20 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class ExplorationMapFunction extends LootItemConditionalFunction {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     public static final StructureFeature<?> DEFAULT_FEATURE;
     public static final String DEFAULT_DECORATION_NAME = "mansion";
     public static final MapDecoration.Type DEFAULT_DECORATION;
     public static final byte DEFAULT_ZOOM = 2;
     public static final int DEFAULT_SEARCH_RADIUS = 50;
     public static final boolean DEFAULT_SKIP_EXISTING = true;
-    private final StructureFeature<?> destination;
-    private final MapDecoration.Type mapDecoration;
-    private final byte zoom;
-    private final int searchRadius;
-    private final boolean skipKnownStructures;
+    final StructureFeature<?> destination;
+    final MapDecoration.Type mapDecoration;
+    final byte zoom;
+    final int searchRadius;
+    final boolean skipKnownStructures;
 
-    private ExplorationMapFunction(LootItemCondition[] lootItemConditions, StructureFeature<?> structureFeature, MapDecoration.Type type, byte b, int i, boolean bl) {
+    ExplorationMapFunction(LootItemCondition[] lootItemConditions, StructureFeature<?> structureFeature, MapDecoration.Type type, byte b, int i, boolean bl) {
         super(lootItemConditions);
         this.destination = structureFeature;
         this.mapDecoration = type;
@@ -67,7 +67,8 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
                     ItemStack itemStack2 = MapItem.create(serverLevel, blockPos.getX(), blockPos.getZ(), this.zoom, true, true);
                     MapItem.renderBiomePreviewMap(serverLevel, itemStack2);
                     MapItemSavedData.addTargetDecoration(itemStack2, blockPos, "+", this.mapDecoration);
-                    itemStack2.setHoverName(new TranslatableComponent("filled_map." + this.destination.getFeatureName().toLowerCase(Locale.ROOT)));
+                    String var10003 = this.destination.getFeatureName();
+                    itemStack2.setHoverName(new TranslatableComponent("filled_map." + var10003.toLowerCase(Locale.ROOT)));
                     return itemStack2;
                 }
             }
@@ -83,6 +84,55 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
     static {
         DEFAULT_FEATURE = StructureFeature.BURIED_TREASURE;
         DEFAULT_DECORATION = MapDecoration.Type.MANSION;
+    }
+
+    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
+        private StructureFeature<?> destination;
+        private MapDecoration.Type mapDecoration;
+        private byte zoom;
+        private int searchRadius;
+        private boolean skipKnownStructures;
+
+        public Builder() {
+            this.destination = ExplorationMapFunction.DEFAULT_FEATURE;
+            this.mapDecoration = ExplorationMapFunction.DEFAULT_DECORATION;
+            this.zoom = 2;
+            this.searchRadius = 50;
+            this.skipKnownStructures = true;
+        }
+
+        protected Builder getThis() {
+            return this;
+        }
+
+        public Builder setDestination(StructureFeature<?> structureFeature) {
+            this.destination = structureFeature;
+            return this;
+        }
+
+        public Builder setMapDecoration(MapDecoration.Type type) {
+            this.mapDecoration = type;
+            return this;
+        }
+
+        public Builder setZoom(byte b) {
+            this.zoom = b;
+            return this;
+        }
+
+        public Builder setSearchRadius(int i) {
+            this.searchRadius = i;
+            return this;
+        }
+
+        public Builder setSkipKnownStructures(boolean bl) {
+            this.skipKnownStructures = bl;
+            return this;
+        }
+
+        public LootItemFunction build() {
+            return new ExplorationMapFunction(this.getConditions(), this.destination, this.mapDecoration, this.zoom, this.searchRadius, this.skipKnownStructures);
+        }
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<ExplorationMapFunction> {
@@ -137,55 +187,6 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
             }
 
             return ExplorationMapFunction.DEFAULT_FEATURE;
-        }
-    }
-
-    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
-        private StructureFeature<?> destination;
-        private MapDecoration.Type mapDecoration;
-        private byte zoom;
-        private int searchRadius;
-        private boolean skipKnownStructures;
-
-        public Builder() {
-            this.destination = ExplorationMapFunction.DEFAULT_FEATURE;
-            this.mapDecoration = ExplorationMapFunction.DEFAULT_DECORATION;
-            this.zoom = 2;
-            this.searchRadius = 50;
-            this.skipKnownStructures = true;
-        }
-
-        protected Builder getThis() {
-            return this;
-        }
-
-        public Builder setDestination(StructureFeature<?> structureFeature) {
-            this.destination = structureFeature;
-            return this;
-        }
-
-        public Builder setMapDecoration(MapDecoration.Type type) {
-            this.mapDecoration = type;
-            return this;
-        }
-
-        public Builder setZoom(byte b) {
-            this.zoom = b;
-            return this;
-        }
-
-        public Builder setSearchRadius(int i) {
-            this.searchRadius = i;
-            return this;
-        }
-
-        public Builder setSkipKnownStructures(boolean bl) {
-            this.skipKnownStructures = bl;
-            return this;
-        }
-
-        public LootItemFunction build() {
-            return new ExplorationMapFunction(this.getConditions(), this.destination, this.mapDecoration, this.zoom, this.searchRadius, this.skipKnownStructures);
         }
     }
 }

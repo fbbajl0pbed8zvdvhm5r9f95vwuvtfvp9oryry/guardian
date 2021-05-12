@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -27,7 +28,7 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     protected Button doneButton;
     protected Button cancelButton;
     protected CycleButton<Boolean> outputButton;
-    private CommandSuggestions commandSuggestions;
+    CommandSuggestions commandSuggestions;
 
     public AbstractCommandBlockEditScreen() {
         super(NarratorChatListener.NO_TITLE);
@@ -135,7 +136,7 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         this.commandEdit.render(poseStack, i, j, f);
         int k = 75;
         if (!this.previousEdit.getValue().isEmpty()) {
-            this.font.getClass();
+            Objects.requireNonNull(this.font);
             k += 5 * 9 + 1 + this.getPreviousY() - 135;
             drawString(poseStack, this.font, PREVIOUS_OUTPUT_LABEL, this.width / 2 - 150, k + 4, 10526880);
             this.previousEdit.render(poseStack, i, j, f);

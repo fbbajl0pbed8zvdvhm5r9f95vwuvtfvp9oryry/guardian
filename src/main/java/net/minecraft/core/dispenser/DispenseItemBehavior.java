@@ -205,10 +205,9 @@ public interface DispenseItemBehavior {
             public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
                 BlockPos blockPos = blockSource.getPos().relative((Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING));
                 List<LivingEntity> list = blockSource.getLevel().getEntitiesOfClass(LivingEntity.class, new AABB(blockPos), (livingEntity) -> {
-                    if (!(livingEntity instanceof Saddleable)) {
+                    if (!(livingEntity instanceof Saddleable saddleable)) {
                         return false;
                     } else {
-                        Saddleable saddleable = (Saddleable)livingEntity;
                         return !saddleable.isSaddled() && saddleable.isSaddleable();
                     }
                 });

@@ -3,6 +3,7 @@ package net.minecraft.world.entity.ai.behavior;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -25,7 +26,7 @@ public class GateBehavior<E extends LivingEntity> extends Behavior<E> {
         this.orderPolicy = orderPolicy;
         this.runningPolicy = runningPolicy;
         list.forEach((pair) -> {
-            this.behaviors.add(pair.getFirst(), (Integer)pair.getSecond());
+            this.behaviors.add((Behavior)pair.getFirst(), (Integer)pair.getSecond());
         });
     }
 
@@ -62,6 +63,7 @@ public class GateBehavior<E extends LivingEntity> extends Behavior<E> {
         });
         Set var10000 = this.exitErasedMemories;
         Brain var10001 = livingEntity.getBrain();
+        Objects.requireNonNull(var10001);
         var10000.forEach(var10001::eraseMemory);
     }
 
@@ -69,7 +71,24 @@ public class GateBehavior<E extends LivingEntity> extends Behavior<E> {
         Set<? extends Behavior<? super E>> set = (Set)this.behaviors.stream().filter((behavior) -> {
             return behavior.getStatus() == Behavior.Status.RUNNING;
         }).collect(Collectors.toSet());
-        return "(" + this.getClass().getSimpleName() + "): " + set;
+        String var10000 = this.getClass().getSimpleName();
+        return "(" + var10000 + "): " + set;
+    }
+
+    public static enum OrderPolicy {
+        ORDERED((shufflingList) -> {
+        }),
+        SHUFFLED(ShufflingList::shuffle);
+
+        private final Consumer<ShufflingList<?>> consumer;
+
+        private OrderPolicy(Consumer consumer) {
+            this.consumer = consumer;
+        }
+
+        public void apply(ShufflingList<?> shufflingList) {
+            this.consumer.accept(shufflingList);
+        }
     }
 
     public static enum RunningPolicy {
@@ -92,26 +111,7 @@ public class GateBehavior<E extends LivingEntity> extends Behavior<E> {
             }
         };
 
-        private RunningPolicy() {
-        }
-
         public abstract <E extends LivingEntity> void apply(Stream<Behavior<? super E>> var1, ServerLevel var2, E var3, long var4);
-    }
-
-    public static enum OrderPolicy {
-        ORDERED((shufflingList) -> {
-        }),
-        SHUFFLED(ShufflingList::shuffle);
-
-        private final Consumer<ShufflingList<?>> consumer;
-
-        private OrderPolicy(Consumer consumer) {
-            this.consumer = consumer;
-        }
-
-        public void apply(ShufflingList<?> shufflingList) {
-            this.consumer.accept(shufflingList);
-        }
     }
 }
 

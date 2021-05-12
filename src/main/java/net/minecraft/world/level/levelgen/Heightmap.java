@@ -21,10 +21,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 
 public class Heightmap {
-    private static final Predicate<BlockState> NOT_AIR = (blockState) -> {
+    static final Predicate<BlockState> NOT_AIR = (blockState) -> {
         return !blockState.isAir();
     };
-    private static final Predicate<BlockState> MATERIAL_MOTION_BLOCKING = (blockState) -> {
+    static final Predicate<BlockState> MATERIAL_MOTION_BLOCKING = (blockState) -> {
         return blockState.getMaterial().blocksMotion();
     };
     private final BitStorage data;

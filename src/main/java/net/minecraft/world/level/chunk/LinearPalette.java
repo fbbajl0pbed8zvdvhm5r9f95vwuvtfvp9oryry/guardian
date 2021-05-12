@@ -18,7 +18,7 @@ public class LinearPalette<T> implements Palette<T> {
 
     public LinearPalette(IdMapper<T> idMapper, int i, PaletteResize<T> paletteResize, Function<CompoundTag, T> function) {
         this.registry = idMapper;
-        this.values = (Object[])(new Object[1 << i]);
+        this.values = new Object[1 << i];
         this.bits = i;
         this.resizeHandler = paletteResize;
         this.reader = function;

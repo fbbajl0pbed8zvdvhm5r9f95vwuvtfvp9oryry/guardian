@@ -21,7 +21,7 @@ import org.lwjgl.system.MemoryStack;
 @Environment(EnvType.CLIENT)
 public class Library {
     private static final int NUM_OPEN_DEVICE_RETRIES = 3;
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int DEFAULT_CHANNEL_COUNT = 30;
     private long device;
     private long context;
@@ -89,56 +89,59 @@ public class Library {
 
     private int getChannelCount() {
         MemoryStack memoryStack = MemoryStack.stackPush();
-        Throwable var2 = null;
 
-        try {
-            int i = ALC10.alcGetInteger(this.device, 4098);
-            if (OpenAlUtil.checkALCError(this.device, "Get attributes size")) {
-                throw new IllegalStateException("Failed to get OpenAL attributes");
-            } else {
+        int var7;
+        label58: {
+            try {
+                int i = ALC10.alcGetInteger(this.device, 4098);
+                if (OpenAlUtil.checkALCError(this.device, "Get attributes size")) {
+                    throw new IllegalStateException("Failed to get OpenAL attributes");
+                }
+
                 IntBuffer intBuffer = memoryStack.mallocInt(i);
                 ALC10.alcGetIntegerv(this.device, 4099, (IntBuffer)intBuffer);
                 if (OpenAlUtil.checkALCError(this.device, "Get attributes")) {
                     throw new IllegalStateException("Failed to get OpenAL attributes");
-                } else {
-                    int j = 0;
-
-                    int k;
-                    int l;
-                    do {
-                        if (j >= i) {
-                            return 30;
-                        }
-
-                        k = intBuffer.get(j++);
-                        if (k == 0) {
-                            return 30;
-                        }
-
-                        l = intBuffer.get(j++);
-                    } while(k != 4112);
-
-                    int var8 = l;
-                    return var8;
                 }
-            }
-        } catch (Throwable var18) {
-            var2 = var18;
-            throw var18;
-        } finally {
-            if (memoryStack != null) {
-                if (var2 != null) {
+
+                int j = 0;
+
+                while(j < i) {
+                    int k = intBuffer.get(j++);
+                    if (k == 0) {
+                        break;
+                    }
+
+                    int l = intBuffer.get(j++);
+                    if (k == 4112) {
+                        var7 = l;
+                        break label58;
+                    }
+                }
+            } catch (Throwable var9) {
+                if (memoryStack != null) {
                     try {
                         memoryStack.close();
-                    } catch (Throwable var17) {
-                        var2.addSuppressed(var17);
+                    } catch (Throwable var8) {
+                        var9.addSuppressed(var8);
                     }
-                } else {
-                    memoryStack.close();
                 }
+
+                throw var9;
             }
 
+            if (memoryStack != null) {
+                memoryStack.close();
+            }
+
+            return 30;
         }
+
+        if (memoryStack != null) {
+            memoryStack.close();
+        }
+
+        return var7;
     }
 
     private static long tryOpenDevice() {
@@ -182,7 +185,21 @@ public class Library {
     }
 
     @Environment(EnvType.CLIENT)
-    static class CountingChannelPool implements ChannelPool {
+    interface ChannelPool {
+        @Nullable
+        Channel acquire();
+
+        boolean release(Channel var1);
+
+        void cleanup();
+
+        int getMaxCount();
+
+        int getUsedCount();
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static class CountingChannelPool implements ChannelPool {
         private final int limit;
         private final Set<Channel> activeChannels = Sets.newIdentityHashSet();
 
@@ -226,20 +243,6 @@ public class Library {
         public int getUsedCount() {
             return this.activeChannels.size();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    interface ChannelPool {
-        @Nullable
-        Channel acquire();
-
-        boolean release(Channel var1);
-
-        void cleanup();
-
-        int getMaxCount();
-
-        int getUsedCount();
     }
 
     @Environment(EnvType.CLIENT)

@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screens;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.util.Iterator;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -36,14 +37,15 @@ public class ConfirmScreen extends Screen {
     }
 
     public String getNarrationMessage() {
-        return super.getNarrationMessage() + ". " + this.title2.getString();
+        String var10000 = super.getNarrationMessage();
+        return var10000 + ". " + this.title2.getString();
     }
 
     protected void init() {
         super.init();
         this.message = MultiLineLabel.create(this.font, this.title2, this.width - 50);
         int var10000 = this.message.getLineCount();
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         int i = var10000 * 9;
         int j = Mth.clamp(90 + i + 12, this.height / 6 + 96, this.height - 24);
         this.addButton(new Button(this.width / 2 - 155, j, 150, 20, this.yesButton, (button) -> {

@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -48,9 +49,9 @@ public class ServerChunkCache extends ChunkSource {
     private static final List<ChunkStatus> CHUNK_STATUSES = ChunkStatus.getStatusList();
     private final DistanceManager distanceManager;
     private final ChunkGenerator generator;
-    private final ServerLevel level;
-    private final Thread mainThread;
-    private final ThreadedLevelLightEngine lightEngine;
+    final ServerLevel level;
+    final Thread mainThread;
+    final ThreadedLevelLightEngine lightEngine;
     private final MainThreadExecutor mainThreadProcessor;
     public final ChunkMap chunkMap;
     private final DimensionDataStorage dataStorage;
@@ -128,7 +129,9 @@ public class ServerChunkCache extends ChunkSource {
 
             profilerFiller.incrementCounter("getChunkCacheMiss");
             CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = this.getChunkFutureMainThread(i, j, chunkStatus, bl);
-            this.mainThreadProcessor.managedBlock(completableFuture::isDone);
+            MainThreadExecutor var10000 = this.mainThreadProcessor;
+            Objects.requireNonNull(completableFuture);
+            var10000.managedBlock(completableFuture::isDone);
             chunkAccess = (ChunkAccess)((Either)completableFuture.join()).map((chunkAccessx) -> {
                 return chunkAccessx;
             }, (chunkLoadingFailure) -> {
@@ -191,7 +194,9 @@ public class ServerChunkCache extends ChunkSource {
         CompletableFuture completableFuture2;
         if (bl2) {
             completableFuture2 = this.getChunkFutureMainThread(i, j, chunkStatus, bl);
-            this.mainThreadProcessor.managedBlock(completableFuture2::isDone);
+            MainThreadExecutor var10000 = this.mainThreadProcessor;
+            Objects.requireNonNull(completableFuture2);
+            var10000.managedBlock(completableFuture2::isDone);
         } else {
             completableFuture2 = CompletableFuture.supplyAsync(() -> {
                 return this.getChunkFutureMainThread(i, j, chunkStatus, bl);
@@ -267,7 +272,7 @@ public class ServerChunkCache extends ChunkSource {
         return this.mainThreadProcessor.pollTask();
     }
 
-    private boolean runDistanceManagerUpdates() {
+    boolean runDistanceManagerUpdates() {
         boolean bl = this.distanceManager.runAllUpdates(this.chunkMap);
         boolean bl2 = this.chunkMap.promoteChunkMap();
         if (!bl && !bl2) {
@@ -475,8 +480,8 @@ public class ServerChunkCache extends ChunkSource {
         return this.lastSpawnState;
     }
 
-    final class MainThreadExecutor extends BlockableEventLoop<Runnable> {
-        private MainThreadExecutor(Level level) {
+    private final class MainThreadExecutor extends BlockableEventLoop<Runnable> {
+        MainThreadExecutor(Level level) {
             super("Chunk source main thread executor for " + level.dimension().location());
         }
 

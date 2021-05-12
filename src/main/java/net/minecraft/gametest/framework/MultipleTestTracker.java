@@ -2,6 +2,7 @@ package net.minecraft.gametest.framework;
 
 import com.google.common.collect.Lists;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -25,7 +26,9 @@ public class MultipleTestTracker {
 
     public void addTestToTrack(GameTestInfo gameTestInfo) {
         this.tests.add(gameTestInfo);
-        this.listeners.forEach(gameTestInfo::addListener);
+        Collection var10000 = this.listeners;
+        Objects.requireNonNull(gameTestInfo);
+        var10000.forEach(gameTestInfo::addListener);
     }
 
     public void addListener(GameTestListener gameTestListener) {

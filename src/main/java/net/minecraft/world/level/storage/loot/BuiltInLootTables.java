@@ -94,7 +94,7 @@ public class BuiltInLootTables {
         if (LOCATIONS.add(resourceLocation)) {
             return resourceLocation;
         } else {
-            throw new IllegalArgumentException(resourceLocation + " is already a registered built-in loot table");
+            throw new IllegalArgumentException("" + resourceLocation + " is already a registered built-in loot table");
         }
     }
 

@@ -5,6 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -53,7 +54,7 @@ public class PoolElementStructurePiece extends StructurePiece {
         RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(NbtOps.INSTANCE, (ResourceManager)serverLevel.getServer().getResourceManager(), serverLevel.getServer().registryAccess());
         DataResult var10001 = StructurePoolElement.CODEC.parse(registryReadOps, compoundTag.getCompound("pool_element"));
         Logger var10002 = LOGGER;
-        var10002.getClass();
+        Objects.requireNonNull(var10002);
         this.element = (StructurePoolElement)var10001.resultOrPartial(var10002::error).orElseThrow(() -> {
             return new IllegalStateException("Invalid pool element found");
         });
@@ -74,7 +75,7 @@ public class PoolElementStructurePiece extends StructurePiece {
         RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, serverLevel.getServer().registryAccess());
         DataResult var10000 = StructurePoolElement.CODEC.encodeStart(registryWriteOps, this.element);
         Logger var10001 = LOGGER;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
             compoundTag.put("pool_element", tag);
         });
@@ -84,7 +85,7 @@ public class PoolElementStructurePiece extends StructurePiece {
 
         while(var5.hasNext()) {
             JigsawJunction jigsawJunction = (JigsawJunction)var5.next();
-            listTag.add(jigsawJunction.serialize(registryWriteOps).getValue());
+            listTag.add((Tag)jigsawJunction.serialize(registryWriteOps).getValue());
         }
 
         compoundTag.put("junctions", listTag);

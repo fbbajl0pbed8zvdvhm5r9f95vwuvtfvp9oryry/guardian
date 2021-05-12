@@ -161,49 +161,48 @@ public class AreaEffectCloud extends Entity {
         boolean bl = this.isWaiting();
         float f = this.getRadius();
         if (this.level.isClientSide) {
-            ParticleOptions particleOptions = this.getParticle();
-            float h;
-            float j;
-            float k;
-            int m;
-            int n;
-            int o;
-            if (bl) {
-                if (this.random.nextBoolean()) {
-                    for(int i = 0; i < 2; ++i) {
-                        float g = this.random.nextFloat() * 6.2831855F;
-                        h = Mth.sqrt(this.random.nextFloat()) * 0.2F;
-                        j = Mth.cos(g) * h;
-                        k = Mth.sin(g) * h;
-                        if (particleOptions.getType() == ParticleTypes.ENTITY_EFFECT) {
-                            int l = this.random.nextBoolean() ? 16777215 : this.getColor();
-                            m = l >> 16 & 255;
-                            n = l >> 8 & 255;
-                            o = l & 255;
-                            this.level.addAlwaysVisibleParticle(particleOptions, this.getX() + (double)j, this.getY(), this.getZ() + (double)k, (double)((float)m / 255.0F), (double)((float)n / 255.0F), (double)((float)o / 255.0F));
-                        } else {
-                            this.level.addAlwaysVisibleParticle(particleOptions, this.getX() + (double)j, this.getY(), this.getZ() + (double)k, 0.0, 0.0, 0.0);
-                        }
-                    }
-                }
-            } else {
-                float p = 3.1415927F * f * f;
+            if (bl && this.random.nextBoolean()) {
+                return;
+            }
 
-                for(int q = 0; (float)q < p; ++q) {
-                    h = this.random.nextFloat() * 6.2831855F;
-                    j = Mth.sqrt(this.random.nextFloat()) * f;
-                    k = Mth.cos(h) * j;
-                    float u = Mth.sin(h) * j;
-                    if (particleOptions.getType() == ParticleTypes.ENTITY_EFFECT) {
-                        m = this.getColor();
-                        n = m >> 16 & 255;
-                        o = m >> 8 & 255;
-                        int y = m & 255;
-                        this.level.addAlwaysVisibleParticle(particleOptions, this.getX() + (double)k, this.getY(), this.getZ() + (double)u, (double)((float)n / 255.0F), (double)((float)o / 255.0F), (double)((float)y / 255.0F));
+            ParticleOptions particleOptions = this.getParticle();
+            int j;
+            float h;
+            if (bl) {
+                j = 2;
+                h = 0.2F;
+            } else {
+                j = Mth.ceil(3.1415927F * f * f);
+                h = f;
+            }
+
+            for(int k = 0; k < j; ++k) {
+                float l = this.random.nextFloat() * 6.2831855F;
+                float m = Mth.sqrt(this.random.nextFloat()) * h;
+                double d = this.getX() + (double)(Mth.cos(l) * m);
+                double e = this.getY();
+                double n = this.getZ() + (double)(Mth.sin(l) * m);
+                double s;
+                double t;
+                double x;
+                if (particleOptions.getType() != ParticleTypes.ENTITY_EFFECT) {
+                    if (bl) {
+                        s = 0.0;
+                        t = 0.0;
+                        x = 0.0;
                     } else {
-                        this.level.addAlwaysVisibleParticle(particleOptions, this.getX() + (double)k, this.getY(), this.getZ() + (double)u, (0.5 - this.random.nextDouble()) * 0.15, 0.009999999776482582, (0.5 - this.random.nextDouble()) * 0.15);
+                        s = (0.5 - this.random.nextDouble()) * 0.15;
+                        t = 0.009999999776482582;
+                        x = (0.5 - this.random.nextDouble()) * 0.15;
                     }
+                } else {
+                    int o = bl && this.random.nextBoolean() ? 16777215 : this.getColor();
+                    s = (double)((float)(o >> 16 & 255) / 255.0F);
+                    t = (double)((float)(o >> 8 & 255) / 255.0F);
+                    x = (double)((float)(o & 255) / 255.0F);
                 }
+
+                this.level.addAlwaysVisibleParticle(particleOptions, d, e, n, s, t, x);
             }
         } else {
             if (this.tickCount >= this.waitTime + this.duration) {
@@ -235,10 +234,10 @@ public class AreaEffectCloud extends Entity {
                     return this.tickCount >= (Integer)entry.getValue();
                 });
                 List<MobEffectInstance> list = Lists.newArrayList();
-                Iterator var20 = this.potion.getEffects().iterator();
+                Iterator var24 = this.potion.getEffects().iterator();
 
-                while(var20.hasNext()) {
-                    MobEffectInstance mobEffectInstance = (MobEffectInstance)var20.next();
+                while(var24.hasNext()) {
+                    MobEffectInstance mobEffectInstance = (MobEffectInstance)var24.next();
                     list.add(new MobEffectInstance(mobEffectInstance.getEffect(), mobEffectInstance.getDuration() / 4, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()));
                 }
 
@@ -248,26 +247,26 @@ public class AreaEffectCloud extends Entity {
                 } else {
                     List<LivingEntity> list2 = this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox());
                     if (!list2.isEmpty()) {
-                        Iterator var23 = list2.iterator();
+                        Iterator var27 = list2.iterator();
 
                         while(true) {
+                            double ab;
                             LivingEntity livingEntity;
-                            double z;
                             do {
                                 do {
                                     do {
-                                        if (!var23.hasNext()) {
+                                        if (!var27.hasNext()) {
                                             return;
                                         }
 
-                                        livingEntity = (LivingEntity)var23.next();
+                                        livingEntity = (LivingEntity)var27.next();
                                     } while(this.victims.containsKey(livingEntity));
                                 } while(!livingEntity.isAffectedByPotions());
 
-                                double d = livingEntity.getX() - this.getX();
-                                double e = livingEntity.getZ() - this.getZ();
-                                z = d * d + e * e;
-                            } while(!(z <= (double)(f * f)));
+                                double y = livingEntity.getX() - this.getX();
+                                double z = livingEntity.getZ() - this.getZ();
+                                ab = y * y + z * z;
+                            } while(!(ab <= (double)(f * f)));
 
                             this.victims.put(livingEntity, this.tickCount + this.reapplicationDelay);
                             Iterator var14 = list.iterator();

@@ -12,6 +12,7 @@ import java.lang.reflect.Type;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -30,15 +31,15 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class LootTable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     public static final LootTable EMPTY;
     public static final LootContextParamSet DEFAULT_PARAM_SET;
-    private final LootContextParamSet paramSet;
-    private final LootPool[] pools;
-    private final LootItemFunction[] functions;
+    final LootContextParamSet paramSet;
+    final LootPool[] pools;
+    final LootItemFunction[] functions;
     private final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
 
-    private LootTable(LootContextParamSet lootContextParamSet, LootPool[] lootPools, LootItemFunction[] lootItemFunctions) {
+    LootTable(LootContextParamSet lootContextParamSet, LootPool[] lootPools, LootItemFunction[] lootItemFunctions) {
         this.paramSet = lootContextParamSet;
         this.pools = lootPools;
         this.functions = lootItemFunctions;
@@ -87,6 +88,7 @@ public class LootTable {
 
     public List<ItemStack> getRandomItems(LootContext lootContext) {
         List<ItemStack> list = Lists.newArrayList();
+        Objects.requireNonNull(list);
         this.getRandomItems(lootContext, list::add);
         return list;
     }
@@ -187,6 +189,39 @@ public class LootTable {
         DEFAULT_PARAM_SET = LootContextParamSets.ALL_PARAMS;
     }
 
+    public static class Builder implements FunctionUserBuilder<Builder> {
+        private final List<LootPool> pools = Lists.newArrayList();
+        private final List<LootItemFunction> functions = Lists.newArrayList();
+        private LootContextParamSet paramSet;
+
+        public Builder() {
+            this.paramSet = LootTable.DEFAULT_PARAM_SET;
+        }
+
+        public Builder withPool(LootPool.Builder builder) {
+            this.pools.add(builder.build());
+            return this;
+        }
+
+        public Builder setParamSet(LootContextParamSet lootContextParamSet) {
+            this.paramSet = lootContextParamSet;
+            return this;
+        }
+
+        public Builder apply(LootItemFunction.Builder builder) {
+            this.functions.add(builder.build());
+            return this;
+        }
+
+        public Builder unwrap() {
+            return this;
+        }
+
+        public LootTable build() {
+            return new LootTable(this.paramSet, (LootPool[])this.pools.toArray(new LootPool[0]), (LootItemFunction[])this.functions.toArray(new LootItemFunction[0]));
+        }
+    }
+
     public static class Serializer implements JsonDeserializer<LootTable>, JsonSerializer<LootTable> {
         public LootTable deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "loot table");
@@ -221,39 +256,6 @@ public class LootTable {
             }
 
             return jsonObject;
-        }
-    }
-
-    public static class Builder implements FunctionUserBuilder<Builder> {
-        private final List<LootPool> pools = Lists.newArrayList();
-        private final List<LootItemFunction> functions = Lists.newArrayList();
-        private LootContextParamSet paramSet;
-
-        public Builder() {
-            this.paramSet = LootTable.DEFAULT_PARAM_SET;
-        }
-
-        public Builder withPool(LootPool.Builder builder) {
-            this.pools.add(builder.build());
-            return this;
-        }
-
-        public Builder setParamSet(LootContextParamSet lootContextParamSet) {
-            this.paramSet = lootContextParamSet;
-            return this;
-        }
-
-        public Builder apply(LootItemFunction.Builder builder) {
-            this.functions.add(builder.build());
-            return this;
-        }
-
-        public Builder unwrap() {
-            return this;
-        }
-
-        public LootTable build() {
-            return new LootTable(this.paramSet, (LootPool[])this.pools.toArray(new LootPool[0]), (LootItemFunction[])this.functions.toArray(new LootItemFunction[0]));
         }
     }
 }

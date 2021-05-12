@@ -15,6 +15,7 @@ import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.concurrent.CompletableFuture;
@@ -111,8 +112,10 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
             this.settings = worldPreset.create(this.registryHolder, this.settings.seed(), this.settings.generateFeatures(), this.settings.generateBonusChest());
             createWorldScreen.refreshWorldGenSettingsVisibility();
         }));
+        Optional var10000 = this.preset;
         CycleButton var10001 = this.typeButton;
-        this.preset.ifPresent(var10001::setValue);
+        Objects.requireNonNull(var10001);
+        var10000.ifPresent(var10001::setValue);
         this.typeButton.visible = false;
         this.customWorldDummyButton = (Button)createWorldScreen.addButton(new Button(j, 100, 150, 20, CommonComponents.optionNameValue(new TranslatableComponent("selectWorld.mapType"), CUSTOM_WORLD_DESCRIPTION), (button) -> {
         }));
@@ -140,12 +143,13 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
                 try {
                     MinecraftServer.configurePackRepository(packRepository, createWorldScreen.dataPacks, false);
                     CompletableFuture<ServerResources> completableFuture = ServerResources.loadResources(packRepository.openAllSelected(), registryHolder, Commands.CommandSelection.INTEGRATED, 2, Util.backgroundExecutor(), minecraft);
+                    Objects.requireNonNull(completableFuture);
                     minecraft.managedBlock(completableFuture::isDone);
                     serverResources2 = (ServerResources)completableFuture.get();
-                } catch (ExecutionException | InterruptedException var24) {
-                    LOGGER.error((String)"Error loading data packs when importing world settings", (Throwable)var24);
+                } catch (ExecutionException | InterruptedException var15) {
+                    LOGGER.error((String)"Error loading data packs when importing world settings", (Throwable)var15);
                     Component component = new TranslatableComponent("selectWorld.import_worldgen_settings.failure");
-                    Component component2 = new TextComponent(var24.getMessage());
+                    Component component2 = new TextComponent(var15.getMessage());
                     minecraft.getToasts().addToast(SystemToast.multiline(minecraft, SystemToast.SystemToastIds.WORLD_GEN_SETTINGS_TRANSFER, component, component2));
                     packRepository.close();
                     return;
@@ -157,30 +161,27 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
                 DataResult dataResult3;
                 try {
                     BufferedReader bufferedReader = Files.newBufferedReader(Paths.get(string));
-                    Throwable var12 = null;
 
                     try {
                         JsonElement jsonElement = jsonParser.parse((Reader)bufferedReader);
                         dataResult3 = WorldGenSettings.CODEC.parse(registryReadOps, jsonElement);
-                    } catch (Throwable var23) {
-                        var12 = var23;
-                        throw var23;
-                    } finally {
+                    } catch (Throwable var16) {
                         if (bufferedReader != null) {
-                            if (var12 != null) {
-                                try {
-                                    bufferedReader.close();
-                                } catch (Throwable var22) {
-                                    var12.addSuppressed(var22);
-                                }
-                            } else {
+                            try {
                                 bufferedReader.close();
+                            } catch (Throwable var14) {
+                                var16.addSuppressed(var14);
                             }
                         }
 
+                        throw var16;
                     }
-                } catch (JsonIOException | JsonSyntaxException | IOException var26) {
-                    dataResult3 = DataResult.error("Failed to parse file: " + var26.getMessage());
+
+                    if (bufferedReader != null) {
+                        bufferedReader.close();
+                    }
+                } catch (JsonIOException | JsonSyntaxException | IOException var17) {
+                    dataResult3 = DataResult.error("Failed to parse file: " + var17.getMessage());
                 }
 
                 if (dataResult3.error().isPresent()) {
@@ -194,7 +195,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
                 serverResources2.close();
                 Lifecycle lifecycle = dataResult3.lifecycle();
                 Logger var10001 = LOGGER;
-                var10001.getClass();
+                Objects.requireNonNull(var10001);
                 dataResult3.resultOrPartial(var10001::error).ifPresent((worldGenSettings) -> {
                     BooleanConsumer booleanConsumer = (bl) -> {
                         minecraft.setScreen(createWorldScreen);
@@ -241,7 +242,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
             MultiLineLabel var10000 = this.amplifiedWorldInfo;
             int var10002 = this.typeButton.x + 2;
             int var10003 = this.typeButton.y + 22;
-            this.font.getClass();
+            Objects.requireNonNull(this.font);
             var10000.renderLeftAligned(poseStack, var10002, var10003, 9, 10526880);
         }
 
@@ -329,7 +330,7 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
             return WorldGenSettings.CODEC.parse(registryReadOps, jsonElement);
         });
         Logger var10002 = LOGGER;
-        var10002.getClass();
+        Objects.requireNonNull(var10002);
         dataResult.resultOrPartial(Util.prefix("Error parsing worldgen settings after loading data packs: ", var10002::error)).ifPresent((worldGenSettings) -> {
             this.settings = worldGenSettings;
             this.registryHolder = registryHolder;

@@ -89,7 +89,8 @@ public class RecipeBookPage {
 
     public void render(PoseStack poseStack, int i, int j, int k, int l, float f) {
         if (this.totalPages > 1) {
-            String string = this.currentPage + 1 + "/" + this.totalPages;
+            int var10000 = this.currentPage + 1;
+            String string = "" + var10000 + "/" + this.totalPages;
             int m = this.minecraft.font.width(string);
             this.minecraft.font.draw(poseStack, (String)string, (float)(i - m / 2 + 73), (float)(j + 141), -1);
         }

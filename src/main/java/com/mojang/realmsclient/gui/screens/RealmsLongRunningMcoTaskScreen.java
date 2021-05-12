@@ -5,6 +5,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.realmsclient.exception.RealmsDefaultUncaughtExceptionHandler;
 import com.mojang.realmsclient.gui.ErrorCallback;
 import com.mojang.realmsclient.util.task.LongRunningTask;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -97,7 +99,9 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
 
     private void buttonsClear() {
         Set<GuiEventListener> set = Sets.newHashSet((Iterable)this.buttons);
-        this.children.removeIf(set::contains);
+        List var10000 = this.children;
+        Objects.requireNonNull(set);
+        var10000.removeIf(set::contains);
         this.buttons.clear();
     }
 

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
@@ -21,7 +22,7 @@ import org.apache.commons.lang3.mutable.MutableObject;
 
 @Environment(EnvType.CLIENT)
 public class StringSplitter {
-    private final WidthProvider widthProvider;
+    final WidthProvider widthProvider;
 
     public StringSplitter(WidthProvider widthProvider) {
         this.widthProvider = widthProvider;
@@ -286,101 +287,38 @@ public class StringSplitter {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    static class FlatComponents {
-        private final List<LineComponent> parts;
-        private String flatParts;
-
-        public FlatComponents(List<LineComponent> list) {
-            this.parts = list;
-            this.flatParts = (String)list.stream().map((lineComponent) -> {
-                return lineComponent.contents;
-            }).collect(Collectors.joining());
-        }
-
-        public char charAt(int i) {
-            return this.flatParts.charAt(i);
-        }
-
-        public FormattedText splitAt(int i, int j, Style style) {
-            ComponentCollector componentCollector = new ComponentCollector();
-            ListIterator<LineComponent> listIterator = this.parts.listIterator();
-            int k = i;
-            boolean bl = false;
-
-            while(listIterator.hasNext()) {
-                LineComponent lineComponent = (LineComponent)listIterator.next();
-                String string = lineComponent.contents;
-                int l = string.length();
-                String string3;
-                if (!bl) {
-                    if (k > l) {
-                        componentCollector.append(lineComponent);
-                        listIterator.remove();
-                        k -= l;
-                    } else {
-                        string3 = string.substring(0, k);
-                        if (!string3.isEmpty()) {
-                            componentCollector.append(FormattedText.of(string3, lineComponent.style));
-                        }
-
-                        k += j;
-                        bl = true;
-                    }
-                }
-
-                if (bl) {
-                    if (k <= l) {
-                        string3 = string.substring(k);
-                        if (string3.isEmpty()) {
-                            listIterator.remove();
-                        } else {
-                            listIterator.set(new LineComponent(string3, style));
-                        }
-                        break;
-                    }
-
-                    listIterator.remove();
-                    k -= l;
-                }
-            }
-
-            this.flatParts = this.flatParts.substring(i + j);
-            return componentCollector.getResultOrEmpty();
-        }
-
-        @Nullable
-        public FormattedText getRemainder() {
-            ComponentCollector componentCollector = new ComponentCollector();
-            this.parts.forEach(componentCollector::append);
-            this.parts.clear();
-            return componentCollector.getResult();
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class LineComponent implements FormattedText {
-        private final String contents;
-        private final Style style;
-
-        public LineComponent(String string, Style style) {
-            this.contents = string;
-            this.style = style;
-        }
-
-        public <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
-            return contentConsumer.accept(this.contents);
-        }
-
-        public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
-            return styledContentConsumer.accept(this.style.applyTo(style), this.contents);
-        }
-    }
-
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    public interface LinePosConsumer {
-        void accept(Style var1, int var2, int var3);
+    public interface WidthProvider {
+        float getWidth(int var1, Style var2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    private class WidthLimitedCharSink implements FormattedCharSink {
+        private float maxWidth;
+        private int position;
+
+        public WidthLimitedCharSink(float f) {
+            this.maxWidth = f;
+        }
+
+        public boolean accept(int i, Style style, int j) {
+            this.maxWidth -= StringSplitter.this.widthProvider.getWidth(j, style);
+            if (this.maxWidth >= 0.0F) {
+                this.position = i + Character.charCount(j);
+                return true;
+            } else {
+                return false;
+            }
+        }
+
+        public int getPosition() {
+            return this.position;
+        }
+
+        public void resetPosition() {
+            this.position = 0;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -446,38 +384,103 @@ public class StringSplitter {
         }
     }
 
+    @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    class WidthLimitedCharSink implements FormattedCharSink {
-        private float maxWidth;
-        private int position;
+    public interface LinePosConsumer {
+        void accept(Style var1, int var2, int var3);
+    }
 
-        public WidthLimitedCharSink(float f) {
-            this.maxWidth = f;
+    @Environment(EnvType.CLIENT)
+    private static class FlatComponents {
+        final List<LineComponent> parts;
+        private String flatParts;
+
+        public FlatComponents(List<LineComponent> list) {
+            this.parts = list;
+            this.flatParts = (String)list.stream().map((lineComponent) -> {
+                return lineComponent.contents;
+            }).collect(Collectors.joining());
         }
 
-        public boolean accept(int i, Style style, int j) {
-            this.maxWidth -= StringSplitter.this.widthProvider.getWidth(j, style);
-            if (this.maxWidth >= 0.0F) {
-                this.position = i + Character.charCount(j);
-                return true;
-            } else {
-                return false;
+        public char charAt(int i) {
+            return this.flatParts.charAt(i);
+        }
+
+        public FormattedText splitAt(int i, int j, Style style) {
+            ComponentCollector componentCollector = new ComponentCollector();
+            ListIterator<LineComponent> listIterator = this.parts.listIterator();
+            int k = i;
+            boolean bl = false;
+
+            while(listIterator.hasNext()) {
+                LineComponent lineComponent = (LineComponent)listIterator.next();
+                String string = lineComponent.contents;
+                int l = string.length();
+                String string3;
+                if (!bl) {
+                    if (k > l) {
+                        componentCollector.append(lineComponent);
+                        listIterator.remove();
+                        k -= l;
+                    } else {
+                        string3 = string.substring(0, k);
+                        if (!string3.isEmpty()) {
+                            componentCollector.append(FormattedText.of(string3, lineComponent.style));
+                        }
+
+                        k += j;
+                        bl = true;
+                    }
+                }
+
+                if (bl) {
+                    if (k <= l) {
+                        string3 = string.substring(k);
+                        if (string3.isEmpty()) {
+                            listIterator.remove();
+                        } else {
+                            listIterator.set(new LineComponent(string3, style));
+                        }
+                        break;
+                    }
+
+                    listIterator.remove();
+                    k -= l;
+                }
             }
+
+            this.flatParts = this.flatParts.substring(i + j);
+            return componentCollector.getResultOrEmpty();
         }
 
-        public int getPosition() {
-            return this.position;
-        }
-
-        public void resetPosition() {
-            this.position = 0;
+        @Nullable
+        public FormattedText getRemainder() {
+            ComponentCollector componentCollector = new ComponentCollector();
+            List var10000 = this.parts;
+            Objects.requireNonNull(componentCollector);
+            var10000.forEach(componentCollector::append);
+            this.parts.clear();
+            return componentCollector.getResult();
         }
     }
 
-    @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    public interface WidthProvider {
-        float getWidth(int var1, Style var2);
+    static class LineComponent implements FormattedText {
+        final String contents;
+        final Style style;
+
+        public LineComponent(String string, Style style) {
+            this.contents = string;
+            this.style = style;
+        }
+
+        public <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
+            return contentConsumer.accept(this.contents);
+        }
+
+        public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
+            return styledContentConsumer.accept(this.style.applyTo(style), this.contents);
+        }
     }
 }
 

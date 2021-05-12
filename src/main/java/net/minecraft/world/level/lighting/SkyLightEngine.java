@@ -179,7 +179,8 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
     }
 
     public String getDebugData(long l) {
-        return super.getDebugData(l) + (((SkyLightSectionStorage)this.storage).isAboveData(l) ? "*" : "");
+        String var10000 = super.getDebugData(l);
+        return var10000 + (((SkyLightSectionStorage)this.storage).isAboveData(l) ? "*" : "");
     }
 
     static {

@@ -58,7 +58,8 @@ public class TropicalFish extends AbstractSchoolingFish {
     public static String getFishTypeName(int i) {
         int j = getBaseVariant(i);
         int k = getPatternVariant(i);
-        return "entity.minecraft.tropical_fish.type." + TropicalFish.Pattern.getPatternName(j, k);
+        String var10000 = TropicalFish.Pattern.getPatternName(j, k);
+        return "entity.minecraft.tropical_fish.type." + var10000;
     }
 
     protected void defineSynchedData() {
@@ -199,22 +200,7 @@ public class TropicalFish extends AbstractSchoolingFish {
         COMMON_VARIANTS = new int[]{calculateVariant(TropicalFish.Pattern.STRIPEY, DyeColor.ORANGE, DyeColor.GRAY), calculateVariant(TropicalFish.Pattern.FLOPPER, DyeColor.GRAY, DyeColor.GRAY), calculateVariant(TropicalFish.Pattern.FLOPPER, DyeColor.GRAY, DyeColor.BLUE), calculateVariant(TropicalFish.Pattern.CLAYFISH, DyeColor.WHITE, DyeColor.GRAY), calculateVariant(TropicalFish.Pattern.SUNSTREAK, DyeColor.BLUE, DyeColor.GRAY), calculateVariant(TropicalFish.Pattern.KOB, DyeColor.ORANGE, DyeColor.WHITE), calculateVariant(TropicalFish.Pattern.SPOTTY, DyeColor.PINK, DyeColor.LIGHT_BLUE), calculateVariant(TropicalFish.Pattern.BLOCKFISH, DyeColor.PURPLE, DyeColor.YELLOW), calculateVariant(TropicalFish.Pattern.CLAYFISH, DyeColor.WHITE, DyeColor.RED), calculateVariant(TropicalFish.Pattern.SPOTTY, DyeColor.WHITE, DyeColor.YELLOW), calculateVariant(TropicalFish.Pattern.GLITTER, DyeColor.WHITE, DyeColor.GRAY), calculateVariant(TropicalFish.Pattern.CLAYFISH, DyeColor.WHITE, DyeColor.ORANGE), calculateVariant(TropicalFish.Pattern.DASHER, DyeColor.CYAN, DyeColor.PINK), calculateVariant(TropicalFish.Pattern.BRINELY, DyeColor.LIME, DyeColor.LIGHT_BLUE), calculateVariant(TropicalFish.Pattern.BETTY, DyeColor.RED, DyeColor.WHITE), calculateVariant(TropicalFish.Pattern.SNOOPER, DyeColor.GRAY, DyeColor.RED), calculateVariant(TropicalFish.Pattern.BLOCKFISH, DyeColor.RED, DyeColor.WHITE), calculateVariant(TropicalFish.Pattern.FLOPPER, DyeColor.WHITE, DyeColor.YELLOW), calculateVariant(TropicalFish.Pattern.KOB, DyeColor.RED, DyeColor.WHITE), calculateVariant(TropicalFish.Pattern.SUNSTREAK, DyeColor.GRAY, DyeColor.WHITE), calculateVariant(TropicalFish.Pattern.DASHER, DyeColor.CYAN, DyeColor.YELLOW), calculateVariant(TropicalFish.Pattern.FLOPPER, DyeColor.YELLOW, DyeColor.YELLOW)};
     }
 
-    static class TropicalFishGroupData extends AbstractSchoolingFish.SchoolSpawnGroupData {
-        private final int base;
-        private final int pattern;
-        private final int baseColor;
-        private final int patternColor;
-
-        private TropicalFishGroupData(TropicalFish tropicalFish, int i, int j, int k, int l) {
-            super(tropicalFish);
-            this.base = i;
-            this.pattern = j;
-            this.baseColor = k;
-            this.patternColor = l;
-        }
-    }
-
-    static enum Pattern {
+    private static enum Pattern {
         KOB(0, 0),
         SUNSTREAK(0, 1),
         SNOOPER(0, 2),
@@ -251,6 +237,21 @@ public class TropicalFish extends AbstractSchoolingFish {
 
         public String getName() {
             return this.name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    private static class TropicalFishGroupData extends AbstractSchoolingFish.SchoolSpawnGroupData {
+        final int base;
+        final int pattern;
+        final int baseColor;
+        final int patternColor;
+
+        TropicalFishGroupData(TropicalFish tropicalFish, int i, int j, int k, int l) {
+            super(tropicalFish);
+            this.base = i;
+            this.pattern = j;
+            this.baseColor = k;
+            this.patternColor = l;
         }
     }
 }

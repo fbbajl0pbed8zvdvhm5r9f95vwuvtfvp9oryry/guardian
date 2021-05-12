@@ -22,8 +22,7 @@ public class DyeItem extends Item {
     }
 
     public InteractionResult interactLivingEntity(ItemStack itemStack, Player player, LivingEntity livingEntity, InteractionHand interactionHand) {
-        if (livingEntity instanceof Sheep) {
-            Sheep sheep = (Sheep)livingEntity;
+        if (livingEntity instanceof Sheep sheep) {
             if (sheep.isAlive() && !sheep.isSheared() && sheep.getColor() != this.dyeColor) {
                 sheep.level.playSound(player, (Entity)sheep, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
                 if (!player.level.isClientSide) {

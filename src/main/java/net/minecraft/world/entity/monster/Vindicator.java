@@ -48,10 +48,10 @@ import net.minecraft.world.level.ServerLevelAccessor;
 
 public class Vindicator extends AbstractIllager {
     private static final String TAG_JOHNNY = "Johnny";
-    private static final Predicate<Difficulty> DOOR_BREAKING_PREDICATE = (difficulty) -> {
+    static final Predicate<Difficulty> DOOR_BREAKING_PREDICATE = (difficulty) -> {
         return difficulty == Difficulty.NORMAL || difficulty == Difficulty.HARD;
     };
-    private boolean isJohnny;
+    boolean isJohnny;
 
     public Vindicator(EntityType<? extends Vindicator> entityType, Level level) {
         super(entityType, level);
@@ -179,21 +179,6 @@ public class Vindicator extends AbstractIllager {
         this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
     }
 
-    static class VindicatorJohnnyAttackGoal extends NearestAttackableTargetGoal<LivingEntity> {
-        public VindicatorJohnnyAttackGoal(Vindicator vindicator) {
-            super(vindicator, LivingEntity.class, 0, true, true, LivingEntity::attackable);
-        }
-
-        public boolean canUse() {
-            return ((Vindicator)this.mob).isJohnny && super.canUse();
-        }
-
-        public void start() {
-            super.start();
-            this.mob.setNoActionTime(0);
-        }
-    }
-
     static class VindicatorBreakDoorGoal extends BreakDoorGoal {
         public VindicatorBreakDoorGoal(Mob mob) {
             super(mob, 6, Vindicator.DOOR_BREAKING_PREDICATE);
@@ -216,7 +201,7 @@ public class Vindicator extends AbstractIllager {
         }
     }
 
-    class VindicatorMeleeAttackGoal extends MeleeAttackGoal {
+    private class VindicatorMeleeAttackGoal extends MeleeAttackGoal {
         public VindicatorMeleeAttackGoal(Vindicator vindicator) {
             super(vindicator, 1.0, false);
         }
@@ -228,6 +213,21 @@ public class Vindicator extends AbstractIllager {
             } else {
                 return super.getAttackReachSqr(livingEntity);
             }
+        }
+    }
+
+    static class VindicatorJohnnyAttackGoal extends NearestAttackableTargetGoal<LivingEntity> {
+        public VindicatorJohnnyAttackGoal(Vindicator vindicator) {
+            super(vindicator, LivingEntity.class, 0, true, true, LivingEntity::attackable);
+        }
+
+        public boolean canUse() {
+            return ((Vindicator)this.mob).isJohnny && super.canUse();
+        }
+
+        public void start() {
+            super.start();
+            this.mob.setNoActionTime(0);
         }
     }
 }

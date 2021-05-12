@@ -15,6 +15,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -25,6 +26,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
@@ -60,7 +62,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class LevelChunk implements ChunkAccess {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final TickingBlockEntity NULL_TICKER = new TickingBlockEntity() {
         public void tick() {
         }
@@ -84,7 +86,7 @@ public class LevelChunk implements ChunkAccess {
     private final Map<BlockPos, CompoundTag> pendingBlockEntities;
     private final Map<BlockPos, RebindableTickingBlockEntityWrapper> tickersInLevel;
     private boolean loaded;
-    private final Level level;
+    final Level level;
     private final Map<Heightmap.Types, Heightmap> heightmaps;
     private final UpgradeData upgradeData;
     private final Map<BlockPos, BlockEntity> blockEntities;
@@ -406,7 +408,7 @@ public class LevelChunk implements ChunkAccess {
         return this.loaded || this.level.isClientSide();
     }
 
-    private boolean isTicking(BlockPos blockPos) {
+    boolean isTicking(BlockPos blockPos) {
         return (this.level.isClientSide() || this.getFullStatus().isOrAfter(ChunkHolder.FullChunkStatus.TICKING)) && this.level.getWorldBorder().isWithinBounds(blockPos);
     }
 
@@ -740,13 +742,18 @@ public class LevelChunk implements ChunkAccess {
     }
 
     public void packTicks(ServerLevel serverLevel) {
+        DefaultedRegistry var10003;
         if (this.blockTicks == EmptyTickList.empty()) {
-            this.blockTicks = new ChunkTickList(Registry.BLOCK::getKey, serverLevel.getBlockTicks().fetchTicksInChunk(this.chunkPos, true, false), serverLevel.getGameTime());
+            var10003 = Registry.BLOCK;
+            Objects.requireNonNull(var10003);
+            this.blockTicks = new ChunkTickList(var10003::getKey, serverLevel.getBlockTicks().fetchTicksInChunk(this.chunkPos, true, false), serverLevel.getGameTime());
             this.setUnsaved(true);
         }
 
         if (this.liquidTicks == EmptyTickList.empty()) {
-            this.liquidTicks = new ChunkTickList(Registry.FLUID::getKey, serverLevel.getLiquidTicks().fetchTicksInChunk(this.chunkPos, true, false), serverLevel.getGameTime());
+            var10003 = Registry.FLUID;
+            Objects.requireNonNull(var10003);
+            this.liquidTicks = new ChunkTickList(var10003::getKey, serverLevel.getLiquidTicks().fetchTicksInChunk(this.chunkPos, true, false), serverLevel.getGameTime());
             this.setUnsaved(true);
         }
 
@@ -833,14 +840,20 @@ public class LevelChunk implements ChunkAccess {
         return new BoundTickingBlockEntity(blockEntity, blockEntityTicker);
     }
 
+    public static enum EntityCreationType {
+        IMMEDIATE,
+        QUEUED,
+        CHECK;
+    }
+
     class RebindableTickingBlockEntityWrapper implements TickingBlockEntity {
         private TickingBlockEntity ticker;
 
-        private RebindableTickingBlockEntityWrapper(TickingBlockEntity tickingBlockEntity) {
+        RebindableTickingBlockEntityWrapper(TickingBlockEntity tickingBlockEntity) {
             this.ticker = tickingBlockEntity;
         }
 
-        private void rebind(TickingBlockEntity tickingBlockEntity) {
+        void rebind(TickingBlockEntity tickingBlockEntity) {
             this.ticker = tickingBlockEntity;
         }
 
@@ -870,7 +883,7 @@ public class LevelChunk implements ChunkAccess {
         private final BlockEntityTicker<T> ticker;
         private boolean loggedInvalidBlockState;
 
-        private BoundTickingBlockEntity(T blockEntity, BlockEntityTicker<T> blockEntityTicker) {
+        BoundTickingBlockEntity(T blockEntity, BlockEntityTicker<T> blockEntityTicker) {
             this.blockEntity = blockEntity;
             this.ticker = blockEntityTicker;
         }
@@ -918,14 +931,9 @@ public class LevelChunk implements ChunkAccess {
         }
 
         public String toString() {
-            return "Level ticker for " + this.getType() + "@" + this.getPos();
+            String var10000 = this.getType();
+            return "Level ticker for " + var10000 + "@" + this.getPos();
         }
-    }
-
-    public static enum EntityCreationType {
-        IMMEDIATE,
-        QUEUED,
-        CHECK;
     }
 }
 

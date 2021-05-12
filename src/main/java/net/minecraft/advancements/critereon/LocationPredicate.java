@@ -5,6 +5,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
+import java.util.Objects;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -84,10 +85,10 @@ public class LocationPredicate {
                 return false;
             } else if (this.biome != null && (!bl || this.biome != optional.get())) {
                 return false;
-            } else if (this.feature == null || bl && serverLevel.structureFeatureManager().getStructureAt(blockPos, true, this.feature).isValid()) {
-                if (this.smokey != null && (!bl || this.smokey != CampfireBlock.isSmokeyPos(serverLevel, blockPos))) {
-                    return false;
-                } else if (!this.light.matches(serverLevel, blockPos)) {
+            } else if (this.feature != null && (!bl || !serverLevel.structureFeatureManager().getStructureAt(blockPos, true, this.feature).isValid())) {
+                return false;
+            } else if (this.smokey == null || bl && this.smokey == CampfireBlock.isSmokeyPos(serverLevel, blockPos)) {
+                if (!this.light.matches(serverLevel, blockPos)) {
                     return false;
                 } else if (!this.block.matches(serverLevel, blockPos)) {
                     return false;
@@ -116,7 +117,7 @@ public class LocationPredicate {
             if (this.dimension != null) {
                 DataResult var10000 = Level.RESOURCE_KEY_CODEC.encodeStart(JsonOps.INSTANCE, this.dimension);
                 Logger var10001 = LOGGER;
-                var10001.getClass();
+                Objects.requireNonNull(var10001);
                 var10000.resultOrPartial(var10001::error).ifPresent((jsonElement) -> {
                     jsonObject.add("dimension", jsonElement);
                 });
@@ -152,7 +153,7 @@ public class LocationPredicate {
             if (jsonObject.has("dimension")) {
                 DataResult var10000 = ResourceLocation.CODEC.parse(JsonOps.INSTANCE, jsonObject.get("dimension"));
                 Logger var10001 = LOGGER;
-                var10001.getClass();
+                Objects.requireNonNull(var10001);
                 var13 = (ResourceKey)var10000.resultOrPartial(var10001::error).map((resourceLocationx) -> {
                     return ResourceKey.create(Registry.DIMENSION_REGISTRY, resourceLocationx);
                 }).orElse((Object)null);

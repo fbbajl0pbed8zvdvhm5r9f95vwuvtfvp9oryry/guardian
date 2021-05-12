@@ -59,8 +59,7 @@ public class MinecartTNT extends AbstractMinecart {
 
     public boolean hurt(DamageSource damageSource, float f) {
         Entity entity = damageSource.getDirectEntity();
-        if (entity instanceof AbstractArrow) {
-            AbstractArrow abstractArrow = (AbstractArrow)entity;
+        if (entity instanceof AbstractArrow abstractArrow) {
             if (abstractArrow.isOnFire()) {
                 this.explode(abstractArrow.getDeltaMovement().lengthSqr());
             }

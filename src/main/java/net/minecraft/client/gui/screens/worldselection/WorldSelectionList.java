@@ -17,6 +17,7 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -66,16 +67,16 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final DateFormat DATE_FORMAT = new SimpleDateFormat();
-    private static final ResourceLocation ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
-    private static final ResourceLocation ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/world_selection.png");
-    private static final Component FROM_NEWER_TOOLTIP_1;
-    private static final Component FROM_NEWER_TOOLTIP_2;
-    private static final Component SNAPSHOT_TOOLTIP_1;
-    private static final Component SNAPSHOT_TOOLTIP_2;
-    private static final Component WORLD_LOCKED_TOOLTIP;
-    private static final Component WORLD_PRE_WORLDHEIGHT_TOOLTIP;
+    static final Logger LOGGER = LogManager.getLogger();
+    static final DateFormat DATE_FORMAT = new SimpleDateFormat();
+    static final ResourceLocation ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
+    static final ResourceLocation ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/world_selection.png");
+    static final Component FROM_NEWER_TOOLTIP_1;
+    static final Component FROM_NEWER_TOOLTIP_2;
+    static final Component SNAPSHOT_TOOLTIP_1;
+    static final Component SNAPSHOT_TOOLTIP_2;
+    static final Component WORLD_LOCKED_TOOLTIP;
+    static final Component WORLD_PRE_WORLDHEIGHT_TOOLTIP;
     private final SelectWorldScreen screen;
     @Nullable
     private List<LevelSummary> cachedList;
@@ -155,7 +156,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
     }
 
     public Optional<WorldListEntry> getSelectedOpt() {
-        return Optional.ofNullable(this.getSelected());
+        return Optional.ofNullable((WorldListEntry)this.getSelected());
     }
 
     public SelectWorldScreen getScreen() {
@@ -183,7 +184,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
         private static final int ICON_OVERLAY_Y_SELECTED = 32;
         private final Minecraft minecraft;
         private final SelectWorldScreen screen;
-        private final LevelSummary summary;
+        final LevelSummary summary;
         private final ResourceLocation iconLocation;
         private File iconFile;
         @Nullable
@@ -195,7 +196,8 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
             this.summary = levelSummary;
             this.minecraft = Minecraft.getInstance();
             String string = levelSummary.getLevelId();
-            this.iconLocation = new ResourceLocation("minecraft", "worlds/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon");
+            String var10004 = Util.sanitizeName(string, ResourceLocation::validPathChar);
+            this.iconLocation = new ResourceLocation("minecraft", "worlds/" + var10004 + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon");
             this.iconFile = levelSummary.getIcon();
             if (!this.iconFile.isFile()) {
                 this.iconFile = null;
@@ -206,23 +208,25 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
 
         public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             String string = this.summary.getLevelName();
-            String string2 = this.summary.getLevelId() + " (" + WorldSelectionList.DATE_FORMAT.format(new Date(this.summary.getLastPlayed())) + ")";
+            String var10000 = this.summary.getLevelId();
+            String string2 = var10000 + " (" + WorldSelectionList.DATE_FORMAT.format(new Date(this.summary.getLastPlayed())) + ")";
             if (StringUtils.isEmpty(string)) {
-                string = I18n.get("selectWorld.world") + " " + (i + 1);
+                var10000 = I18n.get("selectWorld.world");
+                string = var10000 + " " + (i + 1);
             }
 
             Component component = this.summary.getInfo();
             this.minecraft.font.draw(poseStack, string, (float)(k + 32 + 3), (float)(j + 1), 16777215);
-            Font var10000 = this.minecraft.font;
+            Font var17 = this.minecraft.font;
             float var10003 = (float)(k + 32 + 3);
-            this.minecraft.font.getClass();
-            var10000.draw(poseStack, string2, var10003, (float)(j + 9 + 3), 8421504);
-            var10000 = this.minecraft.font;
+            Objects.requireNonNull(this.minecraft.font);
+            var17.draw(poseStack, string2, var10003, (float)(j + 9 + 3), 8421504);
+            var17 = this.minecraft.font;
             var10003 = (float)(k + 32 + 3);
-            this.minecraft.font.getClass();
+            Objects.requireNonNull(this.minecraft.font);
             int var10004 = j + 9;
-            this.minecraft.font.getClass();
-            var10000.draw(poseStack, component, var10003, (float)(var10004 + 9 + 3), 8421504);
+            Objects.requireNonNull(this.minecraft.font);
+            var17.draw(poseStack, component, var10003, (float)(var10004 + 9 + 3), 8421504);
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.setShaderTexture(0, this.icon != null ? this.iconLocation : WorldSelectionList.ICON_MISSING);
@@ -304,30 +308,27 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
 
                             try {
                                 LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(string);
-                                Throwable var5 = null;
 
                                 try {
                                     EditWorldScreen.makeBackupAndShowToast(levelStorageAccess);
-                                } catch (Throwable var15) {
-                                    var5 = var15;
-                                    throw var15;
-                                } finally {
+                                } catch (Throwable var8) {
                                     if (levelStorageAccess != null) {
-                                        if (var5 != null) {
-                                            try {
-                                                levelStorageAccess.close();
-                                            } catch (Throwable var14) {
-                                                var5.addSuppressed(var14);
-                                            }
-                                        } else {
+                                        try {
                                             levelStorageAccess.close();
+                                        } catch (Throwable var7) {
+                                            var8.addSuppressed(var7);
                                         }
                                     }
 
+                                    throw var8;
                                 }
-                            } catch (IOException var17) {
+
+                                if (levelStorageAccess != null) {
+                                    levelStorageAccess.close();
+                                }
+                            } catch (IOException var9) {
                                 SystemToast.onWorldAccessFailure(this.minecraft, string);
-                                WorldSelectionList.LOGGER.error((String)"Failed to backup level {}", (Object)string, (Object)var17);
+                                WorldSelectionList.LOGGER.error((String)"Failed to backup level {}", (Object)string, (Object)var9);
                             }
                         }
 
@@ -373,30 +374,27 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
 
             try {
                 LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess(string);
-                Throwable var4 = null;
 
                 try {
                     levelStorageAccess.deleteLevel();
-                } catch (Throwable var14) {
-                    var4 = var14;
-                    throw var14;
-                } finally {
+                } catch (Throwable var7) {
                     if (levelStorageAccess != null) {
-                        if (var4 != null) {
-                            try {
-                                levelStorageAccess.close();
-                            } catch (Throwable var13) {
-                                var4.addSuppressed(var13);
-                            }
-                        } else {
+                        try {
                             levelStorageAccess.close();
+                        } catch (Throwable var6) {
+                            var7.addSuppressed(var6);
                         }
                     }
 
+                    throw var7;
                 }
-            } catch (IOException var16) {
+
+                if (levelStorageAccess != null) {
+                    levelStorageAccess.close();
+                }
+            } catch (IOException var8) {
                 SystemToast.onWorldDeleteFailure(this.minecraft, string);
-                WorldSelectionList.LOGGER.error((String)"Failed to delete world {}", (Object)string, (Object)var16);
+                WorldSelectionList.LOGGER.error((String)"Failed to delete world {}", (Object)string, (Object)var8);
             }
 
             WorldSelectionList.this.refreshList(() -> {
@@ -440,11 +438,9 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
 
             try {
                 LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(this.summary.getLevelId());
-                Throwable var3 = null;
 
                 try {
                     Minecraft.ServerStem serverStem = this.minecraft.makeServerStem(registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, levelStorageAccess);
-                    Throwable var5 = null;
 
                     try {
                         LevelSettings levelSettings = serverStem.worldData().getLevelSettings();
@@ -458,42 +454,38 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
                         } else {
                             this.minecraft.setScreen(new CreateWorldScreen(this.screen, levelSettings, worldGenSettings, path, dataPackConfig, registryHolder));
                         }
-                    } catch (Throwable var33) {
-                        var5 = var33;
-                        throw var33;
-                    } finally {
+                    } catch (Throwable var10) {
                         if (serverStem != null) {
-                            if (var5 != null) {
-                                try {
-                                    serverStem.close();
-                                } catch (Throwable var32) {
-                                    var5.addSuppressed(var32);
-                                }
-                            } else {
-                                serverStem.close();
-                            }
-                        }
-
-                    }
-                } catch (Throwable var35) {
-                    var3 = var35;
-                    throw var35;
-                } finally {
-                    if (levelStorageAccess != null) {
-                        if (var3 != null) {
                             try {
-                                levelStorageAccess.close();
-                            } catch (Throwable var31) {
-                                var3.addSuppressed(var31);
+                                serverStem.close();
+                            } catch (Throwable var9) {
+                                var10.addSuppressed(var9);
                             }
-                        } else {
+                        }
+
+                        throw var10;
+                    }
+
+                    if (serverStem != null) {
+                        serverStem.close();
+                    }
+                } catch (Throwable var11) {
+                    if (levelStorageAccess != null) {
+                        try {
                             levelStorageAccess.close();
+                        } catch (Throwable var8) {
+                            var11.addSuppressed(var8);
                         }
                     }
 
+                    throw var11;
                 }
-            } catch (Exception var37) {
-                WorldSelectionList.LOGGER.error((String)"Unable to recreate world", (Throwable)var37);
+
+                if (levelStorageAccess != null) {
+                    levelStorageAccess.close();
+                }
+            } catch (Exception var12) {
+                WorldSelectionList.LOGGER.error((String)"Unable to recreate world", (Throwable)var12);
                 this.minecraft.setScreen(new AlertScreen(() -> {
                     this.minecraft.setScreen(this.screen);
                 }, new TranslatableComponent("selectWorld.recreate.error.title"), new TranslatableComponent("selectWorld.recreate.error.text")));
@@ -520,37 +512,29 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
             if (bl) {
                 try {
                     InputStream inputStream = new FileInputStream(this.iconFile);
-                    Throwable var3 = null;
 
-                    DynamicTexture var6;
+                    DynamicTexture var5;
                     try {
                         NativeImage nativeImage = NativeImage.read((InputStream)inputStream);
                         Validate.validState(nativeImage.getWidth() == 64, "Must be 64 pixels wide");
                         Validate.validState(nativeImage.getHeight() == 64, "Must be 64 pixels high");
                         DynamicTexture dynamicTexture = new DynamicTexture(nativeImage);
                         this.minecraft.getTextureManager().register((ResourceLocation)this.iconLocation, (AbstractTexture)dynamicTexture);
-                        var6 = dynamicTexture;
-                    } catch (Throwable var16) {
-                        var3 = var16;
-                        throw var16;
-                    } finally {
-                        if (inputStream != null) {
-                            if (var3 != null) {
-                                try {
-                                    inputStream.close();
-                                } catch (Throwable var15) {
-                                    var3.addSuppressed(var15);
-                                }
-                            } else {
-                                inputStream.close();
-                            }
+                        var5 = dynamicTexture;
+                    } catch (Throwable var7) {
+                        try {
+                            inputStream.close();
+                        } catch (Throwable var6) {
+                            var7.addSuppressed(var6);
                         }
 
+                        throw var7;
                     }
 
-                    return var6;
-                } catch (Throwable var18) {
-                    WorldSelectionList.LOGGER.error((String)"Invalid icon for world {}", (Object)this.summary.getLevelId(), (Object)var18);
+                    inputStream.close();
+                    return var5;
+                } catch (Throwable var8) {
+                    WorldSelectionList.LOGGER.error((String)"Invalid icon for world {}", (Object)this.summary.getLevelId(), (Object)var8);
                     this.iconFile = null;
                     return null;
                 }

@@ -64,7 +64,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     private static final int TAB_HEIGHT = 32;
     private static final int SCROLLER_WIDTH = 12;
     private static final int SCROLLER_HEIGHT = 15;
-    private static final SimpleContainer CONTAINER = new SimpleContainer(45);
+    static final SimpleContainer CONTAINER = new SimpleContainer(45);
     private static final Component TRASH_SLOT_TOOLTIP = new TranslatableComponent("inventory.binSlot");
     private static final int TEXT_COLOR = 16777215;
     private static int selectedTab;
@@ -253,7 +253,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             Font var10003 = this.font;
             int var10004 = this.leftPos + 82;
             int var10005 = this.topPos + 6;
-            this.font.getClass();
+            Objects.requireNonNull(this.font);
             this.searchBox = new EditBox(var10003, var10004, var10005, 80, 9, new TranslatableComponent("itemGroup.search"));
             this.searchBox.setMaxLength(50);
             this.searchBox.setBordered(false);
@@ -391,7 +391,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
 
         TagCollection<Item> tagCollection = ItemTags.getAllTags();
         tagCollection.getAvailableTags().stream().filter(predicate2).forEach((resourceLocation) -> {
-            Tag var10000 = (Tag)this.visibleTags.put(resourceLocation, tagCollection.getTag(resourceLocation));
+            this.visibleTags.put(resourceLocation, tagCollection.getTag(resourceLocation));
         });
     }
 
@@ -808,80 +808,6 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     }
 
     @Environment(EnvType.CLIENT)
-    static class CustomCreativeSlot extends Slot {
-        public CustomCreativeSlot(Container container, int i, int j, int k) {
-            super(container, i, j, k);
-        }
-
-        public boolean mayPickup(Player player) {
-            if (super.mayPickup(player) && this.hasItem()) {
-                return this.getItem().getTagElement("CustomCreativeLock") == null;
-            } else {
-                return !this.hasItem();
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class SlotWrapper extends Slot {
-        private final Slot target;
-
-        public SlotWrapper(Slot slot, int i, int j, int k) {
-            super(slot.container, i, j, k);
-            this.target = slot;
-        }
-
-        public void onTake(Player player, ItemStack itemStack) {
-            this.target.onTake(player, itemStack);
-        }
-
-        public boolean mayPlace(ItemStack itemStack) {
-            return this.target.mayPlace(itemStack);
-        }
-
-        public ItemStack getItem() {
-            return this.target.getItem();
-        }
-
-        public boolean hasItem() {
-            return this.target.hasItem();
-        }
-
-        public void set(ItemStack itemStack) {
-            this.target.set(itemStack);
-        }
-
-        public void setChanged() {
-            this.target.setChanged();
-        }
-
-        public int getMaxStackSize() {
-            return this.target.getMaxStackSize();
-        }
-
-        public int getMaxStackSize(ItemStack itemStack) {
-            return this.target.getMaxStackSize(itemStack);
-        }
-
-        @Nullable
-        public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
-            return this.target.getNoItemIcon();
-        }
-
-        public ItemStack remove(int i) {
-            return this.target.remove(i);
-        }
-
-        public boolean isActive() {
-            return this.target.isActive();
-        }
-
-        public boolean mayPickup(Player player) {
-            return this.target.mayPickup(player);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     public static class ItemPickerMenu extends AbstractContainerMenu {
         public final NonNullList<ItemStack> items = NonNullList.create();
         private final AbstractContainerMenu inventoryMenu;
@@ -958,6 +884,80 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
 
         public void setCarried(ItemStack itemStack) {
             this.inventoryMenu.setCarried(itemStack);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static class SlotWrapper extends Slot {
+        final Slot target;
+
+        public SlotWrapper(Slot slot, int i, int j, int k) {
+            super(slot.container, i, j, k);
+            this.target = slot;
+        }
+
+        public void onTake(Player player, ItemStack itemStack) {
+            this.target.onTake(player, itemStack);
+        }
+
+        public boolean mayPlace(ItemStack itemStack) {
+            return this.target.mayPlace(itemStack);
+        }
+
+        public ItemStack getItem() {
+            return this.target.getItem();
+        }
+
+        public boolean hasItem() {
+            return this.target.hasItem();
+        }
+
+        public void set(ItemStack itemStack) {
+            this.target.set(itemStack);
+        }
+
+        public void setChanged() {
+            this.target.setChanged();
+        }
+
+        public int getMaxStackSize() {
+            return this.target.getMaxStackSize();
+        }
+
+        public int getMaxStackSize(ItemStack itemStack) {
+            return this.target.getMaxStackSize(itemStack);
+        }
+
+        @Nullable
+        public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+            return this.target.getNoItemIcon();
+        }
+
+        public ItemStack remove(int i) {
+            return this.target.remove(i);
+        }
+
+        public boolean isActive() {
+            return this.target.isActive();
+        }
+
+        public boolean mayPickup(Player player) {
+            return this.target.mayPickup(player);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static class CustomCreativeSlot extends Slot {
+        public CustomCreativeSlot(Container container, int i, int j, int k) {
+            super(container, i, j, k);
+        }
+
+        public boolean mayPickup(Player player) {
+            if (super.mayPickup(player) && this.hasItem()) {
+                return this.getItem().getTagElement("CustomCreativeLock") == null;
+            } else {
+                return !this.hasItem();
+            }
         }
     }
 }

@@ -13,9 +13,7 @@ import net.minecraft.world.level.ChunkPos;
 @Environment(EnvType.CLIENT)
 public class BlockTintCache {
     private static final int MAX_CACHE_ENTRIES = 256;
-    private final ThreadLocal<LatestCacheInfo> latestChunkOnThread = ThreadLocal.withInitial(() -> {
-        return new LatestCacheInfo();
-    });
+    private final ThreadLocal<LatestCacheInfo> latestChunkOnThread = ThreadLocal.withInitial(LatestCacheInfo::new);
     private final Long2ObjectLinkedOpenHashMap<int[]> cache = new Long2ObjectLinkedOpenHashMap(256, 0.25F);
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
 
@@ -102,13 +100,11 @@ public class BlockTintCache {
 
     @Environment(EnvType.CLIENT)
     static class LatestCacheInfo {
-        public int x;
-        public int z;
+        public int x = Integer.MIN_VALUE;
+        public int z = Integer.MIN_VALUE;
         public int[] cache;
 
         private LatestCacheInfo() {
-            this.x = Integer.MIN_VALUE;
-            this.z = Integer.MIN_VALUE;
         }
     }
 }

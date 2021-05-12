@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.io.Writer;
 import java.util.List;
+import java.util.Objects;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
@@ -31,12 +32,12 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class PersistentEntitySectionManager<T extends EntityAccess> implements AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private final Set<UUID> knownUuids = Sets.newHashSet();
-    private final LevelCallback<T> callbacks;
+    static final Logger LOGGER = LogManager.getLogger();
+    final Set<UUID> knownUuids = Sets.newHashSet();
+    final LevelCallback<T> callbacks;
     private final EntityPersistentStorage<T> permanentStorage;
     private final EntityLookup<T> visibleEntityStorage = new EntityLookup();
-    private final EntitySectionStorage<T> sectionStorage;
+    final EntitySectionStorage<T> sectionStorage;
     private final LevelEntityGetter<T> entityGetter;
     private final Long2ObjectMap<Visibility> chunkVisibility = new Long2ObjectOpenHashMap();
     private final Long2ObjectMap<ChunkLoadStatus> chunkLoadStatuses = new Long2ObjectOpenHashMap();
@@ -52,7 +53,7 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         this.entityGetter = new LevelEntityGetterAdapter(this.visibleEntityStorage, this.sectionStorage);
     }
 
-    private void removeSectionIfEmpty(long l, EntitySection<T> entitySection) {
+    void removeSectionIfEmpty(long l, EntitySection<T> entitySection) {
         if (entitySection.isEmpty()) {
             this.sectionStorage.remove(l);
         }
@@ -97,7 +98,7 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         }
     }
 
-    private static <T extends EntityAccess> Visibility getEffectiveStatus(T entityAccess, Visibility visibility) {
+    static <T extends EntityAccess> Visibility getEffectiveStatus(T entityAccess, Visibility visibility) {
         return entityAccess.isAlwaysTicking() ? Visibility.TICKING : visibility;
     }
 
@@ -113,20 +114,20 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         });
     }
 
-    private void startTicking(T entityAccess) {
+    void startTicking(T entityAccess) {
         this.callbacks.onTickingStart(entityAccess);
     }
 
-    private void stopTicking(T entityAccess) {
+    void stopTicking(T entityAccess) {
         this.callbacks.onTickingEnd(entityAccess);
     }
 
-    private void startTracking(T entityAccess) {
+    void startTracking(T entityAccess) {
         this.visibleEntityStorage.add(entityAccess);
         this.callbacks.onTrackingStart(entityAccess);
     }
 
-    private void stopTracking(T entityAccess) {
+    void stopTracking(T entityAccess) {
         this.callbacks.onTrackingEnd(entityAccess);
         this.visibleEntityStorage.remove(entityAccess);
     }
@@ -216,7 +217,7 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         ChunkPos chunkPos = new ChunkPos(l);
         CompletableFuture var10000 = this.permanentStorage.loadEntities(chunkPos);
         Queue var10001 = this.loadingInbox;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         var10000.thenAccept(var10001::add).exceptionally((throwable) -> {
             LOGGER.error((String)"Failed to read chunk {}", (Object)chunkPos, (Object)throwable);
             return null;
@@ -337,7 +338,14 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
 
     @VisibleForDebug
     public String gatherStats() {
-        return this.knownUuids.size() + "," + this.visibleEntityStorage.count() + "," + this.sectionStorage.count() + "," + this.chunkLoadStatuses.size() + "," + this.chunkVisibility.size() + "," + this.loadingInbox.size() + "," + this.chunksToUnload.size();
+        int var10000 = this.knownUuids.size();
+        return "" + var10000 + "," + this.visibleEntityStorage.count() + "," + this.sectionStorage.count() + "," + this.chunkLoadStatuses.size() + "," + this.chunkVisibility.size() + "," + this.loadingInbox.size() + "," + this.chunksToUnload.size();
+    }
+
+    private static enum ChunkLoadStatus {
+        FRESH,
+        PENDING,
+        LOADED;
     }
 
     class Callback implements EntityInLevelCallback {
@@ -345,7 +353,7 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         private long currentSectionKey;
         private EntitySection<T> currentSection;
 
-        private Callback(T entityAccess, long l, EntitySection<T> entitySection) {
+        Callback(T entityAccess, long l, EntitySection<T> entitySection) {
             this.entity = entityAccess;
             this.currentSectionKey = l;
             this.currentSection = entitySection;
@@ -415,12 +423,6 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
             this.entity.setLevelCallback(NULL);
             PersistentEntitySectionManager.this.removeSectionIfEmpty(this.currentSectionKey, this.currentSection);
         }
-    }
-
-    static enum ChunkLoadStatus {
-        FRESH,
-        PENDING,
-        LOADED;
     }
 }
 

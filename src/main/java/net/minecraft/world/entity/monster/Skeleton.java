@@ -109,8 +109,7 @@ public class Skeleton extends AbstractSkeleton {
     protected void dropCustomDeathLoot(DamageSource damageSource, int i, boolean bl) {
         super.dropCustomDeathLoot(damageSource, i, bl);
         Entity entity = damageSource.getEntity();
-        if (entity instanceof Creeper) {
-            Creeper creeper = (Creeper)entity;
+        if (entity instanceof Creeper creeper) {
             if (creeper.canDropMobsSkull()) {
                 creeper.increaseDroppedSkulls();
                 this.spawnAtLocation(Items.SKELETON_SKULL);

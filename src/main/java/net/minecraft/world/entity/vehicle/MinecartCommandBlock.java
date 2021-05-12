@@ -19,8 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class MinecartCommandBlock extends AbstractMinecart {
-    private static final EntityDataAccessor<String> DATA_ID_COMMAND_NAME;
-    private static final EntityDataAccessor<Component> DATA_ID_LAST_OUTPUT;
+    static final EntityDataAccessor<String> DATA_ID_COMMAND_NAME;
+    static final EntityDataAccessor<Component> DATA_ID_LAST_OUTPUT;
     private final BaseCommandBlock commandBlock = new MinecartCommandBase();
     private static final int ACTIVATION_DELAY = 4;
     private int lastActivated;

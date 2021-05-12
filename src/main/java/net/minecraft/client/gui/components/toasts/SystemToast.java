@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -34,7 +35,7 @@ public class SystemToast implements Toast {
         Font font = minecraft.font;
         List<FormattedCharSequence> list = font.split(component2, 200);
         Stream var10001 = list.stream();
-        font.getClass();
+        Objects.requireNonNull(font);
         int i = Math.max(200, var10001.mapToInt(font::width).max().orElse(200));
         return new SystemToast(systemToastIds, component, list, i + 30);
     }

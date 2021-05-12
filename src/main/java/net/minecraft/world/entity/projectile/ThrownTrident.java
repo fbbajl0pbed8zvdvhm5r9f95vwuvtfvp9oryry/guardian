@@ -109,8 +109,7 @@ public class ThrownTrident extends AbstractArrow {
     protected void onHitEntity(EntityHitResult entityHitResult) {
         Entity entity = entityHitResult.getEntity();
         float f = 8.0F;
-        if (entity instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity)entity;
+        if (entity instanceof LivingEntity livingEntity) {
             f += EnchantmentHelper.getDamageBonus(this.tridentItem, livingEntity.getMobType());
         }
 

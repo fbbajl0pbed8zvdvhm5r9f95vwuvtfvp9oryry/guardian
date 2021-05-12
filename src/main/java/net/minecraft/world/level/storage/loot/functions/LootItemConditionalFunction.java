@@ -44,6 +44,22 @@ public abstract class LootItemConditionalFunction implements LootItemFunction {
         return new DummyBuilder(function);
     }
 
+    private static final class DummyBuilder extends Builder<DummyBuilder> {
+        private final Function<LootItemCondition[], LootItemFunction> constructor;
+
+        public DummyBuilder(Function<LootItemCondition[], LootItemFunction> function) {
+            this.constructor = function;
+        }
+
+        protected DummyBuilder getThis() {
+            return this;
+        }
+
+        public LootItemFunction build() {
+            return (LootItemFunction)this.constructor.apply(this.getConditions());
+        }
+    }
+
     public abstract static class Serializer<T extends LootItemConditionalFunction> implements net.minecraft.world.level.storage.loot.Serializer<T> {
         public void serialize(JsonObject jsonObject, T lootItemConditionalFunction, JsonSerializationContext jsonSerializationContext) {
             if (!ArrayUtils.isEmpty((Object[])lootItemConditionalFunction.predicates)) {
@@ -58,22 +74,6 @@ public abstract class LootItemConditionalFunction implements LootItemFunction {
         }
 
         public abstract T deserialize(JsonObject var1, JsonDeserializationContext var2, LootItemCondition[] var3);
-    }
-
-    static final class DummyBuilder extends Builder<DummyBuilder> {
-        private final Function<LootItemCondition[], LootItemFunction> constructor;
-
-        public DummyBuilder(Function<LootItemCondition[], LootItemFunction> function) {
-            this.constructor = function;
-        }
-
-        protected DummyBuilder getThis() {
-            return this;
-        }
-
-        public LootItemFunction build() {
-            return (LootItemFunction)this.constructor.apply(this.getConditions());
-        }
     }
 
     public abstract static class Builder<T extends Builder<T>> implements LootItemFunction.Builder, ConditionUserBuilder<T> {

@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.structure;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -66,7 +67,7 @@ public abstract class StructureStart<C extends FeatureConfiguration> implements 
     protected BoundingBox createBoundingBox() {
         synchronized(this.pieces) {
             Stream var10000 = this.pieces.stream().map(StructurePiece::getBoundingBox);
-            var10000.getClass();
+            Objects.requireNonNull(var10000);
             return (BoundingBox)BoundingBox.encapsulatingBoxes(var10000::iterator).orElseThrow(() -> {
                 return new IllegalStateException("Unable to calculate boundingbox without pieces");
             });

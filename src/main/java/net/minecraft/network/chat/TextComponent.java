@@ -32,7 +32,8 @@ public class TextComponent extends BaseComponent {
     }
 
     public String toString() {
-        return "TextComponent{text='" + this.text + '\'' + ", siblings=" + this.siblings + ", style=" + this.getStyle() + '}';
+        String var10000 = this.text;
+        return "TextComponent{text='" + var10000 + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
     }
 }
 

@@ -355,6 +355,234 @@ public abstract class BlockBehaviour {
         UPDATE_SHAPE_ORDER = new Direction[]{Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP};
     }
 
+    public static class Properties {
+        Material material;
+        Function<BlockState, MaterialColor> materialColor;
+        boolean hasCollision;
+        SoundType soundType;
+        ToIntFunction<BlockState> lightEmission;
+        float explosionResistance;
+        float destroyTime;
+        boolean requiresCorrectToolForDrops;
+        boolean isRandomlyTicking;
+        float friction;
+        float speedFactor;
+        float jumpFactor;
+        ResourceLocation drops;
+        boolean canOcclude;
+        boolean isAir;
+        StateArgumentPredicate<EntityType<?>> isValidSpawn;
+        StatePredicate isRedstoneConductor;
+        StatePredicate isSuffocating;
+        StatePredicate isViewBlocking;
+        StatePredicate hasPostProcess;
+        StatePredicate emissiveRendering;
+        boolean dynamicShape;
+
+        private Properties(Material material, MaterialColor materialColor) {
+            this(material, (blockState) -> {
+                return materialColor;
+            });
+        }
+
+        private Properties(Material material, Function<BlockState, MaterialColor> function) {
+            this.hasCollision = true;
+            this.soundType = SoundType.STONE;
+            this.lightEmission = (blockState) -> {
+                return 0;
+            };
+            this.friction = 0.6F;
+            this.speedFactor = 1.0F;
+            this.jumpFactor = 1.0F;
+            this.canOcclude = true;
+            this.isValidSpawn = (blockState, blockGetter, blockPos, entityType) -> {
+                return blockState.isFaceSturdy(blockGetter, blockPos, Direction.UP) && blockState.getLightEmission() < 14;
+            };
+            this.isRedstoneConductor = (blockState, blockGetter, blockPos) -> {
+                return blockState.getMaterial().isSolidBlocking() && blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
+            };
+            this.isSuffocating = (blockState, blockGetter, blockPos) -> {
+                return this.material.blocksMotion() && blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
+            };
+            this.isViewBlocking = this.isSuffocating;
+            this.hasPostProcess = (blockState, blockGetter, blockPos) -> {
+                return false;
+            };
+            this.emissiveRendering = (blockState, blockGetter, blockPos) -> {
+                return false;
+            };
+            this.material = material;
+            this.materialColor = function;
+        }
+
+        public static Properties of(Material material) {
+            return of(material, material.getColor());
+        }
+
+        public static Properties of(Material material, DyeColor dyeColor) {
+            return of(material, dyeColor.getMaterialColor());
+        }
+
+        public static Properties of(Material material, MaterialColor materialColor) {
+            return new Properties(material, materialColor);
+        }
+
+        public static Properties of(Material material, Function<BlockState, MaterialColor> function) {
+            return new Properties(material, function);
+        }
+
+        public static Properties copy(BlockBehaviour blockBehaviour) {
+            Properties properties = new Properties(blockBehaviour.material, blockBehaviour.properties.materialColor);
+            properties.material = blockBehaviour.properties.material;
+            properties.destroyTime = blockBehaviour.properties.destroyTime;
+            properties.explosionResistance = blockBehaviour.properties.explosionResistance;
+            properties.hasCollision = blockBehaviour.properties.hasCollision;
+            properties.isRandomlyTicking = blockBehaviour.properties.isRandomlyTicking;
+            properties.lightEmission = blockBehaviour.properties.lightEmission;
+            properties.materialColor = blockBehaviour.properties.materialColor;
+            properties.soundType = blockBehaviour.properties.soundType;
+            properties.friction = blockBehaviour.properties.friction;
+            properties.speedFactor = blockBehaviour.properties.speedFactor;
+            properties.dynamicShape = blockBehaviour.properties.dynamicShape;
+            properties.canOcclude = blockBehaviour.properties.canOcclude;
+            properties.isAir = blockBehaviour.properties.isAir;
+            properties.requiresCorrectToolForDrops = blockBehaviour.properties.requiresCorrectToolForDrops;
+            return properties;
+        }
+
+        public Properties noCollission() {
+            this.hasCollision = false;
+            this.canOcclude = false;
+            return this;
+        }
+
+        public Properties noOcclusion() {
+            this.canOcclude = false;
+            return this;
+        }
+
+        public Properties friction(float f) {
+            this.friction = f;
+            return this;
+        }
+
+        public Properties speedFactor(float f) {
+            this.speedFactor = f;
+            return this;
+        }
+
+        public Properties jumpFactor(float f) {
+            this.jumpFactor = f;
+            return this;
+        }
+
+        public Properties sound(SoundType soundType) {
+            this.soundType = soundType;
+            return this;
+        }
+
+        public Properties lightLevel(ToIntFunction<BlockState> toIntFunction) {
+            this.lightEmission = toIntFunction;
+            return this;
+        }
+
+        public Properties strength(float f, float g) {
+            return this.destroyTime(f).explosionResistance(g);
+        }
+
+        public Properties instabreak() {
+            return this.strength(0.0F);
+        }
+
+        public Properties strength(float f) {
+            this.strength(f, f);
+            return this;
+        }
+
+        public Properties randomTicks() {
+            this.isRandomlyTicking = true;
+            return this;
+        }
+
+        public Properties dynamicShape() {
+            this.dynamicShape = true;
+            return this;
+        }
+
+        public Properties noDrops() {
+            this.drops = BuiltInLootTables.EMPTY;
+            return this;
+        }
+
+        public Properties dropsLike(Block block) {
+            this.drops = block.getLootTable();
+            return this;
+        }
+
+        public Properties air() {
+            this.isAir = true;
+            return this;
+        }
+
+        public Properties isValidSpawn(StateArgumentPredicate<EntityType<?>> stateArgumentPredicate) {
+            this.isValidSpawn = stateArgumentPredicate;
+            return this;
+        }
+
+        public Properties isRedstoneConductor(StatePredicate statePredicate) {
+            this.isRedstoneConductor = statePredicate;
+            return this;
+        }
+
+        public Properties isSuffocating(StatePredicate statePredicate) {
+            this.isSuffocating = statePredicate;
+            return this;
+        }
+
+        public Properties isViewBlocking(StatePredicate statePredicate) {
+            this.isViewBlocking = statePredicate;
+            return this;
+        }
+
+        public Properties hasPostProcess(StatePredicate statePredicate) {
+            this.hasPostProcess = statePredicate;
+            return this;
+        }
+
+        public Properties emissiveRendering(StatePredicate statePredicate) {
+            this.emissiveRendering = statePredicate;
+            return this;
+        }
+
+        public Properties requiresCorrectToolForDrops() {
+            this.requiresCorrectToolForDrops = true;
+            return this;
+        }
+
+        public Properties color(MaterialColor materialColor) {
+            this.materialColor = (blockState) -> {
+                return materialColor;
+            };
+            return this;
+        }
+
+        public Properties destroyTime(float f) {
+            this.destroyTime = f;
+            return this;
+        }
+
+        public Properties explosionResistance(float f) {
+            this.explosionResistance = Math.max(0.0F, f);
+            return this;
+        }
+    }
+
+    public static enum OffsetType {
+        NONE,
+        XZ,
+        XYZ;
+    }
+
     public interface StateArgumentPredicate<A> {
         boolean test(BlockState var1, BlockGetter var2, BlockPos var3, A var4);
     }
@@ -749,16 +977,16 @@ public abstract class BlockBehaviour {
             private static final Direction[] DIRECTIONS = Direction.values();
             private static final int SUPPORT_TYPE_COUNT = SupportType.values().length;
             protected final boolean solidRender;
-            private final boolean propagatesSkylightDown;
-            private final int lightBlock;
+            final boolean propagatesSkylightDown;
+            final int lightBlock;
             @Nullable
-            private final VoxelShape[] occlusionShapes;
+            final VoxelShape[] occlusionShapes;
             protected final VoxelShape collisionShape;
             protected final boolean largeCollisionShape;
             private final boolean[] faceSturdy;
             protected final boolean isCollisionShapeFullBlock;
 
-            private Cache(BlockState blockState) {
+            Cache(BlockState blockState) {
                 Block block = blockState.getBlock();
                 this.solidRender = blockState.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
                 this.propagatesSkylightDown = block.propagatesSkylightDown(blockState, EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
@@ -808,234 +1036,6 @@ public abstract class BlockBehaviour {
                 return direction.ordinal() * SUPPORT_TYPE_COUNT + supportType.ordinal();
             }
         }
-    }
-
-    public static class Properties {
-        private Material material;
-        private Function<BlockState, MaterialColor> materialColor;
-        private boolean hasCollision;
-        private SoundType soundType;
-        private ToIntFunction<BlockState> lightEmission;
-        private float explosionResistance;
-        private float destroyTime;
-        private boolean requiresCorrectToolForDrops;
-        private boolean isRandomlyTicking;
-        private float friction;
-        private float speedFactor;
-        private float jumpFactor;
-        private ResourceLocation drops;
-        private boolean canOcclude;
-        private boolean isAir;
-        private StateArgumentPredicate<EntityType<?>> isValidSpawn;
-        private StatePredicate isRedstoneConductor;
-        private StatePredicate isSuffocating;
-        private StatePredicate isViewBlocking;
-        private StatePredicate hasPostProcess;
-        private StatePredicate emissiveRendering;
-        private boolean dynamicShape;
-
-        private Properties(Material material, MaterialColor materialColor) {
-            this(material, (blockState) -> {
-                return materialColor;
-            });
-        }
-
-        private Properties(Material material, Function<BlockState, MaterialColor> function) {
-            this.hasCollision = true;
-            this.soundType = SoundType.STONE;
-            this.lightEmission = (blockState) -> {
-                return 0;
-            };
-            this.friction = 0.6F;
-            this.speedFactor = 1.0F;
-            this.jumpFactor = 1.0F;
-            this.canOcclude = true;
-            this.isValidSpawn = (blockState, blockGetter, blockPos, entityType) -> {
-                return blockState.isFaceSturdy(blockGetter, blockPos, Direction.UP) && blockState.getLightEmission() < 14;
-            };
-            this.isRedstoneConductor = (blockState, blockGetter, blockPos) -> {
-                return blockState.getMaterial().isSolidBlocking() && blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
-            };
-            this.isSuffocating = (blockState, blockGetter, blockPos) -> {
-                return this.material.blocksMotion() && blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
-            };
-            this.isViewBlocking = this.isSuffocating;
-            this.hasPostProcess = (blockState, blockGetter, blockPos) -> {
-                return false;
-            };
-            this.emissiveRendering = (blockState, blockGetter, blockPos) -> {
-                return false;
-            };
-            this.material = material;
-            this.materialColor = function;
-        }
-
-        public static Properties of(Material material) {
-            return of(material, material.getColor());
-        }
-
-        public static Properties of(Material material, DyeColor dyeColor) {
-            return of(material, dyeColor.getMaterialColor());
-        }
-
-        public static Properties of(Material material, MaterialColor materialColor) {
-            return new Properties(material, materialColor);
-        }
-
-        public static Properties of(Material material, Function<BlockState, MaterialColor> function) {
-            return new Properties(material, function);
-        }
-
-        public static Properties copy(BlockBehaviour blockBehaviour) {
-            Properties properties = new Properties(blockBehaviour.material, blockBehaviour.properties.materialColor);
-            properties.material = blockBehaviour.properties.material;
-            properties.destroyTime = blockBehaviour.properties.destroyTime;
-            properties.explosionResistance = blockBehaviour.properties.explosionResistance;
-            properties.hasCollision = blockBehaviour.properties.hasCollision;
-            properties.isRandomlyTicking = blockBehaviour.properties.isRandomlyTicking;
-            properties.lightEmission = blockBehaviour.properties.lightEmission;
-            properties.materialColor = blockBehaviour.properties.materialColor;
-            properties.soundType = blockBehaviour.properties.soundType;
-            properties.friction = blockBehaviour.properties.friction;
-            properties.speedFactor = blockBehaviour.properties.speedFactor;
-            properties.dynamicShape = blockBehaviour.properties.dynamicShape;
-            properties.canOcclude = blockBehaviour.properties.canOcclude;
-            properties.isAir = blockBehaviour.properties.isAir;
-            properties.requiresCorrectToolForDrops = blockBehaviour.properties.requiresCorrectToolForDrops;
-            return properties;
-        }
-
-        public Properties noCollission() {
-            this.hasCollision = false;
-            this.canOcclude = false;
-            return this;
-        }
-
-        public Properties noOcclusion() {
-            this.canOcclude = false;
-            return this;
-        }
-
-        public Properties friction(float f) {
-            this.friction = f;
-            return this;
-        }
-
-        public Properties speedFactor(float f) {
-            this.speedFactor = f;
-            return this;
-        }
-
-        public Properties jumpFactor(float f) {
-            this.jumpFactor = f;
-            return this;
-        }
-
-        public Properties sound(SoundType soundType) {
-            this.soundType = soundType;
-            return this;
-        }
-
-        public Properties lightLevel(ToIntFunction<BlockState> toIntFunction) {
-            this.lightEmission = toIntFunction;
-            return this;
-        }
-
-        public Properties strength(float f, float g) {
-            return this.destroyTime(f).explosionResistance(g);
-        }
-
-        public Properties instabreak() {
-            return this.strength(0.0F);
-        }
-
-        public Properties strength(float f) {
-            this.strength(f, f);
-            return this;
-        }
-
-        public Properties randomTicks() {
-            this.isRandomlyTicking = true;
-            return this;
-        }
-
-        public Properties dynamicShape() {
-            this.dynamicShape = true;
-            return this;
-        }
-
-        public Properties noDrops() {
-            this.drops = BuiltInLootTables.EMPTY;
-            return this;
-        }
-
-        public Properties dropsLike(Block block) {
-            this.drops = block.getLootTable();
-            return this;
-        }
-
-        public Properties air() {
-            this.isAir = true;
-            return this;
-        }
-
-        public Properties isValidSpawn(StateArgumentPredicate<EntityType<?>> stateArgumentPredicate) {
-            this.isValidSpawn = stateArgumentPredicate;
-            return this;
-        }
-
-        public Properties isRedstoneConductor(StatePredicate statePredicate) {
-            this.isRedstoneConductor = statePredicate;
-            return this;
-        }
-
-        public Properties isSuffocating(StatePredicate statePredicate) {
-            this.isSuffocating = statePredicate;
-            return this;
-        }
-
-        public Properties isViewBlocking(StatePredicate statePredicate) {
-            this.isViewBlocking = statePredicate;
-            return this;
-        }
-
-        public Properties hasPostProcess(StatePredicate statePredicate) {
-            this.hasPostProcess = statePredicate;
-            return this;
-        }
-
-        public Properties emissiveRendering(StatePredicate statePredicate) {
-            this.emissiveRendering = statePredicate;
-            return this;
-        }
-
-        public Properties requiresCorrectToolForDrops() {
-            this.requiresCorrectToolForDrops = true;
-            return this;
-        }
-
-        public Properties color(MaterialColor materialColor) {
-            this.materialColor = (blockState) -> {
-                return materialColor;
-            };
-            return this;
-        }
-
-        public Properties destroyTime(float f) {
-            this.destroyTime = f;
-            return this;
-        }
-
-        public Properties explosionResistance(float f) {
-            this.explosionResistance = Math.max(0.0F, f);
-            return this;
-        }
-    }
-
-    public static enum OffsetType {
-        NONE,
-        XZ,
-        XYZ;
     }
 }
 

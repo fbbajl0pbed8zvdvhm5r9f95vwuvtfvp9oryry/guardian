@@ -19,8 +19,8 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class LanServerDetection {
-    private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
+    static final Logger LOGGER = LogManager.getLogger();
 
     @Environment(EnvType.CLIENT)
     public static class LanServerDetector extends Thread {
@@ -89,7 +89,8 @@ public class LanServerDetection {
             String string2 = LanServerPinger.parseMotd(string);
             String string3 = LanServerPinger.parseAddress(string);
             if (string3 != null) {
-                string3 = inetAddress.getHostAddress() + ":" + string3;
+                String var10000 = inetAddress.getHostAddress();
+                string3 = var10000 + ":" + string3;
                 boolean bl = false;
                 Iterator var6 = this.servers.iterator();
 

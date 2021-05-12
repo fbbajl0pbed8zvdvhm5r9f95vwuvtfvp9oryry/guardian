@@ -82,8 +82,7 @@ public class TextureUtil {
 
     public static ByteBuffer readResource(InputStream inputStream) throws IOException {
         ByteBuffer byteBuffer2;
-        if (inputStream instanceof FileInputStream) {
-            FileInputStream fileInputStream = (FileInputStream)inputStream;
+        if (inputStream instanceof FileInputStream fileInputStream) {
             FileChannel fileChannel = fileInputStream.getChannel();
             byteBuffer2 = MemoryUtil.memAlloc((int)fileChannel.size() + 1);
 
@@ -139,31 +138,24 @@ public class TextureUtil {
 
             try {
                 NativeImage nativeImage = new NativeImage(n, o, false);
-                Throwable var10 = null;
 
                 try {
                     nativeImage.downloadTexture(m, false);
                     nativeImage.writeToFile(string2);
                     LOGGER.debug((String)"Exported png to: {}", (Object)(new File(string2)).getAbsolutePath());
-                } catch (Throwable var20) {
-                    var10 = var20;
-                    throw var20;
-                } finally {
-                    if (nativeImage != null) {
-                        if (var10 != null) {
-                            try {
-                                nativeImage.close();
-                            } catch (Throwable var19) {
-                                var10.addSuppressed(var19);
-                            }
-                        } else {
-                            nativeImage.close();
-                        }
+                } catch (Throwable var13) {
+                    try {
+                        nativeImage.close();
+                    } catch (Throwable var12) {
+                        var13.addSuppressed(var12);
                     }
 
+                    throw var13;
                 }
-            } catch (IOException var22) {
-                LOGGER.debug((String)"Unable to write: ", (Throwable)var22);
+
+                nativeImage.close();
+            } catch (IOException var14) {
+                LOGGER.debug((String)"Unable to write: ", (Throwable)var14);
             }
         }
 

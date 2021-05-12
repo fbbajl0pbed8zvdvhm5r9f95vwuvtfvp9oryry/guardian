@@ -24,10 +24,9 @@ public class TickNextTickData<T> {
     }
 
     public boolean equals(Object object) {
-        if (!(object instanceof TickNextTickData)) {
+        if (!(object instanceof TickNextTickData<?> tickNextTickData)) {
             return false;
         } else {
-            TickNextTickData<?> tickNextTickData = (TickNextTickData)object;
             return this.pos.equals(tickNextTickData.pos) && this.type == tickNextTickData.type;
         }
     }

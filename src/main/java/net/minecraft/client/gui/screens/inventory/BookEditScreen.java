@@ -13,6 +13,8 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Objects;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -101,6 +103,7 @@ public class BookEditScreen extends Screen {
         CompoundTag compoundTag = itemStack.getTag();
         if (compoundTag != null) {
             List var10001 = this.pages;
+            Objects.requireNonNull(var10001);
             BookViewScreen.loadPages(compoundTag, var10001::add);
         }
 
@@ -217,7 +220,9 @@ public class BookEditScreen extends Screen {
         if (this.isModified) {
             this.eraseEmptyTrailingPages();
             ListTag listTag = new ListTag();
-            this.pages.stream().map(StringTag::valueOf).forEach(listTag::add);
+            Stream var10000 = this.pages.stream().map(StringTag::valueOf);
+            Objects.requireNonNull(listTag);
+            var10000.forEach(listTag::add);
             if (!this.pages.isEmpty()) {
                 this.book.addTagElement("pages", listTag);
             }
@@ -439,7 +444,7 @@ public class BookEditScreen extends Screen {
                 int var10002 = pos2i.y - 1;
                 int var10003 = pos2i.x + 1;
                 int var10004 = pos2i.y;
-                this.font.getClass();
+                Objects.requireNonNull(this.font);
                 GuiComponent.fill(poseStack, var10001, var10002, var10003, var10004 + 9, -16777216);
             } else {
                 this.font.draw(poseStack, (String)"_", (float)pos2i.x, (float)pos2i.y, 0);
@@ -570,7 +575,7 @@ public class BookEditScreen extends Screen {
                 String string2 = string.substring(ix, jx);
                 mutableBoolean.setValue(string2.endsWith("\n"));
                 String string3 = StringUtils.stripEnd(string2, " \n");
-                this.font.getClass();
+                Objects.requireNonNull(this.font);
                 int l = k * 9;
                 Pos2i pos2i = this.convertLocalToScreen(new Pos2i(0, l));
                 intList.add(ix);
@@ -582,12 +587,12 @@ public class BookEditScreen extends Screen {
             int m;
             if (bl && mutableBoolean.isTrue()) {
                 int var10003 = list.size();
-                this.font.getClass();
+                Objects.requireNonNull(this.font);
                 pos2i2 = new Pos2i(0, var10003 * 9);
             } else {
                 int k = findLineFromPos(is, i);
                 m = this.font.width(string.substring(is[k], i));
-                this.font.getClass();
+                Objects.requireNonNull(this.font);
                 pos2i2 = new Pos2i(m, k * 9);
             }
 
@@ -600,27 +605,27 @@ public class BookEditScreen extends Screen {
                 int q;
                 int t;
                 if (o == p) {
-                    this.font.getClass();
+                    Objects.requireNonNull(this.font);
                     q = o * 9;
                     t = is[o];
                     list2.add(this.createPartialLineSelection(string, stringSplitter, m, n, q, t));
                 } else {
                     q = o + 1 > is.length ? string.length() : is[o + 1];
-                    this.font.getClass();
+                    Objects.requireNonNull(this.font);
                     list2.add(this.createPartialLineSelection(string, stringSplitter, m, q, o * 9, is[o]));
 
                     for(t = o + 1; t < p; ++t) {
-                        this.font.getClass();
+                        Objects.requireNonNull(this.font);
                         int u = t * 9;
                         String string2 = string.substring(is[t], is[t + 1]);
                         int v = (int)stringSplitter.stringWidth(string2);
                         Pos2i var10002 = new Pos2i(0, u);
-                        this.font.getClass();
+                        Objects.requireNonNull(this.font);
                         list2.add(this.createSelection(var10002, new Pos2i(v, u + 9)));
                     }
 
                     int var10004 = is[p];
-                    this.font.getClass();
+                    Objects.requireNonNull(this.font);
                     list2.add(this.createPartialLineSelection(string, stringSplitter, var10004, n, p * 9, is[p]));
                 }
             }
@@ -629,7 +634,7 @@ public class BookEditScreen extends Screen {
         }
     }
 
-    private static int findLineFromPos(int[] is, int i) {
+    static int findLineFromPos(int[] is, int i) {
         int j = Arrays.binarySearch(is, i);
         return j < 0 ? -(j + 2) : j;
     }
@@ -639,7 +644,7 @@ public class BookEditScreen extends Screen {
         String string3 = string.substring(l, j);
         Pos2i pos2i = new Pos2i((int)stringSplitter.stringWidth(string2), k);
         int var10002 = (int)stringSplitter.stringWidth(string3);
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         Pos2i pos2i2 = new Pos2i(var10002, k + 9);
         return this.createSelection(pos2i, pos2i2);
     }
@@ -660,14 +665,14 @@ public class BookEditScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    static class DisplayCache {
-        private static final DisplayCache EMPTY;
+    private static class DisplayCache {
+        static final DisplayCache EMPTY;
         private final String fullText;
-        private final Pos2i cursor;
-        private final boolean cursorAtEnd;
+        final Pos2i cursor;
+        final boolean cursorAtEnd;
         private final int[] lineStarts;
-        private final LineInfo[] lines;
-        private final Rect2i[] selection;
+        final LineInfo[] lines;
+        final Rect2i[] selection;
 
         public DisplayCache(String string, Pos2i pos2i, boolean bl, int[] is, LineInfo[] lineInfos, Rect2i[] rect2is) {
             this.fullText = string;
@@ -680,7 +685,7 @@ public class BookEditScreen extends Screen {
 
         public int getIndexAtPosition(Font font, Pos2i pos2i) {
             int var10000 = pos2i.y;
-            font.getClass();
+            Objects.requireNonNull(font);
             int i = var10000 / 9;
             if (i < 0) {
                 return 0;
@@ -723,12 +728,12 @@ public class BookEditScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    static class LineInfo {
-        private final Style style;
-        private final String contents;
-        private final Component asComponent;
-        private final int x;
-        private final int y;
+    private static class LineInfo {
+        final Style style;
+        final String contents;
+        final Component asComponent;
+        final int x;
+        final int y;
 
         public LineInfo(Style style, String string, int i, int j) {
             this.style = style;

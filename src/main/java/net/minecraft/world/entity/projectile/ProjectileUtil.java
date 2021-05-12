@@ -142,7 +142,7 @@ public final class ProjectileUtil {
     }
 
     public static AbstractArrow getMobArrow(LivingEntity livingEntity, ItemStack itemStack, float f) {
-        ArrowItem arrowItem = (ArrowItem)((ArrowItem)(itemStack.getItem() instanceof ArrowItem ? itemStack.getItem() : Items.ARROW));
+        ArrowItem arrowItem = (ArrowItem)(itemStack.getItem() instanceof ArrowItem ? itemStack.getItem() : Items.ARROW);
         AbstractArrow abstractArrow = arrowItem.createArrow(livingEntity.level, itemStack, livingEntity);
         abstractArrow.setEnchantmentEffectsFromEntity(livingEntity, f);
         if (itemStack.is(Items.TIPPED_ARROW) && abstractArrow instanceof Arrow) {

@@ -21,13 +21,45 @@ public class GsonAdapterFactory {
         return new Builder(registry, string, string2, function);
     }
 
+    public static class Builder<E, T extends SerializerType<E>> {
+        private final Registry<T> registry;
+        private final String elementName;
+        private final String typeKey;
+        private final Function<E, T> typeGetter;
+        @Nullable
+        private Pair<T, InlineSerializer<? extends E>> inlineType;
+        @Nullable
+        private T defaultType;
+
+        Builder(Registry<T> registry, String string, String string2, Function<E, T> function) {
+            this.registry = registry;
+            this.elementName = string;
+            this.typeKey = string2;
+            this.typeGetter = function;
+        }
+
+        public Builder<E, T> withInlineSerializer(T serializerType, InlineSerializer<? extends E> inlineSerializer) {
+            this.inlineType = Pair.of(serializerType, inlineSerializer);
+            return this;
+        }
+
+        public Builder<E, T> withDefaultType(T serializerType) {
+            this.defaultType = serializerType;
+            return this;
+        }
+
+        public Object build() {
+            return new JsonAdapter(this.registry, this.elementName, this.typeKey, this.typeGetter, this.defaultType, this.inlineType);
+        }
+    }
+
     public interface InlineSerializer<T> {
         JsonElement serialize(T var1, JsonSerializationContext var2);
 
         T deserialize(JsonElement var1, JsonDeserializationContext var2);
     }
 
-    static class JsonAdapter<E, T extends SerializerType<E>> implements JsonDeserializer<E>, JsonSerializer<E> {
+    private static class JsonAdapter<E, T extends SerializerType<E>> implements JsonDeserializer<E>, JsonSerializer<E> {
         private final Registry<T> registry;
         private final String elementName;
         private final String typeKey;
@@ -37,7 +69,7 @@ public class GsonAdapterFactory {
         @Nullable
         private final Pair<T, InlineSerializer<? extends E>> inlineType;
 
-        private JsonAdapter(Registry<T> registry, String string, String string2, Function<E, T> function, @Nullable T serializerType, @Nullable Pair<T, InlineSerializer<? extends E>> pair) {
+        JsonAdapter(Registry<T> registry, String string, String string2, Function<E, T> function, @Nullable T serializerType, @Nullable Pair<T, InlineSerializer<? extends E>> pair) {
             this.registry = registry;
             this.elementName = string;
             this.typeKey = string2;
@@ -82,38 +114,6 @@ public class GsonAdapterFactory {
                 serializerType.getSerializer().serialize(jsonObject, object, jsonSerializationContext);
                 return jsonObject;
             }
-        }
-    }
-
-    public static class Builder<E, T extends SerializerType<E>> {
-        private final Registry<T> registry;
-        private final String elementName;
-        private final String typeKey;
-        private final Function<E, T> typeGetter;
-        @Nullable
-        private Pair<T, InlineSerializer<? extends E>> inlineType;
-        @Nullable
-        private T defaultType;
-
-        private Builder(Registry<T> registry, String string, String string2, Function<E, T> function) {
-            this.registry = registry;
-            this.elementName = string;
-            this.typeKey = string2;
-            this.typeGetter = function;
-        }
-
-        public Builder<E, T> withInlineSerializer(T serializerType, InlineSerializer<? extends E> inlineSerializer) {
-            this.inlineType = Pair.of(serializerType, inlineSerializer);
-            return this;
-        }
-
-        public Builder<E, T> withDefaultType(T serializerType) {
-            this.defaultType = serializerType;
-            return this;
-        }
-
-        public Object build() {
-            return new JsonAdapter(this.registry, this.elementName, this.typeKey, this.typeGetter, this.defaultType, this.inlineType);
         }
     }
 }

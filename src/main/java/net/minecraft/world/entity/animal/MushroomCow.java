@@ -246,8 +246,8 @@ public class MushroomCow extends Cow implements Shearable {
         RED("red", Blocks.RED_MUSHROOM.defaultBlockState()),
         BROWN("brown", Blocks.BROWN_MUSHROOM.defaultBlockState());
 
-        private final String type;
-        private final BlockState blockState;
+        final String type;
+        final BlockState blockState;
 
         private MushroomType(String string, BlockState blockState) {
             this.type = string;
@@ -258,7 +258,7 @@ public class MushroomCow extends Cow implements Shearable {
             return this.blockState;
         }
 
-        private static MushroomType byType(String string) {
+        static MushroomType byType(String string) {
             MushroomType[] var1 = values();
             int var2 = var1.length;
 

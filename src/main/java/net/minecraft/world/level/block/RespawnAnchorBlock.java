@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.UnmodifiableIterator;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Stream;
@@ -111,7 +112,7 @@ public class RespawnAnchorBlock extends Block {
     private void explode(BlockState blockState, Level level, final BlockPos blockPos) {
         level.removeBlock(blockPos, false);
         Stream var10000 = Direction.Plane.HORIZONTAL.stream();
-        blockPos.getClass();
+        Objects.requireNonNull(blockPos);
         boolean bl = var10000.map(blockPos::relative).anyMatch((blockPosx) -> {
             return isWaterThatWouldFlow(blockPosx, level);
         });

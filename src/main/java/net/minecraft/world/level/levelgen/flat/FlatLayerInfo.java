@@ -32,7 +32,8 @@ public class FlatLayerInfo {
     }
 
     public String toString() {
-        return (this.height != 1 ? this.height + "*" : "") + Registry.BLOCK.getKey(this.block);
+        String var10000 = this.height != 1 ? this.height + "*" : "";
+        return var10000 + Registry.BLOCK.getKey(this.block);
     }
 }
 

@@ -7,6 +7,7 @@ import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -30,7 +31,7 @@ public class WallPropertyFix extends DataFix {
     private static <T> Dynamic<T> fixWallProperty(Dynamic<T> dynamic, String string) {
         return dynamic.update(string, (dynamicx) -> {
             Optional var10000 = dynamicx.asString().result().map(WallPropertyFix::mapProperty);
-            dynamicx.getClass();
+            Objects.requireNonNull(dynamicx);
             return (Dynamic)DataFixUtils.orElse(var10000.map(dynamicx::createString), dynamicx);
         });
     }
@@ -38,7 +39,7 @@ public class WallPropertyFix extends DataFix {
     private static <T> Dynamic<T> upgradeBlockStateTag(Dynamic<T> dynamic) {
         Optional var10000 = dynamic.get("Name").asString().result();
         Set var10001 = WALL_BLOCKS;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         boolean bl = var10000.filter(var10001::contains).isPresent();
         return !bl ? dynamic : dynamic.update("Properties", (dynamicx) -> {
             Dynamic<?> dynamic2 = fixWallProperty(dynamicx, "east");

@@ -51,7 +51,7 @@ public class ReloadableSearchTree<T> extends ReloadableIdSearchTree<T> {
     }
 
     @Environment(EnvType.CLIENT)
-    static class MergingUniqueIterator<T> extends AbstractIterator<T> {
+    private static class MergingUniqueIterator<T> extends AbstractIterator<T> {
         private final PeekingIterator<T> firstIterator;
         private final PeekingIterator<T> secondIterator;
         private final Comparator<T> orderT;

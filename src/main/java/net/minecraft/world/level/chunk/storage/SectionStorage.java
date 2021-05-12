@@ -14,6 +14,7 @@ import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import java.io.File;
 import java.io.IOException;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -139,7 +140,7 @@ public class SectionStorage<R> implements AutoCloseable {
                         this.setDirty(m);
                     })).parse(dynamicx);
                     Logger var10001 = LOGGER;
-                    var10001.getClass();
+                    Objects.requireNonNull(var10001);
                     return var10000.resultOrPartial(var10001::error);
                 });
                 this.storage.put(m, optional);
@@ -179,7 +180,7 @@ public class SectionStorage<R> implements AutoCloseable {
                 })).encodeStart(dynamicOps, optional.get());
                 String string = Integer.toString(i);
                 Logger var10001 = LOGGER;
-                var10001.getClass();
+                Objects.requireNonNull(var10001);
                 dataResult.resultOrPartial(var10001::error).ifPresent((object) -> {
                     map.put(dynamicOps.createString(string), object);
                 });

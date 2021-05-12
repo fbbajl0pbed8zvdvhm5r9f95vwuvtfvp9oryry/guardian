@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.shorts.ShortArraySet;
 import it.unimi.dsi.fastutil.shorts.ShortSet;
 import java.util.BitSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -56,7 +57,7 @@ public class ChunkHolder {
     private int oldTicketLevel;
     private int ticketLevel;
     private int queueLevel;
-    private final ChunkPos pos;
+    final ChunkPos pos;
     private boolean hasChangedSections;
     private final ShortSet[] changedBlocksPerSection;
     private final BitSet blockChangedLightSectionFilter;
@@ -363,7 +364,7 @@ public class ChunkHolder {
             completableFuture2 = this.fullChunkFuture;
             this.fullChunkFuture = UNLOADED_LEVEL_CHUNK_FUTURE;
             this.updateChunkToSave(completableFuture2.thenApply((eitherx) -> {
-                chunkMap.getClass();
+                Objects.requireNonNull(chunkMap);
                 return eitherx.ifLeft(chunkMap::packTicks);
             }), "unfull");
         }
@@ -445,33 +446,25 @@ public class ChunkHolder {
         FULL_CHUNK_STATUSES = ChunkHolder.FullChunkStatus.values();
     }
 
-    static final class ChunkSaveDebug {
-        private final Thread thread;
-        private final CompletableFuture<? extends Either<? extends ChunkAccess, ChunkLoadingFailure>> future;
-        private final String source;
-
-        private ChunkSaveDebug(Thread thread, CompletableFuture<? extends Either<? extends ChunkAccess, ChunkLoadingFailure>> completableFuture, String string) {
-            this.thread = thread;
-            this.future = completableFuture;
-            this.source = string;
-        }
+    @FunctionalInterface
+    public interface LevelChangeListener {
+        void onLevelChange(ChunkPos var1, IntSupplier var2, int var3, IntConsumer var4);
     }
 
     public interface PlayerProvider {
         Stream<ServerPlayer> getPlayers(ChunkPos var1, boolean var2);
     }
 
-    @FunctionalInterface
-    public interface LevelChangeListener {
-        void onLevelChange(ChunkPos var1, IntSupplier var2, int var3, IntConsumer var4);
-    }
+    static final class ChunkSaveDebug {
+        private final Thread thread;
+        private final CompletableFuture<? extends Either<? extends ChunkAccess, ChunkLoadingFailure>> future;
+        private final String source;
 
-    public interface ChunkLoadingFailure {
-        ChunkLoadingFailure UNLOADED = new ChunkLoadingFailure() {
-            public String toString() {
-                return "UNLOADED";
-            }
-        };
+        ChunkSaveDebug(Thread thread, CompletableFuture<? extends Either<? extends ChunkAccess, ChunkLoadingFailure>> completableFuture, String string) {
+            this.thread = thread;
+            this.future = completableFuture;
+            this.source = string;
+        }
     }
 
     public static enum FullChunkStatus {
@@ -483,6 +476,14 @@ public class ChunkHolder {
         public boolean isOrAfter(FullChunkStatus fullChunkStatus) {
             return this.ordinal() >= fullChunkStatus.ordinal();
         }
+    }
+
+    public interface ChunkLoadingFailure {
+        ChunkLoadingFailure UNLOADED = new ChunkLoadingFailure() {
+            public String toString() {
+                return "UNLOADED";
+            }
+        };
     }
 }
 

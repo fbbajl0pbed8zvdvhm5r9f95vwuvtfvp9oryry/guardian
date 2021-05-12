@@ -58,13 +58,13 @@ public class FunctionArgument implements ArgumentType<Result> {
         }
     }
 
-    private static CommandFunction getFunction(CommandContext<CommandSourceStack> commandContext, ResourceLocation resourceLocation) throws CommandSyntaxException {
+    static CommandFunction getFunction(CommandContext<CommandSourceStack> commandContext, ResourceLocation resourceLocation) throws CommandSyntaxException {
         return (CommandFunction)((CommandSourceStack)commandContext.getSource()).getServer().getFunctions().get(resourceLocation).orElseThrow(() -> {
             return ERROR_UNKNOWN_FUNCTION.create(resourceLocation.toString());
         });
     }
 
-    private static Tag<CommandFunction> getFunctionTag(CommandContext<CommandSourceStack> commandContext, ResourceLocation resourceLocation) throws CommandSyntaxException {
+    static Tag<CommandFunction> getFunctionTag(CommandContext<CommandSourceStack> commandContext, ResourceLocation resourceLocation) throws CommandSyntaxException {
         Tag<CommandFunction> tag = ((CommandSourceStack)commandContext.getSource()).getServer().getFunctions().getTag(resourceLocation);
         if (tag == null) {
             throw ERROR_UNKNOWN_TAG.create(resourceLocation.toString());

@@ -177,10 +177,9 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
 
     public boolean canBeControlledByRider() {
         Entity entity = this.getControllingPassenger();
-        if (!(entity instanceof Player)) {
+        if (!(entity instanceof Player player)) {
             return false;
         } else {
-            Player player = (Player)entity;
             return player.getMainHandItem().is(Items.WARPED_FUNGUS_ON_A_STICK) || player.getOffhandItem().is(Items.WARPED_FUNGUS_ON_A_STICK);
         }
     }
@@ -446,7 +445,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     static class StriderGoToLavaGoal extends MoveToBlockGoal {
         private final Strider strider;
 
-        private StriderGoToLavaGoal(Strider strider, double d) {
+        StriderGoToLavaGoal(Strider strider, double d) {
             super(strider, d, 8, 2);
             this.strider = strider;
         }

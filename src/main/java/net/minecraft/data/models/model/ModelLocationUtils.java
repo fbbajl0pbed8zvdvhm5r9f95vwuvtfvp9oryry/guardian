@@ -17,7 +17,9 @@ public class ModelLocationUtils {
 
     public static ResourceLocation getModelLocation(Block block, String string) {
         ResourceLocation resourceLocation = Registry.BLOCK.getKey(block);
-        return new ResourceLocation(resourceLocation.getNamespace(), "block/" + resourceLocation.getPath() + string);
+        String var10002 = resourceLocation.getNamespace();
+        String var10003 = resourceLocation.getPath();
+        return new ResourceLocation(var10002, "block/" + var10003 + string);
     }
 
     public static ResourceLocation getModelLocation(Block block) {
@@ -32,7 +34,9 @@ public class ModelLocationUtils {
 
     public static ResourceLocation getModelLocation(Item item, String string) {
         ResourceLocation resourceLocation = Registry.ITEM.getKey(item);
-        return new ResourceLocation(resourceLocation.getNamespace(), "item/" + resourceLocation.getPath() + string);
+        String var10002 = resourceLocation.getNamespace();
+        String var10003 = resourceLocation.getPath();
+        return new ResourceLocation(var10002, "item/" + var10003 + string);
     }
 }
 

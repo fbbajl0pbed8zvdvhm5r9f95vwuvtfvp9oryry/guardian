@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screens;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -50,7 +51,8 @@ public class LevelLoadingScreen extends Screen {
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
-        String string = Mth.clamp((int)this.progressListener.getProgress(), (int)0, (int)100) + "%";
+        int var10000 = this.progressListener.getProgress();
+        String string = Mth.clamp((int)var10000, (int)0, (int)100) + "%";
         long l = Util.getMillis();
         if (l - this.lastNarration > 2000L) {
             this.lastNarration = l;
@@ -62,7 +64,7 @@ public class LevelLoadingScreen extends Screen {
         int n = true;
         renderChunks(poseStack, this.progressListener, k, m + 30, 2, 0);
         Font var10001 = this.font;
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         drawCenteredString(poseStack, var10001, string, k, m - 9 / 2 - 30, 16777215);
     }
 

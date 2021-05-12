@@ -2,6 +2,7 @@ package net.minecraft.world.level.gameevent;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
@@ -14,7 +15,7 @@ public class BlockPositionSource implements PositionSource {
             return blockPositionSource.pos;
         })).apply(instance, (Function)(BlockPositionSource::new));
     });
-    private final Optional<BlockPos> pos;
+    final Optional<BlockPos> pos;
 
     public BlockPositionSource(BlockPos blockPos) {
         this(Optional.of(blockPos));
@@ -38,7 +39,9 @@ public class BlockPositionSource implements PositionSource {
         }
 
         public void write(FriendlyByteBuf friendlyByteBuf, BlockPositionSource blockPositionSource) {
-            blockPositionSource.pos.ifPresent(friendlyByteBuf::writeBlockPos);
+            Optional var10000 = blockPositionSource.pos;
+            Objects.requireNonNull(friendlyByteBuf);
+            var10000.ifPresent(friendlyByteBuf::writeBlockPos);
         }
 
         public Codec<BlockPositionSource> codec() {

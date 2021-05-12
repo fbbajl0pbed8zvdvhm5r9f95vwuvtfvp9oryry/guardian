@@ -2,6 +2,7 @@ package net.minecraft.world.entity.ai.attributes;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.DefaultedRegistry;
@@ -93,7 +94,7 @@ public class DefaultAttributes {
             return !hasSupplier(entityType);
         });
         DefaultedRegistry var10001 = Registry.ENTITY_TYPE;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         var10000.map(var10001::getKey).forEach((resourceLocation) -> {
             Util.logAndPauseIfInIde("Entity " + resourceLocation + " has no attributes");
         });

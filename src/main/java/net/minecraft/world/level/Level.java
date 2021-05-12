@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -754,9 +755,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public CrashReportCategory fillReportDetails(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
         crashReportCategory.setDetail("All players", () -> {
-            return this.players().size() + " total; " + this.players();
+            int var10000 = this.players().size();
+            return "" + var10000 + " total; " + this.players();
         });
         ChunkSource var10002 = this.getChunkSource();
+        Objects.requireNonNull(var10002);
         crashReportCategory.setDetail("Chunk stats", var10002::gatherStats);
         crashReportCategory.setDetail("Level dimension", () -> {
             return this.dimension().location().toString();

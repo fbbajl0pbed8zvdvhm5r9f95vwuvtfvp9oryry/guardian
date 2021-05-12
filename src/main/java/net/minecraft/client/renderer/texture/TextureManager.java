@@ -8,6 +8,7 @@ import com.mojang.realmsclient.RealmsMainScreen;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -151,6 +152,7 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
 
     private static void execute(Runnable runnable) {
         Minecraft.getInstance().execute(() -> {
+            Objects.requireNonNull(runnable);
             RenderSystem.recordRenderCall(runnable::run);
         });
     }
@@ -182,7 +184,7 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
 
     public CompletableFuture<Void> reload(PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager resourceManager, ProfilerFiller profilerFiller, ProfilerFiller profilerFiller2, Executor executor, Executor executor2) {
         CompletableFuture var10000 = CompletableFuture.allOf(TitleScreen.preloadResources(this, executor), this.preload(AbstractWidget.WIDGETS_LOCATION, executor));
-        preparationBarrier.getClass();
+        Objects.requireNonNull(preparationBarrier);
         return var10000.thenCompose(preparationBarrier::wait).thenAcceptAsync((void_) -> {
             MissingTextureAtlasSprite.getTexture();
             RealmsMainScreen.updateTeaserImages(this.resourceManager);
@@ -203,6 +205,7 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
                 return;
             }
         }, (runnable) -> {
+            Objects.requireNonNull(runnable);
             RenderSystem.recordRenderCall(runnable::run);
         });
     }

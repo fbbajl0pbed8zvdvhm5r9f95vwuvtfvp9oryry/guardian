@@ -271,7 +271,7 @@ public class QueryThreadGs4 extends GenericThread {
         }
     }
 
-    static class RequestChallenge {
+    private static class RequestChallenge {
         private final long time = (new Date()).getTime();
         private final int challenge;
         private final byte[] identBytes;

@@ -199,10 +199,45 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
         }
     }
 
+    private class IllusionerMirrorSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
+        IllusionerMirrorSpellGoal() {
+            super();
+        }
+
+        public boolean canUse() {
+            if (!super.canUse()) {
+                return false;
+            } else {
+                return !Illusioner.this.hasEffect(MobEffects.INVISIBILITY);
+            }
+        }
+
+        protected int getCastingTime() {
+            return 20;
+        }
+
+        protected int getCastingInterval() {
+            return 340;
+        }
+
+        protected void performSpellCasting() {
+            Illusioner.this.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 1200));
+        }
+
+        @Nullable
+        protected SoundEvent getSpellPrepareSound() {
+            return SoundEvents.ILLUSIONER_PREPARE_MIRROR;
+        }
+
+        protected SpellcasterIllager.IllagerSpell getSpell() {
+            return SpellcasterIllager.IllagerSpell.DISAPPEAR;
+        }
+    }
+
     class IllusionerBlindnessSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
         private int lastTargetId;
 
-        private IllusionerBlindnessSpellGoal() {
+        IllusionerBlindnessSpellGoal() {
             super();
         }
 
@@ -241,41 +276,6 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
 
         protected SpellcasterIllager.IllagerSpell getSpell() {
             return SpellcasterIllager.IllagerSpell.BLINDNESS;
-        }
-    }
-
-    class IllusionerMirrorSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
-        private IllusionerMirrorSpellGoal() {
-            super();
-        }
-
-        public boolean canUse() {
-            if (!super.canUse()) {
-                return false;
-            } else {
-                return !Illusioner.this.hasEffect(MobEffects.INVISIBILITY);
-            }
-        }
-
-        protected int getCastingTime() {
-            return 20;
-        }
-
-        protected int getCastingInterval() {
-            return 340;
-        }
-
-        protected void performSpellCasting() {
-            Illusioner.this.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 1200));
-        }
-
-        @Nullable
-        protected SoundEvent getSpellPrepareSound() {
-            return SoundEvents.ILLUSIONER_PREPARE_MIRROR;
-        }
-
-        protected SpellcasterIllager.IllagerSpell getSpell() {
-            return SpellcasterIllager.IllagerSpell.DISAPPEAR;
         }
     }
 }

@@ -79,7 +79,10 @@ public class DebugCommand {
             throw ERROR_NOT_RUNNING.create();
         } else {
             ProfileResults profileResults = minecraftServer.finishProfiling();
-            File file = new File(minecraftServer.getFile("debug"), "profile-results-" + (new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date()) + ".txt");
+            File var10002 = minecraftServer.getFile("debug");
+            SimpleDateFormat var10003 = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
+            Date var10004 = new Date();
+            File file = new File(var10002, "profile-results-" + var10003.format(var10004) + ".txt");
             profileResults.saveResults(file.toPath());
             float f = (float)profileResults.getNanoDuration() / 1.0E9F;
             float g = (float)profileResults.getTickDuration() / f;
@@ -90,7 +93,9 @@ public class DebugCommand {
 
     private static int report(CommandSourceStack commandSourceStack) {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
-        String string = "debug-report-" + (new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date());
+        SimpleDateFormat var10000 = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
+        Date var10001 = new Date();
+        String string = "debug-report-" + var10000.format(var10001);
 
         try {
             Path path = minecraftServer.getFile("debug").toPath();
@@ -99,26 +104,23 @@ public class DebugCommand {
             if (!SharedConstants.IS_RUNNING_IN_IDE && ZIP_FS_PROVIDER != null) {
                 path2 = path.resolve(string + ".zip");
                 FileSystem fileSystem = ZIP_FS_PROVIDER.newFileSystem(path2, ImmutableMap.of("create", "true"));
-                Throwable var6 = null;
 
                 try {
                     minecraftServer.saveDebugReport(fileSystem.getPath("/"));
-                } catch (Throwable var16) {
-                    var6 = var16;
-                    throw var16;
-                } finally {
+                } catch (Throwable var9) {
                     if (fileSystem != null) {
-                        if (var6 != null) {
-                            try {
-                                fileSystem.close();
-                            } catch (Throwable var15) {
-                                var6.addSuppressed(var15);
-                            }
-                        } else {
+                        try {
                             fileSystem.close();
+                        } catch (Throwable var8) {
+                            var9.addSuppressed(var8);
                         }
                     }
 
+                    throw var9;
+                }
+
+                if (fileSystem != null) {
+                    fileSystem.close();
                 }
             } else {
                 path2 = path.resolve(string);
@@ -127,8 +129,8 @@ public class DebugCommand {
 
             commandSourceStack.sendSuccess(new TranslatableComponent("commands.debug.reportSaved", new Object[]{string}), false);
             return 1;
-        } catch (IOException var18) {
-            LOGGER.error((String)"Failed to save debug dump", (Throwable)var18);
+        } catch (IOException var10) {
+            LOGGER.error((String)"Failed to save debug dump", (Throwable)var10);
             commandSourceStack.sendFailure(new TranslatableComponent("commands.debug.reportFailed"));
             return 0;
         }
@@ -137,43 +139,42 @@ public class DebugCommand {
     private static int traceFunction(CommandSourceStack commandSourceStack, Collection<CommandFunction> collection) {
         int i = 0;
         MinecraftServer minecraftServer = commandSourceStack.getServer();
-        String string = "debug-trace-" + (new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date()) + ".txt";
+        SimpleDateFormat var10000 = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
+        Date var10001 = new Date();
+        String string = "debug-trace-" + var10000.format(var10001) + ".txt";
 
         try {
             Path path = minecraftServer.getFile("debug").toPath();
             Files.createDirectories(path);
             Writer writer = Files.newBufferedWriter(path.resolve(string), StandardCharsets.UTF_8);
-            Throwable var7 = null;
 
             try {
                 PrintWriter printWriter = new PrintWriter(writer);
 
                 CommandFunction commandFunction;
                 Tracer tracer;
-                for(Iterator var9 = collection.iterator(); var9.hasNext(); i += commandSourceStack.getServer().getFunctions().execute(commandFunction, commandSourceStack.withSource(tracer).withMaximumPermission(2), tracer)) {
-                    commandFunction = (CommandFunction)var9.next();
+                for(Iterator var8 = collection.iterator(); var8.hasNext(); i += commandSourceStack.getServer().getFunctions().execute(commandFunction, commandSourceStack.withSource(tracer).withMaximumPermission(2), tracer)) {
+                    commandFunction = (CommandFunction)var8.next();
                     printWriter.println(commandFunction.getId());
                     tracer = new Tracer(printWriter);
                 }
-            } catch (Throwable var20) {
-                var7 = var20;
-                throw var20;
-            } finally {
+            } catch (Throwable var12) {
                 if (writer != null) {
-                    if (var7 != null) {
-                        try {
-                            writer.close();
-                        } catch (Throwable var19) {
-                            var7.addSuppressed(var19);
-                        }
-                    } else {
+                    try {
                         writer.close();
+                    } catch (Throwable var11) {
+                        var12.addSuppressed(var11);
                     }
                 }
 
+                throw var12;
             }
-        } catch (IOException | UncheckedIOException var22) {
-            LOGGER.warn((String)"Tracing failed", (Throwable)var22);
+
+            if (writer != null) {
+                writer.close();
+            }
+        } catch (IOException | UncheckedIOException var13) {
+            LOGGER.warn((String)"Tracing failed", (Throwable)var13);
             commandSourceStack.sendFailure(new TranslatableComponent("commands.debug.function.traceFailed"));
         }
 
@@ -186,13 +187,13 @@ public class DebugCommand {
         return i;
     }
 
-    static class Tracer implements CommandSource, ServerFunctionManager.TraceCallbacks {
+    private static class Tracer implements CommandSource, ServerFunctionManager.TraceCallbacks {
         public static final int INDENT_OFFSET = 1;
         private final PrintWriter output;
         private int lastIndent;
         private boolean waitingForResult;
 
-        private Tracer(PrintWriter printWriter) {
+        Tracer(PrintWriter printWriter) {
             this.output = printWriter;
         }
 

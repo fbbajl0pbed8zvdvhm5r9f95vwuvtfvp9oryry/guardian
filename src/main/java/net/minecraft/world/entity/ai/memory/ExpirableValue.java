@@ -43,7 +43,8 @@ public class ExpirableValue<T> {
     }
 
     public String toString() {
-        return this.value + (this.canExpire() ? " (ttl: " + this.timeToLive + ")" : "");
+        Object var10000 = this.value;
+        return "" + var10000 + (this.canExpire() ? " (ttl: " + this.timeToLive + ")" : "");
     }
 
     @VisibleForDebug

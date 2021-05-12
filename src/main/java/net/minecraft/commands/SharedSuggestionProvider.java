@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -115,10 +116,12 @@ public interface SharedSuggestionProvider {
     }
 
     static CompletableFuture<Suggestions> suggestResource(Stream<ResourceLocation> stream, SuggestionsBuilder suggestionsBuilder) {
+        Objects.requireNonNull(stream);
         return suggestResource(stream::iterator, suggestionsBuilder);
     }
 
     static <T> CompletableFuture<Suggestions> suggestResource(Stream<T> stream, SuggestionsBuilder suggestionsBuilder, Function<T, ResourceLocation> function, Function<T, Message> function2) {
+        Objects.requireNonNull(stream);
         return suggestResource(stream::iterator, suggestionsBuilder, function, function2);
     }
 
@@ -215,9 +218,11 @@ public interface SharedSuggestionProvider {
 
     static CompletableFuture<Suggestions> suggest(Stream<String> stream, SuggestionsBuilder suggestionsBuilder) {
         String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
-        stream.filter((string2) -> {
+        Stream var10000 = stream.filter((string2) -> {
             return matchesSubStr(string, string2.toLowerCase(Locale.ROOT));
-        }).forEach(suggestionsBuilder::suggest);
+        });
+        Objects.requireNonNull(suggestionsBuilder);
+        var10000.forEach(suggestionsBuilder::suggest);
         return suggestionsBuilder.buildFuture();
     }
 

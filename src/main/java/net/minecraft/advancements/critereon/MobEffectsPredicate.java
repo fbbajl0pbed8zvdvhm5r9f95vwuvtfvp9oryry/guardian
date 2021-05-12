@@ -103,7 +103,7 @@ public class MobEffectsPredicate {
 
             while(var2.hasNext()) {
                 Map.Entry<MobEffect, MobEffectInstancePredicate> entry = (Map.Entry)var2.next();
-                jsonObject.add(Registry.MOB_EFFECT.getKey(entry.getKey()).toString(), ((MobEffectInstancePredicate)entry.getValue()).serializeToJson());
+                jsonObject.add(Registry.MOB_EFFECT.getKey((MobEffect)entry.getKey()).toString(), ((MobEffectInstancePredicate)entry.getValue()).serializeToJson());
             }
 
             return jsonObject;

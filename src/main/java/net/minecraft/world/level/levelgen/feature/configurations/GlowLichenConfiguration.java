@@ -7,6 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -52,7 +53,9 @@ public class GlowLichenConfiguration implements FeatureConfiguration {
         }
 
         if (bl3) {
-            Direction.Plane.HORIZONTAL.forEach(list2::add);
+            Direction.Plane var10000 = Direction.Plane.HORIZONTAL;
+            Objects.requireNonNull(list2);
+            var10000.forEach(list2::add);
         }
 
         this.validDirections = Collections.unmodifiableList(list2);

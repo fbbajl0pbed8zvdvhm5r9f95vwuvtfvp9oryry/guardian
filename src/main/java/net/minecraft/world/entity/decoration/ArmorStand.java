@@ -794,6 +794,10 @@ public class ArmorStand extends LivingEntity {
         return new ItemStack(Items.ARMOR_STAND);
     }
 
+    public boolean canBeSeenByAnyone() {
+        return !this.isInvisible() && !this.isMarker();
+    }
+
     static {
         BABY_DIMENSIONS = EntityType.ARMOR_STAND.getDimensions().scale(0.5F);
         DATA_CLIENT_FLAGS = SynchedEntityData.defineId(ArmorStand.class, EntityDataSerializers.BYTE);

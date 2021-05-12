@@ -61,8 +61,7 @@ public class Beardifier {
                             structurePiece = (StructurePiece)var5.next();
                         } while(!structurePiece.isCloseToChunk(chunkPos, 12));
 
-                        if (structurePiece instanceof PoolElementStructurePiece) {
-                            PoolElementStructurePiece poolElementStructurePiece = (PoolElementStructurePiece)structurePiece;
+                        if (structurePiece instanceof PoolElementStructurePiece poolElementStructurePiece) {
                             StructureTemplatePool.Projection projection = poolElementStructurePiece.getElement().getProjection();
                             if (projection == StructureTemplatePool.Projection.RIGID) {
                                 this.rigids.add(poolElementStructurePiece);

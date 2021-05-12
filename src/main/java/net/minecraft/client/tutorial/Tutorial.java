@@ -103,9 +103,7 @@ public class Tutorial {
     }
 
     public void tick() {
-        this.timedToasts.removeIf((object) -> {
-            return ((TimedToast)object).updateProgress();
-        });
+        this.timedToasts.removeIf(TimedToast::updateProgress);
         if (this.instance != null) {
             if (this.minecraft.level != null) {
                 this.instance.tick();
@@ -149,12 +147,12 @@ public class Tutorial {
     }
 
     @Environment(EnvType.CLIENT)
-    static final class TimedToast {
-        private final TutorialToast toast;
+    private static final class TimedToast {
+        final TutorialToast toast;
         private final int durationTicks;
         private int progress;
 
-        private TimedToast(TutorialToast tutorialToast, int i) {
+        TimedToast(TutorialToast tutorialToast, int i) {
             this.toast = tutorialToast;
             this.durationTicks = i;
         }

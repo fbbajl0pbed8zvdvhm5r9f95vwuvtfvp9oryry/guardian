@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -42,7 +43,7 @@ public class ScoreHolderArgument implements ArgumentType<Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "*", "@e");
     private static final SimpleCommandExceptionType ERROR_NO_RESULTS = new SimpleCommandExceptionType(new TranslatableComponent("argument.scoreHolder.empty"));
     private static final byte FLAG_MULTIPLE = 1;
-    private final boolean multiple;
+    final boolean multiple;
 
     public ScoreHolderArgument(boolean bl) {
         this.multiple = bl;
@@ -58,7 +59,7 @@ public class ScoreHolderArgument implements ArgumentType<Result> {
 
     public static Collection<String> getNamesWithDefaultWildcard(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         ServerScoreboard var10002 = ((CommandSourceStack)commandContext.getSource()).getServer().getScoreboard();
-        var10002.getClass();
+        Objects.requireNonNull(var10002);
         return getNames(commandContext, string, var10002::getTrackedPlayers);
     }
 
@@ -118,25 +119,9 @@ public class ScoreHolderArgument implements ArgumentType<Result> {
         return EXAMPLES;
     }
 
-    public static class Serializer implements ArgumentSerializer<ScoreHolderArgument> {
-        public void serializeToNetwork(ScoreHolderArgument scoreHolderArgument, FriendlyByteBuf friendlyByteBuf) {
-            byte b = 0;
-            if (scoreHolderArgument.multiple) {
-                b = (byte)(b | 1);
-            }
-
-            friendlyByteBuf.writeByte(b);
-        }
-
-        public ScoreHolderArgument deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            byte b = friendlyByteBuf.readByte();
-            boolean bl = (b & 1) != 0;
-            return new ScoreHolderArgument(bl);
-        }
-
-        public void serializeToJson(ScoreHolderArgument scoreHolderArgument, JsonObject jsonObject) {
-            jsonObject.addProperty("amount", scoreHolderArgument.multiple ? "multiple" : "single");
-        }
+    @FunctionalInterface
+    public interface Result {
+        Collection<String> getNames(CommandSourceStack var1, Supplier<Collection<String>> var2) throws CommandSyntaxException;
     }
 
     public static class SelectorResult implements Result {
@@ -164,9 +149,25 @@ public class ScoreHolderArgument implements ArgumentType<Result> {
         }
     }
 
-    @FunctionalInterface
-    public interface Result {
-        Collection<String> getNames(CommandSourceStack var1, Supplier<Collection<String>> var2) throws CommandSyntaxException;
+    public static class Serializer implements ArgumentSerializer<ScoreHolderArgument> {
+        public void serializeToNetwork(ScoreHolderArgument scoreHolderArgument, FriendlyByteBuf friendlyByteBuf) {
+            byte b = 0;
+            if (scoreHolderArgument.multiple) {
+                b = (byte)(b | 1);
+            }
+
+            friendlyByteBuf.writeByte(b);
+        }
+
+        public ScoreHolderArgument deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
+            byte b = friendlyByteBuf.readByte();
+            boolean bl = (b & 1) != 0;
+            return new ScoreHolderArgument(bl);
+        }
+
+        public void serializeToJson(ScoreHolderArgument scoreHolderArgument, JsonObject jsonObject) {
+            jsonObject.addProperty("amount", scoreHolderArgument.multiple ? "multiple" : "single");
+        }
     }
 }
 

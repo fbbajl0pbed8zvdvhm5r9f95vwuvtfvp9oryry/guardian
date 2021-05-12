@@ -31,7 +31,7 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class RegistryAccess {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Map<ResourceKey<? extends Registry<?>>, RegistryData<?>> REGISTRIES = (Map)Util.make(() -> {
+    static final Map<ResourceKey<? extends Registry<?>>, RegistryData<?>> REGISTRIES = (Map)Util.make(() -> {
         ImmutableMap.Builder<ResourceKey<? extends Registry<?>>, RegistryData<?>> builder = ImmutableMap.builder();
         put(builder, Registry.DIMENSION_TYPE_REGISTRY, DimensionType.DIRECT_CODEC, DimensionType.DIRECT_CODEC);
         put(builder, Registry.BIOME_REGISTRY, Biome.DIRECT_CODEC, Biome.NETWORK_CODEC);
@@ -153,59 +153,7 @@ public abstract class RegistryAccess {
         });
     }
 
-    public static final class RegistryHolder extends RegistryAccess {
-        public static final Codec<RegistryHolder> NETWORK_CODEC = makeNetworkCodec();
-        private final Map<? extends ResourceKey<? extends Registry<?>>, ? extends MappedRegistry<?>> registries;
-
-        private static <E> Codec<RegistryHolder> makeNetworkCodec() {
-            Codec<ResourceKey<? extends Registry<E>>> codec = ResourceLocation.CODEC.xmap(ResourceKey::createRegistryKey, ResourceKey::location);
-            Codec<MappedRegistry<E>> codec2 = codec.partialDispatch("type", (mappedRegistry) -> {
-                return DataResult.success(mappedRegistry.key());
-            }, (resourceKey) -> {
-                return getNetworkCodec(resourceKey).map((codec) -> {
-                    return MappedRegistry.networkCodec(resourceKey, Lifecycle.experimental(), codec);
-                });
-            });
-            UnboundedMapCodec<? extends ResourceKey<? extends Registry<?>>, ? extends MappedRegistry<?>> unboundedMapCodec = Codec.unboundedMap(codec, codec2);
-            return captureMap(unboundedMapCodec);
-        }
-
-        private static <K extends ResourceKey<? extends Registry<?>>, V extends MappedRegistry<?>> Codec<RegistryHolder> captureMap(UnboundedMapCodec<K, V> unboundedMapCodec) {
-            return unboundedMapCodec.xmap(RegistryHolder::new, (registryHolder) -> {
-                return (ImmutableMap)registryHolder.registries.entrySet().stream().filter((entry) -> {
-                    return ((RegistryData)RegistryAccess.REGISTRIES.get(entry.getKey())).sendToClient();
-                }).collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, Map.Entry::getValue));
-            });
-        }
-
-        private static <E> DataResult<? extends Codec<E>> getNetworkCodec(ResourceKey<? extends Registry<E>> resourceKey) {
-            return (DataResult)Optional.ofNullable(RegistryAccess.REGISTRIES.get(resourceKey)).map((registryData) -> {
-                return registryData.networkCodec();
-            }).map(DataResult::success).orElseGet(() -> {
-                return DataResult.error("Unknown or not serializable registry: " + resourceKey);
-            });
-        }
-
-        public RegistryHolder() {
-            this((Map)RegistryAccess.REGISTRIES.keySet().stream().collect(Collectors.toMap(Function.identity(), RegistryHolder::createRegistry)));
-        }
-
-        private RegistryHolder(Map<? extends ResourceKey<? extends Registry<?>>, ? extends MappedRegistry<?>> map) {
-            this.registries = map;
-        }
-
-        private static <E> MappedRegistry<?> createRegistry(ResourceKey<? extends Registry<?>> resourceKey) {
-            return new MappedRegistry(resourceKey, Lifecycle.stable());
-        }
-
-        public <E> Optional<WritableRegistry<E>> ownedRegistry(ResourceKey<? extends Registry<? extends E>> resourceKey) {
-            return Optional.ofNullable(this.registries.get(resourceKey)).map((mappedRegistry) -> {
-                return mappedRegistry;
-            });
-        }
-    }
-
-    static final class RegistryData<E> {
+    private static final class RegistryData<E> {
         private final ResourceKey<? extends Registry<E>> key;
         private final Codec<E> codec;
         @Nullable
@@ -232,6 +180,58 @@ public abstract class RegistryAccess {
 
         public boolean sendToClient() {
             return this.networkCodec != null;
+        }
+    }
+
+    public static final class RegistryHolder extends RegistryAccess {
+        public static final Codec<RegistryHolder> NETWORK_CODEC = makeNetworkCodec();
+        private final Map<? extends ResourceKey<? extends Registry<?>>, ? extends MappedRegistry<?>> registries;
+
+        private static <E> Codec<RegistryHolder> makeNetworkCodec() {
+            Codec<ResourceKey<? extends Registry<E>>> codec = ResourceLocation.CODEC.xmap(ResourceKey::createRegistryKey, ResourceKey::location);
+            Codec<MappedRegistry<E>> codec2 = codec.partialDispatch("type", (mappedRegistry) -> {
+                return DataResult.success(mappedRegistry.key());
+            }, (resourceKey) -> {
+                return getNetworkCodec(resourceKey).map((codec) -> {
+                    return MappedRegistry.networkCodec(resourceKey, Lifecycle.experimental(), codec);
+                });
+            });
+            UnboundedMapCodec<? extends ResourceKey<? extends Registry<?>>, ? extends MappedRegistry<?>> unboundedMapCodec = Codec.unboundedMap(codec, codec2);
+            return captureMap(unboundedMapCodec);
+        }
+
+        private static <K extends ResourceKey<? extends Registry<?>>, V extends MappedRegistry<?>> Codec<RegistryHolder> captureMap(UnboundedMapCodec<K, V> unboundedMapCodec) {
+            return unboundedMapCodec.xmap(RegistryHolder::new, (registryHolder) -> {
+                return (Map)registryHolder.registries.entrySet().stream().filter((entry) -> {
+                    return ((RegistryData)RegistryAccess.REGISTRIES.get(entry.getKey())).sendToClient();
+                }).collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, Map.Entry::getValue));
+            });
+        }
+
+        private static <E> DataResult<? extends Codec<E>> getNetworkCodec(ResourceKey<? extends Registry<E>> resourceKey) {
+            return (DataResult)Optional.ofNullable((RegistryData)RegistryAccess.REGISTRIES.get(resourceKey)).map((registryData) -> {
+                return registryData.networkCodec();
+            }).map(DataResult::success).orElseGet(() -> {
+                return DataResult.error("Unknown or not serializable registry: " + resourceKey);
+            });
+        }
+
+        public RegistryHolder() {
+            this((Map)RegistryAccess.REGISTRIES.keySet().stream().collect(Collectors.toMap(Function.identity(), RegistryHolder::createRegistry)));
+        }
+
+        private RegistryHolder(Map<? extends ResourceKey<? extends Registry<?>>, ? extends MappedRegistry<?>> map) {
+            this.registries = map;
+        }
+
+        private static <E> MappedRegistry<?> createRegistry(ResourceKey<? extends Registry<?>> resourceKey) {
+            return new MappedRegistry(resourceKey, Lifecycle.stable());
+        }
+
+        public <E> Optional<WritableRegistry<E>> ownedRegistry(ResourceKey<? extends Registry<? extends E>> resourceKey) {
+            return Optional.ofNullable((MappedRegistry)this.registries.get(resourceKey)).map((mappedRegistry) -> {
+                return mappedRegistry;
+            });
         }
     }
 }

@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.util;
 
 import com.google.common.annotations.VisibleForTesting;
+import java.util.Objects;
 import java.util.Random;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -75,7 +76,7 @@ public class RandomPos {
 
     @Nullable
     public static Vec3 generateRandomPos(PathfinderMob pathfinderMob, Supplier<BlockPos> supplier) {
-        pathfinderMob.getClass();
+        Objects.requireNonNull(pathfinderMob);
         return generateRandomPos(supplier, pathfinderMob::getWalkTargetValue);
     }
 

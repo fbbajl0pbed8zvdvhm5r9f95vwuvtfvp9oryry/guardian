@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.ai.util;
 
+import java.util.Objects;
 import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -9,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 public class LandRandomPos {
     @Nullable
     public static Vec3 getPos(PathfinderMob pathfinderMob, int i, int j) {
-        pathfinderMob.getClass();
+        Objects.requireNonNull(pathfinderMob);
         return getPos(pathfinderMob, i, j, pathfinderMob::getWalkTargetValue);
     }
 

@@ -51,7 +51,8 @@ public class AssetIndex {
                     String string2 = (String)entry.getKey();
                     String[] strings = string2.split("/", 2);
                     String string3 = GsonHelper.getAsString(jsonObject3, "hash");
-                    File file4 = new File(file2, string3.substring(0, 2) + "/" + string3);
+                    String var10003 = string3.substring(0, 2);
+                    File file4 = new File(file2, var10003 + "/" + string3);
                     if (strings.length == 1) {
                         this.rootFiles.put(strings[0], file4);
                     } else {

@@ -46,9 +46,10 @@ public abstract class TagsProvider<T> implements DataProvider {
             List<Tag.BuilderEntry> list = (List)builder.getEntries().filter((builderEntry) -> {
                 Tag.Entry var10000 = builderEntry.getEntry();
                 Registry var10001 = this.registry;
+                Objects.requireNonNull(var10001);
                 Predicate var2 = var10001::containsKey;
                 Map var10002 = this.builders;
-                var10002.getClass();
+                Objects.requireNonNull(var10002);
                 return !var10000.verifyIfPresent(var2, var10002::containsKey);
             }).collect(Collectors.toList());
             if (!list.isEmpty()) {
@@ -63,32 +64,29 @@ public abstract class TagsProvider<T> implements DataProvider {
                     if (!Objects.equals(hashCache.getHash(path), string2) || !Files.exists(path, new LinkOption[0])) {
                         Files.createDirectories(path.getParent());
                         BufferedWriter bufferedWriter = Files.newBufferedWriter(path);
-                        Throwable var10 = null;
 
                         try {
                             bufferedWriter.write(string);
-                        } catch (Throwable var20) {
-                            var10 = var20;
-                            throw var20;
-                        } finally {
+                        } catch (Throwable var13) {
                             if (bufferedWriter != null) {
-                                if (var10 != null) {
-                                    try {
-                                        bufferedWriter.close();
-                                    } catch (Throwable var19) {
-                                        var10.addSuppressed(var19);
-                                    }
-                                } else {
+                                try {
                                     bufferedWriter.close();
+                                } catch (Throwable var12) {
+                                    var13.addSuppressed(var12);
                                 }
                             }
 
+                            throw var13;
+                        }
+
+                        if (bufferedWriter != null) {
+                            bufferedWriter.close();
                         }
                     }
 
                     hashCache.putNew(path, string2);
-                } catch (IOException var22) {
-                    LOGGER.error((String)"Couldn't save tags to {}", (Object)path, (Object)var22);
+                } catch (IOException var14) {
+                    LOGGER.error((String)"Couldn't save tags to {}", (Object)path, (Object)var14);
                 }
 
             }
@@ -108,12 +106,12 @@ public abstract class TagsProvider<T> implements DataProvider {
         });
     }
 
-    public static class TagAppender<T> {
+    protected static class TagAppender<T> {
         private final Tag.Builder builder;
         private final Registry<T> registry;
         private final String source;
 
-        private TagAppender(Tag.Builder builder, Registry<T> registry, String string) {
+        TagAppender(Tag.Builder builder, Registry<T> registry, String string) {
             this.builder = builder;
             this.registry = registry;
             this.source = string;
@@ -143,7 +141,7 @@ public abstract class TagsProvider<T> implements DataProvider {
         public final TagAppender<T> add(T... objects) {
             Stream var10000 = Stream.of(objects);
             Registry var10001 = this.registry;
-            var10001.getClass();
+            Objects.requireNonNull(var10001);
             var10000.map(var10001::getKey).forEach((resourceLocation) -> {
                 this.builder.addElement(resourceLocation, this.source);
             });

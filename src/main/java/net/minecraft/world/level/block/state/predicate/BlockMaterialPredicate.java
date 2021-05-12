@@ -9,7 +9,7 @@ public class BlockMaterialPredicate implements Predicate<BlockState> {
     private static final BlockMaterialPredicate AIR;
     private final Material material;
 
-    private BlockMaterialPredicate(Material material) {
+    BlockMaterialPredicate(Material material) {
         this.material = material;
     }
 

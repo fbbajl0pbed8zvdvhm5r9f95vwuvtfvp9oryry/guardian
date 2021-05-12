@@ -19,7 +19,7 @@ public abstract class TreeDecorator {
     public abstract void place(LevelSimulatedReader var1, BiConsumer<BlockPos, BlockState> var2, Random var3, List<BlockPos> var4, List<BlockPos> var5);
 
     protected static void placeVine(BiConsumer<BlockPos, BlockState> biConsumer, BlockPos blockPos, BooleanProperty booleanProperty) {
-        biConsumer.accept(blockPos, Blocks.VINE.defaultBlockState().setValue(booleanProperty, true));
+        biConsumer.accept(blockPos, (BlockState)Blocks.VINE.defaultBlockState().setValue(booleanProperty, true));
     }
 
     static {

@@ -37,7 +37,8 @@ public class VertexFormat {
     }
 
     public String toString() {
-        return "format: " + this.elementMapping.size() + " elements: " + (String)this.elementMapping.entrySet().stream().map(Object::toString).collect(Collectors.joining(" "));
+        int var10000 = this.elementMapping.size();
+        return "format: " + var10000 + " elements: " + (String)this.elementMapping.entrySet().stream().map(Object::toString).collect(Collectors.joining(" "));
     }
 
     public int getIntegerSize() {

@@ -7,7 +7,7 @@ public abstract class ReentrantBlockableEventLoop<R extends Runnable> extends Bl
         super(string);
     }
 
-    protected boolean scheduleExecutables() {
+    public boolean scheduleExecutables() {
         return this.runningTask() || super.scheduleExecutables();
     }
 
@@ -15,7 +15,7 @@ public abstract class ReentrantBlockableEventLoop<R extends Runnable> extends Bl
         return this.reentrantCount != 0;
     }
 
-    protected void doRunTask(R runnable) {
+    public void doRunTask(R runnable) {
         ++this.reentrantCount;
 
         try {

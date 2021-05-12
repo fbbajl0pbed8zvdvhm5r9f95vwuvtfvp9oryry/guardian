@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 
 @Environment(EnvType.CLIENT)
 public class GameModeSwitcherScreen extends Screen {
-    private static final ResourceLocation GAMEMODE_SWITCHER_LOCATION = new ResourceLocation("textures/gui/container/gamemode_switcher.png");
+    static final ResourceLocation GAMEMODE_SWITCHER_LOCATION = new ResourceLocation("textures/gui/container/gamemode_switcher.png");
     private static final int SPRITE_SHEET_WIDTH = 128;
     private static final int SPRITE_SHEET_HEIGHT = 128;
     private static final int SLOT_AREA = 26;
@@ -151,8 +151,69 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
+    private static enum GameModeIcon {
+        CREATIVE(new TranslatableComponent("gameMode.creative"), "/gamemode creative", new ItemStack(Blocks.GRASS_BLOCK)),
+        SURVIVAL(new TranslatableComponent("gameMode.survival"), "/gamemode survival", new ItemStack(Items.IRON_SWORD)),
+        ADVENTURE(new TranslatableComponent("gameMode.adventure"), "/gamemode adventure", new ItemStack(Items.MAP)),
+        SPECTATOR(new TranslatableComponent("gameMode.spectator"), "/gamemode spectator", new ItemStack(Items.ENDER_EYE));
+
+        protected static final GameModeIcon[] VALUES = values();
+        private static final int ICON_AREA = 16;
+        protected static final int ICON_TOP_LEFT = 5;
+        final Component name;
+        final String command;
+        final ItemStack renderStack;
+
+        private GameModeIcon(Component component, String string, ItemStack itemStack) {
+            this.name = component;
+            this.command = string;
+            this.renderStack = itemStack;
+        }
+
+        void drawIcon(ItemRenderer itemRenderer, int i, int j) {
+            itemRenderer.renderAndDecorateItem(this.renderStack, i, j);
+        }
+
+        Component getName() {
+            return this.name;
+        }
+
+        String getCommand() {
+            return this.command;
+        }
+
+        Optional<GameModeIcon> getNext() {
+            switch (this) {
+                case CREATIVE:
+                    return Optional.of(SURVIVAL);
+                case SURVIVAL:
+                    return Optional.of(ADVENTURE);
+                case ADVENTURE:
+                    return Optional.of(SPECTATOR);
+                default:
+                    return Optional.of(CREATIVE);
+            }
+        }
+
+        static Optional<GameModeIcon> getFromGameType(GameType gameType) {
+            switch (gameType) {
+                case SPECTATOR:
+                    return Optional.of(SPECTATOR);
+                case SURVIVAL:
+                    return Optional.of(SURVIVAL);
+                case CREATIVE:
+                    return Optional.of(CREATIVE);
+                case ADVENTURE:
+                    return Optional.of(ADVENTURE);
+                default:
+                    return Optional.empty();
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public class GameModeSlot extends AbstractWidget {
-        private final GameModeIcon icon;
+        final GameModeIcon icon;
         private boolean isSelected;
 
         public GameModeSlot(GameModeIcon gameModeIcon, int i, int j) {
@@ -195,67 +256,6 @@ public class GameModeSwitcherScreen extends Screen {
             poseStack.translate((double)this.x, (double)this.y, 0.0);
             blit(poseStack, 0, 0, 26.0F, 75.0F, 26, 26, 128, 128);
             poseStack.popPose();
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static enum GameModeIcon {
-        CREATIVE(new TranslatableComponent("gameMode.creative"), "/gamemode creative", new ItemStack(Blocks.GRASS_BLOCK)),
-        SURVIVAL(new TranslatableComponent("gameMode.survival"), "/gamemode survival", new ItemStack(Items.IRON_SWORD)),
-        ADVENTURE(new TranslatableComponent("gameMode.adventure"), "/gamemode adventure", new ItemStack(Items.MAP)),
-        SPECTATOR(new TranslatableComponent("gameMode.spectator"), "/gamemode spectator", new ItemStack(Items.ENDER_EYE));
-
-        protected static final GameModeIcon[] VALUES = values();
-        private static final int ICON_AREA = 16;
-        protected static final int ICON_TOP_LEFT = 5;
-        final Component name;
-        final String command;
-        final ItemStack renderStack;
-
-        private GameModeIcon(Component component, String string, ItemStack itemStack) {
-            this.name = component;
-            this.command = string;
-            this.renderStack = itemStack;
-        }
-
-        private void drawIcon(ItemRenderer itemRenderer, int i, int j) {
-            itemRenderer.renderAndDecorateItem(this.renderStack, i, j);
-        }
-
-        private Component getName() {
-            return this.name;
-        }
-
-        private String getCommand() {
-            return this.command;
-        }
-
-        private Optional<GameModeIcon> getNext() {
-            switch (this) {
-                case CREATIVE:
-                    return Optional.of(SURVIVAL);
-                case SURVIVAL:
-                    return Optional.of(ADVENTURE);
-                case ADVENTURE:
-                    return Optional.of(SPECTATOR);
-                default:
-                    return Optional.of(CREATIVE);
-            }
-        }
-
-        private static Optional<GameModeIcon> getFromGameType(GameType gameType) {
-            switch (gameType) {
-                case SPECTATOR:
-                    return Optional.of(SPECTATOR);
-                case SURVIVAL:
-                    return Optional.of(SURVIVAL);
-                case CREATIVE:
-                    return Optional.of(CREATIVE);
-                case ADVENTURE:
-                    return Optional.of(ADVENTURE);
-                default:
-                    return Optional.empty();
-            }
         }
     }
 }

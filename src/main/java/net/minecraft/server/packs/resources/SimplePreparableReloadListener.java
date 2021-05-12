@@ -1,5 +1,6 @@
 package net.minecraft.server.packs.resources;
 
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -9,7 +10,7 @@ public abstract class SimplePreparableReloadListener<T> implements PreparableRel
         CompletableFuture var10000 = CompletableFuture.supplyAsync(() -> {
             return this.prepare(resourceManager, profilerFiller);
         }, executor);
-        preparationBarrier.getClass();
+        Objects.requireNonNull(preparationBarrier);
         return var10000.thenCompose(preparationBarrier::wait).thenAcceptAsync((object) -> {
             this.apply(object, resourceManager, profilerFiller2);
         }, executor2);

@@ -82,7 +82,7 @@ public class EntitySectionStorage<T extends EntityAccess> {
     public Stream<EntitySection<T>> getExistingSectionsInChunk(long l) {
         LongStream var10000 = this.getExistingSectionPositionsInChunk(l);
         Long2ObjectMap var10001 = this.sections;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         return var10000.mapToObj(var10001::get).filter(Objects::nonNull);
     }
 

@@ -14,20 +14,20 @@ public class Snooper {
     private static final String POLL_HOST = "http://snoop.minecraft.net/";
     private static final long DATA_SEND_FREQUENCY = 900000L;
     private static final int SNOOPER_VERSION = 2;
-    private final Map<String, Object> fixedData = Maps.newHashMap();
-    private final Map<String, Object> dynamicData = Maps.newHashMap();
-    private final String token = UUID.randomUUID().toString();
-    private final URL url;
-    private final SnooperPopulator populator;
+    final Map<String, Object> fixedData = Maps.newHashMap();
+    final Map<String, Object> dynamicData = Maps.newHashMap();
+    final String token = UUID.randomUUID().toString();
+    final URL url;
+    final SnooperPopulator populator;
     private final Timer timer = new Timer("Snooper Timer", true);
-    private final Object lock = new Object();
+    final Object lock = new Object();
     private final long startupTime;
     private boolean started;
-    private int count;
+    int count;
 
     public Snooper(String string, SnooperPopulator snooperPopulator, long l) {
         try {
-            this.url = new URL("http://snoop.minecraft.net/" + string + "?version=" + 2);
+            this.url = new URL("http://snoop.minecraft.net/" + string + "?version=2");
         } catch (MalformedURLException var6) {
             throw new IllegalArgumentException();
         }
@@ -57,11 +57,10 @@ public class Snooper {
     private void setJvmArgs() {
         int[] is = new int[]{0};
         Util.getVmArguments().forEach((string) -> {
-            StringBuilder var10001 = (new StringBuilder()).append("jvm_arg[");
-            int var10005 = is[0];
-            int var10002 = is[0];
-            is[0] = var10005 + 1;
-            this.setDynamicData(var10001.append(var10002).append("]").toString(), string);
+            int var10004 = is[0];
+            int var10001 = is[0];
+            is[0] = var10004 + 1;
+            this.setDynamicData("jvm_arg[" + var10001 + "]", string);
         });
         this.setDynamicData("jvm_args", is[0]);
     }
@@ -95,14 +94,14 @@ public class Snooper {
             Map.Entry entry2;
             while(var3.hasNext()) {
                 entry2 = (Map.Entry)var3.next();
-                map.put(entry2.getKey(), entry2.getValue().toString());
+                map.put((String)entry2.getKey(), entry2.getValue().toString());
             }
 
             var3 = this.dynamicData.entrySet().iterator();
 
             while(var3.hasNext()) {
                 entry2 = (Map.Entry)var3.next();
-                map.put(entry2.getKey(), entry2.getValue().toString());
+                map.put((String)entry2.getKey(), entry2.getValue().toString());
             }
 
             return map;

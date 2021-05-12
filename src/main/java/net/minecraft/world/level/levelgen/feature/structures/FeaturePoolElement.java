@@ -75,7 +75,8 @@ public class FeaturePoolElement extends StructurePoolElement {
     }
 
     public String toString() {
-        return "Feature[" + Registry.FEATURE.getKey(((ConfiguredFeature)this.feature.get()).feature()) + "]";
+        Registry var10000 = Registry.FEATURE;
+        return "Feature[" + var10000.getKey(((ConfiguredFeature)this.feature.get()).feature()) + "]";
     }
 }
 

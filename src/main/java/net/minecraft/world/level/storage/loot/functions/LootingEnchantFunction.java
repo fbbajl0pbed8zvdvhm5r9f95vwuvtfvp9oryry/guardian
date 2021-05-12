@@ -19,10 +19,10 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 
 public class LootingEnchantFunction extends LootItemConditionalFunction {
     public static final int NO_LIMIT = 0;
-    private final NumberProvider value;
-    private final int limit;
+    final NumberProvider value;
+    final int limit;
 
-    private LootingEnchantFunction(LootItemCondition[] lootItemConditions, NumberProvider numberProvider, int i) {
+    LootingEnchantFunction(LootItemCondition[] lootItemConditions, NumberProvider numberProvider, int i) {
         super(lootItemConditions);
         this.value = numberProvider;
         this.limit = i;
@@ -36,7 +36,7 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
         return Sets.union(ImmutableSet.of(LootContextParams.KILLER_ENTITY), this.value.getReferencedContextParams());
     }
 
-    private boolean hasLimit() {
+    boolean hasLimit() {
         return this.limit > 0;
     }
 
@@ -62,22 +62,6 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
         return new Builder(numberProvider);
     }
 
-    public static class Serializer extends LootItemConditionalFunction.Serializer<LootingEnchantFunction> {
-        public void serialize(JsonObject jsonObject, LootingEnchantFunction lootingEnchantFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, (LootItemConditionalFunction)lootingEnchantFunction, jsonSerializationContext);
-            jsonObject.add("count", jsonSerializationContext.serialize(lootingEnchantFunction.value));
-            if (lootingEnchantFunction.hasLimit()) {
-                jsonObject.add("limit", jsonSerializationContext.serialize(lootingEnchantFunction.limit));
-            }
-
-        }
-
-        public LootingEnchantFunction deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
-            int i = GsonHelper.getAsInt(jsonObject, "limit", 0);
-            return new LootingEnchantFunction(lootItemConditions, (NumberProvider)GsonHelper.getAsObject(jsonObject, "count", jsonDeserializationContext, NumberProvider.class), i);
-        }
-    }
-
     public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
         private final NumberProvider count;
         private int limit = 0;
@@ -97,6 +81,22 @@ public class LootingEnchantFunction extends LootItemConditionalFunction {
 
         public LootItemFunction build() {
             return new LootingEnchantFunction(this.getConditions(), this.count, this.limit);
+        }
+    }
+
+    public static class Serializer extends LootItemConditionalFunction.Serializer<LootingEnchantFunction> {
+        public void serialize(JsonObject jsonObject, LootingEnchantFunction lootingEnchantFunction, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, (LootItemConditionalFunction)lootingEnchantFunction, jsonSerializationContext);
+            jsonObject.add("count", jsonSerializationContext.serialize(lootingEnchantFunction.value));
+            if (lootingEnchantFunction.hasLimit()) {
+                jsonObject.add("limit", jsonSerializationContext.serialize(lootingEnchantFunction.limit));
+            }
+
+        }
+
+        public LootingEnchantFunction deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
+            int i = GsonHelper.getAsInt(jsonObject, "limit", 0);
+            return new LootingEnchantFunction(lootItemConditions, (NumberProvider)GsonHelper.getAsObject(jsonObject, "count", jsonDeserializationContext, NumberProvider.class), i);
         }
     }
 }

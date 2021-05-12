@@ -107,8 +107,8 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
                             }
 
                             BlockState blockState = (BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.defaultBlockState().setValue(UP, boolean_)).setValue(EAST_WALL, wallSide)).setValue(WEST_WALL, wallSide3)).setValue(NORTH_WALL, wallSide2)).setValue(SOUTH_WALL, wallSide4);
-                            builder.put(blockState.setValue(WATERLOGGED, false), voxelShape10);
-                            builder.put(blockState.setValue(WATERLOGGED, true), voxelShape10);
+                            builder.put((BlockState)blockState.setValue(WATERLOGGED, false), voxelShape10);
+                            builder.put((BlockState)blockState.setValue(WATERLOGGED, true), voxelShape10);
                         }
                     }
                 }
@@ -257,11 +257,11 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
     public BlockState rotate(BlockState blockState, Rotation rotation) {
         switch (rotation) {
             case CLOCKWISE_180:
-                return (BlockState)((BlockState)((BlockState)((BlockState)blockState.setValue(NORTH_WALL, blockState.getValue(SOUTH_WALL))).setValue(EAST_WALL, blockState.getValue(WEST_WALL))).setValue(SOUTH_WALL, blockState.getValue(NORTH_WALL))).setValue(WEST_WALL, blockState.getValue(EAST_WALL));
+                return (BlockState)((BlockState)((BlockState)((BlockState)blockState.setValue(NORTH_WALL, (WallSide)blockState.getValue(SOUTH_WALL))).setValue(EAST_WALL, (WallSide)blockState.getValue(WEST_WALL))).setValue(SOUTH_WALL, (WallSide)blockState.getValue(NORTH_WALL))).setValue(WEST_WALL, (WallSide)blockState.getValue(EAST_WALL));
             case COUNTERCLOCKWISE_90:
-                return (BlockState)((BlockState)((BlockState)((BlockState)blockState.setValue(NORTH_WALL, blockState.getValue(EAST_WALL))).setValue(EAST_WALL, blockState.getValue(SOUTH_WALL))).setValue(SOUTH_WALL, blockState.getValue(WEST_WALL))).setValue(WEST_WALL, blockState.getValue(NORTH_WALL));
+                return (BlockState)((BlockState)((BlockState)((BlockState)blockState.setValue(NORTH_WALL, (WallSide)blockState.getValue(EAST_WALL))).setValue(EAST_WALL, (WallSide)blockState.getValue(SOUTH_WALL))).setValue(SOUTH_WALL, (WallSide)blockState.getValue(WEST_WALL))).setValue(WEST_WALL, (WallSide)blockState.getValue(NORTH_WALL));
             case CLOCKWISE_90:
-                return (BlockState)((BlockState)((BlockState)((BlockState)blockState.setValue(NORTH_WALL, blockState.getValue(WEST_WALL))).setValue(EAST_WALL, blockState.getValue(NORTH_WALL))).setValue(SOUTH_WALL, blockState.getValue(EAST_WALL))).setValue(WEST_WALL, blockState.getValue(SOUTH_WALL));
+                return (BlockState)((BlockState)((BlockState)((BlockState)blockState.setValue(NORTH_WALL, (WallSide)blockState.getValue(WEST_WALL))).setValue(EAST_WALL, (WallSide)blockState.getValue(NORTH_WALL))).setValue(SOUTH_WALL, (WallSide)blockState.getValue(EAST_WALL))).setValue(WEST_WALL, (WallSide)blockState.getValue(SOUTH_WALL));
             default:
                 return blockState;
         }
@@ -270,9 +270,9 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
     public BlockState mirror(BlockState blockState, Mirror mirror) {
         switch (mirror) {
             case LEFT_RIGHT:
-                return (BlockState)((BlockState)blockState.setValue(NORTH_WALL, blockState.getValue(SOUTH_WALL))).setValue(SOUTH_WALL, blockState.getValue(NORTH_WALL));
+                return (BlockState)((BlockState)blockState.setValue(NORTH_WALL, (WallSide)blockState.getValue(SOUTH_WALL))).setValue(SOUTH_WALL, (WallSide)blockState.getValue(NORTH_WALL));
             case FRONT_BACK:
-                return (BlockState)((BlockState)blockState.setValue(EAST_WALL, blockState.getValue(WEST_WALL))).setValue(WEST_WALL, blockState.getValue(EAST_WALL));
+                return (BlockState)((BlockState)blockState.setValue(EAST_WALL, (WallSide)blockState.getValue(WEST_WALL))).setValue(WEST_WALL, (WallSide)blockState.getValue(EAST_WALL));
             default:
                 return super.mirror(blockState, mirror);
         }

@@ -58,10 +58,10 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     public static final int BURN_TIME_STANDARD = 200;
     public static final int BURN_COOL_SPEED = 2;
     protected NonNullList<ItemStack> items;
-    private int litTime;
-    private int litDuration;
-    private int cookingProgress;
-    private int cookingTotalTime;
+    int litTime;
+    int litDuration;
+    int cookingProgress;
+    int cookingTotalTime;
     protected final ContainerData dataAccess;
     private final Object2IntOpenHashMap<ResourceLocation> recipesUsed;
     private final RecipeType<? extends AbstractCookingRecipe> recipeType;
@@ -248,7 +248,11 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         }
 
         ItemStack itemStack = (ItemStack)abstractFurnaceBlockEntity.items.get(1);
-        if (abstractFurnaceBlockEntity.isLit() || !itemStack.isEmpty() && !((ItemStack)abstractFurnaceBlockEntity.items.get(0)).isEmpty()) {
+        if (!abstractFurnaceBlockEntity.isLit() && (itemStack.isEmpty() || ((ItemStack)abstractFurnaceBlockEntity.items.get(0)).isEmpty())) {
+            if (!abstractFurnaceBlockEntity.isLit() && abstractFurnaceBlockEntity.cookingProgress > 0) {
+                abstractFurnaceBlockEntity.cookingProgress = Mth.clamp((int)(abstractFurnaceBlockEntity.cookingProgress - 2), (int)0, (int)abstractFurnaceBlockEntity.cookingTotalTime);
+            }
+        } else {
             Recipe<?> recipe = (Recipe)level.getRecipeManager().getRecipeFor(abstractFurnaceBlockEntity.recipeType, abstractFurnaceBlockEntity, level).orElse((Object)null);
             int i = abstractFurnaceBlockEntity.getMaxStackSize();
             if (!abstractFurnaceBlockEntity.isLit() && canBurn(recipe, abstractFurnaceBlockEntity.items, i)) {
@@ -281,8 +285,6 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
             } else {
                 abstractFurnaceBlockEntity.cookingProgress = 0;
             }
-        } else if (!abstractFurnaceBlockEntity.isLit() && abstractFurnaceBlockEntity.cookingProgress > 0) {
-            abstractFurnaceBlockEntity.cookingProgress = Mth.clamp((int)(abstractFurnaceBlockEntity.cookingProgress - 2), (int)0, (int)abstractFurnaceBlockEntity.cookingTotalTime);
         }
 
         if (bl != abstractFurnaceBlockEntity.isLit()) {

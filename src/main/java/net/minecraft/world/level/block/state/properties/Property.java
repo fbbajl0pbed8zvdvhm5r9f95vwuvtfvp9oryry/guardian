@@ -99,7 +99,7 @@ public abstract class Property<T extends Comparable<T>> {
         private final Property<T> property;
         private final T value;
 
-        private Value(Property<T> property, T comparable) {
+        Value(Property<T> property, T comparable) {
             if (!property.getPossibleValues().contains(comparable)) {
                 throw new IllegalArgumentException("Value " + comparable + " does not belong to property " + property);
             } else {
@@ -117,7 +117,8 @@ public abstract class Property<T extends Comparable<T>> {
         }
 
         public String toString() {
-            return this.property.getName() + "=" + this.property.getName(this.value);
+            String var10000 = this.property.getName();
+            return var10000 + "=" + this.property.getName(this.value);
         }
 
         public boolean equals(Object object) {

@@ -79,7 +79,7 @@ public class Inventory implements Container, Nameable {
                 if (!((ItemStack)this.items.get(this.selected)).isEmpty()) {
                     int j = this.getFreeSlot();
                     if (j != -1) {
-                        this.items.set(j, this.items.get(this.selected));
+                        this.items.set(j, (ItemStack)this.items.get(this.selected));
                     }
                 }
 
@@ -94,7 +94,7 @@ public class Inventory implements Container, Nameable {
     public void pickSlot(int i) {
         this.selected = this.getSuitableHotbarSlot();
         ItemStack itemStack = (ItemStack)this.items.get(this.selected);
-        this.items.set(this.selected, this.items.get(i));
+        this.items.set(this.selected, (ItemStack)this.items.get(i));
         this.items.set(i, itemStack);
     }
 

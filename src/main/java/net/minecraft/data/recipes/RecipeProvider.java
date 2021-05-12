@@ -76,10 +76,13 @@ public class RecipeProvider implements DataProvider {
             if (!set.add(finishedRecipe.getId())) {
                 throw new IllegalStateException("Duplicate recipe " + finishedRecipe.getId());
             } else {
-                saveRecipe(hashCache, finishedRecipe.serializeRecipe(), path.resolve("data/" + finishedRecipe.getId().getNamespace() + "/recipes/" + finishedRecipe.getId().getPath() + ".json"));
+                JsonObject var10001 = finishedRecipe.serializeRecipe();
+                String var10003 = finishedRecipe.getId().getNamespace();
+                saveRecipe(hashCache, var10001, path.resolve("data/" + var10003 + "/recipes/" + finishedRecipe.getId().getPath() + ".json"));
                 JsonObject jsonObject = finishedRecipe.serializeAdvancement();
                 if (jsonObject != null) {
-                    saveAdvancement(hashCache, jsonObject, path.resolve("data/" + finishedRecipe.getId().getNamespace() + "/advancements/" + finishedRecipe.getAdvancementId().getPath() + ".json"));
+                    var10003 = finishedRecipe.getId().getNamespace();
+                    saveAdvancement(hashCache, jsonObject, path.resolve("data/" + var10003 + "/advancements/" + finishedRecipe.getAdvancementId().getPath() + ".json"));
                 }
 
             }
@@ -94,32 +97,29 @@ public class RecipeProvider implements DataProvider {
             if (!Objects.equals(hashCache.getHash(path), string2) || !Files.exists(path, new LinkOption[0])) {
                 Files.createDirectories(path.getParent());
                 BufferedWriter bufferedWriter = Files.newBufferedWriter(path);
-                Throwable var6 = null;
 
                 try {
                     bufferedWriter.write(string);
-                } catch (Throwable var16) {
-                    var6 = var16;
-                    throw var16;
-                } finally {
+                } catch (Throwable var9) {
                     if (bufferedWriter != null) {
-                        if (var6 != null) {
-                            try {
-                                bufferedWriter.close();
-                            } catch (Throwable var15) {
-                                var6.addSuppressed(var15);
-                            }
-                        } else {
+                        try {
                             bufferedWriter.close();
+                        } catch (Throwable var8) {
+                            var9.addSuppressed(var8);
                         }
                     }
 
+                    throw var9;
+                }
+
+                if (bufferedWriter != null) {
+                    bufferedWriter.close();
                 }
             }
 
             hashCache.putNew(path, string2);
-        } catch (IOException var18) {
-            LOGGER.error((String)"Couldn't save recipe {}", (Object)path, (Object)var18);
+        } catch (IOException var10) {
+            LOGGER.error((String)"Couldn't save recipe {}", (Object)path, (Object)var10);
         }
 
     }
@@ -131,32 +131,29 @@ public class RecipeProvider implements DataProvider {
             if (!Objects.equals(hashCache.getHash(path), string2) || !Files.exists(path, new LinkOption[0])) {
                 Files.createDirectories(path.getParent());
                 BufferedWriter bufferedWriter = Files.newBufferedWriter(path);
-                Throwable var6 = null;
 
                 try {
                     bufferedWriter.write(string);
-                } catch (Throwable var16) {
-                    var6 = var16;
-                    throw var16;
-                } finally {
+                } catch (Throwable var9) {
                     if (bufferedWriter != null) {
-                        if (var6 != null) {
-                            try {
-                                bufferedWriter.close();
-                            } catch (Throwable var15) {
-                                var6.addSuppressed(var15);
-                            }
-                        } else {
+                        try {
                             bufferedWriter.close();
+                        } catch (Throwable var8) {
+                            var9.addSuppressed(var8);
                         }
                     }
 
+                    throw var9;
+                }
+
+                if (bufferedWriter != null) {
+                    bufferedWriter.close();
                 }
             }
 
             hashCache.putNew(path, string2);
-        } catch (IOException var18) {
-            LOGGER.error((String)"Couldn't save recipe advancement {}", (Object)path, (Object)var18);
+        } catch (IOException var10) {
+            LOGGER.error((String)"Couldn't save recipe advancement {}", (Object)path, (Object)var10);
         }
 
     }
@@ -369,22 +366,6 @@ public class RecipeProvider implements DataProvider {
         concretePowder(consumer, Blocks.RED_CONCRETE_POWDER, Items.RED_DYE);
         concretePowder(consumer, Blocks.WHITE_CONCRETE_POWDER, Items.WHITE_DYE);
         concretePowder(consumer, Blocks.YELLOW_CONCRETE_POWDER, Items.YELLOW_DYE);
-        candle(consumer, Blocks.BLACK_CANDLE, Items.BLACK_DYE);
-        candle(consumer, Blocks.BLUE_CANDLE, Items.BLUE_DYE);
-        candle(consumer, Blocks.BROWN_CANDLE, Items.BROWN_DYE);
-        candle(consumer, Blocks.CYAN_CANDLE, Items.CYAN_DYE);
-        candle(consumer, Blocks.GRAY_CANDLE, Items.GRAY_DYE);
-        candle(consumer, Blocks.GREEN_CANDLE, Items.GREEN_DYE);
-        candle(consumer, Blocks.LIGHT_BLUE_CANDLE, Items.LIGHT_BLUE_DYE);
-        candle(consumer, Blocks.LIGHT_GRAY_CANDLE, Items.LIGHT_GRAY_DYE);
-        candle(consumer, Blocks.LIME_CANDLE, Items.LIME_DYE);
-        candle(consumer, Blocks.MAGENTA_CANDLE, Items.MAGENTA_DYE);
-        candle(consumer, Blocks.ORANGE_CANDLE, Items.ORANGE_DYE);
-        candle(consumer, Blocks.PINK_CANDLE, Items.PINK_DYE);
-        candle(consumer, Blocks.PURPLE_CANDLE, Items.PURPLE_DYE);
-        candle(consumer, Blocks.RED_CANDLE, Items.RED_DYE);
-        candle(consumer, Blocks.WHITE_CANDLE, Items.WHITE_DYE);
-        candle(consumer, Blocks.YELLOW_CANDLE, Items.YELLOW_DYE);
         ShapedRecipeBuilder.shaped(Blocks.ACTIVATOR_RAIL, 6).define('#', (ItemLike)Blocks.REDSTONE_TORCH).define('S', (ItemLike)Items.STICK).define('X', (ItemLike)Items.IRON_INGOT).pattern("XSX").pattern("X#X").pattern("XSX").unlockedBy("has_rail", has((ItemLike)Blocks.RAIL)).save(consumer);
         ShapelessRecipeBuilder.shapeless(Blocks.ANDESITE, 2).requires((ItemLike)Blocks.DIORITE).requires((ItemLike)Blocks.COBBLESTONE).unlockedBy("has_stone", has((ItemLike)Blocks.DIORITE)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.ANVIL).define('I', (ItemLike)Blocks.IRON_BLOCK).define('i', (ItemLike)Items.IRON_INGOT).pattern("III").pattern(" i ").pattern("iii").unlockedBy("has_iron_block", has((ItemLike)Blocks.IRON_BLOCK)).save(consumer);
@@ -433,7 +414,7 @@ public class RecipeProvider implements DataProvider {
         ShapedRecipeBuilder.shaped(Blocks.LOOM).define('#', (Tag)ItemTags.PLANKS).define('@', (ItemLike)Items.STRING).pattern("@@").pattern("##").unlockedBy("has_string", has((ItemLike)Items.STRING)).save(consumer);
         chiseledBuilder(Blocks.CHISELED_RED_SANDSTONE, Ingredient.of(Blocks.RED_SANDSTONE_SLAB)).unlockedBy("has_red_sandstone", has((ItemLike)Blocks.RED_SANDSTONE)).unlockedBy("has_chiseled_red_sandstone", has((ItemLike)Blocks.CHISELED_RED_SANDSTONE)).unlockedBy("has_cut_red_sandstone", has((ItemLike)Blocks.CUT_RED_SANDSTONE)).save(consumer);
         chiseled(consumer, Blocks.CHISELED_SANDSTONE, Blocks.SANDSTONE_SLAB);
-        nineBlockStorageRecipes(consumer, Items.COPPER_INGOT, Items.COPPER_BLOCK);
+        nineBlockStorageRecipesRecipesWithCustomUnpacking(consumer, Items.COPPER_INGOT, Items.COPPER_BLOCK, getSimpleRecipeName(Items.COPPER_INGOT), getItemName(Items.COPPER_INGOT));
         ShapelessRecipeBuilder.shapeless(Items.COPPER_INGOT, 9).requires((ItemLike)Blocks.WAXED_COPPER_BLOCK).group(getItemName(Items.COPPER_INGOT)).unlockedBy(getHasName(Blocks.WAXED_COPPER_BLOCK), has((ItemLike)Blocks.WAXED_COPPER_BLOCK)).save(consumer, getConversionRecipeName(Items.COPPER_INGOT, Blocks.WAXED_COPPER_BLOCK));
         waxRecipes(consumer);
         ShapelessRecipeBuilder.shapeless(Items.CYAN_DYE, 2).requires((ItemLike)Items.BLUE_DYE).requires((ItemLike)Items.GREEN_DYE).unlockedBy("has_green_dye", has((ItemLike)Items.GREEN_DYE)).unlockedBy("has_blue_dye", has((ItemLike)Items.BLUE_DYE)).save(consumer);
@@ -669,13 +650,11 @@ public class RecipeProvider implements DataProvider {
         ShapelessRecipeBuilder.shapeless(Items.NETHERITE_INGOT).requires((ItemLike)Items.NETHERITE_SCRAP, 4).requires((ItemLike)Items.GOLD_INGOT, 4).group("netherite_ingot").unlockedBy("has_netherite_scrap", has((ItemLike)Items.NETHERITE_SCRAP)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.RESPAWN_ANCHOR).define('O', (ItemLike)Blocks.CRYING_OBSIDIAN).define('G', (ItemLike)Blocks.GLOWSTONE).pattern("OOO").pattern("GGG").pattern("OOO").unlockedBy("has_obsidian", has((ItemLike)Blocks.CRYING_OBSIDIAN)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.CHAIN).define('I', (ItemLike)Items.IRON_INGOT).define('N', (ItemLike)Items.IRON_NUGGET).pattern("N").pattern("I").pattern("N").unlockedBy("has_iron_nugget", has((ItemLike)Items.IRON_NUGGET)).unlockedBy("has_iron_ingot", has((ItemLike)Items.IRON_INGOT)).save(consumer);
-        ShapedRecipeBuilder.shaped(Items.CANDLE).define('S', (ItemLike)Items.STRING).define('H', (ItemLike)Items.HONEYCOMB).pattern("S").pattern("H").unlockedBy("has_string", has((ItemLike)Items.STRING)).unlockedBy("has_honeycomb", has((ItemLike)Items.HONEYCOMB)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.TINTED_GLASS, 2).define('G', (ItemLike)Blocks.GLASS).define('S', (ItemLike)Items.AMETHYST_SHARD).pattern(" S ").pattern("SGS").pattern(" S ").unlockedBy("has_amethyst_shard", has((ItemLike)Items.AMETHYST_SHARD)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.AMETHYST_BLOCK).define('S', (ItemLike)Items.AMETHYST_SHARD).pattern("SS").pattern("SS").unlockedBy("has_amethyst_shard", has((ItemLike)Items.AMETHYST_SHARD)).save(consumer);
         SpecialRecipeBuilder.special(RecipeSerializer.ARMOR_DYE).save(consumer, "armor_dye");
         SpecialRecipeBuilder.special(RecipeSerializer.BANNER_DUPLICATE).save(consumer, "banner_duplicate");
         SpecialRecipeBuilder.special(RecipeSerializer.BOOK_CLONING).save(consumer, "book_cloning");
-        ShapedRecipeBuilder.shaped(Items.BUNDLE).define('#', (ItemLike)Items.RABBIT_HIDE).define('-', (ItemLike)Items.STRING).pattern("-#-").pattern("# #").pattern("###").unlockedBy("has_string", has((ItemLike)Items.STRING)).save(consumer);
         SpecialRecipeBuilder.special(RecipeSerializer.FIREWORK_ROCKET).save(consumer, "firework_rocket");
         SpecialRecipeBuilder.special(RecipeSerializer.FIREWORK_STAR).save(consumer, "firework_star");
         SpecialRecipeBuilder.special(RecipeSerializer.FIREWORK_STAR_FADE).save(consumer, "firework_star_fade");
@@ -1143,7 +1122,9 @@ public class RecipeProvider implements DataProvider {
     }
 
     private static void stonecutterResultFromBase(Consumer<FinishedRecipe> consumer, ItemLike itemLike, ItemLike itemLike2, int i) {
-        SingleItemRecipeBuilder.stonecutting(Ingredient.of(itemLike2), itemLike, i).unlockedBy(getHasName(itemLike2), has(itemLike2)).save(consumer, getConversionRecipeName(itemLike, itemLike2) + "_stonecutting");
+        SingleItemRecipeBuilder var10000 = SingleItemRecipeBuilder.stonecutting(Ingredient.of(itemLike2), itemLike, i).unlockedBy(getHasName(itemLike2), has(itemLike2));
+        String var10002 = getConversionRecipeName(itemLike, itemLike2);
+        var10000.save(consumer, var10002 + "_stonecutting");
     }
 
     private static void smeltingResultFromBase(Consumer<FinishedRecipe> consumer, ItemLike itemLike, ItemLike itemLike2) {
@@ -1180,7 +1161,9 @@ public class RecipeProvider implements DataProvider {
     }
 
     private static void simpleCookingRecipe(Consumer<FinishedRecipe> consumer, String string, SimpleCookingSerializer<?> simpleCookingSerializer, int i, ItemLike itemLike, ItemLike itemLike2, float f) {
-        SimpleCookingRecipeBuilder.cooking(Ingredient.of(itemLike), itemLike2, f, i, simpleCookingSerializer).unlockedBy(getHasName(itemLike), has(itemLike)).save(consumer, getItemName(itemLike2) + "_from_" + string);
+        SimpleCookingRecipeBuilder var10000 = SimpleCookingRecipeBuilder.cooking(Ingredient.of(itemLike), itemLike2, f, i, simpleCookingSerializer).unlockedBy(getHasName(itemLike), has(itemLike));
+        String var10002 = getItemName(itemLike2);
+        var10000.save(consumer, var10002 + "_from_" + string);
     }
 
     private static void waxRecipes(Consumer<FinishedRecipe> consumer) {
@@ -1256,7 +1239,8 @@ public class RecipeProvider implements DataProvider {
     }
 
     private static String getConversionRecipeName(ItemLike itemLike, ItemLike itemLike2) {
-        return getItemName(itemLike) + "_from_" + getItemName(itemLike2);
+        String var10000 = getItemName(itemLike);
+        return var10000 + "_from_" + getItemName(itemLike2);
     }
 
     private static String getSmeltingRecipeName(ItemLike itemLike) {

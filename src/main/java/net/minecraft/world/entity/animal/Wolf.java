@@ -495,7 +495,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     }
 
-    class WolfAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
+    private class WolfAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
         private final Wolf wolf;
 
         public WolfAvoidEntityGoal(Wolf wolf, Class<T> class_, float f, double d, double e) {

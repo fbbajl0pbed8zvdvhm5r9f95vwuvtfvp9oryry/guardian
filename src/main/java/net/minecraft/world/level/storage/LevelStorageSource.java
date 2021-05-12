@@ -28,6 +28,7 @@ import java.time.format.SignStyle;
 import java.time.temporal.ChronoField;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.zip.ZipEntry;
@@ -61,13 +62,13 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class LevelStorageSource {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final DateTimeFormatter FORMATTER;
+    static final Logger LOGGER = LogManager.getLogger();
+    static final DateTimeFormatter FORMATTER;
     private static final String ICON_FILENAME = "icon.png";
     private static final ImmutableList<String> OLD_SETTINGS_KEYS;
-    private final Path baseDir;
+    final Path baseDir;
     private final Path backupDir;
-    private final DataFixer fixerUpper;
+    final DataFixer fixerUpper;
 
     public LevelStorageSource(Path path, Path path2, DataFixer dataFixer) {
         this.fixerUpper = dataFixer;
@@ -101,23 +102,23 @@ public class LevelStorageSource {
         Dynamic<T> dynamic3 = dataFixer.update(References.WORLD_GEN_SETTINGS, dynamic2, i, SharedConstants.getCurrentVersion().getWorldVersion());
         DataResult<WorldGenSettings> dataResult = WorldGenSettings.CODEC.parse(dynamic3);
         Logger var10002 = LOGGER;
-        var10002.getClass();
-        return Pair.of(dataResult.resultOrPartial(Util.prefix("WorldGenSettings: ", var10002::error)).orElseGet(() -> {
+        Objects.requireNonNull(var10002);
+        return Pair.of((WorldGenSettings)dataResult.resultOrPartial(Util.prefix("WorldGenSettings: ", var10002::error)).orElseGet(() -> {
             DataResult var10000 = RegistryLookupCodec.create(Registry.DIMENSION_TYPE_REGISTRY).codec().parse(dynamic3);
             Logger var10002 = LOGGER;
-            var10002.getClass();
+            Objects.requireNonNull(var10002);
             Registry<DimensionType> registry = (Registry)var10000.resultOrPartial(Util.prefix("Dimension type registry: ", var10002::error)).orElseThrow(() -> {
                 return new IllegalStateException("Failed to get dimension registry");
             });
             var10000 = RegistryLookupCodec.create(Registry.BIOME_REGISTRY).codec().parse(dynamic3);
             var10002 = LOGGER;
-            var10002.getClass();
+            Objects.requireNonNull(var10002);
             Registry<Biome> registry2 = (Registry)var10000.resultOrPartial(Util.prefix("Biome registry: ", var10002::error)).orElseThrow(() -> {
                 return new IllegalStateException("Failed to get biome registry");
             });
             var10000 = RegistryLookupCodec.create(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY).codec().parse(dynamic3);
             var10002 = LOGGER;
-            var10002.getClass();
+            Objects.requireNonNull(var10002);
             Registry<NoiseGeneratorSettings> registry3 = (Registry)var10000.resultOrPartial(Util.prefix("Noise settings registry: ", var10002::error)).orElseThrow(() -> {
                 return new IllegalStateException("Failed to get noise settings registry");
             });
@@ -128,7 +129,7 @@ public class LevelStorageSource {
     private static DataPackConfig readDataPackConfig(Dynamic<?> dynamic) {
         DataResult var10000 = DataPackConfig.CODEC.parse(dynamic);
         Logger var10001 = LOGGER;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         return (DataPackConfig)var10000.resultOrPartial(var10001::error).orElse(DataPackConfig.DEFAULT);
     }
 
@@ -167,12 +168,12 @@ public class LevelStorageSource {
         }
     }
 
-    private int getStorageVersion() {
+    int getStorageVersion() {
         return 19133;
     }
 
     @Nullable
-    private <T> T readLevelData(File file, BiFunction<File, DataFixer, T> biFunction) {
+    <T> T readLevelData(File file, BiFunction<File, DataFixer, T> biFunction) {
         if (!file.exists()) {
             return null;
         } else {
@@ -204,7 +205,7 @@ public class LevelStorageSource {
         }
     }
 
-    private static BiFunction<File, DataFixer, PrimaryLevelData> getLevelData(DynamicOps<Tag> dynamicOps, DataPackConfig dataPackConfig) {
+    static BiFunction<File, DataFixer, PrimaryLevelData> getLevelData(DynamicOps<Tag> dynamicOps, DataPackConfig dataPackConfig) {
         return (file, dataFixer) -> {
             try {
                 CompoundTag compoundTag = NbtIo.readCompressed(file);
@@ -224,7 +225,7 @@ public class LevelStorageSource {
         };
     }
 
-    private BiFunction<File, DataFixer, LevelSummary> levelSummaryReader(File file, boolean bl) {
+    BiFunction<File, DataFixer, LevelSummary> levelSummaryReader(File file, boolean bl) {
         return (file2, dataFixer) -> {
             try {
                 CompoundTag compoundTag = NbtIo.readCompressed(file2);
@@ -283,8 +284,8 @@ public class LevelStorageSource {
     }
 
     public class LevelStorageAccess implements AutoCloseable {
-        private final DirectoryLock lock;
-        private final Path levelPath;
+        final DirectoryLock lock;
+        final Path levelPath;
         private final String levelId;
         private final Map<LevelResource, Path> resources = Maps.newHashMap();
 
@@ -344,9 +345,7 @@ public class LevelStorageSource {
         @Nullable
         public DataPackConfig getDataPacks() {
             this.checkLock();
-            return (DataPackConfig)LevelStorageSource.this.readLevelData(this.levelPath.toFile(), (file, dataFixer) -> {
-                return LevelStorageSource.getDataPacks(file, dataFixer);
-            });
+            return (DataPackConfig)LevelStorageSource.this.readLevelData(this.levelPath.toFile(), LevelStorageSource::getDataPacks);
         }
 
         public void saveDataTag(RegistryAccess registryAccess, WorldData worldData) {
@@ -445,18 +444,18 @@ public class LevelStorageSource {
 
         public long makeWorldBackup() throws IOException {
             this.checkLock();
-            String string = LocalDateTime.now().format(LevelStorageSource.FORMATTER) + "_" + this.levelId;
+            String var10000 = LocalDateTime.now().format(LevelStorageSource.FORMATTER);
+            String string = var10000 + "_" + this.levelId;
             Path path = LevelStorageSource.this.getBackupPath();
 
             try {
                 Files.createDirectories(Files.exists(path, new LinkOption[0]) ? path.toRealPath() : path);
-            } catch (IOException var16) {
-                throw new RuntimeException(var16);
+            } catch (IOException var9) {
+                throw new RuntimeException(var9);
             }
 
             Path path2 = path.resolve(FileUtil.findAvailableName(path, string, ".zip"));
             final ZipOutputStream zipOutputStream = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(path2)));
-            Throwable var5 = null;
 
             try {
                 final Path path3 = Paths.get(this.levelId);
@@ -474,24 +473,17 @@ public class LevelStorageSource {
                         }
                     }
                 });
-            } catch (Throwable var15) {
-                var5 = var15;
-                throw var15;
-            } finally {
-                if (zipOutputStream != null) {
-                    if (var5 != null) {
-                        try {
-                            zipOutputStream.close();
-                        } catch (Throwable var14) {
-                            var5.addSuppressed(var14);
-                        }
-                    } else {
-                        zipOutputStream.close();
-                    }
+            } catch (Throwable var8) {
+                try {
+                    zipOutputStream.close();
+                } catch (Throwable var7) {
+                    var8.addSuppressed(var7);
                 }
 
+                throw var8;
             }
 
+            zipOutputStream.close();
             return Files.size(path2);
         }
 

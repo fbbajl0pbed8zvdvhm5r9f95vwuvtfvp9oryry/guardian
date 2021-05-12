@@ -43,7 +43,7 @@ public class Vex extends Monster {
     public static final int TICKS_PER_FLAP = Mth.ceil(3.9269907F);
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID;
     private static final int FLAG_IS_CHARGING = 1;
-    private Mob owner;
+    Mob owner;
     @Nullable
     private BlockPos boundOrigin;
     private boolean hasLimitedLife;
@@ -201,53 +201,33 @@ public class Vex extends Monster {
         DATA_FLAGS_ID = SynchedEntityData.defineId(Vex.class, EntityDataSerializers.BYTE);
     }
 
-    class VexCopyOwnerTargetGoal extends TargetGoal {
-        private final TargetingConditions copyOwnerTargeting = (new TargetingConditions()).allowUnseeable().ignoreInvisibilityTesting();
-
-        public VexCopyOwnerTargetGoal(PathfinderMob pathfinderMob) {
-            super(pathfinderMob, false);
-        }
-
-        public boolean canUse() {
-            return Vex.this.owner != null && Vex.this.owner.getTarget() != null && this.canAttack(Vex.this.owner.getTarget(), this.copyOwnerTargeting);
-        }
-
-        public void start() {
-            Vex.this.setTarget(Vex.this.owner.getTarget());
-            super.start();
-        }
-    }
-
-    class VexRandomMoveGoal extends Goal {
-        public VexRandomMoveGoal() {
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-
-        public boolean canUse() {
-            return !Vex.this.getMoveControl().hasWanted() && Vex.this.random.nextInt(7) == 0;
-        }
-
-        public boolean canContinueToUse() {
-            return false;
+    class VexMoveControl extends MoveControl {
+        public VexMoveControl(Vex vex) {
+            super(vex);
         }
 
         public void tick() {
-            BlockPos blockPos = Vex.this.getBoundOrigin();
-            if (blockPos == null) {
-                blockPos = Vex.this.blockPosition();
-            }
-
-            for(int i = 0; i < 3; ++i) {
-                BlockPos blockPos2 = blockPos.offset(Vex.this.random.nextInt(15) - 7, Vex.this.random.nextInt(11) - 5, Vex.this.random.nextInt(15) - 7);
-                if (Vex.this.level.isEmptyBlock(blockPos2)) {
-                    Vex.this.moveControl.setWantedPosition((double)blockPos2.getX() + 0.5, (double)blockPos2.getY() + 0.5, (double)blockPos2.getZ() + 0.5, 0.25);
+            if (this.operation == MoveControl.Operation.MOVE_TO) {
+                Vec3 vec3 = new Vec3(this.wantedX - Vex.this.getX(), this.wantedY - Vex.this.getY(), this.wantedZ - Vex.this.getZ());
+                double d = vec3.length();
+                if (d < Vex.this.getBoundingBox().getSize()) {
+                    this.operation = MoveControl.Operation.WAIT;
+                    Vex.this.setDeltaMovement(Vex.this.getDeltaMovement().scale(0.5));
+                } else {
+                    Vex.this.setDeltaMovement(Vex.this.getDeltaMovement().add(vec3.scale(this.speedModifier * 0.05 / d)));
                     if (Vex.this.getTarget() == null) {
-                        Vex.this.getLookControl().setLookAt((double)blockPos2.getX() + 0.5, (double)blockPos2.getY() + 0.5, (double)blockPos2.getZ() + 0.5, 180.0F, 20.0F);
+                        Vec3 vec32 = Vex.this.getDeltaMovement();
+                        Vex.this.setYRot(-((float)Mth.atan2(vec32.x, vec32.z)) * 57.295776F);
+                        Vex.this.yBodyRot = Vex.this.getYRot();
+                    } else {
+                        double e = Vex.this.getTarget().getX() - Vex.this.getX();
+                        double f = Vex.this.getTarget().getZ() - Vex.this.getZ();
+                        Vex.this.setYRot(-((float)Mth.atan2(e, f)) * 57.295776F);
+                        Vex.this.yBodyRot = Vex.this.getYRot();
                     }
-                    break;
                 }
-            }
 
+            }
         }
     }
 
@@ -296,33 +276,53 @@ public class Vex extends Monster {
         }
     }
 
-    class VexMoveControl extends MoveControl {
-        public VexMoveControl(Vex vex) {
-            super(vex);
+    private class VexRandomMoveGoal extends Goal {
+        public VexRandomMoveGoal() {
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        public boolean canUse() {
+            return !Vex.this.getMoveControl().hasWanted() && Vex.this.random.nextInt(7) == 0;
+        }
+
+        public boolean canContinueToUse() {
+            return false;
         }
 
         public void tick() {
-            if (this.operation == MoveControl.Operation.MOVE_TO) {
-                Vec3 vec3 = new Vec3(this.wantedX - Vex.this.getX(), this.wantedY - Vex.this.getY(), this.wantedZ - Vex.this.getZ());
-                double d = vec3.length();
-                if (d < Vex.this.getBoundingBox().getSize()) {
-                    this.operation = MoveControl.Operation.WAIT;
-                    Vex.this.setDeltaMovement(Vex.this.getDeltaMovement().scale(0.5));
-                } else {
-                    Vex.this.setDeltaMovement(Vex.this.getDeltaMovement().add(vec3.scale(this.speedModifier * 0.05 / d)));
-                    if (Vex.this.getTarget() == null) {
-                        Vec3 vec32 = Vex.this.getDeltaMovement();
-                        Vex.this.setYRot(-((float)Mth.atan2(vec32.x, vec32.z)) * 57.295776F);
-                        Vex.this.yBodyRot = Vex.this.getYRot();
-                    } else {
-                        double e = Vex.this.getTarget().getX() - Vex.this.getX();
-                        double f = Vex.this.getTarget().getZ() - Vex.this.getZ();
-                        Vex.this.setYRot(-((float)Mth.atan2(e, f)) * 57.295776F);
-                        Vex.this.yBodyRot = Vex.this.getYRot();
-                    }
-                }
-
+            BlockPos blockPos = Vex.this.getBoundOrigin();
+            if (blockPos == null) {
+                blockPos = Vex.this.blockPosition();
             }
+
+            for(int i = 0; i < 3; ++i) {
+                BlockPos blockPos2 = blockPos.offset(Vex.this.random.nextInt(15) - 7, Vex.this.random.nextInt(11) - 5, Vex.this.random.nextInt(15) - 7);
+                if (Vex.this.level.isEmptyBlock(blockPos2)) {
+                    Vex.this.moveControl.setWantedPosition((double)blockPos2.getX() + 0.5, (double)blockPos2.getY() + 0.5, (double)blockPos2.getZ() + 0.5, 0.25);
+                    if (Vex.this.getTarget() == null) {
+                        Vex.this.getLookControl().setLookAt((double)blockPos2.getX() + 0.5, (double)blockPos2.getY() + 0.5, (double)blockPos2.getZ() + 0.5, 180.0F, 20.0F);
+                    }
+                    break;
+                }
+            }
+
+        }
+    }
+
+    private class VexCopyOwnerTargetGoal extends TargetGoal {
+        private final TargetingConditions copyOwnerTargeting = TargetingConditions.forNonCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
+
+        public VexCopyOwnerTargetGoal(PathfinderMob pathfinderMob) {
+            super(pathfinderMob, false);
+        }
+
+        public boolean canUse() {
+            return Vex.this.owner != null && Vex.this.owner.getTarget() != null && this.canAttack(Vex.this.owner.getTarget(), this.copyOwnerTargeting);
+        }
+
+        public void start() {
+            Vex.this.setTarget(Vex.this.owner.getTarget());
+            super.start();
         }
     }
 }

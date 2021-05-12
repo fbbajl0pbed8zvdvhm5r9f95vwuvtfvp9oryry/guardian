@@ -49,7 +49,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class PackSelectionScreen extends Screen {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int LIST_WIDTH = 200;
     private static final Component DRAG_AND_DROP;
     private static final Component DIRECTORY_BUTTON_TOOLTIP;
@@ -161,7 +161,6 @@ public class PackSelectionScreen extends Screen {
         list.forEach((path2) -> {
             try {
                 Stream<Path> stream = Files.walk(path2);
-                Throwable var4 = null;
 
                 try {
                     stream.forEach((path3) -> {
@@ -173,24 +172,22 @@ public class PackSelectionScreen extends Screen {
                         }
 
                     });
-                } catch (Throwable var14) {
-                    var4 = var14;
-                    throw var14;
-                } finally {
+                } catch (Throwable var7) {
                     if (stream != null) {
-                        if (var4 != null) {
-                            try {
-                                stream.close();
-                            } catch (Throwable var13) {
-                                var4.addSuppressed(var13);
-                            }
-                        } else {
+                        try {
                             stream.close();
+                        } catch (Throwable var6) {
+                            var7.addSuppressed(var6);
                         }
                     }
 
+                    throw var7;
                 }
-            } catch (IOException var16) {
+
+                if (stream != null) {
+                    stream.close();
+                }
+            } catch (IOException var8) {
                 LOGGER.warn((String)"Failed to copy datapack file from {} to {}", (Object)path2, (Object)path);
                 mutableBoolean.setTrue();
             }
@@ -217,64 +214,74 @@ public class PackSelectionScreen extends Screen {
     private ResourceLocation loadPackIcon(TextureManager textureManager, Pack pack) {
         try {
             PackResources packResources = pack.open();
-            Throwable var4 = null;
 
-            Object string;
-            try {
-                InputStream inputStream = packResources.getRootResource("pack.png");
-                Throwable var6 = null;
-
+            ResourceLocation var5;
+            label84: {
+                ResourceLocation var8;
                 try {
-                    if (inputStream != null) {
-                        string = pack.getId();
-                        ResourceLocation resourceLocation = new ResourceLocation("minecraft", "pack/" + Util.sanitizeName((String)string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars((CharSequence)string) + "/icon");
-                        NativeImage nativeImage = NativeImage.read(inputStream);
-                        textureManager.register((ResourceLocation)resourceLocation, (AbstractTexture)(new DynamicTexture(nativeImage)));
-                        ResourceLocation var10 = resourceLocation;
-                        return var10;
-                    }
+                    InputStream inputStream = packResources.getRootResource("pack.png");
 
-                    string = DEFAULT_ICON;
-                } catch (Throwable var40) {
-                    string = var40;
-                    var6 = var40;
-                    throw var40;
-                } finally {
-                    if (inputStream != null) {
-                        if (var6 != null) {
-                            try {
-                                inputStream.close();
-                            } catch (Throwable var39) {
-                                var6.addSuppressed(var39);
+                    label86: {
+                        try {
+                            if (inputStream != null) {
+                                String string = pack.getId();
+                                String var10003 = Util.sanitizeName(string, ResourceLocation::validPathChar);
+                                ResourceLocation resourceLocation = new ResourceLocation("minecraft", "pack/" + var10003 + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon");
+                                NativeImage nativeImage = NativeImage.read(inputStream);
+                                textureManager.register((ResourceLocation)resourceLocation, (AbstractTexture)(new DynamicTexture(nativeImage)));
+                                var8 = resourceLocation;
+                                break label86;
                             }
-                        } else {
+
+                            var5 = DEFAULT_ICON;
+                        } catch (Throwable var11) {
+                            if (inputStream != null) {
+                                try {
+                                    inputStream.close();
+                                } catch (Throwable var10) {
+                                    var11.addSuppressed(var10);
+                                }
+                            }
+
+                            throw var11;
+                        }
+
+                        if (inputStream != null) {
                             inputStream.close();
                         }
+                        break label84;
                     }
 
-                }
-            } catch (Throwable var42) {
-                var4 = var42;
-                throw var42;
-            } finally {
-                if (packResources != null) {
-                    if (var4 != null) {
+                    if (inputStream != null) {
+                        inputStream.close();
+                    }
+                } catch (Throwable var12) {
+                    if (packResources != null) {
                         try {
                             packResources.close();
-                        } catch (Throwable var38) {
-                            var4.addSuppressed(var38);
+                        } catch (Throwable var9) {
+                            var12.addSuppressed(var9);
                         }
-                    } else {
-                        packResources.close();
                     }
+
+                    throw var12;
                 }
 
+                if (packResources != null) {
+                    packResources.close();
+                }
+
+                return var8;
             }
 
-            return (ResourceLocation)string;
-        } catch (FileNotFoundException var44) {
-        } catch (Exception var45) {
-            LOGGER.warn((String)"Failed to load icon from pack {}", (Object)pack.getId(), (Object)var45);
+            if (packResources != null) {
+                packResources.close();
+            }
+
+            return var5;
+        } catch (FileNotFoundException var13) {
+        } catch (Exception var14) {
+            LOGGER.warn((String)"Failed to load icon from pack {}", (Object)pack.getId(), (Object)var14);
         }
 
         return DEFAULT_ICON;
@@ -304,38 +311,35 @@ public class PackSelectionScreen extends Screen {
             try {
                 this.watchDir(this.packPath);
                 DirectoryStream<Path> directoryStream = Files.newDirectoryStream(this.packPath);
-                Throwable var3 = null;
 
                 try {
-                    Iterator var4 = directoryStream.iterator();
+                    Iterator var3 = directoryStream.iterator();
 
-                    while(var4.hasNext()) {
-                        Path path = (Path)var4.next();
+                    while(var3.hasNext()) {
+                        Path path = (Path)var3.next();
                         if (Files.isDirectory(path, new LinkOption[]{LinkOption.NOFOLLOW_LINKS})) {
                             this.watchDir(path);
                         }
                     }
-                } catch (Throwable var14) {
-                    var3 = var14;
-                    throw var14;
-                } finally {
+                } catch (Throwable var6) {
                     if (directoryStream != null) {
-                        if (var3 != null) {
-                            try {
-                                directoryStream.close();
-                            } catch (Throwable var13) {
-                                var3.addSuppressed(var13);
-                            }
-                        } else {
+                        try {
                             directoryStream.close();
+                        } catch (Throwable var5) {
+                            var6.addSuppressed(var5);
                         }
                     }
 
+                    throw var6;
                 }
 
-            } catch (Exception var16) {
+                if (directoryStream != null) {
+                    directoryStream.close();
+                }
+
+            } catch (Exception var7) {
                 this.watcher.close();
-                throw var16;
+                throw var7;
             }
         }
 

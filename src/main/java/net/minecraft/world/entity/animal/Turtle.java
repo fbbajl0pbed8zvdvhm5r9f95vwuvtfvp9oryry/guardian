@@ -68,7 +68,7 @@ public class Turtle extends Animal {
     private static final EntityDataAccessor<Boolean> GOING_HOME;
     private static final EntityDataAccessor<Boolean> TRAVELLING;
     public static final Ingredient FOOD_ITEMS;
-    private int layEggCounter;
+    int layEggCounter;
     public static final Predicate<LivingEntity> BABY_ON_LAND_SELECTOR;
 
     public Turtle(EntityType<? extends Turtle> entityType, Level level) {
@@ -82,15 +82,15 @@ public class Turtle extends Animal {
         this.entityData.set(HOME_POS, blockPos);
     }
 
-    private BlockPos getHomePos() {
+    BlockPos getHomePos() {
         return (BlockPos)this.entityData.get(HOME_POS);
     }
 
-    private void setTravelPos(BlockPos blockPos) {
+    void setTravelPos(BlockPos blockPos) {
         this.entityData.set(TRAVEL_POS, blockPos);
     }
 
-    private BlockPos getTravelPos() {
+    BlockPos getTravelPos() {
         return (BlockPos)this.entityData.get(TRAVEL_POS);
     }
 
@@ -98,7 +98,7 @@ public class Turtle extends Animal {
         return (Boolean)this.entityData.get(HAS_EGG);
     }
 
-    private void setHasEgg(boolean bl) {
+    void setHasEgg(boolean bl) {
         this.entityData.set(HAS_EGG, bl);
     }
 
@@ -106,24 +106,24 @@ public class Turtle extends Animal {
         return (Boolean)this.entityData.get(LAYING_EGG);
     }
 
-    private void setLayingEgg(boolean bl) {
+    void setLayingEgg(boolean bl) {
         this.layEggCounter = bl ? 1 : 0;
         this.entityData.set(LAYING_EGG, bl);
     }
 
-    private boolean isGoingHome() {
+    boolean isGoingHome() {
         return (Boolean)this.entityData.get(GOING_HOME);
     }
 
-    private void setGoingHome(boolean bl) {
+    void setGoingHome(boolean bl) {
         this.entityData.set(GOING_HOME, bl);
     }
 
-    private boolean isTravelling() {
+    boolean isTravelling() {
         return (Boolean)this.entityData.get(TRAVELLING);
     }
 
-    private void setTravelling(boolean bl) {
+    void setTravelling(boolean bl) {
         this.entityData.set(TRAVELLING, bl);
     }
 
@@ -319,32 +319,6 @@ public class Turtle extends Animal {
         };
     }
 
-    static class TurtlePathNavigation extends WaterBoundPathNavigation {
-        TurtlePathNavigation(Turtle turtle, Level level) {
-            super(turtle, level);
-        }
-
-        protected boolean canUpdatePath() {
-            return true;
-        }
-
-        protected PathFinder createPathFinder(int i) {
-            this.nodeEvaluator = new AmphibiousNodeEvaluator(true);
-            return new PathFinder(this.nodeEvaluator, i);
-        }
-
-        public boolean isStableDestination(BlockPos blockPos) {
-            if (this.mob instanceof Turtle) {
-                Turtle turtle = (Turtle)this.mob;
-                if (turtle.isTravelling()) {
-                    return this.level.getBlockState(blockPos).is(Blocks.WATER);
-                }
-            }
-
-            return !this.level.getBlockState(blockPos.below()).isAir();
-        }
-    }
-
     static class TurtleMoveControl extends MoveControl {
         private final Turtle turtle;
 
@@ -389,47 +363,59 @@ public class Turtle extends Animal {
         }
     }
 
-    static class TurtleGoToWaterGoal extends MoveToBlockGoal {
-        private static final int GIVE_UP_TICKS = 1200;
-        private final Turtle turtle;
-
-        private TurtleGoToWaterGoal(Turtle turtle, double d) {
-            super(turtle, turtle.isBaby() ? 2.0 : d, 24);
-            this.turtle = turtle;
-            this.verticalSearchStart = -1;
-        }
-
-        public boolean canContinueToUse() {
-            return !this.turtle.isInWater() && this.tryTicks <= 1200 && this.isValidTarget(this.turtle.level, this.blockPos);
+    private static class TurtlePanicGoal extends PanicGoal {
+        TurtlePanicGoal(Turtle turtle, double d) {
+            super(turtle, d);
         }
 
         public boolean canUse() {
-            if (this.turtle.isBaby() && !this.turtle.isInWater()) {
-                return super.canUse();
+            if (this.mob.getLastHurtByMob() == null && !this.mob.isOnFire()) {
+                return false;
             } else {
-                return !this.turtle.isGoingHome() && !this.turtle.isInWater() && !this.turtle.hasEgg() ? super.canUse() : false;
+                BlockPos blockPos = this.lookForWater(this.mob.level, this.mob, 7, 4);
+                if (blockPos != null) {
+                    this.posX = (double)blockPos.getX();
+                    this.posY = (double)blockPos.getY();
+                    this.posZ = (double)blockPos.getZ();
+                    return true;
+                } else {
+                    return this.findRandomPosition();
+                }
             }
-        }
-
-        public boolean shouldRecalculatePath() {
-            return this.tryTicks % 160 == 0;
-        }
-
-        protected boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
-            return levelReader.getBlockState(blockPos).is(Blocks.WATER);
         }
     }
 
-    static class TurtleRandomStrollGoal extends RandomStrollGoal {
+    private static class TurtleBreedGoal extends BreedGoal {
         private final Turtle turtle;
 
-        private TurtleRandomStrollGoal(Turtle turtle, double d, int i) {
-            super(turtle, d, i);
+        TurtleBreedGoal(Turtle turtle, double d) {
+            super(turtle, d);
             this.turtle = turtle;
         }
 
         public boolean canUse() {
-            return !this.mob.isInWater() && !this.turtle.isGoingHome() && !this.turtle.hasEgg() ? super.canUse() : false;
+            return super.canUse() && !this.turtle.hasEgg();
+        }
+
+        protected void breed() {
+            ServerPlayer serverPlayer = this.animal.getLoveCause();
+            if (serverPlayer == null && this.partner.getLoveCause() != null) {
+                serverPlayer = this.partner.getLoveCause();
+            }
+
+            if (serverPlayer != null) {
+                serverPlayer.awardStat(Stats.ANIMALS_BRED);
+                CriteriaTriggers.BRED_ANIMALS.trigger(serverPlayer, this.animal, this.partner, (AgeableMob)null);
+            }
+
+            this.turtle.setHasEgg(true);
+            this.animal.resetLove();
+            this.partner.resetLove();
+            Random random = this.animal.getRandom();
+            if (this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+                this.level.addFreshEntity(new ExperienceOrb(this.level, this.animal.getX(), this.animal.getY(), this.animal.getZ(), random.nextInt(7) + 1));
+            }
+
         }
     }
 
@@ -465,7 +451,7 @@ public class Turtle extends Animal {
                 }
 
                 if (this.turtle.isLayingEgg()) {
-                    this.turtle.layEggCounter++;
+                    ++this.turtle.layEggCounter;
                 }
             }
 
@@ -476,37 +462,34 @@ public class Turtle extends Animal {
         }
     }
 
-    static class TurtleBreedGoal extends BreedGoal {
+    static class TurtleGoToWaterGoal extends MoveToBlockGoal {
+        private static final int GIVE_UP_TICKS = 1200;
         private final Turtle turtle;
 
-        TurtleBreedGoal(Turtle turtle, double d) {
-            super(turtle, d);
+        TurtleGoToWaterGoal(Turtle turtle, double d) {
+            super(turtle, turtle.isBaby() ? 2.0 : d, 24);
             this.turtle = turtle;
+            this.verticalSearchStart = -1;
+        }
+
+        public boolean canContinueToUse() {
+            return !this.turtle.isInWater() && this.tryTicks <= 1200 && this.isValidTarget(this.turtle.level, this.blockPos);
         }
 
         public boolean canUse() {
-            return super.canUse() && !this.turtle.hasEgg();
+            if (this.turtle.isBaby() && !this.turtle.isInWater()) {
+                return super.canUse();
+            } else {
+                return !this.turtle.isGoingHome() && !this.turtle.isInWater() && !this.turtle.hasEgg() ? super.canUse() : false;
+            }
         }
 
-        protected void breed() {
-            ServerPlayer serverPlayer = this.animal.getLoveCause();
-            if (serverPlayer == null && this.partner.getLoveCause() != null) {
-                serverPlayer = this.partner.getLoveCause();
-            }
+        public boolean shouldRecalculatePath() {
+            return this.tryTicks % 160 == 0;
+        }
 
-            if (serverPlayer != null) {
-                serverPlayer.awardStat(Stats.ANIMALS_BRED);
-                CriteriaTriggers.BRED_ANIMALS.trigger(serverPlayer, this.animal, this.partner, (AgeableMob)null);
-            }
-
-            this.turtle.setHasEgg(true);
-            this.animal.resetLove();
-            this.partner.resetLove();
-            Random random = this.animal.getRandom();
-            if (this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
-                this.level.addFreshEntity(new ExperienceOrb(this.level, this.animal.getX(), this.animal.getY(), this.animal.getZ(), random.nextInt(7) + 1));
-            }
-
+        protected boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
+            return levelReader.getBlockState(blockPos).is(Blocks.WATER);
         }
     }
 
@@ -577,7 +560,7 @@ public class Turtle extends Animal {
         }
     }
 
-    static class TurtleTravelGoal extends Goal {
+    private static class TurtleTravelGoal extends Goal {
         private final Turtle turtle;
         private final double speedModifier;
         private boolean stuck;
@@ -645,25 +628,42 @@ public class Turtle extends Animal {
         }
     }
 
-    static class TurtlePanicGoal extends PanicGoal {
-        TurtlePanicGoal(Turtle turtle, double d) {
-            super(turtle, d);
+    static class TurtleRandomStrollGoal extends RandomStrollGoal {
+        private final Turtle turtle;
+
+        TurtleRandomStrollGoal(Turtle turtle, double d, int i) {
+            super(turtle, d, i);
+            this.turtle = turtle;
         }
 
         public boolean canUse() {
-            if (this.mob.getLastHurtByMob() == null && !this.mob.isOnFire()) {
-                return false;
-            } else {
-                BlockPos blockPos = this.lookForWater(this.mob.level, this.mob, 7, 4);
-                if (blockPos != null) {
-                    this.posX = (double)blockPos.getX();
-                    this.posY = (double)blockPos.getY();
-                    this.posZ = (double)blockPos.getZ();
-                    return true;
-                } else {
-                    return this.findRandomPosition();
+            return !this.mob.isInWater() && !this.turtle.isGoingHome() && !this.turtle.hasEgg() ? super.canUse() : false;
+        }
+    }
+
+    private static class TurtlePathNavigation extends WaterBoundPathNavigation {
+        TurtlePathNavigation(Turtle turtle, Level level) {
+            super(turtle, level);
+        }
+
+        protected boolean canUpdatePath() {
+            return true;
+        }
+
+        protected PathFinder createPathFinder(int i) {
+            this.nodeEvaluator = new AmphibiousNodeEvaluator(true);
+            return new PathFinder(this.nodeEvaluator, i);
+        }
+
+        public boolean isStableDestination(BlockPos blockPos) {
+            if (this.mob instanceof Turtle) {
+                Turtle turtle = (Turtle)this.mob;
+                if (turtle.isTravelling()) {
+                    return this.level.getBlockState(blockPos).is(Blocks.WATER);
                 }
             }
+
+            return !this.level.getBlockState(blockPos.below()).isAir();
         }
     }
 }

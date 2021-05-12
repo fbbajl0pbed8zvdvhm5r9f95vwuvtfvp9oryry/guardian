@@ -75,7 +75,8 @@ public class SelectorComponent extends BaseComponent implements ContextAwareComp
     }
 
     public String toString() {
-        return "SelectorComponent{pattern='" + this.pattern + '\'' + ", siblings=" + this.siblings + ", style=" + this.getStyle() + '}';
+        String var10000 = this.pattern;
+        return "SelectorComponent{pattern='" + var10000 + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
     }
 }
 

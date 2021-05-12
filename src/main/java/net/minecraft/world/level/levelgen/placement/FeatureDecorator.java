@@ -57,7 +57,8 @@ public abstract class FeatureDecorator<DC extends DecoratorConfiguration> {
     public abstract Stream<BlockPos> getPositions(DecorationContext var1, Random var2, DC var3, BlockPos var4);
 
     public String toString() {
-        return this.getClass().getSimpleName() + "@" + Integer.toHexString(this.hashCode());
+        String var10000 = this.getClass().getSimpleName();
+        return var10000 + "@" + Integer.toHexString(this.hashCode());
     }
 
     static {

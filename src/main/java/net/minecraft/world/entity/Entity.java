@@ -1107,8 +1107,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.fluidOnEyes = null;
         double d = this.getEyeY() - 0.1111111119389534;
         Entity entity = this.getVehicle();
-        if (entity instanceof Boat) {
-            Boat boat = (Boat)entity;
+        if (entity instanceof Boat boat) {
             if (!boat.isUnderWater() && boat.getBoundingBox().maxY >= d && boat.getBoundingBox().minY <= d) {
                 return;
             }
@@ -2374,7 +2373,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
         crashReportCategory.setDetail("Entity Type", () -> {
-            return EntityType.getKey(this.getType()) + " (" + this.getClass().getCanonicalName() + ")";
+            ResourceLocation var10000 = EntityType.getKey(this.getType());
+            return "" + var10000 + " (" + this.getClass().getCanonicalName() + ")";
         });
         crashReportCategory.setDetail("Entity ID", (Object)this.id);
         crashReportCategory.setDetail("Entity Name", () -> {
@@ -2498,7 +2498,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.dimensions = entityDimensions2;
         this.eyeHeight = this.getEyeHeight(pose, entityDimensions2);
         this.reapplyPosition();
-        if (!this.level.isClientSide && !this.firstTick && (entityDimensions2.width > entityDimensions.width || entityDimensions2.height > entityDimensions.height) && !(this instanceof Player)) {
+        boolean bl = (double)entityDimensions2.width <= 4.0 && (double)entityDimensions2.height <= 4.0;
+        if (!this.level.isClientSide && !this.firstTick && !this.noPhysics && bl && (entityDimensions2.width > entityDimensions.width || entityDimensions2.height > entityDimensions.height) && !(this instanceof Player)) {
             Vec3 vec3 = this.position().add(0.0, (double)entityDimensions.height / 2.0, 0.0);
             double d = (double)Math.max(0.0F, entityDimensions2.width - entityDimensions.width) + 1.0E-6;
             double e = (double)Math.max(0.0F, entityDimensions2.height - entityDimensions.height) + 1.0E-6;
@@ -2884,6 +2885,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     public BlockPos blockPosition() {
         return this.blockPosition;
+    }
+
+    public BlockState getFeetBlockState() {
+        return this.level.getBlockState(this.blockPosition());
     }
 
     public BlockPos eyeBlockPosition() {

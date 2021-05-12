@@ -237,7 +237,8 @@ public class Shulker extends AbstractGolem implements Enemy {
     }
 
     public double getMyRidingOffset() {
-        return 0.1875 - this.getVehicle().getPassengersRidingOffset();
+        EntityType<?> entityType = this.getVehicle().getType();
+        return entityType != EntityType.BOAT && entityType != EntityType.MINECART ? super.getMyRidingOffset() : 0.1875 - this.getVehicle().getPassengersRidingOffset();
     }
 
     public boolean startRiding(Entity entity, boolean bl) {
@@ -324,7 +325,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         return null;
     }
 
-    private boolean canStayAt(BlockPos blockPos, Direction direction) {
+    boolean canStayAt(BlockPos blockPos, Direction direction) {
         if (this.isPositionBlocked(blockPos)) {
             return false;
         } else {
@@ -452,7 +453,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         return (Byte)this.entityData.get(DATA_PEEK_ID);
     }
 
-    private void setRawPeekAmount(int i) {
+    void setRawPeekAmount(int i) {
         if (!this.level.isClientSide) {
             this.getAttribute(Attributes.ARMOR).removeModifier(COVERED_ARMOR_MODIFIER);
             if (i == 0) {
@@ -527,47 +528,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         DATA_COLOR_ID = SynchedEntityData.defineId(Shulker.class, EntityDataSerializers.BYTE);
     }
 
-    static class ShulkerDefenseAttackGoal extends NearestAttackableTargetGoal<LivingEntity> {
-        public ShulkerDefenseAttackGoal(Shulker shulker) {
-            super(shulker, LivingEntity.class, 10, true, false, (livingEntity) -> {
-                return livingEntity instanceof Enemy;
-            });
-        }
-
-        public boolean canUse() {
-            return this.mob.getTeam() == null ? false : super.canUse();
-        }
-
-        protected AABB getTargetSearchArea(double d) {
-            Direction direction = ((Shulker)this.mob).getAttachFace();
-            if (direction.getAxis() == Direction.Axis.X) {
-                return this.mob.getBoundingBox().inflate(4.0, d, d);
-            } else {
-                return direction.getAxis() == Direction.Axis.Z ? this.mob.getBoundingBox().inflate(d, d, 4.0) : this.mob.getBoundingBox().inflate(d, 4.0, d);
-            }
-        }
-    }
-
-    class ShulkerNearestAttackGoal extends NearestAttackableTargetGoal<Player> {
-        public ShulkerNearestAttackGoal(Shulker shulker) {
-            super(shulker, Player.class, true);
-        }
-
-        public boolean canUse() {
-            return Shulker.this.level.getDifficulty() == Difficulty.PEACEFUL ? false : super.canUse();
-        }
-
-        protected AABB getTargetSearchArea(double d) {
-            Direction direction = ((Shulker)this.mob).getAttachFace();
-            if (direction.getAxis() == Direction.Axis.X) {
-                return this.mob.getBoundingBox().inflate(4.0, d, d);
-            } else {
-                return direction.getAxis() == Direction.Axis.Z ? this.mob.getBoundingBox().inflate(d, d, 4.0) : this.mob.getBoundingBox().inflate(d, 4.0, d);
-            }
-        }
-    }
-
-    class ShulkerAttackGoal extends Goal {
+    private class ShulkerAttackGoal extends Goal {
         private int attackTime;
 
         public ShulkerAttackGoal() {
@@ -613,10 +574,10 @@ public class Shulker extends AbstractGolem implements Enemy {
         }
     }
 
-    class ShulkerPeekGoal extends Goal {
+    private class ShulkerPeekGoal extends Goal {
         private int peekTime;
 
-        private ShulkerPeekGoal() {
+        ShulkerPeekGoal() {
         }
 
         public boolean canUse() {
@@ -641,6 +602,46 @@ public class Shulker extends AbstractGolem implements Enemy {
 
         public void tick() {
             --this.peekTime;
+        }
+    }
+
+    class ShulkerNearestAttackGoal extends NearestAttackableTargetGoal<Player> {
+        public ShulkerNearestAttackGoal(Shulker shulker) {
+            super(shulker, Player.class, true);
+        }
+
+        public boolean canUse() {
+            return Shulker.this.level.getDifficulty() == Difficulty.PEACEFUL ? false : super.canUse();
+        }
+
+        protected AABB getTargetSearchArea(double d) {
+            Direction direction = ((Shulker)this.mob).getAttachFace();
+            if (direction.getAxis() == Direction.Axis.X) {
+                return this.mob.getBoundingBox().inflate(4.0, d, d);
+            } else {
+                return direction.getAxis() == Direction.Axis.Z ? this.mob.getBoundingBox().inflate(d, d, 4.0) : this.mob.getBoundingBox().inflate(d, 4.0, d);
+            }
+        }
+    }
+
+    static class ShulkerDefenseAttackGoal extends NearestAttackableTargetGoal<LivingEntity> {
+        public ShulkerDefenseAttackGoal(Shulker shulker) {
+            super(shulker, LivingEntity.class, 10, true, false, (livingEntity) -> {
+                return livingEntity instanceof Enemy;
+            });
+        }
+
+        public boolean canUse() {
+            return this.mob.getTeam() == null ? false : super.canUse();
+        }
+
+        protected AABB getTargetSearchArea(double d) {
+            Direction direction = ((Shulker)this.mob).getAttachFace();
+            if (direction.getAxis() == Direction.Axis.X) {
+                return this.mob.getBoundingBox().inflate(4.0, d, d);
+            } else {
+                return direction.getAxis() == Direction.Axis.Z ? this.mob.getBoundingBox().inflate(d, d, 4.0) : this.mob.getBoundingBox().inflate(d, 4.0, d);
+            }
         }
     }
 

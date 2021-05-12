@@ -227,7 +227,7 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
     }
 
     private static AbstractArrow getArrow(Level level, LivingEntity livingEntity, ItemStack itemStack, ItemStack itemStack2) {
-        ArrowItem arrowItem = (ArrowItem)((ArrowItem)(itemStack2.getItem() instanceof ArrowItem ? itemStack2.getItem() : Items.ARROW));
+        ArrowItem arrowItem = (ArrowItem)(itemStack2.getItem() instanceof ArrowItem ? itemStack2.getItem() : Items.ARROW);
         AbstractArrow abstractArrow = arrowItem.createArrow(level, itemStack2, livingEntity);
         if (livingEntity instanceof Player) {
             abstractArrow.setCritArrow(true);
@@ -275,8 +275,7 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
     }
 
     private static void onCrossbowShot(Level level, LivingEntity livingEntity, ItemStack itemStack) {
-        if (livingEntity instanceof ServerPlayer) {
-            ServerPlayer serverPlayer = (ServerPlayer)livingEntity;
+        if (livingEntity instanceof ServerPlayer serverPlayer) {
             if (!level.isClientSide) {
                 CriteriaTriggers.SHOT_CROSSBOW.trigger(serverPlayer, itemStack);
             }

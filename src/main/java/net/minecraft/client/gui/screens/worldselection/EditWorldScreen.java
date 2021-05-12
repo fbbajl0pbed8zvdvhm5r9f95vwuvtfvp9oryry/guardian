@@ -98,70 +98,64 @@ public class EditWorldScreen extends Screen {
         this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 120 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.export_worldgen_settings"), (buttonx) -> {
             RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
 
-            DataResult dataResult4;
+            DataResult dataResult2;
             try {
                 Minecraft.ServerStem serverStem = this.minecraft.makeServerStem(registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, this.levelAccess);
-                Throwable var5 = null;
 
                 try {
                     DynamicOps<JsonElement> dynamicOps = RegistryWriteOps.create(JsonOps.INSTANCE, registryHolder);
                     DataResult<JsonElement> dataResult = WorldGenSettings.CODEC.encodeStart(dynamicOps, serverStem.worldData().worldGenSettings());
-                    dataResult4 = dataResult.flatMap((jsonElement) -> {
+                    dataResult2 = dataResult.flatMap((jsonElement) -> {
                         Path path = this.levelAccess.getLevelPath(LevelResource.ROOT).resolve("worldgen_settings_export.json");
 
                         try {
                             JsonWriter jsonWriter = WORLD_GEN_SETTINGS_GSON.newJsonWriter(Files.newBufferedWriter(path, StandardCharsets.UTF_8));
-                            Throwable var4 = null;
 
                             try {
                                 WORLD_GEN_SETTINGS_GSON.toJson(jsonElement, jsonWriter);
-                            } catch (Throwable var14) {
-                                var4 = var14;
-                                throw var14;
-                            } finally {
+                            } catch (Throwable var7) {
                                 if (jsonWriter != null) {
-                                    if (var4 != null) {
-                                        try {
-                                            jsonWriter.close();
-                                        } catch (Throwable var13) {
-                                            var4.addSuppressed(var13);
-                                        }
-                                    } else {
+                                    try {
                                         jsonWriter.close();
+                                    } catch (Throwable var6) {
+                                        var7.addSuppressed(var6);
                                     }
                                 }
 
+                                throw var7;
                             }
-                        } catch (JsonIOException | IOException var16) {
-                            return DataResult.error("Error writing file: " + var16.getMessage());
+
+                            if (jsonWriter != null) {
+                                jsonWriter.close();
+                            }
+                        } catch (JsonIOException | IOException var8) {
+                            return DataResult.error("Error writing file: " + var8.getMessage());
                         }
 
                         return DataResult.success(path.toString());
                     });
-                } catch (Throwable var16) {
-                    var5 = var16;
-                    throw var16;
-                } finally {
+                } catch (Throwable var8) {
                     if (serverStem != null) {
-                        if (var5 != null) {
-                            try {
-                                serverStem.close();
-                            } catch (Throwable var15) {
-                                var5.addSuppressed(var15);
-                            }
-                        } else {
+                        try {
                             serverStem.close();
+                        } catch (Throwable var7) {
+                            var8.addSuppressed(var7);
                         }
                     }
 
+                    throw var8;
                 }
-            } catch (ExecutionException | InterruptedException var18) {
-                dataResult4 = DataResult.error("Could not parse level data!");
+
+                if (serverStem != null) {
+                    serverStem.close();
+                }
+            } catch (ExecutionException | InterruptedException var9) {
+                dataResult2 = DataResult.error("Could not parse level data!");
             }
 
-            Component component = new TextComponent((String)dataResult4.get().map(Function.identity(), DataResult.PartialResult::message));
-            Component component2 = new TranslatableComponent(dataResult4.result().isPresent() ? "selectWorld.edit.export_worldgen_settings.success" : "selectWorld.edit.export_worldgen_settings.failure");
-            dataResult4.error().ifPresent((partialResult) -> {
+            Component component = new TextComponent((String)dataResult2.get().map(Function.identity(), DataResult.PartialResult::message));
+            Component component2 = new TranslatableComponent(dataResult2.result().isPresent() ? "selectWorld.edit.export_worldgen_settings.success" : "selectWorld.edit.export_worldgen_settings.failure");
+            dataResult2.error().ifPresent((partialResult) -> {
                 LOGGER.error((String)"Error exporting world settings: {}", (Object)partialResult);
             });
             this.minecraft.getToasts().addToast(SystemToast.multiline(this.minecraft, SystemToast.SystemToastIds.WORLD_GEN_SETTINGS_TRANSFER, component2, component));
@@ -215,34 +209,31 @@ public class EditWorldScreen extends Screen {
 
         try {
             LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess(string);
-            Throwable var4 = null;
 
             try {
                 bl = true;
                 makeBackupAndShowToast(levelStorageAccess);
-            } catch (Throwable var14) {
-                var4 = var14;
-                throw var14;
-            } finally {
+            } catch (Throwable var7) {
                 if (levelStorageAccess != null) {
-                    if (var4 != null) {
-                        try {
-                            levelStorageAccess.close();
-                        } catch (Throwable var13) {
-                            var4.addSuppressed(var13);
-                        }
-                    } else {
+                    try {
                         levelStorageAccess.close();
+                    } catch (Throwable var6) {
+                        var7.addSuppressed(var6);
                     }
                 }
 
+                throw var7;
             }
-        } catch (IOException var16) {
+
+            if (levelStorageAccess != null) {
+                levelStorageAccess.close();
+            }
+        } catch (IOException var8) {
             if (!bl) {
                 SystemToast.onWorldAccessFailure(Minecraft.getInstance(), string);
             }
 
-            LOGGER.warn((String)"Failed to create backup of level {}", (Object)string, (Object)var16);
+            LOGGER.warn((String)"Failed to create backup of level {}", (Object)string, (Object)var8);
         }
 
     }

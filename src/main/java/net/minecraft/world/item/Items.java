@@ -1,5 +1,6 @@
 package net.minecraft.world.item;
 
+import java.util.Optional;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -78,11 +79,43 @@ public class Items {
     public static final Item RAW_COPPER_BLOCK;
     public static final Item RAW_GOLD_BLOCK;
     public static final Item AMETHYST_BLOCK;
+    public static final Item BUDDING_AMETHYST;
     public static final Item IRON_BLOCK;
     public static final Item COPPER_BLOCK;
     public static final Item GOLD_BLOCK;
     public static final Item DIAMOND_BLOCK;
     public static final Item NETHERITE_BLOCK;
+    public static final Item EXPOSED_COPPER;
+    public static final Item WEATHERED_COPPER;
+    public static final Item OXIDIZED_COPPER;
+    public static final Item CUT_COPPER;
+    public static final Item EXPOSED_CUT_COPPER;
+    public static final Item WEATHERED_CUT_COPPER;
+    public static final Item OXIDIZED_CUT_COPPER;
+    public static final Item CUT_COPPER_STAIRS;
+    public static final Item EXPOSED_CUT_COPPER_STAIRS;
+    public static final Item WEATHERED_CUT_COPPER_STAIRS;
+    public static final Item OXIDIZED_CUT_COPPER_STAIRS;
+    public static final Item CUT_COPPER_SLAB;
+    public static final Item EXPOSED_CUT_COPPER_SLAB;
+    public static final Item WEATHERED_CUT_COPPER_SLAB;
+    public static final Item OXIDIZED_CUT_COPPER_SLAB;
+    public static final Item WAXED_COPPER_BLOCK;
+    public static final Item WAXED_EXPOSED_COPPER;
+    public static final Item WAXED_WEATHERED_COPPER;
+    public static final Item WAXED_OXIDIZED_COPPER;
+    public static final Item WAXED_CUT_COPPER;
+    public static final Item WAXED_EXPOSED_CUT_COPPER;
+    public static final Item WAXED_WEATHERED_CUT_COPPER;
+    public static final Item WAXED_OXIDIZED_CUT_COPPER;
+    public static final Item WAXED_CUT_COPPER_STAIRS;
+    public static final Item WAXED_EXPOSED_CUT_COPPER_STAIRS;
+    public static final Item WAXED_WEATHERED_CUT_COPPER_STAIRS;
+    public static final Item WAXED_OXIDIZED_CUT_COPPER_STAIRS;
+    public static final Item WAXED_CUT_COPPER_SLAB;
+    public static final Item WAXED_EXPOSED_CUT_COPPER_SLAB;
+    public static final Item WAXED_WEATHERED_CUT_COPPER_SLAB;
+    public static final Item WAXED_OXIDIZED_CUT_COPPER_SLAB;
     public static final Item OAK_LOG;
     public static final Item SPRUCE_LOG;
     public static final Item BIRCH_LOG;
@@ -168,9 +201,9 @@ public class Items {
     public static final Item PINK_TULIP;
     public static final Item OXEYE_DAISY;
     public static final Item CORNFLOWER;
-    public static final Item SPORE_BLOSSOM;
     public static final Item LILY_OF_THE_VALLEY;
     public static final Item WITHER_ROSE;
+    public static final Item SPORE_BLOSSOM;
     public static final Item BROWN_MUSHROOM;
     public static final Item RED_MUSHROOM;
     public static final Item CRIMSON_FUNGUS;
@@ -654,6 +687,10 @@ public class Items {
     public static final Item COAL;
     public static final Item CHARCOAL;
     public static final Item DIAMOND;
+    public static final Item EMERALD;
+    public static final Item LAPIS_LAZULI;
+    public static final Item QUARTZ;
+    public static final Item AMETHYST_SHARD;
     public static final Item RAW_IRON;
     public static final Item IRON_INGOT;
     public static final Item RAW_COPPER;
@@ -766,6 +803,7 @@ public class Items {
     public static final Item BUNDLE;
     public static final Item FISHING_ROD;
     public static final Item CLOCK;
+    public static final Item SPYGLASS;
     public static final Item GLOWSTONE_DUST;
     public static final Item COD;
     public static final Item SALMON;
@@ -776,7 +814,6 @@ public class Items {
     public static final Item INK_SAC;
     public static final Item GLOW_INK_SAC;
     public static final Item COCOA_BEANS;
-    public static final Item LAPIS_LAZULI;
     public static final Item WHITE_DYE;
     public static final Item ORANGE_DYE;
     public static final Item MAGENTA_DYE;
@@ -911,7 +948,6 @@ public class Items {
     public static final Item FIRE_CHARGE;
     public static final Item WRITABLE_BOOK;
     public static final Item WRITTEN_BOOK;
-    public static final Item EMERALD;
     public static final Item ITEM_FRAME;
     public static final Item GLOW_ITEM_FRAME;
     public static final Item FLOWER_POT;
@@ -935,7 +971,6 @@ public class Items {
     public static final Item FIREWORK_STAR;
     public static final Item ENCHANTED_BOOK;
     public static final Item NETHER_BRICK;
-    public static final Item QUARTZ;
     public static final Item TNT_MINECART;
     public static final Item HOPPER_MINECART;
     public static final Item PRISMARINE_SHARD;
@@ -1074,46 +1109,16 @@ public class Items {
     public static final Item GREEN_CANDLE;
     public static final Item RED_CANDLE;
     public static final Item BLACK_CANDLE;
-    public static final Item AMETHYST_SHARD;
-    public static final Item BUDDING_AMETHYST;
     public static final Item SMALL_AMETHYST_BUD;
     public static final Item MEDIUM_AMETHYST_BUD;
     public static final Item LARGE_AMETHYST_BUD;
     public static final Item AMETHYST_CLUSTER;
-    public static final Item SPYGLASS;
-    public static final Item EXPOSED_COPPER;
-    public static final Item WEATHERED_COPPER;
-    public static final Item OXIDIZED_COPPER;
-    public static final Item CUT_COPPER;
-    public static final Item EXPOSED_CUT_COPPER;
-    public static final Item WEATHERED_CUT_COPPER;
-    public static final Item OXIDIZED_CUT_COPPER;
-    public static final Item CUT_COPPER_STAIRS;
-    public static final Item EXPOSED_CUT_COPPER_STAIRS;
-    public static final Item WEATHERED_CUT_COPPER_STAIRS;
-    public static final Item OXIDIZED_CUT_COPPER_STAIRS;
-    public static final Item CUT_COPPER_SLAB;
-    public static final Item EXPOSED_CUT_COPPER_SLAB;
-    public static final Item WEATHERED_CUT_COPPER_SLAB;
-    public static final Item OXIDIZED_CUT_COPPER_SLAB;
-    public static final Item WAXED_COPPER_BLOCK;
-    public static final Item WAXED_EXPOSED_COPPER;
-    public static final Item WAXED_WEATHERED_COPPER;
-    public static final Item WAXED_OXIDIZED_COPPER;
-    public static final Item WAXED_CUT_COPPER;
-    public static final Item WAXED_EXPOSED_CUT_COPPER;
-    public static final Item WAXED_WEATHERED_CUT_COPPER;
-    public static final Item WAXED_OXIDIZED_CUT_COPPER;
-    public static final Item WAXED_CUT_COPPER_STAIRS;
-    public static final Item WAXED_EXPOSED_CUT_COPPER_STAIRS;
-    public static final Item WAXED_WEATHERED_CUT_COPPER_STAIRS;
-    public static final Item WAXED_OXIDIZED_CUT_COPPER_STAIRS;
-    public static final Item WAXED_CUT_COPPER_SLAB;
-    public static final Item WAXED_EXPOSED_CUT_COPPER_SLAB;
-    public static final Item WAXED_WEATHERED_CUT_COPPER_SLAB;
-    public static final Item WAXED_OXIDIZED_CUT_COPPER_SLAB;
     public static final Item POWDER_SNOW_BUCKET;
     public static final Item POINTED_DRIPSTONE;
+
+    private static <T> Optional<T> ifPart2(T object) {
+        return Optional.empty();
+    }
 
     private static Item registerBlock(Block block) {
         return registerBlock(new BlockItem(block, new Item.Properties()));
@@ -1121,6 +1126,14 @@ public class Items {
 
     private static Item registerBlock(Block block, CreativeModeTab creativeModeTab) {
         return registerBlock(new BlockItem(block, (new Item.Properties()).tab(creativeModeTab)));
+    }
+
+    private static Item registerBlock(Block block, Optional<CreativeModeTab> optional) {
+        return (Item)optional.map((creativeModeTab) -> {
+            return registerBlock(block, creativeModeTab);
+        }).orElseGet(() -> {
+            return registerBlock(block);
+        });
     }
 
     private static Item registerBlock(Block block, CreativeModeTab creativeModeTab, Block... blocks) {
@@ -1221,11 +1234,43 @@ public class Items {
         RAW_COPPER_BLOCK = registerBlock(Blocks.RAW_COPPER_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         RAW_GOLD_BLOCK = registerBlock(Blocks.RAW_GOLD_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         AMETHYST_BLOCK = registerBlock(Blocks.AMETHYST_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        BUDDING_AMETHYST = registerBlock(Blocks.BUDDING_AMETHYST, CreativeModeTab.TAB_BUILDING_BLOCKS);
         IRON_BLOCK = registerBlock(Blocks.IRON_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         COPPER_BLOCK = registerBlock(Blocks.COPPER_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         GOLD_BLOCK = registerBlock(Blocks.GOLD_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         DIAMOND_BLOCK = registerBlock(Blocks.DIAMOND_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         NETHERITE_BLOCK = registerBlock(new BlockItem(Blocks.NETHERITE_BLOCK, (new Item.Properties()).tab(CreativeModeTab.TAB_BUILDING_BLOCKS).fireResistant()));
+        EXPOSED_COPPER = registerBlock(Blocks.EXPOSED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WEATHERED_COPPER = registerBlock(Blocks.WEATHERED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        OXIDIZED_COPPER = registerBlock(Blocks.OXIDIZED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        CUT_COPPER = registerBlock(Blocks.CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        EXPOSED_CUT_COPPER = registerBlock(Blocks.EXPOSED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WEATHERED_CUT_COPPER = registerBlock(Blocks.WEATHERED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        OXIDIZED_CUT_COPPER = registerBlock(Blocks.OXIDIZED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        CUT_COPPER_STAIRS = registerBlock(Blocks.CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        EXPOSED_CUT_COPPER_STAIRS = registerBlock(Blocks.EXPOSED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WEATHERED_CUT_COPPER_STAIRS = registerBlock(Blocks.WEATHERED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        OXIDIZED_CUT_COPPER_STAIRS = registerBlock(Blocks.OXIDIZED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        CUT_COPPER_SLAB = registerBlock(Blocks.CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        EXPOSED_CUT_COPPER_SLAB = registerBlock(Blocks.EXPOSED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WEATHERED_CUT_COPPER_SLAB = registerBlock(Blocks.WEATHERED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        OXIDIZED_CUT_COPPER_SLAB = registerBlock(Blocks.OXIDIZED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_COPPER_BLOCK = registerBlock(Blocks.WAXED_COPPER_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_EXPOSED_COPPER = registerBlock(Blocks.WAXED_EXPOSED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_WEATHERED_COPPER = registerBlock(Blocks.WAXED_WEATHERED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_OXIDIZED_COPPER = registerBlock(Blocks.WAXED_OXIDIZED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_CUT_COPPER = registerBlock(Blocks.WAXED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_EXPOSED_CUT_COPPER = registerBlock(Blocks.WAXED_EXPOSED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_WEATHERED_CUT_COPPER = registerBlock(Blocks.WAXED_WEATHERED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_OXIDIZED_CUT_COPPER = registerBlock(Blocks.WAXED_OXIDIZED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_CUT_COPPER_STAIRS = registerBlock(Blocks.WAXED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_EXPOSED_CUT_COPPER_STAIRS = registerBlock(Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_WEATHERED_CUT_COPPER_STAIRS = registerBlock(Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_OXIDIZED_CUT_COPPER_STAIRS = registerBlock(Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_CUT_COPPER_SLAB = registerBlock(Blocks.WAXED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_EXPOSED_CUT_COPPER_SLAB = registerBlock(Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_WEATHERED_CUT_COPPER_SLAB = registerBlock(Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        WAXED_OXIDIZED_CUT_COPPER_SLAB = registerBlock(Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         OAK_LOG = registerBlock(Blocks.OAK_LOG, CreativeModeTab.TAB_BUILDING_BLOCKS);
         SPRUCE_LOG = registerBlock(Blocks.SPRUCE_LOG, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BIRCH_LOG = registerBlock(Blocks.BIRCH_LOG, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1311,9 +1356,9 @@ public class Items {
         PINK_TULIP = registerBlock(Blocks.PINK_TULIP, CreativeModeTab.TAB_DECORATIONS);
         OXEYE_DAISY = registerBlock(Blocks.OXEYE_DAISY, CreativeModeTab.TAB_DECORATIONS);
         CORNFLOWER = registerBlock(Blocks.CORNFLOWER, CreativeModeTab.TAB_DECORATIONS);
-        SPORE_BLOSSOM = registerBlock(Blocks.SPORE_BLOSSOM, CreativeModeTab.TAB_DECORATIONS);
         LILY_OF_THE_VALLEY = registerBlock(Blocks.LILY_OF_THE_VALLEY, CreativeModeTab.TAB_DECORATIONS);
         WITHER_ROSE = registerBlock(Blocks.WITHER_ROSE, CreativeModeTab.TAB_DECORATIONS);
+        SPORE_BLOSSOM = registerBlock(Blocks.SPORE_BLOSSOM, CreativeModeTab.TAB_DECORATIONS);
         BROWN_MUSHROOM = registerBlock(Blocks.BROWN_MUSHROOM, CreativeModeTab.TAB_DECORATIONS);
         RED_MUSHROOM = registerBlock(Blocks.RED_MUSHROOM, CreativeModeTab.TAB_DECORATIONS);
         CRIMSON_FUNGUS = registerBlock(Blocks.CRIMSON_FUNGUS, CreativeModeTab.TAB_DECORATIONS);
@@ -1732,7 +1777,7 @@ public class Items {
         LEVER = registerBlock(Blocks.LEVER, CreativeModeTab.TAB_REDSTONE);
         LIGHTNING_ROD = registerBlock(Blocks.LIGHTNING_ROD, CreativeModeTab.TAB_REDSTONE);
         DAYLIGHT_DETECTOR = registerBlock(Blocks.DAYLIGHT_DETECTOR, CreativeModeTab.TAB_REDSTONE);
-        SCULK_SENSOR = registerBlock(Blocks.SCULK_SENSOR, CreativeModeTab.TAB_REDSTONE);
+        SCULK_SENSOR = registerBlock(Blocks.SCULK_SENSOR, ifPart2(CreativeModeTab.TAB_REDSTONE));
         TRIPWIRE_HOOK = registerBlock(Blocks.TRIPWIRE_HOOK, CreativeModeTab.TAB_REDSTONE);
         TRAPPED_CHEST = registerBlock(Blocks.TRAPPED_CHEST, CreativeModeTab.TAB_REDSTONE);
         TNT = registerBlock(Blocks.TNT, CreativeModeTab.TAB_REDSTONE);
@@ -1797,6 +1842,10 @@ public class Items {
         COAL = registerItem("coal", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         CHARCOAL = registerItem("charcoal", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         DIAMOND = registerItem("diamond", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
+        EMERALD = registerItem("emerald", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
+        LAPIS_LAZULI = registerItem("lapis_lazuli", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
+        QUARTZ = registerItem("quartz", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
+        AMETHYST_SHARD = registerItem("amethyst_shard", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         RAW_IRON = registerItem("raw_iron", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         IRON_INGOT = registerItem("iron_ingot", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         RAW_COPPER = registerItem("raw_copper", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
@@ -1906,9 +1955,10 @@ public class Items {
         FURNACE_MINECART = registerItem((String)"furnace_minecart", new MinecartItem(AbstractMinecart.Type.FURNACE, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_TRANSPORTATION)));
         EGG = registerItem((String)"egg", new EggItem((new Item.Properties()).stacksTo(16).tab(CreativeModeTab.TAB_MATERIALS)));
         COMPASS = registerItem((String)"compass", new CompassItem((new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
-        BUNDLE = registerItem((String)"bundle", new BundleItem((new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_TOOLS)));
+        BUNDLE = registerItem((String)"bundle", new BundleItem((new Item.Properties()).stacksTo(1).tab((CreativeModeTab)ifPart2(CreativeModeTab.TAB_TOOLS).orElse((Object)null))));
         FISHING_ROD = registerItem((String)"fishing_rod", new FishingRodItem((new Item.Properties()).durability(64).tab(CreativeModeTab.TAB_TOOLS)));
         CLOCK = registerItem("clock", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
+        SPYGLASS = registerItem((String)"spyglass", new SpyglassItem((new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS).stacksTo(1)));
         GLOWSTONE_DUST = registerItem("glowstone_dust", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         COD = registerItem("cod", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_FOOD).food(Foods.COD)));
         SALMON = registerItem("salmon", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_FOOD).food(Foods.SALMON)));
@@ -1919,7 +1969,6 @@ public class Items {
         INK_SAC = registerItem("ink_sac", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         GLOW_INK_SAC = registerItem("glow_ink_sac", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         COCOA_BEANS = registerItem((String)"cocoa_beans", new ItemNameBlockItem(Blocks.COCOA, (new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
-        LAPIS_LAZULI = registerItem("lapis_lazuli", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         WHITE_DYE = registerItem((String)"white_dye", new DyeItem(DyeColor.WHITE, (new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         ORANGE_DYE = registerItem((String)"orange_dye", new DyeItem(DyeColor.ORANGE, (new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         MAGENTA_DYE = registerItem((String)"magenta_dye", new DyeItem(DyeColor.MAGENTA, (new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
@@ -2054,7 +2103,6 @@ public class Items {
         FIRE_CHARGE = registerItem((String)"fire_charge", new FireChargeItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         WRITABLE_BOOK = registerItem((String)"writable_book", new WritableBookItem((new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
         WRITTEN_BOOK = registerItem((String)"written_book", new WrittenBookItem((new Item.Properties()).stacksTo(16)));
-        EMERALD = registerItem("emerald", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         ITEM_FRAME = registerItem((String)"item_frame", new ItemFrameItem(EntityType.ITEM_FRAME, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS)));
         GLOW_ITEM_FRAME = registerItem((String)"glow_item_frame", new ItemFrameItem(EntityType.GLOW_ITEM_FRAME, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS)));
         FLOWER_POT = registerBlock(Blocks.FLOWER_POT, CreativeModeTab.TAB_DECORATIONS);
@@ -2078,7 +2126,6 @@ public class Items {
         FIREWORK_STAR = registerItem((String)"firework_star", new FireworkStarItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         ENCHANTED_BOOK = registerItem((String)"enchanted_book", new EnchantedBookItem((new Item.Properties()).stacksTo(1).rarity(Rarity.UNCOMMON)));
         NETHER_BRICK = registerItem("nether_brick", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
-        QUARTZ = registerItem("quartz", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         TNT_MINECART = registerItem((String)"tnt_minecart", new MinecartItem(AbstractMinecart.Type.TNT, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_TRANSPORTATION)));
         HOPPER_MINECART = registerItem((String)"hopper_minecart", new MinecartItem(AbstractMinecart.Type.HOPPER, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_TRANSPORTATION)));
         PRISMARINE_SHARD = registerItem("prismarine_shard", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
@@ -2200,61 +2247,27 @@ public class Items {
         POLISHED_BLACKSTONE_BRICK_STAIRS = registerBlock(Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRACKED_POLISHED_BLACKSTONE_BRICKS = registerBlock(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         RESPAWN_ANCHOR = registerBlock(Blocks.RESPAWN_ANCHOR, CreativeModeTab.TAB_DECORATIONS);
-        CANDLE = registerBlock(Blocks.CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        WHITE_CANDLE = registerBlock(Blocks.WHITE_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        ORANGE_CANDLE = registerBlock(Blocks.ORANGE_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        MAGENTA_CANDLE = registerBlock(Blocks.MAGENTA_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        LIGHT_BLUE_CANDLE = registerBlock(Blocks.LIGHT_BLUE_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        YELLOW_CANDLE = registerBlock(Blocks.YELLOW_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        LIME_CANDLE = registerBlock(Blocks.LIME_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        PINK_CANDLE = registerBlock(Blocks.PINK_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        GRAY_CANDLE = registerBlock(Blocks.GRAY_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        LIGHT_GRAY_CANDLE = registerBlock(Blocks.LIGHT_GRAY_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        CYAN_CANDLE = registerBlock(Blocks.CYAN_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        PURPLE_CANDLE = registerBlock(Blocks.PURPLE_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        BLUE_CANDLE = registerBlock(Blocks.BLUE_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        BROWN_CANDLE = registerBlock(Blocks.BROWN_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        GREEN_CANDLE = registerBlock(Blocks.GREEN_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        RED_CANDLE = registerBlock(Blocks.RED_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        BLACK_CANDLE = registerBlock(Blocks.BLACK_CANDLE, CreativeModeTab.TAB_DECORATIONS);
-        AMETHYST_SHARD = registerItem("amethyst_shard", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
-        BUDDING_AMETHYST = registerBlock(Blocks.BUDDING_AMETHYST, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        CANDLE = registerBlock(Blocks.CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        WHITE_CANDLE = registerBlock(Blocks.WHITE_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        ORANGE_CANDLE = registerBlock(Blocks.ORANGE_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        MAGENTA_CANDLE = registerBlock(Blocks.MAGENTA_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        LIGHT_BLUE_CANDLE = registerBlock(Blocks.LIGHT_BLUE_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        YELLOW_CANDLE = registerBlock(Blocks.YELLOW_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        LIME_CANDLE = registerBlock(Blocks.LIME_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        PINK_CANDLE = registerBlock(Blocks.PINK_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        GRAY_CANDLE = registerBlock(Blocks.GRAY_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        LIGHT_GRAY_CANDLE = registerBlock(Blocks.LIGHT_GRAY_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        CYAN_CANDLE = registerBlock(Blocks.CYAN_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        PURPLE_CANDLE = registerBlock(Blocks.PURPLE_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        BLUE_CANDLE = registerBlock(Blocks.BLUE_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        BROWN_CANDLE = registerBlock(Blocks.BROWN_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        GREEN_CANDLE = registerBlock(Blocks.GREEN_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        RED_CANDLE = registerBlock(Blocks.RED_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
+        BLACK_CANDLE = registerBlock(Blocks.BLACK_CANDLE, ifPart2(CreativeModeTab.TAB_DECORATIONS));
         SMALL_AMETHYST_BUD = registerBlock(Blocks.SMALL_AMETHYST_BUD, CreativeModeTab.TAB_DECORATIONS);
         MEDIUM_AMETHYST_BUD = registerBlock(Blocks.MEDIUM_AMETHYST_BUD, CreativeModeTab.TAB_DECORATIONS);
         LARGE_AMETHYST_BUD = registerBlock(Blocks.LARGE_AMETHYST_BUD, CreativeModeTab.TAB_DECORATIONS);
         AMETHYST_CLUSTER = registerBlock(Blocks.AMETHYST_CLUSTER, CreativeModeTab.TAB_DECORATIONS);
-        SPYGLASS = registerItem((String)"spyglass", new SpyglassItem((new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS).stacksTo(1)));
-        EXPOSED_COPPER = registerBlock(Blocks.EXPOSED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WEATHERED_COPPER = registerBlock(Blocks.WEATHERED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        OXIDIZED_COPPER = registerBlock(Blocks.OXIDIZED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        CUT_COPPER = registerBlock(Blocks.CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        EXPOSED_CUT_COPPER = registerBlock(Blocks.EXPOSED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WEATHERED_CUT_COPPER = registerBlock(Blocks.WEATHERED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        OXIDIZED_CUT_COPPER = registerBlock(Blocks.OXIDIZED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        CUT_COPPER_STAIRS = registerBlock(Blocks.CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        EXPOSED_CUT_COPPER_STAIRS = registerBlock(Blocks.EXPOSED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WEATHERED_CUT_COPPER_STAIRS = registerBlock(Blocks.WEATHERED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        OXIDIZED_CUT_COPPER_STAIRS = registerBlock(Blocks.OXIDIZED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        CUT_COPPER_SLAB = registerBlock(Blocks.CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        EXPOSED_CUT_COPPER_SLAB = registerBlock(Blocks.EXPOSED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WEATHERED_CUT_COPPER_SLAB = registerBlock(Blocks.WEATHERED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        OXIDIZED_CUT_COPPER_SLAB = registerBlock(Blocks.OXIDIZED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_COPPER_BLOCK = registerBlock(Blocks.WAXED_COPPER_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_EXPOSED_COPPER = registerBlock(Blocks.WAXED_EXPOSED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_WEATHERED_COPPER = registerBlock(Blocks.WAXED_WEATHERED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_OXIDIZED_COPPER = registerBlock(Blocks.WAXED_OXIDIZED_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_CUT_COPPER = registerBlock(Blocks.WAXED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_EXPOSED_CUT_COPPER = registerBlock(Blocks.WAXED_EXPOSED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_WEATHERED_CUT_COPPER = registerBlock(Blocks.WAXED_WEATHERED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_OXIDIZED_CUT_COPPER = registerBlock(Blocks.WAXED_OXIDIZED_CUT_COPPER, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_CUT_COPPER_STAIRS = registerBlock(Blocks.WAXED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_EXPOSED_CUT_COPPER_STAIRS = registerBlock(Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_WEATHERED_CUT_COPPER_STAIRS = registerBlock(Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_OXIDIZED_CUT_COPPER_STAIRS = registerBlock(Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_CUT_COPPER_SLAB = registerBlock(Blocks.WAXED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_EXPOSED_CUT_COPPER_SLAB = registerBlock(Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_WEATHERED_CUT_COPPER_SLAB = registerBlock(Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        WAXED_OXIDIZED_CUT_COPPER_SLAB = registerBlock(Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         POWDER_SNOW_BUCKET = registerItem((String)"powder_snow_bucket", new SolidBucketItem(Blocks.POWDER_SNOW, SoundEvents.BUCKET_EMPTY_POWDER_SNOW, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
         POINTED_DRIPSTONE = registerBlock(Blocks.POINTED_DRIPSTONE, CreativeModeTab.TAB_DECORATIONS);
     }

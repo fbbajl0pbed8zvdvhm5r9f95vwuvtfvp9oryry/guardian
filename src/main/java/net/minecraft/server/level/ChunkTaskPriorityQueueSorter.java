@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Either;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -52,13 +53,13 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
 
     public static Message<Runnable> message(ChunkHolder chunkHolder, Runnable runnable) {
         long var10001 = chunkHolder.getPos().toLong();
-        chunkHolder.getClass();
+        Objects.requireNonNull(chunkHolder);
         return message(runnable, var10001, chunkHolder::getQueueLevel);
     }
 
     public static <T> Message<T> message(ChunkHolder chunkHolder, Function<ProcessorHandle<Unit>, T> function) {
         long var10001 = chunkHolder.getPos().toLong();
-        chunkHolder.getClass();
+        Objects.requireNonNull(chunkHolder);
         return message(function, var10001, chunkHolder::getQueueLevel);
     }
 
@@ -132,6 +133,7 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
                 this.sleeping.add(processorHandle);
             } else {
                 Util.sequence((List)stream.map((either) -> {
+                    Objects.requireNonNull(processorHandle);
                     return (CompletableFuture)either.map(processorHandle::ask, (runnable) -> {
                         runnable.run();
                         return CompletableFuture.completedFuture(Unit.INSTANCE);
@@ -155,38 +157,40 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
 
     @VisibleForTesting
     public String getDebugStatus() {
-        return (String)this.queues.entrySet().stream().map((entry) -> {
-            return ((ProcessorHandle)entry.getKey()).name() + "=[" + (String)((ChunkTaskPriorityQueue)entry.getValue()).getAcquired().stream().map((long_) -> {
-                return long_ + ":" + new ChunkPos(long_);
+        String var10000 = (String)this.queues.entrySet().stream().map((entry) -> {
+            String var10000 = ((ProcessorHandle)entry.getKey()).name();
+            return var10000 + "=[" + (String)((ChunkTaskPriorityQueue)entry.getValue()).getAcquired().stream().map((long_) -> {
+                return "" + long_ + ":" + new ChunkPos(long_);
             }).collect(Collectors.joining(",")) + "]";
-        }).collect(Collectors.joining(",")) + ", s=" + this.sleeping.size();
+        }).collect(Collectors.joining(","));
+        return var10000 + ", s=" + this.sleeping.size();
     }
 
     public void close() {
         this.queues.keySet().forEach(ProcessorHandle::close);
     }
 
-    public static final class Release {
-        private final Runnable task;
-        private final long pos;
-        private final boolean clearQueue;
-
-        private Release(Runnable runnable, long l, boolean bl) {
-            this.task = runnable;
-            this.pos = l;
-            this.clearQueue = bl;
-        }
-    }
-
     public static final class Message<T> {
-        private final Function<ProcessorHandle<Unit>, T> task;
-        private final long pos;
-        private final IntSupplier level;
+        final Function<ProcessorHandle<Unit>, T> task;
+        final long pos;
+        final IntSupplier level;
 
-        private Message(Function<ProcessorHandle<Unit>, T> function, long l, IntSupplier intSupplier) {
+        Message(Function<ProcessorHandle<Unit>, T> function, long l, IntSupplier intSupplier) {
             this.task = function;
             this.pos = l;
             this.level = intSupplier;
+        }
+    }
+
+    public static final class Release {
+        final Runnable task;
+        final long pos;
+        final boolean clearQueue;
+
+        Release(Runnable runnable, long l, boolean bl) {
+            this.task = runnable;
+            this.pos = l;
+            this.clearQueue = bl;
         }
     }
 }

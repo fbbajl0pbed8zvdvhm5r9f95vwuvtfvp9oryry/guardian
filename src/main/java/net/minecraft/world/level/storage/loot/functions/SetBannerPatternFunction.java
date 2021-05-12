@@ -9,6 +9,7 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.util.GsonHelper;
@@ -19,10 +20,10 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetBannerPatternFunction extends LootItemConditionalFunction {
-    private final List<Pair<BannerPattern, DyeColor>> patterns;
-    private final boolean append;
+    final List<Pair<BannerPattern, DyeColor>> patterns;
+    final boolean append;
 
-    private SetBannerPatternFunction(LootItemCondition[] lootItemConditions, List<Pair<BannerPattern, DyeColor>> list, boolean bl) {
+    SetBannerPatternFunction(LootItemCondition[] lootItemConditions, List<Pair<BannerPattern, DyeColor>> list, boolean bl) {
         super(lootItemConditions);
         this.patterns = list;
         this.append = bl;
@@ -31,7 +32,9 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
     protected ItemStack run(ItemStack itemStack, LootContext lootContext) {
         CompoundTag compoundTag = itemStack.getOrCreateTagElement("BlockEntityTag");
         BannerPattern.Builder builder = new BannerPattern.Builder();
-        this.patterns.forEach(builder::addPattern);
+        List var10000 = this.patterns;
+        Objects.requireNonNull(builder);
+        var10000.forEach(builder::addPattern);
         ListTag listTag = builder.toListTag();
         ListTag listTag3;
         if (this.append) {
@@ -51,6 +54,28 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
 
     public static Builder setBannerPattern(boolean bl) {
         return new Builder(bl);
+    }
+
+    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
+        private final ImmutableList.Builder<Pair<BannerPattern, DyeColor>> patterns = ImmutableList.builder();
+        private final boolean append;
+
+        Builder(boolean bl) {
+            this.append = bl;
+        }
+
+        protected Builder getThis() {
+            return this;
+        }
+
+        public LootItemFunction build() {
+            return new SetBannerPatternFunction(this.getConditions(), this.patterns.build(), this.append);
+        }
+
+        public Builder addPattern(BannerPattern bannerPattern, DyeColor dyeColor) {
+            this.patterns.add((Object)Pair.of(bannerPattern, dyeColor));
+            return this;
+        }
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetBannerPatternFunction> {
@@ -90,29 +115,6 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
 
             boolean bl = GsonHelper.getAsBoolean(jsonObject, "append");
             return new SetBannerPatternFunction(lootItemConditions, builder.build(), bl);
-        }
-    }
-
-    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
-        private final ImmutableList.Builder<Pair<BannerPattern, DyeColor>> patterns;
-        private final boolean append;
-
-        private Builder(boolean bl) {
-            this.patterns = ImmutableList.builder();
-            this.append = bl;
-        }
-
-        protected Builder getThis() {
-            return this;
-        }
-
-        public LootItemFunction build() {
-            return new SetBannerPatternFunction(this.getConditions(), this.patterns.build(), this.append);
-        }
-
-        public Builder addPattern(BannerPattern bannerPattern, DyeColor dyeColor) {
-            this.patterns.add((Object)Pair.of(bannerPattern, dyeColor));
-            return this;
         }
     }
 }

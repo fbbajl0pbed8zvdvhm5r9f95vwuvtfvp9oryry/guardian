@@ -98,7 +98,7 @@ public class GlDebug {
         synchronized(MESSAGE_BUFFER) {
             logEntry2 = lastEntry;
             if (logEntry2 != null && logEntry2.isSame(i, j, k, l, string)) {
-                logEntry2.count = logEntry2.count + 1;
+                ++logEntry2.count;
             } else {
                 logEntry2 = new LogEntry(i, j, k, l, string);
                 MESSAGE_BUFFER.add(logEntry2);
@@ -116,7 +116,7 @@ public class GlDebug {
 
             while(var2.hasNext()) {
                 LogEntry logEntry = (LogEntry)var2.next();
-                list.add(logEntry + " x " + logEntry.count);
+                list.add("" + logEntry + " x " + logEntry.count);
             }
 
             return list;
@@ -164,16 +164,15 @@ public class GlDebug {
     }
 
     @Environment(EnvType.CLIENT)
-    static class LogEntry {
+    private static class LogEntry {
         private final int id;
         private final int source;
         private final int type;
         private final int severity;
         private final String message;
-        private int count;
+        int count = 1;
 
-        private LogEntry(int i, int j, int k, int l, String string) {
-            this.count = 1;
+        LogEntry(int i, int j, int k, int l, String string) {
             this.id = k;
             this.source = i;
             this.type = j;
@@ -181,12 +180,13 @@ public class GlDebug {
             this.message = string;
         }
 
-        private boolean isSame(int i, int j, int k, int l, String string) {
+        boolean isSame(int i, int j, int k, int l, String string) {
             return j == this.type && i == this.source && k == this.id && l == this.severity && string.equals(this.message);
         }
 
         public String toString() {
-            return "id=" + this.id + ", source=" + GlDebug.sourceToString(this.source) + ", type=" + GlDebug.typeToString(this.type) + ", severity=" + GlDebug.severityToString(this.severity) + ", message='" + this.message + "'";
+            int var10000 = this.id;
+            return "id=" + var10000 + ", source=" + GlDebug.sourceToString(this.source) + ", type=" + GlDebug.typeToString(this.type) + ", severity=" + GlDebug.severityToString(this.severity) + ", message='" + this.message + "'";
         }
     }
 }

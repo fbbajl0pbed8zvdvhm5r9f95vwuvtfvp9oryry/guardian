@@ -73,7 +73,7 @@ public class Dolphin extends WaterAnimal {
     private static final EntityDataAccessor<BlockPos> TREASURE_POS;
     private static final EntityDataAccessor<Boolean> GOT_FISH;
     private static final EntityDataAccessor<Integer> MOISTNESS_LEVEL;
-    private static final TargetingConditions SWIM_WITH_PLAYER_TARGETING;
+    static final TargetingConditions SWIM_WITH_PLAYER_TARGETING;
     public static final int TOTAL_AIR_SUPPLY = 4800;
     private static final int TOTAL_MOISTNESS_LEVEL = 2400;
     public static final Predicate<ItemEntity> ALLOWED_ITEMS;
@@ -361,13 +361,13 @@ public class Dolphin extends WaterAnimal {
         TREASURE_POS = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.BLOCK_POS);
         GOT_FISH = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.BOOLEAN);
         MOISTNESS_LEVEL = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.INT);
-        SWIM_WITH_PLAYER_TARGETING = (new TargetingConditions()).range(10.0).allowSameTeam().allowInvulnerable().allowUnseeable();
+        SWIM_WITH_PLAYER_TARGETING = TargetingConditions.forNonCombat().range(10.0).ignoreLineOfSight();
         ALLOWED_ITEMS = (itemEntity) -> {
             return !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.isInWater();
         };
     }
 
-    static class DolphinSwimToTreasureGoal extends Goal {
+    private static class DolphinSwimToTreasureGoal extends Goal {
         private final Dolphin dolphin;
         private boolean stuck;
 
@@ -453,7 +453,7 @@ public class Dolphin extends WaterAnimal {
         }
     }
 
-    static class DolphinSwimWithPlayerGoal extends Goal {
+    private static class DolphinSwimWithPlayerGoal extends Goal {
         private final Dolphin dolphin;
         private final double speedModifier;
         private Player player;
@@ -501,10 +501,10 @@ public class Dolphin extends WaterAnimal {
         }
     }
 
-    class PlayWithItemsGoal extends Goal {
+    private class PlayWithItemsGoal extends Goal {
         private int cooldown;
 
-        private PlayWithItemsGoal() {
+        PlayWithItemsGoal() {
         }
 
         public boolean canUse() {

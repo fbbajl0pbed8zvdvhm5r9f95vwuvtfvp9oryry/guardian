@@ -3,10 +3,12 @@ package net.minecraft.tags;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -46,7 +48,7 @@ public class TagManager implements PreparableReloadListener {
         }).toArray((i) -> {
             return new CompletableFuture[i];
         }));
-        preparationBarrier.getClass();
+        Objects.requireNonNull(preparationBarrier);
         return var10000.thenCompose(preparationBarrier::wait).thenAcceptAsync((void_) -> {
             TagContainer.Builder builder = new TagContainer.Builder();
             list.forEach((loaderInfo) -> {
@@ -55,9 +57,11 @@ public class TagManager implements PreparableReloadListener {
             TagContainer tagContainer = builder.build();
             Multimap<ResourceKey<? extends Registry<?>>, ResourceLocation> multimap = StaticTags.getAllMissingTags(tagContainer);
             if (!multimap.isEmpty()) {
-                throw new IllegalStateException("Missing required tags: " + (String)multimap.entries().stream().map((entry) -> {
-                    return entry.getKey() + ":" + entry.getValue();
-                }).sorted().collect(Collectors.joining(",")));
+                Stream var10002 = multimap.entries().stream().map((entry) -> {
+                    Object var10000 = entry.getKey();
+                    return "" + var10000 + ":" + entry.getValue();
+                }).sorted();
+                throw new IllegalStateException("Missing required tags: " + (String)var10002.collect(Collectors.joining(",")));
             } else {
                 SerializationTags.bind(tagContainer);
                 this.tags = tagContainer;
@@ -70,6 +74,7 @@ public class TagManager implements PreparableReloadListener {
         Optional<? extends Registry<T>> optional = this.registryAccess.registry(staticTagHelper.getKey());
         if (optional.isPresent()) {
             Registry<T> registry = (Registry)optional.get();
+            Objects.requireNonNull(registry);
             TagLoader<T> tagLoader = new TagLoader(registry::getOptional, staticTagHelper.getDirectory());
             CompletableFuture<? extends TagCollection<T>> completableFuture = CompletableFuture.supplyAsync(() -> {
                 return tagLoader.loadAndBuild(resourceManager);
@@ -83,9 +88,9 @@ public class TagManager implements PreparableReloadListener {
 
     static class LoaderInfo<T> {
         private final StaticTagHelper<T> helper;
-        private final CompletableFuture<? extends TagCollection<T>> pendingLoad;
+        final CompletableFuture<? extends TagCollection<T>> pendingLoad;
 
-        private LoaderInfo(StaticTagHelper<T> staticTagHelper, CompletableFuture<? extends TagCollection<T>> completableFuture) {
+        LoaderInfo(StaticTagHelper<T> staticTagHelper, CompletableFuture<? extends TagCollection<T>> completableFuture) {
             this.helper = staticTagHelper;
             this.pendingLoad = completableFuture;
         }

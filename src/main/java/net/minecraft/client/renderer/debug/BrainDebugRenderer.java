@@ -181,7 +181,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         if (set.size() < 4) {
             renderTextOverPoi("Owners: " + set, poiInfo, i, -256);
         } else {
-            renderTextOverPoi("" + set.size() + " ticket holders", poiInfo, i, -256);
+            renderTextOverPoi(set.size() + " ticket holders", poiInfo, i, -256);
         }
 
         ++i;
@@ -189,7 +189,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         if (set2.size() < 4) {
             renderTextOverPoi("Candidates: " + set2, poiInfo, i, -23296);
         } else {
-            renderTextOverPoi("" + set2.size() + " potential owners", poiInfo, i, -23296);
+            renderTextOverPoi(set2.size() + " potential owners", poiInfo, i, -23296);
         }
 
         ++i;
@@ -217,7 +217,9 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         if (bl) {
             int j = brainDump.health < brainDump.maxHealth ? -23296 : -1;
-            renderTextOverMob(brainDump.pos, i, "health: " + String.format("%.1f", brainDump.health) + " / " + String.format("%.1f", brainDump.maxHealth), j, 0.02F);
+            Position var10000 = brainDump.pos;
+            String var10002 = String.format("%.1f", brainDump.health);
+            renderTextOverMob(var10000, i, "health: " + var10002 + " / " + String.format("%.1f", brainDump.maxHealth), j, 0.02F);
             ++i;
         }
 
@@ -355,6 +357,19 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class PoiInfo {
+        public final BlockPos pos;
+        public String type;
+        public int freeTicketCount;
+
+        public PoiInfo(BlockPos blockPos, String string, int i) {
+            this.pos = blockPos;
+            this.type = string;
+            this.freeTicketCount = i;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class BrainDump {
         public final UUID uuid;
         public final int id;
@@ -388,31 +403,18 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             this.wantsGolem = bl;
         }
 
-        private boolean hasPoi(BlockPos blockPos) {
+        boolean hasPoi(BlockPos blockPos) {
             Stream var10000 = this.pois.stream();
-            blockPos.getClass();
+            Objects.requireNonNull(blockPos);
             return var10000.anyMatch(blockPos::equals);
         }
 
-        private boolean hasPotentialPoi(BlockPos blockPos) {
+        boolean hasPotentialPoi(BlockPos blockPos) {
             return this.potentialPois.contains(blockPos);
         }
 
         public UUID getUuid() {
             return this.uuid;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class PoiInfo {
-        public final BlockPos pos;
-        public String type;
-        public int freeTicketCount;
-
-        public PoiInfo(BlockPos blockPos, String string, int i) {
-            this.pos = blockPos;
-            this.type = string;
-            this.freeTicketCount = i;
         }
     }
 }

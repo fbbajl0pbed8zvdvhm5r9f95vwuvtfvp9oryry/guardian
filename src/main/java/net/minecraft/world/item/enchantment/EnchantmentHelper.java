@@ -6,6 +6,8 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -60,7 +62,7 @@ public class EnchantmentHelper {
         for(int i = 0; i < listTag.size(); ++i) {
             CompoundTag compoundTag = listTag.getCompound(i);
             Registry.ENCHANTMENT.getOptional(ResourceLocation.tryParse(compoundTag.getString("id"))).ifPresent((enchantment) -> {
-                Integer var10000 = (Integer)map.put(enchantment, compoundTag.getInt("lvl"));
+                map.put(enchantment, compoundTag.getInt("lvl"));
             });
         }
 
@@ -332,7 +334,9 @@ public class EnchantmentHelper {
             i = Mth.clamp((int)Math.round((float)i + (float)i * f), (int)1, (int)Integer.MAX_VALUE);
             List<EnchantmentInstance> list2 = getAvailableEnchantmentResults(i, itemStack, bl);
             if (!list2.isEmpty()) {
-                WeightedRandom.getRandomItem(random, list2).ifPresent(list::add);
+                Optional var10000 = WeightedRandom.getRandomItem(random, list2);
+                Objects.requireNonNull(list);
+                var10000.ifPresent(list::add);
 
                 while(random.nextInt(50) <= i) {
                     if (!list.isEmpty()) {
@@ -343,7 +347,9 @@ public class EnchantmentHelper {
                         break;
                     }
 
-                    WeightedRandom.getRandomItem(random, list2).ifPresent(list::add);
+                    var10000 = WeightedRandom.getRandomItem(random, list2);
+                    Objects.requireNonNull(list);
+                    var10000.ifPresent(list::add);
                     i /= 2;
                 }
             }
@@ -410,7 +416,7 @@ public class EnchantmentHelper {
     }
 
     @FunctionalInterface
-    interface EnchantmentVisitor {
+    private interface EnchantmentVisitor {
         void accept(Enchantment var1, int var2);
     }
 }

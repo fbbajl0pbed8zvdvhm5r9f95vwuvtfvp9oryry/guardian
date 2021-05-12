@@ -108,7 +108,8 @@ public class ScoreComponent extends BaseComponent implements ContextAwareCompone
     }
 
     public String toString() {
-        return "ScoreComponent{name='" + this.name + '\'' + "objective='" + this.objective + '\'' + ", siblings=" + this.siblings + ", style=" + this.getStyle() + '}';
+        String var10000 = this.name;
+        return "ScoreComponent{name='" + var10000 + "'objective='" + this.objective + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
     }
 }
 

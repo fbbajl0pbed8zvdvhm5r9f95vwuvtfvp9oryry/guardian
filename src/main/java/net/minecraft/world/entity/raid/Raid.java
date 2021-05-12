@@ -8,6 +8,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -413,7 +414,7 @@ public class Raid {
     private void moveRaidCenterToNearbyVillageSection() {
         Stream<SectionPos> stream = SectionPos.cube(SectionPos.of(this.center), 2);
         ServerLevel var10001 = this.level;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         stream.filter(var10001::isVillage).map(SectionPos::center).min(Comparator.comparingDouble((blockPos) -> {
             return blockPos.distSqr(this.center);
         })).ifPresent(this::setCenter);
@@ -844,23 +845,6 @@ public class Raid {
         RAID_BAR_DEFEAT_COMPONENT = RAID_NAME_COMPONENT.copy().append(" - ").append(DEFEAT);
     }
 
-    static enum RaiderType {
-        VINDICATOR(EntityType.VINDICATOR, new int[]{0, 0, 2, 0, 1, 4, 2, 5}),
-        EVOKER(EntityType.EVOKER, new int[]{0, 0, 0, 0, 0, 1, 1, 2}),
-        PILLAGER(EntityType.PILLAGER, new int[]{0, 4, 3, 3, 4, 4, 4, 2}),
-        WITCH(EntityType.WITCH, new int[]{0, 0, 0, 0, 3, 0, 0, 1}),
-        RAVAGER(EntityType.RAVAGER, new int[]{0, 0, 0, 1, 0, 1, 0, 2});
-
-        private static final RaiderType[] VALUES = values();
-        private final EntityType<? extends Raider> entityType;
-        private final int[] spawnsPerWaveBeforeBonus;
-
-        private RaiderType(EntityType entityType, int[] is) {
-            this.entityType = entityType;
-            this.spawnsPerWaveBeforeBonus = is;
-        }
-    }
-
     static enum RaidStatus {
         ONGOING,
         VICTORY,
@@ -869,7 +853,7 @@ public class Raid {
 
         private static final RaidStatus[] VALUES = values();
 
-        private static RaidStatus getByName(String string) {
+        static RaidStatus getByName(String string) {
             RaidStatus[] var1 = VALUES;
             int var2 = var1.length;
 
@@ -885,6 +869,23 @@ public class Raid {
 
         public String getName() {
             return this.name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    static enum RaiderType {
+        VINDICATOR(EntityType.VINDICATOR, new int[]{0, 0, 2, 0, 1, 4, 2, 5}),
+        EVOKER(EntityType.EVOKER, new int[]{0, 0, 0, 0, 0, 1, 1, 2}),
+        PILLAGER(EntityType.PILLAGER, new int[]{0, 4, 3, 3, 4, 4, 4, 2}),
+        WITCH(EntityType.WITCH, new int[]{0, 0, 0, 0, 3, 0, 0, 1}),
+        RAVAGER(EntityType.RAVAGER, new int[]{0, 0, 0, 1, 0, 1, 0, 2});
+
+        static final RaiderType[] VALUES = values();
+        final EntityType<? extends Raider> entityType;
+        final int[] spawnsPerWaveBeforeBonus;
+
+        private RaiderType(EntityType entityType, int[] is) {
+            this.entityType = entityType;
+            this.spawnsPerWaveBeforeBonus = is;
         }
     }
 }

@@ -68,7 +68,7 @@ public final class LevelStem {
             Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var2.next();
             ResourceKey<LevelStem> resourceKey2 = (ResourceKey)entry.getKey();
             if (!BUILTIN_ORDER.contains(resourceKey2)) {
-                mappedRegistry2.register(resourceKey2, entry.getValue(), mappedRegistry.lifecycle(entry.getValue()));
+                mappedRegistry2.register(resourceKey2, (LevelStem)entry.getValue(), mappedRegistry.lifecycle((LevelStem)entry.getValue()));
             }
         }
 

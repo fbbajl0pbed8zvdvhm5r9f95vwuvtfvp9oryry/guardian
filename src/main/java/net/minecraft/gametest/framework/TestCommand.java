@@ -150,7 +150,8 @@ public class TestCommand {
         } else {
             StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity((BlockPos)optional.get());
             BlockPos blockPos2 = blockPos.subtract((Vec3i)optional.get());
-            String string2 = blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ();
+            int var10000 = blockPos2.getX();
+            String string2 = "" + var10000 + ", " + blockPos2.getY() + ", " + blockPos2.getZ();
             String string3 = structureBlockEntity.getStructurePath();
             Component component = (new TextComponent(string2)).setStyle(Style.EMPTY.withBold(true).withColor(ChatFormatting.GREEN).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent("Click to copy to clipboard"))).withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, "final BlockPos " + string + " = new BlockPos(" + string2 + ");")));
             commandSourceStack.sendSuccess((new TextComponent("Position relative to " + string3 + ": ")).append(component), false);
@@ -207,17 +208,17 @@ public class TestCommand {
         GameTestRunner.runTest(gameTestInfo, blockPos2, GameTestTicker.SINGLETON);
     }
 
-    private static void showTestSummaryIfAllDone(ServerLevel serverLevel, MultipleTestTracker multipleTestTracker) {
+    static void showTestSummaryIfAllDone(ServerLevel serverLevel, MultipleTestTracker multipleTestTracker) {
         if (multipleTestTracker.isDone()) {
             say(serverLevel, "GameTest done! " + multipleTestTracker.getTotalCount() + " tests were run", ChatFormatting.WHITE);
             if (multipleTestTracker.hasFailedRequired()) {
-                say(serverLevel, "" + multipleTestTracker.getFailedRequiredCount() + " required tests failed :(", ChatFormatting.RED);
+                say(serverLevel, multipleTestTracker.getFailedRequiredCount() + " required tests failed :(", ChatFormatting.RED);
             } else {
                 say(serverLevel, "All required tests passed :)", ChatFormatting.GREEN);
             }
 
             if (multipleTestTracker.hasFailedOptional()) {
-                say(serverLevel, "" + multipleTestTracker.getFailedOptionalCount() + " optional tests failed", ChatFormatting.GRAY);
+                say(serverLevel, multipleTestTracker.getFailedOptionalCount() + " optional tests failed", ChatFormatting.GRAY);
             }
         }
 
@@ -264,7 +265,8 @@ public class TestCommand {
     private static int runAllTestsInClass(CommandSourceStack commandSourceStack, String string, int i, int j) {
         Collection<TestFunction> collection = GameTestRegistry.getTestFunctionsForClassName(string);
         GameTestRunner.clearMarkers(commandSourceStack.getLevel());
-        say(commandSourceStack, "Running " + collection.size() + " tests from " + string + "...");
+        int var10001 = collection.size();
+        say(commandSourceStack, "Running " + var10001 + " tests from " + string + "...");
         GameTestRegistry.forgetFailedTests();
         runTests(commandSourceStack, collection, i, j);
         return 1;
@@ -283,7 +285,8 @@ public class TestCommand {
             return 0;
         } else {
             GameTestRunner.clearMarkers(commandSourceStack.getLevel());
-            say(commandSourceStack, "Rerunning " + collection2.size() + " failed tests (" + (bl ? "only required tests" : "including optional tests") + ")");
+            int var10001 = collection2.size();
+            say(commandSourceStack, "Rerunning " + var10001 + " failed tests (" + (bl ? "only required tests" : "including optional tests") + ")");
             runTests(commandSourceStack, collection2, i, j);
             return 1;
         }
@@ -352,33 +355,30 @@ public class TestCommand {
             String string2 = IOUtils.toString((Reader)bufferedReader);
             Files.createDirectories(path2.getParent());
             OutputStream outputStream = Files.newOutputStream(path2);
-            Throwable var8 = null;
 
             try {
                 NbtIo.writeCompressed(NbtUtils.snbtToStructure(string2), outputStream);
-            } catch (Throwable var18) {
-                var8 = var18;
-                throw var18;
-            } finally {
+            } catch (Throwable var11) {
                 if (outputStream != null) {
-                    if (var8 != null) {
-                        try {
-                            outputStream.close();
-                        } catch (Throwable var17) {
-                            var8.addSuppressed(var17);
-                        }
-                    } else {
+                    try {
                         outputStream.close();
+                    } catch (Throwable var10) {
+                        var11.addSuppressed(var10);
                     }
                 }
 
+                throw var11;
+            }
+
+            if (outputStream != null) {
+                outputStream.close();
             }
 
             say(commandSourceStack, "Imported to " + path2.toAbsolutePath());
             return 0;
-        } catch (CommandSyntaxException | IOException var20) {
+        } catch (CommandSyntaxException | IOException var12) {
             System.err.println("Failed to load structure " + string);
-            var20.printStackTrace();
+            var12.printStackTrace();
             return 1;
         }
     }
@@ -387,11 +387,11 @@ public class TestCommand {
         serverLevel.getPlayers((serverPlayer) -> {
             return true;
         }).forEach((serverPlayer) -> {
-            serverPlayer.sendMessage(new TextComponent(chatFormatting + string), Util.NIL_UUID);
+            serverPlayer.sendMessage(new TextComponent("" + chatFormatting + string), Util.NIL_UUID);
         });
     }
 
-    static class TestSummaryDisplayer implements GameTestListener {
+    private static class TestSummaryDisplayer implements GameTestListener {
         private final ServerLevel level;
         private final MultipleTestTracker tracker;
 

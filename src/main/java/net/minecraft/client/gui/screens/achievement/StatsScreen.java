@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -48,9 +49,9 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     private static final Component PENDING_TEXT = new TranslatableComponent("multiplayer.downloadingStats");
     protected final Screen lastScreen;
     private GeneralStatisticsList statsList;
-    private ItemStatisticsList itemStatsList;
+    ItemStatisticsList itemStatsList;
     private MobsStatisticsList mobsStatsList;
-    private final StatsCounter stats;
+    final StatsCounter stats;
     @Nullable
     private ObjectSelectionList<?> activeList;
     private boolean isLoading = true;
@@ -115,7 +116,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             String var10002 = LOADING_SYMBOLS[(int)(Util.getMillis() / 150L % (long)LOADING_SYMBOLS.length)];
             int var10003 = this.width / 2;
             int var10004 = this.height / 2;
-            this.font.getClass();
+            Objects.requireNonNull(this.font);
             drawCenteredString(poseStack, var10001, var10002, var10003, var10004 + 9 * 2, 16777215);
         } else {
             this.getActiveList().render(poseStack, i, j, f);
@@ -155,20 +156,21 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
     }
 
-    private static String getTranslationKey(Stat<ResourceLocation> stat) {
-        return "stat." + ((ResourceLocation)stat.getValue()).toString().replace(':', '.');
+    static String getTranslationKey(Stat<ResourceLocation> stat) {
+        String var10000 = ((ResourceLocation)stat.getValue()).toString();
+        return "stat." + var10000.replace(':', '.');
     }
 
-    private int getColumnX(int i) {
+    int getColumnX(int i) {
         return 115 + 40 * i;
     }
 
-    private void blitSlot(PoseStack poseStack, int i, int j, Item item) {
+    void blitSlot(PoseStack poseStack, int i, int j, Item item) {
         this.blitSlotIcon(poseStack, i + 1, j + 1, 0, 0);
         this.itemRenderer.renderGuiItem(item.getDefaultInstance(), i + 2, j + 2);
     }
 
-    private void blitSlotIcon(PoseStack poseStack, int i, int j, int k, int l) {
+    void blitSlotIcon(PoseStack poseStack, int i, int j, int k, int l) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, STATS_ICON_LOCATION);
@@ -176,27 +178,20 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     }
 
     @Environment(EnvType.CLIENT)
-    class MobsStatisticsList extends ObjectSelectionList<MobRow> {
-        public MobsStatisticsList(Minecraft minecraft) {
-            int var10002 = StatsScreen.this.width;
-            int var10003 = StatsScreen.this.height;
-            int var10005 = StatsScreen.this.height - 64;
-            StatsScreen.this.font.getClass();
-            super(minecraft, var10002, var10003, 32, var10005, 9 * 4);
-            Iterator var3 = Registry.ENTITY_TYPE.iterator();
+    class GeneralStatisticsList extends ObjectSelectionList<Entry> {
+        public GeneralStatisticsList(Minecraft minecraft) {
+            super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 10);
+            ObjectArrayList<Stat<ResourceLocation>> objectArrayList = new ObjectArrayList(Stats.CUSTOM.iterator());
+            objectArrayList.sort(Comparator.comparing((statx) -> {
+                return I18n.get(StatsScreen.getTranslationKey(statx));
+            }));
+            ObjectListIterator var4 = objectArrayList.iterator();
 
-            while(true) {
-                EntityType entityType;
-                do {
-                    if (!var3.hasNext()) {
-                        return;
-                    }
-
-                    entityType = (EntityType)var3.next();
-                } while(StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED.get(entityType)) <= 0 && StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED_BY.get(entityType)) <= 0);
-
-                this.addEntry(new MobRow(entityType));
+            while(var4.hasNext()) {
+                Stat<ResourceLocation> stat = (Stat)var4.next();
+                this.addEntry(new Entry(stat));
             }
+
         }
 
         protected void renderBackground(PoseStack poseStack) {
@@ -204,51 +199,19 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         }
 
         @Environment(EnvType.CLIENT)
-        class MobRow extends ObjectSelectionList.Entry<MobRow> {
-            private final EntityType<?> type;
-            private final Component mobName;
-            private final Component kills;
-            private final boolean hasKills;
-            private final Component killedBy;
-            private final boolean wasKilledBy;
+        private class Entry extends ObjectSelectionList.Entry<Entry> {
+            private final Stat<ResourceLocation> stat;
+            private final Component statDisplay;
 
-            public MobRow(EntityType<?> entityType) {
-                this.type = entityType;
-                this.mobName = entityType.getDescription();
-                int i = StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED.get(entityType));
-                if (i == 0) {
-                    this.kills = new TranslatableComponent("stat_type.minecraft.killed.none", new Object[]{this.mobName});
-                    this.hasKills = false;
-                } else {
-                    this.kills = new TranslatableComponent("stat_type.minecraft.killed", new Object[]{i, this.mobName});
-                    this.hasKills = true;
-                }
-
-                int j = StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED_BY.get(entityType));
-                if (j == 0) {
-                    this.killedBy = new TranslatableComponent("stat_type.minecraft.killed_by.none", new Object[]{this.mobName});
-                    this.wasKilledBy = false;
-                } else {
-                    this.killedBy = new TranslatableComponent("stat_type.minecraft.killed_by", new Object[]{this.mobName, j});
-                    this.wasKilledBy = true;
-                }
-
+            Entry(Stat<ResourceLocation> stat) {
+                this.stat = stat;
+                this.statDisplay = new TranslatableComponent(StatsScreen.getTranslationKey(stat));
             }
 
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                GuiComponent.drawString(poseStack, StatsScreen.this.font, this.mobName, k + 2, j + 1, 16777215);
-                Font var10001 = StatsScreen.this.font;
-                Component var10002 = this.kills;
-                int var10003 = k + 2 + 10;
-                int var10004 = j + 1;
-                StatsScreen.this.font.getClass();
-                GuiComponent.drawString(poseStack, var10001, var10002, var10003, var10004 + 9, this.hasKills ? 9474192 : 6316128);
-                var10001 = StatsScreen.this.font;
-                var10002 = this.killedBy;
-                var10003 = k + 2 + 10;
-                var10004 = j + 1;
-                StatsScreen.this.font.getClass();
-                GuiComponent.drawString(poseStack, var10001, var10002, var10003, var10004 + 9 * 2, this.wasKilledBy ? 9474192 : 6316128);
+                GuiComponent.drawString(poseStack, StatsScreen.this.font, this.statDisplay, k + 2, j + 1, i % 2 == 0 ? 16777215 : 9474192);
+                String string = this.stat.format(StatsScreen.this.stats.getValue(this.stat));
+                GuiComponent.drawString(poseStack, StatsScreen.this.font, string, k + 2 + 213 - StatsScreen.this.font.width(string), j + 1, i % 2 == 0 ? 16777215 : 9474192);
             }
         }
     }
@@ -450,8 +413,36 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         }
 
         @Environment(EnvType.CLIENT)
-        class ItemRow extends ObjectSelectionList.Entry<ItemRow> {
-            private ItemRow() {
+        private class ItemComparator implements Comparator<Item> {
+            ItemComparator() {
+            }
+
+            public int compare(Item item, Item item2) {
+                int k;
+                int n;
+                if (ItemStatisticsList.this.sortColumn == null) {
+                    k = 0;
+                    n = 0;
+                } else {
+                    StatType statType;
+                    if (ItemStatisticsList.this.blockColumns.contains(ItemStatisticsList.this.sortColumn)) {
+                        statType = ItemStatisticsList.this.sortColumn;
+                        k = item instanceof BlockItem ? StatsScreen.this.stats.getValue(statType, ((BlockItem)item).getBlock()) : -1;
+                        n = item2 instanceof BlockItem ? StatsScreen.this.stats.getValue(statType, ((BlockItem)item2).getBlock()) : -1;
+                    } else {
+                        statType = ItemStatisticsList.this.sortColumn;
+                        k = StatsScreen.this.stats.getValue(statType, item);
+                        n = StatsScreen.this.stats.getValue(statType, item2);
+                    }
+                }
+
+                return k == n ? ItemStatisticsList.this.sortOrder * Integer.compare(Item.getId(item), Item.getId(item2)) : ItemStatisticsList.this.sortOrder * Integer.compare(k, n);
+            }
+        }
+
+        @Environment(EnvType.CLIENT)
+        private class ItemRow extends ObjectSelectionList.Entry<ItemRow> {
+            ItemRow() {
             }
 
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
@@ -481,51 +472,30 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                 GuiComponent.drawString(poseStack, StatsScreen.this.font, string, i - StatsScreen.this.font.width(string), j + 5, bl ? 16777215 : 9474192);
             }
         }
-
-        @Environment(EnvType.CLIENT)
-        class ItemComparator implements Comparator<Item> {
-            private ItemComparator() {
-            }
-
-            public int compare(Item item, Item item2) {
-                int k;
-                int n;
-                if (ItemStatisticsList.this.sortColumn == null) {
-                    k = 0;
-                    n = 0;
-                } else {
-                    StatType statType;
-                    if (ItemStatisticsList.this.blockColumns.contains(ItemStatisticsList.this.sortColumn)) {
-                        statType = ItemStatisticsList.this.sortColumn;
-                        k = item instanceof BlockItem ? StatsScreen.this.stats.getValue(statType, ((BlockItem)item).getBlock()) : -1;
-                        n = item2 instanceof BlockItem ? StatsScreen.this.stats.getValue(statType, ((BlockItem)item2).getBlock()) : -1;
-                    } else {
-                        statType = ItemStatisticsList.this.sortColumn;
-                        k = StatsScreen.this.stats.getValue(statType, item);
-                        n = StatsScreen.this.stats.getValue(statType, item2);
-                    }
-                }
-
-                return k == n ? ItemStatisticsList.this.sortOrder * Integer.compare(Item.getId(item), Item.getId(item2)) : ItemStatisticsList.this.sortOrder * Integer.compare(k, n);
-            }
-        }
     }
 
     @Environment(EnvType.CLIENT)
-    class GeneralStatisticsList extends ObjectSelectionList<Entry> {
-        public GeneralStatisticsList(Minecraft minecraft) {
-            super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 10);
-            ObjectArrayList<Stat<ResourceLocation>> objectArrayList = new ObjectArrayList(Stats.CUSTOM.iterator());
-            objectArrayList.sort(Comparator.comparing((statx) -> {
-                return I18n.get(StatsScreen.getTranslationKey(statx));
-            }));
-            ObjectListIterator var4 = objectArrayList.iterator();
+    class MobsStatisticsList extends ObjectSelectionList<MobRow> {
+        public MobsStatisticsList(Minecraft minecraft) {
+            int var10002 = StatsScreen.this.width;
+            int var10003 = StatsScreen.this.height;
+            int var10005 = StatsScreen.this.height - 64;
+            Objects.requireNonNull(StatsScreen.this.font);
+            super(minecraft, var10002, var10003, 32, var10005, 9 * 4);
+            Iterator var3 = Registry.ENTITY_TYPE.iterator();
 
-            while(var4.hasNext()) {
-                Stat<ResourceLocation> stat = (Stat)var4.next();
-                this.addEntry(new Entry(stat));
+            while(true) {
+                EntityType entityType;
+                do {
+                    if (!var3.hasNext()) {
+                        return;
+                    }
+
+                    entityType = (EntityType)var3.next();
+                } while(StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED.get(entityType)) <= 0 && StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED_BY.get(entityType)) <= 0);
+
+                this.addEntry(new MobRow(entityType));
             }
-
         }
 
         protected void renderBackground(PoseStack poseStack) {
@@ -533,19 +503,51 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         }
 
         @Environment(EnvType.CLIENT)
-        class Entry extends ObjectSelectionList.Entry<Entry> {
-            private final Stat<ResourceLocation> stat;
-            private final Component statDisplay;
+        private class MobRow extends ObjectSelectionList.Entry<MobRow> {
+            private final EntityType<?> type;
+            private final Component mobName;
+            private final Component kills;
+            private final boolean hasKills;
+            private final Component killedBy;
+            private final boolean wasKilledBy;
 
-            private Entry(Stat<ResourceLocation> stat) {
-                this.stat = stat;
-                this.statDisplay = new TranslatableComponent(StatsScreen.getTranslationKey(stat));
+            public MobRow(EntityType<?> entityType) {
+                this.type = entityType;
+                this.mobName = entityType.getDescription();
+                int i = StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED.get(entityType));
+                if (i == 0) {
+                    this.kills = new TranslatableComponent("stat_type.minecraft.killed.none", new Object[]{this.mobName});
+                    this.hasKills = false;
+                } else {
+                    this.kills = new TranslatableComponent("stat_type.minecraft.killed", new Object[]{i, this.mobName});
+                    this.hasKills = true;
+                }
+
+                int j = StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED_BY.get(entityType));
+                if (j == 0) {
+                    this.killedBy = new TranslatableComponent("stat_type.minecraft.killed_by.none", new Object[]{this.mobName});
+                    this.wasKilledBy = false;
+                } else {
+                    this.killedBy = new TranslatableComponent("stat_type.minecraft.killed_by", new Object[]{this.mobName, j});
+                    this.wasKilledBy = true;
+                }
+
             }
 
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                GuiComponent.drawString(poseStack, StatsScreen.this.font, this.statDisplay, k + 2, j + 1, i % 2 == 0 ? 16777215 : 9474192);
-                String string = this.stat.format(StatsScreen.this.stats.getValue(this.stat));
-                GuiComponent.drawString(poseStack, StatsScreen.this.font, string, k + 2 + 213 - StatsScreen.this.font.width(string), j + 1, i % 2 == 0 ? 16777215 : 9474192);
+                GuiComponent.drawString(poseStack, StatsScreen.this.font, this.mobName, k + 2, j + 1, 16777215);
+                Font var10001 = StatsScreen.this.font;
+                Component var10002 = this.kills;
+                int var10003 = k + 2 + 10;
+                int var10004 = j + 1;
+                Objects.requireNonNull(StatsScreen.this.font);
+                GuiComponent.drawString(poseStack, var10001, var10002, var10003, var10004 + 9, this.hasKills ? 9474192 : 6316128);
+                var10001 = StatsScreen.this.font;
+                var10002 = this.killedBy;
+                var10003 = k + 2 + 10;
+                var10004 = j + 1;
+                Objects.requireNonNull(StatsScreen.this.font);
+                GuiComponent.drawString(poseStack, var10001, var10002, var10003, var10004 + 9 * 2, this.wasKilledBy ? 9474192 : 6316128);
             }
         }
     }

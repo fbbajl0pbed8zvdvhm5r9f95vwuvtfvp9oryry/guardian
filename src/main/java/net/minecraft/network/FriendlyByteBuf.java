@@ -89,7 +89,8 @@ public class FriendlyByteBuf extends ByteBuf {
         CompoundTag compoundTag = this.readAnySizeNbt();
         DataResult<T> dataResult = codec.parse(NbtOps.INSTANCE, compoundTag);
         dataResult.error().ifPresent((partialResult) -> {
-            throw new EncoderException("Failed to decode: " + partialResult.message() + " " + compoundTag);
+            String var10002 = partialResult.message();
+            throw new EncoderException("Failed to decode: " + var10002 + " " + compoundTag);
         });
         return dataResult.result().get();
     }
@@ -97,7 +98,8 @@ public class FriendlyByteBuf extends ByteBuf {
     public <T> void writeWithCodec(Codec<T> codec, T object) {
         DataResult<Tag> dataResult = codec.encodeStart(NbtOps.INSTANCE, object);
         dataResult.error().ifPresent((partialResult) -> {
-            throw new EncoderException("Failed to encode: " + partialResult.message() + " " + object);
+            String var10002 = partialResult.message();
+            throw new EncoderException("Failed to encode: " + var10002 + " " + object);
         });
         this.writeNbt((CompoundTag)dataResult.result().get());
     }

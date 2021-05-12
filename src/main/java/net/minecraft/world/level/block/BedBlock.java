@@ -149,7 +149,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         if (direction == getNeighbourDirection((BedPart)blockState.getValue(PART), (Direction)blockState.getValue(FACING))) {
-            return blockState2.is(this) && blockState2.getValue(PART) != blockState.getValue(PART) ? (BlockState)blockState.setValue(OCCUPIED, blockState2.getValue(OCCUPIED)) : Blocks.AIR.defaultBlockState();
+            return blockState2.is(this) && blockState2.getValue(PART) != blockState.getValue(PART) ? (BlockState)blockState.setValue(OCCUPIED, (Boolean)blockState2.getValue(OCCUPIED)) : Blocks.AIR.defaultBlockState();
         } else {
             return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
         }

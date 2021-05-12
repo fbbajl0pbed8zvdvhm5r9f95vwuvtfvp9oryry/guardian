@@ -65,7 +65,7 @@ public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements 
 
     protected static boolean place(LevelAccessor levelAccessor, BlockPos blockPos, FluidState fluidState, Direction direction) {
         BlockState blockState = (BlockState)((BlockState)Blocks.BIG_DRIPLEAF_STEM.defaultBlockState().setValue(WATERLOGGED, fluidState.isSourceOfType(Fluids.WATER))).setValue(FACING, direction);
-        return levelAccessor.setBlock(blockPos, blockState, 2);
+        return levelAccessor.setBlock(blockPos, blockState, 3);
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {

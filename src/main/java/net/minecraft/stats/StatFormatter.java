@@ -4,6 +4,7 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.util.Locale;
+import java.util.Objects;
 import net.minecraft.Util;
 
 public interface StatFormatter {
@@ -19,6 +20,7 @@ public interface StatFormatter {
 
     static {
         NumberFormat var10000 = NumberFormat.getIntegerInstance(Locale.US);
+        Objects.requireNonNull(var10000);
         DEFAULT = var10000::format;
         DIVIDE_BY_TEN = (i) -> {
             return DECIMAL_FORMAT.format((double)i * 0.1);
@@ -29,7 +31,7 @@ public interface StatFormatter {
             if (e > 0.5) {
                 return DECIMAL_FORMAT.format(e) + " km";
             } else {
-                return d > 0.5 ? DECIMAL_FORMAT.format(d) + " m" : i + " cm";
+                return d > 0.5 ? DECIMAL_FORMAT.format(d) + " m" : "" + i + " cm";
             }
         };
         TIME = (i) -> {
@@ -45,7 +47,7 @@ public interface StatFormatter {
             } else if (f > 0.5) {
                 return DECIMAL_FORMAT.format(f) + " h";
             } else {
-                return e > 0.5 ? DECIMAL_FORMAT.format(e) + " m" : d + " s";
+                return e > 0.5 ? DECIMAL_FORMAT.format(e) + " m" : "" + d + " s";
             }
         };
     }

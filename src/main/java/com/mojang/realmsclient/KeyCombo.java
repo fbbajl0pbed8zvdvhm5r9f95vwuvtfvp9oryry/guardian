@@ -43,7 +43,8 @@ public class KeyCombo {
     }
 
     public String toString() {
-        return "KeyCombo{chars=" + Arrays.toString(this.chars) + ", matchIndex=" + this.matchIndex + '}';
+        String var10000 = Arrays.toString(this.chars);
+        return "KeyCombo{chars=" + var10000 + ", matchIndex=" + this.matchIndex + "}";
     }
 }
 

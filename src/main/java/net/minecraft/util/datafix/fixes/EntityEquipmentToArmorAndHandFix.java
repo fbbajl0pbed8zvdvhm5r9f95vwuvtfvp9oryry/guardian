@@ -13,6 +13,7 @@ import com.mojang.datafixers.util.Unit;
 import com.mojang.serialization.Dynamic;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
@@ -65,14 +66,14 @@ public class EntityEquipmentToArmorAndHandFix extends DataFix {
                 Stream var10001;
                 if (!dynamic.get("HandDropChances").result().isPresent()) {
                     var10001 = Stream.of(f, 0.0F);
-                    dynamic.getClass();
+                    Objects.requireNonNull(dynamic);
                     dynamic4 = dynamic.createList(var10001.map(dynamic::createFloat));
                     dynamic = dynamic.set("HandDropChances", dynamic4);
                 }
 
                 if (!dynamic.get("ArmorDropChances").result().isPresent()) {
                     var10001 = Stream.of(((Dynamic)iterator.next()).asFloat(0.0F), ((Dynamic)iterator.next()).asFloat(0.0F), ((Dynamic)iterator.next()).asFloat(0.0F), ((Dynamic)iterator.next()).asFloat(0.0F));
-                    dynamic.getClass();
+                    Objects.requireNonNull(dynamic);
                     dynamic4 = dynamic.createList(var10001.map(dynamic::createFloat));
                     dynamic = dynamic.set("ArmorDropChances", dynamic4);
                 }

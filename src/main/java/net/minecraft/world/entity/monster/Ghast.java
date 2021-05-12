@@ -136,126 +136,7 @@ public class Ghast extends FlyingMob implements Enemy {
         DATA_IS_CHARGING = SynchedEntityData.defineId(Ghast.class, EntityDataSerializers.BOOLEAN);
     }
 
-    static class GhastShootFireballGoal extends Goal {
-        private final Ghast ghast;
-        public int chargeTime;
-
-        public GhastShootFireballGoal(Ghast ghast) {
-            this.ghast = ghast;
-        }
-
-        public boolean canUse() {
-            return this.ghast.getTarget() != null;
-        }
-
-        public void start() {
-            this.chargeTime = 0;
-        }
-
-        public void stop() {
-            this.ghast.setCharging(false);
-        }
-
-        public void tick() {
-            LivingEntity livingEntity = this.ghast.getTarget();
-            double d = 64.0;
-            if (livingEntity.distanceToSqr(this.ghast) < 4096.0 && this.ghast.canSee(livingEntity)) {
-                Level level = this.ghast.level;
-                ++this.chargeTime;
-                if (this.chargeTime == 10 && !this.ghast.isSilent()) {
-                    level.levelEvent((Player)null, 1015, this.ghast.blockPosition(), 0);
-                }
-
-                if (this.chargeTime == 20) {
-                    double e = 4.0;
-                    Vec3 vec3 = this.ghast.getViewVector(1.0F);
-                    double f = livingEntity.getX() - (this.ghast.getX() + vec3.x * 4.0);
-                    double g = livingEntity.getY(0.5) - (0.5 + this.ghast.getY(0.5));
-                    double h = livingEntity.getZ() - (this.ghast.getZ() + vec3.z * 4.0);
-                    if (!this.ghast.isSilent()) {
-                        level.levelEvent((Player)null, 1016, this.ghast.blockPosition(), 0);
-                    }
-
-                    LargeFireball largeFireball = new LargeFireball(level, this.ghast, f, g, h);
-                    largeFireball.explosionPower = this.ghast.getExplosionPower();
-                    largeFireball.setPos(this.ghast.getX() + vec3.x * 4.0, this.ghast.getY(0.5) + 0.5, largeFireball.getZ() + vec3.z * 4.0);
-                    level.addFreshEntity(largeFireball);
-                    this.chargeTime = -40;
-                }
-            } else if (this.chargeTime > 0) {
-                --this.chargeTime;
-            }
-
-            this.ghast.setCharging(this.chargeTime > 10);
-        }
-    }
-
-    static class GhastLookGoal extends Goal {
-        private final Ghast ghast;
-
-        public GhastLookGoal(Ghast ghast) {
-            this.ghast = ghast;
-            this.setFlags(EnumSet.of(Goal.Flag.LOOK));
-        }
-
-        public boolean canUse() {
-            return true;
-        }
-
-        public void tick() {
-            if (this.ghast.getTarget() == null) {
-                Vec3 vec3 = this.ghast.getDeltaMovement();
-                this.ghast.setYRot(-((float)Mth.atan2(vec3.x, vec3.z)) * 57.295776F);
-                this.ghast.yBodyRot = this.ghast.getYRot();
-            } else {
-                LivingEntity livingEntity = this.ghast.getTarget();
-                double d = 64.0;
-                if (livingEntity.distanceToSqr(this.ghast) < 4096.0) {
-                    double e = livingEntity.getX() - this.ghast.getX();
-                    double f = livingEntity.getZ() - this.ghast.getZ();
-                    this.ghast.setYRot(-((float)Mth.atan2(e, f)) * 57.295776F);
-                    this.ghast.yBodyRot = this.ghast.getYRot();
-                }
-            }
-
-        }
-    }
-
-    static class RandomFloatAroundGoal extends Goal {
-        private final Ghast ghast;
-
-        public RandomFloatAroundGoal(Ghast ghast) {
-            this.ghast = ghast;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-
-        public boolean canUse() {
-            MoveControl moveControl = this.ghast.getMoveControl();
-            if (!moveControl.hasWanted()) {
-                return true;
-            } else {
-                double d = moveControl.getWantedX() - this.ghast.getX();
-                double e = moveControl.getWantedY() - this.ghast.getY();
-                double f = moveControl.getWantedZ() - this.ghast.getZ();
-                double g = d * d + e * e + f * f;
-                return g < 1.0 || g > 3600.0;
-            }
-        }
-
-        public boolean canContinueToUse() {
-            return false;
-        }
-
-        public void start() {
-            Random random = this.ghast.getRandom();
-            double d = this.ghast.getX() + (double)((random.nextFloat() * 2.0F - 1.0F) * 16.0F);
-            double e = this.ghast.getY() + (double)((random.nextFloat() * 2.0F - 1.0F) * 16.0F);
-            double f = this.ghast.getZ() + (double)((random.nextFloat() * 2.0F - 1.0F) * 16.0F);
-            this.ghast.getMoveControl().setWantedPosition(d, e, f, 1.0);
-        }
-    }
-
-    static class GhastMoveControl extends MoveControl {
+    private static class GhastMoveControl extends MoveControl {
         private final Ghast ghast;
         private int floatDuration;
 
@@ -292,6 +173,125 @@ public class Ghast extends FlyingMob implements Enemy {
             }
 
             return true;
+        }
+    }
+
+    private static class RandomFloatAroundGoal extends Goal {
+        private final Ghast ghast;
+
+        public RandomFloatAroundGoal(Ghast ghast) {
+            this.ghast = ghast;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        public boolean canUse() {
+            MoveControl moveControl = this.ghast.getMoveControl();
+            if (!moveControl.hasWanted()) {
+                return true;
+            } else {
+                double d = moveControl.getWantedX() - this.ghast.getX();
+                double e = moveControl.getWantedY() - this.ghast.getY();
+                double f = moveControl.getWantedZ() - this.ghast.getZ();
+                double g = d * d + e * e + f * f;
+                return g < 1.0 || g > 3600.0;
+            }
+        }
+
+        public boolean canContinueToUse() {
+            return false;
+        }
+
+        public void start() {
+            Random random = this.ghast.getRandom();
+            double d = this.ghast.getX() + (double)((random.nextFloat() * 2.0F - 1.0F) * 16.0F);
+            double e = this.ghast.getY() + (double)((random.nextFloat() * 2.0F - 1.0F) * 16.0F);
+            double f = this.ghast.getZ() + (double)((random.nextFloat() * 2.0F - 1.0F) * 16.0F);
+            this.ghast.getMoveControl().setWantedPosition(d, e, f, 1.0);
+        }
+    }
+
+    static class GhastLookGoal extends Goal {
+        private final Ghast ghast;
+
+        public GhastLookGoal(Ghast ghast) {
+            this.ghast = ghast;
+            this.setFlags(EnumSet.of(Goal.Flag.LOOK));
+        }
+
+        public boolean canUse() {
+            return true;
+        }
+
+        public void tick() {
+            if (this.ghast.getTarget() == null) {
+                Vec3 vec3 = this.ghast.getDeltaMovement();
+                this.ghast.setYRot(-((float)Mth.atan2(vec3.x, vec3.z)) * 57.295776F);
+                this.ghast.yBodyRot = this.ghast.getYRot();
+            } else {
+                LivingEntity livingEntity = this.ghast.getTarget();
+                double d = 64.0;
+                if (livingEntity.distanceToSqr(this.ghast) < 4096.0) {
+                    double e = livingEntity.getX() - this.ghast.getX();
+                    double f = livingEntity.getZ() - this.ghast.getZ();
+                    this.ghast.setYRot(-((float)Mth.atan2(e, f)) * 57.295776F);
+                    this.ghast.yBodyRot = this.ghast.getYRot();
+                }
+            }
+
+        }
+    }
+
+    private static class GhastShootFireballGoal extends Goal {
+        private final Ghast ghast;
+        public int chargeTime;
+
+        public GhastShootFireballGoal(Ghast ghast) {
+            this.ghast = ghast;
+        }
+
+        public boolean canUse() {
+            return this.ghast.getTarget() != null;
+        }
+
+        public void start() {
+            this.chargeTime = 0;
+        }
+
+        public void stop() {
+            this.ghast.setCharging(false);
+        }
+
+        public void tick() {
+            LivingEntity livingEntity = this.ghast.getTarget();
+            double d = 64.0;
+            if (livingEntity.distanceToSqr(this.ghast) < 4096.0 && this.ghast.hasLineOfSight(livingEntity)) {
+                Level level = this.ghast.level;
+                ++this.chargeTime;
+                if (this.chargeTime == 10 && !this.ghast.isSilent()) {
+                    level.levelEvent((Player)null, 1015, this.ghast.blockPosition(), 0);
+                }
+
+                if (this.chargeTime == 20) {
+                    double e = 4.0;
+                    Vec3 vec3 = this.ghast.getViewVector(1.0F);
+                    double f = livingEntity.getX() - (this.ghast.getX() + vec3.x * 4.0);
+                    double g = livingEntity.getY(0.5) - (0.5 + this.ghast.getY(0.5));
+                    double h = livingEntity.getZ() - (this.ghast.getZ() + vec3.z * 4.0);
+                    if (!this.ghast.isSilent()) {
+                        level.levelEvent((Player)null, 1016, this.ghast.blockPosition(), 0);
+                    }
+
+                    LargeFireball largeFireball = new LargeFireball(level, this.ghast, f, g, h);
+                    largeFireball.explosionPower = this.ghast.getExplosionPower();
+                    largeFireball.setPos(this.ghast.getX() + vec3.x * 4.0, this.ghast.getY(0.5) + 0.5, largeFireball.getZ() + vec3.z * 4.0);
+                    level.addFreshEntity(largeFireball);
+                    this.chargeTime = -40;
+                }
+            } else if (this.chargeTime > 0) {
+                --this.chargeTime;
+            }
+
+            this.ghast.setCharging(this.chargeTime > 10);
         }
     }
 }

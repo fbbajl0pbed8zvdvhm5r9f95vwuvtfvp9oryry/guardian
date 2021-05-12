@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -116,12 +117,12 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         int t;
         if (component == TextComponent.EMPTY) {
             GuiComponent.fill(poseStack, k, j, k + l, j + m, BG_FILL);
-            this.minecraft.font.getClass();
+            Objects.requireNonNull(this.minecraft.font);
             t = j + (m - 9) / 2;
         } else {
             GuiComponent.fill(poseStack, k, j, k + l, j + m, BG_FILL_REMOVED);
-            this.minecraft.font.getClass();
-            this.minecraft.font.getClass();
+            Objects.requireNonNull(this.minecraft.font);
+            Objects.requireNonNull(this.minecraft.font);
             t = j + (m - (9 + 9)) / 2;
             this.minecraft.font.draw(poseStack, component, (float)r, (float)(t + 12), PLAYER_STATUS_COLOR);
         }
@@ -174,7 +175,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         NarratorChatListener.INSTANCE.sayNow(component.getString());
     }
 
-    private MutableComponent getEntryNarationMessage(MutableComponent mutableComponent) {
+    MutableComponent getEntryNarationMessage(MutableComponent mutableComponent) {
         Component component = this.getStatusComponent();
         return component == TextComponent.EMPTY ? (new TextComponent(this.playerName)).append(", ").append((Component)mutableComponent) : (new TextComponent(this.playerName)).append(", ").append(component).append(", ").append((Component)mutableComponent);
     }

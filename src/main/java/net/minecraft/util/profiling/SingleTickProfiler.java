@@ -36,7 +36,10 @@ public class SingleTickProfiler {
             ProfileResults profileResults = this.profiler.getResults();
             this.profiler = InactiveProfiler.INSTANCE;
             if (profileResults.getNanoDuration() >= this.saveThreshold) {
-                File file = new File(this.location, "tick-results-" + (new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date()) + ".txt");
+                File var10002 = this.location;
+                SimpleDateFormat var10003 = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
+                Date var10004 = new Date();
+                File file = new File(var10002, "tick-results-" + var10003.format(var10004) + ".txt");
                 profileResults.saveResults(file.toPath());
                 LOGGER.info((String)"Recorded long tick -- wrote info to: {}", (Object)file.getAbsolutePath());
             }

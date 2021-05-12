@@ -29,10 +29,10 @@ import net.minecraft.world.level.Level;
 
 public class Pufferfish extends AbstractFish {
     private static final EntityDataAccessor<Integer> PUFF_STATE;
-    private int inflateCounter;
-    private int deflateTimer;
-    private static final Predicate<LivingEntity> NO_CREATIVE_OR_WATER_MOB;
-    private static final TargetingConditions targetingConditions;
+    int inflateCounter;
+    int deflateTimer;
+    private static final Predicate<LivingEntity> SCARY_MOB;
+    static final TargetingConditions targetingConditions;
     public static final int STATE_SMALL = 0;
     public static final int STATE_MID = 1;
     public static final int STATE_FULL = 2;
@@ -182,14 +182,14 @@ public class Pufferfish extends AbstractFish {
 
     static {
         PUFF_STATE = SynchedEntityData.defineId(Pufferfish.class, EntityDataSerializers.INT);
-        NO_CREATIVE_OR_WATER_MOB = (livingEntity) -> {
+        SCARY_MOB = (livingEntity) -> {
             if (livingEntity instanceof Player && ((Player)livingEntity).isCreative()) {
                 return false;
             } else {
-                return livingEntity.getMobType() != MobType.WATER;
+                return livingEntity.getType() == EntityType.AXOLOTL || livingEntity.getMobType() != MobType.WATER;
             }
         };
-        targetingConditions = (new TargetingConditions()).allowInvulnerable().ignoreInvisibilityTesting().allowNonAttackable().allowSameTeam().allowUnseeable().selector(NO_CREATIVE_OR_WATER_MOB);
+        targetingConditions = TargetingConditions.forNonCombat().ignoreInvisibilityTesting().ignoreLineOfSight().selector(SCARY_MOB);
     }
 
     static class PufferfishPuffGoal extends Goal {

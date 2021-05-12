@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.multiplayer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -33,7 +34,7 @@ public class SafetyScreen extends Screen {
         super.init();
         this.message = MultiLineLabel.create(this.font, CONTENT, this.width - 50);
         int var10000 = this.message.getLineCount() + 1;
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         int i = var10000 * 9 * 2;
         this.addButton(new Button(this.width / 2 - 155, 100 + i, 150, 20, CommonComponents.GUI_PROCEED, (button) -> {
             if (this.stopShowing.selected()) {
@@ -58,7 +59,7 @@ public class SafetyScreen extends Screen {
         this.renderDirtBackground(0);
         drawString(poseStack, this.font, TITLE, 25, 30, 16777215);
         MultiLineLabel var10000 = this.message;
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         var10000.renderLeftAligned(poseStack, 25, 70, 9 * 2, 16777215);
         super.render(poseStack, i, j, f);
     }

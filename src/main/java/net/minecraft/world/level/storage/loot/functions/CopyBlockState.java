@@ -6,6 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.core.Registry;
@@ -23,10 +24,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class CopyBlockState extends LootItemConditionalFunction {
-    private final Block block;
-    private final Set<Property<?>> properties;
+    final Block block;
+    final Set<Property<?>> properties;
 
-    private CopyBlockState(LootItemCondition[] lootItemConditions, Block block, Set<Property<?>> set) {
+    CopyBlockState(LootItemCondition[] lootItemConditions, Block block, Set<Property<?>> set) {
         super(lootItemConditions);
         this.block = block;
         this.properties = set;
@@ -53,7 +54,7 @@ public class CopyBlockState extends LootItemConditionalFunction {
             }
 
             Stream var10000 = this.properties.stream();
-            blockState.getClass();
+            Objects.requireNonNull(blockState);
             var10000.filter(blockState::hasProperty).forEach((property) -> {
                 compoundTag3.putString(property.getName(), serialize(blockState, property));
             });
@@ -69,6 +70,32 @@ public class CopyBlockState extends LootItemConditionalFunction {
     private static <T extends Comparable<T>> String serialize(BlockState blockState, Property<T> property) {
         T comparable = blockState.getValue(property);
         return property.getName(comparable);
+    }
+
+    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
+        private final Block block;
+        private final Set<Property<?>> properties = Sets.newHashSet();
+
+        Builder(Block block) {
+            this.block = block;
+        }
+
+        public Builder copy(Property<?> property) {
+            if (!this.block.getStateDefinition().getProperties().contains(property)) {
+                throw new IllegalStateException("Property " + property + " is not present on block " + this.block);
+            } else {
+                this.properties.add(property);
+                return this;
+            }
+        }
+
+        protected Builder getThis() {
+            return this;
+        }
+
+        public LootItemFunction build() {
+            return new CopyBlockState(this.getConditions(), this.block, this.properties);
+        }
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<CopyBlockState> {
@@ -97,33 +124,6 @@ public class CopyBlockState extends LootItemConditionalFunction {
             }
 
             return new CopyBlockState(lootItemConditions, block, set);
-        }
-    }
-
-    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
-        private final Block block;
-        private final Set<Property<?>> properties;
-
-        private Builder(Block block) {
-            this.properties = Sets.newHashSet();
-            this.block = block;
-        }
-
-        public Builder copy(Property<?> property) {
-            if (!this.block.getStateDefinition().getProperties().contains(property)) {
-                throw new IllegalStateException("Property " + property + " is not present on block " + this.block);
-            } else {
-                this.properties.add(property);
-                return this;
-            }
-        }
-
-        protected Builder getThis() {
-            return this;
-        }
-
-        public LootItemFunction build() {
-            return new CopyBlockState(this.getConditions(), this.block, this.properties);
         }
     }
 }

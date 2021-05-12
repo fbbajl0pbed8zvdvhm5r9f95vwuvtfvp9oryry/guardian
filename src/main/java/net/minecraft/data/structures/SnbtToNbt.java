@@ -99,9 +99,8 @@ public class SnbtToNbt implements DataProvider {
     private TaskResult readStructure(Path path, String string) {
         try {
             BufferedReader bufferedReader = Files.newBufferedReader(path);
-            Throwable var4 = null;
 
-            TaskResult var11;
+            TaskResult var10;
             try {
                 String string2 = IOUtils.toString((Reader)bufferedReader);
                 CompoundTag compoundTag = this.applyFilters(string, NbtUtils.snbtToStructure(string2));
@@ -116,28 +115,26 @@ public class SnbtToNbt implements DataProvider {
                     string5 = null;
                 }
 
-                var11 = new TaskResult(string, bs, string5, string3);
-            } catch (Throwable var21) {
-                var4 = var21;
-                throw var21;
-            } finally {
+                var10 = new TaskResult(string, bs, string5, string3);
+            } catch (Throwable var12) {
                 if (bufferedReader != null) {
-                    if (var4 != null) {
-                        try {
-                            bufferedReader.close();
-                        } catch (Throwable var20) {
-                            var4.addSuppressed(var20);
-                        }
-                    } else {
+                    try {
                         bufferedReader.close();
+                    } catch (Throwable var11) {
+                        var12.addSuppressed(var11);
                     }
                 }
 
+                throw var12;
             }
 
-            return var11;
-        } catch (Throwable var23) {
-            throw new StructureConversionException(path, var23);
+            if (bufferedReader != null) {
+                bufferedReader.close();
+            }
+
+            return var10;
+        } catch (Throwable var13) {
+            throw new StructureConversionException(path, var13);
         }
     }
 
@@ -148,8 +145,8 @@ public class SnbtToNbt implements DataProvider {
 
             try {
                 NbtToSnbt.writeSnbt(path3, taskResult.snbtPayload);
-            } catch (IOException var18) {
-                LOGGER.error((String)"Couldn't write structure SNBT {} at {}", (Object)taskResult.name, path3, var18);
+            } catch (IOException var9) {
+                LOGGER.error((String)"Couldn't write structure SNBT {} at {}", (Object)taskResult.name, path3, var9);
             }
         }
 
@@ -159,40 +156,31 @@ public class SnbtToNbt implements DataProvider {
             if (!Objects.equals(hashCache.getHash(path3), taskResult.hash) || !Files.exists(path3, new LinkOption[0])) {
                 Files.createDirectories(path3.getParent());
                 OutputStream outputStream = Files.newOutputStream(path3);
-                Throwable var6 = null;
 
                 try {
                     outputStream.write(taskResult.payload);
-                } catch (Throwable var17) {
-                    var6 = var17;
-                    throw var17;
-                } finally {
+                } catch (Throwable var10) {
                     if (outputStream != null) {
-                        if (var6 != null) {
-                            try {
-                                outputStream.close();
-                            } catch (Throwable var16) {
-                                var6.addSuppressed(var16);
-                            }
-                        } else {
+                        try {
                             outputStream.close();
+                        } catch (Throwable var8) {
+                            var10.addSuppressed(var8);
                         }
                     }
 
+                    throw var10;
+                }
+
+                if (outputStream != null) {
+                    outputStream.close();
                 }
             }
 
             hashCache.putNew(path3, taskResult.hash);
-        } catch (IOException var20) {
-            LOGGER.error((String)"Couldn't write structure {} at {}", (Object)taskResult.name, path3, var20);
+        } catch (IOException var11) {
+            LOGGER.error((String)"Couldn't write structure {} at {}", (Object)taskResult.name, path3, var11);
         }
 
-    }
-
-    static class StructureConversionException extends RuntimeException {
-        public StructureConversionException(Path path, Throwable throwable) {
-            super(path.toAbsolutePath().toString(), throwable);
-        }
     }
 
     @FunctionalInterface
@@ -201,17 +189,23 @@ public class SnbtToNbt implements DataProvider {
     }
 
     static class TaskResult {
-        private final String name;
-        private final byte[] payload;
+        final String name;
+        final byte[] payload;
         @Nullable
-        private final String snbtPayload;
-        private final String hash;
+        final String snbtPayload;
+        final String hash;
 
         public TaskResult(String string, byte[] bs, @Nullable String string2, String string3) {
             this.name = string;
             this.payload = bs;
             this.snbtPayload = string2;
             this.hash = string3;
+        }
+    }
+
+    static class StructureConversionException extends RuntimeException {
+        public StructureConversionException(Path path, Throwable throwable) {
+            super(path.toAbsolutePath().toString(), throwable);
         }
     }
 }

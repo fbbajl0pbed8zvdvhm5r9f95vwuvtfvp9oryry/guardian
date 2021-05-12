@@ -683,10 +683,6 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         FISHING_BOBBER = register("fishing_bobber", EntityType.Builder.of(FishingHook::new, MobCategory.MISC).noSave().noSummon().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(5));
     }
 
-    public interface EntityFactory<T extends Entity> {
-        T create(EntityType<T> var1, Level var2);
-    }
-
     public static class Builder<T extends Entity> {
         private final EntityFactory<T> factory;
         private final MobCategory category;
@@ -762,6 +758,10 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
 
             return new EntityType(this.factory, this.category, this.serialize, this.summon, this.fireImmune, this.canSpawnFarFromPlayer, this.immuneTo, this.dimensions, this.clientTrackingRange, this.updateInterval);
         }
+    }
+
+    public interface EntityFactory<T extends Entity> {
+        T create(EntityType<T> var1, Level var2);
     }
 }
 

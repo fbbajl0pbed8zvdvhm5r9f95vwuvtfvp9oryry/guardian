@@ -120,8 +120,8 @@ public class PlayerAdvancements {
         while(var2.hasNext()) {
             Map.Entry<Advancement, AdvancementProgress> entry = (Map.Entry)var2.next();
             if (((AdvancementProgress)entry.getValue()).isDone()) {
-                list.add(entry.getKey());
-                this.progressChanged.add(entry.getKey());
+                list.add((Advancement)entry.getKey());
+                this.progressChanged.add((Advancement)entry.getKey());
             }
         }
 
@@ -151,7 +151,6 @@ public class PlayerAdvancements {
         if (this.file.isFile()) {
             try {
                 JsonReader jsonReader = new JsonReader(new StringReader(Files.toString(this.file, StandardCharsets.UTF_8)));
-                Throwable var3 = null;
 
                 try {
                     jsonReader.setLenient(false);
@@ -168,10 +167,10 @@ public class PlayerAdvancements {
                     }
 
                     Stream<Map.Entry<ResourceLocation, AdvancementProgress>> stream = map.entrySet().stream().sorted(Comparator.comparing(Map.Entry::getValue));
-                    Iterator var7 = ((List)stream.collect(Collectors.toList())).iterator();
+                    Iterator var6 = ((List)stream.collect(Collectors.toList())).iterator();
 
-                    while(var7.hasNext()) {
-                        Map.Entry<ResourceLocation, AdvancementProgress> entry = (Map.Entry)var7.next();
+                    while(var6.hasNext()) {
+                        Map.Entry<ResourceLocation, AdvancementProgress> entry = (Map.Entry)var6.next();
                         Advancement advancement = serverAdvancementManager.getAdvancement((ResourceLocation)entry.getKey());
                         if (advancement == null) {
                             LOGGER.warn((String)"Ignored advancement '{}' in progress file {} - it doesn't exist anymore?", (Object)entry.getKey(), (Object)this.file);
@@ -179,27 +178,21 @@ public class PlayerAdvancements {
                             this.startProgress(advancement, (AdvancementProgress)entry.getValue());
                         }
                     }
-                } catch (Throwable var19) {
-                    var3 = var19;
-                    throw var19;
-                } finally {
-                    if (jsonReader != null) {
-                        if (var3 != null) {
-                            try {
-                                jsonReader.close();
-                            } catch (Throwable var18) {
-                                var3.addSuppressed(var18);
-                            }
-                        } else {
-                            jsonReader.close();
-                        }
+                } catch (Throwable var10) {
+                    try {
+                        jsonReader.close();
+                    } catch (Throwable var9) {
+                        var10.addSuppressed(var9);
                     }
 
+                    throw var10;
                 }
-            } catch (JsonParseException var21) {
-                LOGGER.error((String)"Couldn't parse player advancements in {}", (Object)this.file, (Object)var21);
-            } catch (IOException var22) {
-                LOGGER.error((String)"Couldn't access player advancements in {}", (Object)this.file, (Object)var22);
+
+                jsonReader.close();
+            } catch (JsonParseException var11) {
+                LOGGER.error((String)"Couldn't parse player advancements in {}", (Object)this.file, (Object)var11);
+            } catch (IOException var12) {
+                LOGGER.error((String)"Couldn't access player advancements in {}", (Object)this.file, (Object)var12);
             }
         }
 
@@ -229,50 +222,36 @@ public class PlayerAdvancements {
 
         try {
             OutputStream outputStream = new FileOutputStream(this.file);
-            Throwable var38 = null;
 
             try {
                 Writer writer = new OutputStreamWriter(outputStream, Charsets.UTF_8.newEncoder());
-                Throwable var6 = null;
 
                 try {
                     GSON.toJson((JsonElement)jsonElement, (Appendable)writer);
-                } catch (Throwable var31) {
-                    var6 = var31;
-                    throw var31;
-                } finally {
-                    if (writer != null) {
-                        if (var6 != null) {
-                            try {
-                                writer.close();
-                            } catch (Throwable var30) {
-                                var6.addSuppressed(var30);
-                            }
-                        } else {
-                            writer.close();
-                        }
+                } catch (Throwable var9) {
+                    try {
+                        writer.close();
+                    } catch (Throwable var8) {
+                        var9.addSuppressed(var8);
                     }
 
-                }
-            } catch (Throwable var33) {
-                var38 = var33;
-                throw var33;
-            } finally {
-                if (outputStream != null) {
-                    if (var38 != null) {
-                        try {
-                            outputStream.close();
-                        } catch (Throwable var29) {
-                            var38.addSuppressed(var29);
-                        }
-                    } else {
-                        outputStream.close();
-                    }
+                    throw var9;
                 }
 
+                writer.close();
+            } catch (Throwable var10) {
+                try {
+                    outputStream.close();
+                } catch (Throwable var7) {
+                    var10.addSuppressed(var7);
+                }
+
+                throw var10;
             }
-        } catch (IOException var35) {
-            LOGGER.error((String)"Couldn't save player advancements to {}", (Object)this.file, (Object)var35);
+
+            outputStream.close();
+        } catch (IOException var11) {
+            LOGGER.error((String)"Couldn't save player advancements to {}", (Object)this.file, (Object)var11);
         }
 
     }
@@ -377,7 +356,7 @@ public class PlayerAdvancements {
             while(var5.hasNext()) {
                 advancement2 = (Advancement)var5.next();
                 if (this.visible.contains(advancement2)) {
-                    map.put(advancement2.getId(), this.advancements.get(advancement2));
+                    map.put(advancement2.getId(), (AdvancementProgress)this.advancements.get(advancement2));
                 }
             }
 

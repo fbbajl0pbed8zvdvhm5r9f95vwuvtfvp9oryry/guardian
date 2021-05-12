@@ -144,7 +144,8 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
         }
 
         public String toString() {
-            return "StorageNbtComponent{id='" + this.id + '\'' + "path='" + this.nbtPathPattern + '\'' + ", siblings=" + this.siblings + ", style=" + this.getStyle() + '}';
+            ResourceLocation var10000 = this.id;
+            return "StorageNbtComponent{id='" + var10000 + "'path='" + this.nbtPathPattern + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
         }
     }
 
@@ -210,7 +211,8 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
         }
 
         public String toString() {
-            return "BlockPosArgument{pos='" + this.posPattern + '\'' + "path='" + this.nbtPathPattern + '\'' + ", siblings=" + this.siblings + ", style=" + this.getStyle() + '}';
+            String var10000 = this.posPattern;
+            return "BlockPosArgument{pos='" + var10000 + "'path='" + this.nbtPathPattern + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
         }
     }
 
@@ -270,7 +272,8 @@ public abstract class NbtComponent extends BaseComponent implements ContextAware
         }
 
         public String toString() {
-            return "EntityNbtComponent{selector='" + this.selectorPattern + '\'' + "path='" + this.nbtPathPattern + '\'' + ", siblings=" + this.siblings + ", style=" + this.getStyle() + '}';
+            String var10000 = this.selectorPattern;
+            return "EntityNbtComponent{selector='" + var10000 + "'path='" + this.nbtPathPattern + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
         }
     }
 }

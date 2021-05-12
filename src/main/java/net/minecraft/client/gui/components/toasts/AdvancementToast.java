@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancements.Advancement;
@@ -47,13 +48,13 @@ public class AdvancementToast implements Toast {
                     m = Mth.floor(Mth.clamp((float)(l - 1500L) / 300.0F, 0.0F, 1.0F) * 252.0F) << 24 | 67108864;
                     int var10000 = this.height() / 2;
                     int var10001 = list.size();
-                    toastComponent.getMinecraft().font.getClass();
+                    Objects.requireNonNull(toastComponent.getMinecraft().font);
                     int n = var10000 - var10001 * 9 / 2;
 
                     for(Iterator var12 = list.iterator(); var12.hasNext(); n += 9) {
                         FormattedCharSequence formattedCharSequence = (FormattedCharSequence)var12.next();
                         toastComponent.getMinecraft().font.draw(poseStack, formattedCharSequence, 30.0F, (float)n, 16777215 | m);
-                        toastComponent.getMinecraft().font.getClass();
+                        Objects.requireNonNull(toastComponent.getMinecraft().font);
                     }
                 }
             }

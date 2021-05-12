@@ -22,6 +22,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -53,24 +54,24 @@ public class CommandSuggestions {
     private static final Style UNPARSED_STYLE;
     private static final Style LITERAL_STYLE;
     private static final List<Style> ARGUMENT_STYLES;
-    private final Minecraft minecraft;
-    private final Screen screen;
-    private final EditBox input;
-    private final Font font;
+    final Minecraft minecraft;
+    final Screen screen;
+    final EditBox input;
+    final Font font;
     private final boolean commandsOnly;
     private final boolean onlyShowIfCursorPastError;
-    private final int lineStartOffset;
-    private final int suggestionLineLimit;
-    private final boolean anchorToBottom;
-    private final int fillColor;
+    final int lineStartOffset;
+    final int suggestionLineLimit;
+    final boolean anchorToBottom;
+    final int fillColor;
     private final List<FormattedCharSequence> commandUsage = Lists.newArrayList();
     private int commandUsagePosition;
     private int commandUsageWidth;
     private ParseResults<SharedSuggestionProvider> currentParse;
     private CompletableFuture<Suggestions> pendingSuggestions;
-    private SuggestionsList suggestions;
+    SuggestionsList suggestions;
     private boolean allowSuggestions;
-    private boolean keepSuggestions;
+    boolean keepSuggestions;
 
     public CommandSuggestions(Minecraft minecraft, Screen screen, EditBox editBox, Font font, boolean bl, boolean bl2, int i, int j, boolean bl3, int k) {
         this.minecraft = minecraft;
@@ -286,7 +287,7 @@ public class CommandSuggestions {
     }
 
     @Nullable
-    private static String calculateSuggestionSuffix(String string, String string2) {
+    static String calculateSuggestionSuffix(String string, String string2) {
         return string2.startsWith(string) ? string2.substring(string.length()) : null;
     }
 
@@ -356,7 +357,7 @@ public class CommandSuggestions {
         LITERAL_STYLE = Style.EMPTY.withColor(ChatFormatting.GRAY);
         Stream var10000 = Stream.of(ChatFormatting.AQUA, ChatFormatting.YELLOW, ChatFormatting.GREEN, ChatFormatting.LIGHT_PURPLE, ChatFormatting.GOLD);
         Style var10001 = Style.EMPTY;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         ARGUMENT_STYLES = (List)var10000.map(var10001::withColor).collect(ImmutableList.toImmutableList());
     }
 
@@ -371,7 +372,7 @@ public class CommandSuggestions {
         private boolean tabCycles;
         private int lastNarratedEntry;
 
-        private SuggestionsList(int i, int j, int k, List<Suggestion> list, boolean bl) {
+        SuggestionsList(int i, int j, int k, List<Suggestion> list, boolean bl) {
             this.lastMouse = Vec2.ZERO;
             int l = i - 1;
             int m = CommandSuggestions.this.anchorToBottom ? j - 3 - Math.min(list.size(), CommandSuggestions.this.suggestionLineLimit) * 12 : j;
@@ -530,7 +531,7 @@ public class CommandSuggestions {
             this.tabCycles = true;
         }
 
-        private String getNarrationMessage() {
+        String getNarrationMessage() {
             this.lastNarratedEntry = this.current;
             Suggestion suggestion = (Suggestion)this.suggestionList.get(this.current);
             Message message = suggestion.getTooltip();

@@ -410,8 +410,7 @@ public class Zombie extends Monster {
             spawnGroupData = new ZombieGroupData(getSpawnAsBabyOdds(serverLevelAccessor.getRandom()), true);
         }
 
-        if (spawnGroupData instanceof ZombieGroupData) {
-            ZombieGroupData zombieGroupData = (ZombieGroupData)spawnGroupData;
+        if (spawnGroupData instanceof ZombieGroupData zombieGroupData) {
             if (zombieGroupData.isBaby) {
                 this.setBaby(true);
                 if (zombieGroupData.canSpawnJockey) {
@@ -483,8 +482,7 @@ public class Zombie extends Monster {
     protected void dropCustomDeathLoot(DamageSource damageSource, int i, boolean bl) {
         super.dropCustomDeathLoot(damageSource, i, bl);
         Entity entity = damageSource.getEntity();
-        if (entity instanceof Creeper) {
-            Creeper creeper = (Creeper)entity;
+        if (entity instanceof Creeper creeper) {
             if (creeper.canDropMobsSkull()) {
                 ItemStack itemStack = this.getSkull();
                 if (!itemStack.isEmpty()) {
@@ -510,7 +508,7 @@ public class Zombie extends Monster {
         };
     }
 
-    class ZombieAttackTurtleEggGoal extends RemoveBlockGoal {
+    private class ZombieAttackTurtleEggGoal extends RemoveBlockGoal {
         ZombieAttackTurtleEggGoal(PathfinderMob pathfinderMob, double d, int i) {
             super(Blocks.TURTLE_EGG, pathfinderMob, d, i);
         }

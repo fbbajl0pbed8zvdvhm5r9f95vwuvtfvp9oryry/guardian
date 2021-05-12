@@ -10,6 +10,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import java.util.Objects;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.util.GsonHelper;
@@ -67,7 +68,7 @@ public class ItemWrittenBookPagesStrictJsonFix extends DataFix {
                     }
                 });
             });
-            dynamic.getClass();
+            Objects.requireNonNull(dynamic);
             return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createList).result(), dynamic.emptyList());
         });
     }

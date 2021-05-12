@@ -63,7 +63,7 @@ public class EntityAnchorArgument implements ArgumentType<Anchor> {
             return new Vec3(vec3.x, vec3.y + (double)entity.getEyeHeight(), vec3.z);
         });
 
-        private static final Map<String, Anchor> BY_NAME = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
+        static final Map<String, Anchor> BY_NAME = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
             Anchor[] var1 = values();
             int var2 = var1.length;
 

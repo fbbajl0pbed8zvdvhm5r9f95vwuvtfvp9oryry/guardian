@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
 import java.util.BitSet;
+import java.util.Objects;
 import java.util.Random;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -17,7 +18,7 @@ public class CarvingMaskDecorator extends FeatureDecorator<CarvingMaskDecoratorC
         ChunkPos chunkPos = new ChunkPos(blockPos);
         BitSet bitSet = decorationContext.getCarvingMask(chunkPos, carvingMaskDecoratorConfiguration.step);
         IntStream var10000 = IntStream.range(0, bitSet.length());
-        bitSet.getClass();
+        Objects.requireNonNull(bitSet);
         return var10000.filter(bitSet::get).mapToObj((i) -> {
             int j = i & 15;
             int k = i >> 4 & 15;

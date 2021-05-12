@@ -11,6 +11,7 @@ import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -23,6 +24,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.VisibleForDebug;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.util.Supplier;
 
 public class PoiSection {
     private static final Logger LOGGER = LogManager.getLogger();
@@ -40,7 +42,7 @@ public class PoiSection {
             })).apply(instance, (Function3)(PoiSection::new));
         });
         Logger var10002 = LOGGER;
-        var10002.getClass();
+        Objects.requireNonNull(var10002);
         return var10000.orElseGet(Util.prefix("Failed to read POI section: ", var10002::error), () -> {
             return new PoiSection(runnable, false, ImmutableList.of());
         });
@@ -60,7 +62,7 @@ public class PoiSection {
 
     public Stream<PoiRecord> getRecords(Predicate<PoiType> predicate, PoiManager.Occupancy occupancy) {
         return this.byType.entrySet().stream().filter((entry) -> {
-            return predicate.test(entry.getKey());
+            return predicate.test((PoiType)entry.getKey());
         }).flatMap((entry) -> {
             return ((Set)entry.getValue()).stream();
         }).filter(occupancy.getTest());
@@ -104,7 +106,13 @@ public class PoiSection {
             LOGGER.error((String)"POI data mismatch: never registered at {}", (Object)blockPos);
         } else {
             ((Set)this.byType.get(poiRecord.getPoiType())).remove(poiRecord);
-            LOGGER.debug("Removed POI of type {} @ {}", poiRecord::getPoiType, poiRecord::getPos);
+            Logger var10000 = LOGGER;
+            Supplier[] var10002 = new Supplier[2];
+            Objects.requireNonNull(poiRecord);
+            var10002[0] = poiRecord::getPoiType;
+            Objects.requireNonNull(poiRecord);
+            var10002[1] = poiRecord::getPos;
+            var10000.debug("Removed POI of type {} @ {}", var10002);
             this.setDirty.run();
         }
     }
@@ -135,7 +143,7 @@ public class PoiSection {
     }
 
     private Optional<PoiRecord> getPoiRecord(BlockPos blockPos) {
-        return Optional.ofNullable(this.records.get(SectionPos.sectionRelativePos(blockPos)));
+        return Optional.ofNullable((PoiRecord)this.records.get(SectionPos.sectionRelativePos(blockPos)));
     }
 
     public void refresh(Consumer<BiConsumer<BlockPos, PoiType>> consumer) {

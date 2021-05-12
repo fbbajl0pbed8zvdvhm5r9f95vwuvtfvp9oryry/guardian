@@ -30,7 +30,7 @@ public class PotentialCalculator {
         }
     }
 
-    static class PointCharge {
+    private static class PointCharge {
         private final BlockPos pos;
         private final double charge;
 

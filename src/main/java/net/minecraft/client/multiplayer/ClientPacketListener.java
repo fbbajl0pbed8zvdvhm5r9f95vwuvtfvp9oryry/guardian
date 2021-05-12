@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -136,6 +137,7 @@ import net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ClientboundOpenBookPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
+import net.minecraft.network.protocol.game.ClientboundPingPacket;
 import net.minecraft.network.protocol.game.ClientboundPlaceGhostRecipePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerCombatEndPacket;
@@ -196,6 +198,7 @@ import net.minecraft.network.protocol.game.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
+import net.minecraft.network.protocol.game.ServerboundPongPacket;
 import net.minecraft.network.protocol.game.ServerboundResourcePackPacket;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreen;
@@ -356,7 +359,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
         boolean bl2 = clientboundLoginPacket.isFlat();
         ClientLevel.ClientLevelData clientLevelData = new ClientLevel.ClientLevelData(Difficulty.NORMAL, clientboundLoginPacket.isHardcore(), bl2);
         this.levelData = clientLevelData;
-        this.level = new ClientLevel(this, clientLevelData, resourceKey, dimensionType, this.serverChunkRadius, this.minecraft::getProfiler, this.minecraft.levelRenderer, bl, clientboundLoginPacket.getSeed());
+        int var10007 = this.serverChunkRadius;
+        Minecraft var10008 = this.minecraft;
+        Objects.requireNonNull(var10008);
+        this.level = new ClientLevel(this, clientLevelData, resourceKey, dimensionType, var10007, var10008::getProfiler, this.minecraft.levelRenderer, bl, clientboundLoginPacket.getSeed());
         this.minecraft.setLevel(this.level);
         if (this.minecraft.player == null) {
             this.minecraft.player = this.minecraft.gameMode.createPlayer(this.level, new StatsCounter(), new ClientRecipeBook());
@@ -862,7 +868,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
             boolean bl2 = clientboundRespawnPacket.isFlat();
             ClientLevel.ClientLevelData clientLevelData = new ClientLevel.ClientLevelData(this.levelData.getDifficulty(), this.levelData.isHardcore(), bl2);
             this.levelData = clientLevelData;
-            this.level = new ClientLevel(this, clientLevelData, resourceKey, dimensionType, this.serverChunkRadius, this.minecraft::getProfiler, this.minecraft.levelRenderer, bl, clientboundRespawnPacket.getSeed());
+            int var10007 = this.serverChunkRadius;
+            Minecraft var10008 = this.minecraft;
+            Objects.requireNonNull(var10008);
+            this.level = new ClientLevel(this, clientLevelData, resourceKey, dimensionType, var10007, var10008::getProfiler, this.minecraft.levelRenderer, bl, clientboundRespawnPacket.getSeed());
             this.level.setScoreboard(scoreboard);
             this.level.addMapData(map);
             this.minecraft.setLevel(this.level);
@@ -1156,7 +1165,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
         mutableSearchTree.clear();
         ClientRecipeBook clientRecipeBook = this.minecraft.player.getRecipeBook();
         clientRecipeBook.setupCollections(this.recipeManager.getRecipes());
-        clientRecipeBook.getCollections().forEach(mutableSearchTree::add);
+        List var10000 = clientRecipeBook.getCollections();
+        Objects.requireNonNull(mutableSearchTree);
+        var10000.forEach(mutableSearchTree::add);
         mutableSearchTree.refresh();
     }
 
@@ -1200,6 +1211,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         clientRecipeBook = this.minecraft.player.getRecipeBook();
         clientRecipeBook.setBookSettings(clientboundRecipePacket.getBookSettings());
         ClientboundRecipePacket.State state = clientboundRecipePacket.getState();
+        Optional var10000;
         Iterator var4;
         ResourceLocation resourceLocation3;
         label45:
@@ -1213,14 +1225,18 @@ public class ClientPacketListener implements ClientGamePacketListener {
                     }
 
                     resourceLocation3 = (ResourceLocation)var4.next();
-                    this.recipeManager.byKey(resourceLocation3).ifPresent(clientRecipeBook::remove);
+                    var10000 = this.recipeManager.byKey(resourceLocation3);
+                    Objects.requireNonNull(clientRecipeBook);
+                    var10000.ifPresent(clientRecipeBook::remove);
                 }
             case INIT:
                 var4 = clientboundRecipePacket.getRecipes().iterator();
 
                 while(var4.hasNext()) {
                     resourceLocation3 = (ResourceLocation)var4.next();
-                    this.recipeManager.byKey(resourceLocation3).ifPresent(clientRecipeBook::add);
+                    var10000 = this.recipeManager.byKey(resourceLocation3);
+                    Objects.requireNonNull(clientRecipeBook);
+                    var10000.ifPresent(clientRecipeBook::add);
                 }
 
                 var4 = clientboundRecipePacket.getHighlights().iterator();
@@ -1231,7 +1247,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
                     }
 
                     resourceLocation3 = (ResourceLocation)var4.next();
-                    this.recipeManager.byKey(resourceLocation3).ifPresent(clientRecipeBook::addHighlight);
+                    var10000 = this.recipeManager.byKey(resourceLocation3);
+                    Objects.requireNonNull(clientRecipeBook);
+                    var10000.ifPresent(clientRecipeBook::addHighlight);
                 }
             case ADD:
                 var4 = clientboundRecipePacket.getRecipes().iterator();
@@ -1991,6 +2009,11 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     }
 
+    public void handlePing(ClientboundPingPacket clientboundPingPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundPingPacket, this, (BlockableEventLoop)this.minecraft);
+        this.send((Packet)(new ServerboundPongPacket(clientboundPingPacket.getId())));
+    }
+
     public void handleUpdateAttributes(ClientboundUpdateAttributesPacket clientboundUpdateAttributesPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundUpdateAttributesPacket, this, (BlockableEventLoop)this.minecraft);
         Entity entity = this.level.getEntity(clientboundUpdateAttributesPacket.getEntityId());
@@ -2057,8 +2080,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handleMerchantOffers(ClientboundMerchantOffersPacket clientboundMerchantOffersPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundMerchantOffersPacket, this, (BlockableEventLoop)this.minecraft);
         AbstractContainerMenu abstractContainerMenu = this.minecraft.player.containerMenu;
-        if (clientboundMerchantOffersPacket.getContainerId() == abstractContainerMenu.containerId && abstractContainerMenu instanceof MerchantMenu) {
-            MerchantMenu merchantMenu = (MerchantMenu)abstractContainerMenu;
+        if (clientboundMerchantOffersPacket.getContainerId() == abstractContainerMenu.containerId && abstractContainerMenu instanceof MerchantMenu merchantMenu) {
             merchantMenu.setOffers(new MerchantOffers(clientboundMerchantOffersPacket.getOffers().createTag()));
             merchantMenu.setXp(clientboundMerchantOffersPacket.getVillagerXp());
             merchantMenu.setMerchantLevel(clientboundMerchantOffersPacket.getVillagerLevel());

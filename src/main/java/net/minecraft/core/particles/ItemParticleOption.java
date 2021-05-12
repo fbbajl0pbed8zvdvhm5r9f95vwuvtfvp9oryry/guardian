@@ -7,6 +7,7 @@ import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 public class ItemParticleOption implements ParticleOptions {
@@ -43,7 +44,8 @@ public class ItemParticleOption implements ParticleOptions {
     }
 
     public String writeToString() {
-        return Registry.PARTICLE_TYPE.getKey(this.getType()) + " " + (new ItemInput(this.itemStack.getItem(), this.itemStack.getTag())).serialize();
+        ResourceLocation var10000 = Registry.PARTICLE_TYPE.getKey(this.getType());
+        return "" + var10000 + " " + (new ItemInput(this.itemStack.getItem(), this.itemStack.getTag())).serialize();
     }
 
     public ParticleType<ItemParticleOption> getType() {

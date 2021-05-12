@@ -44,7 +44,7 @@ public class MenuType<T extends AbstractContainerMenu> {
         return this.constructor.create(i, inventory);
     }
 
-    interface MenuSupplier<T extends AbstractContainerMenu> {
+    private interface MenuSupplier<T extends AbstractContainerMenu> {
         T create(int var1, Inventory var2);
     }
 }

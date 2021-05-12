@@ -42,7 +42,7 @@ public class StatePropertiesPredicate {
         return jsonElement.isJsonNull() ? null : jsonElement.getAsString();
     }
 
-    private StatePropertiesPredicate(List<PropertyMatcher> list) {
+    StatePropertiesPredicate(List<PropertyMatcher> list) {
         this.properties = ImmutableList.copyOf((Collection)list);
     }
 
@@ -107,6 +107,100 @@ public class StatePropertiesPredicate {
         }
     }
 
+    static class ExactPropertyMatcher extends PropertyMatcher {
+        private final String value;
+
+        public ExactPropertyMatcher(String string, String string2) {
+            super(string);
+            this.value = string2;
+        }
+
+        protected <T extends Comparable<T>> boolean match(StateHolder<?, ?> stateHolder, Property<T> property) {
+            T comparable = stateHolder.getValue(property);
+            Optional<T> optional = property.getValue(this.value);
+            return optional.isPresent() && comparable.compareTo((Comparable)optional.get()) == 0;
+        }
+
+        public JsonElement toJson() {
+            return new JsonPrimitive(this.value);
+        }
+    }
+
+    static class RangedPropertyMatcher extends PropertyMatcher {
+        @Nullable
+        private final String minValue;
+        @Nullable
+        private final String maxValue;
+
+        public RangedPropertyMatcher(String string, @Nullable String string2, @Nullable String string3) {
+            super(string);
+            this.minValue = string2;
+            this.maxValue = string3;
+        }
+
+        protected <T extends Comparable<T>> boolean match(StateHolder<?, ?> stateHolder, Property<T> property) {
+            T comparable = stateHolder.getValue(property);
+            Optional optional2;
+            if (this.minValue != null) {
+                optional2 = property.getValue(this.minValue);
+                if (!optional2.isPresent() || comparable.compareTo((Comparable)optional2.get()) < 0) {
+                    return false;
+                }
+            }
+
+            if (this.maxValue != null) {
+                optional2 = property.getValue(this.maxValue);
+                if (!optional2.isPresent() || comparable.compareTo((Comparable)optional2.get()) > 0) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            if (this.minValue != null) {
+                jsonObject.addProperty("min", this.minValue);
+            }
+
+            if (this.maxValue != null) {
+                jsonObject.addProperty("max", this.maxValue);
+            }
+
+            return jsonObject;
+        }
+    }
+
+    private abstract static class PropertyMatcher {
+        private final String name;
+
+        public PropertyMatcher(String string) {
+            this.name = string;
+        }
+
+        public <S extends StateHolder<?, S>> boolean match(StateDefinition<?, S> stateDefinition, S stateHolder) {
+            Property<?> property = stateDefinition.getProperty(this.name);
+            return property == null ? false : this.match(stateHolder, property);
+        }
+
+        protected abstract <T extends Comparable<T>> boolean match(StateHolder<?, ?> var1, Property<T> var2);
+
+        public abstract JsonElement toJson();
+
+        public String getName() {
+            return this.name;
+        }
+
+        public void checkState(StateDefinition<?, ?> stateDefinition, Consumer<String> consumer) {
+            Property<?> property = stateDefinition.getProperty(this.name);
+            if (property == null) {
+                consumer.accept(this.name);
+            }
+
+        }
+    }
+
     public static class Builder {
         private final List<PropertyMatcher> matchers = Lists.newArrayList();
 
@@ -136,100 +230,6 @@ public class StatePropertiesPredicate {
 
         public StatePropertiesPredicate build() {
             return new StatePropertiesPredicate(this.matchers);
-        }
-    }
-
-    static class RangedPropertyMatcher extends PropertyMatcher {
-        @Nullable
-        private final String minValue;
-        @Nullable
-        private final String maxValue;
-
-        public RangedPropertyMatcher(String string, @Nullable String string2, @Nullable String string3) {
-            super(string);
-            this.minValue = string2;
-            this.maxValue = string3;
-        }
-
-        protected <T extends Comparable<T>> boolean match(StateHolder<?, ?> stateHolder, Property<T> property) {
-            T comparable = stateHolder.getValue(property);
-            Optional optional2;
-            if (this.minValue != null) {
-                optional2 = property.getValue(this.minValue);
-                if (!optional2.isPresent() || comparable.compareTo(optional2.get()) < 0) {
-                    return false;
-                }
-            }
-
-            if (this.maxValue != null) {
-                optional2 = property.getValue(this.maxValue);
-                if (!optional2.isPresent() || comparable.compareTo(optional2.get()) > 0) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        public JsonElement toJson() {
-            JsonObject jsonObject = new JsonObject();
-            if (this.minValue != null) {
-                jsonObject.addProperty("min", this.minValue);
-            }
-
-            if (this.maxValue != null) {
-                jsonObject.addProperty("max", this.maxValue);
-            }
-
-            return jsonObject;
-        }
-    }
-
-    static class ExactPropertyMatcher extends PropertyMatcher {
-        private final String value;
-
-        public ExactPropertyMatcher(String string, String string2) {
-            super(string);
-            this.value = string2;
-        }
-
-        protected <T extends Comparable<T>> boolean match(StateHolder<?, ?> stateHolder, Property<T> property) {
-            T comparable = stateHolder.getValue(property);
-            Optional<T> optional = property.getValue(this.value);
-            return optional.isPresent() && comparable.compareTo(optional.get()) == 0;
-        }
-
-        public JsonElement toJson() {
-            return new JsonPrimitive(this.value);
-        }
-    }
-
-    abstract static class PropertyMatcher {
-        private final String name;
-
-        public PropertyMatcher(String string) {
-            this.name = string;
-        }
-
-        public <S extends StateHolder<?, S>> boolean match(StateDefinition<?, S> stateDefinition, S stateHolder) {
-            Property<?> property = stateDefinition.getProperty(this.name);
-            return property == null ? false : this.match(stateHolder, property);
-        }
-
-        protected abstract <T extends Comparable<T>> boolean match(StateHolder<?, ?> var1, Property<T> var2);
-
-        public abstract JsonElement toJson();
-
-        public String getName() {
-            return this.name;
-        }
-
-        public void checkState(StateDefinition<?, ?> stateDefinition, Consumer<String> consumer) {
-            Property<?> property = stateDefinition.getProperty(this.name);
-            if (property == null) {
-                consumer.accept(this.name);
-            }
-
         }
     }
 }

@@ -17,10 +17,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public class LootItemBlockStatePropertyCondition implements LootItemCondition {
-    private final Block block;
-    private final StatePropertiesPredicate properties;
+    final Block block;
+    final StatePropertiesPredicate properties;
 
-    private LootItemBlockStatePropertyCondition(Block block, StatePropertiesPredicate statePropertiesPredicate) {
+    LootItemBlockStatePropertyCondition(Block block, StatePropertiesPredicate statePropertiesPredicate) {
         this.block = block;
         this.properties = statePropertiesPredicate;
     }
@@ -42,25 +42,6 @@ public class LootItemBlockStatePropertyCondition implements LootItemCondition {
         return new Builder(block);
     }
 
-    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<LootItemBlockStatePropertyCondition> {
-        public void serialize(JsonObject jsonObject, LootItemBlockStatePropertyCondition lootItemBlockStatePropertyCondition, JsonSerializationContext jsonSerializationContext) {
-            jsonObject.addProperty("block", Registry.BLOCK.getKey(lootItemBlockStatePropertyCondition.block).toString());
-            jsonObject.add("properties", lootItemBlockStatePropertyCondition.properties.serializeToJson());
-        }
-
-        public LootItemBlockStatePropertyCondition deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "block"));
-            Block block = (Block)Registry.BLOCK.getOptional(resourceLocation).orElseThrow(() -> {
-                return new IllegalArgumentException("Can't find block " + resourceLocation);
-            });
-            StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(jsonObject.get("properties"));
-            statePropertiesPredicate.checkState(block.getStateDefinition(), (string) -> {
-                throw new JsonSyntaxException("Block " + block + " has no property " + string);
-            });
-            return new LootItemBlockStatePropertyCondition(block, statePropertiesPredicate);
-        }
-    }
-
     public static class Builder implements LootItemCondition.Builder {
         private final Block block;
         private StatePropertiesPredicate properties;
@@ -77,6 +58,25 @@ public class LootItemBlockStatePropertyCondition implements LootItemCondition {
 
         public LootItemCondition build() {
             return new LootItemBlockStatePropertyCondition(this.block, this.properties);
+        }
+    }
+
+    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<LootItemBlockStatePropertyCondition> {
+        public void serialize(JsonObject jsonObject, LootItemBlockStatePropertyCondition lootItemBlockStatePropertyCondition, JsonSerializationContext jsonSerializationContext) {
+            jsonObject.addProperty("block", Registry.BLOCK.getKey(lootItemBlockStatePropertyCondition.block).toString());
+            jsonObject.add("properties", lootItemBlockStatePropertyCondition.properties.serializeToJson());
+        }
+
+        public LootItemBlockStatePropertyCondition deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "block"));
+            Block block = (Block)Registry.BLOCK.getOptional(resourceLocation).orElseThrow(() -> {
+                return new IllegalArgumentException("Can't find block " + resourceLocation);
+            });
+            StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(jsonObject.get("properties"));
+            statePropertiesPredicate.checkState(block.getStateDefinition(), (string) -> {
+                throw new JsonSyntaxException("Block " + block + " has no property " + string);
+            });
+            return new LootItemBlockStatePropertyCondition(block, statePropertiesPredicate);
         }
     }
 }

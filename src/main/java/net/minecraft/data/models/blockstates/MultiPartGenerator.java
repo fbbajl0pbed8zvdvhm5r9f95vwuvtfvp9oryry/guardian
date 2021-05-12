@@ -6,7 +6,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -55,33 +57,18 @@ public class MultiPartGenerator implements BlockStateGenerator {
             entry.validate(stateDefinition);
         });
         JsonArray jsonArray = new JsonArray();
-        this.parts.stream().map(Entry::get).forEach(jsonArray::add);
+        Stream var10000 = this.parts.stream().map(Entry::get);
+        Objects.requireNonNull(jsonArray);
+        var10000.forEach(jsonArray::add);
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("multipart", jsonArray);
         return jsonObject;
     }
 
-    static class ConditionalEntry extends Entry {
-        private final Condition condition;
-
-        private ConditionalEntry(Condition condition, List<Variant> list) {
-            super(list, null);
-            this.condition = condition;
-        }
-
-        public void validate(StateDefinition<?, ?> stateDefinition) {
-            this.condition.validate(stateDefinition);
-        }
-
-        public void decorate(JsonObject jsonObject) {
-            jsonObject.add("when", (JsonElement)this.condition.get());
-        }
-    }
-
-    static class Entry implements Supplier<JsonElement> {
+    private static class Entry implements Supplier<JsonElement> {
         private final List<Variant> variants;
 
-        private Entry(List<Variant> list) {
+        Entry(List<Variant> list) {
             this.variants = list;
         }
 
@@ -96,6 +83,23 @@ public class MultiPartGenerator implements BlockStateGenerator {
             this.decorate(jsonObject);
             jsonObject.add("apply", Variant.convertList(this.variants));
             return jsonObject;
+        }
+    }
+
+    private static class ConditionalEntry extends Entry {
+        private final Condition condition;
+
+        ConditionalEntry(Condition condition, List<Variant> list) {
+            super(list);
+            this.condition = condition;
+        }
+
+        public void validate(StateDefinition<?, ?> stateDefinition) {
+            this.condition.validate(stateDefinition);
+        }
+
+        public void decorate(JsonObject jsonObject) {
+            jsonObject.add("when", (JsonElement)this.condition.get());
         }
     }
 }

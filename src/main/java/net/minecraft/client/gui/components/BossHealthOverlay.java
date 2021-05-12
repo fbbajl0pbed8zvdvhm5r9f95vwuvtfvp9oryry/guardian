@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,7 +24,7 @@ public class BossHealthOverlay extends GuiComponent {
     private static final int BAR_HEIGHT = 5;
     private static final int OVERLAY_OFFSET = 80;
     private final Minecraft minecraft;
-    private final Map<UUID, LerpingBossEvent> events = Maps.newLinkedHashMap();
+    final Map<UUID, LerpingBossEvent> events = Maps.newLinkedHashMap();
 
     public BossHealthOverlay(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -46,7 +47,7 @@ public class BossHealthOverlay extends GuiComponent {
                 int n = i / 2 - m / 2;
                 int o = j - 9;
                 this.minecraft.font.drawShadow(poseStack, component, (float)n, (float)o, 16777215);
-                this.minecraft.font.getClass();
+                Objects.requireNonNull(this.minecraft.font);
                 j += 10 + 9;
                 if (j >= this.minecraft.getWindow().getGuiScaledHeight() / 3) {
                     break;

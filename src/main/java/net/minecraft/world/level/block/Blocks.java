@@ -996,10 +996,9 @@ public class Blocks {
     private static ShulkerBoxBlock shulkerBox(DyeColor dyeColor, BlockBehaviour.Properties properties) {
         BlockBehaviour.StatePredicate statePredicate = (blockState, blockGetter, blockPos) -> {
             BlockEntity blockEntity = blockGetter.getBlockEntity(blockPos);
-            if (!(blockEntity instanceof ShulkerBoxBlockEntity)) {
+            if (!(blockEntity instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity)) {
                 return true;
             } else {
-                ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)blockEntity;
                 return shulkerBoxBlockEntity.isClosed();
             }
         };

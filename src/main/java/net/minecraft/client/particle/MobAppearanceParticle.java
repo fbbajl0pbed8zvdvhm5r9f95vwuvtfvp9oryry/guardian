@@ -23,7 +23,7 @@ public class MobAppearanceParticle extends Particle {
     private final Model model;
     private final RenderType renderType;
 
-    private MobAppearanceParticle(ClientLevel clientLevel, double d, double e, double f) {
+    MobAppearanceParticle(ClientLevel clientLevel, double d, double e, double f) {
         super(clientLevel, d, e, f);
         this.renderType = RenderType.entityTranslucent(ElderGuardianRenderer.GUARDIAN_ELDER_LOCATION);
         this.model = new GuardianModel(Minecraft.getInstance().getEntityModels().bakeLayer(ModelLayers.ELDER_GUARDIAN));

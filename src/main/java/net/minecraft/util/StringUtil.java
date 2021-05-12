@@ -14,7 +14,7 @@ public class StringUtil {
         int j = i / 20;
         int k = j / 60;
         j %= 60;
-        return j < 10 ? k + ":0" + j : k + ":" + j;
+        return j < 10 ? "" + k + ":0" + j : "" + k + ":" + j;
     }
 
     public static String stripColor(String string) {
@@ -28,8 +28,11 @@ public class StringUtil {
     public static String truncateStringIfNecessary(String string, int i, boolean bl) {
         if (string.length() <= i) {
             return string;
+        } else if (bl && i > 3) {
+            String var10000 = string.substring(0, i - 3);
+            return var10000 + "...";
         } else {
-            return bl && i > 3 ? string.substring(0, i - 3) + "..." : string.substring(0, i);
+            return string.substring(0, i);
         }
     }
 

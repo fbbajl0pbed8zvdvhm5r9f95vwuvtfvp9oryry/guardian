@@ -7,6 +7,7 @@ import com.mojang.serialization.Dynamic;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Objects;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Set;
@@ -81,6 +82,7 @@ public class TimerQueue<T> {
     public int remove(String string) {
         Collection<Event<T>> collection = this.events.row(string).values();
         Queue var10001 = this.queue;
+        Objects.requireNonNull(var10001);
         collection.forEach(var10001::remove);
         int i = collection.size();
         collection.clear();
@@ -112,7 +114,9 @@ public class TimerQueue<T> {
 
     public ListTag store() {
         ListTag listTag = new ListTag();
-        this.queue.stream().sorted(createComparator()).map(this::storeEvent).forEach(listTag::add);
+        Stream var10000 = this.queue.stream().sorted(createComparator()).map(this::storeEvent);
+        Objects.requireNonNull(listTag);
+        var10000.forEach(listTag::add);
         return listTag;
     }
 
@@ -122,7 +126,7 @@ public class TimerQueue<T> {
         public final String id;
         public final TimerCallback<T> callback;
 
-        private Event(long l, UnsignedLong unsignedLong, String string, TimerCallback<T> timerCallback) {
+        Event(long l, UnsignedLong unsignedLong, String string, TimerCallback<T> timerCallback) {
             this.triggerTime = l;
             this.sequentialId = unsignedLong;
             this.id = string;

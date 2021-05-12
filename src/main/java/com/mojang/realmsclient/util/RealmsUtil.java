@@ -19,7 +19,7 @@ import net.minecraft.client.Minecraft;
 @Environment(EnvType.CLIENT)
 public class RealmsUtil {
     private static final YggdrasilAuthenticationService AUTHENTICATION_SERVICE = new YggdrasilAuthenticationService(Minecraft.getInstance().getProxy());
-    private static final MinecraftSessionService SESSION_SERVICE;
+    static final MinecraftSessionService SESSION_SERVICE;
     public static LoadingCache<String, GameProfile> gameProfileCache;
     private static final int MINUTES = 60;
     private static final int HOURS = 3600;
@@ -44,19 +44,24 @@ public class RealmsUtil {
             return "right now";
         } else {
             long m = l / 1000L;
+            String var10000;
             if (m < 60L) {
-                return (m == 1L ? "1 second" : m + " seconds") + " ago";
+                var10000 = m == 1L ? "1 second" : "" + m + " seconds";
+                return var10000 + " ago";
             } else {
                 long p;
                 if (m < 3600L) {
                     p = m / 60L;
-                    return (p == 1L ? "1 minute" : p + " minutes") + " ago";
+                    var10000 = p == 1L ? "1 minute" : "" + p + " minutes";
+                    return var10000 + " ago";
                 } else if (m < 86400L) {
                     p = m / 3600L;
-                    return (p == 1L ? "1 hour" : p + " hours") + " ago";
+                    var10000 = p == 1L ? "1 hour" : "" + p + " hours";
+                    return var10000 + " ago";
                 } else {
                     p = m / 86400L;
-                    return (p == 1L ? "1 day" : p + " days") + " ago";
+                    var10000 = p == 1L ? "1 day" : "" + p + " days";
+                    return var10000 + " ago";
                 }
             }
         }

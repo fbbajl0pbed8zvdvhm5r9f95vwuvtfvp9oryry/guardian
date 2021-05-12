@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
@@ -145,9 +146,14 @@ public class KeyMapping implements Comparable<KeyMapping> {
 
     public static Supplier<Component> createNameSupplier(String string) {
         KeyMapping keyMapping = (KeyMapping)ALL.get(string);
-        return keyMapping == null ? () -> {
-            return new TranslatableComponent(string);
-        } : keyMapping::getTranslatedKeyMessage;
+        if (keyMapping == null) {
+            return () -> {
+                return new TranslatableComponent(string);
+            };
+        } else {
+            Objects.requireNonNull(keyMapping);
+            return keyMapping::getTranslatedKeyMessage;
+        }
     }
 
     public boolean same(KeyMapping keyMapping) {

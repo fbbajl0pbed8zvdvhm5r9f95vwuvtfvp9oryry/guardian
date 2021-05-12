@@ -90,7 +90,7 @@ public class CrossbowAttack<E extends Mob & CrossbowAttackMob, T extends LivingE
         return (LivingEntity)livingEntity.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get();
     }
 
-    static enum CrossbowState {
+    private static enum CrossbowState {
         UNCHARGED,
         CHARGING,
         CHARGED,

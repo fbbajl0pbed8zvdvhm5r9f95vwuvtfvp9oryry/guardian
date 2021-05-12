@@ -158,7 +158,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTask> implements SnooperPopulator, CommandSource, AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final float AVERAGE_TICK_TIME_SMOOTHING = 0.8F;
     private static final int TICK_STATS_SPAN = 100;
     public static final int MS_PER_TICK = 50;
@@ -291,7 +291,12 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     private void readScoreboard(DimensionDataStorage dimensionDataStorage) {
-        dimensionDataStorage.computeIfAbsent(this.getScoreboard()::createData, this.getScoreboard()::createData, "scoreboard");
+        ServerScoreboard var10001 = this.getScoreboard();
+        Objects.requireNonNull(var10001);
+        Function var2 = var10001::createData;
+        ServerScoreboard var10002 = this.getScoreboard();
+        Objects.requireNonNull(var10002);
+        dimensionDataStorage.computeIfAbsent(var2, var10002::createData, "scoreboard");
     }
 
     protected abstract boolean initServer() throws IOException;
@@ -537,7 +542,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             String string = this.storageSource.getLevelId();
 
             try {
-                this.setResourcePack("level://" + URLEncoder.encode(string, StandardCharsets.UTF_8.toString()) + "/" + "resources.zip", "");
+                this.setResourcePack("level://" + URLEncoder.encode(string, StandardCharsets.UTF_8.toString()) + "/resources.zip", "");
             } catch (UnsupportedEncodingException var4) {
                 LOGGER.warn((String)"Something went wrong url encoding {}", (Object)string);
             }
@@ -583,7 +588,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.stopServer();
     }
 
-    protected void stopServer() {
+    public void stopServer() {
         LOGGER.info("Stopping server");
         if (this.getConnection() != null) {
             this.getConnection().stop();
@@ -703,7 +708,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             }
 
             this.fillReport(crashReport2.getSystemDetails());
-            File file = new File(new File(this.getServerDirectory(), "crash-reports"), "crash-" + (new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date()) + "-server.txt");
+            File var10002 = new File(this.getServerDirectory(), "crash-reports");
+            SimpleDateFormat var10003 = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
+            Date var10004 = new Date();
+            File file = new File(var10002, "crash-" + var10003.format(var10004) + "-server.txt");
             if (crashReport2.saveToFile(file)) {
                 LOGGER.error((String)"This crash report has been saved to: {}", (Object)file.getAbsolutePath());
             } else {
@@ -815,10 +823,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     protected void onServerCrash(CrashReport crashReport) {
     }
 
-    protected void onServerExit() {
+    public void onServerExit() {
     }
 
-    protected void tickServer(BooleanSupplier booleanSupplier) {
+    public void tickServer(BooleanSupplier booleanSupplier) {
         long l = Util.getNanos();
         ++this.tickCount;
         this.tickChildren(booleanSupplier);
@@ -863,7 +871,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.profiler.pop();
     }
 
-    protected void tickChildren(BooleanSupplier booleanSupplier) {
+    public void tickChildren(BooleanSupplier booleanSupplier) {
         this.profiler.push("commandFunctions");
         this.getFunctions().tick();
         this.profiler.popPush("levels");
@@ -872,7 +880,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         while(var2.hasNext()) {
             ServerLevel serverLevel = (ServerLevel)var2.next();
             this.profiler.push(() -> {
-                return serverLevel + " " + serverLevel.dimension().location();
+                return "" + serverLevel + " " + serverLevel.dimension().location();
             });
             if (this.tickCount % 20 == 0) {
                 this.profiler.push("timeSync");
@@ -972,7 +980,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public void fillReport(CrashReportCategory crashReportCategory) {
         if (this.playerList != null) {
             crashReportCategory.setDetail("Player Count", () -> {
-                return this.playerList.getPlayerCount() + " / " + this.playerList.getMaxPlayers() + "; " + this.playerList.getPlayers();
+                int var10000 = this.playerList.getPlayerCount();
+                return "" + var10000 + " / " + this.playerList.getMaxPlayers() + "; " + this.playerList.getPlayers();
             });
         }
 
@@ -1074,7 +1083,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         serverPlayer.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
     }
 
-    protected boolean isSpawningMonsters() {
+    public boolean isSpawningMonsters() {
         return this.worldData.getDifficulty() != Difficulty.PEACEFUL;
     }
 
@@ -1325,7 +1334,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         CompletableFuture<Void> completableFuture = CompletableFuture.supplyAsync(() -> {
             Stream var10000 = collection.stream();
             PackRepository var10001 = this.packRepository;
-            var10001.getClass();
+            Objects.requireNonNull(var10001);
             return (ImmutableList)var10000.map(var10001::getPack).filter(Objects::nonNull).map(Pack::open).collect(ImmutableList.toImmutableList());
         }, this).thenCompose((immutableList) -> {
             return ServerResources.loadResources(immutableList, this.registryHolder, this.isDedicatedServer() ? Commands.CommandSelection.DEDICATED : Commands.CommandSelection.INTEGRATED, this.getFunctionCompilationLevel(), this.executor, this);
@@ -1341,6 +1350,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             this.structureManager.onResourceManagerReload(this.resources.getResourceManager());
         }, this);
         if (this.isSameThread()) {
+            Objects.requireNonNull(completableFuture);
             this.managedBlock(completableFuture::isDone);
         }
 
@@ -1535,29 +1545,26 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     private void dumpMiscStats(Path path) throws IOException {
         Writer writer = Files.newBufferedWriter(path);
-        Throwable var3 = null;
 
         try {
             writer.write(String.format("pending_tasks: %d\n", this.getPendingTasksCount()));
             writer.write(String.format("average_tick_time: %f\n", this.getAverageTickTime()));
             writer.write(String.format("tick_times: %s\n", Arrays.toString(this.tickTimes)));
             writer.write(String.format("queue: %s\n", Util.backgroundExecutor()));
-        } catch (Throwable var12) {
-            var3 = var12;
-            throw var12;
-        } finally {
+        } catch (Throwable var6) {
             if (writer != null) {
-                if (var3 != null) {
-                    try {
-                        writer.close();
-                    } catch (Throwable var11) {
-                        var3.addSuppressed(var11);
-                    }
-                } else {
+                try {
                     writer.close();
+                } catch (Throwable var5) {
+                    var6.addSuppressed(var5);
                 }
             }
 
+            throw var6;
+        }
+
+        if (writer != null) {
+            writer.close();
         }
 
     }
@@ -1566,33 +1573,29 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         CrashReport crashReport = new CrashReport("Server dump", new Exception("dummy"));
         this.fillReport(crashReport.getSystemDetails());
         Writer writer = Files.newBufferedWriter(path);
-        Throwable var4 = null;
 
         try {
             writer.write(crashReport.getFriendlyReport());
-        } catch (Throwable var13) {
-            var4 = var13;
-            throw var13;
-        } finally {
+        } catch (Throwable var7) {
             if (writer != null) {
-                if (var4 != null) {
-                    try {
-                        writer.close();
-                    } catch (Throwable var12) {
-                        var4.addSuppressed(var12);
-                    }
-                } else {
+                try {
                     writer.close();
+                } catch (Throwable var6) {
+                    var7.addSuppressed(var6);
                 }
             }
 
+            throw var7;
+        }
+
+        if (writer != null) {
+            writer.close();
         }
 
     }
 
     private void dumpGameRules(Path path) throws IOException {
         Writer writer = Files.newBufferedWriter(path);
-        Throwable var3 = null;
 
         try {
             final List<String> list = Lists.newArrayList();
@@ -1602,62 +1605,57 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                     list.add(String.format("%s=%s\n", key.getId(), gameRules.getRule(key)));
                 }
             });
-            Iterator var6 = list.iterator();
+            Iterator var5 = list.iterator();
 
-            while(var6.hasNext()) {
-                String string = (String)var6.next();
+            while(var5.hasNext()) {
+                String string = (String)var5.next();
                 writer.write(string);
             }
-        } catch (Throwable var15) {
-            var3 = var15;
-            throw var15;
-        } finally {
+        } catch (Throwable var8) {
             if (writer != null) {
-                if (var3 != null) {
-                    try {
-                        writer.close();
-                    } catch (Throwable var14) {
-                        var3.addSuppressed(var14);
-                    }
-                } else {
+                try {
                     writer.close();
+                } catch (Throwable var7) {
+                    var8.addSuppressed(var7);
                 }
             }
 
+            throw var8;
+        }
+
+        if (writer != null) {
+            writer.close();
         }
 
     }
 
     private void dumpClasspath(Path path) throws IOException {
         Writer writer = Files.newBufferedWriter(path);
-        Throwable var3 = null;
 
         try {
             String string = System.getProperty("java.class.path");
             String string2 = System.getProperty("path.separator");
-            Iterator var6 = Splitter.on(string2).split(string).iterator();
+            Iterator var5 = Splitter.on(string2).split(string).iterator();
 
-            while(var6.hasNext()) {
-                String string3 = (String)var6.next();
+            while(var5.hasNext()) {
+                String string3 = (String)var5.next();
                 writer.write(string3);
                 writer.write("\n");
             }
-        } catch (Throwable var15) {
-            var3 = var15;
-            throw var15;
-        } finally {
+        } catch (Throwable var8) {
             if (writer != null) {
-                if (var3 != null) {
-                    try {
-                        writer.close();
-                    } catch (Throwable var14) {
-                        var3.addSuppressed(var14);
-                    }
-                } else {
+                try {
                     writer.close();
+                } catch (Throwable var7) {
+                    var8.addSuppressed(var7);
                 }
             }
 
+            throw var8;
+        }
+
+        if (writer != null) {
+            writer.close();
         }
 
     }
@@ -1667,33 +1665,30 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         ThreadInfo[] threadInfos = threadMXBean.dumpAllThreads(true, true);
         Arrays.sort(threadInfos, Comparator.comparing(ThreadInfo::getThreadName));
         Writer writer = Files.newBufferedWriter(path);
-        Throwable var5 = null;
 
         try {
-            ThreadInfo[] var6 = threadInfos;
-            int var7 = threadInfos.length;
+            ThreadInfo[] var5 = threadInfos;
+            int var6 = threadInfos.length;
 
-            for(int var8 = 0; var8 < var7; ++var8) {
-                ThreadInfo threadInfo = var6[var8];
+            for(int var7 = 0; var7 < var6; ++var7) {
+                ThreadInfo threadInfo = var5[var7];
                 writer.write(threadInfo.toString());
                 writer.write(10);
             }
-        } catch (Throwable var17) {
-            var5 = var17;
-            throw var17;
-        } finally {
+        } catch (Throwable var10) {
             if (writer != null) {
-                if (var5 != null) {
-                    try {
-                        writer.close();
-                    } catch (Throwable var16) {
-                        var5.addSuppressed(var16);
-                    }
-                } else {
+                try {
                     writer.close();
+                } catch (Throwable var9) {
+                    var10.addSuppressed(var9);
                 }
             }
 
+            throw var10;
+        }
+
+        if (writer != null) {
+            writer.close();
         }
 
     }

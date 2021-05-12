@@ -918,30 +918,23 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
 
                 try {
                     NativeImage nativeImage2 = new NativeImage(64, 64, false);
-                    Throwable var7 = null;
 
                     try {
                         nativeImage.resizeSubRectTo(k, l, i, j, nativeImage2);
                         nativeImage2.writeToFile(this.minecraft.getSingleplayerServer().getWorldScreenshotFile());
-                    } catch (Throwable var25) {
-                        var7 = var25;
-                        throw var25;
-                    } finally {
-                        if (nativeImage2 != null) {
-                            if (var7 != null) {
-                                try {
-                                    nativeImage2.close();
-                                } catch (Throwable var24) {
-                                    var7.addSuppressed(var24);
-                                }
-                            } else {
-                                nativeImage2.close();
-                            }
+                    } catch (Throwable var15) {
+                        try {
+                            nativeImage2.close();
+                        } catch (Throwable var14) {
+                            var15.addSuppressed(var14);
                         }
 
+                        throw var15;
                     }
-                } catch (IOException var27) {
-                    LOGGER.warn((String)"Couldn't save auto screenshot", (Throwable)var27);
+
+                    nativeImage2.close();
+                } catch (IOException var16) {
+                    LOGGER.warn((String)"Couldn't save auto screenshot", (Throwable)var16);
                 } finally {
                     nativeImage.close();
                 }

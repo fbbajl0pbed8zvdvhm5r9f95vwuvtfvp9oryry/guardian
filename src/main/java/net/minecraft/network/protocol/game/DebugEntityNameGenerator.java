@@ -22,7 +22,8 @@ public class DebugEntityNameGenerator {
 
     public static String getEntityName(UUID uUID) {
         Random random = getRandom(uUID);
-        return getRandomString(random, NAMES_FIRST_PART) + getRandomString(random, NAMES_SECOND_PART);
+        String var10000 = getRandomString(random, NAMES_FIRST_PART);
+        return var10000 + getRandomString(random, NAMES_SECOND_PART);
     }
 
     private static String getRandomString(Random random, String[] strings) {

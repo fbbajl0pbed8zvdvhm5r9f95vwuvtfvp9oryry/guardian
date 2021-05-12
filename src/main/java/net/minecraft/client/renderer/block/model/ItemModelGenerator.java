@@ -240,7 +240,7 @@ public class ItemModelGenerator {
     }
 
     @Environment(EnvType.CLIENT)
-    static enum SpanFacing {
+    private static enum SpanFacing {
         UP(Direction.UP, 0, -1),
         DOWN(Direction.DOWN, 0, 1),
         LEFT(Direction.EAST, -1, 0),
@@ -268,7 +268,7 @@ public class ItemModelGenerator {
             return this.yOffset;
         }
 
-        private boolean isHorizontal() {
+        boolean isHorizontal() {
             return this == DOWN || this == UP;
         }
     }

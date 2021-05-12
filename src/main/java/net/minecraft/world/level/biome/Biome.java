@@ -93,7 +93,7 @@ public final class Biome {
     public static final Codec<List<Supplier<Biome>>> LIST_CODEC;
     private final Map<Integer, List<StructureFeature<?>>> structuresByStep;
     private static final PerlinSimplexNoise TEMPERATURE_NOISE;
-    private static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE;
+    static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE;
     public static final PerlinSimplexNoise BIOME_INFO_NOISE;
     private static final int TEMPERATURE_CACHE_SIZE = 1024;
     private final ClimateSettings climateSettings;
@@ -105,7 +105,7 @@ public final class Biome {
     private final BiomeSpecialEffects specialEffects;
     private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache;
 
-    private Biome(ClimateSettings climateSettings, BiomeCategory biomeCategory, float f, float g, BiomeSpecialEffects biomeSpecialEffects, BiomeGenerationSettings biomeGenerationSettings, MobSpawnSettings mobSpawnSettings) {
+    Biome(ClimateSettings climateSettings, BiomeCategory biomeCategory, float f, float g, BiomeSpecialEffects biomeSpecialEffects, BiomeGenerationSettings biomeGenerationSettings, MobSpawnSettings mobSpawnSettings) {
         this.structuresByStep = (Map)Registry.STRUCTURE_FEATURE.stream().collect(Collectors.groupingBy((structureFeature) -> {
             return structureFeature.step().ordinal();
         }));
@@ -383,16 +383,134 @@ public final class Biome {
                 return climateSettings.downfall;
             })).apply(instance, (Function4)(ClimateSettings::new));
         });
-        private final Precipitation precipitation;
-        private final float temperature;
-        private final TemperatureModifier temperatureModifier;
-        private final float downfall;
+        final Precipitation precipitation;
+        final float temperature;
+        final TemperatureModifier temperatureModifier;
+        final float downfall;
 
-        private ClimateSettings(Precipitation precipitation, float f, TemperatureModifier temperatureModifier, float g) {
+        ClimateSettings(Precipitation precipitation, float f, TemperatureModifier temperatureModifier, float g) {
             this.precipitation = precipitation;
             this.temperature = f;
             this.temperatureModifier = temperatureModifier;
             this.downfall = g;
+        }
+    }
+
+    public static enum BiomeCategory implements StringRepresentable {
+        NONE("none"),
+        TAIGA("taiga"),
+        EXTREME_HILLS("extreme_hills"),
+        JUNGLE("jungle"),
+        MESA("mesa"),
+        PLAINS("plains"),
+        SAVANNA("savanna"),
+        ICY("icy"),
+        THEEND("the_end"),
+        BEACH("beach"),
+        FOREST("forest"),
+        OCEAN("ocean"),
+        DESERT("desert"),
+        RIVER("river"),
+        SWAMP("swamp"),
+        MUSHROOM("mushroom"),
+        NETHER("nether"),
+        UNDERGROUND("underground");
+
+        public static final Codec<BiomeCategory> CODEC = StringRepresentable.fromEnum(BiomeCategory::values, BiomeCategory::byName);
+        private static final Map<String, BiomeCategory> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(BiomeCategory::getName, (biomeCategory) -> {
+            return biomeCategory;
+        }));
+        private final String name;
+
+        private BiomeCategory(String string) {
+            this.name = string;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public static BiomeCategory byName(String string) {
+            return (BiomeCategory)BY_NAME.get(string);
+        }
+
+        public String getSerializedName() {
+            return this.name;
+        }
+    }
+
+    public static enum Precipitation implements StringRepresentable {
+        NONE("none"),
+        RAIN("rain"),
+        SNOW("snow");
+
+        public static final Codec<Precipitation> CODEC = StringRepresentable.fromEnum(Precipitation::values, Precipitation::byName);
+        private static final Map<String, Precipitation> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(Precipitation::getName, (precipitation) -> {
+            return precipitation;
+        }));
+        private final String name;
+
+        private Precipitation(String string) {
+            this.name = string;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public static Precipitation byName(String string) {
+            return (Precipitation)BY_NAME.get(string);
+        }
+
+        public String getSerializedName() {
+            return this.name;
+        }
+    }
+
+    public static enum TemperatureModifier implements StringRepresentable {
+        NONE("none") {
+            public float modifyTemperature(BlockPos blockPos, float f) {
+                return f;
+            }
+        },
+        FROZEN("frozen") {
+            public float modifyTemperature(BlockPos blockPos, float f) {
+                double d = Biome.FROZEN_TEMPERATURE_NOISE.getValue((double)blockPos.getX() * 0.05, (double)blockPos.getZ() * 0.05, false) * 7.0;
+                double e = Biome.BIOME_INFO_NOISE.getValue((double)blockPos.getX() * 0.2, (double)blockPos.getZ() * 0.2, false);
+                double g = d + e;
+                if (g < 0.3) {
+                    double h = Biome.BIOME_INFO_NOISE.getValue((double)blockPos.getX() * 0.09, (double)blockPos.getZ() * 0.09, false);
+                    if (h < 0.8) {
+                        return 0.2F;
+                    }
+                }
+
+                return f;
+            }
+        };
+
+        private final String name;
+        public static final Codec<TemperatureModifier> CODEC = StringRepresentable.fromEnum(TemperatureModifier::values, TemperatureModifier::byName);
+        private static final Map<String, TemperatureModifier> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(TemperatureModifier::getName, (temperatureModifier) -> {
+            return temperatureModifier;
+        }));
+
+        public abstract float modifyTemperature(BlockPos var1, float var2);
+
+        TemperatureModifier(String string) {
+            this.name = string;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public String getSerializedName() {
+            return this.name;
+        }
+
+        public static TemperatureModifier byName(String string) {
+            return (TemperatureModifier)BY_NAME.get(string);
         }
     }
 
@@ -544,125 +662,7 @@ public final class Biome {
         }
 
         public String toString() {
-            return "BiomeBuilder{\nprecipitation=" + this.precipitation + ",\nbiomeCategory=" + this.biomeCategory + ",\ndepth=" + this.depth + ",\nscale=" + this.scale + ",\ntemperature=" + this.temperature + ",\ntemperatureModifier=" + this.temperatureModifier + ",\ndownfall=" + this.downfall + ",\nspecialEffects=" + this.specialEffects + ",\nmobSpawnSettings=" + this.mobSpawnSettings + ",\ngenerationSettings=" + this.generationSettings + ",\n" + '}';
-        }
-    }
-
-    public static enum TemperatureModifier implements StringRepresentable {
-        NONE("none") {
-            public float modifyTemperature(BlockPos blockPos, float f) {
-                return f;
-            }
-        },
-        FROZEN("frozen") {
-            public float modifyTemperature(BlockPos blockPos, float f) {
-                double d = Biome.FROZEN_TEMPERATURE_NOISE.getValue((double)blockPos.getX() * 0.05, (double)blockPos.getZ() * 0.05, false) * 7.0;
-                double e = Biome.BIOME_INFO_NOISE.getValue((double)blockPos.getX() * 0.2, (double)blockPos.getZ() * 0.2, false);
-                double g = d + e;
-                if (g < 0.3) {
-                    double h = Biome.BIOME_INFO_NOISE.getValue((double)blockPos.getX() * 0.09, (double)blockPos.getZ() * 0.09, false);
-                    if (h < 0.8) {
-                        return 0.2F;
-                    }
-                }
-
-                return f;
-            }
-        };
-
-        private final String name;
-        public static final Codec<TemperatureModifier> CODEC = StringRepresentable.fromEnum(TemperatureModifier::values, TemperatureModifier::byName);
-        private static final Map<String, TemperatureModifier> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(TemperatureModifier::getName, (temperatureModifier) -> {
-            return temperatureModifier;
-        }));
-
-        public abstract float modifyTemperature(BlockPos var1, float var2);
-
-        private TemperatureModifier(String string) {
-            this.name = string;
-        }
-
-        public String getName() {
-            return this.name;
-        }
-
-        public String getSerializedName() {
-            return this.name;
-        }
-
-        public static TemperatureModifier byName(String string) {
-            return (TemperatureModifier)BY_NAME.get(string);
-        }
-    }
-
-    public static enum Precipitation implements StringRepresentable {
-        NONE("none"),
-        RAIN("rain"),
-        SNOW("snow");
-
-        public static final Codec<Precipitation> CODEC = StringRepresentable.fromEnum(Precipitation::values, Precipitation::byName);
-        private static final Map<String, Precipitation> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(Precipitation::getName, (precipitation) -> {
-            return precipitation;
-        }));
-        private final String name;
-
-        private Precipitation(String string) {
-            this.name = string;
-        }
-
-        public String getName() {
-            return this.name;
-        }
-
-        public static Precipitation byName(String string) {
-            return (Precipitation)BY_NAME.get(string);
-        }
-
-        public String getSerializedName() {
-            return this.name;
-        }
-    }
-
-    public static enum BiomeCategory implements StringRepresentable {
-        NONE("none"),
-        TAIGA("taiga"),
-        EXTREME_HILLS("extreme_hills"),
-        JUNGLE("jungle"),
-        MESA("mesa"),
-        PLAINS("plains"),
-        SAVANNA("savanna"),
-        ICY("icy"),
-        THEEND("the_end"),
-        BEACH("beach"),
-        FOREST("forest"),
-        OCEAN("ocean"),
-        DESERT("desert"),
-        RIVER("river"),
-        SWAMP("swamp"),
-        MUSHROOM("mushroom"),
-        NETHER("nether"),
-        UNDERGROUND("underground");
-
-        public static final Codec<BiomeCategory> CODEC = StringRepresentable.fromEnum(BiomeCategory::values, BiomeCategory::byName);
-        private static final Map<String, BiomeCategory> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(BiomeCategory::getName, (biomeCategory) -> {
-            return biomeCategory;
-        }));
-        private final String name;
-
-        private BiomeCategory(String string) {
-            this.name = string;
-        }
-
-        public String getName() {
-            return this.name;
-        }
-
-        public static BiomeCategory byName(String string) {
-            return (BiomeCategory)BY_NAME.get(string);
-        }
-
-        public String getSerializedName() {
-            return this.name;
+            return "BiomeBuilder{\nprecipitation=" + this.precipitation + ",\nbiomeCategory=" + this.biomeCategory + ",\ndepth=" + this.depth + ",\nscale=" + this.scale + ",\ntemperature=" + this.temperature + ",\ntemperatureModifier=" + this.temperatureModifier + ",\ndownfall=" + this.downfall + ",\nspecialEffects=" + this.specialEffects + ",\nmobSpawnSettings=" + this.mobSpawnSettings + ",\ngenerationSettings=" + this.generationSettings + ",\n}";
         }
     }
 }

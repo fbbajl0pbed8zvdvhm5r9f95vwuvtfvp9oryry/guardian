@@ -36,13 +36,11 @@ public interface DyeableLeatherItem {
         int[] is = new int[3];
         int i = 0;
         int j = 0;
-        DyeableLeatherItem dyeableLeatherItem = null;
         Item item = itemStack.getItem();
         int o;
         float r;
         int n;
-        if (item instanceof DyeableLeatherItem) {
-            dyeableLeatherItem = (DyeableLeatherItem)item;
+        if (item instanceof DyeableLeatherItem dyeableLeatherItem) {
             itemStack2 = itemStack.copy();
             itemStack2.setCount(1);
             if (dyeableLeatherItem.hasCustomColor(itemStack)) {

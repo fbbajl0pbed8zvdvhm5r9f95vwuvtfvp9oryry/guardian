@@ -10,6 +10,7 @@ import java.io.File;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -58,7 +59,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     public boolean existsAtPosition(PoiType poiType, BlockPos blockPos) {
-        poiType.getClass();
+        Objects.requireNonNull(poiType);
         return this.exists(blockPos, poiType::equals);
     }
 
@@ -164,7 +165,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
         return this.distanceTracker.getLevel(sectionPos.asLong());
     }
 
-    private boolean isVillageCenter(long l) {
+    boolean isVillageCenter(long l) {
         Optional<PoiSection> optional = this.get(l);
         return optional == null ? false : (Boolean)optional.map((poiSection) -> {
             return poiSection.getRecords(PoiType.ALL, PoiManager.Occupancy.IS_OCCUPIED).count() > 0L;
@@ -197,6 +198,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
         }, () -> {
             if (mayHavePoi(levelChunkSection)) {
                 PoiSection poiSection = (PoiSection)this.getOrCreate(sectionPos.asLong());
+                Objects.requireNonNull(poiSection);
                 this.updateFromSection(levelChunkSection, sectionPos, poiSection::add);
             }
 
@@ -205,7 +207,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
 
     private static boolean mayHavePoi(LevelChunkSection levelChunkSection) {
         Set var10001 = PoiType.ALL_STATES;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         return levelChunkSection.maybeHas(var10001::contains);
     }
 
@@ -232,7 +234,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
         });
     }
 
-    final class DistanceTracker extends SectionTracker {
+    private final class DistanceTracker extends SectionTracker {
         private final Long2ByteMap levels = new Long2ByteOpenHashMap();
 
         protected DistanceTracker() {

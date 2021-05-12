@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -74,7 +75,7 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
         poseStack.pushPose();
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         Material material = Sheets.getSignMaterial(woodType);
-        signModel.getClass();
+        Objects.requireNonNull(signModel);
         VertexConsumer vertexConsumer = material.buffer(multiBufferSource, signModel::renderType);
         signModel.root.render(poseStack, vertexConsumer, i, j);
         poseStack.popPose();

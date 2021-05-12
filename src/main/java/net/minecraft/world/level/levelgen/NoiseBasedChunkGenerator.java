@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Set;
@@ -63,9 +64,9 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     private static final BlockState[] EMPTY_COLUMN;
     private final int cellHeight;
     private final int cellWidth;
-    private final int cellCountX;
-    private final int cellCountY;
-    private final int cellCountZ;
+    final int cellCountX;
+    final int cellCountY;
+    final int cellCountZ;
     private final SurfaceNoise surfaceNoise;
     private final NormalNoise barrierNoise;
     private final NormalNoise waterLevelNoise;
@@ -77,8 +78,8 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     private final int height;
     private final NoiseSampler sampler;
     private final BaseStoneSource baseStoneSource;
-    private final OreVeinifier oreVeinifier;
-    private final NoodleCavifier noodleCavifier;
+    final OreVeinifier oreVeinifier;
+    final NoodleCavifier noodleCavifier;
 
     public NoiseBasedChunkGenerator(BiomeSource biomeSource, long l, Supplier<NoiseGeneratorSettings> supplier) {
         this(biomeSource, biomeSource, l, supplier);
@@ -347,6 +348,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         Aquifer aquifer = this.getAquifer(i, j, chunkPos);
         NoiseInterpolator noiseInterpolator = new NoiseInterpolator(this.cellCountX, j, this.cellCountZ, chunkPos, i, this::fillNoiseColumn);
         List<NoiseInterpolator> list = Lists.newArrayList((Object[])(noiseInterpolator));
+        Objects.requireNonNull(list);
         Consumer<NoiseInterpolator> consumer = list::add;
         DoubleFunction<BaseStoneSource> doubleFunction = this.createBaseStoneSource(i, chunkPos, consumer);
         DoubleFunction<NoiseModifier> doubleFunction2 = this.createCaveNoiseModifier(i, chunkPos, consumer);
@@ -427,6 +429,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         } else {
             NoodleCaveNoiseModifier noodleCaveNoiseModifier = new NoodleCaveNoiseModifier(chunkPos, i);
             noodleCaveNoiseModifier.listInterpolators(consumer);
+            Objects.requireNonNull(noodleCaveNoiseModifier);
             return noodleCaveNoiseModifier::prepare;
         }
     }
@@ -524,25 +527,25 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
             int var10004 = NoiseBasedChunkGenerator.this.cellCountY;
             int var10005 = NoiseBasedChunkGenerator.this.cellCountZ;
             NoodleCavifier var10008 = NoiseBasedChunkGenerator.this.noodleCavifier;
-            var10008.getClass();
+            Objects.requireNonNull(var10008);
             this.toggle = new NoiseInterpolator(var10003, var10004, var10005, chunkPos, i, var10008::fillToggleNoiseColumn);
             var10003 = NoiseBasedChunkGenerator.this.cellCountX;
             var10004 = NoiseBasedChunkGenerator.this.cellCountY;
             var10005 = NoiseBasedChunkGenerator.this.cellCountZ;
             var10008 = NoiseBasedChunkGenerator.this.noodleCavifier;
-            var10008.getClass();
+            Objects.requireNonNull(var10008);
             this.thickness = new NoiseInterpolator(var10003, var10004, var10005, chunkPos, i, var10008::fillThicknessNoiseColumn);
             var10003 = NoiseBasedChunkGenerator.this.cellCountX;
             var10004 = NoiseBasedChunkGenerator.this.cellCountY;
             var10005 = NoiseBasedChunkGenerator.this.cellCountZ;
             var10008 = NoiseBasedChunkGenerator.this.noodleCavifier;
-            var10008.getClass();
+            Objects.requireNonNull(var10008);
             this.ridgeA = new NoiseInterpolator(var10003, var10004, var10005, chunkPos, i, var10008::fillRidgeANoiseColumn);
             var10003 = NoiseBasedChunkGenerator.this.cellCountX;
             var10004 = NoiseBasedChunkGenerator.this.cellCountY;
             var10005 = NoiseBasedChunkGenerator.this.cellCountZ;
             var10008 = NoiseBasedChunkGenerator.this.noodleCavifier;
-            var10008.getClass();
+            Objects.requireNonNull(var10008);
             this.ridgeB = new NoiseInterpolator(var10003, var10004, var10005, chunkPos, i, var10008::fillRidgeBNoiseColumn);
         }
 
@@ -567,7 +570,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         }
     }
 
-    class OreVeinNoiseSource implements BaseStoneSource {
+    private class OreVeinNoiseSource implements BaseStoneSource {
         private final NoiseInterpolator veininess;
         private final NoiseInterpolator veinA;
         private final NoiseInterpolator veinB;
@@ -580,19 +583,19 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
             int var10004 = NoiseBasedChunkGenerator.this.cellCountY;
             int var10005 = NoiseBasedChunkGenerator.this.cellCountZ;
             OreVeinifier var10008 = NoiseBasedChunkGenerator.this.oreVeinifier;
-            var10008.getClass();
+            Objects.requireNonNull(var10008);
             this.veininess = new NoiseInterpolator(var10003, var10004, var10005, chunkPos, i, var10008::fillVeininessNoiseColumn);
             var10003 = NoiseBasedChunkGenerator.this.cellCountX;
             var10004 = NoiseBasedChunkGenerator.this.cellCountY;
             var10005 = NoiseBasedChunkGenerator.this.cellCountZ;
             var10008 = NoiseBasedChunkGenerator.this.oreVeinifier;
-            var10008.getClass();
+            Objects.requireNonNull(var10008);
             this.veinA = new NoiseInterpolator(var10003, var10004, var10005, chunkPos, i, var10008::fillNoiseColumnA);
             var10003 = NoiseBasedChunkGenerator.this.cellCountX;
             var10004 = NoiseBasedChunkGenerator.this.cellCountY;
             var10005 = NoiseBasedChunkGenerator.this.cellCountZ;
             var10008 = NoiseBasedChunkGenerator.this.oreVeinifier;
-            var10008.getClass();
+            Objects.requireNonNull(var10008);
             this.veinB = new NoiseInterpolator(var10003, var10004, var10005, chunkPos, i, var10008::fillNoiseColumnB);
             this.seed = l;
         }

@@ -20,10 +20,10 @@ import net.minecraft.server.packs.repository.PackSource;
 @Environment(EnvType.CLIENT)
 public class PackSelectionModel {
     private final PackRepository repository;
-    private final List<Pack> selected;
-    private final List<Pack> unselected;
-    private final Function<Pack, ResourceLocation> iconGetter;
-    private final Runnable onListChanged;
+    final List<Pack> selected;
+    final List<Pack> unselected;
+    final Function<Pack, ResourceLocation> iconGetter;
+    final Runnable onListChanged;
     private final Consumer<PackRepository> output;
 
     public PackSelectionModel(Runnable runnable, Function<Pack, ResourceLocation> function, PackRepository packRepository, Consumer<PackRepository> consumer) {
@@ -63,32 +63,6 @@ public class PackSelectionModel {
     }
 
     @Environment(EnvType.CLIENT)
-    class UnselectedPackEntry extends EntryBase {
-        public UnselectedPackEntry(Pack pack) {
-            super(pack);
-        }
-
-        protected List<Pack> getSelfList() {
-            return PackSelectionModel.this.unselected;
-        }
-
-        protected List<Pack> getOtherList() {
-            return PackSelectionModel.this.selected;
-        }
-
-        public boolean isSelected() {
-            return false;
-        }
-
-        public void select() {
-            this.toggleSelection();
-        }
-
-        public void unselect() {
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     class SelectedPackEntry extends EntryBase {
         public SelectedPackEntry(Pack pack) {
             super(pack);
@@ -111,6 +85,32 @@ public class PackSelectionModel {
 
         public void unselect() {
             this.toggleSelection();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private class UnselectedPackEntry extends EntryBase {
+        public UnselectedPackEntry(Pack pack) {
+            super(pack);
+        }
+
+        protected List<Pack> getSelfList() {
+            return PackSelectionModel.this.unselected;
+        }
+
+        protected List<Pack> getOtherList() {
+            return PackSelectionModel.this.selected;
+        }
+
+        public boolean isSelected() {
+            return false;
+        }
+
+        public void select() {
+            this.toggleSelection();
+        }
+
+        public void unselect() {
         }
     }
 

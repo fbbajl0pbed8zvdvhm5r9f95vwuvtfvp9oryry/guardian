@@ -13,8 +13,10 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -28,10 +30,10 @@ import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.nbt.NbtProvider;
 
 public class CopyNbtFunction extends LootItemConditionalFunction {
-    private final NbtProvider source;
-    private final List<CopyOperation> operations;
+    final NbtProvider source;
+    final List<CopyOperation> operations;
 
-    private CopyNbtFunction(LootItemCondition[] lootItemConditions, NbtProvider nbtProvider, List<CopyOperation> list) {
+    CopyNbtFunction(LootItemCondition[] lootItemConditions, NbtProvider nbtProvider, List<CopyOperation> list) {
         super(lootItemConditions);
         this.source = nbtProvider;
         this.operations = ImmutableList.copyOf((Collection)list);
@@ -41,7 +43,7 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
         return LootItemFunctions.COPY_NBT;
     }
 
-    private static NbtPathArgument.NbtPath compileNbtPath(String string) {
+    static NbtPathArgument.NbtPath compileNbtPath(String string) {
         try {
             return (new NbtPathArgument()).parse(new StringReader(string));
         } catch (CommandSyntaxException var2) {
@@ -57,6 +59,7 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
         Tag tag = this.source.get(lootContext);
         if (tag != null) {
             this.operations.forEach((copyOperation) -> {
+                Objects.requireNonNull(itemStack);
                 copyOperation.apply(itemStack::getOrCreateTag, tag);
             });
         }
@@ -72,12 +75,82 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
         return new Builder(ContextNbtProvider.forContextEntity(entityTarget));
     }
 
+    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
+        private final NbtProvider source;
+        private final List<CopyOperation> ops = Lists.newArrayList();
+
+        Builder(NbtProvider nbtProvider) {
+            this.source = nbtProvider;
+        }
+
+        public Builder copy(String string, String string2, MergeStrategy mergeStrategy) {
+            this.ops.add(new CopyOperation(string, string2, mergeStrategy));
+            return this;
+        }
+
+        public Builder copy(String string, String string2) {
+            return this.copy(string, string2, CopyNbtFunction.MergeStrategy.REPLACE);
+        }
+
+        protected Builder getThis() {
+            return this;
+        }
+
+        public LootItemFunction build() {
+            return new CopyNbtFunction(this.getConditions(), this.source, this.ops);
+        }
+    }
+
+    private static class CopyOperation {
+        private final String sourcePathText;
+        private final NbtPathArgument.NbtPath sourcePath;
+        private final String targetPathText;
+        private final NbtPathArgument.NbtPath targetPath;
+        private final MergeStrategy op;
+
+        CopyOperation(String string, String string2, MergeStrategy mergeStrategy) {
+            this.sourcePathText = string;
+            this.sourcePath = CopyNbtFunction.compileNbtPath(string);
+            this.targetPathText = string2;
+            this.targetPath = CopyNbtFunction.compileNbtPath(string2);
+            this.op = mergeStrategy;
+        }
+
+        public void apply(Supplier<Tag> supplier, Tag tag) {
+            try {
+                List<Tag> list = this.sourcePath.get(tag);
+                if (!list.isEmpty()) {
+                    this.op.merge((Tag)supplier.get(), this.targetPath, list);
+                }
+            } catch (CommandSyntaxException var4) {
+            }
+
+        }
+
+        public JsonObject toJson() {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("source", this.sourcePathText);
+            jsonObject.addProperty("target", this.targetPathText);
+            jsonObject.addProperty("op", this.op.name);
+            return jsonObject;
+        }
+
+        public static CopyOperation fromJson(JsonObject jsonObject) {
+            String string = GsonHelper.getAsString(jsonObject, "source");
+            String string2 = GsonHelper.getAsString(jsonObject, "target");
+            MergeStrategy mergeStrategy = CopyNbtFunction.MergeStrategy.getByName(GsonHelper.getAsString(jsonObject, "op"));
+            return new CopyOperation(string, string2, mergeStrategy);
+        }
+    }
+
     public static class Serializer extends LootItemConditionalFunction.Serializer<CopyNbtFunction> {
         public void serialize(JsonObject jsonObject, CopyNbtFunction copyNbtFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)copyNbtFunction, jsonSerializationContext);
             jsonObject.add("source", jsonSerializationContext.serialize(copyNbtFunction.source));
             JsonArray jsonArray = new JsonArray();
-            copyNbtFunction.operations.stream().map(CopyOperation::toJson).forEach(jsonArray::add);
+            Stream var10000 = copyNbtFunction.operations.stream().map(CopyOperation::toJson);
+            Objects.requireNonNull(jsonArray);
+            var10000.forEach(jsonArray::add);
             jsonObject.add("ops", jsonArray);
         }
 
@@ -101,6 +174,7 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
         REPLACE("replace") {
             public void merge(Tag tag, NbtPathArgument.NbtPath nbtPath, List<Tag> list) throws CommandSyntaxException {
                 Tag var10002 = (Tag)Iterables.getLast(list);
+                Objects.requireNonNull(var10002);
                 nbtPath.set(tag, var10002::copy);
             }
         },
@@ -134,11 +208,11 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
             }
         };
 
-        private final String name;
+        final String name;
 
         public abstract void merge(Tag var1, NbtPathArgument.NbtPath var2, List<Tag> var3) throws CommandSyntaxException;
 
-        private MergeStrategy(String string) {
+        MergeStrategy(String string) {
             this.name = string;
         }
 
@@ -154,75 +228,6 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
             }
 
             throw new IllegalArgumentException("Invalid merge strategy" + string);
-        }
-    }
-
-    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
-        private final NbtProvider source;
-        private final List<CopyOperation> ops;
-
-        private Builder(NbtProvider nbtProvider) {
-            this.ops = Lists.newArrayList();
-            this.source = nbtProvider;
-        }
-
-        public Builder copy(String string, String string2, MergeStrategy mergeStrategy) {
-            this.ops.add(new CopyOperation(string, string2, mergeStrategy));
-            return this;
-        }
-
-        public Builder copy(String string, String string2) {
-            return this.copy(string, string2, CopyNbtFunction.MergeStrategy.REPLACE);
-        }
-
-        protected Builder getThis() {
-            return this;
-        }
-
-        public LootItemFunction build() {
-            return new CopyNbtFunction(this.getConditions(), this.source, this.ops);
-        }
-    }
-
-    static class CopyOperation {
-        private final String sourcePathText;
-        private final NbtPathArgument.NbtPath sourcePath;
-        private final String targetPathText;
-        private final NbtPathArgument.NbtPath targetPath;
-        private final MergeStrategy op;
-
-        private CopyOperation(String string, String string2, MergeStrategy mergeStrategy) {
-            this.sourcePathText = string;
-            this.sourcePath = CopyNbtFunction.compileNbtPath(string);
-            this.targetPathText = string2;
-            this.targetPath = CopyNbtFunction.compileNbtPath(string2);
-            this.op = mergeStrategy;
-        }
-
-        public void apply(Supplier<Tag> supplier, Tag tag) {
-            try {
-                List<Tag> list = this.sourcePath.get(tag);
-                if (!list.isEmpty()) {
-                    this.op.merge((Tag)supplier.get(), this.targetPath, list);
-                }
-            } catch (CommandSyntaxException var4) {
-            }
-
-        }
-
-        public JsonObject toJson() {
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("source", this.sourcePathText);
-            jsonObject.addProperty("target", this.targetPathText);
-            jsonObject.addProperty("op", this.op.name);
-            return jsonObject;
-        }
-
-        public static CopyOperation fromJson(JsonObject jsonObject) {
-            String string = GsonHelper.getAsString(jsonObject, "source");
-            String string2 = GsonHelper.getAsString(jsonObject, "target");
-            MergeStrategy mergeStrategy = CopyNbtFunction.MergeStrategy.getByName(GsonHelper.getAsString(jsonObject, "op"));
-            return new CopyOperation(string, string2, mergeStrategy);
         }
     }
 }

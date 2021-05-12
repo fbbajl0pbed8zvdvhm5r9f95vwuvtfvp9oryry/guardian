@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -170,7 +171,9 @@ public class EntityLoot implements Consumer<BiConsumer<ResourceLocation, LootTab
                 }
             }
 
-            this.map.forEach(biConsumer::accept);
+            Map var10000 = this.map;
+            Objects.requireNonNull(biConsumer);
+            var10000.forEach(biConsumer::accept);
             return;
         } while(resourceLocation == BuiltInLootTables.EMPTY || this.map.remove(resourceLocation) == null);
 

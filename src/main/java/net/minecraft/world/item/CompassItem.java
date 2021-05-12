@@ -1,6 +1,7 @@
 package net.minecraft.world.item;
 
 import com.mojang.serialization.DataResult;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -97,7 +98,7 @@ public class CompassItem extends Item implements Vanishable {
         compoundTag.put("LodestonePos", NbtUtils.writeBlockPos(blockPos));
         DataResult var10000 = Level.RESOURCE_KEY_CODEC.encodeStart(NbtOps.INSTANCE, resourceKey);
         Logger var10001 = LOGGER;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
             compoundTag.put("LodestoneDimension", tag);
         });

@@ -29,11 +29,11 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class IglooPieces {
     public static final int GENERATION_HEIGHT = 90;
-    private static final ResourceLocation STRUCTURE_LOCATION_IGLOO = new ResourceLocation("igloo/top");
+    static final ResourceLocation STRUCTURE_LOCATION_IGLOO = new ResourceLocation("igloo/top");
     private static final ResourceLocation STRUCTURE_LOCATION_LADDER = new ResourceLocation("igloo/middle");
     private static final ResourceLocation STRUCTURE_LOCATION_LABORATORY = new ResourceLocation("igloo/bottom");
-    private static final Map<ResourceLocation, BlockPos> PIVOTS;
-    private static final Map<ResourceLocation, BlockPos> OFFSETS;
+    static final Map<ResourceLocation, BlockPos> PIVOTS;
+    static final Map<ResourceLocation, BlockPos> OFFSETS;
 
     public static void addPieces(StructureManager structureManager, BlockPos blockPos, Rotation rotation, StructurePieceAccessor structurePieceAccessor, Random random) {
         if (random.nextDouble() < 0.5) {

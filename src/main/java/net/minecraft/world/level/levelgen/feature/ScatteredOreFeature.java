@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.WorldGenLevel;
@@ -30,6 +31,7 @@ public class ScatteredOreFeature extends Feature<OreConfiguration> {
 
             while(var10.hasNext()) {
                 OreConfiguration.TargetBlockState targetBlockState = (OreConfiguration.TargetBlockState)var10.next();
+                Objects.requireNonNull(worldGenLevel);
                 if (OreFeature.canPlaceOre(blockState, worldGenLevel::getBlockState, random, oreConfiguration, targetBlockState, mutableBlockPos)) {
                     worldGenLevel.setBlock(mutableBlockPos, targetBlockState.state, 2);
                     break;

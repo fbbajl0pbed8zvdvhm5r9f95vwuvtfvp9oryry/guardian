@@ -16,7 +16,8 @@ public class GameTestAssertPosException extends GameTestAssertException {
     }
 
     public String getMessage() {
-        String string = "" + this.absolutePos.getX() + "," + this.absolutePos.getY() + "," + this.absolutePos.getZ() + " (relative: " + this.relativePos.getX() + "," + this.relativePos.getY() + "," + this.relativePos.getZ() + ")";
+        int var10000 = this.absolutePos.getX();
+        String string = "" + var10000 + "," + this.absolutePos.getY() + "," + this.absolutePos.getZ() + " (relative: " + this.relativePos.getX() + "," + this.relativePos.getY() + "," + this.relativePos.getZ() + ")";
         return super.getMessage() + " at " + string + " (t=" + this.tick + ")";
     }
 

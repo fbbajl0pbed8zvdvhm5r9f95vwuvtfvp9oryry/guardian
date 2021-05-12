@@ -9,6 +9,7 @@ import com.mojang.datafixers.util.Pair;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
@@ -56,10 +57,11 @@ public class MultiVariantGenerator implements BlockStateGenerator {
 
         Map<String, JsonElement> map2 = new TreeMap();
         stream.forEach((pair) -> {
-            JsonElement var10000 = (JsonElement)map2.put(((Selector)pair.getFirst()).getKey(), Variant.convertList((List)pair.getSecond()));
+            map2.put(((Selector)pair.getFirst()).getKey(), Variant.convertList((List)pair.getSecond()));
         });
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("variants", (JsonElement)Util.make(new JsonObject(), (jsonObjectx) -> {
+            Objects.requireNonNull(jsonObjectx);
             map2.forEach(jsonObjectx::add);
         }));
         return jsonObject;

@@ -28,10 +28,9 @@ public class Rotations {
     }
 
     public boolean equals(Object object) {
-        if (!(object instanceof Rotations)) {
+        if (!(object instanceof Rotations rotations)) {
             return false;
         } else {
-            Rotations rotations = (Rotations)object;
             return this.x == rotations.x && this.y == rotations.y && this.z == rotations.z;
         }
     }

@@ -32,9 +32,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 
 public class SetAttributesFunction extends LootItemConditionalFunction {
-    private final List<Modifier> modifiers;
+    final List<Modifier> modifiers;
 
-    private SetAttributesFunction(LootItemCondition[] lootItemConditions, List<Modifier> list) {
+    SetAttributesFunction(LootItemCondition[] lootItemConditions, List<Modifier> list) {
         super(lootItemConditions);
         this.modifiers = ImmutableList.copyOf((Collection)list);
     }
@@ -76,15 +76,15 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
     }
 
     static class Modifier {
-        private final String name;
-        private final Attribute attribute;
-        private final AttributeModifier.Operation operation;
-        private final NumberProvider amount;
+        final String name;
+        final Attribute attribute;
+        final AttributeModifier.Operation operation;
+        final NumberProvider amount;
         @Nullable
-        private final UUID id;
-        private final EquipmentSlot[] slots;
+        final UUID id;
+        final EquipmentSlot[] slots;
 
-        private Modifier(String string, Attribute attribute, AttributeModifier.Operation operation, NumberProvider numberProvider, EquipmentSlot[] equipmentSlots, @Nullable UUID uUID) {
+        Modifier(String string, Attribute attribute, AttributeModifier.Operation operation, NumberProvider numberProvider, EquipmentSlot[] equipmentSlots, @Nullable UUID uUID) {
             this.name = string;
             this.attribute = attribute;
             this.operation = operation;
@@ -194,6 +194,54 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
         }
     }
 
+    public static class ModifierBuilder {
+        private final String name;
+        private final Attribute attribute;
+        private final AttributeModifier.Operation operation;
+        private final NumberProvider amount;
+        @Nullable
+        private UUID id;
+        private final Set<EquipmentSlot> slots = EnumSet.noneOf(EquipmentSlot.class);
+
+        public ModifierBuilder(String string, Attribute attribute, AttributeModifier.Operation operation, NumberProvider numberProvider) {
+            this.name = string;
+            this.attribute = attribute;
+            this.operation = operation;
+            this.amount = numberProvider;
+        }
+
+        public ModifierBuilder forSlot(EquipmentSlot equipmentSlot) {
+            this.slots.add(equipmentSlot);
+            return this;
+        }
+
+        public ModifierBuilder withUuid(UUID uUID) {
+            this.id = uUID;
+            return this;
+        }
+
+        public Modifier build() {
+            return new Modifier(this.name, this.attribute, this.operation, this.amount, (EquipmentSlot[])this.slots.toArray(new EquipmentSlot[0]), this.id);
+        }
+    }
+
+    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
+        private final List<Modifier> modifiers = Lists.newArrayList();
+
+        protected Builder getThis() {
+            return this;
+        }
+
+        public Builder withModifier(ModifierBuilder modifierBuilder) {
+            this.modifiers.add(modifierBuilder.build());
+            return this;
+        }
+
+        public LootItemFunction build() {
+            return new SetAttributesFunction(this.getConditions(), this.modifiers);
+        }
+    }
+
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetAttributesFunction> {
         public void serialize(JsonObject jsonObject, SetAttributesFunction setAttributesFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)setAttributesFunction, jsonSerializationContext);
@@ -223,54 +271,6 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
             } else {
                 return new SetAttributesFunction(lootItemConditions, list);
             }
-        }
-    }
-
-    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
-        private final List<Modifier> modifiers = Lists.newArrayList();
-
-        protected Builder getThis() {
-            return this;
-        }
-
-        public Builder withModifier(ModifierBuilder modifierBuilder) {
-            this.modifiers.add(modifierBuilder.build());
-            return this;
-        }
-
-        public LootItemFunction build() {
-            return new SetAttributesFunction(this.getConditions(), this.modifiers);
-        }
-    }
-
-    public static class ModifierBuilder {
-        private final String name;
-        private final Attribute attribute;
-        private final AttributeModifier.Operation operation;
-        private final NumberProvider amount;
-        @Nullable
-        private UUID id;
-        private final Set<EquipmentSlot> slots = EnumSet.noneOf(EquipmentSlot.class);
-
-        public ModifierBuilder(String string, Attribute attribute, AttributeModifier.Operation operation, NumberProvider numberProvider) {
-            this.name = string;
-            this.attribute = attribute;
-            this.operation = operation;
-            this.amount = numberProvider;
-        }
-
-        public ModifierBuilder forSlot(EquipmentSlot equipmentSlot) {
-            this.slots.add(equipmentSlot);
-            return this;
-        }
-
-        public ModifierBuilder withUuid(UUID uUID) {
-            this.id = uUID;
-            return this;
-        }
-
-        public Modifier build() {
-            return new Modifier(this.name, this.attribute, this.operation, this.amount, (EquipmentSlot[])this.slots.toArray(new EquipmentSlot[0]), this.id);
         }
     }
 }

@@ -45,7 +45,8 @@ public class VertexFormatElement {
     }
 
     public String toString() {
-        return this.count + "," + this.usage.getName() + "," + this.type.getName();
+        int var10000 = this.count;
+        return "" + var10000 + "," + this.usage.getName() + "," + this.type.getName();
     }
 
     public final int getByteSize() {
@@ -89,39 +90,6 @@ public class VertexFormatElement {
 
     public void clearBufferState(int i) {
         this.usage.clearBufferState(this.index, i);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static enum Type {
-        FLOAT(4, "Float", 5126),
-        UBYTE(1, "Unsigned Byte", 5121),
-        BYTE(1, "Byte", 5120),
-        USHORT(2, "Unsigned Short", 5123),
-        SHORT(2, "Short", 5122),
-        UINT(4, "Unsigned Int", 5125),
-        INT(4, "Int", 5124);
-
-        private final int size;
-        private final String name;
-        private final int glType;
-
-        private Type(int i, String string, int j) {
-            this.size = i;
-            this.name = string;
-            this.glType = j;
-        }
-
-        public int getSize() {
-            return this.size;
-        }
-
-        public String getName() {
-            return this.name;
-        }
-
-        public int getGlType() {
-            return this.glType;
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -175,7 +143,7 @@ public class VertexFormatElement {
             this.clearState = clearState;
         }
 
-        private void setupBufferState(int i, int j, int k, long l, int m, int n) {
+        void setupBufferState(int i, int j, int k, long l, int m, int n) {
             this.setupState.setupBufferState(i, j, k, l, m, n);
         }
 
@@ -189,14 +157,47 @@ public class VertexFormatElement {
 
         @FunctionalInterface
         @Environment(EnvType.CLIENT)
-        interface ClearState {
-            void clearBufferState(int var1, int var2);
+        private interface SetupState {
+            void setupBufferState(int var1, int var2, int var3, long var4, int var6, int var7);
         }
 
         @FunctionalInterface
         @Environment(EnvType.CLIENT)
-        interface SetupState {
-            void setupBufferState(int var1, int var2, int var3, long var4, int var6, int var7);
+        private interface ClearState {
+            void clearBufferState(int var1, int var2);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static enum Type {
+        FLOAT(4, "Float", 5126),
+        UBYTE(1, "Unsigned Byte", 5121),
+        BYTE(1, "Byte", 5120),
+        USHORT(2, "Unsigned Short", 5123),
+        SHORT(2, "Short", 5122),
+        UINT(4, "Unsigned Int", 5125),
+        INT(4, "Int", 5124);
+
+        private final int size;
+        private final String name;
+        private final int glType;
+
+        private Type(int i, String string, int j) {
+            this.size = i;
+            this.name = string;
+            this.glType = j;
+        }
+
+        public int getSize() {
+            return this.size;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public int getGlType() {
+            return this.glType;
         }
     }
 }

@@ -436,7 +436,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
                     var10002 = p - 1;
                     var10003 = r + 1;
                     var10004 = p + 1;
-                    this.font.getClass();
+                    Objects.requireNonNull(this.font);
                     GuiComponent.fill(poseStack, r, var10002, var10003, var10004 + 9, -3092272);
                 } else {
                     this.font.drawShadow(poseStack, "_", (float)r, (float)p, l);
@@ -448,7 +448,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
                 var10002 = p - 1;
                 var10003 = s - 1;
                 var10004 = p + 1;
-                this.font.getClass();
+                Objects.requireNonNull(this.font);
                 this.renderHighlight(r, var10002, var10003, var10004 + 9);
             }
 

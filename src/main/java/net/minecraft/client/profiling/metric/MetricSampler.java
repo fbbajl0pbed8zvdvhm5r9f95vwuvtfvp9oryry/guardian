@@ -23,7 +23,7 @@ public class MetricSampler {
     @Nullable
     private final ThresholdAlerter thresholdAlerter;
 
-    private <T> MetricSampler(Metric metric, DoubleSupplier doubleSupplier, @Nullable Runnable runnable, @Nullable ThresholdAlerter thresholdAlerter) {
+    <T> MetricSampler(Metric metric, DoubleSupplier doubleSupplier, @Nullable Runnable runnable, @Nullable ThresholdAlerter thresholdAlerter) {
         this.metric = metric;
         this.beforeTick = runnable;
         this.sampler = doubleSupplier;
@@ -98,6 +98,11 @@ public class MetricSampler {
     }
 
     @Environment(EnvType.CLIENT)
+    public interface ThresholdAlerter {
+        void test(double var1);
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class MetricSamplerBuilder<T> {
         private final Metric metric;
         private final DoubleSupplier sampler;
@@ -151,11 +156,6 @@ public class MetricSampler {
 
             this.previousValue = d;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public interface ThresholdAlerter {
-        void test(double var1);
     }
 }
 

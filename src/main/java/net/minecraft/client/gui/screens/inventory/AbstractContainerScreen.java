@@ -136,7 +136,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 itemStack = itemStack.copy();
                 itemStack.setCount(this.quickCraftingRemainder);
                 if (itemStack.isEmpty()) {
-                    string = "" + ChatFormatting.YELLOW + "0";
+                    string = ChatFormatting.YELLOW + "0";
                 }
             }
 
@@ -218,7 +218,8 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 AbstractContainerMenu.getQuickCraftSlotCount(this.quickCraftSlots, this.quickCraftingType, itemStack, slot.getItem().isEmpty() ? 0 : slot.getItem().getCount());
                 int k = Math.min(itemStack.getMaxStackSize(), slot.getMaxStackSize(itemStack));
                 if (itemStack.getCount() > k) {
-                    string = ChatFormatting.YELLOW.toString() + k;
+                    String var10000 = ChatFormatting.YELLOW.toString();
+                    string = var10000 + k;
                     itemStack.setCount(k);
                 }
             } else {
@@ -232,7 +233,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         if (itemStack.isEmpty() && slot.isActive()) {
             Pair<ResourceLocation, ResourceLocation> pair = slot.getNoItemIcon();
             if (pair != null) {
-                TextureAtlasSprite textureAtlasSprite = (TextureAtlasSprite)this.minecraft.getTextureAtlas((ResourceLocation)pair.getFirst()).apply(pair.getSecond());
+                TextureAtlasSprite textureAtlasSprite = (TextureAtlasSprite)this.minecraft.getTextureAtlas((ResourceLocation)pair.getFirst()).apply((ResourceLocation)pair.getSecond());
                 RenderSystem.setShaderTexture(0, textureAtlasSprite.atlas().location());
                 blit(poseStack, i, j, this.getBlitOffset(), 16, 16, textureAtlasSprite);
                 bl2 = true;

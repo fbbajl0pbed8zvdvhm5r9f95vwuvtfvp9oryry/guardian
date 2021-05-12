@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
@@ -91,7 +92,9 @@ public class HoglinAi {
         brain.setActiveActivityToFirstValid(ImmutableList.of(Activity.FIGHT, Activity.AVOID, Activity.IDLE));
         Activity activity2 = (Activity)brain.getActiveNonCoreActivity().orElse((Object)null);
         if (activity != activity2) {
-            getSoundForCurrentActivity(hoglin).ifPresent(hoglin::playSound);
+            Optional var10000 = getSoundForCurrentActivity(hoglin);
+            Objects.requireNonNull(hoglin);
+            var10000.ifPresent(hoglin::playSound);
         }
 
         hoglin.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));

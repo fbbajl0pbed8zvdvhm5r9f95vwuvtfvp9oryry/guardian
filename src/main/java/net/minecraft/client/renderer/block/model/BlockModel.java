@@ -111,7 +111,12 @@ public class BlockModel implements UnbakedModel {
     }
 
     private ItemOverrides getItemOverrides(ModelBakery modelBakery, BlockModel blockModel) {
-        return this.overrides.isEmpty() ? ItemOverrides.EMPTY : new ItemOverrides(modelBakery, blockModel, modelBakery::getModel, this.overrides);
+        if (this.overrides.isEmpty()) {
+            return ItemOverrides.EMPTY;
+        } else {
+            Objects.requireNonNull(modelBakery);
+            return new ItemOverrides(modelBakery, blockModel, modelBakery::getModel, this.overrides);
+        }
     }
 
     public Collection<ResourceLocation> getDependencies() {
@@ -263,7 +268,7 @@ public class BlockModel implements UnbakedModel {
         return Either.left(new Material(TextureAtlas.LOCATION_BLOCKS, MissingTextureAtlasSprite.getLocation()));
     }
 
-    private static boolean isTextureReference(String string) {
+    static boolean isTextureReference(String string) {
         return string.charAt(0) == '#';
     }
 
@@ -322,13 +327,6 @@ public class BlockModel implements UnbakedModel {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class LoopException extends RuntimeException {
-        public LoopException(String string) {
-            super(string);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     public static class Deserializer implements JsonDeserializer<BlockModel> {
         private static final boolean DEFAULT_AMBIENT_OCCLUSION = true;
 
@@ -362,7 +360,7 @@ public class BlockModel implements UnbakedModel {
 
                 while(var5.hasNext()) {
                     JsonElement jsonElement = (JsonElement)var5.next();
-                    list.add(jsonDeserializationContext.deserialize(jsonElement, ItemOverride.class));
+                    list.add((ItemOverride)jsonDeserializationContext.deserialize(jsonElement, ItemOverride.class));
                 }
             }
 
@@ -378,7 +376,7 @@ public class BlockModel implements UnbakedModel {
 
                 while(var5.hasNext()) {
                     Map.Entry<String, JsonElement> entry = (Map.Entry)var5.next();
-                    map.put(entry.getKey(), parseTextureLocationOrReference(resourceLocation, ((JsonElement)entry.getValue()).getAsString()));
+                    map.put((String)entry.getKey(), parseTextureLocationOrReference(resourceLocation, ((JsonElement)entry.getValue()).getAsString()));
                 }
             }
 
@@ -413,11 +411,18 @@ public class BlockModel implements UnbakedModel {
 
                 while(var4.hasNext()) {
                     JsonElement jsonElement = (JsonElement)var4.next();
-                    list.add(jsonDeserializationContext.deserialize(jsonElement, BlockElement.class));
+                    list.add((BlockElement)jsonDeserializationContext.deserialize(jsonElement, BlockElement.class));
                 }
             }
 
             return list;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class LoopException extends RuntimeException {
+        public LoopException(String string) {
+            super(string);
         }
     }
 }

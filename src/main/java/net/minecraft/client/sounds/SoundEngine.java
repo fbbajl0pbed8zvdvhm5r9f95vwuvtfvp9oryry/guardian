@@ -12,6 +12,7 @@ import com.mojang.math.Vector3f;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
@@ -105,6 +106,7 @@ public class SoundEngine {
                 this.listener.setGain(this.options.getSoundSourceVolume(SoundSource.MASTER));
                 CompletableFuture var10000 = this.soundBuffers.preload(this.preloadQueue);
                 List var10001 = this.preloadQueue;
+                Objects.requireNonNull(var10001);
                 var10000.thenRun(var10001::clear);
                 this.loaded = true;
                 LOGGER.info(MARKER, "Sound engine started");

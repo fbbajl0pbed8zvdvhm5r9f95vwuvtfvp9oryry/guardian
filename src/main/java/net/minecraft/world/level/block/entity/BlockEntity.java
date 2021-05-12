@@ -134,7 +134,8 @@ public abstract class BlockEntity {
 
     public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
         crashReportCategory.setDetail("Name", () -> {
-            return Registry.BLOCK_ENTITY_TYPE.getKey(this.getType()) + " // " + this.getClass().getCanonicalName();
+            ResourceLocation var10000 = Registry.BLOCK_ENTITY_TYPE.getKey(this.getType());
+            return "" + var10000 + " // " + this.getClass().getCanonicalName();
         });
         if (this.level != null) {
             CrashReportCategory.populateBlockDetails(crashReportCategory, this.level, this.worldPosition, this.getBlockState());

@@ -27,9 +27,9 @@ public class CreateBuffetWorldScreen extends Screen {
     private static final Component BIOME_SELECT_INFO = new TranslatableComponent("createWorld.customize.buffet.biome");
     private final Screen parent;
     private final Consumer<Biome> applySettings;
-    private final Registry<Biome> biomes;
+    final Registry<Biome> biomes;
     private BiomeList list;
-    private Biome biome;
+    Biome biome;
     private Button doneButton;
 
     public CreateBuffetWorldScreen(Screen screen, RegistryAccess registryAccess, Consumer<Biome> consumer, Biome biome) {
@@ -60,7 +60,7 @@ public class CreateBuffetWorldScreen extends Screen {
         }).findFirst().orElse((Object)null));
     }
 
-    private void updateButtonValidity() {
+    void updateButtonValidity() {
         this.doneButton.active = this.list.getSelected() != null;
     }
 
@@ -73,8 +73,8 @@ public class CreateBuffetWorldScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class BiomeList extends ObjectSelectionList<Entry> {
-        private BiomeList() {
+    private class BiomeList extends ObjectSelectionList<Entry> {
+        BiomeList() {
             super(CreateBuffetWorldScreen.this.minecraft, CreateBuffetWorldScreen.this.width, CreateBuffetWorldScreen.this.height, 40, CreateBuffetWorldScreen.this.height - 37, 16);
             CreateBuffetWorldScreen.this.biomes.entrySet().stream().sorted(Comparator.comparing((entry) -> {
                 return ((ResourceKey)entry.getKey()).location().toString();
@@ -98,14 +98,15 @@ public class CreateBuffetWorldScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        class Entry extends ObjectSelectionList.Entry<Entry> {
-            private final Biome biome;
+        private class Entry extends ObjectSelectionList.Entry<Entry> {
+            final Biome biome;
             private final Component name;
 
             public Entry(Biome biome) {
                 this.biome = biome;
                 ResourceLocation resourceLocation = CreateBuffetWorldScreen.this.biomes.getKey(biome);
-                String string = "biome." + resourceLocation.getNamespace() + "." + resourceLocation.getPath();
+                String var10000 = resourceLocation.getNamespace();
+                String string = "biome." + var10000 + "." + resourceLocation.getPath();
                 if (Language.getInstance().has(string)) {
                     this.name = new TranslatableComponent(string);
                 } else {

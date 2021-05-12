@@ -8,12 +8,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -29,6 +31,7 @@ import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
@@ -85,7 +88,9 @@ public class PlayerTabOverlay extends GuiComponent {
             o = this.minecraft.font.width((FormattedText)this.getNameForDisplay(playerInfo));
             j = Math.max(j, o);
             if (objective != null && objective.getRenderType() != ObjectiveCriteria.RenderType.HEARTS) {
-                o = this.minecraft.font.width(" " + scoreboard.getOrCreatePlayerScore(playerInfo.getProfile().getName(), objective).getScore());
+                Font var10000 = this.minecraft.font;
+                Score var10001 = scoreboard.getOrCreatePlayerScore(playerInfo.getProfile().getName(), objective);
+                o = var10000.width(" " + var10001.getScore());
                 k = Math.max(k, o);
             }
         }
@@ -126,33 +131,33 @@ public class PlayerTabOverlay extends GuiComponent {
 
         List<FormattedCharSequence> list3 = null;
         FormattedCharSequence formattedCharSequence3;
-        Iterator var37;
+        Iterator var38;
         if (this.footer != null) {
             list3 = this.minecraft.font.split(this.footer, i - 50);
 
-            for(var37 = list3.iterator(); var37.hasNext(); v = Math.max(v, this.minecraft.font.width(formattedCharSequence3))) {
-                formattedCharSequence3 = (FormattedCharSequence)var37.next();
+            for(var38 = list3.iterator(); var38.hasNext(); v = Math.max(v, this.minecraft.font.width(formattedCharSequence3))) {
+                formattedCharSequence3 = (FormattedCharSequence)var38.next();
             }
         }
 
-        int var10001;
         int var10002;
         int var10003;
         int var10005;
         int z;
+        int var36;
         if (list2 != null) {
-            var10001 = i / 2 - v / 2 - 1;
+            var36 = i / 2 - v / 2 - 1;
             var10002 = u - 1;
             var10003 = i / 2 + v / 2 + 1;
             var10005 = list2.size();
-            this.minecraft.font.getClass();
-            fill(poseStack, var10001, var10002, var10003, u + var10005 * 9, Integer.MIN_VALUE);
+            Objects.requireNonNull(this.minecraft.font);
+            fill(poseStack, var36, var10002, var10003, u + var10005 * 9, Integer.MIN_VALUE);
 
-            for(var37 = list2.iterator(); var37.hasNext(); u += 9) {
-                formattedCharSequence3 = (FormattedCharSequence)var37.next();
+            for(var38 = list2.iterator(); var38.hasNext(); u += 9) {
+                formattedCharSequence3 = (FormattedCharSequence)var38.next();
                 z = this.minecraft.font.width(formattedCharSequence3);
                 this.minecraft.font.drawShadow(poseStack, (FormattedCharSequence)formattedCharSequence3, (float)(i / 2 - z / 2), (float)u, -1);
-                this.minecraft.font.getClass();
+                Objects.requireNonNull(this.minecraft.font);
             }
 
             ++u;
@@ -205,18 +210,18 @@ public class PlayerTabOverlay extends GuiComponent {
 
         if (list3 != null) {
             u += n * 9 + 1;
-            var10001 = i / 2 - v / 2 - 1;
+            var36 = i / 2 - v / 2 - 1;
             var10002 = u - 1;
             var10003 = i / 2 + v / 2 + 1;
             var10005 = list3.size();
-            this.minecraft.font.getClass();
-            fill(poseStack, var10001, var10002, var10003, u + var10005 * 9, Integer.MIN_VALUE);
+            Objects.requireNonNull(this.minecraft.font);
+            fill(poseStack, var36, var10002, var10003, u + var10005 * 9, Integer.MIN_VALUE);
 
-            for(Iterator var40 = list3.iterator(); var40.hasNext(); u += 9) {
-                FormattedCharSequence formattedCharSequence4 = (FormattedCharSequence)var40.next();
+            for(Iterator var41 = list3.iterator(); var41.hasNext(); u += 9) {
+                FormattedCharSequence formattedCharSequence4 = (FormattedCharSequence)var41.next();
                 jb = this.minecraft.font.width(formattedCharSequence4);
                 this.minecraft.font.drawShadow(poseStack, (FormattedCharSequence)formattedCharSequence4, (float)(i / 2 - jb / 2), (float)u, -1);
-                this.minecraft.font.getClass();
+                Objects.requireNonNull(this.minecraft.font);
             }
         }
 
@@ -312,7 +317,7 @@ public class PlayerTabOverlay extends GuiComponent {
                 }
             }
         } else {
-            String string3 = ChatFormatting.YELLOW + "" + l;
+            String string3 = ChatFormatting.YELLOW + l;
             this.minecraft.font.drawShadow(poseStack, string3, (float)(k - this.minecraft.font.width(string3)), (float)i, 16777215);
         }
 
@@ -332,8 +337,8 @@ public class PlayerTabOverlay extends GuiComponent {
     }
 
     @Environment(EnvType.CLIENT)
-    static class PlayerInfoComparator implements Comparator<PlayerInfo> {
-        private PlayerInfoComparator() {
+    private static class PlayerInfoComparator implements Comparator<PlayerInfo> {
+        PlayerInfoComparator() {
         }
 
         public int compare(PlayerInfo playerInfo, PlayerInfo playerInfo2) {

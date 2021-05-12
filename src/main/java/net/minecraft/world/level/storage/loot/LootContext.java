@@ -9,6 +9,7 @@ import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -29,15 +30,13 @@ public class LootContext {
     private final float luck;
     private final ServerLevel level;
     private final Function<ResourceLocation, LootTable> lootTables;
-    private final Set<LootTable> visitedTables;
+    private final Set<LootTable> visitedTables = Sets.newLinkedHashSet();
     private final Function<ResourceLocation, LootItemCondition> conditions;
-    private final Set<LootItemCondition> visitedConditions;
+    private final Set<LootItemCondition> visitedConditions = Sets.newLinkedHashSet();
     private final Map<LootContextParam<?>, Object> params;
     private final Map<ResourceLocation, DynamicDrop> dynamicDrops;
 
-    private LootContext(Random random, float f, ServerLevel serverLevel, Function<ResourceLocation, LootTable> function, Function<ResourceLocation, LootItemCondition> function2, Map<LootContextParam<?>, Object> map, Map<ResourceLocation, DynamicDrop> map2) {
-        this.visitedTables = Sets.newLinkedHashSet();
-        this.visitedConditions = Sets.newLinkedHashSet();
+    LootContext(Random random, float f, ServerLevel serverLevel, Function<ResourceLocation, LootTable> function, Function<ResourceLocation, LootItemCondition> function2, Map<LootContextParam<?>, Object> map, Map<ResourceLocation, DynamicDrop> map2) {
         this.random = random;
         this.luck = f;
         this.level = serverLevel;
@@ -109,13 +108,18 @@ public class LootContext {
         return this.level;
     }
 
+    @FunctionalInterface
+    public interface DynamicDrop {
+        void add(LootContext var1, Consumer<ItemStack> var2);
+    }
+
     public static enum EntityTarget {
         THIS("this", LootContextParams.THIS_ENTITY),
         KILLER("killer", LootContextParams.KILLER_ENTITY),
         DIRECT_KILLER("direct_killer", LootContextParams.DIRECT_KILLER_ENTITY),
         KILLER_PLAYER("killer_player", LootContextParams.LAST_DAMAGE_PLAYER);
 
-        private final String name;
+        final String name;
         private final LootContextParam<? extends Entity> param;
 
         private EntityTarget(String string, LootContextParam lootContextParam) {
@@ -248,15 +252,17 @@ public class LootContext {
                     }
 
                     MinecraftServer minecraftServer = this.level.getServer();
-                    return new LootContext(random, this.luck, this.level, minecraftServer.getLootTables()::get, minecraftServer.getPredicateManager()::get, this.params, this.dynamicDrops);
+                    float var10003 = this.luck;
+                    ServerLevel var10004 = this.level;
+                    LootTables var10005 = minecraftServer.getLootTables();
+                    Objects.requireNonNull(var10005);
+                    Function var6 = var10005::get;
+                    PredicateManager var10006 = minecraftServer.getPredicateManager();
+                    Objects.requireNonNull(var10006);
+                    return new LootContext(random, var10003, var10004, var6, var10006::get, this.params, this.dynamicDrops);
                 }
             }
         }
-    }
-
-    @FunctionalInterface
-    public interface DynamicDrop {
-        void add(LootContext var1, Consumer<ItemStack> var2);
     }
 }
 

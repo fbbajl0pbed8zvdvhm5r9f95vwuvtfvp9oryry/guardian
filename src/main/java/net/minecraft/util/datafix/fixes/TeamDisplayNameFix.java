@@ -30,7 +30,7 @@ public class TeamDisplayNameFix extends DataFix {
                             DataResult var10000 = dynamic2.asString().map((string) -> {
                                 return Component.Serializer.toJson(new TextComponent(string));
                             });
-                            dynamic.getClass();
+                            Objects.requireNonNull(dynamic);
                             return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createString).result(), dynamic2);
                         });
                     });

@@ -38,9 +38,7 @@ public final class MinecraftServerStatistics implements DynamicMBean {
             return attributeDescription.name;
         }, Function.identity()));
         this.server = minecraftServer;
-        MBeanAttributeInfo[] mBeanAttributeInfos = (MBeanAttributeInfo[])this.attributeDescriptionByName.values().stream().map((object) -> {
-            return ((AttributeDescription)object).asMBeanAttributeInfo();
-        }).toArray((i) -> {
+        MBeanAttributeInfo[] mBeanAttributeInfos = (MBeanAttributeInfo[])this.attributeDescriptionByName.values().stream().map(AttributeDescription::asMBeanAttributeInfo).toArray((i) -> {
             return new MBeanAttributeInfo[i];
         });
         this.mBeanInfo = new MBeanInfo(MinecraftServerStatistics.class.getSimpleName(), "metrics for dedicated server", mBeanAttributeInfos, (MBeanConstructorInfo[])null, (MBeanOperationInfo[])null, new MBeanNotificationInfo[0]);
@@ -75,7 +73,7 @@ public final class MinecraftServerStatistics implements DynamicMBean {
     public AttributeList getAttributes(String[] strings) {
         Stream var10000 = Arrays.stream(strings);
         Map var10001 = this.attributeDescriptionByName;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         List<Attribute> list = (List)var10000.map(var10001::get).filter(Objects::nonNull).map((attributeDescription) -> {
             return new Attribute(attributeDescription.name, attributeDescription.getter.get());
         }).collect(Collectors.toList());
@@ -95,13 +93,13 @@ public final class MinecraftServerStatistics implements DynamicMBean {
         return this.mBeanInfo;
     }
 
-    static final class AttributeDescription {
-        private final String name;
-        private final Supplier<Object> getter;
+    private static final class AttributeDescription {
+        final String name;
+        final Supplier<Object> getter;
         private final String description;
         private final Class<?> type;
 
-        private AttributeDescription(String string, Supplier<Object> supplier, String string2, Class<?> class_) {
+        AttributeDescription(String string, Supplier<Object> supplier, String string2, Class<?> class_) {
             this.name = string;
             this.getter = supplier;
             this.description = string2;

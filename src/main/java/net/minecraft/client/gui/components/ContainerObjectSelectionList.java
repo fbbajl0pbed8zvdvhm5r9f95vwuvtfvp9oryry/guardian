@@ -16,7 +16,7 @@ public abstract class ContainerObjectSelectionList<E extends Entry<E>> extends A
     public boolean changeFocus(boolean bl) {
         boolean bl2 = super.changeFocus(bl);
         if (bl2) {
-            this.ensureVisible(this.getFocused());
+            this.ensureVisible((Entry)this.getFocused());
         }
 
         return bl2;

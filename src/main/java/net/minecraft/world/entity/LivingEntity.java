@@ -241,7 +241,7 @@ public abstract class LivingEntity extends Entity {
         this.yHeadRot = this.getYRot();
         this.maxUpStep = 0.6F;
         NbtOps nbtOps = NbtOps.INSTANCE;
-        this.brain = this.makeBrain(new Dynamic(nbtOps, nbtOps.createMap((Map)ImmutableMap.of(nbtOps.createString("memories"), nbtOps.emptyMap()))));
+        this.brain = this.makeBrain(new Dynamic(nbtOps, (Tag)nbtOps.createMap((Map)ImmutableMap.of(nbtOps.createString("memories"), (Tag)nbtOps.emptyMap()))));
     }
 
     public Brain<?> getBrain() {
@@ -654,7 +654,7 @@ public abstract class LivingEntity extends Entity {
         });
         DataResult<Tag> dataResult = this.brain.serializeStart(NbtOps.INSTANCE);
         Logger var10001 = LOGGER;
-        var10001.getClass();
+        java.util.Objects.requireNonNull(var10001);
         dataResult.resultOrPartial(var10001::error).ifPresent((tag) -> {
             compoundTag.put("Brain", tag);
         });
@@ -822,8 +822,12 @@ public abstract class LivingEntity extends Entity {
         return targetingConditions.test(this, livingEntity);
     }
 
-    public boolean canBeTargeted() {
-        return true;
+    public boolean canBeSeenAsEnemy() {
+        return !this.isInvulnerable() && this.canBeSeenByAnyone();
+    }
+
+    public boolean canBeSeenByAnyone() {
+        return !this.isSpectator() && this.isAlive();
     }
 
     public static boolean areAllEffectsAmbient(Collection<MobEffectInstance> collection) {
@@ -1206,8 +1210,7 @@ public abstract class LivingEntity extends Entity {
     public boolean isDamageSourceBlocked(DamageSource damageSource) {
         Entity entity = damageSource.getDirectEntity();
         boolean bl = false;
-        if (entity instanceof AbstractArrow) {
-            AbstractArrow abstractArrow = (AbstractArrow)entity;
+        if (entity instanceof AbstractArrow abstractArrow) {
             if (abstractArrow.getPierceLevel() > 0) {
                 bl = true;
             }
@@ -1401,10 +1404,6 @@ public abstract class LivingEntity extends Entity {
                 return false;
             }
         }
-    }
-
-    public BlockState getFeetBlockState() {
-        return this.level.getBlockState(this.blockPosition());
     }
 
     private boolean trapdoorUsableAsLadder(BlockPos blockPos, BlockState blockState) {
@@ -2691,7 +2690,7 @@ public abstract class LivingEntity extends Entity {
 
     }
 
-    public boolean canSee(Entity entity) {
+    public boolean hasLineOfSight(Entity entity) {
         Vec3 vec3 = new Vec3(this.getX(), this.getEyeY(), this.getZ());
         Vec3 vec32 = new Vec3(entity.getX(), entity.getEyeY(), entity.getZ());
         return this.level.clip(new ClipContext(vec3, vec32, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
@@ -3098,7 +3097,7 @@ public abstract class LivingEntity extends Entity {
     public void stopSleeping() {
         Optional var10000 = this.getSleepingPos();
         Level var10001 = this.level;
-        var10001.getClass();
+        java.util.Objects.requireNonNull(var10001);
         var10000.filter(var10001::hasChunkAt).ifPresent((blockPos) -> {
             BlockState blockState = this.level.getBlockState(blockPos);
             if (blockState.getBlock() instanceof BedBlock) {

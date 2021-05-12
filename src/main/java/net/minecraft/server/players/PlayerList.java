@@ -14,6 +14,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -140,7 +141,7 @@ public abstract class PlayerList {
         if (compoundTag != null) {
             DataResult var10000 = DimensionType.parseLegacy(new Dynamic(NbtOps.INSTANCE, compoundTag.get("Dimension")));
             Logger var10001 = LOGGER;
-            var10001.getClass();
+            Objects.requireNonNull(var10001);
             var23 = (ResourceKey)var10000.resultOrPartial(var10001::error).orElse(Level.OVERWORLD);
         } else {
             var23 = Level.OVERWORLD;
@@ -784,7 +785,7 @@ public abstract class PlayerList {
         ServerStatsCounter serverStatsCounter = uUID == null ? null : (ServerStatsCounter)this.stats.get(uUID);
         if (serverStatsCounter == null) {
             File file = this.server.getWorldPath(LevelResource.PLAYER_STATS_DIR).toFile();
-            File file2 = new File(file, uUID + ".json");
+            File file2 = new File(file, "" + uUID + ".json");
             if (!file2.exists()) {
                 File file3 = new File(file, player.getName().getString() + ".json");
                 if (file3.exists() && file3.isFile()) {
@@ -804,7 +805,7 @@ public abstract class PlayerList {
         PlayerAdvancements playerAdvancements = (PlayerAdvancements)this.advancements.get(uUID);
         if (playerAdvancements == null) {
             File file = this.server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).toFile();
-            File file2 = new File(file, uUID + ".json");
+            File file2 = new File(file, "" + uUID + ".json");
             playerAdvancements = new PlayerAdvancements(this.server.getFixerUpper(), this, this.server.getAdvancements(), file2, serverPlayer);
             this.advancements.put(uUID, playerAdvancements);
         }

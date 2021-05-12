@@ -180,7 +180,7 @@ public class ModelBakery {
             Map.Entry<ResourceLocation, List<Material>> entry = (Map.Entry)var8.next();
             TextureAtlas textureAtlas = new TextureAtlas((ResourceLocation)entry.getKey());
             TextureAtlas.Preparations preparations = textureAtlas.prepareToStitch(this.resourceManager, ((List)entry.getValue()).stream().map(Material::texture), profilerFiller, i);
-            this.atlasPreparations.put(entry.getKey(), Pair.of(textureAtlas, preparations));
+            this.atlasPreparations.put((ResourceLocation)entry.getKey(), Pair.of(textureAtlas, preparations));
         }
 
         profilerFiller.pop();
@@ -308,10 +308,9 @@ public class ModelBakery {
     }
 
     private void loadModel(ResourceLocation resourceLocation) throws Exception {
-        if (!(resourceLocation instanceof ModelResourceLocation)) {
+        if (!(resourceLocation instanceof ModelResourceLocation modelResourceLocation)) {
             this.cacheAndQueueDependencies(resourceLocation, this.loadBlockModel(resourceLocation));
         } else {
-            ModelResourceLocation modelResourceLocation = (ModelResourceLocation)resourceLocation;
             ResourceLocation resourceLocation3;
             if (Objects.equals(modelResourceLocation.getVariant(), "inventory")) {
                 resourceLocation3 = new ResourceLocation(resourceLocation.getNamespace(), "item/" + resourceLocation.getPath());
@@ -320,7 +319,7 @@ public class ModelBakery {
                 this.unbakedCache.put(resourceLocation3, blockModel);
             } else {
                 resourceLocation3 = new ResourceLocation(resourceLocation.getNamespace(), resourceLocation.getPath());
-                StateDefinition<Block, BlockState> stateDefinition = (StateDefinition)Optional.ofNullable(STATIC_DEFINITIONS.get(resourceLocation3)).orElseGet(() -> {
+                StateDefinition<Block, BlockState> stateDefinition = (StateDefinition)Optional.ofNullable((StateDefinition)STATIC_DEFINITIONS.get(resourceLocation3)).orElseGet(() -> {
                     return ((Block)Registry.BLOCK.get(resourceLocation3)).getStateDefinition();
                 });
                 this.context.setDefinition(stateDefinition);
@@ -328,7 +327,7 @@ public class ModelBakery {
                 ImmutableList<BlockState> immutableList = stateDefinition.getPossibleStates();
                 Map<ModelResourceLocation, BlockState> map = Maps.newHashMap();
                 immutableList.forEach((blockState) -> {
-                    BlockState var10000 = (BlockState)map.put(BlockModelShaper.stateToModelLocation(resourceLocation3, blockState), blockState);
+                    map.put(BlockModelShaper.stateToModelLocation(resourceLocation3, blockState), blockState);
                 });
                 Map<BlockState, Pair<UnbakedModel, Supplier<ModelGroupKey>>> map2 = Maps.newHashMap();
                 ResourceLocation resourceLocation4 = new ResourceLocation(resourceLocation.getNamespace(), "blockstates/" + resourceLocation.getPath() + ".json");
@@ -339,47 +338,44 @@ public class ModelBakery {
                 });
                 boolean var25 = false;
 
-                label98: {
+                label97: {
                     try {
-                        label107: {
+                        label112: {
                             List list3;
                             try {
                                 var25 = true;
                                 list3 = (List)this.resourceManager.getResources(resourceLocation4).stream().map((resource) -> {
                                     try {
                                         InputStream inputStream = resource.getInputStream();
-                                        Throwable var3 = null;
 
-                                        Pair var4;
+                                        Pair var3;
                                         try {
-                                            var4 = Pair.of(resource.getSourceName(), BlockModelDefinition.fromStream(this.context, new InputStreamReader(inputStream, StandardCharsets.UTF_8)));
-                                        } catch (Throwable var14) {
-                                            var3 = var14;
-                                            throw var14;
-                                        } finally {
+                                            var3 = Pair.of(resource.getSourceName(), BlockModelDefinition.fromStream(this.context, new InputStreamReader(inputStream, StandardCharsets.UTF_8)));
+                                        } catch (Throwable var6) {
                                             if (inputStream != null) {
-                                                if (var3 != null) {
-                                                    try {
-                                                        inputStream.close();
-                                                    } catch (Throwable var13) {
-                                                        var3.addSuppressed(var13);
-                                                    }
-                                                } else {
+                                                try {
                                                     inputStream.close();
+                                                } catch (Throwable var5) {
+                                                    var6.addSuppressed(var5);
                                                 }
                                             }
 
+                                            throw var6;
                                         }
 
-                                        return var4;
-                                    } catch (Exception var16) {
-                                        throw new BlockStateDefinitionException(String.format("Exception loading blockstate definition: '%s' in resourcepack: '%s': %s", resource.getLocation(), resource.getSourceName(), var16.getMessage()));
+                                        if (inputStream != null) {
+                                            inputStream.close();
+                                        }
+
+                                        return var3;
+                                    } catch (Exception var7) {
+                                        throw new BlockStateDefinitionException(String.format("Exception loading blockstate definition: '%s' in resourcepack: '%s': %s", resource.getLocation(), resource.getSourceName(), var7.getMessage()));
                                     }
                                 }).collect(Collectors.toList());
                             } catch (IOException var26) {
                                 LOGGER.warn((String)"Exception loading blockstate definition: {}: {}", (Object)resourceLocation4, (Object)var26);
                                 var25 = false;
-                                break label107;
+                                break label112;
                             }
 
                             Iterator var14 = list3.iterator();
@@ -392,7 +388,7 @@ public class ModelBakery {
                                 if (blockModelDefinition.isMultiPart()) {
                                     multiPart2 = blockModelDefinition.getMultiPart();
                                     immutableList.forEach((blockState) -> {
-                                        Pair var10000 = (Pair)map4.put(blockState, Pair.of(multiPart2, () -> {
+                                        map4.put(blockState, Pair.of(multiPart2, () -> {
                                             return ModelBakery.ModelGroupKey.create(blockState, (MultiPart)multiPart2, list);
                                         }));
                                     });
@@ -408,9 +404,10 @@ public class ModelBakery {
                                             }));
                                             if (pair2 != null && pair2.getFirst() != multiPart2) {
                                                 map4.put(blockState, pair);
-                                                throw new RuntimeException("Overlapping definition with: " + (String)((Map.Entry)blockModelDefinition.getVariants().entrySet().stream().filter((entry) -> {
+                                                Optional var10002 = blockModelDefinition.getVariants().entrySet().stream().filter((entry) -> {
                                                     return entry.getValue() == pair2.getFirst();
-                                                }).findFirst().get()).getKey());
+                                                }).findFirst();
+                                                throw new RuntimeException("Overlapping definition with: " + (String)((Map.Entry)var10002.get()).getKey());
                                             }
                                         });
                                     } catch (Exception var12) {
@@ -422,7 +419,7 @@ public class ModelBakery {
                             }
 
                             var25 = false;
-                            break label98;
+                            break label97;
                         }
                     } catch (BlockStateDefinitionException var27) {
                         throw var27;
@@ -579,11 +576,19 @@ public class ModelBakery {
             if (unbakedModel instanceof BlockModel) {
                 BlockModel blockModel = (BlockModel)unbakedModel;
                 if (blockModel.getRootModel() == GENERATION_MARKER) {
-                    return ITEM_MODEL_GENERATOR.generateBlockModel(this.atlasSet::getSprite, blockModel).bake(this, blockModel, this.atlasSet::getSprite, modelState, resourceLocation, false);
+                    ItemModelGenerator var10000 = ITEM_MODEL_GENERATOR;
+                    AtlasSet var10001 = this.atlasSet;
+                    Objects.requireNonNull(var10001);
+                    BlockModel var7 = var10000.generateBlockModel(var10001::getSprite, blockModel);
+                    AtlasSet var10003 = this.atlasSet;
+                    Objects.requireNonNull(var10003);
+                    return var7.bake(this, blockModel, var10003::getSprite, modelState, resourceLocation, false);
                 }
             }
 
-            BakedModel bakedModel = unbakedModel.bake(this, this.atlasSet::getSprite, modelState, resourceLocation);
+            AtlasSet var10002 = this.atlasSet;
+            Objects.requireNonNull(var10002);
+            BakedModel bakedModel = unbakedModel.bake(this, var10002::getSprite, modelState, resourceLocation);
             this.bakedCache.put(triple, bakedModel);
             return bakedModel;
         }
@@ -683,6 +688,7 @@ public class ModelBakery {
             hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS));
             hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS));
             hashSet.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD));
+            Objects.requireNonNull(hashSet);
             Sheets.getAllMaterials(hashSet::add);
         });
         LOGGER = LogManager.getLogger();
@@ -701,6 +707,13 @@ public class ModelBakery {
         ITEM_FRAME_FAKE_DEFINITION = (new StateDefinition.Builder(Blocks.AIR)).add(BooleanProperty.create("map")).create(Block::defaultBlockState, BlockState::new);
         ITEM_MODEL_GENERATOR = new ItemModelGenerator();
         STATIC_DEFINITIONS = ImmutableMap.of(new ResourceLocation("item_frame"), ITEM_FRAME_FAKE_DEFINITION, new ResourceLocation("glow_item_frame"), ITEM_FRAME_FAKE_DEFINITION);
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class BlockStateDefinitionException extends RuntimeException {
+        public BlockStateDefinitionException(String string) {
+            super(string);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -744,15 +757,8 @@ public class ModelBakery {
 
         private static List<Object> getColoringValues(BlockState blockState, Collection<Property<?>> collection) {
             Stream var10000 = collection.stream();
-            blockState.getClass();
+            Objects.requireNonNull(blockState);
             return (List)var10000.map(blockState::getValue).collect(ImmutableList.toImmutableList());
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class BlockStateDefinitionException extends RuntimeException {
-        public BlockStateDefinitionException(String string) {
-            super(string);
         }
     }
 }

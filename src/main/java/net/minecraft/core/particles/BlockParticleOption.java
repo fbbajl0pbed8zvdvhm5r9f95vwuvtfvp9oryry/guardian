@@ -6,6 +6,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -41,7 +42,8 @@ public class BlockParticleOption implements ParticleOptions {
     }
 
     public String writeToString() {
-        return Registry.PARTICLE_TYPE.getKey(this.getType()) + " " + BlockStateParser.serialize(this.state);
+        ResourceLocation var10000 = Registry.PARTICLE_TYPE.getKey(this.getType());
+        return "" + var10000 + " " + BlockStateParser.serialize(this.state);
     }
 
     public ParticleType<BlockParticleOption> getType() {

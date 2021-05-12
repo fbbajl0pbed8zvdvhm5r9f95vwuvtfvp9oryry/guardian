@@ -20,6 +20,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
 import java.util.Random;
@@ -205,7 +206,7 @@ public class ParticleEngine implements PreparableReloadListener {
             profilerFiller.endTick();
             return preparations;
         }, executor);
-        preparationBarrier.getClass();
+        Objects.requireNonNull(preparationBarrier);
         return var10000.thenCompose(preparationBarrier::wait).thenAcceptAsync((preparations) -> {
             this.particles.clear();
             profilerFiller2.startTick();
@@ -220,7 +221,7 @@ public class ParticleEngine implements PreparableReloadListener {
                 } else {
                     Stream var5 = list.stream();
                     TextureAtlas var10001 = this.textureAtlas;
-                    var10001.getClass();
+                    Objects.requireNonNull(var10001);
                     var10000 = (ImmutableList)var5.map(var10001::getSprite).collect(ImmutableList.toImmutableList());
                 }
 
@@ -241,11 +242,9 @@ public class ParticleEngine implements PreparableReloadListener {
 
         try {
             Resource resource = resourceManager.getResource(resourceLocation2);
-            Throwable var6 = null;
 
             try {
                 Reader reader = new InputStreamReader(resource.getInputStream(), Charsets.UTF_8);
-                Throwable var8 = null;
 
                 try {
                     ParticleDescription particleDescription = ParticleDescription.fromJson(GsonHelper.parse((Reader)reader));
@@ -260,47 +259,39 @@ public class ParticleEngine implements PreparableReloadListener {
                             throw new IllegalStateException("Redundant texture list for particle " + resourceLocation);
                         }
 
-                        map.put(resourceLocation, list.stream().map((resourceLocationx) -> {
+                        map.put(resourceLocation, (List)list.stream().map((resourceLocationx) -> {
                             return new ResourceLocation(resourceLocationx.getNamespace(), "particle/" + resourceLocationx.getPath());
                         }).collect(Collectors.toList()));
                     }
-                } catch (Throwable var35) {
-                    var8 = var35;
-                    throw var35;
-                } finally {
-                    if (reader != null) {
-                        if (var8 != null) {
-                            try {
-                                reader.close();
-                            } catch (Throwable var34) {
-                                var8.addSuppressed(var34);
-                            }
-                        } else {
-                            reader.close();
-                        }
+                } catch (Throwable var12) {
+                    try {
+                        reader.close();
+                    } catch (Throwable var11) {
+                        var12.addSuppressed(var11);
                     }
 
+                    throw var12;
                 }
-            } catch (Throwable var37) {
-                var6 = var37;
-                throw var37;
-            } finally {
+
+                reader.close();
+            } catch (Throwable var13) {
                 if (resource != null) {
-                    if (var6 != null) {
-                        try {
-                            resource.close();
-                        } catch (Throwable var33) {
-                            var6.addSuppressed(var33);
-                        }
-                    } else {
+                    try {
                         resource.close();
+                    } catch (Throwable var10) {
+                        var13.addSuppressed(var10);
                     }
                 }
 
+                throw var13;
             }
 
-        } catch (IOException var39) {
-            throw new IllegalStateException("Failed to load description for particle " + resourceLocation, var39);
+            if (resource != null) {
+                resource.close();
+            }
+
+        } catch (IOException var14) {
+            throw new IllegalStateException("Failed to load description for particle " + resourceLocation, var14);
         }
     }
 
@@ -402,8 +393,10 @@ public class ParticleEngine implements PreparableReloadListener {
         } catch (Throwable var5) {
             CrashReport crashReport = CrashReport.forThrowable(var5, "Ticking Particle");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being ticked");
+            Objects.requireNonNull(particle);
             crashReportCategory.setDetail("Particle", particle::toString);
             ParticleRenderType var10002 = particle.getRenderType();
+            Objects.requireNonNull(var10002);
             crashReportCategory.setDetail("Particle Type", var10002::toString);
             throw new ReportedException(crashReport);
         }
@@ -450,7 +443,9 @@ public class ParticleEngine implements PreparableReloadListener {
                 } catch (Throwable var17) {
                     CrashReport crashReport = CrashReport.forThrowable(var17, "Rendering Particle");
                     CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being rendered");
+                    Objects.requireNonNull(particle);
                     crashReportCategory.setDetail("Particle", particle::toString);
+                    Objects.requireNonNull(particleRenderType);
                     crashReportCategory.setDetail("Particle Type", particleRenderType::toString);
                     throw new ReportedException(crashReport);
                 }
@@ -548,12 +543,15 @@ public class ParticleEngine implements PreparableReloadListener {
         RENDER_ORDER = ImmutableList.of(ParticleRenderType.TERRAIN_SHEET, ParticleRenderType.PARTICLE_SHEET_OPAQUE, ParticleRenderType.PARTICLE_SHEET_LIT, ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT, ParticleRenderType.CUSTOM);
     }
 
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    private interface SpriteParticleRegistration<T extends ParticleOptions> {
+        ParticleProvider<T> create(SpriteSet var1);
+    }
+
     @Environment(EnvType.CLIENT)
     class MutableSpriteSet implements SpriteSet {
         private List<TextureAtlasSprite> sprites;
-
-        private MutableSpriteSet() {
-        }
 
         public TextureAtlasSprite get(int i, int j) {
             return (TextureAtlasSprite)this.sprites.get(i * (this.sprites.size() - 1) / j);
@@ -566,12 +564,6 @@ public class ParticleEngine implements PreparableReloadListener {
         public void rebind(List<TextureAtlasSprite> list) {
             this.sprites = ImmutableList.copyOf((Collection)list);
         }
-    }
-
-    @FunctionalInterface
-    @Environment(EnvType.CLIENT)
-    interface SpriteParticleRegistration<T extends ParticleOptions> {
-        ParticleProvider<T> create(SpriteSet var1);
     }
 }
 

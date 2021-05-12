@@ -67,7 +67,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     private static final Item POISONOUS_FOOD;
     private static final Set<Item> TAME_FOOD;
     private static final int VARIANTS = 5;
-    private static final Map<EntityType<?>, SoundEvent> MOB_SOUND_MAP;
+    static final Map<EntityType<?>, SoundEvent> MOB_SOUND_MAP;
     public float flap;
     public float flapSpeed;
     public float oFlapSpeed;

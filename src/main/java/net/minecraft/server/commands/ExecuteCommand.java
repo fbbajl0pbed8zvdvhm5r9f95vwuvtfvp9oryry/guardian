@@ -349,7 +349,7 @@ public class ExecuteCommand {
     }
 
     private static Collection<CommandSourceStack> expect(CommandContext<CommandSourceStack> commandContext, boolean bl, boolean bl2) {
-        return (Collection)(bl2 == bl ? Collections.singleton(commandContext.getSource()) : Collections.emptyList());
+        return (Collection)(bl2 == bl ? Collections.singleton((CommandSourceStack)commandContext.getSource()) : Collections.emptyList());
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> addConditional(CommandNode<CommandSourceStack> commandNode, ArgumentBuilder<CommandSourceStack, ?> argumentBuilder, boolean bl, CommandPredicate commandPredicate) {
@@ -451,13 +451,13 @@ public class ExecuteCommand {
     }
 
     @FunctionalInterface
-    interface CommandNumericPredicate {
-        int test(CommandContext<CommandSourceStack> var1) throws CommandSyntaxException;
+    interface CommandPredicate {
+        boolean test(CommandContext<CommandSourceStack> var1) throws CommandSyntaxException;
     }
 
     @FunctionalInterface
-    interface CommandPredicate {
-        boolean test(CommandContext<CommandSourceStack> var1) throws CommandSyntaxException;
+    interface CommandNumericPredicate {
+        int test(CommandContext<CommandSourceStack> var1) throws CommandSyntaxException;
     }
 }
 

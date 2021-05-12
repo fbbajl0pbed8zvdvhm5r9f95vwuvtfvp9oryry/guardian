@@ -168,11 +168,14 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     }
 
     public String toString() {
+        String var10000;
         String string2;
         if (this.amplifier > 0) {
-            string2 = this.getDescriptionId() + " x " + (this.amplifier + 1) + ", Duration: " + this.duration;
+            var10000 = this.getDescriptionId();
+            string2 = var10000 + " x " + (this.amplifier + 1) + ", Duration: " + this.duration;
         } else {
-            string2 = this.getDescriptionId() + ", Duration: " + this.duration;
+            var10000 = this.getDescriptionId();
+            string2 = var10000 + ", Duration: " + this.duration;
         }
 
         if (!this.visible) {

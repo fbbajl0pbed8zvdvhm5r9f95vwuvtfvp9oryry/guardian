@@ -47,14 +47,14 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
     public static final int DATA_SECONDARY = 2;
     public static final int NUM_DATA_VALUES = 3;
     private static final int BLOCKS_CHECK_PER_TICK = 10;
-    private List<BeaconBeamSection> beamSections = Lists.newArrayList();
+    List<BeaconBeamSection> beamSections = Lists.newArrayList();
     private List<BeaconBeamSection> checkingBeamSections = Lists.newArrayList();
-    private int levels;
+    int levels;
     private int lastCheckY;
     @Nullable
-    private MobEffect primaryPower;
+    MobEffect primaryPower;
     @Nullable
-    private MobEffect secondaryPower;
+    MobEffect secondaryPower;
     @Nullable
     private Component name;
     private LockCode lockKey;
@@ -264,7 +264,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     @Nullable
-    private static MobEffect getValidEffectById(int i) {
+    static MobEffect getValidEffectById(int i) {
         MobEffect mobEffect = MobEffect.byId(i);
         return VALID_EFFECTS.contains(mobEffect) ? mobEffect : null;
     }
@@ -317,7 +317,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     public static class BeaconBeamSection {
-        private final float[] color;
+        final float[] color;
         private int height;
 
         public BeaconBeamSection(float[] fs) {

@@ -238,8 +238,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     public static ItemStack addItem(@Nullable Container container, Container container2, ItemStack itemStack, @Nullable Direction direction) {
-        if (container2 instanceof WorldlyContainer && direction != null) {
-            WorldlyContainer worldlyContainer = (WorldlyContainer)container2;
+        if (container2 instanceof WorldlyContainer worldlyContainer && direction != null) {
             int[] is = worldlyContainer.getSlotsForFace(direction);
 
             for(int i = 0; i < is.length && !itemStack.isEmpty(); ++i) {

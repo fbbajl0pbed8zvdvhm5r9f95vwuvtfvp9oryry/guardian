@@ -207,8 +207,8 @@ public class Ravager extends Raider {
         return super.isImmobile() || this.attackTick > 0 || this.stunnedTick > 0 || this.roarTick > 0;
     }
 
-    public boolean canSee(Entity entity) {
-        return this.stunnedTick <= 0 && this.roarTick <= 0 ? super.canSee(entity) : false;
+    public boolean hasLineOfSight(Entity entity) {
+        return this.stunnedTick <= 0 && this.roarTick <= 0 ? super.hasLineOfSight(entity) : false;
     }
 
     protected void blockedByShield(LivingEntity livingEntity) {
@@ -318,16 +318,18 @@ public class Ravager extends Raider {
         return false;
     }
 
-    static class RavagerNodeEvaluator extends WalkNodeEvaluator {
-        private RavagerNodeEvaluator() {
+    private class RavagerMeleeAttackGoal extends MeleeAttackGoal {
+        public RavagerMeleeAttackGoal() {
+            super(Ravager.this, 1.0, true);
         }
 
-        protected BlockPathTypes evaluateBlockPathType(BlockGetter blockGetter, boolean bl, boolean bl2, BlockPos blockPos, BlockPathTypes blockPathTypes) {
-            return blockPathTypes == BlockPathTypes.LEAVES ? BlockPathTypes.OPEN : super.evaluateBlockPathType(blockGetter, bl, bl2, blockPos, blockPathTypes);
+        protected double getAttackReachSqr(LivingEntity livingEntity) {
+            float f = Ravager.this.getBbWidth() - 0.1F;
+            return (double)(f * 2.0F * f * 2.0F + livingEntity.getBbWidth());
         }
     }
 
-    static class RavagerNavigation extends GroundPathNavigation {
+    private static class RavagerNavigation extends GroundPathNavigation {
         public RavagerNavigation(Mob mob, Level level) {
             super(mob, level);
         }
@@ -338,14 +340,12 @@ public class Ravager extends Raider {
         }
     }
 
-    class RavagerMeleeAttackGoal extends MeleeAttackGoal {
-        public RavagerMeleeAttackGoal() {
-            super(Ravager.this, 1.0, true);
+    private static class RavagerNodeEvaluator extends WalkNodeEvaluator {
+        RavagerNodeEvaluator() {
         }
 
-        protected double getAttackReachSqr(LivingEntity livingEntity) {
-            float f = Ravager.this.getBbWidth() - 0.1F;
-            return (double)(f * 2.0F * f * 2.0F + livingEntity.getBbWidth());
+        protected BlockPathTypes evaluateBlockPathType(BlockGetter blockGetter, boolean bl, boolean bl2, BlockPos blockPos, BlockPathTypes blockPathTypes) {
+            return blockPathTypes == BlockPathTypes.LEAVES ? BlockPathTypes.OPEN : super.evaluateBlockPathType(blockGetter, bl, bl2, blockPos, blockPathTypes);
         }
     }
 }

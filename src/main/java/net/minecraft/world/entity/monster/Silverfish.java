@@ -119,6 +119,57 @@ public class Silverfish extends Monster {
         return MobType.ARTHROPOD;
     }
 
+    static class SilverfishWakeUpFriendsGoal extends Goal {
+        private final Silverfish silverfish;
+        private int lookForFriends;
+
+        public SilverfishWakeUpFriendsGoal(Silverfish silverfish) {
+            this.silverfish = silverfish;
+        }
+
+        public void notifyHurt() {
+            if (this.lookForFriends == 0) {
+                this.lookForFriends = 20;
+            }
+
+        }
+
+        public boolean canUse() {
+            return this.lookForFriends > 0;
+        }
+
+        public void tick() {
+            --this.lookForFriends;
+            if (this.lookForFriends <= 0) {
+                Level level = this.silverfish.level;
+                Random random = this.silverfish.getRandom();
+                BlockPos blockPos = this.silverfish.blockPosition();
+
+                for(int i = 0; i <= 5 && i >= -5; i = (i <= 0 ? 1 : 0) - i) {
+                    for(int j = 0; j <= 10 && j >= -10; j = (j <= 0 ? 1 : 0) - j) {
+                        for(int k = 0; k <= 10 && k >= -10; k = (k <= 0 ? 1 : 0) - k) {
+                            BlockPos blockPos2 = blockPos.offset(j, i, k);
+                            BlockState blockState = level.getBlockState(blockPos2);
+                            Block block = blockState.getBlock();
+                            if (block instanceof InfestedBlock) {
+                                if (level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                                    level.destroyBlock(blockPos2, true, this.silverfish);
+                                } else {
+                                    level.setBlock(blockPos2, ((InfestedBlock)block).hostStateByInfested(level.getBlockState(blockPos2)), 3);
+                                }
+
+                                if (random.nextBoolean()) {
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+        }
+    }
+
     static class SilverfishMergeWithStoneGoal extends RandomStrollGoal {
         private Direction selectedDirection;
         private boolean doMerge;
@@ -168,57 +219,6 @@ public class Silverfish extends Monster {
                 }
 
             }
-        }
-    }
-
-    static class SilverfishWakeUpFriendsGoal extends Goal {
-        private final Silverfish silverfish;
-        private int lookForFriends;
-
-        public SilverfishWakeUpFriendsGoal(Silverfish silverfish) {
-            this.silverfish = silverfish;
-        }
-
-        public void notifyHurt() {
-            if (this.lookForFriends == 0) {
-                this.lookForFriends = 20;
-            }
-
-        }
-
-        public boolean canUse() {
-            return this.lookForFriends > 0;
-        }
-
-        public void tick() {
-            --this.lookForFriends;
-            if (this.lookForFriends <= 0) {
-                Level level = this.silverfish.level;
-                Random random = this.silverfish.getRandom();
-                BlockPos blockPos = this.silverfish.blockPosition();
-
-                for(int i = 0; i <= 5 && i >= -5; i = (i <= 0 ? 1 : 0) - i) {
-                    for(int j = 0; j <= 10 && j >= -10; j = (j <= 0 ? 1 : 0) - j) {
-                        for(int k = 0; k <= 10 && k >= -10; k = (k <= 0 ? 1 : 0) - k) {
-                            BlockPos blockPos2 = blockPos.offset(j, i, k);
-                            BlockState blockState = level.getBlockState(blockPos2);
-                            Block block = blockState.getBlock();
-                            if (block instanceof InfestedBlock) {
-                                if (level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-                                    level.destroyBlock(blockPos2, true, this.silverfish);
-                                } else {
-                                    level.setBlock(blockPos2, ((InfestedBlock)block).hostStateByInfested(level.getBlockState(blockPos2)), 3);
-                                }
-
-                                if (random.nextBoolean()) {
-                                    return;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
         }
     }
 }

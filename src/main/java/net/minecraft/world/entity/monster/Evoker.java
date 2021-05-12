@@ -115,12 +115,12 @@ public class Evoker extends SpellcasterIllager {
         return SoundEvents.EVOKER_HURT;
     }
 
-    private void setWololoTarget(@Nullable Sheep sheep) {
+    void setWololoTarget(@Nullable Sheep sheep) {
         this.wololoTarget = sheep;
     }
 
     @Nullable
-    private Sheep getWololoTarget() {
+    Sheep getWololoTarget() {
         return this.wololoTarget;
     }
 
@@ -131,79 +131,26 @@ public class Evoker extends SpellcasterIllager {
     public void applyRaidBuffs(int i, boolean bl) {
     }
 
-    public class EvokerWololoSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
-        private final TargetingConditions wololoTargeting = (new TargetingConditions()).range(16.0).allowInvulnerable().selector((livingEntity) -> {
-            return ((Sheep)livingEntity).getColor() == DyeColor.BLUE;
-        });
-
-        public EvokerWololoSpellGoal() {
+    class EvokerCastingSpellGoal extends SpellcasterIllager.SpellcasterCastingSpellGoal {
+        EvokerCastingSpellGoal() {
             super();
         }
 
-        public boolean canUse() {
+        public void tick() {
             if (Evoker.this.getTarget() != null) {
-                return false;
-            } else if (Evoker.this.isCastingSpell()) {
-                return false;
-            } else if (Evoker.this.tickCount < this.nextAttackTickCount) {
-                return false;
-            } else if (!Evoker.this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-                return false;
-            } else {
-                List<Sheep> list = Evoker.this.level.getNearbyEntities(Sheep.class, this.wololoTargeting, Evoker.this, Evoker.this.getBoundingBox().inflate(16.0, 4.0, 16.0));
-                if (list.isEmpty()) {
-                    return false;
-                } else {
-                    Evoker.this.setWololoTarget((Sheep)list.get(Evoker.this.random.nextInt(list.size())));
-                    return true;
-                }
-            }
-        }
-
-        public boolean canContinueToUse() {
-            return Evoker.this.getWololoTarget() != null && this.attackWarmupDelay > 0;
-        }
-
-        public void stop() {
-            super.stop();
-            Evoker.this.setWololoTarget((Sheep)null);
-        }
-
-        protected void performSpellCasting() {
-            Sheep sheep = Evoker.this.getWololoTarget();
-            if (sheep != null && sheep.isAlive()) {
-                sheep.setColor(DyeColor.RED);
+                Evoker.this.getLookControl().setLookAt(Evoker.this.getTarget(), (float)Evoker.this.getMaxHeadYRot(), (float)Evoker.this.getMaxHeadXRot());
+            } else if (Evoker.this.getWololoTarget() != null) {
+                Evoker.this.getLookControl().setLookAt(Evoker.this.getWololoTarget(), (float)Evoker.this.getMaxHeadYRot(), (float)Evoker.this.getMaxHeadXRot());
             }
 
-        }
-
-        protected int getCastWarmupTime() {
-            return 40;
-        }
-
-        protected int getCastingTime() {
-            return 60;
-        }
-
-        protected int getCastingInterval() {
-            return 140;
-        }
-
-        protected SoundEvent getSpellPrepareSound() {
-            return SoundEvents.EVOKER_PREPARE_WOLOLO;
-        }
-
-        protected SpellcasterIllager.IllagerSpell getSpell() {
-            return SpellcasterIllager.IllagerSpell.WOLOLO;
         }
     }
 
     class EvokerSummonSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
-        private final TargetingConditions vexCountTargeting;
+        private final TargetingConditions vexCountTargeting = TargetingConditions.forNonCombat().range(16.0).ignoreLineOfSight().ignoreInvisibilityTesting();
 
-        private EvokerSummonSpellGoal() {
+        EvokerSummonSpellGoal() {
             super();
-            this.vexCountTargeting = (new TargetingConditions()).range(16.0).allowUnseeable().ignoreInvisibilityTesting().allowInvulnerable().allowSameTeam();
         }
 
         public boolean canUse() {
@@ -248,8 +195,8 @@ public class Evoker extends SpellcasterIllager {
         }
     }
 
-    class EvokerAttackSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
-        private EvokerAttackSpellGoal() {
+    private class EvokerAttackSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
+        EvokerAttackSpellGoal() {
             super();
         }
 
@@ -327,18 +274,70 @@ public class Evoker extends SpellcasterIllager {
         }
     }
 
-    class EvokerCastingSpellGoal extends SpellcasterIllager.SpellcasterCastingSpellGoal {
-        private EvokerCastingSpellGoal() {
+    public class EvokerWololoSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
+        private final TargetingConditions wololoTargeting = TargetingConditions.forNonCombat().range(16.0).selector((livingEntity) -> {
+            return ((Sheep)livingEntity).getColor() == DyeColor.BLUE;
+        });
+
+        public EvokerWololoSpellGoal() {
             super();
         }
 
-        public void tick() {
+        public boolean canUse() {
             if (Evoker.this.getTarget() != null) {
-                Evoker.this.getLookControl().setLookAt(Evoker.this.getTarget(), (float)Evoker.this.getMaxHeadYRot(), (float)Evoker.this.getMaxHeadXRot());
-            } else if (Evoker.this.getWololoTarget() != null) {
-                Evoker.this.getLookControl().setLookAt(Evoker.this.getWololoTarget(), (float)Evoker.this.getMaxHeadYRot(), (float)Evoker.this.getMaxHeadXRot());
+                return false;
+            } else if (Evoker.this.isCastingSpell()) {
+                return false;
+            } else if (Evoker.this.tickCount < this.nextAttackTickCount) {
+                return false;
+            } else if (!Evoker.this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+                return false;
+            } else {
+                List<Sheep> list = Evoker.this.level.getNearbyEntities(Sheep.class, this.wololoTargeting, Evoker.this, Evoker.this.getBoundingBox().inflate(16.0, 4.0, 16.0));
+                if (list.isEmpty()) {
+                    return false;
+                } else {
+                    Evoker.this.setWololoTarget((Sheep)list.get(Evoker.this.random.nextInt(list.size())));
+                    return true;
+                }
+            }
+        }
+
+        public boolean canContinueToUse() {
+            return Evoker.this.getWololoTarget() != null && this.attackWarmupDelay > 0;
+        }
+
+        public void stop() {
+            super.stop();
+            Evoker.this.setWololoTarget((Sheep)null);
+        }
+
+        protected void performSpellCasting() {
+            Sheep sheep = Evoker.this.getWololoTarget();
+            if (sheep != null && sheep.isAlive()) {
+                sheep.setColor(DyeColor.RED);
             }
 
+        }
+
+        protected int getCastWarmupTime() {
+            return 40;
+        }
+
+        protected int getCastingTime() {
+            return 60;
+        }
+
+        protected int getCastingInterval() {
+            return 140;
+        }
+
+        protected SoundEvent getSpellPrepareSound() {
+            return SoundEvents.EVOKER_PREPARE_WOLOLO;
+        }
+
+        protected SpellcasterIllager.IllagerSpell getSpell() {
+            return SpellcasterIllager.IllagerSpell.WOLOLO;
         }
     }
 }

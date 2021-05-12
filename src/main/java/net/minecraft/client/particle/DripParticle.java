@@ -21,7 +21,7 @@ public class DripParticle extends TextureSheetParticle {
     private final Fluid type;
     protected boolean isGlowing;
 
-    private DripParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid) {
+    DripParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid) {
         super(clientLevel, d, e, f);
         this.setSize(0.01F, 0.01F);
         this.gravity = 0.06F;
@@ -361,21 +361,21 @@ public class DripParticle extends TextureSheetParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    static class DripLandParticle extends DripParticle {
-        private DripLandParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid) {
-            super(clientLevel, d, e, f, fluid, null);
+    private static class DripLandParticle extends DripParticle {
+        DripLandParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid) {
+            super(clientLevel, d, e, f, fluid);
             this.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
         }
     }
 
     @Environment(EnvType.CLIENT)
     static class FallingParticle extends DripParticle {
-        private FallingParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid) {
+        FallingParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid) {
             this(clientLevel, d, e, f, fluid, (int)(64.0 / (Math.random() * 0.8 + 0.2)));
         }
 
-        private FallingParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, int i) {
-            super(clientLevel, d, e, f, fluid, null);
+        FallingParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, int i) {
+            super(clientLevel, d, e, f, fluid);
             this.lifetime = i;
         }
 
@@ -388,9 +388,9 @@ public class DripParticle extends TextureSheetParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    static class DripstoneFallAndLandParticle extends FallAndLandParticle {
-        private DripstoneFallAndLandParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, ParticleOptions particleOptions) {
-            super(clientLevel, d, e, f, fluid, particleOptions, null);
+    private static class DripstoneFallAndLandParticle extends FallAndLandParticle {
+        DripstoneFallAndLandParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, ParticleOptions particleOptions) {
+            super(clientLevel, d, e, f, fluid, particleOptions);
         }
 
         protected void postMoveUpdate() {
@@ -407,8 +407,8 @@ public class DripParticle extends TextureSheetParticle {
 
     @Environment(EnvType.CLIENT)
     static class HoneyFallAndLandParticle extends FallAndLandParticle {
-        private HoneyFallAndLandParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, ParticleOptions particleOptions) {
-            super(clientLevel, d, e, f, fluid, particleOptions, null);
+        HoneyFallAndLandParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, ParticleOptions particleOptions) {
+            super(clientLevel, d, e, f, fluid, particleOptions);
         }
 
         protected void postMoveUpdate() {
@@ -423,11 +423,11 @@ public class DripParticle extends TextureSheetParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    static class FallAndLandParticle extends FallingParticle {
+    private static class FallAndLandParticle extends FallingParticle {
         protected final ParticleOptions landParticle;
 
-        private FallAndLandParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, ParticleOptions particleOptions) {
-            super(clientLevel, d, e, f, fluid, null);
+        FallAndLandParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, ParticleOptions particleOptions) {
+            super(clientLevel, d, e, f, fluid);
             this.landParticle = particleOptions;
         }
 
@@ -441,9 +441,9 @@ public class DripParticle extends TextureSheetParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    static class CoolingDripHangParticle extends DripHangParticle {
-        private CoolingDripHangParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, ParticleOptions particleOptions) {
-            super(clientLevel, d, e, f, fluid, particleOptions, null);
+    private static class CoolingDripHangParticle extends DripHangParticle {
+        CoolingDripHangParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, ParticleOptions particleOptions) {
+            super(clientLevel, d, e, f, fluid, particleOptions);
         }
 
         protected void preMoveUpdate() {
@@ -455,11 +455,11 @@ public class DripParticle extends TextureSheetParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    static class DripHangParticle extends DripParticle {
+    private static class DripHangParticle extends DripParticle {
         private final ParticleOptions fallingParticle;
 
-        private DripHangParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, ParticleOptions particleOptions) {
-            super(clientLevel, d, e, f, fluid, null);
+        DripHangParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, ParticleOptions particleOptions) {
+            super(clientLevel, d, e, f, fluid);
             this.fallingParticle = particleOptions;
             this.gravity *= 0.02F;
             this.lifetime = 40;

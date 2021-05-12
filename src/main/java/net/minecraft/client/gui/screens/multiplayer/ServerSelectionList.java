@@ -46,16 +46,16 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ServerSelectionList extends ObjectSelectionList<Entry> {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final ThreadPoolExecutor THREAD_POOL;
-    private static final ResourceLocation ICON_MISSING;
-    private static final ResourceLocation ICON_OVERLAY_LOCATION;
-    private static final Component SCANNING_LABEL;
-    private static final Component CANT_RESOLVE_TEXT;
-    private static final Component CANT_CONNECT_TEXT;
-    private static final Component INCOMPATIBLE_TOOLTIP;
-    private static final Component NO_CONNECTION_TOOLTIP;
-    private static final Component PINGING_TOOLTIP;
+    static final Logger LOGGER = LogManager.getLogger();
+    static final ThreadPoolExecutor THREAD_POOL;
+    static final ResourceLocation ICON_MISSING;
+    static final ResourceLocation ICON_OVERLAY_LOCATION;
+    static final Component SCANNING_LABEL;
+    static final Component CANT_RESOLVE_TEXT;
+    static final Component CANT_CONNECT_TEXT;
+    static final Component INCOMPATIBLE_TOOLTIP;
+    static final Component NO_CONNECTION_TOOLTIP;
+    static final Component PINGING_TOOLTIP;
     private final JoinMultiplayerScreen screen;
     private final List<OnlineServerEntry> onlineServers = Lists.newArrayList();
     private final Entry lanHeader = new LANHeader();
@@ -68,9 +68,13 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
 
     private void refreshEntries() {
         this.clearEntries();
-        this.onlineServers.forEach(this::addEntry);
+        this.onlineServers.forEach((entry) -> {
+            this.addEntry(entry);
+        });
         this.addEntry(this.lanHeader);
-        this.networkServers.forEach(this::addEntry);
+        this.networkServers.forEach((entry) -> {
+            this.addEntry(entry);
+        });
     }
 
     public void setSelected(@Nullable Entry entry) {
@@ -140,6 +144,40 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class LANHeader extends Entry {
+        private final Minecraft minecraft = Minecraft.getInstance();
+
+        public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            int var10000 = j + m / 2;
+            Objects.requireNonNull(this.minecraft.font);
+            int p = var10000 - 9 / 2;
+            this.minecraft.font.draw(poseStack, ServerSelectionList.SCANNING_LABEL, (float)(this.minecraft.screen.width / 2 - this.minecraft.font.width((FormattedText)ServerSelectionList.SCANNING_LABEL) / 2), (float)p, 16777215);
+            String string3;
+            switch ((int)(Util.getMillis() / 300L % 4L)) {
+                case 0:
+                default:
+                    string3 = "O o o";
+                    break;
+                case 1:
+                case 3:
+                    string3 = "o O o";
+                    break;
+                case 2:
+                    string3 = "o o O";
+            }
+
+            Font var13 = this.minecraft.font;
+            float var10003 = (float)(this.minecraft.screen.width / 2 - this.minecraft.font.width(string3) / 2);
+            Objects.requireNonNull(this.minecraft.font);
+            var13.draw(poseStack, string3, var10003, (float)(p + 9), 8421504);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public abstract static class Entry extends ObjectSelectionList.Entry<Entry> {
+    }
+
+    @Environment(EnvType.CLIENT)
     public class OnlineServerEntry extends Entry {
         private static final int ICON_WIDTH = 32;
         private static final int ICON_HEIGHT = 32;
@@ -151,7 +189,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         private static final int ICON_OVERLAY_Y_SELECTED = 32;
         private final JoinMultiplayerScreen screen;
         private final Minecraft minecraft;
-        private final ServerData serverData;
+        final ServerData serverData;
         private final ResourceLocation iconLocation;
         private String lastIconB64;
         @Nullable
@@ -201,7 +239,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 FormattedCharSequence var10002 = (FormattedCharSequence)list.get(p);
                 float var10003 = (float)(k + 32 + 3);
                 int var10004 = j + 12;
-                this.minecraft.font.getClass();
+                Objects.requireNonNull(this.minecraft.font);
                 var10000.draw(poseStack, var10002, var10003, (float)(var10004 + 9 * p), 8421504);
             }
 
@@ -453,40 +491,6 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         public LanServer getServerData() {
             return this.serverData;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class LANHeader extends Entry {
-        private final Minecraft minecraft = Minecraft.getInstance();
-
-        public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            int var10000 = j + m / 2;
-            this.minecraft.font.getClass();
-            int p = var10000 - 9 / 2;
-            this.minecraft.font.draw(poseStack, ServerSelectionList.SCANNING_LABEL, (float)(this.minecraft.screen.width / 2 - this.minecraft.font.width((FormattedText)ServerSelectionList.SCANNING_LABEL) / 2), (float)p, 16777215);
-            String string3;
-            switch ((int)(Util.getMillis() / 300L % 4L)) {
-                case 0:
-                default:
-                    string3 = "O o o";
-                    break;
-                case 1:
-                case 3:
-                    string3 = "o O o";
-                    break;
-                case 2:
-                    string3 = "o o O";
-            }
-
-            Font var13 = this.minecraft.font;
-            float var10003 = (float)(this.minecraft.screen.width / 2 - this.minecraft.font.width(string3) / 2);
-            this.minecraft.font.getClass();
-            var13.draw(poseStack, string3, var10003, (float)(p + 9), 8421504);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public abstract static class Entry extends ObjectSelectionList.Entry<Entry> {
     }
 }
 

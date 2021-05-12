@@ -202,20 +202,7 @@ public class CloneCommands {
         }
     }
 
-    static class CloneBlockInfo {
-        public final BlockPos pos;
-        public final BlockState state;
-        @Nullable
-        public final CompoundTag tag;
-
-        public CloneBlockInfo(BlockPos blockPos, BlockState blockState, @Nullable CompoundTag compoundTag) {
-            this.pos = blockPos;
-            this.state = blockState;
-            this.tag = compoundTag;
-        }
-    }
-
-    static enum Mode {
+    private static enum Mode {
         FORCE(true),
         MOVE(true),
         NORMAL(false);
@@ -228,6 +215,19 @@ public class CloneCommands {
 
         public boolean canOverlap() {
             return this.canOverlap;
+        }
+    }
+
+    private static class CloneBlockInfo {
+        public final BlockPos pos;
+        public final BlockState state;
+        @Nullable
+        public final CompoundTag tag;
+
+        public CloneBlockInfo(BlockPos blockPos, BlockState blockState, @Nullable CompoundTag compoundTag) {
+            this.pos = blockPos;
+            this.state = blockState;
+            this.tag = compoundTag;
         }
     }
 }

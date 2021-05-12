@@ -126,7 +126,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     }
 
     public Optional<ResourceKey<T>> getResourceKey(T object) {
-        return Optional.ofNullable(this.keyStorage.inverse().get(object));
+        return Optional.ofNullable((ResourceKey)this.keyStorage.inverse().get(object));
     }
 
     public int getId(@Nullable T object) {

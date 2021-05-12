@@ -82,46 +82,14 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
 
     }
 
-    static final class WindOffsetter {
-        private final int originY;
-        @Nullable
-        private final Vec3 windSpeed;
-
-        private WindOffsetter(int i, Random random, FloatProvider floatProvider) {
-            this.originY = i;
-            float f = floatProvider.sample(random);
-            float g = Mth.randomBetween(random, 0.0F, 3.1415927F);
-            this.windSpeed = new Vec3((double)(Mth.cos(g) * f), 0.0, (double)(Mth.sin(g) * f));
-        }
-
-        private WindOffsetter() {
-            this.originY = 0;
-            this.windSpeed = null;
-        }
-
-        private static WindOffsetter noWind() {
-            return new WindOffsetter();
-        }
-
-        private BlockPos offset(BlockPos blockPos) {
-            if (this.windSpeed == null) {
-                return blockPos;
-            } else {
-                int i = this.originY - blockPos.getY();
-                Vec3 vec3 = this.windSpeed.scale((double)i);
-                return blockPos.offset(vec3.x, 0.0, vec3.z);
-            }
-        }
-    }
-
-    static final class LargeDripstone {
+    private static final class LargeDripstone {
         private BlockPos root;
         private final boolean pointingUp;
         private int radius;
         private final double bluntness;
         private final double scale;
 
-        private LargeDripstone(BlockPos blockPos, boolean bl, int i, double d, double e) {
+        LargeDripstone(BlockPos blockPos, boolean bl, int i, double d, double e) {
             this.root = blockPos;
             this.pointingUp = bl;
             this.radius = i;
@@ -141,7 +109,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
             return !this.pointingUp ? this.root.getY() : this.root.getY() + this.getHeight();
         }
 
-        private boolean moveBackUntilBaseIsInsideStoneAndShrinkRadiusIfNecessary(WorldGenLevel worldGenLevel, WindOffsetter windOffsetter) {
+        boolean moveBackUntilBaseIsInsideStoneAndShrinkRadiusIfNecessary(WorldGenLevel worldGenLevel, WindOffsetter windOffsetter) {
             while(this.radius > 1) {
                 BlockPos.MutableBlockPos mutableBlockPos = this.root.mutable();
                 int i = Math.min(10, this.getHeight());
@@ -169,7 +137,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
             return (int)DripstoneUtils.getDripstoneHeight((double)f, (double)this.radius, this.scale, this.bluntness);
         }
 
-        private void placeBlocks(WorldGenLevel worldGenLevel, Random random, WindOffsetter windOffsetter) {
+        void placeBlocks(WorldGenLevel worldGenLevel, Random random, WindOffsetter windOffsetter) {
             for(int i = -this.radius; i <= this.radius; ++i) {
                 for(int j = -this.radius; j <= this.radius; ++j) {
                     float f = Mth.sqrt((float)(i * i + j * j));
@@ -202,8 +170,40 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
 
         }
 
-        private boolean isSuitableForWind(LargeDripstoneConfiguration largeDripstoneConfiguration) {
+        boolean isSuitableForWind(LargeDripstoneConfiguration largeDripstoneConfiguration) {
             return this.radius >= largeDripstoneConfiguration.minRadiusForWind && this.bluntness >= (double)largeDripstoneConfiguration.minBluntnessForWind;
+        }
+    }
+
+    private static final class WindOffsetter {
+        private final int originY;
+        @Nullable
+        private final Vec3 windSpeed;
+
+        WindOffsetter(int i, Random random, FloatProvider floatProvider) {
+            this.originY = i;
+            float f = floatProvider.sample(random);
+            float g = Mth.randomBetween(random, 0.0F, 3.1415927F);
+            this.windSpeed = new Vec3((double)(Mth.cos(g) * f), 0.0, (double)(Mth.sin(g) * f));
+        }
+
+        private WindOffsetter() {
+            this.originY = 0;
+            this.windSpeed = null;
+        }
+
+        static WindOffsetter noWind() {
+            return new WindOffsetter();
+        }
+
+        BlockPos offset(BlockPos blockPos) {
+            if (this.windSpeed == null) {
+                return blockPos;
+            } else {
+                int i = this.originY - blockPos.getY();
+                Vec3 vec3 = this.windSpeed.scale((double)i);
+                return blockPos.offset(vec3.x, 0.0, vec3.z);
+            }
         }
     }
 }

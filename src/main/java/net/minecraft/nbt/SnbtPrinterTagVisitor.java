@@ -9,8 +9,10 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import net.minecraft.Util;
 
 public class SnbtPrinterTagVisitor implements TagVisitor {
@@ -211,7 +213,9 @@ public class SnbtPrinterTagVisitor implements TagVisitor {
             }
 
             if (!set.isEmpty()) {
-                set.stream().sorted().forEach(list::add);
+                Stream var10000 = set.stream().sorted();
+                Objects.requireNonNull(list);
+                var10000.forEach(list::add);
             }
         } else {
             list.addAll(set);

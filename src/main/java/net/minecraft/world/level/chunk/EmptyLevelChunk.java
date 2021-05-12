@@ -65,7 +65,7 @@ public class EmptyLevelChunk extends LevelChunk {
         return ChunkHolder.FullChunkStatus.BORDER;
     }
 
-    static class EmptyChunkBiomeContainer extends ChunkBiomeContainer {
+    private static class EmptyChunkBiomeContainer extends ChunkBiomeContainer {
         private static final Biome[] EMPTY_BIOMES = new Biome[0];
 
         public EmptyChunkBiomeContainer(Level level) {

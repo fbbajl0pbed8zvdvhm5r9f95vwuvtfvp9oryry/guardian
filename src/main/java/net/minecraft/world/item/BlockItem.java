@@ -3,6 +3,7 @@ package net.minecraft.world.item;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -222,7 +223,7 @@ public class BlockItem extends Item {
             if (compoundTag != null) {
                 ListTag listTag = compoundTag.getCompound("BlockEntityTag").getList("Items", 10);
                 Stream var10001 = listTag.stream();
-                CompoundTag.class.getClass();
+                Objects.requireNonNull(CompoundTag.class);
                 ItemUtils.onContainerDestroyed(itemEntity, var10001.map(CompoundTag.class::cast).map(ItemStack::of));
             }
         }

@@ -220,7 +220,8 @@ public class Vec3i implements Comparable<Vec3i> {
     }
 
     public String toShortString() {
-        return "" + this.getX() + ", " + this.getY() + ", " + this.getZ();
+        int var10000 = this.getX();
+        return "" + var10000 + ", " + this.getY() + ", " + this.getZ();
     }
 
     static {

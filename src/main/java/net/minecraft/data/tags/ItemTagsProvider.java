@@ -1,7 +1,9 @@
 package net.minecraft.data.tags;
 
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.minecraft.core.Registry;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +19,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
 
     public ItemTagsProvider(DataGenerator dataGenerator, BlockTagsProvider blockTagsProvider) {
         super(dataGenerator, Registry.ITEM);
+        Objects.requireNonNull(blockTagsProvider);
         this.blockTags = blockTagsProvider::getOrCreateRawBuilder;
     }
 
@@ -95,11 +98,15 @@ public class ItemTagsProvider extends TagsProvider<Item> {
     protected void copy(Tag.Named<Block> named, Tag.Named<Item> named2) {
         Tag.Builder builder = this.getOrCreateRawBuilder(named2);
         Tag.Builder builder2 = (Tag.Builder)this.blockTags.apply(named);
-        builder2.getEntries().forEach(builder::add);
+        Stream var10000 = builder2.getEntries();
+        Objects.requireNonNull(builder);
+        var10000.forEach(builder::add);
     }
 
     protected Path getPath(ResourceLocation resourceLocation) {
-        return this.generator.getOutputFolder().resolve("data/" + resourceLocation.getNamespace() + "/tags/items/" + resourceLocation.getPath() + ".json");
+        Path var10000 = this.generator.getOutputFolder();
+        String var10001 = resourceLocation.getNamespace();
+        return var10000.resolve("data/" + var10001 + "/tags/items/" + resourceLocation.getPath() + ".json");
     }
 
     public String getName() {

@@ -5,6 +5,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -62,10 +63,12 @@ public class ItemModifierManager extends SimpleJsonResourceReloadListener {
         });
         Map<ResourceLocation, LootItemFunction> map2 = builder.build();
         LootContextParamSet var10002 = LootContextParamSets.ALL_PARAMS;
-        Function var10003 = this.predicateManager::get;
+        PredicateManager var10003 = this.predicateManager;
+        Objects.requireNonNull(var10003);
+        Function var7 = var10003::get;
         LootTables var10004 = this.lootTables;
-        var10004.getClass();
-        ValidationContext validationContext = new ValidationContext(var10002, var10003, var10004::get);
+        Objects.requireNonNull(var10004);
+        ValidationContext validationContext = new ValidationContext(var10002, var7, var10004::get);
         map2.forEach((resourceLocation, lootItemFunction) -> {
             lootItemFunction.validate(validationContext);
         });

@@ -39,7 +39,8 @@ public class BlockPatternBuilder {
                 for(int var4 = 0; var4 < var3; ++var4) {
                     String string = var2[var4];
                     if (string.length() != this.width) {
-                        throw new IllegalArgumentException("Not all rows in the given aisle are the correct width (expected " + this.width + ", found one with " + string.length() + ")");
+                        int var10002 = this.width;
+                        throw new IllegalArgumentException("Not all rows in the given aisle are the correct width (expected " + var10002 + ", found one with " + string.length() + ")");
                     }
 
                     char[] var6 = string.toCharArray();
@@ -76,7 +77,7 @@ public class BlockPatternBuilder {
 
     private Predicate<BlockInWorld>[][][] createPattern() {
         this.ensureAllCharactersMatched();
-        Predicate<BlockInWorld>[][][] predicates = (Predicate[][][])((Predicate[][][])Array.newInstance(Predicate.class, new int[]{this.pattern.size(), this.height, this.width}));
+        Predicate<BlockInWorld>[][][] predicates = (Predicate[][][])Array.newInstance(Predicate.class, new int[]{this.pattern.size(), this.height, this.width});
 
         for(int i = 0; i < this.pattern.size(); ++i) {
             for(int j = 0; j < this.height; ++j) {
@@ -96,7 +97,7 @@ public class BlockPatternBuilder {
         while(var2.hasNext()) {
             Map.Entry<Character, Predicate<BlockInWorld>> entry = (Map.Entry)var2.next();
             if (entry.getValue() == null) {
-                list.add(entry.getKey());
+                list.add((Character)entry.getKey());
             }
         }
 

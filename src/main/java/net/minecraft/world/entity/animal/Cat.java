@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -107,7 +108,7 @@ public class Cat extends TamableAnimal {
     }
 
     public ResourceLocation getResourceLocation() {
-        return (ResourceLocation)TEXTURE_BY_TYPE.getOrDefault(this.getCatType(), TEXTURE_BY_TYPE.get(0));
+        return (ResourceLocation)TEXTURE_BY_TYPE.getOrDefault(this.getCatType(), (ResourceLocation)TEXTURE_BY_TYPE.get(0));
     }
 
     protected void registerGoals() {
@@ -476,7 +477,36 @@ public class Cat extends TamableAnimal {
         });
     }
 
-    static class CatRelaxOnOwnerGoal extends Goal {
+    static class CatTemptGoal extends TemptGoal {
+        @Nullable
+        private Player selectedPlayer;
+        private final Cat cat;
+
+        public CatTemptGoal(Cat cat, double d, Ingredient ingredient, boolean bl) {
+            super(cat, d, ingredient, bl);
+            this.cat = cat;
+        }
+
+        public void tick() {
+            super.tick();
+            if (this.selectedPlayer == null && this.mob.getRandom().nextInt(600) == 0) {
+                this.selectedPlayer = this.player;
+            } else if (this.mob.getRandom().nextInt(500) == 0) {
+                this.selectedPlayer = null;
+            }
+
+        }
+
+        protected boolean canScare() {
+            return this.selectedPlayer != null && this.selectedPlayer.equals(this.player) ? false : super.canScare();
+        }
+
+        public boolean canUse() {
+            return super.canUse() && !this.cat.isTame();
+        }
+    }
+
+    private static class CatRelaxOnOwnerGoal extends Goal {
         private final Cat cat;
         private Player ownerPlayer;
         private BlockPos goalPos;
@@ -600,40 +630,12 @@ public class Cat extends TamableAnimal {
         }
     }
 
-    static class CatTemptGoal extends TemptGoal {
-        @Nullable
-        private Player selectedPlayer;
-        private final Cat cat;
-
-        public CatTemptGoal(Cat cat, double d, Ingredient ingredient, boolean bl) {
-            super(cat, d, ingredient, bl);
-            this.cat = cat;
-        }
-
-        public void tick() {
-            super.tick();
-            if (this.selectedPlayer == null && this.mob.getRandom().nextInt(600) == 0) {
-                this.selectedPlayer = this.player;
-            } else if (this.mob.getRandom().nextInt(500) == 0) {
-                this.selectedPlayer = null;
-            }
-
-        }
-
-        protected boolean canScare() {
-            return this.selectedPlayer != null && this.selectedPlayer.equals(this.player) ? false : super.canScare();
-        }
-
-        public boolean canUse() {
-            return super.canUse() && !this.cat.isTame();
-        }
-    }
-
     static class CatAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
         private final Cat cat;
 
         public CatAvoidEntityGoal(Cat cat, Class<T> class_, float f, double d, double e) {
             Predicate var10006 = EntitySelector.NO_CREATIVE_OR_SPECTATOR;
+            Objects.requireNonNull(var10006);
             super(cat, class_, f, d, e, var10006::test);
             this.cat = cat;
         }

@@ -22,8 +22,7 @@ public class BowItem extends ProjectileWeaponItem implements Vanishable {
     }
 
     public void releaseUsing(ItemStack itemStack, Level level, LivingEntity livingEntity, int i) {
-        if (livingEntity instanceof Player) {
-            Player player = (Player)livingEntity;
+        if (livingEntity instanceof Player player) {
             boolean bl = player.getAbilities().instabuild || EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, itemStack) > 0;
             ItemStack itemStack2 = player.getProjectile(itemStack);
             if (!itemStack2.isEmpty() || bl) {
@@ -36,7 +35,7 @@ public class BowItem extends ProjectileWeaponItem implements Vanishable {
                 if (!((double)f < 0.1)) {
                     boolean bl2 = bl && itemStack2.is(Items.ARROW);
                     if (!level.isClientSide) {
-                        ArrowItem arrowItem = (ArrowItem)((ArrowItem)(itemStack2.getItem() instanceof ArrowItem ? itemStack2.getItem() : Items.ARROW));
+                        ArrowItem arrowItem = (ArrowItem)(itemStack2.getItem() instanceof ArrowItem ? itemStack2.getItem() : Items.ARROW);
                         AbstractArrow abstractArrow = arrowItem.createArrow(level, itemStack2, player);
                         abstractArrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, f * 3.0F, 1.0F);
                         if (f == 1.0F) {

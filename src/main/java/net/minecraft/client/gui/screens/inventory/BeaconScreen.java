@@ -30,13 +30,13 @@ import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 
 @Environment(EnvType.CLIENT)
 public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
-    private static final ResourceLocation BEACON_LOCATION = new ResourceLocation("textures/gui/container/beacon.png");
+    static final ResourceLocation BEACON_LOCATION = new ResourceLocation("textures/gui/container/beacon.png");
     private static final Component PRIMARY_EFFECT_LABEL = new TranslatableComponent("block.minecraft.beacon.primary");
     private static final Component SECONDARY_EFFECT_LABEL = new TranslatableComponent("block.minecraft.beacon.secondary");
     private BeaconConfirmButton confirmButton;
-    private boolean initPowerButtons;
-    private MobEffect primary;
-    private MobEffect secondary;
+    boolean initPowerButtons;
+    MobEffect primary;
+    MobEffect secondary;
 
     public BeaconScreen(final BeaconMenu beaconMenu, Inventory inventory, Component component) {
         super(beaconMenu, inventory, component);
@@ -156,22 +156,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     }
 
     @Environment(EnvType.CLIENT)
-    class BeaconCancelButton extends BeaconSpriteScreenButton {
-        public BeaconCancelButton(int i, int j) {
-            super(i, j, 112, 220);
-        }
-
-        public void onPress() {
-            BeaconScreen.this.minecraft.player.closeContainer();
-        }
-
-        public void renderToolTip(PoseStack poseStack, int i, int j) {
-            BeaconScreen.this.renderTooltip(poseStack, CommonComponents.GUI_CANCEL, i, j);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class BeaconConfirmButton extends BeaconSpriteScreenButton {
+    private class BeaconConfirmButton extends BeaconSpriteScreenButton {
         public BeaconConfirmButton(int i, int j) {
             super(i, j, 90, 220);
         }
@@ -187,23 +172,22 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     }
 
     @Environment(EnvType.CLIENT)
-    abstract static class BeaconSpriteScreenButton extends BeaconScreenButton {
-        private final int iconX;
-        private final int iconY;
-
-        protected BeaconSpriteScreenButton(int i, int j, int k, int l) {
-            super(i, j);
-            this.iconX = k;
-            this.iconY = l;
+    class BeaconCancelButton extends BeaconSpriteScreenButton {
+        public BeaconCancelButton(int i, int j) {
+            super(i, j, 112, 220);
         }
 
-        protected void renderIcon(PoseStack poseStack) {
-            this.blit(poseStack, this.x + 2, this.y + 2, this.iconX, this.iconY, 18, 18);
+        public void onPress() {
+            BeaconScreen.this.minecraft.player.closeContainer();
+        }
+
+        public void renderToolTip(PoseStack poseStack, int i, int j) {
+            BeaconScreen.this.renderTooltip(poseStack, CommonComponents.GUI_CANCEL, i, j);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class BeaconPowerButton extends BeaconScreenButton {
+    private class BeaconPowerButton extends BeaconScreenButton {
         private final MobEffect effect;
         private final TextureAtlasSprite sprite;
         private final boolean isPrimary;
@@ -252,7 +236,23 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     }
 
     @Environment(EnvType.CLIENT)
-    abstract static class BeaconScreenButton extends AbstractButton {
+    private abstract static class BeaconSpriteScreenButton extends BeaconScreenButton {
+        private final int iconX;
+        private final int iconY;
+
+        protected BeaconSpriteScreenButton(int i, int j, int k, int l) {
+            super(i, j);
+            this.iconX = k;
+            this.iconY = l;
+        }
+
+        protected void renderIcon(PoseStack poseStack) {
+            this.blit(poseStack, this.x + 2, this.y + 2, this.iconX, this.iconY, 18, 18);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private abstract static class BeaconScreenButton extends AbstractButton {
         private boolean selected;
 
         protected BeaconScreenButton(int i, int j) {

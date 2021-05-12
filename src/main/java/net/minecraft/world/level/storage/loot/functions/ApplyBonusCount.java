@@ -21,11 +21,11 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class ApplyBonusCount extends LootItemConditionalFunction {
-    private static final Map<ResourceLocation, FormulaDeserializer> FORMULAS = Maps.newHashMap();
-    private final Enchantment enchantment;
-    private final Formula formula;
+    static final Map<ResourceLocation, FormulaDeserializer> FORMULAS = Maps.newHashMap();
+    final Enchantment enchantment;
+    final Formula formula;
 
-    private ApplyBonusCount(LootItemCondition[] lootItemConditions, Enchantment enchantment, Formula formula) {
+    ApplyBonusCount(LootItemCondition[] lootItemConditions, Enchantment enchantment, Formula formula) {
         super(lootItemConditions);
         this.enchantment = enchantment;
         this.formula = formula;
@@ -80,70 +80,12 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         FORMULAS.put(ApplyBonusCount.UniformBonusCount.TYPE, UniformBonusCount::deserialize);
     }
 
-    public static class Serializer extends LootItemConditionalFunction.Serializer<ApplyBonusCount> {
-        public void serialize(JsonObject jsonObject, ApplyBonusCount applyBonusCount, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, (LootItemConditionalFunction)applyBonusCount, jsonSerializationContext);
-            jsonObject.addProperty("enchantment", Registry.ENCHANTMENT.getKey(applyBonusCount.enchantment).toString());
-            jsonObject.addProperty("formula", applyBonusCount.formula.getType().toString());
-            JsonObject jsonObject2 = new JsonObject();
-            applyBonusCount.formula.serializeParams(jsonObject2, jsonSerializationContext);
-            if (jsonObject2.size() > 0) {
-                jsonObject.add("parameters", jsonObject2);
-            }
+    private interface Formula {
+        int calculateNewCount(Random var1, int var2, int var3);
 
-        }
+        void serializeParams(JsonObject var1, JsonSerializationContext var2);
 
-        public ApplyBonusCount deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
-            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "enchantment"));
-            Enchantment enchantment = (Enchantment)Registry.ENCHANTMENT.getOptional(resourceLocation).orElseThrow(() -> {
-                return new JsonParseException("Invalid enchantment id: " + resourceLocation);
-            });
-            ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "formula"));
-            FormulaDeserializer formulaDeserializer = (FormulaDeserializer)ApplyBonusCount.FORMULAS.get(resourceLocation2);
-            if (formulaDeserializer == null) {
-                throw new JsonParseException("Invalid formula id: " + resourceLocation2);
-            } else {
-                Formula formula2;
-                if (jsonObject.has("parameters")) {
-                    formula2 = formulaDeserializer.deserialize(GsonHelper.getAsJsonObject(jsonObject, "parameters"), jsonDeserializationContext);
-                } else {
-                    formula2 = formulaDeserializer.deserialize(new JsonObject(), jsonDeserializationContext);
-                }
-
-                return new ApplyBonusCount(lootItemConditions, enchantment, formula2);
-            }
-        }
-    }
-
-    static final class OreDrops implements Formula {
-        public static final ResourceLocation TYPE = new ResourceLocation("ore_drops");
-
-        private OreDrops() {
-        }
-
-        public int calculateNewCount(Random random, int i, int j) {
-            if (j > 0) {
-                int k = random.nextInt(j + 2) - 1;
-                if (k < 0) {
-                    k = 0;
-                }
-
-                return i * (k + 1);
-            } else {
-                return i;
-            }
-        }
-
-        public void serializeParams(JsonObject jsonObject, JsonSerializationContext jsonSerializationContext) {
-        }
-
-        public static Formula deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            return new OreDrops();
-        }
-
-        public ResourceLocation getType() {
-            return TYPE;
-        }
+        ResourceLocation getType();
     }
 
     static final class UniformBonusCount implements Formula {
@@ -165,6 +107,37 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         public static Formula deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
             int i = GsonHelper.getAsInt(jsonObject, "bonusMultiplier");
             return new UniformBonusCount(i);
+        }
+
+        public ResourceLocation getType() {
+            return TYPE;
+        }
+    }
+
+    private static final class OreDrops implements Formula {
+        public static final ResourceLocation TYPE = new ResourceLocation("ore_drops");
+
+        OreDrops() {
+        }
+
+        public int calculateNewCount(Random random, int i, int j) {
+            if (j > 0) {
+                int k = random.nextInt(j + 2) - 1;
+                if (k < 0) {
+                    k = 0;
+                }
+
+                return i * (k + 1);
+            } else {
+                return i;
+            }
+        }
+
+        public void serializeParams(JsonObject jsonObject, JsonSerializationContext jsonSerializationContext) {
+        }
+
+        public static Formula deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+            return new OreDrops();
         }
 
         public ResourceLocation getType() {
@@ -212,12 +185,39 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         Formula deserialize(JsonObject var1, JsonDeserializationContext var2);
     }
 
-    interface Formula {
-        int calculateNewCount(Random var1, int var2, int var3);
+    public static class Serializer extends LootItemConditionalFunction.Serializer<ApplyBonusCount> {
+        public void serialize(JsonObject jsonObject, ApplyBonusCount applyBonusCount, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, (LootItemConditionalFunction)applyBonusCount, jsonSerializationContext);
+            jsonObject.addProperty("enchantment", Registry.ENCHANTMENT.getKey(applyBonusCount.enchantment).toString());
+            jsonObject.addProperty("formula", applyBonusCount.formula.getType().toString());
+            JsonObject jsonObject2 = new JsonObject();
+            applyBonusCount.formula.serializeParams(jsonObject2, jsonSerializationContext);
+            if (jsonObject2.size() > 0) {
+                jsonObject.add("parameters", jsonObject2);
+            }
 
-        void serializeParams(JsonObject var1, JsonSerializationContext var2);
+        }
 
-        ResourceLocation getType();
+        public ApplyBonusCount deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
+            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "enchantment"));
+            Enchantment enchantment = (Enchantment)Registry.ENCHANTMENT.getOptional(resourceLocation).orElseThrow(() -> {
+                return new JsonParseException("Invalid enchantment id: " + resourceLocation);
+            });
+            ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "formula"));
+            FormulaDeserializer formulaDeserializer = (FormulaDeserializer)ApplyBonusCount.FORMULAS.get(resourceLocation2);
+            if (formulaDeserializer == null) {
+                throw new JsonParseException("Invalid formula id: " + resourceLocation2);
+            } else {
+                Formula formula2;
+                if (jsonObject.has("parameters")) {
+                    formula2 = formulaDeserializer.deserialize(GsonHelper.getAsJsonObject(jsonObject, "parameters"), jsonDeserializationContext);
+                } else {
+                    formula2 = formulaDeserializer.deserialize(new JsonObject(), jsonDeserializationContext);
+                }
+
+                return new ApplyBonusCount(lootItemConditions, enchantment, formula2);
+            }
+        }
     }
 }
 

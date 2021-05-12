@@ -72,22 +72,7 @@ public class ItemPredicateArgument implements ArgumentType<Result> {
         return EXAMPLES;
     }
 
-    static class TagPredicate implements Predicate<ItemStack> {
-        private final Tag<Item> tag;
-        @Nullable
-        private final CompoundTag nbt;
-
-        public TagPredicate(Tag<Item> tag, @Nullable CompoundTag compoundTag) {
-            this.tag = tag;
-            this.nbt = compoundTag;
-        }
-
-        public boolean test(ItemStack itemStack) {
-            return itemStack.is(this.tag) && NbtUtils.compareNbt(this.nbt, itemStack.getTag(), true);
-        }
-    }
-
-    static class ItemPredicate implements Predicate<ItemStack> {
+    private static class ItemPredicate implements Predicate<ItemStack> {
         private final Item item;
         @Nullable
         private final CompoundTag nbt;
@@ -104,6 +89,21 @@ public class ItemPredicateArgument implements ArgumentType<Result> {
 
     public interface Result {
         Predicate<ItemStack> create(CommandContext<CommandSourceStack> var1) throws CommandSyntaxException;
+    }
+
+    static class TagPredicate implements Predicate<ItemStack> {
+        private final Tag<Item> tag;
+        @Nullable
+        private final CompoundTag nbt;
+
+        public TagPredicate(Tag<Item> tag, @Nullable CompoundTag compoundTag) {
+            this.tag = tag;
+            this.nbt = compoundTag;
+        }
+
+        public boolean test(ItemStack itemStack) {
+            return itemStack.is(this.tag) && NbtUtils.compareNbt(this.nbt, itemStack.getTag(), true);
+        }
     }
 }
 

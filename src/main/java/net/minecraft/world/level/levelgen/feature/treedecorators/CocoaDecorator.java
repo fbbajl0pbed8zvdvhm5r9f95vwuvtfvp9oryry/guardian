@@ -41,7 +41,7 @@ public class CocoaDecorator extends TreeDecorator {
                         Direction direction2 = direction.getOpposite();
                         BlockPos blockPos2 = blockPos.offset(direction2.getStepX(), 0, direction2.getStepZ());
                         if (Feature.isAir(levelSimulatedReader, blockPos2)) {
-                            biConsumer.accept(blockPos2, ((BlockState)Blocks.COCOA.defaultBlockState().setValue(CocoaBlock.AGE, random.nextInt(3))).setValue(CocoaBlock.FACING, direction));
+                            biConsumer.accept(blockPos2, (BlockState)((BlockState)Blocks.COCOA.defaultBlockState().setValue(CocoaBlock.AGE, random.nextInt(3))).setValue(CocoaBlock.FACING, direction));
                         }
                     }
                 }

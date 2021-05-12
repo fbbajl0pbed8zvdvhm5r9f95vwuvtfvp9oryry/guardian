@@ -3,6 +3,7 @@ package net.minecraft.world.entity.ai.sensing;
 import com.google.common.collect.ImmutableSet;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -28,7 +29,7 @@ public abstract class NearestVisibleLivingEntitySensor extends Sensor<LivingEnti
             Stream var10000 = list.stream().filter((livingEntity2) -> {
                 return this.isMatchingEntity(livingEntity, livingEntity2);
             });
-            livingEntity.getClass();
+            Objects.requireNonNull(livingEntity);
             return var10000.min(Comparator.comparingDouble(livingEntity::distanceToSqr));
         });
     }

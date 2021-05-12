@@ -77,7 +77,7 @@ public class Game implements RunningGame {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Metrics implements PerformanceMetrics {
+    private static class Metrics implements PerformanceMetrics {
         private final int min;
         private final int max;
         private final int average;

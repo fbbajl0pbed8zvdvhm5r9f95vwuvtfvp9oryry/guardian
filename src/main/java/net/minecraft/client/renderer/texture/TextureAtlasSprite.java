@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -29,8 +30,8 @@ public class TextureAtlasSprite implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     private final TextureAtlas atlas;
     private final ResourceLocation name;
-    private final int width;
-    private final int height;
+    final int width;
+    final int height;
     protected final NativeImage[] mainImage;
     @Nullable
     private final AnimatedTexture animatedTexture;
@@ -77,6 +78,7 @@ public class TextureAtlasSprite implements AutoCloseable {
             crashReport = CrashReport.forThrowable(var13, "Applying mipmap");
             crashReportCategory = crashReport.addCategory("Sprite being mipmapped");
             ResourceLocation var10002 = this.name;
+            Objects.requireNonNull(var10002);
             crashReportCategory.setDetail("Sprite name", var10002::toString);
             crashReportCategory.setDetail("Sprite size", () -> {
                 return this.width + " x " + this.height;
@@ -148,7 +150,7 @@ public class TextureAtlasSprite implements AutoCloseable {
         }
     }
 
-    private void upload(int i, int j, NativeImage[] nativeImages) {
+    void upload(int i, int j, NativeImage[] nativeImages) {
         for(int k = 0; k < this.mainImage.length; ++k) {
             nativeImages[k].upload(k, this.x >> k, this.y >> k, i >> k, j >> k, this.width >> k, this.height >> k, this.mainImage.length > 1, false);
         }
@@ -237,7 +239,8 @@ public class TextureAtlasSprite implements AutoCloseable {
     }
 
     public String toString() {
-        return "TextureAtlasSprite{name='" + this.name + '\'' + ", frameCount=" + this.getFrameCount() + ", x=" + this.x + ", y=" + this.y + ", height=" + this.height + ", width=" + this.width + ", u0=" + this.u0 + ", u1=" + this.u1 + ", v0=" + this.v0 + ", v1=" + this.v1 + '}';
+        ResourceLocation var10000 = this.name;
+        return "TextureAtlasSprite{name='" + var10000 + "', frameCount=" + this.getFrameCount() + ", x=" + this.x + ", y=" + this.y + ", height=" + this.height + ", width=" + this.width + ", u0=" + this.u0 + ", u1=" + this.u1 + ", v0=" + this.v0 + ", v1=" + this.v1 + "}";
     }
 
     public boolean isTransparent(int i, int j, int k) {
@@ -280,25 +283,52 @@ public class TextureAtlasSprite implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
+    public static final class Info {
+        final ResourceLocation name;
+        final int width;
+        final int height;
+        final AnimationMetadataSection metadata;
+
+        public Info(ResourceLocation resourceLocation, int i, int j, AnimationMetadataSection animationMetadataSection) {
+            this.name = resourceLocation;
+            this.width = i;
+            this.height = j;
+            this.metadata = animationMetadataSection;
+        }
+
+        public ResourceLocation name() {
+            return this.name;
+        }
+
+        public int width() {
+            return this.width;
+        }
+
+        public int height() {
+            return this.height;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     class AnimatedTexture implements Tickable, AutoCloseable {
-        private int frame;
-        private int subFrame;
-        private final List<FrameInfo> frames;
+        int frame;
+        int subFrame;
+        final List<FrameInfo> frames;
         private final int frameRowSize;
         @Nullable
         private final InterpolationData interpolationData;
 
-        private AnimatedTexture(List<FrameInfo> list, int i, InterpolationData interpolationData) {
+        AnimatedTexture(List<FrameInfo> list, int i, @Nullable InterpolationData interpolationData) {
             this.frames = list;
             this.frameRowSize = i;
             this.interpolationData = interpolationData;
         }
 
-        private int getFrameX(int i) {
+        int getFrameX(int i) {
             return i % this.frameRowSize;
         }
 
-        private int getFrameY(int i) {
+        int getFrameY(int i) {
             return i / this.frameRowSize;
         }
 
@@ -350,21 +380,21 @@ public class TextureAtlasSprite implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    static class FrameInfo {
-        private final int index;
-        private final int time;
+    private static class FrameInfo {
+        final int index;
+        final int time;
 
-        private FrameInfo(int i, int j) {
+        FrameInfo(int i, int j) {
             this.index = i;
             this.time = j;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    final class InterpolationData implements AutoCloseable {
+    private final class InterpolationData implements AutoCloseable {
         private final NativeImage[] activeFrame;
 
-        private InterpolationData(Info info, int i) {
+        InterpolationData(Info info, int i) {
             this.activeFrame = new NativeImage[i + 1];
 
             for(int j = 0; j < this.activeFrame.length; ++j) {
@@ -377,7 +407,7 @@ public class TextureAtlasSprite implements AutoCloseable {
 
         }
 
-        private void uploadInterpolatedFrame(AnimatedTexture animatedTexture) {
+        void uploadInterpolatedFrame(AnimatedTexture animatedTexture) {
             FrameInfo frameInfo = (FrameInfo)animatedTexture.frames.get(animatedTexture.frame);
             double d = 1.0 - (double)animatedTexture.subFrame / (double)frameInfo.time;
             int i = frameInfo.index;
@@ -423,33 +453,6 @@ public class TextureAtlasSprite implements AutoCloseable {
                 }
             }
 
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static final class Info {
-        private final ResourceLocation name;
-        private final int width;
-        private final int height;
-        private final AnimationMetadataSection metadata;
-
-        public Info(ResourceLocation resourceLocation, int i, int j, AnimationMetadataSection animationMetadataSection) {
-            this.name = resourceLocation;
-            this.width = i;
-            this.height = j;
-            this.metadata = animationMetadataSection;
-        }
-
-        public ResourceLocation name() {
-            return this.name;
-        }
-
-        public int width() {
-            return this.width;
-        }
-
-        public int height() {
-            return this.height;
         }
     }
 }

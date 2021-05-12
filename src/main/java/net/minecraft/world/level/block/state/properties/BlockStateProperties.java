@@ -92,6 +92,7 @@ public class BlockStateProperties {
     public static final IntegerProperty LEVEL_COMPOSTER;
     public static final IntegerProperty LEVEL_FLOWING;
     public static final IntegerProperty LEVEL_HONEY;
+    public static final int MAX_LEVEL_15 = 15;
     public static final IntegerProperty LEVEL;
     public static final IntegerProperty MOISTURE;
     public static final IntegerProperty NOTE;

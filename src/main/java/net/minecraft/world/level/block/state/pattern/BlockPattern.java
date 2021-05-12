@@ -65,7 +65,7 @@ public class BlockPattern {
         for(int i = 0; i < this.width; ++i) {
             for(int j = 0; j < this.height; ++j) {
                 for(int k = 0; k < this.depth; ++k) {
-                    if (!this.pattern[k][j][i].test(loadingCache.getUnchecked(translateAndRotate(blockPos, direction, direction2, i, j, k)))) {
+                    if (!this.pattern[k][j][i].test((BlockInWorld)loadingCache.getUnchecked(translateAndRotate(blockPos, direction, direction2, i, j, k)))) {
                         return null;
                     }
                 }
@@ -173,7 +173,7 @@ public class BlockPattern {
         }
     }
 
-    static class BlockCacheLoader extends CacheLoader<BlockPos, BlockInWorld> {
+    private static class BlockCacheLoader extends CacheLoader<BlockPos, BlockInWorld> {
         private final LevelReader level;
         private final boolean loadChunks;
 

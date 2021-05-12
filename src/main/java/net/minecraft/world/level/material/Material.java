@@ -183,7 +183,7 @@ public final class Material {
             return this;
         }
 
-        private Builder notSolidBlocking() {
+        Builder notSolidBlocking() {
             this.solidBlocking = false;
             return this;
         }

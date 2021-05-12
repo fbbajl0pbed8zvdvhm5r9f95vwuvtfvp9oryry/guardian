@@ -46,24 +46,26 @@ public class MetricsPersister {
     public Path saveReports(List<SamplerCategory> list, List<FpsSpikeRecording> list2, ContinuousProfiler continuousProfiler) {
         try {
             Files.createDirectories(PROFILING_RESULTS_DIR);
-        } catch (IOException var20) {
-            throw new UncheckedIOException(var20);
+        } catch (IOException var11) {
+            throw new UncheckedIOException(var11);
         }
 
-        Path path = PROFILING_RESULTS_DIR.resolve((new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date()) + ".tmp");
+        Path var10000 = PROFILING_RESULTS_DIR;
+        SimpleDateFormat var10001 = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
+        Date var10002 = new Date();
+        Path path = var10000.resolve(var10001.format(var10002) + ".tmp");
 
         try {
             FileSystem fileSystem = ZIP_FILE_SYSTEM_PROVIDER.newFileSystem(path, ImmutableMap.of("create", "true"));
-            Throwable var6 = null;
 
             try {
                 Files.createDirectories(PROFILING_RESULTS_DIR);
                 Path path2 = fileSystem.getPath("/");
                 Path path3 = path2.resolve("metrics");
-                Iterator var9 = list.iterator();
+                Iterator var8 = list.iterator();
 
-                while(var9.hasNext()) {
-                    SamplerCategory samplerCategory = (SamplerCategory)var9.next();
+                while(var8.hasNext()) {
+                    SamplerCategory samplerCategory = (SamplerCategory)var8.next();
                     this.saveMetrics(samplerCategory, path3);
                 }
 
@@ -72,27 +74,26 @@ public class MetricsPersister {
                 }
 
                 this.saveProfilingTaskExecutionResult(continuousProfiler, path2);
-                return this.renameZipFile(path);
-            } catch (Throwable var21) {
-                var6 = var21;
-                throw var21;
-            } finally {
+            } catch (Throwable var12) {
                 if (fileSystem != null) {
-                    if (var6 != null) {
-                        try {
-                            fileSystem.close();
-                        } catch (Throwable var19) {
-                            var6.addSuppressed(var19);
-                        }
-                    } else {
+                    try {
                         fileSystem.close();
+                    } catch (Throwable var10) {
+                        var12.addSuppressed(var10);
                     }
                 }
 
+                throw var12;
             }
-        } catch (IOException var23) {
-            throw new UncheckedIOException(var23);
+
+            if (fileSystem != null) {
+                fileSystem.close();
+            }
+        } catch (IOException var13) {
+            throw new UncheckedIOException(var13);
         }
+
+        return this.renameZipFile(path);
     }
 
     private void saveMetrics(SamplerCategory samplerCategory, Path path) {
@@ -158,7 +159,8 @@ public class MetricsPersister {
 
     private Path renameZipFile(Path path) {
         try {
-            return Files.move(path, path.resolveSibling(StringUtils.substringBefore(path.getFileName().toString(), ".tmp") + ".zip"));
+            String var10002 = path.getFileName().toString();
+            return Files.move(path, path.resolveSibling(StringUtils.substringBefore(var10002, ".tmp") + ".zip"));
         } catch (IOException var3) {
             throw new UncheckedIOException(var3);
         }

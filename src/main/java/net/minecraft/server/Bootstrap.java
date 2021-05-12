@@ -88,7 +88,8 @@ public class Bootstrap {
         checkTranslations(Registry.ENCHANTMENT, Enchantment::getDescriptionId, set);
         checkTranslations(Registry.BLOCK, Block::getDescriptionId, set);
         checkTranslations(Registry.CUSTOM_STAT, (resourceLocation) -> {
-            return "stat." + resourceLocation.toString().replace(':', '.');
+            String var10000 = resourceLocation.toString();
+            return "stat." + var10000.replace(':', '.');
         }, set);
         checkGameruleTranslations(set);
         return set;

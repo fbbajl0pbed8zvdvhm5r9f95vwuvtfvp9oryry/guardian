@@ -739,8 +739,7 @@ public abstract class Mob extends LivingEntity {
         double d = entity.getX() - this.getX();
         double e = entity.getZ() - this.getZ();
         double i;
-        if (entity instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity)entity;
+        if (entity instanceof LivingEntity livingEntity) {
             i = livingEntity.getEyeY() - this.getEyeY();
         } else {
             i = (entity.getBoundingBox().minY + entity.getBoundingBox().maxY) / 2.0 - this.getEyeY();

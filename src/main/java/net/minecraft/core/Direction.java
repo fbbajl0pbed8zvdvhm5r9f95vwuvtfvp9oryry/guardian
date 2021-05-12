@@ -435,68 +435,6 @@ public enum Direction implements StringRepresentable {
         return (float)this.normal.getX() * h + (float)this.normal.getZ() * i > 0.0F;
     }
 
-    public static enum Plane implements Iterable<Direction>, Predicate<Direction> {
-        HORIZONTAL(new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}, new Axis[]{Direction.Axis.X, Direction.Axis.Z}),
-        VERTICAL(new Direction[]{Direction.UP, Direction.DOWN}, new Axis[]{Direction.Axis.Y});
-
-        private final Direction[] faces;
-        private final Axis[] axis;
-
-        private Plane(Direction[] directions, Axis[] axiss) {
-            this.faces = directions;
-            this.axis = axiss;
-        }
-
-        public Direction getRandomDirection(Random random) {
-            return (Direction)Util.getRandom((Object[])this.faces, random);
-        }
-
-        public Axis getRandomAxis(Random random) {
-            return (Axis)Util.getRandom((Object[])this.axis, random);
-        }
-
-        public boolean test(@Nullable Direction direction) {
-            return direction != null && direction.getAxis().getPlane() == this;
-        }
-
-        public Iterator<Direction> iterator() {
-            return Iterators.forArray(this.faces);
-        }
-
-        public Stream<Direction> stream() {
-            return Arrays.stream(this.faces);
-        }
-    }
-
-    public static enum AxisDirection {
-        POSITIVE(1, "Towards positive"),
-        NEGATIVE(-1, "Towards negative");
-
-        private final int step;
-        private final String name;
-
-        private AxisDirection(int i, String string) {
-            this.step = i;
-            this.name = string;
-        }
-
-        public int getStep() {
-            return this.step;
-        }
-
-        public String getName() {
-            return this.name;
-        }
-
-        public String toString() {
-            return this.name;
-        }
-
-        public AxisDirection opposite() {
-            return this == POSITIVE ? NEGATIVE : POSITIVE;
-        }
-    }
-
     public static enum Axis implements StringRepresentable, Predicate<Direction> {
         X("x") {
             public int choose(int i, int j, int k) {
@@ -533,7 +471,7 @@ public enum Direction implements StringRepresentable {
         }));
         private final String name;
 
-        private Axis(String string) {
+        Axis(String string) {
             this.name = string;
         }
 
@@ -585,6 +523,68 @@ public enum Direction implements StringRepresentable {
         public abstract int choose(int var1, int var2, int var3);
 
         public abstract double choose(double var1, double var3, double var5);
+    }
+
+    public static enum AxisDirection {
+        POSITIVE(1, "Towards positive"),
+        NEGATIVE(-1, "Towards negative");
+
+        private final int step;
+        private final String name;
+
+        private AxisDirection(int i, String string) {
+            this.step = i;
+            this.name = string;
+        }
+
+        public int getStep() {
+            return this.step;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public String toString() {
+            return this.name;
+        }
+
+        public AxisDirection opposite() {
+            return this == POSITIVE ? NEGATIVE : POSITIVE;
+        }
+    }
+
+    public static enum Plane implements Iterable<Direction>, Predicate<Direction> {
+        HORIZONTAL(new Direction[]{Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}, new Axis[]{Direction.Axis.X, Direction.Axis.Z}),
+        VERTICAL(new Direction[]{Direction.UP, Direction.DOWN}, new Axis[]{Direction.Axis.Y});
+
+        private final Direction[] faces;
+        private final Axis[] axis;
+
+        private Plane(Direction[] directions, Axis[] axiss) {
+            this.faces = directions;
+            this.axis = axiss;
+        }
+
+        public Direction getRandomDirection(Random random) {
+            return (Direction)Util.getRandom((Object[])this.faces, random);
+        }
+
+        public Axis getRandomAxis(Random random) {
+            return (Axis)Util.getRandom((Object[])this.axis, random);
+        }
+
+        public boolean test(@Nullable Direction direction) {
+            return direction != null && direction.getAxis().getPlane() == this;
+        }
+
+        public Iterator<Direction> iterator() {
+            return Iterators.forArray(this.faces);
+        }
+
+        public Stream<Direction> stream() {
+            return Arrays.stream(this.faces);
+        }
     }
 }
 

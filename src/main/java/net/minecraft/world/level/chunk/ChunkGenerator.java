@@ -6,6 +6,7 @@ import java.util.BitSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Objects;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -105,7 +106,11 @@ public abstract class ChunkGenerator {
                     double e = (double)(4 * i + i * m * 6) + (random.nextDouble() - 0.5) * (double)i * 2.5;
                     int o = (int)Math.round(Math.cos(d) * e);
                     int p = (int)Math.round(Math.sin(d) * e);
-                    BlockPos blockPos = this.biomeSource.findBiomeHorizontal(SectionPos.sectionToBlockCoord(o, 8), 0, SectionPos.sectionToBlockCoord(p, 8), 112, list::contains, random);
+                    BiomeSource var10000 = this.biomeSource;
+                    int var10001 = SectionPos.sectionToBlockCoord(o, 8);
+                    int var10003 = SectionPos.sectionToBlockCoord(p, 8);
+                    Objects.requireNonNull(list);
+                    BlockPos blockPos = var10000.findBiomeHorizontal(var10001, 0, var10003, 112, list::contains, random);
                     if (blockPos != null) {
                         o = SectionPos.blockToSectionCoord(blockPos.getX());
                         p = SectionPos.blockToSectionCoord(blockPos.getZ());
@@ -157,6 +162,7 @@ public abstract class ChunkGenerator {
                     ConfiguredWorldCarver<?> configuredWorldCarver = (ConfiguredWorldCarver)((Supplier)listIterator.next()).get();
                     worldgenRandom.setLargeFeatureSeed(l + (long)m, chunkPos2.x, chunkPos2.z);
                     if (configuredWorldCarver.isStartChunk(worldgenRandom)) {
+                        Objects.requireNonNull(biomeManager2);
                         configuredWorldCarver.carve(carvingContext, chunkAccess, biomeManager2::getBiome, worldgenRandom, aquifer, chunkPos2, bitSet);
                     }
                 }

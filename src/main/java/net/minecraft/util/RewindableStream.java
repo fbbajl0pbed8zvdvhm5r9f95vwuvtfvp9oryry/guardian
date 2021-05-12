@@ -2,6 +2,7 @@ package net.minecraft.util;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Objects;
 import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.function.Consumer;
@@ -9,8 +10,8 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 public class RewindableStream<T> {
-    private final List<T> cache = Lists.newArrayList();
-    private final Spliterator<T> source;
+    final List<T> cache = Lists.newArrayList();
+    final Spliterator<T> source;
 
     public RewindableStream(Stream<T> stream) {
         this.source = stream.spliterator();
@@ -25,7 +26,7 @@ public class RewindableStream<T> {
                     if (this.index >= RewindableStream.this.cache.size()) {
                         Spliterator var10000 = RewindableStream.this.source;
                         List var10001 = RewindableStream.this.cache;
-                        var10001.getClass();
+                        Objects.requireNonNull(var10001);
                         if (var10000.tryAdvance(var10001::add)) {
                             continue;
                         }

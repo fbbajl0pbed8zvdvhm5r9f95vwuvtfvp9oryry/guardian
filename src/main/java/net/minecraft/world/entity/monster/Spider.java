@@ -172,17 +172,6 @@ public class Spider extends Monster {
         DATA_FLAGS_ID = SynchedEntityData.defineId(Spider.class, EntityDataSerializers.BYTE);
     }
 
-    static class SpiderTargetGoal<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
-        public SpiderTargetGoal(Spider spider, Class<T> class_) {
-            super(spider, class_, true);
-        }
-
-        public boolean canUse() {
-            float f = this.mob.getBrightness();
-            return f >= 0.5F ? false : super.canUse();
-        }
-    }
-
     static class SpiderAttackGoal extends MeleeAttackGoal {
         public SpiderAttackGoal(Spider spider) {
             super(spider, 1.0, true);
@@ -204,6 +193,17 @@ public class Spider extends Monster {
 
         protected double getAttackReachSqr(LivingEntity livingEntity) {
             return (double)(4.0F + livingEntity.getBbWidth());
+        }
+    }
+
+    static class SpiderTargetGoal<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
+        public SpiderTargetGoal(Spider spider, Class<T> class_) {
+            super(spider, class_, true);
+        }
+
+        public boolean canUse() {
+            float f = this.mob.getBrightness();
+            return f >= 0.5F ? false : super.canUse();
         }
     }
 

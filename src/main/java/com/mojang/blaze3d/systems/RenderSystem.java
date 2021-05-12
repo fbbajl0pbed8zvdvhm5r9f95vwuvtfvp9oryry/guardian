@@ -14,6 +14,7 @@ import com.mojang.math.Vector3f;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -39,7 +40,7 @@ import org.lwjgl.glfw.GLFWErrorCallbackI;
 @Environment(EnvType.CLIENT)
 @DontObfuscate
 public class RenderSystem {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final ConcurrentLinkedQueue<RenderCall> recordingQueue = Queues.newConcurrentLinkedQueue();
     private static final Tesselator RENDER_THREAD_TESSELATOR = new Tesselator();
     private static final int MINIMUM_ATLAS_TEXTURE_SIZE = 1024;
@@ -925,14 +926,14 @@ public class RenderSystem {
         private VertexFormat.IndexType type;
         private int indexCount;
 
-        private AutoStorageIndexBuffer(int i, int j, IndexGenerator indexGenerator) {
+        AutoStorageIndexBuffer(int i, int j, IndexGenerator indexGenerator) {
             this.type = VertexFormat.IndexType.BYTE;
             this.vertexStride = i;
             this.indexStride = j;
             this.generator = indexGenerator;
         }
 
-        private void ensureStorage(int i) {
+        void ensureStorage(int i) {
             if (i > this.indexCount) {
                 RenderSystem.LOGGER.debug((String)"Growing IndexBuffer: Old limit {}, new limit {}.", (Object)this.indexCount, (Object)i);
                 if (this.name == 0) {
@@ -974,6 +975,7 @@ public class RenderSystem {
                     };
                 case INT:
                 default:
+                    Objects.requireNonNull(byteBuffer);
                     return byteBuffer::putInt;
             }
         }

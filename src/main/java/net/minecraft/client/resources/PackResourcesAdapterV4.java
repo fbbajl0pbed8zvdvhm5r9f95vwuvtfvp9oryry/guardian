@@ -101,61 +101,64 @@ public class PackResourcesAdapterV4 implements PackResources {
                         return inputStream2;
                     }
                 } else {
-                    if (!"textures/entity/enderdragon/dragon.png".equals(string) && !"textures/entity/enderdragon/dragon_exploding.png".equals(string)) {
-                        if (!"textures/entity/conduit/closed_eye.png".equals(string) && !"textures/entity/conduit/open_eye.png".equals(string)) {
-                            Pair<ChestType, ResourceLocation> pair = (Pair)CHESTS.get(string);
-                            if (pair != null) {
-                                ChestType chestType = (ChestType)pair.getFirst();
-                                InputStream inputStream3 = this.pack.getResource(packType, (ResourceLocation)pair.getSecond());
-                                if (chestType == ChestType.SINGLE) {
-                                    return fixSingleChest(inputStream3);
+                    if ("textures/entity/enderdragon/dragon.png".equals(string) || "textures/entity/enderdragon/dragon_exploding.png".equals(string)) {
+                        NativeImage nativeImage = NativeImage.read(this.pack.getResource(packType, resourceLocation));
+
+                        ByteArrayInputStream var14;
+                        try {
+                            int i = nativeImage.getWidth() / 256;
+                            int j = 88 * i;
+
+                            while(true) {
+                                if (j >= 200 * i) {
+                                    var14 = new ByteArrayInputStream(nativeImage.asByteArray());
+                                    break;
                                 }
 
-                                if (chestType == ChestType.LEFT) {
-                                    return fixLeftChest(inputStream3);
+                                for(int k = 56 * i; k < 112 * i; ++k) {
+                                    nativeImage.setPixelRGBA(k, j, 0);
                                 }
 
-                                if (chestType == ChestType.RIGHT) {
-                                    return fixRightChest(inputStream3);
+                                ++j;
+                            }
+                        } catch (Throwable var9) {
+                            if (nativeImage != null) {
+                                try {
+                                    nativeImage.close();
+                                } catch (Throwable var8) {
+                                    var9.addSuppressed(var8);
                                 }
                             }
 
-                            return this.pack.getResource(packType, resourceLocation);
+                            throw var9;
                         }
 
+                        if (nativeImage != null) {
+                            nativeImage.close();
+                        }
+
+                        return var14;
+                    }
+
+                    if ("textures/entity/conduit/closed_eye.png".equals(string) || "textures/entity/conduit/open_eye.png".equals(string)) {
                         return fixConduitEyeTexture(this.pack.getResource(packType, resourceLocation));
                     }
 
-                    NativeImage nativeImage = NativeImage.read(this.pack.getResource(packType, resourceLocation));
-                    Throwable var5 = null;
-
-                    try {
-                        int i = nativeImage.getWidth() / 256;
-
-                        for(int j = 88 * i; j < 200 * i; ++j) {
-                            for(int k = 56 * i; k < 112 * i; ++k) {
-                                nativeImage.setPixelRGBA(k, j, 0);
-                            }
+                    Pair<ChestType, ResourceLocation> pair = (Pair)CHESTS.get(string);
+                    if (pair != null) {
+                        ChestType chestType = (ChestType)pair.getFirst();
+                        InputStream inputStream3 = this.pack.getResource(packType, (ResourceLocation)pair.getSecond());
+                        if (chestType == ChestType.SINGLE) {
+                            return fixSingleChest(inputStream3);
                         }
 
-                        ByteArrayInputStream var22 = new ByteArrayInputStream(nativeImage.asByteArray());
-                        return var22;
-                    } catch (Throwable var16) {
-                        var5 = var16;
-                        throw var16;
-                    } finally {
-                        if (nativeImage != null) {
-                            if (var5 != null) {
-                                try {
-                                    nativeImage.close();
-                                } catch (Throwable var15) {
-                                    var5.addSuppressed(var15);
-                                }
-                            } else {
-                                nativeImage.close();
-                            }
+                        if (chestType == ChestType.LEFT) {
+                            return fixLeftChest(inputStream3);
                         }
 
+                        if (chestType == ChestType.RIGHT) {
+                            return fixRightChest(inputStream3);
+                        }
                     }
                 }
 
@@ -167,151 +170,149 @@ public class PackResourcesAdapterV4 implements PackResources {
     @Nullable
     public static InputStream fixPattern(InputStream inputStream, InputStream inputStream2, int i, int j, int k, int l, int m) throws IOException {
         NativeImage nativeImage = NativeImage.read(inputStream);
-        Throwable var8 = null;
 
-        try {
-            NativeImage nativeImage2 = NativeImage.read(inputStream2);
-            Throwable var10 = null;
-
+        ByteArrayInputStream var23;
+        label105: {
             try {
-                int n = nativeImage.getWidth();
-                int o = nativeImage.getHeight();
-                if (n != nativeImage2.getWidth() || o != nativeImage2.getHeight()) {
-                    return null;
-                } else {
-                    NativeImage nativeImage3 = new NativeImage(n, o, true);
-                    Throwable var14 = null;
+                NativeImage nativeImage2;
+                label107: {
+                    nativeImage2 = NativeImage.read(inputStream2);
 
                     try {
-                        int p = n / i;
-
-                        for(int q = k * p; q < m * p; ++q) {
-                            for(int r = j * p; r < l * p; ++r) {
-                                int s = NativeImage.getR(nativeImage2.getPixelRGBA(r, q));
-                                int t = nativeImage.getPixelRGBA(r, q);
-                                nativeImage3.setPixelRGBA(r, q, NativeImage.combine(s, NativeImage.getB(t), NativeImage.getG(t), NativeImage.getR(t)));
-                            }
+                        int n = nativeImage.getWidth();
+                        int o = nativeImage.getHeight();
+                        if (n != nativeImage2.getWidth() || o != nativeImage2.getHeight()) {
+                            break label107;
                         }
 
-                        ByteArrayInputStream var71 = new ByteArrayInputStream(nativeImage3.asByteArray());
-                        return var71;
-                    } catch (Throwable var65) {
-                        var14 = var65;
-                        throw var65;
-                    } finally {
-                        if (nativeImage3 != null) {
-                            if (var14 != null) {
-                                try {
-                                    nativeImage3.close();
-                                } catch (Throwable var64) {
-                                    var14.addSuppressed(var64);
-                                }
-                            } else {
-                                nativeImage3.close();
-                            }
-                        }
+                        NativeImage nativeImage3 = new NativeImage(n, o, true);
 
-                    }
-                }
-            } catch (Throwable var67) {
-                var10 = var67;
-                throw var67;
-            } finally {
-                if (nativeImage2 != null) {
-                    if (var10 != null) {
                         try {
-                            nativeImage2.close();
-                        } catch (Throwable var63) {
-                            var10.addSuppressed(var63);
+                            int p = n / i;
+                            int q = k * p;
+
+                            while(true) {
+                                if (q >= m * p) {
+                                    var23 = new ByteArrayInputStream(nativeImage3.asByteArray());
+                                    break;
+                                }
+
+                                for(int r = j * p; r < l * p; ++r) {
+                                    int s = NativeImage.getR(nativeImage2.getPixelRGBA(r, q));
+                                    int t = nativeImage.getPixelRGBA(r, q);
+                                    nativeImage3.setPixelRGBA(r, q, NativeImage.combine(s, NativeImage.getB(t), NativeImage.getG(t), NativeImage.getR(t)));
+                                }
+
+                                ++q;
+                            }
+                        } catch (Throwable var20) {
+                            try {
+                                nativeImage3.close();
+                            } catch (Throwable var19) {
+                                var20.addSuppressed(var19);
+                            }
+
+                            throw var20;
                         }
-                    } else {
+
+                        nativeImage3.close();
+                    } catch (Throwable var21) {
+                        if (nativeImage2 != null) {
+                            try {
+                                nativeImage2.close();
+                            } catch (Throwable var18) {
+                                var21.addSuppressed(var18);
+                            }
+                        }
+
+                        throw var21;
+                    }
+
+                    if (nativeImage2 != null) {
                         nativeImage2.close();
                     }
+                    break label105;
                 }
 
-            }
-        } catch (Throwable var69) {
-            var8 = var69;
-            throw var69;
-        } finally {
-            if (nativeImage != null) {
-                if (var8 != null) {
+                if (nativeImage2 != null) {
+                    nativeImage2.close();
+                }
+            } catch (Throwable var22) {
+                if (nativeImage != null) {
                     try {
                         nativeImage.close();
-                    } catch (Throwable var62) {
-                        var8.addSuppressed(var62);
+                    } catch (Throwable var17) {
+                        var22.addSuppressed(var17);
                     }
-                } else {
-                    nativeImage.close();
                 }
+
+                throw var22;
             }
 
+            if (nativeImage != null) {
+                nativeImage.close();
+            }
+
+            return null;
         }
+
+        if (nativeImage != null) {
+            nativeImage.close();
+        }
+
+        return var23;
     }
 
     public static InputStream fixConduitEyeTexture(InputStream inputStream) throws IOException {
         NativeImage nativeImage = NativeImage.read(inputStream);
-        Throwable var2 = null;
 
-        Object var7;
+        ByteArrayInputStream var5;
         try {
             int i = nativeImage.getWidth();
             int j = nativeImage.getHeight();
             NativeImage nativeImage2 = new NativeImage(2 * i, 2 * j, true);
-            Throwable var6 = null;
 
             try {
                 copyRect(nativeImage, nativeImage2, 0, 0, 0, 0, i, j, 1, false, false);
-                var7 = new ByteArrayInputStream(nativeImage2.asByteArray());
-            } catch (Throwable var30) {
-                var7 = var30;
-                var6 = var30;
-                throw var30;
-            } finally {
-                if (nativeImage2 != null) {
-                    if (var6 != null) {
-                        try {
-                            nativeImage2.close();
-                        } catch (Throwable var29) {
-                            var6.addSuppressed(var29);
-                        }
-                    } else {
-                        nativeImage2.close();
-                    }
+                var5 = new ByteArrayInputStream(nativeImage2.asByteArray());
+            } catch (Throwable var9) {
+                try {
+                    nativeImage2.close();
+                } catch (Throwable var8) {
+                    var9.addSuppressed(var8);
                 }
 
+                throw var9;
             }
-        } catch (Throwable var32) {
-            var2 = var32;
-            throw var32;
-        } finally {
+
+            nativeImage2.close();
+        } catch (Throwable var10) {
             if (nativeImage != null) {
-                if (var2 != null) {
-                    try {
-                        nativeImage.close();
-                    } catch (Throwable var28) {
-                        var2.addSuppressed(var28);
-                    }
-                } else {
+                try {
                     nativeImage.close();
+                } catch (Throwable var7) {
+                    var10.addSuppressed(var7);
                 }
             }
 
+            throw var10;
         }
 
-        return (InputStream)var7;
+        if (nativeImage != null) {
+            nativeImage.close();
+        }
+
+        return var5;
     }
 
     public static InputStream fixLeftChest(InputStream inputStream) throws IOException {
         NativeImage nativeImage = NativeImage.read(inputStream);
-        Throwable var2 = null;
 
-        ByteArrayInputStream var8;
+        ByteArrayInputStream var6;
         try {
             int i = nativeImage.getWidth();
             int j = nativeImage.getHeight();
             NativeImage nativeImage2 = new NativeImage(i / 2, j, true);
-            Throwable var6 = null;
 
             try {
                 int k = j / 64;
@@ -330,55 +331,45 @@ public class PackResourcesAdapterV4 implements PackResources {
                 copyRect(nativeImage, nativeImage2, 2, 1, 3, 1, 1, 4, k, true, true);
                 copyRect(nativeImage, nativeImage2, 3, 1, 2, 1, 1, 4, k, true, true);
                 copyRect(nativeImage, nativeImage2, 4, 1, 1, 1, 1, 4, k, true, true);
-                var8 = new ByteArrayInputStream(nativeImage2.asByteArray());
-            } catch (Throwable var31) {
-                var6 = var31;
-                throw var31;
-            } finally {
-                if (nativeImage2 != null) {
-                    if (var6 != null) {
-                        try {
-                            nativeImage2.close();
-                        } catch (Throwable var30) {
-                            var6.addSuppressed(var30);
-                        }
-                    } else {
-                        nativeImage2.close();
-                    }
+                var6 = new ByteArrayInputStream(nativeImage2.asByteArray());
+            } catch (Throwable var9) {
+                try {
+                    nativeImage2.close();
+                } catch (Throwable var8) {
+                    var9.addSuppressed(var8);
                 }
 
+                throw var9;
             }
-        } catch (Throwable var33) {
-            var2 = var33;
-            throw var33;
-        } finally {
+
+            nativeImage2.close();
+        } catch (Throwable var10) {
             if (nativeImage != null) {
-                if (var2 != null) {
-                    try {
-                        nativeImage.close();
-                    } catch (Throwable var29) {
-                        var2.addSuppressed(var29);
-                    }
-                } else {
+                try {
                     nativeImage.close();
+                } catch (Throwable var7) {
+                    var10.addSuppressed(var7);
                 }
             }
 
+            throw var10;
         }
 
-        return var8;
+        if (nativeImage != null) {
+            nativeImage.close();
+        }
+
+        return var6;
     }
 
     public static InputStream fixRightChest(InputStream inputStream) throws IOException {
         NativeImage nativeImage = NativeImage.read(inputStream);
-        Throwable var2 = null;
 
-        ByteArrayInputStream var8;
+        ByteArrayInputStream var6;
         try {
             int i = nativeImage.getWidth();
             int j = nativeImage.getHeight();
             NativeImage nativeImage2 = new NativeImage(i / 2, j, true);
-            Throwable var6 = null;
 
             try {
                 int k = j / 64;
@@ -397,55 +388,45 @@ public class PackResourcesAdapterV4 implements PackResources {
                 copyRect(nativeImage, nativeImage2, 0, 1, 0, 1, 1, 4, k, true, true);
                 copyRect(nativeImage, nativeImage2, 1, 1, 3, 1, 1, 4, k, true, true);
                 copyRect(nativeImage, nativeImage2, 5, 1, 1, 1, 1, 4, k, true, true);
-                var8 = new ByteArrayInputStream(nativeImage2.asByteArray());
-            } catch (Throwable var31) {
-                var6 = var31;
-                throw var31;
-            } finally {
-                if (nativeImage2 != null) {
-                    if (var6 != null) {
-                        try {
-                            nativeImage2.close();
-                        } catch (Throwable var30) {
-                            var6.addSuppressed(var30);
-                        }
-                    } else {
-                        nativeImage2.close();
-                    }
+                var6 = new ByteArrayInputStream(nativeImage2.asByteArray());
+            } catch (Throwable var9) {
+                try {
+                    nativeImage2.close();
+                } catch (Throwable var8) {
+                    var9.addSuppressed(var8);
                 }
 
+                throw var9;
             }
-        } catch (Throwable var33) {
-            var2 = var33;
-            throw var33;
-        } finally {
+
+            nativeImage2.close();
+        } catch (Throwable var10) {
             if (nativeImage != null) {
-                if (var2 != null) {
-                    try {
-                        nativeImage.close();
-                    } catch (Throwable var29) {
-                        var2.addSuppressed(var29);
-                    }
-                } else {
+                try {
                     nativeImage.close();
+                } catch (Throwable var7) {
+                    var10.addSuppressed(var7);
                 }
             }
 
+            throw var10;
         }
 
-        return var8;
+        if (nativeImage != null) {
+            nativeImage.close();
+        }
+
+        return var6;
     }
 
     public static InputStream fixSingleChest(InputStream inputStream) throws IOException {
         NativeImage nativeImage = NativeImage.read(inputStream);
-        Throwable var2 = null;
 
-        ByteArrayInputStream var8;
+        ByteArrayInputStream var6;
         try {
             int i = nativeImage.getWidth();
             int j = nativeImage.getHeight();
             NativeImage nativeImage2 = new NativeImage(i, j, true);
-            Throwable var6 = null;
 
             try {
                 int k = j / 64;
@@ -467,43 +448,35 @@ public class PackResourcesAdapterV4 implements PackResources {
                 copyRect(nativeImage, nativeImage2, 1, 1, 4, 1, 2, 4, k, true, true);
                 copyRect(nativeImage, nativeImage2, 3, 1, 3, 1, 1, 4, k, true, true);
                 copyRect(nativeImage, nativeImage2, 4, 1, 1, 1, 2, 4, k, true, true);
-                var8 = new ByteArrayInputStream(nativeImage2.asByteArray());
-            } catch (Throwable var31) {
-                var6 = var31;
-                throw var31;
-            } finally {
-                if (nativeImage2 != null) {
-                    if (var6 != null) {
-                        try {
-                            nativeImage2.close();
-                        } catch (Throwable var30) {
-                            var6.addSuppressed(var30);
-                        }
-                    } else {
-                        nativeImage2.close();
-                    }
+                var6 = new ByteArrayInputStream(nativeImage2.asByteArray());
+            } catch (Throwable var9) {
+                try {
+                    nativeImage2.close();
+                } catch (Throwable var8) {
+                    var9.addSuppressed(var8);
                 }
 
+                throw var9;
             }
-        } catch (Throwable var33) {
-            var2 = var33;
-            throw var33;
-        } finally {
+
+            nativeImage2.close();
+        } catch (Throwable var10) {
             if (nativeImage != null) {
-                if (var2 != null) {
-                    try {
-                        nativeImage.close();
-                    } catch (Throwable var29) {
-                        var2.addSuppressed(var29);
-                    }
-                } else {
+                try {
                     nativeImage.close();
+                } catch (Throwable var7) {
+                    var10.addSuppressed(var7);
                 }
             }
 
+            throw var10;
         }
 
-        return var8;
+        if (nativeImage != null) {
+            nativeImage.close();
+        }
+
+        return var6;
     }
 
     public Collection<ResourceLocation> getResources(PackType packType, String string, String string2, int i, Predicate<String> predicate) {

@@ -131,7 +131,7 @@ public class BlockEntityType<T extends BlockEntity> {
 
     public static final class Builder<T extends BlockEntity> {
         private final BlockEntitySupplier<? extends T> factory;
-        private final Set<Block> validBlocks;
+        final Set<Block> validBlocks;
 
         private Builder(BlockEntitySupplier<? extends T> blockEntitySupplier, Set<Block> set) {
             this.factory = blockEntitySupplier;
@@ -148,7 +148,7 @@ public class BlockEntityType<T extends BlockEntity> {
     }
 
     @FunctionalInterface
-    interface BlockEntitySupplier<T extends BlockEntity> {
+    private interface BlockEntitySupplier<T extends BlockEntity> {
         T create(BlockPos var1, BlockState var2);
     }
 }

@@ -24,7 +24,7 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
     protected final int weight;
     protected final int quality;
     protected final LootItemFunction[] functions;
-    private final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
+    final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
     private final LootPoolEntry entry = new EntryBase() {
         public void createItemStack(Consumer<ItemStack> consumer, LootContext lootContext) {
             LootPoolSingletonContainer.this.createItemStack(LootItemFunction.decorate(LootPoolSingletonContainer.this.compositeFunction, consumer, lootContext), lootContext);
@@ -63,6 +63,27 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
         return new DummyBuilder(entryConstructor);
     }
 
+    private static class DummyBuilder extends Builder<DummyBuilder> {
+        private final EntryConstructor constructor;
+
+        public DummyBuilder(EntryConstructor entryConstructor) {
+            this.constructor = entryConstructor;
+        }
+
+        protected DummyBuilder getThis() {
+            return this;
+        }
+
+        public LootPoolEntryContainer build() {
+            return this.constructor.build(this.weight, this.quality, this.getConditions(), this.getFunctions());
+        }
+    }
+
+    @FunctionalInterface
+    protected interface EntryConstructor {
+        LootPoolSingletonContainer build(int var1, int var2, LootItemCondition[] var3, LootItemFunction[] var4);
+    }
+
     public abstract static class Serializer<T extends LootPoolSingletonContainer> extends LootPoolEntryContainer.Serializer<T> {
         public void serializeCustom(JsonObject jsonObject, T lootPoolSingletonContainer, JsonSerializationContext jsonSerializationContext) {
             if (lootPoolSingletonContainer.weight != 1) {
@@ -87,27 +108,6 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
         }
 
         protected abstract T deserialize(JsonObject var1, JsonDeserializationContext var2, int var3, int var4, LootItemCondition[] var5, LootItemFunction[] var6);
-    }
-
-    static class DummyBuilder extends Builder<DummyBuilder> {
-        private final EntryConstructor constructor;
-
-        public DummyBuilder(EntryConstructor entryConstructor) {
-            this.constructor = entryConstructor;
-        }
-
-        protected DummyBuilder getThis() {
-            return this;
-        }
-
-        public LootPoolEntryContainer build() {
-            return this.constructor.build(this.weight, this.quality, this.getConditions(), this.getFunctions());
-        }
-    }
-
-    @FunctionalInterface
-    public interface EntryConstructor {
-        LootPoolSingletonContainer build(int var1, int var2, LootItemCondition[] var3, LootItemFunction[] var4);
     }
 
     public abstract static class Builder<T extends Builder<T>> extends LootPoolEntryContainer.Builder<T> implements FunctionUserBuilder<T> {
@@ -135,10 +135,7 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
         }
     }
 
-    public abstract class EntryBase implements LootPoolEntry {
-        protected EntryBase() {
-        }
-
+    protected abstract class EntryBase implements LootPoolEntry {
         public int getWeight(float f) {
             return Math.max(Mth.floor((float)LootPoolSingletonContainer.this.weight + (float)LootPoolSingletonContainer.this.quality * f), 0);
         }

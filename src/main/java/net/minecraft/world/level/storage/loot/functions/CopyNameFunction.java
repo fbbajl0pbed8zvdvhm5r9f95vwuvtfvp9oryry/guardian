@@ -14,9 +14,9 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class CopyNameFunction extends LootItemConditionalFunction {
-    private final NameSource source;
+    final NameSource source;
 
-    private CopyNameFunction(LootItemCondition[] lootItemConditions, NameSource nameSource) {
+    CopyNameFunction(LootItemCondition[] lootItemConditions, NameSource nameSource) {
         super(lootItemConditions);
         this.source = nameSource;
     }
@@ -31,8 +31,7 @@ public class CopyNameFunction extends LootItemConditionalFunction {
 
     public ItemStack run(ItemStack itemStack, LootContext lootContext) {
         Object object = lootContext.getParamOrNull(this.source.param);
-        if (object instanceof Nameable) {
-            Nameable nameable = (Nameable)object;
+        if (object instanceof Nameable nameable) {
             if (nameable.hasCustomName()) {
                 itemStack.setHoverName(nameable.getDisplayName());
             }
@@ -45,18 +44,6 @@ public class CopyNameFunction extends LootItemConditionalFunction {
         return simpleBuilder((lootItemConditions) -> {
             return new CopyNameFunction(lootItemConditions, nameSource);
         });
-    }
-
-    public static class Serializer extends LootItemConditionalFunction.Serializer<CopyNameFunction> {
-        public void serialize(JsonObject jsonObject, CopyNameFunction copyNameFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, (LootItemConditionalFunction)copyNameFunction, jsonSerializationContext);
-            jsonObject.addProperty("source", copyNameFunction.source.name);
-        }
-
-        public CopyNameFunction deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
-            NameSource nameSource = CopyNameFunction.NameSource.getByName(GsonHelper.getAsString(jsonObject, "source"));
-            return new CopyNameFunction(lootItemConditions, nameSource);
-        }
     }
 
     public static enum NameSource {
@@ -85,6 +72,18 @@ public class CopyNameFunction extends LootItemConditionalFunction {
             }
 
             throw new IllegalArgumentException("Invalid name source " + string);
+        }
+    }
+
+    public static class Serializer extends LootItemConditionalFunction.Serializer<CopyNameFunction> {
+        public void serialize(JsonObject jsonObject, CopyNameFunction copyNameFunction, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, (LootItemConditionalFunction)copyNameFunction, jsonSerializationContext);
+            jsonObject.addProperty("source", copyNameFunction.source.name);
+        }
+
+        public CopyNameFunction deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
+            NameSource nameSource = CopyNameFunction.NameSource.getByName(GsonHelper.getAsString(jsonObject, "source"));
+            return new CopyNameFunction(lootItemConditions, nameSource);
         }
     }
 }

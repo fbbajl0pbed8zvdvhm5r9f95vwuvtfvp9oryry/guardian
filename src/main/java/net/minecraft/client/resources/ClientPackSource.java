@@ -207,29 +207,21 @@ public class ClientPackSource implements RepositorySource {
     private boolean checkHash(String string, File file) {
         try {
             FileInputStream fileInputStream = new FileInputStream(file);
-            Throwable var5 = null;
 
             String string3;
             try {
                 string3 = DigestUtils.sha1Hex((InputStream)fileInputStream);
-            } catch (Throwable var15) {
-                var5 = var15;
-                throw var15;
-            } finally {
-                if (fileInputStream != null) {
-                    if (var5 != null) {
-                        try {
-                            fileInputStream.close();
-                        } catch (Throwable var14) {
-                            var5.addSuppressed(var14);
-                        }
-                    } else {
-                        fileInputStream.close();
-                    }
+            } catch (Throwable var8) {
+                try {
+                    fileInputStream.close();
+                } catch (Throwable var7) {
+                    var8.addSuppressed(var7);
                 }
 
+                throw var8;
             }
 
+            fileInputStream.close();
             if (string.isEmpty()) {
                 LOGGER.info((String)"Found file {} without verification hash", (Object)file);
                 return true;
@@ -241,8 +233,8 @@ public class ClientPackSource implements RepositorySource {
             }
 
             LOGGER.warn((String)"File {} had wrong hash (expected {}, found {}).", (Object)file, string, string3);
-        } catch (IOException var17) {
-            LOGGER.warn((String)"File {} couldn't be hashed.", (Object)file, (Object)var17);
+        } catch (IOException var9) {
+            LOGGER.warn((String)"File {} couldn't be hashed.", (Object)file, (Object)var9);
         }
 
         return false;
@@ -272,29 +264,22 @@ public class ClientPackSource implements RepositorySource {
         PackMetadataSection packMetadataSection3;
         try {
             FilePackResources filePackResources = new FilePackResources(file);
-            Throwable var5 = null;
 
             try {
                 packMetadataSection3 = (PackMetadataSection)filePackResources.getMetadataSection(PackMetadataSection.SERIALIZER);
-            } catch (Throwable var15) {
-                var5 = var15;
-                throw var15;
-            } finally {
-                if (filePackResources != null) {
-                    if (var5 != null) {
-                        try {
-                            filePackResources.close();
-                        } catch (Throwable var14) {
-                            var5.addSuppressed(var14);
-                        }
-                    } else {
-                        filePackResources.close();
-                    }
+            } catch (Throwable var8) {
+                try {
+                    filePackResources.close();
+                } catch (Throwable var7) {
+                    var8.addSuppressed(var7);
                 }
 
+                throw var8;
             }
-        } catch (IOException var17) {
-            return Util.failedFuture(new IOException(String.format("Invalid resourcepack at %s", file), var17));
+
+            filePackResources.close();
+        } catch (IOException var9) {
+            return Util.failedFuture(new IOException(String.format("Invalid resourcepack at %s", file), var9));
         }
 
         LOGGER.info((String)"Applying server pack {}", (Object)file);

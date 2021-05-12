@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -46,7 +47,7 @@ public class MapItemSavedData extends SavedData {
     private final List<HoldingPlayer> carriedBy = Lists.newArrayList();
     private final Map<Player, HoldingPlayer> carriedByPlayers = Maps.newHashMap();
     private final Map<String, MapBanner> bannerMarkers = Maps.newHashMap();
-    private final Map<String, MapDecoration> decorations = Maps.newLinkedHashMap();
+    final Map<String, MapDecoration> decorations = Maps.newLinkedHashMap();
     private final Map<String, MapFrame> frameMarkers = Maps.newHashMap();
 
     private MapItemSavedData(int i, int j, byte b, boolean bl, boolean bl2, boolean bl3, ResourceKey<Level> resourceKey) {
@@ -76,7 +77,7 @@ public class MapItemSavedData extends SavedData {
     public static MapItemSavedData load(CompoundTag compoundTag) {
         DataResult var10000 = DimensionType.parseLegacy(new Dynamic(NbtOps.INSTANCE, compoundTag.get("dimension")));
         Logger var10001 = LOGGER;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         ResourceKey<Level> resourceKey = (ResourceKey)var10000.resultOrPartial(var10001::error).orElseThrow(() -> {
             return new IllegalArgumentException("Invalid map dimension: " + compoundTag.get("dimension"));
         });
@@ -114,7 +115,7 @@ public class MapItemSavedData extends SavedData {
     public CompoundTag save(CompoundTag compoundTag) {
         DataResult var10000 = ResourceLocation.CODEC.encodeStart(NbtOps.INSTANCE, this.dimension.location());
         Logger var10001 = LOGGER;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
             compoundTag.put("dimension", tag);
         });
@@ -317,9 +318,7 @@ public class MapItemSavedData extends SavedData {
 
     private void setDecorationsDirty() {
         this.setDirty();
-        this.carriedBy.forEach((object) -> {
-            ((HoldingPlayer)object).markDecorationsDirty();
-        });
+        this.carriedBy.forEach(HoldingPlayer::markDecorationsDirty);
     }
 
     public HoldingPlayer getHoldingPlayer(Player player) {
@@ -427,20 +426,16 @@ public class MapItemSavedData extends SavedData {
 
     public class HoldingPlayer {
         public final Player player;
-        private boolean dirtyData;
+        private boolean dirtyData = true;
         private int minDirtyX;
         private int minDirtyY;
-        private int maxDirtyX;
-        private int maxDirtyY;
-        private boolean dirtyDecorations;
+        private int maxDirtyX = 127;
+        private int maxDirtyY = 127;
+        private boolean dirtyDecorations = true;
         private int tick;
         public int step;
 
-        private HoldingPlayer(Player player) {
-            this.dirtyData = true;
-            this.maxDirtyX = 127;
-            this.maxDirtyY = 127;
-            this.dirtyDecorations = true;
+        HoldingPlayer(Player player) {
             this.player = player;
         }
 
@@ -461,7 +456,7 @@ public class MapItemSavedData extends SavedData {
         }
 
         @Nullable
-        private Packet<?> nextUpdatePacket(int i) {
+        Packet<?> nextUpdatePacket(int i) {
             MapPatch mapPatch2;
             if (this.dirtyData) {
                 this.dirtyData = false;
@@ -481,7 +476,7 @@ public class MapItemSavedData extends SavedData {
             return collection2 == null && mapPatch2 == null ? null : new ClientboundMapItemDataPacket(i, MapItemSavedData.this.scale, MapItemSavedData.this.locked, collection2, mapPatch2);
         }
 
-        private void markColorsDirty(int i, int j) {
+        void markColorsDirty(int i, int j) {
             if (this.dirtyData) {
                 this.minDirtyX = Math.min(this.minDirtyX, i);
                 this.minDirtyY = Math.min(this.minDirtyY, j);

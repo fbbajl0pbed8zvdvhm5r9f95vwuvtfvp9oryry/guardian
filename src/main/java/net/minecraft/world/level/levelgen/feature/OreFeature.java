@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.feature;
 import com.mojang.serialization.Codec;
 import java.util.BitSet;
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
@@ -62,33 +63,34 @@ public class OreFeature extends Feature<OreConfiguration> {
         double[] ds = new double[p * 4];
 
         int x;
-        double z;
-        double ab;
-        double bb;
-        double cb;
+        double eb;
+        double fb;
+        double gb;
+        double hb;
         for(x = 0; x < p; ++x) {
             float r = (float)x / (float)p;
-            z = Mth.lerp((double)r, d, e);
-            ab = Mth.lerp((double)r, h, i);
-            bb = Mth.lerp((double)r, f, g);
-            cb = random.nextDouble() * (double)p / 16.0;
-            double w = ((double)(Mth.sin(3.1415927F * r) + 1.0F) * cb + 1.0) / 2.0;
-            ds[x * 4 + 0] = z;
-            ds[x * 4 + 1] = ab;
-            ds[x * 4 + 2] = bb;
+            eb = Mth.lerp((double)r, d, e);
+            fb = Mth.lerp((double)r, h, i);
+            gb = Mth.lerp((double)r, f, g);
+            hb = random.nextDouble() * (double)p / 16.0;
+            double w = ((double)(Mth.sin(3.1415927F * r) + 1.0F) * hb + 1.0) / 2.0;
+            ds[x * 4 + 0] = eb;
+            ds[x * 4 + 1] = fb;
+            ds[x * 4 + 2] = gb;
             ds[x * 4 + 3] = w;
         }
 
+        int y;
         for(x = 0; x < p - 1; ++x) {
             if (!(ds[x * 4 + 3] <= 0.0)) {
-                for(int y = x + 1; y < p; ++y) {
+                for(y = x + 1; y < p; ++y) {
                     if (!(ds[y * 4 + 3] <= 0.0)) {
-                        z = ds[x * 4 + 0] - ds[y * 4 + 0];
-                        ab = ds[x * 4 + 1] - ds[y * 4 + 1];
-                        bb = ds[x * 4 + 2] - ds[y * 4 + 2];
-                        cb = ds[x * 4 + 3] - ds[y * 4 + 3];
-                        if (cb * cb > z * z + ab * ab + bb * bb) {
-                            if (cb > 0.0) {
+                        eb = ds[x * 4 + 0] - ds[y * 4 + 0];
+                        fb = ds[x * 4 + 1] - ds[y * 4 + 1];
+                        gb = ds[x * 4 + 2] - ds[y * 4 + 2];
+                        hb = ds[x * 4 + 3] - ds[y * 4 + 3];
+                        if (hb * hb > eb * eb + fb * fb + gb * gb) {
+                            if (hb > 0.0) {
                                 ds[y * 4 + 3] = -1.0;
                             } else {
                                 ds[x * 4 + 3] = -1.0;
@@ -100,15 +102,14 @@ public class OreFeature extends Feature<OreConfiguration> {
         }
 
         BulkSectionAccess bulkSectionAccess = new BulkSectionAccess(levelAccessor);
-        Throwable var71 = null;
 
         try {
-            for(int db = 0; db < p; ++db) {
-                double eb = ds[db * 4 + 3];
+            for(y = 0; y < p; ++y) {
+                eb = ds[y * 4 + 3];
                 if (!(eb < 0.0)) {
-                    double fb = ds[db * 4 + 0];
-                    double gb = ds[db * 4 + 1];
-                    double hb = ds[db * 4 + 2];
+                    fb = ds[y * 4 + 0];
+                    gb = ds[y * 4 + 1];
+                    hb = ds[y * 4 + 2];
                     int ib = Math.max(Mth.floor(fb - eb), j);
                     int jb = Math.max(Mth.floor(gb - eb), k);
                     int kb = Math.max(Mth.floor(hb - eb), l);
@@ -135,10 +136,11 @@ public class OreFeature extends Feature<OreConfiguration> {
                                                     int wb = SectionPos.sectionRelative(qb);
                                                     int xb = SectionPos.sectionRelative(sb);
                                                     BlockState blockState = levelChunkSection.getBlockState(vb, wb, xb);
-                                                    Iterator var58 = oreConfiguration.targetStates.iterator();
+                                                    Iterator var57 = oreConfiguration.targetStates.iterator();
 
-                                                    while(var58.hasNext()) {
-                                                        OreConfiguration.TargetBlockState targetBlockState = (OreConfiguration.TargetBlockState)var58.next();
+                                                    while(var57.hasNext()) {
+                                                        OreConfiguration.TargetBlockState targetBlockState = (OreConfiguration.TargetBlockState)var57.next();
+                                                        Objects.requireNonNull(bulkSectionAccess);
                                                         if (canPlaceOre(blockState, bulkSectionAccess::getBlockState, random, oreConfiguration, targetBlockState, mutableBlockPos)) {
                                                             levelChunkSection.setBlockState(vb, wb, xb, targetBlockState.state, false);
                                                             ++o;
@@ -155,24 +157,17 @@ public class OreFeature extends Feature<OreConfiguration> {
                     }
                 }
             }
-        } catch (Throwable var67) {
-            var71 = var67;
-            throw var67;
-        } finally {
-            if (bulkSectionAccess != null) {
-                if (var71 != null) {
-                    try {
-                        bulkSectionAccess.close();
-                    } catch (Throwable var66) {
-                        var71.addSuppressed(var66);
-                    }
-                } else {
-                    bulkSectionAccess.close();
-                }
+        } catch (Throwable var60) {
+            try {
+                bulkSectionAccess.close();
+            } catch (Throwable var59) {
+                var60.addSuppressed(var59);
             }
 
+            throw var60;
         }
 
+        bulkSectionAccess.close();
         return o > 0;
     }
 

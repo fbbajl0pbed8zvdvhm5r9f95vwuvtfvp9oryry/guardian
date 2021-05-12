@@ -48,7 +48,7 @@ public class BlockModelShaper {
         while(var1.hasNext()) {
             Block block = (Block)var1.next();
             block.getStateDefinition().getPossibleStates().forEach((blockState) -> {
-                BakedModel var10000 = (BakedModel)this.modelByStateCache.put(blockState, this.modelManager.getModel(stateToModelLocation(blockState)));
+                this.modelByStateCache.put(blockState, this.modelManager.getModel(stateToModelLocation(blockState)));
             });
         }
 

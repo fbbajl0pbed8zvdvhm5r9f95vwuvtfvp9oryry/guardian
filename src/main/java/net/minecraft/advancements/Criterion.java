@@ -48,7 +48,7 @@ public class Criterion {
 
         while(var3.hasNext()) {
             Map.Entry<String, JsonElement> entry = (Map.Entry)var3.next();
-            map.put(entry.getKey(), criterionFromJson(GsonHelper.convertToJsonObject((JsonElement)entry.getValue(), "criterion"), deserializationContext));
+            map.put((String)entry.getKey(), criterionFromJson(GsonHelper.convertToJsonObject((JsonElement)entry.getValue(), "criterion"), deserializationContext));
         }
 
         return map;

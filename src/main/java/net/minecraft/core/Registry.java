@@ -239,7 +239,8 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static <T extends WritableRegistry<?>> void checkRegistry(WritableRegistry<T> writableRegistry) {
         writableRegistry.forEach((writableRegistry2) -> {
             if (writableRegistry2.keySet().isEmpty()) {
-                Util.logAndPauseIfInIde("Registry '" + writableRegistry.getKey(writableRegistry2) + "' was empty after loading");
+                ResourceLocation var10000 = writableRegistry.getKey(writableRegistry2);
+                Util.logAndPauseIfInIde("Registry '" + var10000 + "' was empty after loading");
             }
 
             if (writableRegistry2 instanceof DefaultedRegistry) {

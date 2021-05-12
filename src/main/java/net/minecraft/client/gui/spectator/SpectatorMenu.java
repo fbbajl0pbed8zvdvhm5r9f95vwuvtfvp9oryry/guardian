@@ -21,9 +21,9 @@ public class SpectatorMenu {
     private static final SpectatorMenuItem SCROLL_RIGHT_ENABLED = new ScrollMenuItem(1, true);
     private static final SpectatorMenuItem SCROLL_RIGHT_DISABLED = new ScrollMenuItem(1, false);
     private static final int MAX_PER_PAGE = 8;
-    private static final Component CLOSE_MENU_TEXT = new TranslatableComponent("spectatorMenu.close");
-    private static final Component PREVIOUS_PAGE_TEXT = new TranslatableComponent("spectatorMenu.previous_page");
-    private static final Component NEXT_PAGE_TEXT = new TranslatableComponent("spectatorMenu.next_page");
+    static final Component CLOSE_MENU_TEXT = new TranslatableComponent("spectatorMenu.close");
+    static final Component PREVIOUS_PAGE_TEXT = new TranslatableComponent("spectatorMenu.previous_page");
+    static final Component NEXT_PAGE_TEXT = new TranslatableComponent("spectatorMenu.next_page");
     public static final SpectatorMenuItem EMPTY_SLOT = new SpectatorMenuItem() {
         public void selectItem(SpectatorMenu spectatorMenu) {
         }
@@ -42,7 +42,7 @@ public class SpectatorMenu {
     private final SpectatorMenuListener listener;
     private SpectatorMenuCategory category = new RootSpectatorMenuCategory();
     private int selectedSlot = -1;
-    private int page;
+    int page;
 
     public SpectatorMenu(SpectatorMenuListener spectatorMenuListener) {
         this.listener = spectatorMenuListener;
@@ -57,7 +57,7 @@ public class SpectatorMenu {
         } else if (i == 8) {
             return CLOSE_ITEM;
         } else {
-            return j >= 0 && j < this.category.getItems().size() ? (SpectatorMenuItem)MoreObjects.firstNonNull(this.category.getItems().get(j), EMPTY_SLOT) : EMPTY_SLOT;
+            return j >= 0 && j < this.category.getItems().size() ? (SpectatorMenuItem)MoreObjects.firstNonNull((SpectatorMenuItem)this.category.getItems().get(j), EMPTY_SLOT) : EMPTY_SLOT;
         }
     }
 
@@ -110,7 +110,30 @@ public class SpectatorMenu {
     }
 
     @Environment(EnvType.CLIENT)
-    static class ScrollMenuItem implements SpectatorMenuItem {
+    private static class CloseSpectatorItem implements SpectatorMenuItem {
+        CloseSpectatorItem() {
+        }
+
+        public void selectItem(SpectatorMenu spectatorMenu) {
+            spectatorMenu.exit();
+        }
+
+        public Component getName() {
+            return SpectatorMenu.CLOSE_MENU_TEXT;
+        }
+
+        public void renderIcon(PoseStack poseStack, float f, int i) {
+            RenderSystem.setShaderTexture(0, SpectatorGui.SPECTATOR_LOCATION);
+            GuiComponent.blit(poseStack, 0, 0, 128.0F, 0.0F, 16, 16, 256, 256);
+        }
+
+        public boolean isEnabled() {
+            return true;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static class ScrollMenuItem implements SpectatorMenuItem {
         private final int direction;
         private final boolean enabled;
 
@@ -120,7 +143,7 @@ public class SpectatorMenu {
         }
 
         public void selectItem(SpectatorMenu spectatorMenu) {
-            spectatorMenu.page = spectatorMenu.page + this.direction;
+            spectatorMenu.page += this.direction;
         }
 
         public Component getName() {
@@ -139,29 +162,6 @@ public class SpectatorMenu {
 
         public boolean isEnabled() {
             return this.enabled;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class CloseSpectatorItem implements SpectatorMenuItem {
-        private CloseSpectatorItem() {
-        }
-
-        public void selectItem(SpectatorMenu spectatorMenu) {
-            spectatorMenu.exit();
-        }
-
-        public Component getName() {
-            return SpectatorMenu.CLOSE_MENU_TEXT;
-        }
-
-        public void renderIcon(PoseStack poseStack, float f, int i) {
-            RenderSystem.setShaderTexture(0, SpectatorGui.SPECTATOR_LOCATION);
-            GuiComponent.blit(poseStack, 0, 0, 128.0F, 0.0F, 16, 16, 256, 256);
-        }
-
-        public boolean isEnabled() {
-            return true;
         }
     }
 }

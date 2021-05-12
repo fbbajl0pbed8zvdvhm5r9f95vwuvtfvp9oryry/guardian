@@ -238,68 +238,6 @@ public class InputConstants {
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class Key {
-        private final String name;
-        private final Type type;
-        private final int value;
-        private final LazyLoadedValue<Component> displayName;
-        private static final Map<String, Key> NAME_MAP = Maps.newHashMap();
-
-        private Key(String string, Type type, int i) {
-            this.name = string;
-            this.type = type;
-            this.value = i;
-            this.displayName = new LazyLoadedValue(() -> {
-                return (Component)type.displayTextSupplier.apply(i, string);
-            });
-            NAME_MAP.put(string, this);
-        }
-
-        public Type getType() {
-            return this.type;
-        }
-
-        public int getValue() {
-            return this.value;
-        }
-
-        public String getName() {
-            return this.name;
-        }
-
-        public Component getDisplayName() {
-            return (Component)this.displayName.get();
-        }
-
-        public OptionalInt getNumericKeyValue() {
-            if (this.value >= 48 && this.value <= 57) {
-                return OptionalInt.of(this.value - 48);
-            } else {
-                return this.value >= 320 && this.value <= 329 ? OptionalInt.of(this.value - 320) : OptionalInt.empty();
-            }
-        }
-
-        public boolean equals(Object object) {
-            if (this == object) {
-                return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                Key key = (Key)object;
-                return this.value == key.value && this.type == key.type;
-            } else {
-                return false;
-            }
-        }
-
-        public int hashCode() {
-            return Objects.hash(new Object[]{this.type, this.value});
-        }
-
-        public String toString() {
-            return this.name;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     public static enum Type {
         KEYSYM("key.keyboard", (integer, string) -> {
             String string2 = GLFW.glfwGetKeyName(integer, -1);
@@ -314,8 +252,8 @@ public class InputConstants {
         });
 
         private final Int2ObjectMap<Key> map = new Int2ObjectOpenHashMap();
-        private final String defaultPrefix;
-        private final BiFunction<Integer, String, Component> displayTextSupplier;
+        final String defaultPrefix;
+        final BiFunction<Integer, String, Component> displayTextSupplier;
 
         private static void addKey(Type type, String string, int i) {
             Key key = new Key(string, type, i);
@@ -469,6 +407,68 @@ public class InputConstants {
             addKey(KEYSYM, "key.keyboard.print.screen", 283);
             addKey(KEYSYM, "key.keyboard.world.1", 161);
             addKey(KEYSYM, "key.keyboard.world.2", 162);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static final class Key {
+        private final String name;
+        private final Type type;
+        private final int value;
+        private final LazyLoadedValue<Component> displayName;
+        static final Map<String, Key> NAME_MAP = Maps.newHashMap();
+
+        Key(String string, Type type, int i) {
+            this.name = string;
+            this.type = type;
+            this.value = i;
+            this.displayName = new LazyLoadedValue(() -> {
+                return (Component)type.displayTextSupplier.apply(i, string);
+            });
+            NAME_MAP.put(string, this);
+        }
+
+        public Type getType() {
+            return this.type;
+        }
+
+        public int getValue() {
+            return this.value;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public Component getDisplayName() {
+            return (Component)this.displayName.get();
+        }
+
+        public OptionalInt getNumericKeyValue() {
+            if (this.value >= 48 && this.value <= 57) {
+                return OptionalInt.of(this.value - 48);
+            } else {
+                return this.value >= 320 && this.value <= 329 ? OptionalInt.of(this.value - 320) : OptionalInt.empty();
+            }
+        }
+
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            } else if (object != null && this.getClass() == object.getClass()) {
+                Key key = (Key)object;
+                return this.value == key.value && this.type == key.type;
+            } else {
+                return false;
+            }
+        }
+
+        public int hashCode() {
+            return Objects.hash(new Object[]{this.type, this.value});
+        }
+
+        public String toString() {
+            return this.name;
         }
     }
 }

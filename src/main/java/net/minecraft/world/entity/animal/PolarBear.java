@@ -237,17 +237,7 @@ public class PolarBear extends Animal implements NeutralMob {
         PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     }
 
-    class PolarBearPanicGoal extends PanicGoal {
-        public PolarBearPanicGoal() {
-            super(PolarBear.this, 2.0);
-        }
-
-        public boolean canUse() {
-            return !PolarBear.this.isBaby() && !PolarBear.this.isOnFire() ? false : super.canUse();
-        }
-    }
-
-    class PolarBearMeleeAttackGoal extends MeleeAttackGoal {
+    private class PolarBearMeleeAttackGoal extends MeleeAttackGoal {
         public PolarBearMeleeAttackGoal() {
             super(PolarBear.this, 1.25, true);
         }
@@ -285,6 +275,38 @@ public class PolarBear extends Animal implements NeutralMob {
         }
     }
 
+    class PolarBearPanicGoal extends PanicGoal {
+        public PolarBearPanicGoal() {
+            super(PolarBear.this, 2.0);
+        }
+
+        public boolean canUse() {
+            return !PolarBear.this.isBaby() && !PolarBear.this.isOnFire() ? false : super.canUse();
+        }
+    }
+
+    class PolarBearHurtByTargetGoal extends HurtByTargetGoal {
+        public PolarBearHurtByTargetGoal() {
+            super(PolarBear.this);
+        }
+
+        public void start() {
+            super.start();
+            if (PolarBear.this.isBaby()) {
+                this.alertOthers();
+                this.stop();
+            }
+
+        }
+
+        protected void alertOther(Mob mob, LivingEntity livingEntity) {
+            if (mob instanceof PolarBear && !mob.isBaby()) {
+                super.alertOther(mob, livingEntity);
+            }
+
+        }
+    }
+
     class PolarBearAttackPlayersGoal extends NearestAttackableTargetGoal<Player> {
         public PolarBearAttackPlayersGoal() {
             super(PolarBear.this, Player.class, 20, true, true, (Predicate)null);
@@ -312,28 +334,6 @@ public class PolarBear extends Animal implements NeutralMob {
 
         protected double getFollowDistance() {
             return super.getFollowDistance() * 0.5;
-        }
-    }
-
-    class PolarBearHurtByTargetGoal extends HurtByTargetGoal {
-        public PolarBearHurtByTargetGoal() {
-            super(PolarBear.this);
-        }
-
-        public void start() {
-            super.start();
-            if (PolarBear.this.isBaby()) {
-                this.alertOthers();
-                this.stop();
-            }
-
-        }
-
-        protected void alertOther(Mob mob, LivingEntity livingEntity) {
-            if (mob instanceof PolarBear && !mob.isBaby()) {
-                super.alertOther(mob, livingEntity);
-            }
-
         }
     }
 }

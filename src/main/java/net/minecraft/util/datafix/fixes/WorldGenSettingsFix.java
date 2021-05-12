@@ -78,7 +78,7 @@ public class WorldGenSettingsFix extends DataFix {
                 case "flat":
                     OptionalDynamic<T> optionalDynamic = dynamic.get("generatorOptions");
                     Map<Dynamic<T>, Dynamic<T>> map = fixFlatStructures(dynamicOps, optionalDynamic);
-                    dynamic13 = dynamic.createMap(ImmutableMap.of(dynamic.createString("type"), dynamic.createString("minecraft:flat"), dynamic.createString("settings"), dynamic.createMap(ImmutableMap.of(dynamic.createString("structures"), dynamic.createMap(map), dynamic.createString("layers"), optionalDynamic.get("layers").result().orElseGet(() -> {
+                    dynamic13 = dynamic.createMap(ImmutableMap.of(dynamic.createString("type"), dynamic.createString("minecraft:flat"), dynamic.createString("settings"), dynamic.createMap(ImmutableMap.of(dynamic.createString("structures"), dynamic.createMap(map), dynamic.createString("layers"), (Dynamic)optionalDynamic.get("layers").result().orElseGet(() -> {
                         return dynamic.createList(Stream.of(dynamic.createMap(ImmutableMap.of(dynamic.createString("height"), dynamic.createInt(1), dynamic.createString("block"), dynamic.createString("minecraft:bedrock"))), dynamic.createMap(ImmutableMap.of(dynamic.createString("height"), dynamic.createInt(2), dynamic.createString("block"), dynamic.createString("minecraft:dirt"))), dynamic.createMap(ImmutableMap.of(dynamic.createString("height"), dynamic.createInt(1), dynamic.createString("block"), dynamic.createString("minecraft:grass_block")))));
                     }), dynamic.createString("biome"), dynamic.createString(optionalDynamic.get("biome").asString("minecraft:plains"))))));
                     break;
@@ -153,7 +153,7 @@ public class WorldGenSettingsFix extends DataFix {
         Map<String, StructureFeatureConfiguration> map = Maps.newHashMap();
         if (!optionalDynamic.result().isPresent()) {
             mutableBoolean.setTrue();
-            map.put("minecraft:village", DEFAULTS.get("minecraft:village"));
+            map.put("minecraft:village", (StructureFeatureConfiguration)DEFAULTS.get("minecraft:village"));
         }
 
         optionalDynamic.get("structures").flatMap(Dynamic::getMapValues).result().ifPresent((map2) -> {
@@ -202,7 +202,7 @@ public class WorldGenSettingsFix extends DataFix {
                                     }
                                 case "separation":
                                     if ("oceanmonument".equals(string)) {
-                                        StructureFeatureConfiguration structureFeatureConfiguration = (StructureFeatureConfiguration)map.getOrDefault("minecraft:monument", DEFAULTS.get("minecraft:monument"));
+                                        StructureFeatureConfiguration structureFeatureConfiguration = (StructureFeatureConfiguration)map.getOrDefault("minecraft:monument", (StructureFeatureConfiguration)DEFAULTS.get("minecraft:monument"));
                                         int i = getInt(string3, structureFeatureConfiguration.separation, 1);
                                         map.put("minecraft:monument", new StructureFeatureConfiguration(i, structureFeatureConfiguration.separation, structureFeatureConfiguration.salt));
                                     }
@@ -243,12 +243,12 @@ public class WorldGenSettingsFix extends DataFix {
     }
 
     private static void setSpacing(Map<String, StructureFeatureConfiguration> map, String string, String string2, int i) {
-        StructureFeatureConfiguration structureFeatureConfiguration = (StructureFeatureConfiguration)map.getOrDefault(string, DEFAULTS.get(string));
+        StructureFeatureConfiguration structureFeatureConfiguration = (StructureFeatureConfiguration)map.getOrDefault(string, (StructureFeatureConfiguration)DEFAULTS.get(string));
         int j = getInt(string2, structureFeatureConfiguration.spacing, i);
         map.put(string, new StructureFeatureConfiguration(j, structureFeatureConfiguration.separation, structureFeatureConfiguration.salt));
     }
 
-    static final class StructureFeatureConfiguration {
+    private static final class StructureFeatureConfiguration {
         public static final Codec<StructureFeatureConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
             return instance.group(Codec.INT.fieldOf("spacing").forGetter((structureFeatureConfiguration) -> {
                 return structureFeatureConfiguration.spacing;
@@ -258,9 +258,9 @@ public class WorldGenSettingsFix extends DataFix {
                 return structureFeatureConfiguration.salt;
             })).apply(instance, (Function3)(StructureFeatureConfiguration::new));
         });
-        private final int spacing;
-        private final int separation;
-        private final int salt;
+        final int spacing;
+        final int separation;
+        final int salt;
 
         public StructureFeatureConfiguration(int i, int j, int k) {
             this.spacing = i;

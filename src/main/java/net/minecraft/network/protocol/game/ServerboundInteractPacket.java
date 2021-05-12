@@ -13,7 +13,7 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
     private final int entityId;
     private final Action action;
     private final boolean usingSecondaryAction;
-    private static final Action ATTACK_ACTION = new Action() {
+    static final Action ATTACK_ACTION = new Action() {
         public ActionType getType() {
             return ServerboundInteractPacket.ActionType.ATTACK;
         }
@@ -75,11 +75,43 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
         this.action.dispatch(handler);
     }
 
-    static class InteractionAtLocationAction implements Action {
+    private interface Action {
+        ActionType getType();
+
+        void dispatch(Handler var1);
+
+        void write(FriendlyByteBuf var1);
+    }
+
+    private static class InteractionAction implements Action {
+        private final InteractionHand hand;
+
+        InteractionAction(InteractionHand interactionHand) {
+            this.hand = interactionHand;
+        }
+
+        private InteractionAction(FriendlyByteBuf friendlyByteBuf) {
+            this.hand = (InteractionHand)friendlyByteBuf.readEnum(InteractionHand.class);
+        }
+
+        public ActionType getType() {
+            return ServerboundInteractPacket.ActionType.INTERACT;
+        }
+
+        public void dispatch(Handler handler) {
+            handler.onInteraction(this.hand);
+        }
+
+        public void write(FriendlyByteBuf friendlyByteBuf) {
+            friendlyByteBuf.writeEnum(this.hand);
+        }
+    }
+
+    private static class InteractionAtLocationAction implements Action {
         private final InteractionHand hand;
         private final Vec3 location;
 
-        private InteractionAtLocationAction(InteractionHand interactionHand, Vec3 vec3) {
+        InteractionAtLocationAction(InteractionHand interactionHand, Vec3 vec3) {
             this.hand = interactionHand;
             this.location = vec3;
         }
@@ -105,36 +137,18 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
         }
     }
 
-    static class InteractionAction implements Action {
-        private final InteractionHand hand;
+    private static enum ActionType {
+        INTERACT(InteractionAction::new),
+        ATTACK((friendlyByteBuf) -> {
+            return ServerboundInteractPacket.ATTACK_ACTION;
+        }),
+        INTERACT_AT(InteractionAtLocationAction::new);
 
-        private InteractionAction(InteractionHand interactionHand) {
-            this.hand = interactionHand;
+        final Function<FriendlyByteBuf, Action> reader;
+
+        private ActionType(Function function) {
+            this.reader = function;
         }
-
-        private InteractionAction(FriendlyByteBuf friendlyByteBuf) {
-            this.hand = (InteractionHand)friendlyByteBuf.readEnum(InteractionHand.class);
-        }
-
-        public ActionType getType() {
-            return ServerboundInteractPacket.ActionType.INTERACT;
-        }
-
-        public void dispatch(Handler handler) {
-            handler.onInteraction(this.hand);
-        }
-
-        public void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeEnum(this.hand);
-        }
-    }
-
-    interface Action {
-        ActionType getType();
-
-        void dispatch(Handler var1);
-
-        void write(FriendlyByteBuf var1);
     }
 
     public interface Handler {
@@ -143,24 +157,6 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
         void onInteraction(InteractionHand var1, Vec3 var2);
 
         void onAttack();
-    }
-
-    static enum ActionType {
-        INTERACT((friendlyByteBuf) -> {
-            return new InteractionAction(friendlyByteBuf);
-        }),
-        ATTACK((friendlyByteBuf) -> {
-            return ServerboundInteractPacket.ATTACK_ACTION;
-        }),
-        INTERACT_AT((friendlyByteBuf) -> {
-            return new InteractionAtLocationAction(friendlyByteBuf);
-        });
-
-        private final Function<FriendlyByteBuf, Action> reader;
-
-        private ActionType(Function function) {
-            this.reader = function;
-        }
     }
 }
 

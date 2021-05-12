@@ -17,6 +17,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -384,7 +385,7 @@ public class Gui extends GuiComponent {
             int var10001 = m - 2;
             int var10002 = i - 2;
             int var10003 = m + j + 2;
-            font.getClass();
+            Objects.requireNonNull(font);
             fill(poseStack, var10001, var10002, var10003, i + 9 + 2, FastColor.ARGB32.multiply(l, k));
         }
 
@@ -644,7 +645,7 @@ public class Gui extends GuiComponent {
                 int var10001 = j - 2;
                 int var10002 = k - 2;
                 int var10003 = j + i + 2;
-                this.getFont().getClass();
+                Objects.requireNonNull(this.getFont());
                 fill(poseStack, var10001, var10002, var10003, k + 9 + 2, this.minecraft.options.getBackgroundColor(0));
                 this.getFont().drawShadow(poseStack, (Component)mutableComponent, (float)j, (float)k, 16777215 + (l << 24));
                 RenderSystem.disableBlend();
@@ -697,7 +698,7 @@ public class Gui extends GuiComponent {
         }
 
         int var10000 = ((Collection)collection).size();
-        this.getFont().getClass();
+        Objects.requireNonNull(this.getFont());
         int l = var10000 * 9;
         int m = this.screenHeight / 2 + l / 3;
         int n = true;
@@ -712,24 +713,25 @@ public class Gui extends GuiComponent {
             ++p;
             Score score2 = (Score)pair.getFirst();
             Component component3 = (Component)pair.getSecond();
-            String string = ChatFormatting.RED + "" + score2.getScore();
-            this.getFont().getClass();
+            ChatFormatting var31 = ChatFormatting.RED;
+            String string = "" + var31 + score2.getScore();
+            Objects.requireNonNull(this.getFont());
             int t = m - p * 9;
             int u = this.screenWidth - 3 + 2;
             int var10001 = o - 2;
-            this.getFont().getClass();
+            Objects.requireNonNull(this.getFont());
             fill(poseStack, var10001, t, u, t + 9, q);
             this.getFont().draw(poseStack, (Component)component3, (float)o, (float)t, -1);
             this.getFont().draw(poseStack, (String)string, (float)(u - this.getFont().width(string)), (float)t, -1);
             if (p == ((Collection)collection).size()) {
                 var10001 = o - 2;
-                this.getFont().getClass();
+                Objects.requireNonNull(this.getFont());
                 fill(poseStack, var10001, t - 9 - 1, u, t - 1, r);
                 fill(poseStack, o - 2, t - 1, u, t, q);
-                Font var31 = this.getFont();
+                Font var32 = this.getFont();
                 float var10003 = (float)(o + j / 2 - i / 2);
-                this.getFont().getClass();
-                var31.draw(poseStack, (Component)component, var10003, (float)(t - 9), -1);
+                Objects.requireNonNull(this.getFont());
+                var32.draw(poseStack, (Component)component, var10003, (float)(t - 9), -1);
             }
         }
 

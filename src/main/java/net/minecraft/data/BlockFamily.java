@@ -9,18 +9,15 @@ import org.apache.commons.lang3.StringUtils;
 
 public class BlockFamily {
     private final Block baseBlock;
-    private final Map<Variant, Block> variants;
-    private boolean generateModel;
-    private boolean generateRecipe;
+    final Map<Variant, Block> variants = Maps.newHashMap();
+    boolean generateModel = true;
+    boolean generateRecipe = true;
     @Nullable
-    private String recipeGroupPrefix;
+    String recipeGroupPrefix;
     @Nullable
-    private String recipeUnlockedBy;
+    String recipeUnlockedBy;
 
-    private BlockFamily(Block block) {
-        this.variants = Maps.newHashMap();
-        this.generateModel = true;
-        this.generateRecipe = true;
+    BlockFamily(Block block) {
         this.baseBlock = block;
     }
 

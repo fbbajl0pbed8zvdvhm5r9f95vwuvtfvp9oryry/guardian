@@ -8,6 +8,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -17,7 +18,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.CycleButton;
@@ -81,7 +81,7 @@ public class EditGameRulesScreen extends Screen {
 
     }
 
-    private void setTooltip(@Nullable List<FormattedCharSequence> list) {
+    void setTooltip(@Nullable List<FormattedCharSequence> list) {
         this.tooltip = list;
     }
 
@@ -89,12 +89,12 @@ public class EditGameRulesScreen extends Screen {
         this.doneButton.active = this.invalidEntries.isEmpty();
     }
 
-    private void markInvalid(RuleEntry ruleEntry) {
+    void markInvalid(RuleEntry ruleEntry) {
         this.invalidEntries.add(ruleEntry);
         this.updateDoneButton();
     }
 
-    private void clearInvalid(RuleEntry ruleEntry) {
+    void clearInvalid(RuleEntry ruleEntry) {
         this.invalidEntries.remove(ruleEntry);
         this.updateDoneButton();
     }
@@ -129,9 +129,12 @@ public class EditGameRulesScreen extends Screen {
                     if (I18n.exists(string2)) {
                         ImmutableList.Builder<FormattedCharSequence> builder = ImmutableList.builder().add((Object)component2.getVisualOrderText());
                         Component component4 = new TranslatableComponent(string2);
-                        EditGameRulesScreen.this.font.split(component4, 150).forEach(builder::add);
+                        List var10000 = EditGameRulesScreen.this.font.split(component4, 150);
+                        Objects.requireNonNull(builder);
+                        var10000.forEach(builder::add);
                         list2 = builder.add((Object)component3.getVisualOrderText()).build();
-                        string4 = component4.getString() + "\n" + component3.getString();
+                        String var13 = component4.getString();
+                        string4 = var13 + "\n" + component3.getString();
                     } else {
                         list2 = ImmutableList.of(component2.getVisualOrderText(), component3.getVisualOrderText());
                         string4 = component3.getString();
@@ -145,7 +148,7 @@ public class EditGameRulesScreen extends Screen {
             map.entrySet().stream().sorted(Entry.comparingByKey()).forEach((entry) -> {
                 this.addEntry(EditGameRulesScreen.this.new CategoryRuleEntry((new TranslatableComponent(((GameRules.Category)entry.getKey()).getDescriptionId())).withStyle(new ChatFormatting[]{ChatFormatting.BOLD, ChatFormatting.YELLOW})));
                 ((Map)entry.getValue()).entrySet().stream().sorted(Entry.comparingByKey(Comparator.comparing(GameRules.Key::getId))).forEach((entryx) -> {
-                    this.addEntry((AbstractSelectionList.Entry)entryx.getValue());
+                    this.addEntry((RuleEntry)entryx.getValue());
                 });
             });
         }
@@ -218,7 +221,7 @@ public class EditGameRulesScreen extends Screen {
         private final List<FormattedCharSequence> label;
         protected final List<GuiEventListener> children = Lists.newArrayList();
 
-        public GameRuleEntry(List<FormattedCharSequence> list, @Nullable Component component) {
+        public GameRuleEntry(@Nullable List<FormattedCharSequence> list, Component component) {
             super(list);
             this.label = EditGameRulesScreen.this.minecraft.font.split(component, 175);
         }
@@ -265,9 +268,9 @@ public class EditGameRulesScreen extends Screen {
     @Environment(EnvType.CLIENT)
     public abstract class RuleEntry extends ContainerObjectSelectionList.Entry<RuleEntry> {
         @Nullable
-        private final List<FormattedCharSequence> tooltip;
+        final List<FormattedCharSequence> tooltip;
 
-        public RuleEntry(List<FormattedCharSequence> list) {
+        public RuleEntry(@Nullable List<FormattedCharSequence> list) {
             this.tooltip = list;
         }
     }

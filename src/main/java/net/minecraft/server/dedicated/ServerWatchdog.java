@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.Util;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.GameRules;
 import org.apache.logging.log4j.LogManager;
@@ -66,11 +67,15 @@ public class ServerWatchdog implements Runnable {
                 });
                 crashReportCategory2.setDetail("Level stats", () -> {
                     return (String)Streams.stream(this.server.getAllLevels()).map((serverLevel) -> {
-                        return serverLevel.dimension() + ": " + serverLevel.getWatchdogStats();
+                        ResourceKey var10000 = serverLevel.dimension();
+                        return "" + var10000 + ": " + serverLevel.getWatchdogStats();
                     }).collect(Collectors.joining(",\n"));
                 });
                 Bootstrap.realStdoutPrintln("Crash report:\n" + crashReport.getFriendlyReport());
-                File file = new File(new File(this.server.getServerDirectory(), "crash-reports"), "crash-" + (new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date()) + "-server.txt");
+                File var10002 = new File(this.server.getServerDirectory(), "crash-reports");
+                SimpleDateFormat var10003 = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
+                Date var10004 = new Date();
+                File file = new File(var10002, "crash-" + var10003.format(var10004) + "-server.txt");
                 if (crashReport.saveToFile(file)) {
                     LOGGER.error((String)"This crash report has been saved to: {}", (Object)file.getAbsolutePath());
                 } else {

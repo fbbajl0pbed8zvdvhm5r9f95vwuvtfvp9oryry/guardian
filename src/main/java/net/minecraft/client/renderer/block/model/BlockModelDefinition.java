@@ -116,9 +116,21 @@ public class BlockModelDefinition {
     }
 
     @Environment(EnvType.CLIENT)
-    public class MissingVariantException extends RuntimeException {
-        protected MissingVariantException() {
+    public static final class Context {
+        protected final Gson gson = (new GsonBuilder()).registerTypeAdapter(BlockModelDefinition.class, new Deserializer()).registerTypeAdapter(Variant.class, new Variant.Deserializer()).registerTypeAdapter(MultiVariant.class, new MultiVariant.Deserializer()).registerTypeAdapter(MultiPart.class, new MultiPart.Deserializer(this)).registerTypeAdapter(Selector.class, new Selector.Deserializer()).create();
+        private StateDefinition<Block, BlockState> definition;
+
+        public StateDefinition<Block, BlockState> getDefinition() {
+            return this.definition;
         }
+
+        public void setDefinition(StateDefinition<Block, BlockState> stateDefinition) {
+            this.definition = stateDefinition;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected class MissingVariantException extends RuntimeException {
     }
 
     @Environment(EnvType.CLIENT)
@@ -142,7 +154,7 @@ public class BlockModelDefinition {
 
                 while(var5.hasNext()) {
                     Map.Entry<String, JsonElement> entry = (Map.Entry)var5.next();
-                    map.put(entry.getKey(), jsonDeserializationContext.deserialize((JsonElement)entry.getValue(), MultiVariant.class));
+                    map.put((String)entry.getKey(), (MultiVariant)jsonDeserializationContext.deserialize((JsonElement)entry.getValue(), MultiVariant.class));
                 }
             }
 
@@ -157,20 +169,6 @@ public class BlockModelDefinition {
                 JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "multipart");
                 return (MultiPart)jsonDeserializationContext.deserialize(jsonArray, MultiPart.class);
             }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static final class Context {
-        protected final Gson gson = (new GsonBuilder()).registerTypeAdapter(BlockModelDefinition.class, new Deserializer()).registerTypeAdapter(Variant.class, new Variant.Deserializer()).registerTypeAdapter(MultiVariant.class, new MultiVariant.Deserializer()).registerTypeAdapter(MultiPart.class, new MultiPart.Deserializer(this)).registerTypeAdapter(Selector.class, new Selector.Deserializer()).create();
-        private StateDefinition<Block, BlockState> definition;
-
-        public StateDefinition<Block, BlockState> getDefinition() {
-            return this.definition;
-        }
-
-        public void setDefinition(StateDefinition<Block, BlockState> stateDefinition) {
-            this.definition = stateDefinition;
         }
     }
 }

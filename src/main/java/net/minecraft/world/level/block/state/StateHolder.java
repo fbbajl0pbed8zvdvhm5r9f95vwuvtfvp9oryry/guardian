@@ -27,7 +27,8 @@ public abstract class StateHolder<O, S> {
                 return "<NULL>";
             } else {
                 Property<?> property = (Property)entry.getKey();
-                return property.getName() + "=" + this.getName(property, (Comparable)entry.getValue());
+                String var10000 = property.getName();
+                return var10000 + "=" + this.getName(property, (Comparable)entry.getValue());
             }
         }
 
@@ -97,7 +98,7 @@ public abstract class StateHolder<O, S> {
 
     public <T extends Comparable<T>> Optional<T> getOptionalValue(Property<T> property) {
         Comparable<?> comparable = (Comparable)this.values.get(property);
-        return comparable == null ? Optional.empty() : Optional.of(property.getValueClass().cast(comparable));
+        return comparable == null ? Optional.empty() : Optional.of((Comparable)property.getValueClass().cast(comparable));
     }
 
     public <T extends Comparable<T>, V extends T> S setValue(Property<T> property, V comparable) {

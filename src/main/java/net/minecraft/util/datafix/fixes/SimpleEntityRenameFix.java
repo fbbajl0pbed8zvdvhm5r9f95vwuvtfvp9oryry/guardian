@@ -13,7 +13,7 @@ public abstract class SimpleEntityRenameFix extends EntityRenameFix {
 
     protected Pair<String, Typed<?>> fix(String string, Typed<?> typed) {
         Pair<String, Dynamic<?>> pair = this.getNewNameAndTag(string, (Dynamic)typed.getOrCreate(DSL.remainderFinder()));
-        return Pair.of(pair.getFirst(), typed.set(DSL.remainderFinder(), pair.getSecond()));
+        return Pair.of((String)pair.getFirst(), typed.set(DSL.remainderFinder(), (Object)((Dynamic)pair.getSecond())));
     }
 
     protected abstract Pair<String, Dynamic<?>> getNewNameAndTag(String var1, Dynamic<?> var2);

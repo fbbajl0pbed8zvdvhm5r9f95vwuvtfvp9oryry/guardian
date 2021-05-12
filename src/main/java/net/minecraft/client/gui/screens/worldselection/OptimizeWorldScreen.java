@@ -7,6 +7,7 @@ import com.mojang.datafixers.DataFixer;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -47,35 +48,32 @@ public class OptimizeWorldScreen extends Screen {
 
         try {
             Minecraft.ServerStem serverStem = minecraft.makeServerStem(registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, levelStorageAccess);
-            Throwable var7 = null;
 
-            OptimizeWorldScreen var10;
+            OptimizeWorldScreen var9;
             try {
                 WorldData worldData = serverStem.worldData();
                 levelStorageAccess.saveDataTag(registryHolder, worldData);
                 ImmutableSet<ResourceKey<Level>> immutableSet = worldData.worldGenSettings().levels();
-                var10 = new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, immutableSet);
-            } catch (Throwable var20) {
-                var7 = var20;
-                throw var20;
-            } finally {
+                var9 = new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, immutableSet);
+            } catch (Throwable var11) {
                 if (serverStem != null) {
-                    if (var7 != null) {
-                        try {
-                            serverStem.close();
-                        } catch (Throwable var19) {
-                            var7.addSuppressed(var19);
-                        }
-                    } else {
+                    try {
                         serverStem.close();
+                    } catch (Throwable var10) {
+                        var11.addSuppressed(var10);
                     }
                 }
 
+                throw var11;
             }
 
-            return var10;
-        } catch (Exception var22) {
-            LOGGER.warn((String)"Failed to load datapacks, can't optimize world", (Throwable)var22);
+            if (serverStem != null) {
+                serverStem.close();
+            }
+
+            return var9;
+        } catch (Exception var12) {
+            LOGGER.warn((String)"Failed to load datapacks, can't optimize world", (Throwable)var12);
             return null;
         }
     }
@@ -119,18 +117,18 @@ public class OptimizeWorldScreen extends Screen {
         Font var10001 = this.font;
         Component var10002 = this.upgrader.getStatus();
         int var10003 = this.width / 2;
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         drawCenteredString(poseStack, var10001, var10002, var10003, m - 9 - 2, 10526880);
         if (this.upgrader.getTotalChunks() > 0) {
             fill(poseStack, k - 1, m - 1, l + 1, n + 1, -16777216);
             drawString(poseStack, this.font, new TranslatableComponent("optimizeWorld.info.converted", new Object[]{this.upgrader.getConverted()}), k, 40, 10526880);
             var10001 = this.font;
             TranslatableComponent var14 = new TranslatableComponent("optimizeWorld.info.skipped", new Object[]{this.upgrader.getSkipped()});
-            this.font.getClass();
+            Objects.requireNonNull(this.font);
             drawString(poseStack, var10001, var14, k, 40 + 9 + 3, 10526880);
             var10001 = this.font;
             var14 = new TranslatableComponent("optimizeWorld.info.total", new Object[]{this.upgrader.getTotalChunks()});
-            this.font.getClass();
+            Objects.requireNonNull(this.font);
             drawString(poseStack, var10001, var14, k, 40 + (9 + 3) * 2, 10526880);
             int o = 0;
 
@@ -143,15 +141,15 @@ public class OptimizeWorldScreen extends Screen {
 
             int q = this.upgrader.getConverted() + this.upgrader.getSkipped();
             var10001 = this.font;
-            String var15 = q + " / " + this.upgrader.getTotalChunks();
+            String var15 = "" + q + " / " + this.upgrader.getTotalChunks();
             var10003 = this.width / 2;
-            this.font.getClass();
+            Objects.requireNonNull(this.font);
             drawCenteredString(poseStack, var10001, var15, var10003, m + 2 * 9 + 2, 10526880);
             var10001 = this.font;
             var15 = Mth.floor(this.upgrader.getProgress() * 100.0F) + "%";
             var10003 = this.width / 2;
             int var10004 = m + (n - m) / 2;
-            this.font.getClass();
+            Objects.requireNonNull(this.font);
             drawCenteredString(poseStack, var10001, var15, var10003, var10004 - 9 / 2, 10526880);
         }
 

@@ -3,6 +3,7 @@ package net.minecraft.world.entity.ai.sensing;
 import com.google.common.collect.ImmutableSet;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -23,7 +24,7 @@ public class PlayerSensor extends Sensor<LivingEntity> {
         Stream var10000 = serverLevel.players().stream().filter(EntitySelector.NO_SPECTATORS).filter((serverPlayer) -> {
             return livingEntity.closerThan(serverPlayer, 16.0);
         });
-        livingEntity.getClass();
+        Objects.requireNonNull(livingEntity);
         List<Player> list = (List)var10000.sorted(Comparator.comparingDouble(livingEntity::distanceToSqr)).collect(Collectors.toList());
         Brain<?> brain = livingEntity.getBrain();
         brain.setMemory(MemoryModuleType.NEAREST_PLAYERS, (Object)list);

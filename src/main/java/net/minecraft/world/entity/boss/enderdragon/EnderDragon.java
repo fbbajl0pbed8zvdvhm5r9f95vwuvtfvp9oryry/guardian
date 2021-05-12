@@ -864,7 +864,7 @@ public class EnderDragon extends Mob implements Enemy {
 
     static {
         DATA_PHASE = SynchedEntityData.defineId(EnderDragon.class, EntityDataSerializers.INT);
-        CRYSTAL_DESTROY_TARGETING = (new TargetingConditions()).range(64.0);
+        CRYSTAL_DESTROY_TARGETING = TargetingConditions.forCombat().range(64.0);
     }
 }
 

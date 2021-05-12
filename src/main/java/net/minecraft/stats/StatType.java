@@ -41,7 +41,8 @@ public class StatType<T> implements Iterable<Stat<T>> {
     }
 
     public String getTranslationKey() {
-        return "stat_type." + Registry.STAT_TYPE.getKey(this).toString().replace(':', '.');
+        String var10000 = Registry.STAT_TYPE.getKey(this).toString();
+        return "stat_type." + var10000.replace(':', '.');
     }
 
     public Component getDisplayName() {

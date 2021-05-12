@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.entity.player;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Vector3f;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.HumanoidModel;
@@ -151,7 +152,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             if (objective != null) {
                 Score score = scoreboard.getOrCreatePlayerScore(abstractClientPlayer.getScoreboardName(), objective);
                 super.renderNameTag(abstractClientPlayer, (new TextComponent(Integer.toString(score.getScore()))).append(" ").append(objective.getDisplayName()), poseStack, multiBufferSource, i);
-                this.getFont().getClass();
+                Objects.requireNonNull(this.getFont());
                 poseStack.translate(0.0, (double)(9.0F * 1.15F * 0.025F), 0.0);
             }
         }

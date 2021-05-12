@@ -26,7 +26,7 @@ public class IntTag extends NumericTag {
     };
     private final int data;
 
-    private IntTag(int i) {
+    IntTag(int i) {
         this.data = i;
     }
 
@@ -94,13 +94,10 @@ public class IntTag extends NumericTag {
         return this.data;
     }
 
-    static class Cache {
+    private static class Cache {
         private static final int HIGH = 1024;
         private static final int LOW = -128;
         static final IntTag[] cache = new IntTag[1153];
-
-        private Cache() {
-        }
 
         static {
             for(int i = 0; i < cache.length; ++i) {

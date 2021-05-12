@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -182,6 +183,7 @@ public class CrashReportCategory {
 
     public static void populateBlockDetails(CrashReportCategory crashReportCategory, LevelHeightAccessor levelHeightAccessor, BlockPos blockPos, @Nullable BlockState blockState) {
         if (blockState != null) {
+            Objects.requireNonNull(blockState);
             crashReportCategory.setDetail("Block", blockState::toString);
         }
 
@@ -190,7 +192,7 @@ public class CrashReportCategory {
         });
     }
 
-    static class Entry {
+    private static class Entry {
         private final String key;
         private final String value;
 
@@ -200,7 +202,8 @@ public class CrashReportCategory {
                 this.value = "~~NULL~~";
             } else if (object instanceof Throwable) {
                 Throwable throwable = (Throwable)object;
-                this.value = "~~ERROR~~ " + throwable.getClass().getSimpleName() + ": " + throwable.getMessage();
+                String var10001 = throwable.getClass().getSimpleName();
+                this.value = "~~ERROR~~ " + var10001 + ": " + throwable.getMessage();
             } else {
                 this.value = object.toString();
             }

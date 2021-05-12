@@ -229,20 +229,6 @@ public class Goat extends Animal {
         DATA_IS_SCREAMING_GOAT = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
     }
 
-    static class GoatNodeEvaluator extends WalkNodeEvaluator {
-        private final BlockPos.MutableBlockPos belowPos;
-
-        private GoatNodeEvaluator() {
-            this.belowPos = new BlockPos.MutableBlockPos();
-        }
-
-        public BlockPathTypes getBlockPathType(BlockGetter blockGetter, int i, int j, int k) {
-            this.belowPos.set(i, j - 1, k);
-            BlockPathTypes blockPathTypes = getBlockPathTypeRaw(blockGetter, this.belowPos);
-            return blockPathTypes == BlockPathTypes.POWDER_SNOW ? BlockPathTypes.BLOCKED : getBlockPathTypeStatic(blockGetter, this.belowPos.move(Direction.UP));
-        }
-    }
-
     static class GoatPathNavigation extends GroundPathNavigation {
         GoatPathNavigation(Goat goat, Level level) {
             super(goat, level);
@@ -251,6 +237,19 @@ public class Goat extends Animal {
         protected PathFinder createPathFinder(int i) {
             this.nodeEvaluator = new GoatNodeEvaluator();
             return new PathFinder(this.nodeEvaluator, i);
+        }
+    }
+
+    private static class GoatNodeEvaluator extends WalkNodeEvaluator {
+        private final BlockPos.MutableBlockPos belowPos = new BlockPos.MutableBlockPos();
+
+        GoatNodeEvaluator() {
+        }
+
+        public BlockPathTypes getBlockPathType(BlockGetter blockGetter, int i, int j, int k) {
+            this.belowPos.set(i, j - 1, k);
+            BlockPathTypes blockPathTypes = getBlockPathTypeRaw(blockGetter, this.belowPos);
+            return blockPathTypes == BlockPathTypes.POWDER_SNOW ? BlockPathTypes.BLOCKED : getBlockPathTypeStatic(blockGetter, this.belowPos.move(Direction.UP));
         }
     }
 }

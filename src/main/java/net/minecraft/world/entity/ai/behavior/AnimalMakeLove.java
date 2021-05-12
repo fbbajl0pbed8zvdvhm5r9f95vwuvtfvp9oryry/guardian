@@ -2,6 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.server.level.ServerLevel;
@@ -83,7 +84,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
         }).map((livingEntity) -> {
             return (Animal)livingEntity;
         });
-        animal.getClass();
+        Objects.requireNonNull(animal);
         return var10000.filter(animal::canMate).findFirst();
     }
 }

@@ -7,6 +7,7 @@ import com.mojang.serialization.DataResult;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Random;
@@ -313,7 +314,7 @@ public class ServerPlayer extends Player {
             if (compoundTag.contains("SpawnDimension")) {
                 DataResult var10001 = Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, compoundTag.get("SpawnDimension"));
                 Logger var10002 = LOGGER;
-                var10002.getClass();
+                Objects.requireNonNull(var10002);
                 this.respawnDimension = (ResourceKey)var10001.resultOrPartial(var10002::error).orElse(Level.OVERWORLD);
             }
         }
@@ -353,7 +354,7 @@ public class ServerPlayer extends Player {
             compoundTag.putFloat("SpawnAngle", this.respawnAngle);
             DataResult var10000 = ResourceLocation.CODEC.encodeStart(NbtOps.INSTANCE, this.respawnDimension.location());
             Logger var10001 = LOGGER;
-            var10001.getClass();
+            Objects.requireNonNull(var10001);
             var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
                 compoundTag.put("SpawnDimension", tag);
             });
@@ -1033,7 +1034,9 @@ public class ServerPlayer extends Player {
 
         for(int var5 = 0; var5 < var4; ++var5) {
             ResourceLocation resourceLocation = var3[var5];
-            this.server.getRecipeManager().byKey(resourceLocation).ifPresent(list::add);
+            Optional var10000 = this.server.getRecipeManager().byKey(resourceLocation);
+            Objects.requireNonNull(list);
+            var10000.ifPresent(list::add);
         }
 
         this.awardRecipes(list);
@@ -1110,7 +1113,7 @@ public class ServerPlayer extends Player {
 
         this.enchantmentSeed = serverPlayer.enchantmentSeed;
         this.enderChestInventory = serverPlayer.enderChestInventory;
-        this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, serverPlayer.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION));
+        this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (Byte)serverPlayer.getEntityData().get(DATA_PLAYER_MODE_CUSTOMISATION));
         this.lastSentExp = -1;
         this.lastSentHealth = -1.0F;
         this.lastSentFood = -1;

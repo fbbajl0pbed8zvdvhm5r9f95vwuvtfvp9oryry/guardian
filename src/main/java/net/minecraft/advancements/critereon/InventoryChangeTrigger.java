@@ -14,7 +14,7 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.level.ItemLike;
 
 public class InventoryChangeTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("inventory_changed");
+    static final ResourceLocation ID = new ResourceLocation("inventory_changed");
 
     public ResourceLocation getId() {
         return ID;

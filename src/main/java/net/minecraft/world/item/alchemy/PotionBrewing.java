@@ -221,10 +221,10 @@ public class PotionBrewing {
         POTION_MIXES.add(new Mix(potion, Ingredient.of(item), potion2));
     }
 
-    static class Mix<T> {
-        private final T from;
-        private final Ingredient ingredient;
-        private final T to;
+    private static class Mix<T> {
+        final T from;
+        final Ingredient ingredient;
+        final T to;
 
         public Mix(T object, Ingredient ingredient, T object2) {
             this.from = object;

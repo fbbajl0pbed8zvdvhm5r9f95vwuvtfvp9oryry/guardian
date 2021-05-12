@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Matrix4f;
 import java.nio.ByteBuffer;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -68,6 +69,7 @@ public class VertexBuffer implements AutoCloseable {
             return CompletableFuture.runAsync(() -> {
                 this.upload_(bufferBuilder);
             }, (runnable) -> {
+                Objects.requireNonNull(runnable);
                 RenderSystem.recordRenderCall(runnable::run);
             });
         } else {

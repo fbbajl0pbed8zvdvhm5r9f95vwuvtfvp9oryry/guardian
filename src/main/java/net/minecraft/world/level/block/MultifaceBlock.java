@@ -77,10 +77,10 @@ public class MultifaceBlock extends Block {
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
-        if (hasAnyFace(blockState)) {
-            return hasFace(blockState, direction) && !canAttachTo(levelAccessor, direction, blockPos2, blockState2) ? removeFace(blockState, getFaceProperty(direction)) : blockState;
+        if (!hasAnyFace(blockState)) {
+            return Blocks.AIR.defaultBlockState();
         } else {
-            return blockState.hasProperty(BlockStateProperties.WATERLOGGED) && (Boolean)blockState.getValue(BlockStateProperties.WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+            return hasFace(blockState, direction) && !canAttachTo(levelAccessor, direction, blockPos2, blockState2) ? removeFace(blockState, getFaceProperty(direction)) : blockState;
         }
     }
 
@@ -149,7 +149,7 @@ public class MultifaceBlock extends Block {
         if (!this.canRotate) {
             return blockState;
         } else {
-            rotation.getClass();
+            Objects.requireNonNull(rotation);
             return this.mapDirections(blockState, rotation::rotate);
         }
     }
@@ -160,7 +160,7 @@ public class MultifaceBlock extends Block {
         } else if (mirror == Mirror.LEFT_RIGHT && !this.canMirrorZ) {
             return blockState;
         } else {
-            mirror.getClass();
+            Objects.requireNonNull(mirror);
             return this.mapDirections(blockState, mirror::mirror);
         }
     }
@@ -173,7 +173,7 @@ public class MultifaceBlock extends Block {
         for(int var6 = 0; var6 < var5; ++var6) {
             Direction direction = var4[var6];
             if (this.isFaceSupported(direction)) {
-                blockState2 = (BlockState)blockState2.setValue(getFaceProperty((Direction)function.apply(direction)), blockState.getValue(getFaceProperty(direction)));
+                blockState2 = (BlockState)blockState2.setValue(getFaceProperty((Direction)function.apply(direction)), (Boolean)blockState.getValue(getFaceProperty(direction)));
             }
         }
 
@@ -268,11 +268,7 @@ public class MultifaceBlock extends Block {
 
     private static BlockState removeFace(BlockState blockState, BooleanProperty booleanProperty) {
         BlockState blockState2 = (BlockState)blockState.setValue(booleanProperty, false);
-        if (hasAnyFace(blockState2)) {
-            return blockState2;
-        } else {
-            return blockState.hasProperty(BlockStateProperties.WATERLOGGED) && (Boolean)blockState.getValue(BlockStateProperties.WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
-        }
+        return hasAnyFace(blockState2) ? blockState2 : Blocks.AIR.defaultBlockState();
     }
 
     public static BooleanProperty getFaceProperty(Direction direction) {

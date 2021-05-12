@@ -11,6 +11,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -198,6 +199,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
             if (i < 7 && !level.isClientSide) {
                 BlockState blockState2 = addItem(blockState, level, blockPos, itemStack);
                 level.levelEvent(1500, blockPos, blockState != blockState2 ? 1 : 0);
+                player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
                 if (!player.getAbilities().instabuild) {
                     itemStack.shrink(1);
                 }
@@ -239,13 +241,13 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         return blockState2;
     }
 
-    private static BlockState empty(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
+    static BlockState empty(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
         BlockState blockState2 = (BlockState)blockState.setValue(LEVEL, 0);
         levelAccessor.setBlock(blockPos, blockState2, 3);
         return blockState2;
     }
 
-    private static BlockState addItem(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, ItemStack itemStack) {
+    static BlockState addItem(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, ItemStack itemStack) {
         int i = (Integer)blockState.getValue(LEVEL);
         float f = COMPOSTABLES.getFloat(itemStack.getItem());
         if ((i != 0 || !(f > 0.0F)) && !(levelAccessor.getRandom().nextDouble() < (double)f)) {
@@ -308,6 +310,41 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         });
     }
 
+    private static class OutputContainer extends SimpleContainer implements WorldlyContainer {
+        private final BlockState state;
+        private final LevelAccessor level;
+        private final BlockPos pos;
+        private boolean changed;
+
+        public OutputContainer(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, ItemStack itemStack) {
+            super(itemStack);
+            this.state = blockState;
+            this.level = levelAccessor;
+            this.pos = blockPos;
+        }
+
+        public int getMaxStackSize() {
+            return 1;
+        }
+
+        public int[] getSlotsForFace(Direction direction) {
+            return direction == Direction.DOWN ? new int[]{0} : new int[0];
+        }
+
+        public boolean canPlaceItemThroughFace(int i, ItemStack itemStack, @Nullable Direction direction) {
+            return false;
+        }
+
+        public boolean canTakeItemThroughFace(int i, ItemStack itemStack, Direction direction) {
+            return !this.changed && direction == Direction.DOWN && itemStack.is(Items.BONE_MEAL);
+        }
+
+        public void setChanged() {
+            ComposterBlock.empty(this.state, this.level, this.pos);
+            this.changed = true;
+        }
+    }
+
     static class InputContainer extends SimpleContainer implements WorldlyContainer {
         private final BlockState state;
         private final LevelAccessor level;
@@ -349,42 +386,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
     }
 
-    static class OutputContainer extends SimpleContainer implements WorldlyContainer {
-        private final BlockState state;
-        private final LevelAccessor level;
-        private final BlockPos pos;
-        private boolean changed;
-
-        public OutputContainer(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, ItemStack itemStack) {
-            super(itemStack);
-            this.state = blockState;
-            this.level = levelAccessor;
-            this.pos = blockPos;
-        }
-
-        public int getMaxStackSize() {
-            return 1;
-        }
-
-        public int[] getSlotsForFace(Direction direction) {
-            return direction == Direction.DOWN ? new int[]{0} : new int[0];
-        }
-
-        public boolean canPlaceItemThroughFace(int i, ItemStack itemStack, @Nullable Direction direction) {
-            return false;
-        }
-
-        public boolean canTakeItemThroughFace(int i, ItemStack itemStack, Direction direction) {
-            return !this.changed && direction == Direction.DOWN && itemStack.is(Items.BONE_MEAL);
-        }
-
-        public void setChanged() {
-            ComposterBlock.empty(this.state, this.level, this.pos);
-            this.changed = true;
-        }
-    }
-
-    static class EmptyContainer extends SimpleContainer implements WorldlyContainer {
+    private static class EmptyContainer extends SimpleContainer implements WorldlyContainer {
         public EmptyContainer() {
             super(0);
         }

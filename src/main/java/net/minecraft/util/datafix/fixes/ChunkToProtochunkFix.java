@@ -15,6 +15,7 @@ import it.unimi.dsi.fastutil.shorts.ShortList;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -75,7 +76,7 @@ public class ChunkToProtochunkFix extends DataFix {
                         });
                         dynamic = dynamic.set("ToBeTicked", dynamic.createList(list.stream().map((shortList) -> {
                             Stream var10001 = shortList.stream();
-                            dynamic.getClass();
+                            Objects.requireNonNull(dynamic);
                             return dynamic.createList(var10001.map(dynamic::createShort));
                         })));
                     }

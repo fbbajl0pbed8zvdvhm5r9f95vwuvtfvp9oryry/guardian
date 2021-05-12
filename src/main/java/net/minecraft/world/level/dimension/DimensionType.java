@@ -205,8 +205,11 @@ public class DimensionType {
             return file;
         } else if (resourceKey == Level.END) {
             return new File(file, "DIM1");
+        } else if (resourceKey == Level.NETHER) {
+            return new File(file, "DIM-1");
         } else {
-            return resourceKey == Level.NETHER ? new File(file, "DIM-1") : new File(file, "dimensions/" + resourceKey.location().getNamespace() + "/" + resourceKey.location().getPath());
+            String var10003 = resourceKey.location().getNamespace();
+            return new File(file, "dimensions/" + var10003 + "/" + resourceKey.location().getPath());
         }
     }
 

@@ -34,6 +34,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -149,11 +150,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
     public static final BlockPos END_SPAWN_POINT = new BlockPos(100, 50, 0);
     private static final Logger LOGGER = LogManager.getLogger();
     private static final int EMPTY_TIME_NO_TICK = 300;
-    private final List<ServerPlayer> players = Lists.newArrayList();
+    final List<ServerPlayer> players;
     private final ServerChunkCache chunkSource;
     private final MinecraftServer server;
     private final ServerLevelData serverLevelData;
-    private final EntityTickList entityTickList = new EntityTickList();
+    final EntityTickList entityTickList;
     private final PersistentEntitySectionManager<Entity> entityManager;
     public boolean noSave;
     private final SleepStatus sleepStatus;
@@ -161,25 +162,34 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private final PortalForcer portalForcer;
     private final ServerTickList<Block> blockTicks;
     private final ServerTickList<Fluid> liquidTicks;
-    private final Set<Mob> navigatingMobs;
+    final Set<Mob> navigatingMobs;
     protected final Raids raids;
     private final ObjectLinkedOpenHashSet<BlockEventData> blockEvents;
     private boolean handlingTick;
     private final List<CustomSpawner> customSpawners;
     @Nullable
     private final EndDragonFight dragonFight;
-    private final Int2ObjectMap<EnderDragonPart> dragonParts;
+    final Int2ObjectMap<EnderDragonPart> dragonParts;
     private final StructureFeatureManager structureFeatureManager;
     private final boolean tickTime;
 
     public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey<Level> resourceKey, DimensionType dimensionType, ChunkProgressListener chunkProgressListener, ChunkGenerator chunkGenerator, boolean bl, long l, List<CustomSpawner> list, boolean bl2) {
+        Objects.requireNonNull(minecraftServer);
         super(serverLevelData, resourceKey, dimensionType, minecraftServer::getProfiler, false, bl, l);
-        this.blockTicks = new ServerTickList(this, (block) -> {
+        this.players = Lists.newArrayList();
+        this.entityTickList = new EntityTickList();
+        Predicate var10004 = (block) -> {
             return block == null || block.defaultBlockState().isAir();
-        }, Registry.BLOCK::getKey, this::tickBlock);
-        this.liquidTicks = new ServerTickList(this, (fluid) -> {
+        };
+        DefaultedRegistry var10005 = Registry.BLOCK;
+        Objects.requireNonNull(var10005);
+        this.blockTicks = new ServerTickList(this, var10004, var10005::getKey, this::tickBlock);
+        var10004 = (fluid) -> {
             return fluid == null || fluid == Fluids.EMPTY;
-        }, Registry.FLUID::getKey, this::tickLiquid);
+        };
+        var10005 = Registry.FLUID;
+        Objects.requireNonNull(var10005);
+        this.liquidTicks = new ServerTickList(this, var10004, var10005::getKey, this::tickLiquid);
         this.navigatingMobs = new ObjectOpenHashSet();
         this.blockEvents = new ObjectLinkedOpenHashSet();
         this.dragonParts = new Int2ObjectOpenHashMap();
@@ -191,7 +201,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
         DataFixer dataFixer = minecraftServer.getFixerUpper();
         EntityPersistentStorage<Entity> entityPersistentStorage = new EntityStorage(this, new File(levelStorageAccess.getDimensionPath(resourceKey), "entities"), dataFixer, bl3, minecraftServer);
         this.entityManager = new PersistentEntitySectionManager(Entity.class, new EntityCallbacks(), entityPersistentStorage);
-        this.chunkSource = new ServerChunkCache(this, levelStorageAccess, dataFixer, minecraftServer.getStructureManager(), executor, chunkGenerator, minecraftServer.getPlayerList().getViewDistance(), bl3, chunkProgressListener, this.entityManager::updateChunkStatus, () -> {
+        StructureManager var10006 = minecraftServer.getStructureManager();
+        int var10009 = minecraftServer.getPlayerList().getViewDistance();
+        PersistentEntitySectionManager var10012 = this.entityManager;
+        Objects.requireNonNull(var10012);
+        this.chunkSource = new ServerChunkCache(this, levelStorageAccess, dataFixer, var10006, executor, chunkGenerator, var10009, bl3, chunkProgressListener, var10012::updateChunkStatus, () -> {
             return minecraftServer.overworld().getDataStorage();
         });
         this.portalForcer = new PortalForcer(this);
@@ -786,7 +800,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     public boolean tryAddFreshEntityWithPassengers(Entity entity) {
         Stream var10000 = entity.getSelfAndPassengers().map(Entity::getUUID);
         PersistentEntitySectionManager var10001 = this.entityManager;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         if (var10000.anyMatch(var10001::isLoaded)) {
             return false;
         } else {
@@ -1149,16 +1163,15 @@ public class ServerLevel extends Level implements WorldGenLevel {
     public void saveDebugReport(Path path) throws IOException {
         ChunkMap chunkMap = this.getChunkSource().chunkMap;
         Writer writer = Files.newBufferedWriter(path.resolve("stats.txt"));
-        Throwable var4 = null;
 
         try {
             writer.write(String.format("spawning_chunks: %d\n", chunkMap.getDistanceManager().getNaturalSpawnChunkCount()));
             NaturalSpawner.SpawnState spawnState = this.getChunkSource().getLastSpawnState();
             if (spawnState != null) {
-                ObjectIterator var6 = spawnState.getMobCategoryCounts().object2IntEntrySet().iterator();
+                ObjectIterator var5 = spawnState.getMobCategoryCounts().object2IntEntrySet().iterator();
 
-                while(var6.hasNext()) {
-                    Object2IntMap.Entry<MobCategory> entry = (Object2IntMap.Entry)var6.next();
+                while(var5.hasNext()) {
+                    Object2IntMap.Entry<MobCategory> entry = (Object2IntMap.Entry)var5.next();
                     writer.write(String.format("spawn_count.%s: %d\n", ((MobCategory)entry.getKey()).getName(), entry.getIntValue()));
                 }
             }
@@ -1169,143 +1182,126 @@ public class ServerLevel extends Level implements WorldGenLevel {
             writer.write(String.format("fluid_ticks: %d\n", this.getLiquidTicks().size()));
             writer.write("distance_manager: " + chunkMap.getDistanceManager().getDebugStatus() + "\n");
             writer.write(String.format("pending_tasks: %d\n", this.getChunkSource().getPendingTasksCount()));
-        } catch (Throwable var165) {
-            var4 = var165;
-            throw var165;
-        } finally {
+        } catch (Throwable var22) {
             if (writer != null) {
-                if (var4 != null) {
-                    try {
-                        writer.close();
-                    } catch (Throwable var153) {
-                        var4.addSuppressed(var153);
-                    }
-                } else {
+                try {
                     writer.close();
+                } catch (Throwable var11) {
+                    var22.addSuppressed(var11);
                 }
             }
 
+            throw var22;
+        }
+
+        if (writer != null) {
+            writer.close();
         }
 
         CrashReport crashReport = new CrashReport("Level dump", new Exception("dummy"));
         this.fillReportDetails(crashReport);
         Writer writer2 = Files.newBufferedWriter(path.resolve("example_crash.txt"));
-        Throwable var169 = null;
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var159) {
-            var169 = var159;
-            throw var159;
-        } finally {
+        } catch (Throwable var19) {
             if (writer2 != null) {
-                if (var169 != null) {
-                    try {
-                        writer2.close();
-                    } catch (Throwable var154) {
-                        var169.addSuppressed(var154);
-                    }
-                } else {
+                try {
                     writer2.close();
+                } catch (Throwable var16) {
+                    var19.addSuppressed(var16);
                 }
             }
 
+            throw var19;
+        }
+
+        if (writer2 != null) {
+            writer2.close();
         }
 
         Path path2 = path.resolve("chunks.csv");
         Writer writer3 = Files.newBufferedWriter(path2);
-        Throwable var172 = null;
 
         try {
             chunkMap.dumpChunks(writer3);
-        } catch (Throwable var158) {
-            var172 = var158;
-            throw var158;
-        } finally {
+        } catch (Throwable var21) {
             if (writer3 != null) {
-                if (var172 != null) {
-                    try {
-                        writer3.close();
-                    } catch (Throwable var152) {
-                        var172.addSuppressed(var152);
-                    }
-                } else {
+                try {
                     writer3.close();
+                } catch (Throwable var14) {
+                    var21.addSuppressed(var14);
                 }
             }
 
+            throw var21;
+        }
+
+        if (writer3 != null) {
+            writer3.close();
         }
 
         Path path3 = path.resolve("entity_chunks.csv");
         Writer writer4 = Files.newBufferedWriter(path3);
-        Throwable var175 = null;
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var157) {
-            var175 = var157;
-            throw var157;
-        } finally {
+        } catch (Throwable var20) {
             if (writer4 != null) {
-                if (var175 != null) {
-                    try {
-                        writer4.close();
-                    } catch (Throwable var149) {
-                        var175.addSuppressed(var149);
-                    }
-                } else {
+                try {
                     writer4.close();
+                } catch (Throwable var13) {
+                    var20.addSuppressed(var13);
                 }
             }
 
+            throw var20;
+        }
+
+        if (writer4 != null) {
+            writer4.close();
         }
 
         Path path4 = path.resolve("entities.csv");
         Writer writer5 = Files.newBufferedWriter(path4);
-        Throwable var8 = null;
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var156) {
-            var8 = var156;
-            throw var156;
-        } finally {
+        } catch (Throwable var17) {
             if (writer5 != null) {
-                if (var8 != null) {
-                    try {
-                        writer5.close();
-                    } catch (Throwable var151) {
-                        var8.addSuppressed(var151);
-                    }
-                } else {
+                try {
                     writer5.close();
+                } catch (Throwable var15) {
+                    var17.addSuppressed(var15);
                 }
             }
 
+            throw var17;
+        }
+
+        if (writer5 != null) {
+            writer5.close();
         }
 
         Path path5 = path.resolve("block_entities.csv");
         Writer writer6 = Files.newBufferedWriter(path5);
-        Throwable var9 = null;
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var155) {
-            var9 = var155;
-            throw var155;
-        } finally {
+        } catch (Throwable var18) {
             if (writer6 != null) {
-                if (var9 != null) {
-                    try {
-                        writer6.close();
-                    } catch (Throwable var150) {
-                        var9.addSuppressed(var150);
-                    }
-                } else {
+                try {
                     writer6.close();
+                } catch (Throwable var12) {
+                    var18.addSuppressed(var12);
                 }
             }
 
+            throw var18;
+        }
+
+        if (writer6 != null) {
+            writer6.close();
         }
 
     }
@@ -1401,7 +1397,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             }
 
             return (String)object2IntOpenHashMap.object2IntEntrySet().stream().sorted(Comparator.comparing(Object2IntMap.Entry::getIntValue).reversed()).limit(5L).map((entry) -> {
-                return (String)entry.getKey() + ":" + entry.getIntValue();
+                String var10000 = (String)entry.getKey();
+                return var10000 + ":" + entry.getIntValue();
             }).collect(Collectors.joining(","));
         } catch (Exception var6) {
             return "";
@@ -1439,13 +1436,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public String gatherChunkSourceStats() {
-        return "Chunks[S] W: " + this.chunkSource.gatherStats() + " E: " + this.entityManager.gatherStats();
+        String var10000 = this.chunkSource.gatherStats();
+        return "Chunks[S] W: " + var10000 + " E: " + this.entityManager.gatherStats();
     }
 
     final class EntityCallbacks implements LevelCallback<Entity> {
-        private EntityCallbacks() {
-        }
-
         public void onCreated(Entity entity) {
         }
 
@@ -1486,8 +1481,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         public void onTrackingEnd(Entity entity) {
             ServerLevel.this.getChunkSource().removeEntity(entity);
-            if (entity instanceof ServerPlayer) {
-                ServerPlayer serverPlayer = (ServerPlayer)entity;
+            if (entity instanceof ServerPlayer serverPlayer) {
                 ServerLevel.this.players.remove(serverPlayer);
                 ServerLevel.this.updateSleepingPlayerList();
             }

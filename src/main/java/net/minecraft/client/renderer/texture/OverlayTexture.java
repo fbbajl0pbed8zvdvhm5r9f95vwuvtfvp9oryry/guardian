@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -39,7 +40,9 @@ public class OverlayTexture implements AutoCloseable {
     }
 
     public void setupOverlayColor() {
-        RenderSystem.setupOverlayColor(this.texture::getId, 16);
+        DynamicTexture var10000 = this.texture;
+        Objects.requireNonNull(var10000);
+        RenderSystem.setupOverlayColor(var10000::getId, 16);
     }
 
     public static int u(float f) {

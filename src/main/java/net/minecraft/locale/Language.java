@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
@@ -34,34 +35,32 @@ public abstract class Language {
 
     private static Language loadDefault() {
         ImmutableMap.Builder<String, String> builder = ImmutableMap.builder();
+        Objects.requireNonNull(builder);
         BiConsumer<String, String> biConsumer = builder::put;
         String string = "/assets/minecraft/lang/en_us.json";
 
         try {
             InputStream inputStream = Language.class.getResourceAsStream("/assets/minecraft/lang/en_us.json");
-            Throwable var4 = null;
 
             try {
                 loadFromJson(inputStream, biConsumer);
-            } catch (Throwable var14) {
-                var4 = var14;
-                throw var14;
-            } finally {
+            } catch (Throwable var7) {
                 if (inputStream != null) {
-                    if (var4 != null) {
-                        try {
-                            inputStream.close();
-                        } catch (Throwable var13) {
-                            var4.addSuppressed(var13);
-                        }
-                    } else {
+                    try {
                         inputStream.close();
+                    } catch (Throwable var6) {
+                        var7.addSuppressed(var6);
                     }
                 }
 
+                throw var7;
             }
-        } catch (JsonParseException | IOException var16) {
-            LOGGER.error((String)"Couldn't read strings from {}", (Object)"/assets/minecraft/lang/en_us.json", (Object)var16);
+
+            if (inputStream != null) {
+                inputStream.close();
+            }
+        } catch (JsonParseException | IOException var8) {
+            LOGGER.error((String)"Couldn't read strings from {}", (Object)"/assets/minecraft/lang/en_us.json", (Object)var8);
         }
 
         final Map<String, String> map = builder.build();
@@ -95,7 +94,7 @@ public abstract class Language {
         while(var3.hasNext()) {
             Map.Entry<String, JsonElement> entry = (Map.Entry)var3.next();
             String string = UNSUPPORTED_FORMAT_PATTERN.matcher(GsonHelper.convertToString((JsonElement)entry.getValue(), (String)entry.getKey())).replaceAll("%$1s");
-            biConsumer.accept(entry.getKey(), string);
+            biConsumer.accept((String)entry.getKey(), string);
         }
 
     }

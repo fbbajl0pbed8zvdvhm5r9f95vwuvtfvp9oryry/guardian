@@ -33,10 +33,9 @@ public class BlockEventData {
     }
 
     public boolean equals(Object object) {
-        if (!(object instanceof BlockEventData)) {
+        if (!(object instanceof BlockEventData blockEventData)) {
             return false;
         } else {
-            BlockEventData blockEventData = (BlockEventData)object;
             return this.pos.equals(blockEventData.pos) && this.paramA == blockEventData.paramA && this.paramB == blockEventData.paramB && this.block == blockEventData.block;
         }
     }

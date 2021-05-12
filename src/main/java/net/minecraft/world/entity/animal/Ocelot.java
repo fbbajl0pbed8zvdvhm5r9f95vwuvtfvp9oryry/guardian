@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal;
 
+import java.util.Objects;
 import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -64,7 +65,7 @@ public class Ocelot extends Animal {
         this.reassessTrustingGoals();
     }
 
-    private boolean isTrusting() {
+    boolean isTrusting() {
         return (Boolean)this.entityData.get(DATA_TRUSTING);
     }
 
@@ -285,6 +286,7 @@ public class Ocelot extends Animal {
 
         public OcelotAvoidEntityGoal(Ocelot ocelot, Class<T> class_, float f, double d, double e) {
             Predicate var10006 = EntitySelector.NO_CREATIVE_OR_SPECTATOR;
+            Objects.requireNonNull(var10006);
             super(ocelot, class_, f, d, e, var10006::test);
             this.ocelot = ocelot;
         }

@@ -29,9 +29,6 @@ public class OceanMonumentPieces {
     }
 
     static class FitDoubleYZRoom implements MonumentRoomFitter {
-        private FitDoubleYZRoom() {
-        }
-
         public boolean fits(RoomDefinition roomDefinition) {
             if (roomDefinition.hasOpening[Direction.NORTH.get3DDataValue()] && !roomDefinition.connections[Direction.NORTH.get3DDataValue()].claimed && roomDefinition.hasOpening[Direction.UP.get3DDataValue()] && !roomDefinition.connections[Direction.UP.get3DDataValue()].claimed) {
                 RoomDefinition roomDefinition2 = roomDefinition.connections[Direction.NORTH.get3DDataValue()];
@@ -50,8 +47,8 @@ public class OceanMonumentPieces {
         }
     }
 
-    static class FitDoubleXYRoom implements MonumentRoomFitter {
-        private FitDoubleXYRoom() {
+    private static class FitDoubleXYRoom implements MonumentRoomFitter {
+        FitDoubleXYRoom() {
         }
 
         public boolean fits(RoomDefinition roomDefinition) {
@@ -72,8 +69,8 @@ public class OceanMonumentPieces {
         }
     }
 
-    static class FitDoubleZRoom implements MonumentRoomFitter {
-        private FitDoubleZRoom() {
+    private static class FitDoubleZRoom implements MonumentRoomFitter {
+        FitDoubleZRoom() {
         }
 
         public boolean fits(RoomDefinition roomDefinition) {
@@ -92,8 +89,8 @@ public class OceanMonumentPieces {
         }
     }
 
-    static class FitDoubleXRoom implements MonumentRoomFitter {
-        private FitDoubleXRoom() {
+    private static class FitDoubleXRoom implements MonumentRoomFitter {
+        FitDoubleXRoom() {
         }
 
         public boolean fits(RoomDefinition roomDefinition) {
@@ -107,8 +104,8 @@ public class OceanMonumentPieces {
         }
     }
 
-    static class FitDoubleYRoom implements MonumentRoomFitter {
-        private FitDoubleYRoom() {
+    private static class FitDoubleYRoom implements MonumentRoomFitter {
+        FitDoubleYRoom() {
         }
 
         public boolean fits(RoomDefinition roomDefinition) {
@@ -122,8 +119,8 @@ public class OceanMonumentPieces {
         }
     }
 
-    static class FitSimpleTopRoom implements MonumentRoomFitter {
-        private FitSimpleTopRoom() {
+    private static class FitSimpleTopRoom implements MonumentRoomFitter {
+        FitSimpleTopRoom() {
         }
 
         public boolean fits(RoomDefinition roomDefinition) {
@@ -136,8 +133,8 @@ public class OceanMonumentPieces {
         }
     }
 
-    static class FitSimpleRoom implements MonumentRoomFitter {
-        private FitSimpleRoom() {
+    private static class FitSimpleRoom implements MonumentRoomFitter {
+        FitSimpleRoom() {
         }
 
         public boolean fits(RoomDefinition roomDefinition) {
@@ -150,18 +147,18 @@ public class OceanMonumentPieces {
         }
     }
 
-    interface MonumentRoomFitter {
+    private interface MonumentRoomFitter {
         boolean fits(RoomDefinition var1);
 
         OceanMonumentPiece create(Direction var1, RoomDefinition var2, Random var3);
     }
 
-    static class RoomDefinition {
-        private final int index;
-        private final RoomDefinition[] connections = new RoomDefinition[6];
-        private final boolean[] hasOpening = new boolean[6];
-        private boolean claimed;
-        private boolean isSource;
+    private static class RoomDefinition {
+        final int index;
+        final RoomDefinition[] connections = new RoomDefinition[6];
+        final boolean[] hasOpening = new boolean[6];
+        boolean claimed;
+        boolean isSource;
         private int scanIndex;
 
         public RoomDefinition(int i) {
@@ -1781,7 +1778,7 @@ public class OceanMonumentPieces {
         }
     }
 
-    public abstract static class OceanMonumentPiece extends StructurePiece {
+    protected abstract static class OceanMonumentPiece extends StructurePiece {
         protected static final BlockState BASE_GRAY;
         protected static final BlockState BASE_LIGHT;
         protected static final BlockState BASE_BLACK;

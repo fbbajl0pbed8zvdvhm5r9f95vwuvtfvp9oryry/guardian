@@ -11,6 +11,7 @@ import com.mojang.serialization.DataResult;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -238,7 +239,7 @@ public interface Tag<T> {
             while(var5.hasNext()) {
                 BuilderEntry builderEntry = (BuilderEntry)var5.next();
                 Entry var10000 = builderEntry.getEntry();
-                builder.getClass();
+                Objects.requireNonNull(builder);
                 if (!var10000.build(function, function2, builder::add)) {
                     list.add(builderEntry);
                 }
@@ -322,10 +323,10 @@ public interface Tag<T> {
     }
 
     public static class BuilderEntry {
-        private final Entry entry;
+        final Entry entry;
         private final String source;
 
-        private BuilderEntry(Entry entry, String string) {
+        BuilderEntry(Entry entry, String string) {
             this.entry = entry;
             this.source = string;
         }

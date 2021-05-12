@@ -16,6 +16,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -89,7 +90,7 @@ public class DataCommands {
                     return insertAtIndex(-1, compoundTag, nbtPath, list);
                 }))).then(Commands.literal("set").then(dataManipulatorDecorator.create((commandContext, compoundTag, nbtPath, list) -> {
                     Tag var10002 = (Tag)Iterables.getLast(list);
-                    var10002.getClass();
+                    Objects.requireNonNull(var10002);
                     return nbtPath.set(compoundTag, (Supplier)(var10002::copy));
                 }))).then(Commands.literal("merge").then(dataManipulatorDecorator.create((commandContext, compoundTag, nbtPath, list) -> {
                     Collection<Tag> collection = nbtPath.getOrCreate(compoundTag, CompoundTag::new);
@@ -186,7 +187,7 @@ public class DataCommands {
                 }
 
                 biConsumer.accept(argumentBuilder2, (dataManipulator) -> {
-                    return (LiteralArgumentBuilder)Commands.literal("value").then(Commands.argument("value", NbtTagArgument.nbtTag()).executes((commandContext) -> {
+                    return Commands.literal("value").then(Commands.argument("value", NbtTagArgument.nbtTag()).executes((commandContext) -> {
                         List<Tag> list = Collections.singletonList(NbtTagArgument.getNbtTag(commandContext, "value"));
                         return manipulateData(commandContext, dataProvider, dataManipulator, list);
                     }));
@@ -300,12 +301,12 @@ public class DataCommands {
         ArgumentBuilder<CommandSourceStack, ?> wrap(ArgumentBuilder<CommandSourceStack, ?> var1, Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> var2);
     }
 
-    interface DataManipulatorDecorator {
-        ArgumentBuilder<CommandSourceStack, ?> create(DataManipulator var1);
+    private interface DataManipulator {
+        int modify(CommandContext<CommandSourceStack> var1, CompoundTag var2, NbtPathArgument.NbtPath var3, List<Tag> var4) throws CommandSyntaxException;
     }
 
-    interface DataManipulator {
-        int modify(CommandContext<CommandSourceStack> var1, CompoundTag var2, NbtPathArgument.NbtPath var3, List<Tag> var4) throws CommandSyntaxException;
+    private interface DataManipulatorDecorator {
+        ArgumentBuilder<CommandSourceStack, ?> create(DataManipulator var1);
     }
 }
 

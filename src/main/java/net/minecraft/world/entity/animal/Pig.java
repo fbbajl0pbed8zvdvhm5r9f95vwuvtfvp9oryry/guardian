@@ -82,10 +82,9 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
 
     public boolean canBeControlledByRider() {
         Entity entity = this.getControllingPassenger();
-        if (!(entity instanceof Player)) {
+        if (!(entity instanceof Player player)) {
             return false;
         } else {
-            Player player = (Player)entity;
             return player.getMainHandItem().is(Items.CARROT_ON_A_STICK) || player.getOffhandItem().is(Items.CARROT_ON_A_STICK);
         }
     }

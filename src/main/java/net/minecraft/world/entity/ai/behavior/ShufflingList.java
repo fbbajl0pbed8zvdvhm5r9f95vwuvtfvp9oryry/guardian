@@ -9,6 +9,7 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.OptionalDynamic;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.stream.Stream;
 
@@ -39,9 +40,7 @@ public class ShufflingList<U> {
         this.entries.forEach((weightedEntry) -> {
             weightedEntry.setRandom(this.random.nextFloat());
         });
-        this.entries.sort(Comparator.comparingDouble((object) -> {
-            return ((WeightedEntry)object).getRandWeight();
-        }));
+        this.entries.sort(Comparator.comparingDouble(WeightedEntry::getRandWeight));
         return this;
     }
 
@@ -54,11 +53,11 @@ public class ShufflingList<U> {
     }
 
     public static class WeightedEntry<T> {
-        private final T data;
-        private final int weight;
+        final T data;
+        final int weight;
         private double randWeight;
 
-        private WeightedEntry(T object, int i) {
+        WeightedEntry(T object, int i) {
             this.weight = i;
             this.data = object;
         }
@@ -67,7 +66,7 @@ public class ShufflingList<U> {
             return this.randWeight;
         }
 
-        private void setRandom(float f) {
+        void setRandom(float f) {
             this.randWeight = -Math.pow((double)f, (double)(1.0F / (float)this.weight));
         }
 
@@ -89,7 +88,7 @@ public class ShufflingList<U> {
                     Dynamic<T> dynamic = new Dynamic(dynamicOps, object);
                     OptionalDynamic var10000 = dynamic.get("data");
                     Codec var10001 = codec;
-                    var10001.getClass();
+                    Objects.requireNonNull(var10001);
                     return var10000.flatMap(var10001::parse).map((objectx) -> {
                         return new WeightedEntry(objectx, dynamic.get("weight").asInt(1));
                     }).map((weightedEntry) -> {

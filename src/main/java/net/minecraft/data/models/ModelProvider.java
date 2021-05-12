@@ -8,6 +8,7 @@ import com.google.gson.JsonElement;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
@@ -54,6 +55,7 @@ public class ModelProvider implements DataProvider {
                 throw new IllegalStateException("Duplicate model definition for " + resourceLocation);
             }
         };
+        Objects.requireNonNull(set);
         Consumer<Item> consumer2 = set::add;
         (new BlockModelGenerators(consumer, biConsumer, consumer2)).run();
         (new ItemModelGenerators(biConsumer)).run();
@@ -97,11 +99,13 @@ public class ModelProvider implements DataProvider {
 
     private static Path createBlockStatePath(Path path, Block block) {
         ResourceLocation resourceLocation = Registry.BLOCK.getKey(block);
-        return path.resolve("assets/" + resourceLocation.getNamespace() + "/blockstates/" + resourceLocation.getPath() + ".json");
+        String var10001 = resourceLocation.getNamespace();
+        return path.resolve("assets/" + var10001 + "/blockstates/" + resourceLocation.getPath() + ".json");
     }
 
     private static Path createModelPath(Path path, ResourceLocation resourceLocation) {
-        return path.resolve("assets/" + resourceLocation.getNamespace() + "/models/" + resourceLocation.getPath() + ".json");
+        String var10001 = resourceLocation.getNamespace();
+        return path.resolve("assets/" + var10001 + "/models/" + resourceLocation.getPath() + ".json");
     }
 
     public String getName() {

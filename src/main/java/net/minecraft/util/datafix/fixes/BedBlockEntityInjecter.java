@@ -14,6 +14,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
@@ -26,10 +27,9 @@ public class BedBlockEntityInjecter extends DataFix {
         Type<?> type = this.getOutputSchema().getType(References.CHUNK);
         Type<?> type2 = type.findFieldType("Level");
         Type<?> type3 = type2.findFieldType("TileEntities");
-        if (!(type3 instanceof List.ListType)) {
+        if (!(type3 instanceof List.ListType<?> listType)) {
             throw new IllegalStateException("Tile entity type is not a list type.");
         } else {
-            List.ListType<?> listType = (List.ListType)type3;
             return this.cap(type2, listType);
         }
     }
@@ -58,7 +58,7 @@ public class BedBlockEntityInjecter extends DataFix {
                     return dynamicx.asInt(0);
                 });
                 int m = 0;
-                stream.getClass();
+                Objects.requireNonNull(stream);
 
                 for(Iterator var15 = (stream::iterator).iterator(); var15.hasNext(); ++m) {
                     int n = (Integer)var15.next();

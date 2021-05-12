@@ -89,6 +89,7 @@ public class BoundingBox {
             return Optional.empty();
         } else {
             BoundingBox boundingBox = new BoundingBox((BlockPos)iterator.next());
+            Objects.requireNonNull(boundingBox);
             iterator.forEachRemaining(boundingBox::encapsulate);
             return Optional.of(boundingBox);
         }
@@ -101,6 +102,7 @@ public class BoundingBox {
         } else {
             BoundingBox boundingBox = (BoundingBox)iterator.next();
             BoundingBox boundingBox2 = new BoundingBox(boundingBox.minX, boundingBox.minY, boundingBox.minZ, boundingBox.maxX, boundingBox.maxY, boundingBox.maxZ);
+            Objects.requireNonNull(boundingBox2);
             iterator.forEachRemaining(boundingBox2::encapsulate);
             return Optional.of(boundingBox2);
         }

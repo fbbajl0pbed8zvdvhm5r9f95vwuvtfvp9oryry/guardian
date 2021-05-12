@@ -3,6 +3,7 @@ package net.minecraft.gametest.framework;
 import com.mojang.authlib.GameProfile;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -223,9 +224,11 @@ public class GameTestHelper {
 
     public void assertBlockPresent(Block block, BlockPos blockPos) {
         BlockState blockState = this.getBlockState(blockPos);
-        this.assertBlock(blockPos, (block2) -> {
+        Predicate var10002 = (block2) -> {
             return blockState.is(block);
-        }, "Expected " + block.getName().getString() + ", got " + blockState.getBlock().getName().getString());
+        };
+        String var10003 = block.getName().getString();
+        this.assertBlock(blockPos, var10002, "Expected " + var10003 + ", got " + blockState.getBlock().getName().getString());
     }
 
     public void assertBlockNotPresent(Block block, int i, int j, int k) {
@@ -264,7 +267,8 @@ public class GameTestHelper {
         this.assertBlockState(blockPos, (blockState) -> {
             return blockState.hasProperty(property) && blockState.getValue(property).equals(comparable);
         }, () -> {
-            return "Expected property " + property.getName() + " to be " + comparable;
+            String var10000 = property.getName();
+            return "Expected property " + var10000 + " to be " + comparable;
         });
     }
 
@@ -570,7 +574,9 @@ public class GameTestHelper {
 
     public void failIfEver(Runnable runnable) {
         LongStream.range(this.testInfo.getTick(), (long)this.testInfo.getTimeoutTicks()).forEach((l) -> {
-            this.testInfo.setRunAtTickTime(l, runnable::run);
+            GameTestInfo var10000 = this.testInfo;
+            Objects.requireNonNull(runnable);
+            var10000.setRunAtTickTime(l, runnable::run);
         });
     }
 
@@ -616,7 +622,9 @@ public class GameTestHelper {
 
     public void onEachTick(Runnable runnable) {
         LongStream.range(this.testInfo.getTick(), (long)this.testInfo.getTimeoutTicks()).forEach((l) -> {
-            this.testInfo.setRunAtTickTime(l, runnable::run);
+            GameTestInfo var10000 = this.testInfo;
+            Objects.requireNonNull(runnable);
+            var10000.setRunAtTickTime(l, runnable::run);
         });
     }
 }

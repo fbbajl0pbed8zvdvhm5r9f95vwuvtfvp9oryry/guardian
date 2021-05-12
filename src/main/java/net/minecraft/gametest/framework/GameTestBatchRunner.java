@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Rotation;
@@ -18,7 +19,7 @@ import org.apache.logging.log4j.Logger;
 public class GameTestBatchRunner {
     private static final Logger LOGGER = LogManager.getLogger();
     private final BlockPos firstTestNorthWestCorner;
-    private final ServerLevel level;
+    final ServerLevel level;
     private final GameTestTicker testTicker;
     private final int testsPerRow;
     private final List<GameTestInfo> allTestInfos;
@@ -50,7 +51,7 @@ public class GameTestBatchRunner {
         this.runBatch(0);
     }
 
-    private void runBatch(final int i) {
+    void runBatch(final int i) {
         if (i < this.batches.size()) {
             Pair<GameTestBatch, Collection<GameTestInfo>> pair = (Pair)this.batches.get(i);
             final GameTestBatch gameTestBatch = (GameTestBatch)pair.getFirst();
@@ -60,6 +61,7 @@ public class GameTestBatchRunner {
             LOGGER.info((String)"Running test batch '{}' ({} tests)...", (Object)string, (Object)collection.size());
             gameTestBatch.runBeforeBatchFunction(this.level);
             final MultipleTestTracker multipleTestTracker = new MultipleTestTracker();
+            Objects.requireNonNull(multipleTestTracker);
             collection.forEach(multipleTestTracker::addTestToTrack);
             multipleTestTracker.addListener(new GameTestListener() {
                 private void testCompleted() {

@@ -76,7 +76,7 @@ public class PlayerInfo {
 
     public ResourceLocation getSkinLocation() {
         this.registerTextures();
-        return (ResourceLocation)MoreObjects.firstNonNull(this.textureLocations.get(Type.SKIN), DefaultPlayerSkin.getDefaultSkin(this.profile.getId()));
+        return (ResourceLocation)MoreObjects.firstNonNull((ResourceLocation)this.textureLocations.get(Type.SKIN), DefaultPlayerSkin.getDefaultSkin(this.profile.getId()));
     }
 
     @Nullable

@@ -296,7 +296,7 @@ public class StructureBlockEntity extends BlockEntity {
             return this.level.getBlockState(blockPosx).is(Blocks.STRUCTURE_BLOCK);
         });
         Level var10001 = this.level;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         return var10000.map(var10001::getBlockEntity).filter((blockEntity) -> {
             return blockEntity instanceof StructureBlockEntity;
         }).map((blockEntity) -> {
@@ -314,6 +314,7 @@ public class StructureBlockEntity extends BlockEntity {
             BlockPos blockPos2 = (BlockPos)iterator.next();
             BoundingBox boundingBox = new BoundingBox(blockPos2);
             if (iterator.hasNext()) {
+                Objects.requireNonNull(boundingBox);
                 iterator.forEachRemaining(boundingBox::encapsulate);
             } else {
                 boundingBox.encapsulate(blockPos);

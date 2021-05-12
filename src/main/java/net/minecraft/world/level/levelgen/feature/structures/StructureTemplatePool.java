@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -37,7 +38,7 @@ public class StructureTemplatePool {
         RecordCodecBuilder var10002 = ResourceLocation.CODEC.fieldOf("fallback").forGetter(StructureTemplatePool::getFallback);
         Codec var10003 = Codec.mapPair(StructurePoolElement.CODEC.fieldOf("element"), Codec.INT.fieldOf("weight")).codec().listOf();
         Logger var10005 = LOGGER;
-        var10005.getClass();
+        Objects.requireNonNull(var10005);
         return instance.group(var10001, var10002, var10003.promotePartial(Util.prefix("Pool element: ", var10005::error)).fieldOf("elements").forGetter((structureTemplatePool) -> {
             return structureTemplatePool.rawTemplates;
         })).apply(instance, (Function3)(StructureTemplatePool::new));
@@ -76,7 +77,7 @@ public class StructureTemplatePool {
         while(var5.hasNext()) {
             Pair<Function<Projection, ? extends StructurePoolElement>, Integer> pair = (Pair)var5.next();
             StructurePoolElement structurePoolElement = (StructurePoolElement)((Function)pair.getFirst()).apply(projection);
-            this.rawTemplates.add(Pair.of(structurePoolElement, pair.getSecond()));
+            this.rawTemplates.add(Pair.of(structurePoolElement, (Integer)pair.getSecond()));
 
             for(int i = 0; i < (Integer)pair.getSecond(); ++i) {
                 this.templates.add(structurePoolElement);
@@ -107,7 +108,7 @@ public class StructureTemplatePool {
     }
 
     public List<StructurePoolElement> getShuffledTemplates(Random random) {
-        return ImmutableList.copyOf(ObjectArrays.shuffle(this.templates.toArray(new StructurePoolElement[0]), random));
+        return ImmutableList.copyOf((Object[])((StructurePoolElement[])ObjectArrays.shuffle((StructurePoolElement[])this.templates.toArray(new StructurePoolElement[0]), random)));
     }
 
     public ResourceLocation getName() {

@@ -22,6 +22,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -77,6 +78,10 @@ public class Squid extends WaterAnimal {
 
     protected SoundEvent getSquirtSound() {
         return SoundEvents.SQUID_SQUIRT;
+    }
+
+    public boolean canBeLeashed(Player player) {
+        return !this.isLeashed();
     }
 
     protected float getSoundVolume() {
@@ -209,13 +214,39 @@ public class Squid extends WaterAnimal {
         return this.tx != 0.0F || this.ty != 0.0F || this.tz != 0.0F;
     }
 
-    class SquidFleeGoal extends Goal {
+    private class SquidRandomMovementGoal extends Goal {
+        private final Squid squid;
+
+        public SquidRandomMovementGoal(Squid squid) {
+            this.squid = squid;
+        }
+
+        public boolean canUse() {
+            return true;
+        }
+
+        public void tick() {
+            int i = this.squid.getNoActionTime();
+            if (i > 100) {
+                this.squid.setMovementVector(0.0F, 0.0F, 0.0F);
+            } else if (this.squid.getRandom().nextInt(50) == 0 || !this.squid.wasTouchingWater || !this.squid.hasMovementVector()) {
+                float f = this.squid.getRandom().nextFloat() * 6.2831855F;
+                float g = Mth.cos(f) * 0.2F;
+                float h = -0.1F + this.squid.getRandom().nextFloat() * 0.2F;
+                float j = Mth.sin(f) * 0.2F;
+                this.squid.setMovementVector(g, h, j);
+            }
+
+        }
+    }
+
+    private class SquidFleeGoal extends Goal {
         private static final float SQUID_FLEE_SPEED = 3.0F;
         private static final float SQUID_FLEE_MIN_DISTANCE = 5.0F;
         private static final float SQUID_FLEE_MAX_DISTANCE = 10.0F;
         private int fleeTicks;
 
-        private SquidFleeGoal() {
+        SquidFleeGoal() {
         }
 
         public boolean canUse() {
@@ -264,32 +295,6 @@ public class Squid extends WaterAnimal {
                 }
 
             }
-        }
-    }
-
-    class SquidRandomMovementGoal extends Goal {
-        private final Squid squid;
-
-        public SquidRandomMovementGoal(Squid squid) {
-            this.squid = squid;
-        }
-
-        public boolean canUse() {
-            return true;
-        }
-
-        public void tick() {
-            int i = this.squid.getNoActionTime();
-            if (i > 100) {
-                this.squid.setMovementVector(0.0F, 0.0F, 0.0F);
-            } else if (this.squid.getRandom().nextInt(50) == 0 || !this.squid.wasTouchingWater || !this.squid.hasMovementVector()) {
-                float f = this.squid.getRandom().nextFloat() * 6.2831855F;
-                float g = Mth.cos(f) * 0.2F;
-                float h = -0.1F + this.squid.getRandom().nextFloat() * 0.2F;
-                float j = Mth.sin(f) * 0.2F;
-                this.squid.setMovementVector(g, h, j);
-            }
-
         }
     }
 }

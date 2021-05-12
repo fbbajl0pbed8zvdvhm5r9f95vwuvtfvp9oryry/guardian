@@ -28,7 +28,7 @@ public class GrindstoneMenu extends AbstractContainerMenu {
     private static final int USE_ROW_SLOT_START = 30;
     private static final int USE_ROW_SLOT_END = 39;
     private final Container resultSlots;
-    private final Container repairSlots;
+    final Container repairSlots;
     private final ContainerLevelAccess access;
 
     public GrindstoneMenu(int i, Inventory inventory) {

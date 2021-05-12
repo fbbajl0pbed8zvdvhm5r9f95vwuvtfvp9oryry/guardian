@@ -29,7 +29,8 @@ public class PacketDecoder extends ByteToMessageDecoder {
             if (packet == null) {
                 throw new IOException("Bad packet id " + i);
             } else if (friendlyByteBuf.readableBytes() > 0) {
-                throw new IOException("Packet " + ((ConnectionProtocol)channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get()).getId() + "/" + i + " (" + packet.getClass().getSimpleName() + ") was larger than I expected, found " + friendlyByteBuf.readableBytes() + " bytes extra whilst reading packet " + i);
+                int var10002 = ((ConnectionProtocol)channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get()).getId();
+                throw new IOException("Packet " + var10002 + "/" + i + " (" + packet.getClass().getSimpleName() + ") was larger than I expected, found " + friendlyByteBuf.readableBytes() + " bytes extra whilst reading packet " + i);
             } else {
                 list.add(packet);
                 if (LOGGER.isDebugEnabled()) {

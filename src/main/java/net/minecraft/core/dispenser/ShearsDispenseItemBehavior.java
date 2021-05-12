@@ -60,8 +60,7 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
 
         while(var3.hasNext()) {
             LivingEntity livingEntity = (LivingEntity)var3.next();
-            if (livingEntity instanceof Shearable) {
-                Shearable shearable = (Shearable)livingEntity;
+            if (livingEntity instanceof Shearable shearable) {
                 if (shearable.readyForShearing()) {
                     shearable.shear(SoundSource.BLOCKS);
                     serverLevel.gameEvent((Entity)null, GameEvent.SHEAR, blockPos);

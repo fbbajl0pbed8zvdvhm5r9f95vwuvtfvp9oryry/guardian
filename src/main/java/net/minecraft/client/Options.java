@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -50,7 +51,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Options {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new Gson();
     private static final TypeToken<List<String>> RESOURCE_PACK_TYPE = new TypeToken<List<String>>() {
     };
@@ -324,12 +325,12 @@ public class Options {
         List var10003 = this.resourcePacks;
         Function var10004 = Options::readPackList;
         Gson var10005 = GSON;
-        var10005.getClass();
+        Objects.requireNonNull(var10005);
         this.resourcePacks = (List)fieldAccess.process("resourcePacks", var10003, (Function)var10004, (Function)(var10005::toJson));
         var10003 = this.incompatibleResourcePacks;
         var10004 = Options::readPackList;
         var10005 = GSON;
-        var10005.getClass();
+        Objects.requireNonNull(var10005);
         this.incompatibleResourcePacks = (List)fieldAccess.process("incompatibleResourcePacks", var10003, (Function)var10004, (Function)(var10005::toJson));
         this.lastMpIp = fieldAccess.process("lastServer", this.lastMpIp);
         this.languageCode = fieldAccess.process("lang", this.languageCode);
@@ -409,7 +410,6 @@ public class Options {
             this.sourceVolumes.clear();
             CompoundTag compoundTag = new CompoundTag();
             BufferedReader bufferedReader = Files.newReader(this.optionsFile, Charsets.UTF_8);
-            Throwable var3 = null;
 
             try {
                 bufferedReader.lines().forEach((string) -> {
@@ -421,22 +421,20 @@ public class Options {
                     }
 
                 });
-            } catch (Throwable var13) {
-                var3 = var13;
-                throw var13;
-            } finally {
+            } catch (Throwable var6) {
                 if (bufferedReader != null) {
-                    if (var3 != null) {
-                        try {
-                            bufferedReader.close();
-                        } catch (Throwable var12) {
-                            var3.addSuppressed(var12);
-                        }
-                    } else {
+                    try {
                         bufferedReader.close();
+                    } catch (Throwable var5) {
+                        var6.addSuppressed(var5);
                     }
                 }
 
+                throw var6;
+            }
+
+            if (bufferedReader != null) {
+                bufferedReader.close();
             }
 
             final CompoundTag compoundTag2 = this.dataFix(compoundTag);
@@ -545,17 +543,17 @@ public class Options {
             }
 
             KeyMapping.resetMapping();
-        } catch (Exception var15) {
-            LOGGER.error((String)"Failed to load options", (Throwable)var15);
+        } catch (Exception var7) {
+            LOGGER.error((String)"Failed to load options", (Throwable)var7);
         }
 
     }
 
-    private static boolean isTrue(String string) {
+    static boolean isTrue(String string) {
         return "true".equals(string);
     }
 
-    private static boolean isFalse(String string) {
+    static boolean isFalse(String string) {
         return "false".equals(string);
     }
 
@@ -573,7 +571,6 @@ public class Options {
     public void save() {
         try {
             final PrintWriter printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.optionsFile), StandardCharsets.UTF_8));
-            Throwable var2 = null;
 
             try {
                 printWriter.println("version:" + SharedConstants.getCurrentVersion().getWorldVersion());
@@ -628,25 +625,19 @@ public class Options {
                 if (this.minecraft.getWindow().getPreferredFullscreenVideoMode().isPresent()) {
                     printWriter.println("fullscreenResolution:" + ((VideoMode)this.minecraft.getWindow().getPreferredFullscreenVideoMode().get()).write());
                 }
-            } catch (Throwable var12) {
-                var2 = var12;
-                throw var12;
-            } finally {
-                if (printWriter != null) {
-                    if (var2 != null) {
-                        try {
-                            printWriter.close();
-                        } catch (Throwable var11) {
-                            var2.addSuppressed(var11);
-                        }
-                    } else {
-                        printWriter.close();
-                    }
+            } catch (Throwable var5) {
+                try {
+                    printWriter.close();
+                } catch (Throwable var4) {
+                    var5.addSuppressed(var4);
                 }
 
+                throw var5;
             }
-        } catch (Exception var14) {
-            LOGGER.error((String)"Failed to save options", (Throwable)var14);
+
+            printWriter.close();
+        } catch (Exception var6) {
+            LOGGER.error((String)"Failed to save options", (Throwable)var6);
         }
 
         this.broadcastOptions();
@@ -786,7 +777,7 @@ public class Options {
     }
 
     @Environment(EnvType.CLIENT)
-    interface FieldAccess {
+    private interface FieldAccess {
         int process(String var1, int var2);
 
         boolean process(String var1, boolean var2);

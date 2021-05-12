@@ -50,7 +50,7 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
     }
 
     @Environment(EnvType.CLIENT)
-    static class Marker {
+    private static class Marker {
         public int color;
         public String text;
         public long removeAtTime;

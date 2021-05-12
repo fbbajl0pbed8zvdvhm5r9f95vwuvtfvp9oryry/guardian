@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.resources.ResourceLocation;
@@ -49,9 +50,11 @@ public class LootTables extends SimpleJsonResourceReloadListener {
         builder.put(BuiltInLootTables.EMPTY, LootTable.EMPTY);
         ImmutableMap<ResourceLocation, LootTable> immutableMap = builder.build();
         LootContextParamSet var10002 = LootContextParamSets.ALL_PARAMS;
-        Function var10003 = this.predicateManager::get;
-        immutableMap.getClass();
-        ValidationContext validationContext = new ValidationContext(var10002, var10003, immutableMap::get);
+        PredicateManager var10003 = this.predicateManager;
+        Objects.requireNonNull(var10003);
+        Function var8 = var10003::get;
+        Objects.requireNonNull(immutableMap);
+        ValidationContext validationContext = new ValidationContext(var10002, var8, immutableMap::get);
         immutableMap.forEach((resourceLocation, lootTable) -> {
             validate(validationContext, resourceLocation, lootTable);
         });

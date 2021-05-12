@@ -20,7 +20,7 @@ public class HelpCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("help").executes((commandContext) -> {
-            Map<CommandNode<CommandSourceStack>, String> map = commandDispatcher.getSmartUsage(commandDispatcher.getRoot(), commandContext.getSource());
+            Map<CommandNode<CommandSourceStack>, String> map = commandDispatcher.getSmartUsage(commandDispatcher.getRoot(), (CommandSourceStack)commandContext.getSource());
             Iterator var3 = map.values().iterator();
 
             while(var3.hasNext()) {
@@ -30,16 +30,18 @@ public class HelpCommand {
 
             return map.size();
         })).then(Commands.argument("command", StringArgumentType.greedyString()).executes((commandContext) -> {
-            ParseResults<CommandSourceStack> parseResults = commandDispatcher.parse(StringArgumentType.getString(commandContext, "command"), commandContext.getSource());
+            ParseResults<CommandSourceStack> parseResults = commandDispatcher.parse((String)StringArgumentType.getString(commandContext, "command"), (CommandSourceStack)commandContext.getSource());
             if (parseResults.getContext().getNodes().isEmpty()) {
                 throw ERROR_FAILED.create();
             } else {
-                Map<CommandNode<CommandSourceStack>, String> map = commandDispatcher.getSmartUsage(((ParsedCommandNode)Iterables.getLast(parseResults.getContext().getNodes())).getNode(), commandContext.getSource());
+                Map<CommandNode<CommandSourceStack>, String> map = commandDispatcher.getSmartUsage(((ParsedCommandNode)Iterables.getLast(parseResults.getContext().getNodes())).getNode(), (CommandSourceStack)commandContext.getSource());
                 Iterator var4 = map.values().iterator();
 
                 while(var4.hasNext()) {
                     String string = (String)var4.next();
-                    ((CommandSourceStack)commandContext.getSource()).sendSuccess(new TextComponent("/" + parseResults.getReader().getString() + " " + string), false);
+                    CommandSourceStack var10000 = (CommandSourceStack)commandContext.getSource();
+                    String var10003 = parseResults.getReader().getString();
+                    var10000.sendSuccess(new TextComponent("/" + var10003 + " " + string), false);
                 }
 
                 return map.size();

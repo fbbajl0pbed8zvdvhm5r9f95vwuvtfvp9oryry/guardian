@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -50,7 +51,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
                 SocialInteractionsScreen var10004 = this.socialInteractionsScreen;
                 UUID var10005 = playerInfo.getProfile().getId();
                 String var10006 = playerInfo.getProfile().getName();
-                playerInfo.getClass();
+                Objects.requireNonNull(playerInfo);
                 var10000.add(new PlayerEntry(var10003, var10004, var10005, var10006, playerInfo::getSkinLocation));
             }
         }
@@ -98,7 +99,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
             SocialInteractionsScreen var10003 = this.socialInteractionsScreen;
             UUID var10004 = playerInfo.getProfile().getId();
             String var10005 = playerInfo.getProfile().getName();
-            playerInfo.getClass();
+            Objects.requireNonNull(playerInfo);
             PlayerEntry playerEntry2 = new PlayerEntry(var10002, var10003, var10004, var10005, playerInfo::getSkinLocation);
             this.addEntry(playerEntry2);
             this.players.add(playerEntry2);

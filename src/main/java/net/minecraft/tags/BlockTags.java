@@ -113,6 +113,13 @@ public final class BlockTags {
     public static final Tag.Named<Block> LUSH_GROUND_REPLACEABLE;
     public static final Tag.Named<Block> SMALL_DRIPLEAF_PLACEABLE;
     public static final Tag.Named<Block> SNOW;
+    public static final Tag.Named<Block> MINEABLE_WITH_AXE;
+    public static final Tag.Named<Block> MINEABLE_WITH_HOE;
+    public static final Tag.Named<Block> MINEABLE_WITH_PICKAXE;
+    public static final Tag.Named<Block> MINEABLE_WITH_SHOVEL;
+    public static final Tag.Named<Block> NEEDS_DIAMOND_TOOL;
+    public static final Tag.Named<Block> NEEDS_IRON_TOOL;
+    public static final Tag.Named<Block> NEEDS_STONE_TOOL;
 
     private BlockTags() {
     }
@@ -235,6 +242,13 @@ public final class BlockTags {
         LUSH_GROUND_REPLACEABLE = bind("lush_ground_replaceable");
         SMALL_DRIPLEAF_PLACEABLE = bind("small_dripleaf_placeable");
         SNOW = bind("snow");
+        MINEABLE_WITH_AXE = bind("mineable/axe");
+        MINEABLE_WITH_HOE = bind("mineable/hoe");
+        MINEABLE_WITH_PICKAXE = bind("mineable/pickaxe");
+        MINEABLE_WITH_SHOVEL = bind("mineable/shovel");
+        NEEDS_DIAMOND_TOOL = bind("needs_diamond_tool");
+        NEEDS_IRON_TOOL = bind("needs_iron_tool");
+        NEEDS_STONE_TOOL = bind("needs_stone_tool");
     }
 }
 

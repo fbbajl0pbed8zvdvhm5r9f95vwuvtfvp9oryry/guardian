@@ -2,6 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -94,7 +95,7 @@ public class BehaviorUtils {
         Stream var10000 = SectionPos.cube(sectionPos, i).filter((sectionPosx) -> {
             return serverLevel.sectionsToVillage(sectionPosx) < j;
         });
-        serverLevel.getClass();
+        Objects.requireNonNull(serverLevel);
         return (SectionPos)var10000.min(Comparator.comparingInt(serverLevel::sectionsToVillage)).orElse(sectionPos);
     }
 

@@ -532,16 +532,16 @@ public class FishingHook extends Projectile {
         DATA_BITING = SynchedEntityData.defineId(FishingHook.class, EntityDataSerializers.BOOLEAN);
     }
 
-    static enum OpenWaterType {
-        ABOVE_WATER,
-        INSIDE_WATER,
-        INVALID;
-    }
-
     static enum FishHookState {
         FLYING,
         HOOKED_IN_ENTITY,
         BOBBING;
+    }
+
+    static enum OpenWaterType {
+        ABOVE_WATER,
+        INSIDE_WATER,
+        INVALID;
     }
 }
 

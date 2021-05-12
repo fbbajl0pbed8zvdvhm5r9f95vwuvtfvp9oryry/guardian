@@ -11,6 +11,7 @@ import java.awt.event.FocusEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
@@ -40,7 +41,7 @@ public class MinecraftServerGui extends JComponent {
     private final DedicatedServer server;
     private Thread logAppenderThread;
     private final Collection<Runnable> finalizers = Lists.newArrayList();
-    private final AtomicBoolean isClosing = new AtomicBoolean();
+    final AtomicBoolean isClosing = new AtomicBoolean();
 
     public static MinecraftServerGui showFrameFor(final DedicatedServer dedicatedServer) {
         try {
@@ -65,6 +66,7 @@ public class MinecraftServerGui extends JComponent {
 
             }
         });
+        Objects.requireNonNull(jFrame);
         minecraftServerGui.addFinalizer(jFrame::dispose);
         minecraftServerGui.start();
         return minecraftServerGui;
@@ -91,7 +93,9 @@ public class MinecraftServerGui extends JComponent {
     private JComponent buildInfoPanel() {
         JPanel jPanel = new JPanel(new BorderLayout());
         StatsComponent statsComponent = new StatsComponent(this.server);
-        this.finalizers.add(statsComponent::close);
+        Collection var10000 = this.finalizers;
+        Objects.requireNonNull(statsComponent);
+        var10000.add(statsComponent::close);
         jPanel.add(statsComponent, "North");
         jPanel.add(this.buildPlayerPanel(), "Center");
         jPanel.setBorder(new TitledBorder(new EtchedBorder(), "Stats"));
@@ -150,7 +154,7 @@ public class MinecraftServerGui extends JComponent {
 
     }
 
-    private void runFinalizers() {
+    void runFinalizers() {
         this.finalizers.forEach(Runnable::run);
     }
 

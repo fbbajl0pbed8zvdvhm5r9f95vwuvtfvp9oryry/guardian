@@ -9,6 +9,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.OptionalDynamic;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -35,7 +36,7 @@ public class SavedDataFeaturePoolElementFix extends DataFix {
 
     private static <T> Dynamic<T> updateChildren(Dynamic<T> dynamic) {
         DataResult var10000 = dynamic.asStreamOpt().map(SavedDataFeaturePoolElementFix::updateChildren);
-        dynamic.getClass();
+        Objects.requireNonNull(dynamic);
         return (Dynamic)var10000.map(dynamic::createList).result().orElse(dynamic);
     }
 
@@ -70,7 +71,7 @@ public class SavedDataFeaturePoolElementFix extends DataFix {
                     int j = Integer.parseInt(matcher.group(1));
                     List<? extends Dynamic<T>> list = optionalDynamic.asList(Function.identity());
                     if (j >= 0 && j < list.size()) {
-                        optionalDynamic = new OptionalDynamic(dynamic.getOps(), DataResult.success(list.get(j)));
+                        optionalDynamic = new OptionalDynamic(dynamic.getOps(), DataResult.success((Dynamic)list.get(j)));
                     } else {
                         optionalDynamic = new OptionalDynamic(dynamic.getOps(), DataResult.error("Missing id:" + j));
                     }

@@ -39,7 +39,7 @@ public class RegionFile implements AutoCloseable {
     private static final int CHUNK_NOT_PRESENT = 0;
     private final FileChannel file;
     private final Path externalFileDir;
-    private final RegionFileVersion version;
+    final RegionFileVersion version;
     private final ByteBuffer header;
     private final IntBuffer offsets;
     private final IntBuffer timestamps;
@@ -318,27 +318,24 @@ public class RegionFile implements AutoCloseable {
     private CommitOp writeToExternalFile(Path path, ByteBuffer byteBuffer) throws IOException {
         Path path2 = Files.createTempFile(this.externalFileDir, "tmp", (String)null);
         FileChannel fileChannel = FileChannel.open(path2, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
-        Throwable var5 = null;
 
         try {
             byteBuffer.position(5);
             fileChannel.write(byteBuffer);
-        } catch (Throwable var14) {
-            var5 = var14;
-            throw var14;
-        } finally {
+        } catch (Throwable var8) {
             if (fileChannel != null) {
-                if (var5 != null) {
-                    try {
-                        fileChannel.close();
-                    } catch (Throwable var13) {
-                        var5.addSuppressed(var13);
-                    }
-                } else {
+                try {
                     fileChannel.close();
+                } catch (Throwable var7) {
+                    var8.addSuppressed(var7);
                 }
             }
 
+            throw var8;
+        }
+
+        if (fileChannel != null) {
+            fileChannel.close();
         }
 
         return () -> {
@@ -387,11 +384,7 @@ public class RegionFile implements AutoCloseable {
 
     }
 
-    interface CommitOp {
-        void run() throws IOException;
-    }
-
-    class ChunkBuffer extends ByteArrayOutputStream {
+    private class ChunkBuffer extends ByteArrayOutputStream {
         private final ChunkPos pos;
 
         public ChunkBuffer(ChunkPos chunkPos) {
@@ -409,6 +402,10 @@ public class RegionFile implements AutoCloseable {
             byteBuffer.putInt(0, this.count - 5 + 1);
             RegionFile.this.write(this.pos, byteBuffer);
         }
+    }
+
+    interface CommitOp {
+        void run() throws IOException;
     }
 }
 

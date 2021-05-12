@@ -279,7 +279,7 @@ public abstract class RenderType extends RenderStateShard {
         this.asOptional = Optional.of(this);
     }
 
-    private static CompositeRenderType create(String string, VertexFormat vertexFormat, VertexFormat.Mode mode, int i, CompositeState compositeState) {
+    static CompositeRenderType create(String string, VertexFormat vertexFormat, VertexFormat.Mode mode, int i, CompositeState compositeState) {
         return create(string, vertexFormat, mode, i, false, false, compositeState);
     }
 
@@ -437,51 +437,12 @@ public abstract class RenderType extends RenderStateShard {
     }
 
     @Environment(EnvType.CLIENT)
-    static final class CompositeRenderType extends RenderType {
-        private static final BiFunction<ResourceLocation, RenderStateShard.CullStateShard, RenderType> OUTLINE = Util.memoize((resourceLocation, cullStateShard) -> {
-            return RenderType.create("outline", DefaultVertexFormat.POSITION_COLOR_TEX, VertexFormat.Mode.QUADS, 256, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_OUTLINE_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setCullState(cullStateShard).setDepthTestState(NO_DEPTH_TEST).setOutputState(OUTLINE_TARGET).createCompositeState(RenderType.OutlineProperty.IS_OUTLINE));
-        });
-        private final CompositeState state;
-        private final Optional<RenderType> outline;
-        private final boolean isOutline;
-
-        private CompositeRenderType(String string, VertexFormat vertexFormat, VertexFormat.Mode mode, int i, boolean bl, boolean bl2, CompositeState compositeState) {
-            super(string, vertexFormat, mode, i, bl, bl2, () -> {
-                compositeState.states.forEach(RenderStateShard::setupRenderState);
-            }, () -> {
-                compositeState.states.forEach(RenderStateShard::clearRenderState);
-            });
-            this.state = compositeState;
-            this.outline = compositeState.outlineProperty == RenderType.OutlineProperty.AFFECTS_OUTLINE ? compositeState.textureState.cutoutTexture().map((resourceLocation) -> {
-                return (RenderType)OUTLINE.apply(resourceLocation, compositeState.cullState);
-            }) : Optional.empty();
-            this.isOutline = compositeState.outlineProperty == RenderType.OutlineProperty.IS_OUTLINE;
-        }
-
-        public Optional<RenderType> outline() {
-            return this.outline;
-        }
-
-        public boolean isOutline() {
-            return this.isOutline;
-        }
-
-        protected final CompositeState state() {
-            return this.state;
-        }
-
-        public String toString() {
-            return "RenderType[" + this.name + ":" + this.state + ']';
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static final class CompositeState {
-        private final RenderStateShard.EmptyTextureStateShard textureState;
+    protected static final class CompositeState {
+        final RenderStateShard.EmptyTextureStateShard textureState;
         private final RenderStateShard.ShaderStateShard shaderState;
         private final RenderStateShard.TransparencyStateShard transparencyState;
         private final RenderStateShard.DepthTestStateShard depthTestState;
-        private final RenderStateShard.CullStateShard cullState;
+        final RenderStateShard.CullStateShard cullState;
         private final RenderStateShard.LightmapStateShard lightmapState;
         private final RenderStateShard.OverlayStateShard overlayState;
         private final RenderStateShard.LayeringStateShard layeringState;
@@ -489,10 +450,10 @@ public abstract class RenderType extends RenderStateShard {
         private final RenderStateShard.TexturingStateShard texturingState;
         private final RenderStateShard.WriteMaskStateShard writeMaskState;
         private final RenderStateShard.LineStateShard lineState;
-        private final OutlineProperty outlineProperty;
-        private final ImmutableList<RenderStateShard> states;
+        final OutlineProperty outlineProperty;
+        final ImmutableList<RenderStateShard> states;
 
-        private CompositeState(RenderStateShard.EmptyTextureStateShard emptyTextureStateShard, RenderStateShard.ShaderStateShard shaderStateShard, RenderStateShard.TransparencyStateShard transparencyStateShard, RenderStateShard.DepthTestStateShard depthTestStateShard, RenderStateShard.CullStateShard cullStateShard, RenderStateShard.LightmapStateShard lightmapStateShard, RenderStateShard.OverlayStateShard overlayStateShard, RenderStateShard.LayeringStateShard layeringStateShard, RenderStateShard.OutputStateShard outputStateShard, RenderStateShard.TexturingStateShard texturingStateShard, RenderStateShard.WriteMaskStateShard writeMaskStateShard, RenderStateShard.LineStateShard lineStateShard, OutlineProperty outlineProperty) {
+        CompositeState(RenderStateShard.EmptyTextureStateShard emptyTextureStateShard, RenderStateShard.ShaderStateShard shaderStateShard, RenderStateShard.TransparencyStateShard transparencyStateShard, RenderStateShard.DepthTestStateShard depthTestStateShard, RenderStateShard.CullStateShard cullStateShard, RenderStateShard.LightmapStateShard lightmapStateShard, RenderStateShard.OverlayStateShard overlayStateShard, RenderStateShard.LayeringStateShard layeringStateShard, RenderStateShard.OutputStateShard outputStateShard, RenderStateShard.TexturingStateShard texturingStateShard, RenderStateShard.WriteMaskStateShard writeMaskStateShard, RenderStateShard.LineStateShard lineStateShard, OutlineProperty outlineProperty) {
             this.textureState = emptyTextureStateShard;
             this.shaderState = shaderStateShard;
             this.transparencyState = transparencyStateShard;
@@ -510,7 +471,7 @@ public abstract class RenderType extends RenderStateShard {
         }
 
         public String toString() {
-            return "CompositeState[" + this.states + ", outlineProperty=" + this.outlineProperty + ']';
+            return "CompositeState[" + this.states + ", outlineProperty=" + this.outlineProperty + "]";
         }
 
         public static CompositeStateBuilder builder() {
@@ -532,7 +493,7 @@ public abstract class RenderType extends RenderStateShard {
             private RenderStateShard.WriteMaskStateShard writeMaskState;
             private RenderStateShard.LineStateShard lineState;
 
-            private CompositeStateBuilder() {
+            CompositeStateBuilder() {
                 this.textureState = RenderStateShard.NO_TEXTURE;
                 this.shaderState = RenderStateShard.NO_SHADER;
                 this.transparencyState = RenderStateShard.NO_TRANSPARENCY;
@@ -618,7 +579,46 @@ public abstract class RenderType extends RenderStateShard {
     }
 
     @Environment(EnvType.CLIENT)
-    static enum OutlineProperty {
+    private static final class CompositeRenderType extends RenderType {
+        static final BiFunction<ResourceLocation, RenderStateShard.CullStateShard, RenderType> OUTLINE = Util.memoize((resourceLocation, cullStateShard) -> {
+            return RenderType.create("outline", DefaultVertexFormat.POSITION_COLOR_TEX, VertexFormat.Mode.QUADS, 256, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_OUTLINE_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setCullState(cullStateShard).setDepthTestState(NO_DEPTH_TEST).setOutputState(OUTLINE_TARGET).createCompositeState(RenderType.OutlineProperty.IS_OUTLINE));
+        });
+        private final CompositeState state;
+        private final Optional<RenderType> outline;
+        private final boolean isOutline;
+
+        CompositeRenderType(String string, VertexFormat vertexFormat, VertexFormat.Mode mode, int i, boolean bl, boolean bl2, CompositeState compositeState) {
+            super(string, vertexFormat, mode, i, bl, bl2, () -> {
+                compositeState.states.forEach(RenderStateShard::setupRenderState);
+            }, () -> {
+                compositeState.states.forEach(RenderStateShard::clearRenderState);
+            });
+            this.state = compositeState;
+            this.outline = compositeState.outlineProperty == RenderType.OutlineProperty.AFFECTS_OUTLINE ? compositeState.textureState.cutoutTexture().map((resourceLocation) -> {
+                return (RenderType)OUTLINE.apply(resourceLocation, compositeState.cullState);
+            }) : Optional.empty();
+            this.isOutline = compositeState.outlineProperty == RenderType.OutlineProperty.IS_OUTLINE;
+        }
+
+        public Optional<RenderType> outline() {
+            return this.outline;
+        }
+
+        public boolean isOutline() {
+            return this.isOutline;
+        }
+
+        protected final CompositeState state() {
+            return this.state;
+        }
+
+        public String toString() {
+            return "RenderType[" + this.name + ":" + this.state + "]";
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static enum OutlineProperty {
         NONE("none"),
         IS_OUTLINE("is_outline"),
         AFFECTS_OUTLINE("affects_outline");

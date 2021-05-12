@@ -451,7 +451,8 @@ public final class ItemStack {
     }
 
     public String toString() {
-        return this.count + " " + this.getItem();
+        int var10000 = this.count;
+        return "" + var10000 + " " + this.getItem();
     }
 
     public void inventoryTick(Level level, Entity entity, int i, boolean bl) {
@@ -873,7 +874,7 @@ public final class ItemStack {
                     if (optional.isPresent()) {
                         AttributeModifier attributeModifier = AttributeModifier.load(compoundTag);
                         if (attributeModifier != null && attributeModifier.getId().getLeastSignificantBits() != 0L && attributeModifier.getId().getMostSignificantBits() != 0L) {
-                            ((Multimap)multimap).put(optional.get(), attributeModifier);
+                            ((Multimap)multimap).put((Attribute)optional.get(), attributeModifier);
                         }
                     }
                 }

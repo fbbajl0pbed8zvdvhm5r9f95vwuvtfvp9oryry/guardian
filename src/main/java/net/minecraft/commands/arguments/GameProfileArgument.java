@@ -85,6 +85,11 @@ public class GameProfileArgument implements ArgumentType<Result> {
         return EXAMPLES;
     }
 
+    @FunctionalInterface
+    public interface Result {
+        Collection<GameProfile> getNames(CommandSourceStack var1) throws CommandSyntaxException;
+    }
+
     public static class SelectorResult implements Result {
         private final EntitySelector selector;
 
@@ -108,11 +113,6 @@ public class GameProfileArgument implements ArgumentType<Result> {
                 return list2;
             }
         }
-    }
-
-    @FunctionalInterface
-    public interface Result {
-        Collection<GameProfile> getNames(CommandSourceStack var1) throws CommandSyntaxException;
     }
 }
 

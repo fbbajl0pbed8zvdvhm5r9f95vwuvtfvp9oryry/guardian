@@ -28,12 +28,12 @@ public class StonecutterMenu extends AbstractContainerMenu {
     private final Level level;
     private List<StonecutterRecipe> recipes;
     private ItemStack input;
-    private long lastSoundTime;
+    long lastSoundTime;
     final Slot inputSlot;
     final Slot resultSlot;
-    private Runnable slotUpdateListener;
+    Runnable slotUpdateListener;
     public final Container container;
-    private final ResultContainer resultContainer;
+    final ResultContainer resultContainer;
 
     public StonecutterMenu(int i, Inventory inventory) {
         this(i, inventory, ContainerLevelAccess.NULL);
@@ -148,7 +148,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
 
     }
 
-    private void setupResultSlot() {
+    void setupResultSlot() {
         if (!this.recipes.isEmpty() && this.isValidRecipeIndex(this.selectedRecipeIndex.get())) {
             StonecutterRecipe stonecutterRecipe = (StonecutterRecipe)this.recipes.get(this.selectedRecipeIndex.get());
             this.resultContainer.setRecipeUsed(stonecutterRecipe);

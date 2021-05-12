@@ -91,7 +91,15 @@ public class ShapedRecipeBuilder implements RecipeBuilder {
     public void save(Consumer<FinishedRecipe> consumer, ResourceLocation resourceLocation) {
         this.ensureValid(resourceLocation);
         this.advancement.parent(new ResourceLocation("recipes/root")).addCriterion("has_the_recipe", (CriterionTriggerInstance)RecipeUnlockedTrigger.unlocked(resourceLocation)).rewards(AdvancementRewards.Builder.recipe(resourceLocation)).requirements(RequirementsStrategy.OR);
-        consumer.accept(new Result(resourceLocation, this.result, this.count, this.group == null ? "" : this.group, this.rows, this.key, this.advancement, new ResourceLocation(resourceLocation.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + resourceLocation.getPath())));
+        Item var10004 = this.result;
+        int var10005 = this.count;
+        String var10006 = this.group == null ? "" : this.group;
+        List var10007 = this.rows;
+        Map var10008 = this.key;
+        Advancement.Builder var10009 = this.advancement;
+        String var10012 = resourceLocation.getNamespace();
+        String var10013 = this.result.getItemCategory().getRecipeFolderName();
+        consumer.accept(new Result(resourceLocation, var10004, var10005, var10006, var10007, var10008, var10009, new ResourceLocation(var10012, "recipes/" + var10013 + "/" + resourceLocation.getPath())));
     }
 
     private void ensureValid(ResourceLocation resourceLocation) {

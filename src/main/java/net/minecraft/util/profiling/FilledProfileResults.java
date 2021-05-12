@@ -71,7 +71,7 @@ public class FilledProfileResults implements ProfileResults {
         long n = profilerPathEntry2.getCount();
         List<ResultField> list = Lists.newArrayList();
         if (!string.isEmpty()) {
-            string = string + '\u001e';
+            string = string + "\u001e";
         }
 
         long o = 0L;
@@ -224,7 +224,7 @@ public class FilledProfileResults implements ProfileResults {
                 indentLine(stringBuilder, i).append(resultField.name).append('(').append(resultField.count).append('/').append(String.format(Locale.ROOT, "%.0f", (float)resultField.count / (float)this.tickDuration)).append(')').append(" - ").append(String.format(Locale.ROOT, "%.2f", resultField.percentage)).append("%/").append(String.format(Locale.ROOT, "%.2f", resultField.globalPercentage)).append("%\n");
                 if (!"unspecified".equals(resultField.name)) {
                     try {
-                        this.appendProfilerResults(i + 1, string + '\u001e' + resultField.name, stringBuilder);
+                        this.appendProfilerResults(i + 1, string + "\u001e" + resultField.name, stringBuilder);
                     } catch (Exception var9) {
                         stringBuilder.append("[[ EXCEPTION ").append(var9).append(" ]]");
                     }
@@ -263,13 +263,12 @@ public class FilledProfileResults implements ProfileResults {
         return this.tickDuration;
     }
 
-    static class CounterCollector {
-        private long selfValue;
-        private long totalValue;
-        private final Map<String, CounterCollector> children;
+    private static class CounterCollector {
+        long selfValue;
+        long totalValue;
+        final Map<String, CounterCollector> children = Maps.newHashMap();
 
-        private CounterCollector() {
-            this.children = Maps.newHashMap();
+        CounterCollector() {
         }
 
         public void addValue(Iterator<String> iterator, long l) {
@@ -277,7 +276,7 @@ public class FilledProfileResults implements ProfileResults {
             if (!iterator.hasNext()) {
                 this.selfValue += l;
             } else {
-                ((CounterCollector)this.children.computeIfAbsent(iterator.next(), (string) -> {
+                ((CounterCollector)this.children.computeIfAbsent((String)iterator.next(), (string) -> {
                     return new CounterCollector();
                 })).addValue(iterator, l);
             }

@@ -19,7 +19,7 @@ public class SpectatorPage {
     }
 
     public SpectatorMenuItem getItem(int i) {
-        return i >= 0 && i < this.items.size() ? (SpectatorMenuItem)MoreObjects.firstNonNull(this.items.get(i), SpectatorMenu.EMPTY_SLOT) : SpectatorMenu.EMPTY_SLOT;
+        return i >= 0 && i < this.items.size() ? (SpectatorMenuItem)MoreObjects.firstNonNull((SpectatorMenuItem)this.items.get(i), SpectatorMenu.EMPTY_SLOT) : SpectatorMenu.EMPTY_SLOT;
     }
 
     public int getSelectedSlot() {

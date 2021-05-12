@@ -100,9 +100,9 @@ public class Fox extends Animal {
     private static final int FLAG_DEFENDING = 128;
     private static final EntityDataAccessor<Optional<UUID>> DATA_TRUSTED_ID_0;
     private static final EntityDataAccessor<Optional<UUID>> DATA_TRUSTED_ID_1;
-    private static final Predicate<ItemEntity> ALLOWED_ITEMS;
+    static final Predicate<ItemEntity> ALLOWED_ITEMS;
     private static final Predicate<Entity> TRUSTED_TARGET_SELECTOR;
-    private static final Predicate<Entity> STALKABLE_PREY;
+    static final Predicate<Entity> STALKABLE_PREY;
     private static final Predicate<Entity> AVOID_PLAYERS;
     private static final int MIN_TICKS_BEFORE_EAT = 600;
     private Goal landTargetGoal;
@@ -110,8 +110,8 @@ public class Fox extends Animal {
     private Goal fishTargetGoal;
     private float interestedAngle;
     private float interestedAngleO;
-    private float crouchAmount;
-    private float crouchAmountO;
+    float crouchAmount;
+    float crouchAmountO;
     private int ticksSinceEaten;
 
     public Fox(EntityType<? extends Fox> entityType, Level level) {
@@ -328,14 +328,14 @@ public class Fox extends Animal {
         this.entityData.set(DATA_TYPE_ID, type.getId());
     }
 
-    private List<UUID> getTrustedUUIDs() {
+    List<UUID> getTrustedUUIDs() {
         List<UUID> list = Lists.newArrayList();
-        list.add(((Optional)this.entityData.get(DATA_TRUSTED_ID_0)).orElse((Object)null));
-        list.add(((Optional)this.entityData.get(DATA_TRUSTED_ID_1)).orElse((Object)null));
+        list.add((UUID)((Optional)this.entityData.get(DATA_TRUSTED_ID_0)).orElse((Object)null));
+        list.add((UUID)((Optional)this.entityData.get(DATA_TRUSTED_ID_1)).orElse((Object)null));
         return list;
     }
 
-    private void addTrustedUUID(@Nullable UUID uUID) {
+    void addTrustedUUID(@Nullable UUID uUID) {
         if (((Optional)this.entityData.get(DATA_TRUSTED_ID_0)).isPresent()) {
             this.entityData.set(DATA_TRUSTED_ID_1, Optional.ofNullable(uUID));
         } else {
@@ -394,15 +394,15 @@ public class Fox extends Animal {
         return this.getFlag(64);
     }
 
-    private void setFaceplanted(boolean bl) {
+    void setFaceplanted(boolean bl) {
         this.setFlag(64, bl);
     }
 
-    private boolean isDefending() {
+    boolean isDefending() {
         return this.getFlag(128);
     }
 
-    private void setDefending(boolean bl) {
+    void setDefending(boolean bl) {
         this.setFlag(128, bl);
     }
 
@@ -410,7 +410,7 @@ public class Fox extends Animal {
         return this.getFlag(32);
     }
 
-    private void setSleeping(boolean bl) {
+    void setSleeping(boolean bl) {
         this.setFlag(32, bl);
     }
 
@@ -574,11 +574,11 @@ public class Fox extends Animal {
         return Mth.ceil((f - 5.0F) * g);
     }
 
-    private void wakeUp() {
+    void wakeUp() {
         this.setSleeping(false);
     }
 
-    private void clearStates() {
+    void clearStates() {
         this.setIsInterested(false);
         this.setIsCrouching(false);
         this.setSitting(false);
@@ -587,7 +587,7 @@ public class Fox extends Animal {
         this.setFaceplanted(false);
     }
 
-    private boolean canMove() {
+    boolean canMove() {
         return !this.isSleeping() && !this.isSitting() && !this.isFaceplanted();
     }
 
@@ -627,7 +627,7 @@ public class Fox extends Animal {
         return SoundEvents.FOX_DEATH;
     }
 
-    private boolean trusts(UUID uUID) {
+    boolean trusts(UUID uUID) {
         return this.getTrustedUUIDs().contains(uUID);
     }
 
@@ -674,10 +674,9 @@ public class Fox extends Animal {
             return !itemEntity.hasPickUpDelay() && itemEntity.isAlive();
         };
         TRUSTED_TARGET_SELECTOR = (entity) -> {
-            if (!(entity instanceof LivingEntity)) {
+            if (!(entity instanceof LivingEntity livingEntity)) {
                 return false;
             } else {
-                LivingEntity livingEntity = (LivingEntity)entity;
                 return livingEntity.getLastHurtMob() != null && livingEntity.getLastHurtMobTimestamp() < livingEntity.tickCount + 600;
             }
         };
@@ -687,42 +686,6 @@ public class Fox extends Animal {
         AVOID_PLAYERS = (entity) -> {
             return !entity.isDiscrete() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity);
         };
-    }
-
-    class FoxLookAtPlayerGoal extends LookAtPlayerGoal {
-        public FoxLookAtPlayerGoal(Mob mob, Class<? extends LivingEntity> class_, float f) {
-            super(mob, class_, f);
-        }
-
-        public boolean canUse() {
-            return super.canUse() && !Fox.this.isFaceplanted() && !Fox.this.isInterested();
-        }
-
-        public boolean canContinueToUse() {
-            return super.canContinueToUse() && !Fox.this.isFaceplanted() && !Fox.this.isInterested();
-        }
-    }
-
-    class FoxFollowParentGoal extends FollowParentGoal {
-        private final Fox fox;
-
-        public FoxFollowParentGoal(Fox fox, double d) {
-            super(fox, d);
-            this.fox = fox;
-        }
-
-        public boolean canUse() {
-            return !this.fox.isDefending() && super.canUse();
-        }
-
-        public boolean canContinueToUse() {
-            return !this.fox.isDefending() && super.canContinueToUse();
-        }
-
-        public void start() {
-            this.fox.clearStates();
-            super.start();
-        }
     }
 
     public class FoxLookControl extends LookControl {
@@ -739,6 +702,168 @@ public class Fox extends Animal {
 
         protected boolean resetXRotOnTick() {
             return !Fox.this.isPouncing() && !Fox.this.isCrouching() && !Fox.this.isInterested() && !Fox.this.isFaceplanted();
+        }
+    }
+
+    class FoxMoveControl extends MoveControl {
+        public FoxMoveControl() {
+            super(Fox.this);
+        }
+
+        public void tick() {
+            if (Fox.this.canMove()) {
+                super.tick();
+            }
+
+        }
+    }
+
+    private class FoxFloatGoal extends FloatGoal {
+        public FoxFloatGoal() {
+            super(Fox.this);
+        }
+
+        public void start() {
+            super.start();
+            Fox.this.clearStates();
+        }
+
+        public boolean canUse() {
+            return Fox.this.isInWater() && Fox.this.getFluidHeight(FluidTags.WATER) > 0.25 || Fox.this.isInLava();
+        }
+    }
+
+    private class FaceplantGoal extends Goal {
+        int countdown;
+
+        public FaceplantGoal() {
+            this.setFlags(EnumSet.of(Goal.Flag.LOOK, Goal.Flag.JUMP, Goal.Flag.MOVE));
+        }
+
+        public boolean canUse() {
+            return Fox.this.isFaceplanted();
+        }
+
+        public boolean canContinueToUse() {
+            return this.canUse() && this.countdown > 0;
+        }
+
+        public void start() {
+            this.countdown = 40;
+        }
+
+        public void stop() {
+            Fox.this.setFaceplanted(false);
+        }
+
+        public void tick() {
+            --this.countdown;
+        }
+    }
+
+    private class FoxPanicGoal extends PanicGoal {
+        public FoxPanicGoal(double d) {
+            super(Fox.this, d);
+        }
+
+        public boolean canUse() {
+            return !Fox.this.isDefending() && super.canUse();
+        }
+    }
+
+    private class FoxBreedGoal extends BreedGoal {
+        public FoxBreedGoal(double d) {
+            super(Fox.this, d);
+        }
+
+        public void start() {
+            ((Fox)this.animal).clearStates();
+            ((Fox)this.partner).clearStates();
+            super.start();
+        }
+
+        protected void breed() {
+            ServerLevel serverLevel = (ServerLevel)this.level;
+            Fox fox = (Fox)this.animal.getBreedOffspring(serverLevel, this.partner);
+            if (fox != null) {
+                ServerPlayer serverPlayer = this.animal.getLoveCause();
+                ServerPlayer serverPlayer2 = this.partner.getLoveCause();
+                ServerPlayer serverPlayer3 = serverPlayer;
+                if (serverPlayer != null) {
+                    fox.addTrustedUUID(serverPlayer.getUUID());
+                } else {
+                    serverPlayer3 = serverPlayer2;
+                }
+
+                if (serverPlayer2 != null && serverPlayer != serverPlayer2) {
+                    fox.addTrustedUUID(serverPlayer2.getUUID());
+                }
+
+                if (serverPlayer3 != null) {
+                    serverPlayer3.awardStat(Stats.ANIMALS_BRED);
+                    CriteriaTriggers.BRED_ANIMALS.trigger(serverPlayer3, this.animal, this.partner, fox);
+                }
+
+                this.animal.setAge(6000);
+                this.partner.setAge(6000);
+                this.animal.resetLove();
+                this.partner.resetLove();
+                fox.setAge(-24000);
+                fox.moveTo(this.animal.getX(), this.animal.getY(), this.animal.getZ(), 0.0F, 0.0F);
+                serverLevel.addFreshEntityWithPassengers(fox);
+                this.level.broadcastEntityEvent(this.animal, (byte)18);
+                if (this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+                    this.level.addFreshEntity(new ExperienceOrb(this.level, this.animal.getX(), this.animal.getY(), this.animal.getZ(), this.animal.getRandom().nextInt(7) + 1));
+                }
+
+            }
+        }
+    }
+
+    private class StalkPreyGoal extends Goal {
+        public StalkPreyGoal() {
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        public boolean canUse() {
+            if (Fox.this.isSleeping()) {
+                return false;
+            } else {
+                LivingEntity livingEntity = Fox.this.getTarget();
+                return livingEntity != null && livingEntity.isAlive() && Fox.STALKABLE_PREY.test(livingEntity) && Fox.this.distanceToSqr(livingEntity) > 36.0 && !Fox.this.isCrouching() && !Fox.this.isInterested() && !Fox.this.jumping;
+            }
+        }
+
+        public void start() {
+            Fox.this.setSitting(false);
+            Fox.this.setFaceplanted(false);
+        }
+
+        public void stop() {
+            LivingEntity livingEntity = Fox.this.getTarget();
+            if (livingEntity != null && Fox.isPathClear(Fox.this, livingEntity)) {
+                Fox.this.setIsInterested(true);
+                Fox.this.setIsCrouching(true);
+                Fox.this.getNavigation().stop();
+                Fox.this.getLookControl().setLookAt(livingEntity, (float)Fox.this.getMaxHeadYRot(), (float)Fox.this.getMaxHeadXRot());
+            } else {
+                Fox.this.setIsInterested(false);
+                Fox.this.setIsCrouching(false);
+            }
+
+        }
+
+        public void tick() {
+            LivingEntity livingEntity = Fox.this.getTarget();
+            Fox.this.getLookControl().setLookAt(livingEntity, (float)Fox.this.getMaxHeadYRot(), (float)Fox.this.getMaxHeadXRot());
+            if (Fox.this.distanceToSqr(livingEntity) <= 36.0) {
+                Fox.this.setIsInterested(true);
+                Fox.this.setIsCrouching(true);
+                Fox.this.getNavigation().stop();
+            } else {
+                Fox.this.getNavigation().moveTo((Entity)livingEntity, 1.5);
+            }
+
         }
     }
 
@@ -828,22 +953,131 @@ public class Fox extends Animal {
         }
     }
 
-    class FoxFloatGoal extends FloatGoal {
-        public FoxFloatGoal() {
-            super(Fox.this);
-        }
+    class SeekShelterGoal extends FleeSunGoal {
+        private int interval = 100;
 
-        public void start() {
-            super.start();
-            Fox.this.clearStates();
+        public SeekShelterGoal(double d) {
+            super(Fox.this, d);
         }
 
         public boolean canUse() {
-            return Fox.this.isInWater() && Fox.this.getFluidHeight(FluidTags.WATER) > 0.25 || Fox.this.isInLava();
+            if (!Fox.this.isSleeping() && this.mob.getTarget() == null) {
+                if (Fox.this.level.isThundering()) {
+                    return true;
+                } else if (this.interval > 0) {
+                    --this.interval;
+                    return false;
+                } else {
+                    this.interval = 100;
+                    BlockPos blockPos = this.mob.blockPosition();
+                    return Fox.this.level.isDay() && Fox.this.level.canSeeSky(blockPos) && !((ServerLevel)Fox.this.level).isVillage(blockPos) && this.setWantedPos();
+                }
+            } else {
+                return false;
+            }
+        }
+
+        public void start() {
+            Fox.this.clearStates();
+            super.start();
         }
     }
 
-    class FoxStrollThroughVillageGoal extends StrollThroughVillageGoal {
+    private class FoxMeleeAttackGoal extends MeleeAttackGoal {
+        public FoxMeleeAttackGoal(double d, boolean bl) {
+            super(Fox.this, d, bl);
+        }
+
+        protected void checkAndPerformAttack(LivingEntity livingEntity, double d) {
+            double e = this.getAttackReachSqr(livingEntity);
+            if (d <= e && this.isTimeToAttack()) {
+                this.resetAttackCooldown();
+                this.mob.doHurtTarget(livingEntity);
+                Fox.this.playSound(SoundEvents.FOX_BITE, 1.0F, 1.0F);
+            }
+
+        }
+
+        public void start() {
+            Fox.this.setIsInterested(false);
+            super.start();
+        }
+
+        public boolean canUse() {
+            return !Fox.this.isSitting() && !Fox.this.isSleeping() && !Fox.this.isCrouching() && !Fox.this.isFaceplanted() && super.canUse();
+        }
+    }
+
+    private class SleepGoal extends FoxBehaviorGoal {
+        private static final int WAIT_TIME_BEFORE_SLEEP = 140;
+        private int countdown;
+
+        public SleepGoal() {
+            super();
+            this.countdown = Fox.this.random.nextInt(140);
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+        }
+
+        public boolean canUse() {
+            if (Fox.this.xxa == 0.0F && Fox.this.yya == 0.0F && Fox.this.zza == 0.0F) {
+                return this.canSleep() || Fox.this.isSleeping();
+            } else {
+                return false;
+            }
+        }
+
+        public boolean canContinueToUse() {
+            return this.canSleep();
+        }
+
+        private boolean canSleep() {
+            if (this.countdown > 0) {
+                --this.countdown;
+                return false;
+            } else {
+                return Fox.this.level.isDay() && this.hasShelter() && !this.alertable();
+            }
+        }
+
+        public void stop() {
+            this.countdown = Fox.this.random.nextInt(140);
+            Fox.this.clearStates();
+        }
+
+        public void start() {
+            Fox.this.setSitting(false);
+            Fox.this.setIsCrouching(false);
+            Fox.this.setIsInterested(false);
+            Fox.this.setJumping(false);
+            Fox.this.setSleeping(true);
+            Fox.this.getNavigation().stop();
+            Fox.this.getMoveControl().setWantedPosition(Fox.this.getX(), Fox.this.getY(), Fox.this.getZ(), 0.0);
+        }
+    }
+
+    private class FoxFollowParentGoal extends FollowParentGoal {
+        private final Fox fox;
+
+        public FoxFollowParentGoal(Fox fox, double d) {
+            super(fox, d);
+            this.fox = fox;
+        }
+
+        public boolean canUse() {
+            return !this.fox.isDefending() && super.canUse();
+        }
+
+        public boolean canContinueToUse() {
+            return !this.fox.isDefending() && super.canContinueToUse();
+        }
+
+        public void start() {
+            this.fox.clearStates();
+            super.start();
+        }
+    }
+
+    private class FoxStrollThroughVillageGoal extends StrollThroughVillageGoal {
         public FoxStrollThroughVillageGoal(int i, int j) {
             super(Fox.this, j);
         }
@@ -863,53 +1097,6 @@ public class Fox extends Animal {
 
         private boolean canFoxMove() {
             return !Fox.this.isSleeping() && !Fox.this.isSitting() && !Fox.this.isDefending() && Fox.this.getTarget() == null;
-        }
-    }
-
-    class FoxPanicGoal extends PanicGoal {
-        public FoxPanicGoal(double d) {
-            super(Fox.this, d);
-        }
-
-        public boolean canUse() {
-            return !Fox.this.isDefending() && super.canUse();
-        }
-    }
-
-    class FaceplantGoal extends Goal {
-        int countdown;
-
-        public FaceplantGoal() {
-            this.setFlags(EnumSet.of(Goal.Flag.LOOK, Goal.Flag.JUMP, Goal.Flag.MOVE));
-        }
-
-        public boolean canUse() {
-            return Fox.this.isFaceplanted();
-        }
-
-        public boolean canContinueToUse() {
-            return this.canUse() && this.countdown > 0;
-        }
-
-        public void start() {
-            this.countdown = 40;
-        }
-
-        public void stop() {
-            Fox.this.setFaceplanted(false);
-        }
-
-        public void tick() {
-            --this.countdown;
-        }
-    }
-
-    public static class FoxGroupData extends AgeableMob.AgeableMobGroupData {
-        public final Type type;
-
-        public FoxGroupData(Type type) {
-            super(false);
-            this.type = type;
         }
     }
 
@@ -993,6 +1180,60 @@ public class Fox extends Animal {
         }
     }
 
+    private class FoxSearchForItemsGoal extends Goal {
+        public FoxSearchForItemsGoal() {
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        public boolean canUse() {
+            if (!Fox.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()) {
+                return false;
+            } else if (Fox.this.getTarget() == null && Fox.this.getLastHurtByMob() == null) {
+                if (!Fox.this.canMove()) {
+                    return false;
+                } else if (Fox.this.getRandom().nextInt(10) != 0) {
+                    return false;
+                } else {
+                    List<ItemEntity> list = Fox.this.level.getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
+                    return !list.isEmpty() && Fox.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
+                }
+            } else {
+                return false;
+            }
+        }
+
+        public void tick() {
+            List<ItemEntity> list = Fox.this.level.getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
+            ItemStack itemStack = Fox.this.getItemBySlot(EquipmentSlot.MAINHAND);
+            if (itemStack.isEmpty() && !list.isEmpty()) {
+                Fox.this.getNavigation().moveTo((Entity)list.get(0), 1.2000000476837158);
+            }
+
+        }
+
+        public void start() {
+            List<ItemEntity> list = Fox.this.level.getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
+            if (!list.isEmpty()) {
+                Fox.this.getNavigation().moveTo((Entity)list.get(0), 1.2000000476837158);
+            }
+
+        }
+    }
+
+    private class FoxLookAtPlayerGoal extends LookAtPlayerGoal {
+        public FoxLookAtPlayerGoal(Mob mob, Class<? extends LivingEntity> class_, float f) {
+            super(mob, class_, f);
+        }
+
+        public boolean canUse() {
+            return super.canUse() && !Fox.this.isFaceplanted() && !Fox.this.isInterested();
+        }
+
+        public boolean canContinueToUse() {
+            return super.canContinueToUse() && !Fox.this.isFaceplanted() && !Fox.this.isInterested();
+        }
+    }
+
     class PerchAndSearchGoal extends FoxBehaviorGoal {
         private double relX;
         private double relZ;
@@ -1000,7 +1241,7 @@ public class Fox extends Animal {
         private int looksRemaining;
 
         public PerchAndSearchGoal() {
-            super(null);
+            super();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
@@ -1041,127 +1282,13 @@ public class Fox extends Animal {
         }
     }
 
-    class SleepGoal extends FoxBehaviorGoal {
-        private static final int WAIT_TIME_BEFORE_SLEEP = 140;
-        private int countdown;
-
-        public SleepGoal() {
-            super(null);
-            this.countdown = Fox.this.random.nextInt(140);
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
-        }
-
-        public boolean canUse() {
-            if (Fox.this.xxa == 0.0F && Fox.this.yya == 0.0F && Fox.this.zza == 0.0F) {
-                return this.canSleep() || Fox.this.isSleeping();
-            } else {
-                return false;
-            }
-        }
-
-        public boolean canContinueToUse() {
-            return this.canSleep();
-        }
-
-        private boolean canSleep() {
-            if (this.countdown > 0) {
-                --this.countdown;
-                return false;
-            } else {
-                return Fox.this.level.isDay() && this.hasShelter() && !this.alertable();
-            }
-        }
-
-        public void stop() {
-            this.countdown = Fox.this.random.nextInt(140);
-            Fox.this.clearStates();
-        }
-
-        public void start() {
-            Fox.this.setSitting(false);
-            Fox.this.setIsCrouching(false);
-            Fox.this.setIsInterested(false);
-            Fox.this.setJumping(false);
-            Fox.this.setSleeping(true);
-            Fox.this.getNavigation().stop();
-            Fox.this.getMoveControl().setWantedPosition(Fox.this.getX(), Fox.this.getY(), Fox.this.getZ(), 0.0);
-        }
-    }
-
-    abstract class FoxBehaviorGoal extends Goal {
-        private final TargetingConditions alertableTargeting;
-
-        private FoxBehaviorGoal() {
-            this.alertableTargeting = (new TargetingConditions()).range(12.0).allowUnseeable().selector(Fox.this.new FoxAlertableEntitiesSelector());
-        }
-
-        protected boolean hasShelter() {
-            BlockPos blockPos = new BlockPos(Fox.this.getX(), Fox.this.getBoundingBox().maxY, Fox.this.getZ());
-            return !Fox.this.level.canSeeSky(blockPos) && Fox.this.getWalkTargetValue(blockPos) >= 0.0F;
-        }
-
-        protected boolean alertable() {
-            return !Fox.this.level.getNearbyEntities(LivingEntity.class, this.alertableTargeting, Fox.this, Fox.this.getBoundingBox().inflate(12.0, 6.0, 12.0)).isEmpty();
-        }
-    }
-
-    public class FoxAlertableEntitiesSelector implements Predicate<LivingEntity> {
-        public boolean test(LivingEntity livingEntity) {
-            if (livingEntity instanceof Fox) {
-                return false;
-            } else if (!(livingEntity instanceof Chicken) && !(livingEntity instanceof Rabbit) && !(livingEntity instanceof Monster)) {
-                if (livingEntity instanceof TamableAnimal) {
-                    return !((TamableAnimal)livingEntity).isTame();
-                } else if (livingEntity instanceof Player && (livingEntity.isSpectator() || ((Player)livingEntity).isCreative())) {
-                    return false;
-                } else if (Fox.this.trusts(livingEntity.getUUID())) {
-                    return false;
-                } else {
-                    return !livingEntity.isSleeping() && !livingEntity.isDiscrete();
-                }
-            } else {
-                return true;
-            }
-        }
-    }
-
-    class SeekShelterGoal extends FleeSunGoal {
-        private int interval = 100;
-
-        public SeekShelterGoal(double d) {
-            super(Fox.this, d);
-        }
-
-        public boolean canUse() {
-            if (!Fox.this.isSleeping() && this.mob.getTarget() == null) {
-                if (Fox.this.level.isThundering()) {
-                    return true;
-                } else if (this.interval > 0) {
-                    --this.interval;
-                    return false;
-                } else {
-                    this.interval = 100;
-                    BlockPos blockPos = this.mob.blockPosition();
-                    return Fox.this.level.isDay() && Fox.this.level.canSeeSky(blockPos) && !((ServerLevel)Fox.this.level).isVillage(blockPos) && this.setWantedPos();
-                }
-            } else {
-                return false;
-            }
-        }
-
-        public void start() {
-            Fox.this.clearStates();
-            super.start();
-        }
-    }
-
     class DefendTrustedTargetGoal extends NearestAttackableTargetGoal<LivingEntity> {
         @Nullable
         private LivingEntity trustedLastHurtBy;
         private LivingEntity trustedLastHurt;
         private int timestamp;
 
-        public DefendTrustedTargetGoal(Class<LivingEntity> class_, boolean bl, boolean bl2, Predicate<LivingEntity> predicate) {
+        public DefendTrustedTargetGoal(Class<LivingEntity> class_, boolean bl, boolean bl2, @Nullable Predicate<LivingEntity> predicate) {
             super(Fox.this, class_, 10, bl, bl2, predicate);
         }
 
@@ -1200,180 +1327,6 @@ public class Fox extends Animal {
             Fox.this.setDefending(true);
             Fox.this.wakeUp();
             super.start();
-        }
-    }
-
-    class FoxBreedGoal extends BreedGoal {
-        public FoxBreedGoal(double d) {
-            super(Fox.this, d);
-        }
-
-        public void start() {
-            ((Fox)this.animal).clearStates();
-            ((Fox)this.partner).clearStates();
-            super.start();
-        }
-
-        protected void breed() {
-            ServerLevel serverLevel = (ServerLevel)this.level;
-            Fox fox = (Fox)this.animal.getBreedOffspring(serverLevel, this.partner);
-            if (fox != null) {
-                ServerPlayer serverPlayer = this.animal.getLoveCause();
-                ServerPlayer serverPlayer2 = this.partner.getLoveCause();
-                ServerPlayer serverPlayer3 = serverPlayer;
-                if (serverPlayer != null) {
-                    fox.addTrustedUUID(serverPlayer.getUUID());
-                } else {
-                    serverPlayer3 = serverPlayer2;
-                }
-
-                if (serverPlayer2 != null && serverPlayer != serverPlayer2) {
-                    fox.addTrustedUUID(serverPlayer2.getUUID());
-                }
-
-                if (serverPlayer3 != null) {
-                    serverPlayer3.awardStat(Stats.ANIMALS_BRED);
-                    CriteriaTriggers.BRED_ANIMALS.trigger(serverPlayer3, this.animal, this.partner, fox);
-                }
-
-                this.animal.setAge(6000);
-                this.partner.setAge(6000);
-                this.animal.resetLove();
-                this.partner.resetLove();
-                fox.setAge(-24000);
-                fox.moveTo(this.animal.getX(), this.animal.getY(), this.animal.getZ(), 0.0F, 0.0F);
-                serverLevel.addFreshEntityWithPassengers(fox);
-                this.level.broadcastEntityEvent(this.animal, (byte)18);
-                if (this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
-                    this.level.addFreshEntity(new ExperienceOrb(this.level, this.animal.getX(), this.animal.getY(), this.animal.getZ(), this.animal.getRandom().nextInt(7) + 1));
-                }
-
-            }
-        }
-    }
-
-    class FoxMeleeAttackGoal extends MeleeAttackGoal {
-        public FoxMeleeAttackGoal(double d, boolean bl) {
-            super(Fox.this, d, bl);
-        }
-
-        protected void checkAndPerformAttack(LivingEntity livingEntity, double d) {
-            double e = this.getAttackReachSqr(livingEntity);
-            if (d <= e && this.isTimeToAttack()) {
-                this.resetAttackCooldown();
-                this.mob.doHurtTarget(livingEntity);
-                Fox.this.playSound(SoundEvents.FOX_BITE, 1.0F, 1.0F);
-            }
-
-        }
-
-        public void start() {
-            Fox.this.setIsInterested(false);
-            super.start();
-        }
-
-        public boolean canUse() {
-            return !Fox.this.isSitting() && !Fox.this.isSleeping() && !Fox.this.isCrouching() && !Fox.this.isFaceplanted() && super.canUse();
-        }
-    }
-
-    class StalkPreyGoal extends Goal {
-        public StalkPreyGoal() {
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        }
-
-        public boolean canUse() {
-            if (Fox.this.isSleeping()) {
-                return false;
-            } else {
-                LivingEntity livingEntity = Fox.this.getTarget();
-                return livingEntity != null && livingEntity.isAlive() && Fox.STALKABLE_PREY.test(livingEntity) && Fox.this.distanceToSqr(livingEntity) > 36.0 && !Fox.this.isCrouching() && !Fox.this.isInterested() && !Fox.this.jumping;
-            }
-        }
-
-        public void start() {
-            Fox.this.setSitting(false);
-            Fox.this.setFaceplanted(false);
-        }
-
-        public void stop() {
-            LivingEntity livingEntity = Fox.this.getTarget();
-            if (livingEntity != null && Fox.isPathClear(Fox.this, livingEntity)) {
-                Fox.this.setIsInterested(true);
-                Fox.this.setIsCrouching(true);
-                Fox.this.getNavigation().stop();
-                Fox.this.getLookControl().setLookAt(livingEntity, (float)Fox.this.getMaxHeadYRot(), (float)Fox.this.getMaxHeadXRot());
-            } else {
-                Fox.this.setIsInterested(false);
-                Fox.this.setIsCrouching(false);
-            }
-
-        }
-
-        public void tick() {
-            LivingEntity livingEntity = Fox.this.getTarget();
-            Fox.this.getLookControl().setLookAt(livingEntity, (float)Fox.this.getMaxHeadYRot(), (float)Fox.this.getMaxHeadXRot());
-            if (Fox.this.distanceToSqr(livingEntity) <= 36.0) {
-                Fox.this.setIsInterested(true);
-                Fox.this.setIsCrouching(true);
-                Fox.this.getNavigation().stop();
-            } else {
-                Fox.this.getNavigation().moveTo((Entity)livingEntity, 1.5);
-            }
-
-        }
-    }
-
-    class FoxMoveControl extends MoveControl {
-        public FoxMoveControl() {
-            super(Fox.this);
-        }
-
-        public void tick() {
-            if (Fox.this.canMove()) {
-                super.tick();
-            }
-
-        }
-    }
-
-    class FoxSearchForItemsGoal extends Goal {
-        public FoxSearchForItemsGoal() {
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-
-        public boolean canUse() {
-            if (!Fox.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()) {
-                return false;
-            } else if (Fox.this.getTarget() == null && Fox.this.getLastHurtByMob() == null) {
-                if (!Fox.this.canMove()) {
-                    return false;
-                } else if (Fox.this.getRandom().nextInt(10) != 0) {
-                    return false;
-                } else {
-                    List<ItemEntity> list = Fox.this.level.getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
-                    return !list.isEmpty() && Fox.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
-                }
-            } else {
-                return false;
-            }
-        }
-
-        public void tick() {
-            List<ItemEntity> list = Fox.this.level.getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
-            ItemStack itemStack = Fox.this.getItemBySlot(EquipmentSlot.MAINHAND);
-            if (itemStack.isEmpty() && !list.isEmpty()) {
-                Fox.this.getNavigation().moveTo((Entity)list.get(0), 1.2000000476837158);
-            }
-
-        }
-
-        public void start() {
-            List<ItemEntity> list = Fox.this.level.getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
-            if (!list.isEmpty()) {
-                Fox.this.getNavigation().moveTo((Entity)list.get(0), 1.2000000476837158);
-            }
-
         }
     }
 
@@ -1419,6 +1372,51 @@ public class Fox extends Animal {
 
         public static Type byBiome(Optional<ResourceKey<Biome>> optional) {
             return optional.isPresent() && SNOW.biomes.contains(optional.get()) ? SNOW : RED;
+        }
+    }
+
+    public static class FoxGroupData extends AgeableMob.AgeableMobGroupData {
+        public final Type type;
+
+        public FoxGroupData(Type type) {
+            super(false);
+            this.type = type;
+        }
+    }
+
+    private abstract class FoxBehaviorGoal extends Goal {
+        private final TargetingConditions alertableTargeting = TargetingConditions.forCombat().range(12.0).ignoreLineOfSight().selector(Fox.this.new FoxAlertableEntitiesSelector());
+
+        FoxBehaviorGoal() {
+        }
+
+        protected boolean hasShelter() {
+            BlockPos blockPos = new BlockPos(Fox.this.getX(), Fox.this.getBoundingBox().maxY, Fox.this.getZ());
+            return !Fox.this.level.canSeeSky(blockPos) && Fox.this.getWalkTargetValue(blockPos) >= 0.0F;
+        }
+
+        protected boolean alertable() {
+            return !Fox.this.level.getNearbyEntities(LivingEntity.class, this.alertableTargeting, Fox.this, Fox.this.getBoundingBox().inflate(12.0, 6.0, 12.0)).isEmpty();
+        }
+    }
+
+    public class FoxAlertableEntitiesSelector implements Predicate<LivingEntity> {
+        public boolean test(LivingEntity livingEntity) {
+            if (livingEntity instanceof Fox) {
+                return false;
+            } else if (!(livingEntity instanceof Chicken) && !(livingEntity instanceof Rabbit) && !(livingEntity instanceof Monster)) {
+                if (livingEntity instanceof TamableAnimal) {
+                    return !((TamableAnimal)livingEntity).isTame();
+                } else if (livingEntity instanceof Player && (livingEntity.isSpectator() || ((Player)livingEntity).isCreative())) {
+                    return false;
+                } else if (Fox.this.trusts(livingEntity.getUUID())) {
+                    return false;
+                } else {
+                    return !livingEntity.isSleeping() && !livingEntity.isDiscrete();
+                }
+            } else {
+                return true;
+            }
         }
     }
 }

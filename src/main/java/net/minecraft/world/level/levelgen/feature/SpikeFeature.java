@@ -116,29 +116,6 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
         SPIKE_CACHE = CacheBuilder.newBuilder().expireAfterWrite(5L, TimeUnit.MINUTES).build(new SpikeCacheLoader());
     }
 
-    static class SpikeCacheLoader extends CacheLoader<Long, List<EndSpike>> {
-        private SpikeCacheLoader() {
-        }
-
-        public List<EndSpike> load(Long long_) {
-            List<Integer> list = (List)IntStream.range(0, 10).boxed().collect(Collectors.toList());
-            Collections.shuffle(list, new Random(long_));
-            List<EndSpike> list2 = Lists.newArrayList();
-
-            for(int i = 0; i < 10; ++i) {
-                int j = Mth.floor(42.0 * Math.cos(2.0 * (-3.141592653589793 + 0.3141592653589793 * (double)i)));
-                int k = Mth.floor(42.0 * Math.sin(2.0 * (-3.141592653589793 + 0.3141592653589793 * (double)i)));
-                int l = (Integer)list.get(i);
-                int m = 2 + l / 3;
-                int n = 76 + l * 3;
-                boolean bl = l == 1 || l == 2;
-                list2.add(new EndSpike(j, k, m, n, bl));
-            }
-
-            return list2;
-        }
-    }
-
     public static class EndSpike {
         public static final Codec<EndSpike> CODEC = RecordCodecBuilder.create((instance) -> {
             return instance.group(Codec.INT.fieldOf("centerX").orElse(0).forGetter((endSpike) -> {
@@ -195,6 +172,26 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
 
         public AABB getTopBoundingBox() {
             return this.topBoundingBox;
+        }
+    }
+
+    static class SpikeCacheLoader extends CacheLoader<Long, List<EndSpike>> {
+        public List<EndSpike> load(Long long_) {
+            List<Integer> list = (List)IntStream.range(0, 10).boxed().collect(Collectors.toList());
+            Collections.shuffle(list, new Random(long_));
+            List<EndSpike> list2 = Lists.newArrayList();
+
+            for(int i = 0; i < 10; ++i) {
+                int j = Mth.floor(42.0 * Math.cos(2.0 * (-3.141592653589793 + 0.3141592653589793 * (double)i)));
+                int k = Mth.floor(42.0 * Math.sin(2.0 * (-3.141592653589793 + 0.3141592653589793 * (double)i)));
+                int l = (Integer)list.get(i);
+                int m = 2 + l / 3;
+                int n = 76 + l * 3;
+                boolean bl = l == 1 || l == 2;
+                list2.add(new EndSpike(j, k, m, n, bl));
+            }
+
+            return list2;
         }
     }
 }

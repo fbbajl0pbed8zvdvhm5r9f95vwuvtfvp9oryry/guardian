@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.network.protocol.Packet;
@@ -202,6 +203,7 @@ public class ServerEntity {
 
     public void addPairing(ServerPlayer serverPlayer) {
         ServerGamePacketListenerImpl var10001 = serverPlayer.connection;
+        Objects.requireNonNull(var10001);
         this.sendPairingData(var10001::send);
         this.entity.startSeenByPlayer(serverPlayer);
     }

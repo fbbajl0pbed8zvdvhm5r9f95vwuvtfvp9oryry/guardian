@@ -46,7 +46,7 @@ public class LeavesFix extends DataFix {
     private static final int DECAY_DISTANCE = 7;
     private static final int SIZE_BITS = 12;
     private static final int SIZE = 4096;
-    private static final Object2IntMap<String> LEAVES = (Object2IntMap)DataFixUtils.make(new Object2IntOpenHashMap(), (object2IntOpenHashMap) -> {
+    static final Object2IntMap<String> LEAVES = (Object2IntMap)DataFixUtils.make(new Object2IntOpenHashMap(), (object2IntOpenHashMap) -> {
         object2IntOpenHashMap.put("minecraft:acacia_leaves", 0);
         object2IntOpenHashMap.put("minecraft:birch_leaves", 1);
         object2IntOpenHashMap.put("minecraft:dark_oak_leaves", 2);
@@ -54,7 +54,7 @@ public class LeavesFix extends DataFix {
         object2IntOpenHashMap.put("minecraft:oak_leaves", 4);
         object2IntOpenHashMap.put("minecraft:spruce_leaves", 5);
     });
-    private static final Set<String> LOGS = ImmutableSet.of("minecraft:acacia_bark", "minecraft:birch_bark", "minecraft:dark_oak_bark", "minecraft:jungle_bark", "minecraft:oak_bark", "minecraft:spruce_bark", "minecraft:acacia_log", "minecraft:birch_log", "minecraft:dark_oak_log", "minecraft:jungle_log", "minecraft:oak_log", "minecraft:spruce_log", "minecraft:stripped_acacia_log", "minecraft:stripped_birch_log", "minecraft:stripped_dark_oak_log", "minecraft:stripped_jungle_log", "minecraft:stripped_oak_log", "minecraft:stripped_spruce_log");
+    static final Set<String> LOGS = ImmutableSet.of("minecraft:acacia_bark", "minecraft:birch_bark", "minecraft:dark_oak_bark", "minecraft:jungle_bark", "minecraft:oak_bark", "minecraft:spruce_bark", "minecraft:acacia_log", "minecraft:birch_log", "minecraft:dark_oak_log", "minecraft:jungle_log", "minecraft:oak_log", "minecraft:spruce_log", "minecraft:stripped_acacia_log", "minecraft:stripped_birch_log", "minecraft:stripped_dark_oak_log", "minecraft:stripped_jungle_log", "minecraft:stripped_oak_log", "minecraft:stripped_spruce_log");
 
     public LeavesFix(Schema schema, boolean bl) {
         super(schema, bl);
@@ -266,11 +266,11 @@ public class LeavesFix extends DataFix {
             return this.leaveIds.contains(i);
         }
 
-        private int getDistance(int i) {
+        int getDistance(int i) {
             return this.isLog(i) ? 0 : Integer.parseInt(((Dynamic)this.palette.get(i)).get("Properties").get("distance").asString(""));
         }
 
-        private void setDistance(int i, int j, int k) {
+        void setDistance(int i, int j, int k) {
             Dynamic<?> dynamic = (Dynamic)this.palette.get(j);
             String string = dynamic.get("Name").asString("");
             boolean bl = Objects.equals(dynamic.get("Properties").get("persistent").asString(""), "true");
@@ -339,9 +339,9 @@ public class LeavesFix extends DataFix {
         public Typed<?> write(Typed<?> typed) {
             return this.isSkippable() ? typed : typed.update(DSL.remainderFinder(), (dynamic) -> {
                 return dynamic.set("BlockStates", dynamic.createLongList(Arrays.stream(this.storage.getRaw())));
-            }).set(this.paletteFinder, this.palette.stream().map((dynamic) -> {
+            }).set(this.paletteFinder, (Object)((java.util.List)this.palette.stream().map((dynamic) -> {
                 return Pair.of(References.BLOCK_STATE.typeName(), dynamic);
-            }).collect(Collectors.toList()));
+            }).collect(Collectors.toList())));
         }
 
         public boolean isSkippable() {

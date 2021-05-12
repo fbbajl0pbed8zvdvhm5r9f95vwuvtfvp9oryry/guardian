@@ -164,7 +164,9 @@ public abstract class BaseCommandBlock implements CommandSource {
 
     public void sendMessage(Component component, UUID uUID) {
         if (this.trackOutput) {
-            this.lastOutput = (new TextComponent("[" + TIME_FORMAT.format(new Date()) + "] ")).append(component);
+            SimpleDateFormat var10003 = TIME_FORMAT;
+            Date var10004 = new Date();
+            this.lastOutput = (new TextComponent("[" + var10003.format(var10004) + "] ")).append(component);
             this.onUpdated();
         }
 

@@ -45,7 +45,7 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class Raider extends PatrollingMonster {
     protected static final EntityDataAccessor<Boolean> IS_CELEBRATING;
-    private static final Predicate<ItemEntity> ALLOWED_ITEMS;
+    static final Predicate<ItemEntity> ALLOWED_ITEMS;
     @Nullable
     protected Raid raid;
     private int wave;
@@ -281,7 +281,43 @@ public abstract class Raider extends PatrollingMonster {
         };
     }
 
-    static class RaiderMoveThroughVillageGoal extends Goal {
+    public class ObtainRaidLeaderBannerGoal<T extends Raider> extends Goal {
+        private final T mob;
+
+        public ObtainRaidLeaderBannerGoal(T raider2) {
+            this.mob = raider2;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        public boolean canUse() {
+            Raid raid = this.mob.getCurrentRaid();
+            if (this.mob.hasActiveRaid() && !this.mob.getCurrentRaid().isOver() && this.mob.canBeLeader() && !ItemStack.matches(this.mob.getItemBySlot(EquipmentSlot.HEAD), Raid.getLeaderBannerInstance())) {
+                Raider raider = raid.getLeader(this.mob.getWave());
+                if (raider == null || !raider.isAlive()) {
+                    List<ItemEntity> list = this.mob.level.getEntitiesOfClass(ItemEntity.class, this.mob.getBoundingBox().inflate(16.0, 8.0, 16.0), Raider.ALLOWED_ITEMS);
+                    if (!list.isEmpty()) {
+                        return this.mob.getNavigation().moveTo((Entity)list.get(0), 1.149999976158142);
+                    }
+                }
+
+                return false;
+            } else {
+                return false;
+            }
+        }
+
+        public void tick() {
+            if (this.mob.getNavigation().getTargetPos().closerThan(this.mob.position(), 1.414)) {
+                List<ItemEntity> list = this.mob.level.getEntitiesOfClass(ItemEntity.class, this.mob.getBoundingBox().inflate(4.0, 4.0, 4.0), Raider.ALLOWED_ITEMS);
+                if (!list.isEmpty()) {
+                    this.mob.pickUpItem((ItemEntity)list.get(0));
+                }
+            }
+
+        }
+    }
+
+    private static class RaiderMoveThroughVillageGoal extends Goal {
         private final Raider raider;
         private final double speedModifier;
         private BlockPos poiPos;
@@ -382,10 +418,46 @@ public abstract class Raider extends PatrollingMonster {
         }
     }
 
-    public class HoldGroundAttackGoal extends Goal {
+    public class RaiderCelebration extends Goal {
+        private final Raider mob;
+
+        RaiderCelebration(Raider raider2) {
+            this.mob = raider2;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        public boolean canUse() {
+            Raid raid = this.mob.getCurrentRaid();
+            return this.mob.isAlive() && this.mob.getTarget() == null && raid != null && raid.isLoss();
+        }
+
+        public void start() {
+            this.mob.setCelebrating(true);
+            super.start();
+        }
+
+        public void stop() {
+            this.mob.setCelebrating(false);
+            super.stop();
+        }
+
+        public void tick() {
+            if (!this.mob.isSilent() && this.mob.random.nextInt(100) == 0) {
+                Raider.this.playSound(Raider.this.getCelebrateSound(), Raider.this.getSoundVolume(), Raider.this.getVoicePitch());
+            }
+
+            if (!this.mob.isPassenger() && this.mob.random.nextInt(50) == 0) {
+                this.mob.getJumpControl().jump();
+            }
+
+            super.tick();
+        }
+    }
+
+    protected class HoldGroundAttackGoal extends Goal {
         private final Raider mob;
         private final float hostileRadiusSqr;
-        public final TargetingConditions shoutTargeting = (new TargetingConditions()).range(8.0).allowNonAttackable().allowInvulnerable().allowSameTeam().allowUnseeable().ignoreInvisibilityTesting();
+        public final TargetingConditions shoutTargeting = TargetingConditions.forNonCombat().range(8.0).ignoreLineOfSight().ignoreInvisibilityTesting();
 
         public HoldGroundAttackGoal(AbstractIllager abstractIllager, float f) {
             this.mob = abstractIllager;
@@ -443,78 +515,6 @@ public abstract class Raider extends PatrollingMonster {
 
                 super.tick();
             }
-        }
-    }
-
-    public class RaiderCelebration extends Goal {
-        private final Raider mob;
-
-        RaiderCelebration(Raider raider2) {
-            this.mob = raider2;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-
-        public boolean canUse() {
-            Raid raid = this.mob.getCurrentRaid();
-            return this.mob.isAlive() && this.mob.getTarget() == null && raid != null && raid.isLoss();
-        }
-
-        public void start() {
-            this.mob.setCelebrating(true);
-            super.start();
-        }
-
-        public void stop() {
-            this.mob.setCelebrating(false);
-            super.stop();
-        }
-
-        public void tick() {
-            if (!this.mob.isSilent() && this.mob.random.nextInt(100) == 0) {
-                Raider.this.playSound(Raider.this.getCelebrateSound(), Raider.this.getSoundVolume(), Raider.this.getVoicePitch());
-            }
-
-            if (!this.mob.isPassenger() && this.mob.random.nextInt(50) == 0) {
-                this.mob.getJumpControl().jump();
-            }
-
-            super.tick();
-        }
-    }
-
-    public class ObtainRaidLeaderBannerGoal<T extends Raider> extends Goal {
-        private final T mob;
-
-        public ObtainRaidLeaderBannerGoal(T raider2) {
-            this.mob = raider2;
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-
-        public boolean canUse() {
-            Raid raid = this.mob.getCurrentRaid();
-            if (this.mob.hasActiveRaid() && !this.mob.getCurrentRaid().isOver() && this.mob.canBeLeader() && !ItemStack.matches(this.mob.getItemBySlot(EquipmentSlot.HEAD), Raid.getLeaderBannerInstance())) {
-                Raider raider = raid.getLeader(this.mob.getWave());
-                if (raider == null || !raider.isAlive()) {
-                    List<ItemEntity> list = this.mob.level.getEntitiesOfClass(ItemEntity.class, this.mob.getBoundingBox().inflate(16.0, 8.0, 16.0), Raider.ALLOWED_ITEMS);
-                    if (!list.isEmpty()) {
-                        return this.mob.getNavigation().moveTo((Entity)list.get(0), 1.149999976158142);
-                    }
-                }
-
-                return false;
-            } else {
-                return false;
-            }
-        }
-
-        public void tick() {
-            if (this.mob.getNavigation().getTargetPos().closerThan(this.mob.position(), 1.414)) {
-                List<ItemEntity> list = this.mob.level.getEntitiesOfClass(ItemEntity.class, this.mob.getBoundingBox().inflate(4.0, 4.0, 4.0), Raider.ALLOWED_ITEMS);
-                if (!list.isEmpty()) {
-                    this.mob.pickUpItem((ItemEntity)list.get(0));
-                }
-            }
-
         }
     }
 }

@@ -21,7 +21,7 @@ public class EntityTickList {
 
             while(var1.hasNext()) {
                 Int2ObjectMap.Entry<Entity> entry = (Int2ObjectMap.Entry)var1.next();
-                this.passive.put(entry.getIntKey(), entry.getValue());
+                this.passive.put(entry.getIntKey(), (Entity)entry.getValue());
             }
 
             Int2ObjectMap<Entity> int2ObjectMap = this.active;

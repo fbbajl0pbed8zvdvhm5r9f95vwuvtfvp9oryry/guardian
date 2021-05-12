@@ -33,7 +33,7 @@ public class LanguageMetadataSectionSerializer implements MetadataSectionSeriali
             Map.Entry<String, JsonElement> entry = (Map.Entry)var3.next();
             string = (String)entry.getKey();
             if (string.length() > 16) {
-                throw new JsonParseException("Invalid language->'" + string + "': language code must not be more than " + 16 + " characters long");
+                throw new JsonParseException("Invalid language->'" + string + "': language code must not be more than 16 characters long");
             }
 
             JsonObject jsonObject2 = GsonHelper.convertToJsonObject((JsonElement)entry.getValue(), "language");

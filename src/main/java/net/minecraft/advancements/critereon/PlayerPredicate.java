@@ -12,6 +12,7 @@ import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.Advancement;
@@ -48,13 +49,13 @@ public class PlayerPredicate {
             JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "criterion data");
             jsonObject.entrySet().forEach((entry) -> {
                 boolean bl = GsonHelper.convertToBoolean((JsonElement)entry.getValue(), "criterion test");
-                object2BooleanMap.put(entry.getKey(), bl);
+                object2BooleanMap.put((String)entry.getKey(), bl);
             });
             return new AdvancementCriterionsPredicate(object2BooleanMap);
         }
     }
 
-    private PlayerPredicate(MinMaxBounds.Ints ints, @Nullable GameType gameType, Map<Stat<?>, MinMaxBounds.Ints> map, Object2BooleanMap<ResourceLocation> object2BooleanMap, Map<ResourceLocation, AdvancementPredicate> map2) {
+    PlayerPredicate(MinMaxBounds.Ints ints, @Nullable GameType gameType, Map<Stat<?>, MinMaxBounds.Ints> map, Object2BooleanMap<ResourceLocation> object2BooleanMap, Map<ResourceLocation, AdvancementPredicate> map2) {
         this.level = ints;
         this.gameType = gameType;
         this.stats = map;
@@ -226,6 +227,59 @@ public class PlayerPredicate {
         }
     }
 
+    private static class AdvancementDonePredicate implements AdvancementPredicate {
+        private final boolean state;
+
+        public AdvancementDonePredicate(boolean bl) {
+            this.state = bl;
+        }
+
+        public JsonElement toJson() {
+            return new JsonPrimitive(this.state);
+        }
+
+        public boolean test(AdvancementProgress advancementProgress) {
+            return advancementProgress.isDone() == this.state;
+        }
+    }
+
+    private static class AdvancementCriterionsPredicate implements AdvancementPredicate {
+        private final Object2BooleanMap<String> criterions;
+
+        public AdvancementCriterionsPredicate(Object2BooleanMap<String> object2BooleanMap) {
+            this.criterions = object2BooleanMap;
+        }
+
+        public JsonElement toJson() {
+            JsonObject jsonObject = new JsonObject();
+            Object2BooleanMap var10000 = this.criterions;
+            Objects.requireNonNull(jsonObject);
+            var10000.forEach(jsonObject::addProperty);
+            return jsonObject;
+        }
+
+        public boolean test(AdvancementProgress advancementProgress) {
+            ObjectIterator var2 = this.criterions.object2BooleanEntrySet().iterator();
+
+            Object2BooleanMap.Entry entry;
+            CriterionProgress criterionProgress;
+            do {
+                if (!var2.hasNext()) {
+                    return true;
+                }
+
+                entry = (Object2BooleanMap.Entry)var2.next();
+                criterionProgress = advancementProgress.getCriterion((String)entry.getKey());
+            } while(criterionProgress != null && criterionProgress.isDone() == entry.getBooleanValue());
+
+            return false;
+        }
+    }
+
+    private interface AdvancementPredicate extends Predicate<AdvancementProgress> {
+        JsonElement toJson();
+    }
+
     public static class Builder {
         private MinMaxBounds.Ints level;
         @Nullable
@@ -278,57 +332,6 @@ public class PlayerPredicate {
         public PlayerPredicate build() {
             return new PlayerPredicate(this.level, this.gameType, this.stats, this.recipes, this.advancements);
         }
-    }
-
-    static class AdvancementCriterionsPredicate implements AdvancementPredicate {
-        private final Object2BooleanMap<String> criterions;
-
-        public AdvancementCriterionsPredicate(Object2BooleanMap<String> object2BooleanMap) {
-            this.criterions = object2BooleanMap;
-        }
-
-        public JsonElement toJson() {
-            JsonObject jsonObject = new JsonObject();
-            this.criterions.forEach(jsonObject::addProperty);
-            return jsonObject;
-        }
-
-        public boolean test(AdvancementProgress advancementProgress) {
-            ObjectIterator var2 = this.criterions.object2BooleanEntrySet().iterator();
-
-            Object2BooleanMap.Entry entry;
-            CriterionProgress criterionProgress;
-            do {
-                if (!var2.hasNext()) {
-                    return true;
-                }
-
-                entry = (Object2BooleanMap.Entry)var2.next();
-                criterionProgress = advancementProgress.getCriterion((String)entry.getKey());
-            } while(criterionProgress != null && criterionProgress.isDone() == entry.getBooleanValue());
-
-            return false;
-        }
-    }
-
-    static class AdvancementDonePredicate implements AdvancementPredicate {
-        private final boolean state;
-
-        public AdvancementDonePredicate(boolean bl) {
-            this.state = bl;
-        }
-
-        public JsonElement toJson() {
-            return new JsonPrimitive(this.state);
-        }
-
-        public boolean test(AdvancementProgress advancementProgress) {
-            return advancementProgress.isDone() == this.state;
-        }
-    }
-
-    interface AdvancementPredicate extends Predicate<AdvancementProgress> {
-        JsonElement toJson();
     }
 }
 

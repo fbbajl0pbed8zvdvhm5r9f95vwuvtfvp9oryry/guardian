@@ -19,6 +19,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -42,7 +43,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Brain<E extends LivingEntity> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private final Supplier<Codec<Brain<E>>> codec;
     private static final int SCHEDULE_UPDATE_DELAY = 20;
     private final Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> memories = Maps.newHashMap();
@@ -84,12 +85,12 @@ public class Brain<E extends LivingEntity> {
                 });
                 DataResult var10000 = (DataResult)mutableObjectx.getValue();
                 Logger var10001 = Brain.LOGGER;
-                var10001.getClass();
+                Objects.requireNonNull(var10001);
                 ImmutableList<MemoryValue<?>> immutableList = (ImmutableList)var10000.resultOrPartial(var10001::error).map(ImmutableList.Builder::build).orElseGet(ImmutableList::of);
                 Collection var10002 = collection;
                 Collection var10003 = collection2;
                 MutableObject var10005 = mutableObject;
-                var10005.getClass();
+                Objects.requireNonNull(var10005);
                 return DataResult.success(new Brain(var10002, var10003, immutableList, var10005::getValue));
             }
 
@@ -161,7 +162,7 @@ public class Brain<E extends LivingEntity> {
         return ((Codec)this.codec.get()).encodeStart(dynamicOps, this);
     }
 
-    private Stream<MemoryValue<?>> memories() {
+    Stream<MemoryValue<?>> memories() {
         return this.memories.entrySet().stream().map((entry) -> {
             return Brain.MemoryValue.createUnchecked((MemoryModuleType)entry.getKey(), (Optional)entry.getValue());
         });
@@ -187,7 +188,7 @@ public class Brain<E extends LivingEntity> {
         this.setMemoryInternal(memoryModuleType, optional.map(ExpirableValue::of));
     }
 
-    private <U> void setMemoryInternal(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<?>> optional) {
+    <U> void setMemoryInternal(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<?>> optional) {
         if (this.memories.containsKey(memoryModuleType)) {
             if (optional.isPresent() && this.isEmptyCollection(((ExpirableValue)optional.get()).getValue())) {
                 this.eraseMemory(memoryModuleType);
@@ -387,11 +388,11 @@ public class Brain<E extends LivingEntity> {
 
         while(var5.hasNext()) {
             Pair<Integer, ? extends Behavior<? super E>> pair = (Pair)var5.next();
-            ((Set)((Map)this.availableBehaviorsByPriority.computeIfAbsent(pair.getFirst(), (integer) -> {
+            ((Set)((Map)this.availableBehaviorsByPriority.computeIfAbsent((Integer)pair.getFirst(), (integer) -> {
                 return Maps.newHashMap();
             })).computeIfAbsent(activity, (activityx) -> {
                 return Sets.newLinkedHashSet();
-            })).add(pair.getSecond());
+            })).add((Behavior)pair.getSecond());
         }
 
     }
@@ -413,7 +414,7 @@ public class Brain<E extends LivingEntity> {
             Map.Entry<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> entry = (Map.Entry)var2.next();
             MemoryModuleType<?> memoryModuleType = (MemoryModuleType)entry.getKey();
             if (((Optional)entry.getValue()).isPresent()) {
-                brain.memories.put(memoryModuleType, entry.getValue());
+                brain.memories.put(memoryModuleType, (Optional)entry.getValue());
             }
         }
 
@@ -549,38 +550,12 @@ public class Brain<E extends LivingEntity> {
         return builder.build();
     }
 
-    static final class MemoryValue<U> {
-        private final MemoryModuleType<U> type;
-        private final Optional<? extends ExpirableValue<U>> value;
-
-        private static <U> MemoryValue<U> createUnchecked(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<?>> optional) {
-            return new MemoryValue(memoryModuleType, optional);
-        }
-
-        private MemoryValue(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<U>> optional) {
-            this.type = memoryModuleType;
-            this.value = optional;
-        }
-
-        private void setMemoryInternal(Brain<?> brain) {
-            brain.setMemoryInternal(this.type, this.value);
-        }
-
-        public <T> void serialize(DynamicOps<T> dynamicOps, RecordBuilder<T> recordBuilder) {
-            this.type.getCodec().ifPresent((codec) -> {
-                this.value.ifPresent((expirableValue) -> {
-                    recordBuilder.add(Registry.MEMORY_MODULE_TYPE.encodeStart(dynamicOps, this.type), codec.encodeStart(dynamicOps, expirableValue));
-                });
-            });
-        }
-    }
-
     public static final class Provider<E extends LivingEntity> {
         private final Collection<? extends MemoryModuleType<?>> memoryTypes;
         private final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes;
         private final Codec<Brain<E>> codec;
 
-        private Provider(Collection<? extends MemoryModuleType<?>> collection, Collection<? extends SensorType<? extends Sensor<? super E>>> collection2) {
+        Provider(Collection<? extends MemoryModuleType<?>> collection, Collection<? extends SensorType<? extends Sensor<? super E>>> collection2) {
             this.memoryTypes = collection;
             this.sensorTypes = collection2;
             this.codec = Brain.codec(collection, collection2);
@@ -589,10 +564,36 @@ public class Brain<E extends LivingEntity> {
         public Brain<E> makeBrain(Dynamic<?> dynamic) {
             DataResult var10000 = this.codec.parse(dynamic);
             Logger var10001 = Brain.LOGGER;
-            var10001.getClass();
+            Objects.requireNonNull(var10001);
             return (Brain)var10000.resultOrPartial(var10001::error).orElseGet(() -> {
                 return new Brain(this.memoryTypes, this.sensorTypes, ImmutableList.of(), () -> {
                     return this.codec;
+                });
+            });
+        }
+    }
+
+    private static final class MemoryValue<U> {
+        private final MemoryModuleType<U> type;
+        private final Optional<? extends ExpirableValue<U>> value;
+
+        static <U> MemoryValue<U> createUnchecked(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<?>> optional) {
+            return new MemoryValue(memoryModuleType, optional);
+        }
+
+        MemoryValue(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<U>> optional) {
+            this.type = memoryModuleType;
+            this.value = optional;
+        }
+
+        void setMemoryInternal(Brain<?> brain) {
+            brain.setMemoryInternal(this.type, this.value);
+        }
+
+        public <T> void serialize(DynamicOps<T> dynamicOps, RecordBuilder<T> recordBuilder) {
+            this.type.getCodec().ifPresent((codec) -> {
+                this.value.ifPresent((expirableValue) -> {
+                    recordBuilder.add(Registry.MEMORY_MODULE_TYPE.encodeStart(dynamicOps, this.type), codec.encodeStart(dynamicOps, expirableValue));
                 });
             });
         }

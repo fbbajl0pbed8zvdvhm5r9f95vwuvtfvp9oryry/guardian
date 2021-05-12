@@ -9,11 +9,13 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.random.Weight;
 import net.minecraft.util.random.WeightedEntry;
@@ -39,7 +41,7 @@ public class MobSpawnSettings {
         Codec var10002 = MobCategory.CODEC;
         Codec var10003 = WeightedRandomList.codec(MobSpawnSettings.SpawnerData.CODEC);
         Logger var10005 = LOGGER;
-        var10005.getClass();
+        Objects.requireNonNull(var10005);
         return instance.group(var10001, Codec.simpleMap(var10002, var10003.promotePartial(Util.prefix("Spawn data: ", var10005::error)), StringRepresentable.keys(MobCategory.values())).fieldOf("spawners").forGetter((mobSpawnSettings) -> {
             return mobSpawnSettings.spawners;
         }), Codec.simpleMap(Registry.ENTITY_TYPE, MobSpawnSettings.MobSpawnCost.CODEC, Registry.ENTITY_TYPE).fieldOf("spawn_costs").forGetter((mobSpawnSettings) -> {
@@ -51,7 +53,7 @@ public class MobSpawnSettings {
     private final Map<EntityType<?>, MobSpawnCost> mobSpawnCosts;
     private final boolean playerSpawnFriendly;
 
-    private MobSpawnSettings(float f, Map<MobCategory, WeightedRandomList<SpawnerData>> map, Map<EntityType<?>, MobSpawnCost> map2, boolean bl) {
+    MobSpawnSettings(float f, Map<MobCategory, WeightedRandomList<SpawnerData>> map, Map<EntityType<?>, MobSpawnCost> map2, boolean bl) {
         this.creatureGenerationProbability = f;
         this.spawners = ImmutableMap.copyOf(map);
         this.mobSpawnCosts = ImmutableMap.copyOf(map2);
@@ -75,43 +77,6 @@ public class MobSpawnSettings {
         return this.playerSpawnFriendly;
     }
 
-    public static class Builder {
-        private final Map<MobCategory, List<SpawnerData>> spawners = (Map)Stream.of(MobCategory.values()).collect(ImmutableMap.toImmutableMap((mobCategory) -> {
-            return mobCategory;
-        }, (mobCategory) -> {
-            return Lists.newArrayList();
-        }));
-        private final Map<EntityType<?>, MobSpawnCost> mobSpawnCosts = Maps.newLinkedHashMap();
-        private float creatureGenerationProbability = 0.1F;
-        private boolean playerCanSpawn;
-
-        public Builder addSpawn(MobCategory mobCategory, SpawnerData spawnerData) {
-            ((List)this.spawners.get(mobCategory)).add(spawnerData);
-            return this;
-        }
-
-        public Builder addMobCharge(EntityType<?> entityType, double d, double e) {
-            this.mobSpawnCosts.put(entityType, new MobSpawnCost(e, d));
-            return this;
-        }
-
-        public Builder creatureGenerationProbability(float f) {
-            this.creatureGenerationProbability = f;
-            return this;
-        }
-
-        public Builder setPlayerCanSpawn() {
-            this.playerCanSpawn = true;
-            return this;
-        }
-
-        public MobSpawnSettings build() {
-            return new MobSpawnSettings(this.creatureGenerationProbability, (Map)this.spawners.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (entry) -> {
-                return WeightedRandomList.create((List)entry.getValue());
-            })), ImmutableMap.copyOf(this.mobSpawnCosts), this.playerCanSpawn);
-        }
-    }
-
     public static class MobSpawnCost {
         public static final Codec<MobSpawnCost> CODEC = RecordCodecBuilder.create((instance) -> {
             return instance.group(Codec.DOUBLE.fieldOf("energy_budget").forGetter((mobSpawnCost) -> {
@@ -123,7 +88,7 @@ public class MobSpawnSettings {
         private final double energyBudget;
         private final double charge;
 
-        private MobSpawnCost(double d, double e) {
+        MobSpawnCost(double d, double e) {
             this.energyBudget = d;
             this.charge = e;
         }
@@ -163,7 +128,45 @@ public class MobSpawnSettings {
         }
 
         public String toString() {
-            return EntityType.getKey(this.type) + "*(" + this.minCount + "-" + this.maxCount + "):" + this.getWeight();
+            ResourceLocation var10000 = EntityType.getKey(this.type);
+            return "" + var10000 + "*(" + this.minCount + "-" + this.maxCount + "):" + this.getWeight();
+        }
+    }
+
+    public static class Builder {
+        private final Map<MobCategory, List<SpawnerData>> spawners = (Map)Stream.of(MobCategory.values()).collect(ImmutableMap.toImmutableMap((mobCategory) -> {
+            return mobCategory;
+        }, (mobCategory) -> {
+            return Lists.newArrayList();
+        }));
+        private final Map<EntityType<?>, MobSpawnCost> mobSpawnCosts = Maps.newLinkedHashMap();
+        private float creatureGenerationProbability = 0.1F;
+        private boolean playerCanSpawn;
+
+        public Builder addSpawn(MobCategory mobCategory, SpawnerData spawnerData) {
+            ((List)this.spawners.get(mobCategory)).add(spawnerData);
+            return this;
+        }
+
+        public Builder addMobCharge(EntityType<?> entityType, double d, double e) {
+            this.mobSpawnCosts.put(entityType, new MobSpawnCost(e, d));
+            return this;
+        }
+
+        public Builder creatureGenerationProbability(float f) {
+            this.creatureGenerationProbability = f;
+            return this;
+        }
+
+        public Builder setPlayerCanSpawn() {
+            this.playerCanSpawn = true;
+            return this;
+        }
+
+        public MobSpawnSettings build() {
+            return new MobSpawnSettings(this.creatureGenerationProbability, (Map)this.spawners.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (entry) -> {
+                return WeightedRandomList.create((List)entry.getValue());
+            })), ImmutableMap.copyOf(this.mobSpawnCosts), this.playerCanSpawn);
         }
     }
 }

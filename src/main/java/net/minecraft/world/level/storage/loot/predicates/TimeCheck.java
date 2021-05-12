@@ -13,10 +13,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 
 public class TimeCheck implements LootItemCondition {
     @Nullable
-    private final Long period;
-    private final IntRange value;
+    final Long period;
+    final IntRange value;
 
-    private TimeCheck(@Nullable Long long_, IntRange intRange) {
+    TimeCheck(@Nullable Long long_, IntRange intRange) {
         this.period = long_;
         this.value = intRange;
     }
@@ -43,19 +43,6 @@ public class TimeCheck implements LootItemCondition {
         return new Builder(intRange);
     }
 
-    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<TimeCheck> {
-        public void serialize(JsonObject jsonObject, TimeCheck timeCheck, JsonSerializationContext jsonSerializationContext) {
-            jsonObject.addProperty("period", (Number)timeCheck.period);
-            jsonObject.add("value", jsonSerializationContext.serialize(timeCheck.value));
-        }
-
-        public TimeCheck deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
-            Long long_ = jsonObject.has("period") ? GsonHelper.getAsLong(jsonObject, "period") : null;
-            IntRange intRange = (IntRange)GsonHelper.getAsObject(jsonObject, "value", jsonDeserializationContext, IntRange.class);
-            return new TimeCheck(long_, intRange);
-        }
-    }
-
     public static class Builder implements LootItemCondition.Builder {
         @Nullable
         private Long period;
@@ -72,6 +59,19 @@ public class TimeCheck implements LootItemCondition {
 
         public TimeCheck build() {
             return new TimeCheck(this.period, this.value);
+        }
+    }
+
+    public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<TimeCheck> {
+        public void serialize(JsonObject jsonObject, TimeCheck timeCheck, JsonSerializationContext jsonSerializationContext) {
+            jsonObject.addProperty("period", (Number)timeCheck.period);
+            jsonObject.add("value", jsonSerializationContext.serialize(timeCheck.value));
+        }
+
+        public TimeCheck deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext) {
+            Long long_ = jsonObject.has("period") ? GsonHelper.getAsLong(jsonObject, "period") : null;
+            IntRange intRange = (IntRange)GsonHelper.getAsObject(jsonObject, "value", jsonDeserializationContext, IntRange.class);
+            return new TimeCheck(long_, intRange);
         }
     }
 }

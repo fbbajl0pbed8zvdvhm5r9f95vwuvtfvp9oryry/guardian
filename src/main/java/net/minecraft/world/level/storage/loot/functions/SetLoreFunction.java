@@ -11,8 +11,10 @@ import com.google.gson.JsonSerializationContext;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -25,10 +27,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetLoreFunction extends LootItemConditionalFunction {
-    private final boolean replace;
-    private final List<Component> lore;
+    final boolean replace;
+    final List<Component> lore;
     @Nullable
-    private final LootContext.EntityTarget resolutionContext;
+    final LootContext.EntityTarget resolutionContext;
 
     public SetLoreFunction(LootItemCondition[] lootItemConditions, boolean bl, List<Component> list, @Nullable LootContext.EntityTarget entityTarget) {
         super(lootItemConditions);
@@ -53,7 +55,9 @@ public class SetLoreFunction extends LootItemConditionalFunction {
             }
 
             UnaryOperator<Component> unaryOperator = SetNameFunction.createResolver(lootContext, this.resolutionContext);
-            this.lore.stream().map(unaryOperator).map(Component.Serializer::toJson).map(StringTag::valueOf).forEach(listTag::add);
+            Stream var10000 = this.lore.stream().map(unaryOperator).map(Component.Serializer::toJson).map(StringTag::valueOf);
+            Objects.requireNonNull(listTag);
+            var10000.forEach(listTag::add);
         }
 
         return itemStack;
@@ -100,33 +104,6 @@ public class SetLoreFunction extends LootItemConditionalFunction {
         return new Builder();
     }
 
-    public static class Serializer extends LootItemConditionalFunction.Serializer<SetLoreFunction> {
-        public void serialize(JsonObject jsonObject, SetLoreFunction setLoreFunction, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, (LootItemConditionalFunction)setLoreFunction, jsonSerializationContext);
-            jsonObject.addProperty("replace", setLoreFunction.replace);
-            JsonArray jsonArray = new JsonArray();
-            Iterator var5 = setLoreFunction.lore.iterator();
-
-            while(var5.hasNext()) {
-                Component component = (Component)var5.next();
-                jsonArray.add(Component.Serializer.toJsonTree(component));
-            }
-
-            jsonObject.add("lore", jsonArray);
-            if (setLoreFunction.resolutionContext != null) {
-                jsonObject.add("entity", jsonSerializationContext.serialize(setLoreFunction.resolutionContext));
-            }
-
-        }
-
-        public SetLoreFunction deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
-            boolean bl = GsonHelper.getAsBoolean(jsonObject, "replace", false);
-            List<Component> list = (List)Streams.stream((Iterable)GsonHelper.getAsJsonArray(jsonObject, "lore")).map(Component.Serializer::fromJson).collect(ImmutableList.toImmutableList());
-            LootContext.EntityTarget entityTarget = (LootContext.EntityTarget)GsonHelper.getAsObject(jsonObject, "entity", (Object)null, jsonDeserializationContext, LootContext.EntityTarget.class);
-            return new SetLoreFunction(lootItemConditions, bl, list, entityTarget);
-        }
-    }
-
     public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
         private boolean replace;
         private LootContext.EntityTarget resolutionContext;
@@ -153,6 +130,33 @@ public class SetLoreFunction extends LootItemConditionalFunction {
 
         public LootItemFunction build() {
             return new SetLoreFunction(this.getConditions(), this.replace, this.lore, this.resolutionContext);
+        }
+    }
+
+    public static class Serializer extends LootItemConditionalFunction.Serializer<SetLoreFunction> {
+        public void serialize(JsonObject jsonObject, SetLoreFunction setLoreFunction, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, (LootItemConditionalFunction)setLoreFunction, jsonSerializationContext);
+            jsonObject.addProperty("replace", setLoreFunction.replace);
+            JsonArray jsonArray = new JsonArray();
+            Iterator var5 = setLoreFunction.lore.iterator();
+
+            while(var5.hasNext()) {
+                Component component = (Component)var5.next();
+                jsonArray.add(Component.Serializer.toJsonTree(component));
+            }
+
+            jsonObject.add("lore", jsonArray);
+            if (setLoreFunction.resolutionContext != null) {
+                jsonObject.add("entity", jsonSerializationContext.serialize(setLoreFunction.resolutionContext));
+            }
+
+        }
+
+        public SetLoreFunction deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
+            boolean bl = GsonHelper.getAsBoolean(jsonObject, "replace", false);
+            List<Component> list = (List)Streams.stream((Iterable)GsonHelper.getAsJsonArray(jsonObject, "lore")).map(Component.Serializer::fromJson).collect(ImmutableList.toImmutableList());
+            LootContext.EntityTarget entityTarget = (LootContext.EntityTarget)GsonHelper.getAsObject(jsonObject, "entity", (Object)null, jsonDeserializationContext, LootContext.EntityTarget.class);
+            return new SetLoreFunction(lootItemConditions, bl, list, entityTarget);
         }
     }
 }

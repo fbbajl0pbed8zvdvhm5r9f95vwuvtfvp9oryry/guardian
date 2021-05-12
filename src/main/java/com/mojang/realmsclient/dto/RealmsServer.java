@@ -279,7 +279,7 @@ public class RealmsServer extends ValueObject {
 
         while(var3.hasNext()) {
             Map.Entry<Integer, RealmsWorldOptions> entry = (Map.Entry)var3.next();
-            map2.put(entry.getKey(), ((RealmsWorldOptions)entry.getValue()).clone());
+            map2.put((Integer)entry.getKey(), ((RealmsWorldOptions)entry.getValue()).clone());
         }
 
         return map2;
@@ -294,19 +294,19 @@ public class RealmsServer extends ValueObject {
     }
 
     @Environment(EnvType.CLIENT)
+    public static enum State {
+        CLOSED,
+        OPEN,
+        UNINITIALIZED;
+    }
+
+    @Environment(EnvType.CLIENT)
     public static enum WorldType {
         NORMAL,
         MINIGAME,
         ADVENTUREMAP,
         EXPERIENCE,
         INSPIRATION;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static enum State {
-        CLOSED,
-        OPEN,
-        UNINITIALIZED;
     }
 
     @Environment(EnvType.CLIENT)

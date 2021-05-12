@@ -34,7 +34,12 @@ public class GLX {
 
     public static String getOpenGLVersionString() {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
-        return GLFW.glfwGetCurrentContext() == 0L ? "NO CONTEXT" : GlStateManager._getString(7937) + " GL version " + GlStateManager._getString(7938) + ", " + GlStateManager._getString(7936);
+        if (GLFW.glfwGetCurrentContext() == 0L) {
+            return "NO CONTEXT";
+        } else {
+            String var10000 = GlStateManager._getString(7937);
+            return var10000 + " GL version " + GlStateManager._getString(7938) + ", " + GlStateManager._getString(7936);
+        }
     }
 
     public static int _getRefreshRate(Window window) {

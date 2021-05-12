@@ -62,6 +62,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.layers.SheepFurLayer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -346,7 +347,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                 mutableBlockPos.set(p, w, o);
                                 int mb = getLightColor(level, mutableBlockPos);
                                 int nb = mb >> 16 & '\uffff';
-                                int ob = (mb & '\uffff') * 3;
+                                int ob = mb & '\uffff';
                                 int pb = (nb * 3 + 240) / 4;
                                 int qb = (ob * 3 + 240) / 4;
                                 bufferBuilder.vertex((double)p - d - r + 0.5, (double)v - e, (double)o - g - s + 0.5).uv(0.0F + z, (float)u * 0.25F + fb + hb).color(1.0F, 1.0F, 1.0F, lb).uv2(qb, pb).endVertex();
@@ -754,7 +755,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     public String getEntityStatistics() {
-        return "E: " + this.renderedEntities + "/" + this.level.getEntityCount() + ", B: " + this.culledEntities;
+        int var10000 = this.renderedEntities;
+        return "E: " + var10000 + "/" + this.level.getEntityCount() + ", B: " + this.culledEntities;
     }
 
     private void setupRender(Camera camera, Frustum frustum, boolean bl, int i, boolean bl2) {
@@ -1076,6 +1078,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                             bufferSource.endBatch(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS));
                             bufferSource.endBatch(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
                             bufferSource.endBatch(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
+                            bufferSource.endBatch(RenderType.entityCutoutNoCull(SheepFurLayer.SHEEP_FUR_LOCATION));
                             bufferSource.endBatch(RenderType.entitySmoothCutout(TextureAtlas.LOCATION_BLOCKS));
                             profilerFiller.popPush("blockentities");
                             ObjectListIterator var53 = this.renderChunks.iterator();
@@ -2865,12 +2868,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         private final RenderChunkInfo[] infos;
         private final RenderChunkInfo[] blank;
 
-        private RenderInfoMap(int i) {
+        RenderInfoMap(int i) {
             this.infos = new RenderChunkInfo[i];
             this.blank = new RenderChunkInfo[i];
         }
 
-        private void clear() {
+        void clear() {
             System.arraycopy(this.blank, 0, this.infos, 0, this.infos.length);
         }
 
@@ -2884,13 +2887,13 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     @Environment(EnvType.CLIENT)
-    static class RenderChunkInfo {
-        private final ChunkRenderDispatcher.RenderChunk chunk;
+    private static class RenderChunkInfo {
+        final ChunkRenderDispatcher.RenderChunk chunk;
         private byte sourceDirections;
-        private byte directions;
-        private final int step;
+        byte directions;
+        final int step;
 
-        private RenderChunkInfo(ChunkRenderDispatcher.RenderChunk renderChunk, @Nullable Direction direction, int i) {
+        RenderChunkInfo(ChunkRenderDispatcher.RenderChunk renderChunk, @Nullable Direction direction, int i) {
             this.chunk = renderChunk;
             if (direction != null) {
                 this.addSourceDirection(direction);

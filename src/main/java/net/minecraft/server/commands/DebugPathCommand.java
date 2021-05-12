@@ -31,10 +31,9 @@ public class DebugPathCommand {
 
     private static int fillBlocks(CommandSourceStack commandSourceStack, BlockPos blockPos) throws CommandSyntaxException {
         Entity entity = commandSourceStack.getEntity();
-        if (!(entity instanceof Mob)) {
+        if (!(entity instanceof Mob mob)) {
             throw ERROR_NOT_MOB.create();
         } else {
-            Mob mob = (Mob)entity;
             PathNavigation pathNavigation = new GroundPathNavigation(mob, commandSourceStack.getLevel());
             Path path = pathNavigation.createPath((BlockPos)blockPos, 0);
             DebugPackets.sendPathFindingPacket(commandSourceStack.getLevel(), mob, path, pathNavigation.getMaxDistanceToWaypoint());

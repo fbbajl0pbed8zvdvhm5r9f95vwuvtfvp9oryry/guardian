@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -62,7 +63,7 @@ public class ClassInstanceMultiMap<T> extends AbstractCollection<T> {
         } else {
             List<? extends T> list = (List)this.byClass.computeIfAbsent(class_, (class_x) -> {
                 Stream var10000 = this.allInstances.stream();
-                class_x.getClass();
+                Objects.requireNonNull(class_x);
                 return (List)var10000.filter(class_x::isInstance).collect(Collectors.toList());
             });
             return Collections.unmodifiableCollection(list);

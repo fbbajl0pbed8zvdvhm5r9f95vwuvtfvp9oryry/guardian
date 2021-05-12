@@ -64,14 +64,14 @@ public class SetBlockCommand {
         }
     }
 
-    public interface Filter {
-        @Nullable
-        BlockInput filter(BoundingBox var1, BlockPos var2, BlockInput var3, ServerLevel var4);
-    }
-
     public static enum Mode {
         REPLACE,
         DESTROY;
+    }
+
+    public interface Filter {
+        @Nullable
+        BlockInput filter(BoundingBox var1, BlockPos var2, BlockInput var3, ServerLevel var4);
     }
 }
 

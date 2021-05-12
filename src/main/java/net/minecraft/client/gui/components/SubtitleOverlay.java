@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -70,7 +71,7 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 double e = -vec32.dot(vec35);
                 boolean bl = e > 0.5;
                 int l = j / 2;
-                this.minecraft.font.getClass();
+                Objects.requireNonNull(this.minecraft.font);
                 int m = 9;
                 int n = m / 2;
                 float f = 1.0F;

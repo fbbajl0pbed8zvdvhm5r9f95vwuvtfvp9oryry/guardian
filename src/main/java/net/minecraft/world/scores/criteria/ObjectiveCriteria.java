@@ -3,6 +3,7 @@ package net.minecraft.world.scores.criteria;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
@@ -41,7 +42,7 @@ public class ObjectiveCriteria {
 
     public static Optional<ObjectiveCriteria> byName(String string) {
         if (CRITERIA_BY_NAME.containsKey(string)) {
-            return Optional.of(CRITERIA_BY_NAME.get(string));
+            return Optional.of((ObjectiveCriteria)CRITERIA_BY_NAME.get(string));
         } else {
             int i = string.indexOf(58);
             return i < 0 ? Optional.empty() : Registry.STAT_TYPE.getOptional(ResourceLocation.of(string.substring(0, i), '.')).flatMap((statType) -> {
@@ -52,7 +53,7 @@ public class ObjectiveCriteria {
 
     private static <T> Optional<ObjectiveCriteria> getStat(StatType<T> statType, ResourceLocation resourceLocation) {
         Optional var10000 = statType.getRegistry().getOptional(resourceLocation);
-        statType.getClass();
+        Objects.requireNonNull(statType);
         return var10000.map(statType::get);
     }
 

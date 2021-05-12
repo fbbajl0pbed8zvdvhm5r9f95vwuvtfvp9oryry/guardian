@@ -36,7 +36,7 @@ public class CreateFlatWorldScreen extends Screen {
     private static final int SLOT_FG_Y = 2;
     protected final CreateWorldScreen parent;
     private final Consumer<FlatLevelGeneratorSettings> applySettings;
-    private FlatLevelGeneratorSettings generator;
+    FlatLevelGeneratorSettings generator;
     private Component columnType;
     private Component columnHeight;
     private DetailsList list;
@@ -92,7 +92,7 @@ public class CreateFlatWorldScreen extends Screen {
         this.updateButtonValidity();
     }
 
-    private void updateButtonValidity() {
+    void updateButtonValidity() {
         this.deleteLayerButton.active = this.hasValidSelection();
     }
 
@@ -115,7 +115,7 @@ public class CreateFlatWorldScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class DetailsList extends ObjectSelectionList<Entry> {
+    private class DetailsList extends ObjectSelectionList<Entry> {
         public DetailsList() {
             super(CreateFlatWorldScreen.this.minecraft, CreateFlatWorldScreen.this.width, CreateFlatWorldScreen.this.height, 43, CreateFlatWorldScreen.this.height - 60, 24);
 
@@ -163,9 +163,6 @@ public class CreateFlatWorldScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         class Entry extends ObjectSelectionList.Entry<Entry> {
-            private Entry() {
-            }
-
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
                 FlatLayerInfo flatLayerInfo = (FlatLayerInfo)CreateFlatWorldScreen.this.generator.getLayersInfo().get(CreateFlatWorldScreen.this.generator.getLayersInfo().size() - i - 1);
                 BlockState blockState = flatLayerInfo.getBlockState();

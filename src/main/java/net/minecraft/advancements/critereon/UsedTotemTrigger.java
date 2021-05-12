@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public class UsedTotemTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("used_totem");
+    static final ResourceLocation ID = new ResourceLocation("used_totem");
 
     public ResourceLocation getId() {
         return ID;

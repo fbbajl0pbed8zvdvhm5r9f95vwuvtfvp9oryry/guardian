@@ -6,6 +6,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Keyable;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -19,7 +20,9 @@ public interface StringRepresentable {
 
     static <E extends Enum<E> & StringRepresentable> Codec<E> fromEnum(Supplier<E[]> supplier, Function<? super String, ? extends E> function) {
         E[] enums = (Enum[])supplier.get();
-        return fromStringResolver(Enum::ordinal, (i) -> {
+        return fromStringResolver((object) -> {
+            return ((Enum)object).ordinal();
+        }, (i) -> {
             return enums[i];
         }, function);
     }
@@ -32,13 +35,13 @@ public interface StringRepresentable {
 
             public <T> DataResult<Pair<E, T>> decode(DynamicOps<T> dynamicOps, T object) {
                 return dynamicOps.compressMaps() ? dynamicOps.getNumberValue(object).flatMap((number) -> {
-                    return (DataResult)Optional.ofNullable(intFunction.apply(number.intValue())).map(DataResult::success).orElseGet(() -> {
+                    return (DataResult)Optional.ofNullable((StringRepresentable)intFunction.apply(number.intValue())).map(DataResult::success).orElseGet(() -> {
                         return DataResult.error("Unknown element id: " + number);
                     });
                 }).map((stringRepresentable) -> {
                     return Pair.of(stringRepresentable, dynamicOps.empty());
                 }) : dynamicOps.getStringValue(object).flatMap((string) -> {
-                    return (DataResult)Optional.ofNullable(function.apply(string)).map(DataResult::success).orElseGet(() -> {
+                    return (DataResult)Optional.ofNullable((StringRepresentable)function.apply(string)).map(DataResult::success).orElseGet(() -> {
                         return DataResult.error("Unknown element name: " + string);
                     });
                 }).map((stringRepresentable) -> {
@@ -57,11 +60,11 @@ public interface StringRepresentable {
             public <T> Stream<T> keys(DynamicOps<T> dynamicOps) {
                 if (dynamicOps.compressMaps()) {
                     IntStream var2 = IntStream.range(0, stringRepresentables.length);
-                    dynamicOps.getClass();
+                    Objects.requireNonNull(dynamicOps);
                     return var2.mapToObj(dynamicOps::createInt);
                 } else {
                     Stream var10000 = Arrays.stream(stringRepresentables).map(StringRepresentable::getSerializedName);
-                    dynamicOps.getClass();
+                    Objects.requireNonNull(dynamicOps);
                     return var10000.map(dynamicOps::createString);
                 }
             }

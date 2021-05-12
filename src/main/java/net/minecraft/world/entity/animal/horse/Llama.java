@@ -62,7 +62,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     private static final EntityDataAccessor<Integer> DATA_STRENGTH_ID;
     private static final EntityDataAccessor<Integer> DATA_SWAG_ID;
     private static final EntityDataAccessor<Integer> DATA_VARIANT_ID;
-    private boolean didSpit;
+    boolean didSpit;
     @Nullable
     private Llama caravanHead;
     @Nullable
@@ -372,7 +372,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         this.didSpit = true;
     }
 
-    private void setDidSpit(boolean bl) {
+    void setDidSpit(boolean bl) {
         this.didSpit = bl;
     }
 
@@ -454,18 +454,6 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         DATA_VARIANT_ID = SynchedEntityData.defineId(Llama.class, EntityDataSerializers.INT);
     }
 
-    static class LlamaAttackWolfGoal extends NearestAttackableTargetGoal<Wolf> {
-        public LlamaAttackWolfGoal(Llama llama) {
-            super(llama, Wolf.class, 16, false, true, (livingEntity) -> {
-                return !((Wolf)livingEntity).isTame();
-            });
-        }
-
-        protected double getFollowDistance() {
-            return super.getFollowDistance() * 0.25;
-        }
-    }
-
     static class LlamaHurtByTargetGoal extends HurtByTargetGoal {
         public LlamaHurtByTargetGoal(Llama llama) {
             super(llama);
@@ -484,10 +472,22 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         }
     }
 
-    static class LlamaGroupData extends AgeableMob.AgeableMobGroupData {
+    private static class LlamaAttackWolfGoal extends NearestAttackableTargetGoal<Wolf> {
+        public LlamaAttackWolfGoal(Llama llama) {
+            super(llama, Wolf.class, 16, false, true, (livingEntity) -> {
+                return !((Wolf)livingEntity).isTame();
+            });
+        }
+
+        protected double getFollowDistance() {
+            return super.getFollowDistance() * 0.25;
+        }
+    }
+
+    private static class LlamaGroupData extends AgeableMob.AgeableMobGroupData {
         public final int variant;
 
-        private LlamaGroupData(int i) {
+        LlamaGroupData(int i) {
             super(true);
             this.variant = i;
         }

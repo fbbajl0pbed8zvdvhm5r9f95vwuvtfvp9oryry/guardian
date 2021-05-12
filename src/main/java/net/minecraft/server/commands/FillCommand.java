@@ -34,7 +34,7 @@ public class FillCommand {
     private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType((object, object2) -> {
         return new TranslatableComponent("commands.fill.toobig", new Object[]{object, object2});
     });
-    private static final BlockInput HOLLOW_CORE;
+    static final BlockInput HOLLOW_CORE;
     private static final SimpleCommandExceptionType ERROR_FAILED;
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
@@ -110,7 +110,7 @@ public class FillCommand {
         ERROR_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.fill.failed"));
     }
 
-    static enum Mode {
+    private static enum Mode {
         REPLACE((boundingBox, blockPos, blockInput, serverLevel) -> {
             return blockInput;
         }),

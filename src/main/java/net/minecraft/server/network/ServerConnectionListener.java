@@ -56,10 +56,10 @@ public class ServerConnectionListener {
     public static final LazyLoadedValue<EpollEventLoopGroup> SERVER_EPOLL_EVENT_GROUP = new LazyLoadedValue(() -> {
         return new EpollEventLoopGroup(0, (new ThreadFactoryBuilder()).setNameFormat("Netty Epoll Server IO #%d").setDaemon(true).build());
     });
-    private final MinecraftServer server;
+    final MinecraftServer server;
     public volatile boolean running;
     private final List<ChannelFuture> channels = Collections.synchronizedList(Lists.newArrayList());
-    private final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
+    final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
 
     public ServerConnectionListener(MinecraftServer minecraftServer) {
         this.server = minecraftServer;
@@ -174,7 +174,7 @@ public class ServerConnectionListener {
         return this.server;
     }
 
-    static class LatencySimulator extends ChannelInboundHandlerAdapter {
+    private static class LatencySimulator extends ChannelInboundHandlerAdapter {
         private static final Timer TIMER = new HashedWheelTimer();
         private final int delay;
         private final int jitter;
@@ -200,7 +200,7 @@ public class ServerConnectionListener {
             delayedMessage.ctx.fireChannelRead(delayedMessage.msg);
         }
 
-        static class DelayedMessage {
+        private static class DelayedMessage {
             public final ChannelHandlerContext ctx;
             public final Object msg;
 

@@ -38,7 +38,7 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
 
     public void setItem(ItemStack itemStack) {
         if (!itemStack.is(Items.ENDER_EYE) || itemStack.hasTag()) {
-            this.getEntityData().set(DATA_ITEM_STACK, Util.make(itemStack.copy(), (itemStackx) -> {
+            this.getEntityData().set(DATA_ITEM_STACK, (ItemStack)Util.make(itemStack.copy(), (itemStackx) -> {
                 itemStackx.setCount(1);
             }));
         }

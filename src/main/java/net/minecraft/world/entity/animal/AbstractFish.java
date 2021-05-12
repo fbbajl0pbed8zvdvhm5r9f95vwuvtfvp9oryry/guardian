@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal;
 
+import java.util.Objects;
 import java.util.Random;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -97,7 +98,7 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
         this.goalSelector.addGoal(0, new PanicGoal(this, 1.25));
         GoalSelector var10000 = this.goalSelector;
         Predicate var10009 = EntitySelector.NO_SPECTATORS;
-        var10009.getClass();
+        Objects.requireNonNull(var10009);
         var10000.addGoal(2, new AvoidEntityGoal(this, Player.class, 8.0F, 1.6, 1.4, var10009::test));
         this.goalSelector.addGoal(4, new FishSwimGoal(this));
     }
@@ -164,7 +165,7 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
         FROM_BUCKET = SynchedEntityData.defineId(AbstractFish.class, EntityDataSerializers.BOOLEAN);
     }
 
-    static class FishMoveControl extends MoveControl {
+    private static class FishMoveControl extends MoveControl {
         private final AbstractFish fish;
 
         FishMoveControl(AbstractFish abstractFish) {
@@ -200,7 +201,7 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
         }
     }
 
-    static class FishSwimGoal extends RandomSwimmingGoal {
+    private static class FishSwimGoal extends RandomSwimmingGoal {
         private final AbstractFish fish;
 
         public FishSwimGoal(AbstractFish abstractFish) {

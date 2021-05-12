@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -37,12 +38,12 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class FontManager implements AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final String FONTS_PATH = "fonts.json";
     public static final ResourceLocation MISSING_FONT = new ResourceLocation("minecraft", "missing");
     private final FontSet missingFontSet;
-    private final Map<ResourceLocation, FontSet> fontSets = Maps.newHashMap();
-    private final TextureManager textureManager;
+    final Map<ResourceLocation, FontSet> fontSets = Maps.newHashMap();
+    final TextureManager textureManager;
     private Map<ResourceLocation, ResourceLocation> renames = ImmutableMap.of();
     private final PreparableReloadListener reloadListener = new SimplePreparableReloadListener<Map<ResourceLocation, List<GlyphProvider>>>() {
         protected Map<ResourceLocation, List<GlyphProvider>> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
@@ -60,20 +61,20 @@ public class FontManager implements AutoCloseable {
                 List<GlyphProvider> list = (List)map.computeIfAbsent(resourceLocation2, (resourceLocationx) -> {
                     return Lists.newArrayList((Object[])(new AllMissingGlyphProvider()));
                 });
+                Objects.requireNonNull(resourceLocation2);
                 profilerFiller.push(resourceLocation2::toString);
 
                 try {
                     for(Iterator var10 = resourceManager.getResources(resourceLocation).iterator(); var10.hasNext(); profilerFiller.pop()) {
                         Resource resource = (Resource)var10.next();
+                        Objects.requireNonNull(resource);
                         profilerFiller.push(resource::getSourceName);
 
                         try {
                             InputStream inputStream = resource.getInputStream();
-                            Throwable var13 = null;
 
                             try {
                                 Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                                Throwable var15 = null;
 
                                 try {
                                     profilerFiller.push("reading");
@@ -93,60 +94,52 @@ public class FontManager implements AutoCloseable {
                                             }
 
                                             profilerFiller.pop();
-                                        } catch (RuntimeException var49) {
-                                            FontManager.LOGGER.warn((String)"Unable to read definition '{}' in {} in resourcepack: '{}': {}", (Object)resourceLocation2, "fonts.json", resource.getSourceName(), var49.getMessage());
+                                        } catch (RuntimeException var22) {
+                                            FontManager.LOGGER.warn((String)"Unable to read definition '{}' in {} in resourcepack: '{}': {}", (Object)resourceLocation2, "fonts.json", resource.getSourceName(), var22.getMessage());
                                         }
                                     }
 
                                     profilerFiller.pop();
-                                } catch (Throwable var50) {
-                                    var15 = var50;
-                                    throw var50;
-                                } finally {
-                                    if (reader != null) {
-                                        if (var15 != null) {
-                                            try {
-                                                reader.close();
-                                            } catch (Throwable var48) {
-                                                var15.addSuppressed(var48);
-                                            }
-                                        } else {
-                                            reader.close();
-                                        }
+                                } catch (Throwable var23) {
+                                    try {
+                                        reader.close();
+                                    } catch (Throwable var21) {
+                                        var23.addSuppressed(var21);
                                     }
 
+                                    throw var23;
                                 }
-                            } catch (Throwable var52) {
-                                var13 = var52;
-                                throw var52;
-                            } finally {
+
+                                reader.close();
+                            } catch (Throwable var24) {
                                 if (inputStream != null) {
-                                    if (var13 != null) {
-                                        try {
-                                            inputStream.close();
-                                        } catch (Throwable var47) {
-                                            var13.addSuppressed(var47);
-                                        }
-                                    } else {
+                                    try {
                                         inputStream.close();
+                                    } catch (Throwable var20) {
+                                        var24.addSuppressed(var20);
                                     }
                                 }
 
+                                throw var24;
                             }
-                        } catch (RuntimeException var54) {
-                            FontManager.LOGGER.warn((String)"Unable to load font '{}' in {} in resourcepack: '{}': {}", (Object)resourceLocation2, "fonts.json", resource.getSourceName(), var54.getMessage());
+
+                            if (inputStream != null) {
+                                inputStream.close();
+                            }
+                        } catch (RuntimeException var25) {
+                            FontManager.LOGGER.warn((String)"Unable to load font '{}' in {} in resourcepack: '{}': {}", (Object)resourceLocation2, "fonts.json", resource.getSourceName(), var25.getMessage());
                         }
                     }
-                } catch (IOException var55) {
-                    FontManager.LOGGER.warn((String)"Unable to load font '{}' in {}: {}", (Object)resourceLocation2, "fonts.json", var55.getMessage());
+                } catch (IOException var26) {
+                    FontManager.LOGGER.warn((String)"Unable to load font '{}' in {}: {}", (Object)resourceLocation2, "fonts.json", var26.getMessage());
                 }
 
                 profilerFiller.push("caching");
                 IntSet intSet = new IntOpenHashSet();
-                Iterator var57 = list.iterator();
+                Iterator var28 = list.iterator();
 
-                while(var57.hasNext()) {
-                    GlyphProvider glyphProvider2 = (GlyphProvider)var57.next();
+                while(var28.hasNext()) {
+                    GlyphProvider glyphProvider2 = (GlyphProvider)var28.next();
                     intSet.addAll(glyphProvider2.getSupportedGlyphs());
                 }
 

@@ -40,8 +40,8 @@ public class EntityHorseSplitFix extends EntityRenameFix {
             dynamic.remove("Type");
             Type<?> type = (Type)this.getOutputSchema().findChoiceType(References.ENTITY).types().get(string6);
             DataResult var10001 = typed.write();
-            type.getClass();
-            return Pair.of(string6, ((Pair)var10001.flatMap(type::readTyped).result().orElseThrow(() -> {
+            Objects.requireNonNull(type);
+            return Pair.of(string6, (Typed)((Pair)var10001.flatMap(type::readTyped).result().orElseThrow(() -> {
                 return new IllegalStateException("Could not parse the new horse");
             })).getFirst());
         } else {

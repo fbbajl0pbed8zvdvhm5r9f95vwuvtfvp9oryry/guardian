@@ -18,6 +18,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
@@ -208,7 +209,8 @@ public final class NbtUtils {
 
     public static UUID loadUUID(Tag tag) {
         if (tag.getType() != IntArrayTag.TYPE) {
-            throw new IllegalArgumentException("Expected UUID-Tag to be of type " + IntArrayTag.TYPE.getName() + ", but found " + tag.getType().getName() + ".");
+            String var10002 = IntArrayTag.TYPE.getName();
+            throw new IllegalArgumentException("Expected UUID-Tag to be of type " + var10002 + ", but found " + tag.getType().getName() + ".");
         } else {
             int[] is = ((IntArrayTag)tag).getAsIntArray();
             if (is.length != 4) {
@@ -550,7 +552,7 @@ public final class NbtUtils {
         }
 
         Stream var10000 = listTag2.stream();
-        CompoundTag.class.getClass();
+        Objects.requireNonNull(CompoundTag.class);
         ListTag listTag3 = (ListTag)var10000.map(CompoundTag.class::cast).map(NbtUtils::packBlockState).map(StringTag::valueOf).collect(Collectors.toCollection(ListTag::new));
         compoundTag.put("palette", listTag3);
         ListTag listTag8;
@@ -559,7 +561,7 @@ public final class NbtUtils {
             listTag8 = new ListTag();
             listTag7 = compoundTag.getList("palettes", 9);
             var10000 = listTag7.stream();
-            ListTag.class.getClass();
+            Objects.requireNonNull(ListTag.class);
             var10000.map(ListTag.class::cast).forEach((listTag3x) -> {
                 CompoundTag compoundTag = new CompoundTag();
 
@@ -575,7 +577,7 @@ public final class NbtUtils {
         if (compoundTag.contains("entities", 10)) {
             listTag8 = compoundTag.getList("entities", 10);
             var10000 = listTag8.stream();
-            CompoundTag.class.getClass();
+            Objects.requireNonNull(CompoundTag.class);
             listTag7 = (ListTag)var10000.map(CompoundTag.class::cast).sorted(Comparator.comparing((compoundTagx) -> {
                 return compoundTagx.getList("pos", 6);
             }, YXZ_LISTTAG_DOUBLE_COMPARATOR)).collect(Collectors.toCollection(ListTag::new));
@@ -583,7 +585,7 @@ public final class NbtUtils {
         }
 
         var10000 = compoundTag.getList("blocks", 10).stream();
-        CompoundTag.class.getClass();
+        Objects.requireNonNull(CompoundTag.class);
         listTag8 = (ListTag)var10000.map(CompoundTag.class::cast).sorted(Comparator.comparing((compoundTagx) -> {
             return compoundTagx.getList("pos", 3);
         }, YXZ_LISTTAG_INT_COMPARATOR)).peek((compoundTagx) -> {
@@ -598,14 +600,14 @@ public final class NbtUtils {
     static CompoundTag unpackStructureTemplate(CompoundTag compoundTag) {
         ListTag listTag = compoundTag.getList("palette", 8);
         Stream var10000 = listTag.stream();
-        StringTag.class.getClass();
+        Objects.requireNonNull(StringTag.class);
         Map<String, Tag> map = (Map)var10000.map(StringTag.class::cast).map(StringTag::getAsString).collect(ImmutableMap.toImmutableMap(Function.identity(), NbtUtils::unpackBlockState));
         if (compoundTag.contains("palettes", 9)) {
             Stream var10002 = compoundTag.getList("palettes", 10).stream();
-            CompoundTag.class.getClass();
+            Objects.requireNonNull(CompoundTag.class);
             compoundTag.put("palettes", (Tag)var10002.map(CompoundTag.class::cast).map((compoundTagx) -> {
                 Stream var10000 = map.keySet().stream();
-                compoundTagx.getClass();
+                Objects.requireNonNull(compoundTagx);
                 return (ListTag)var10000.map(compoundTagx::getString).map(NbtUtils::unpackBlockState).collect(Collectors.toCollection(ListTag::new));
             }).collect(Collectors.toCollection(ListTag::new)));
             compoundTag.remove("palette");
@@ -647,7 +649,7 @@ public final class NbtUtils {
         if (compoundTag.contains("Properties", 10)) {
             CompoundTag compoundTag2 = compoundTag.getCompound("Properties");
             String string = (String)compoundTag2.getAllKeys().stream().sorted().map((stringx) -> {
-                return stringx + ':' + compoundTag2.get(stringx).getAsString();
+                return stringx + ":" + compoundTag2.get(stringx).getAsString();
             }).collect(Collectors.joining(","));
             stringBuilder.append('{').append(string).append('}');
         }

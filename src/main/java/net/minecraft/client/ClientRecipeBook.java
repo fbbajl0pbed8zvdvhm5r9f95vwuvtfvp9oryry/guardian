@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,6 +24,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.util.Supplier;
 
 @Environment(EnvType.CLIENT)
 public class ClientRecipeBook extends RecipeBook {
@@ -36,11 +38,11 @@ public class ClientRecipeBook extends RecipeBook {
         ImmutableList.Builder<RecipeCollection> builder = ImmutableList.builder();
         map.forEach((recipeBookCategories, list) -> {
             Stream var10002 = list.stream().map(RecipeCollection::new);
-            builder.getClass();
-            List var10000 = (List)map2.put(recipeBookCategories, var10002.peek(builder::add).collect(ImmutableList.toImmutableList()));
+            Objects.requireNonNull(builder);
+            map2.put(recipeBookCategories, (List)var10002.peek(builder::add).collect(ImmutableList.toImmutableList()));
         });
         RecipeBookCategories.AGGREGATE_CATEGORIES.forEach((recipeBookCategories, list) -> {
-            List var10000 = (List)map2.put(recipeBookCategories, list.stream().flatMap((recipeBookCategoriesx) -> {
+            map2.put(recipeBookCategories, (List)list.stream().flatMap((recipeBookCategoriesx) -> {
                 return ((List)map2.getOrDefault(recipeBookCategoriesx, ImmutableList.of())).stream();
             }).collect(ImmutableList.toImmutableList()));
         });
@@ -109,9 +111,13 @@ public class ClientRecipeBook extends RecipeBook {
         } else if (recipeType == RecipeType.SMITHING) {
             return RecipeBookCategories.SMITHING;
         } else {
-            LOGGER.warn("Unknown recipe category: {}/{}", () -> {
+            Logger var10000 = LOGGER;
+            Supplier[] var10002 = new Supplier[]{() -> {
                 return Registry.RECIPE_TYPE.getKey(recipe.getType());
-            }, recipe::getId);
+            }, null};
+            Objects.requireNonNull(recipe);
+            var10002[1] = recipe::getId;
+            var10000.warn("Unknown recipe category: {}/{}", var10002);
             return RecipeBookCategories.UNKNOWN;
         }
     }

@@ -35,35 +35,6 @@ public class MessageArgument implements ArgumentType<Message> {
         return EXAMPLES;
     }
 
-    public static class Part {
-        private final int start;
-        private final int end;
-        private final EntitySelector selector;
-
-        public Part(int i, int j, EntitySelector entitySelector) {
-            this.start = i;
-            this.end = j;
-            this.selector = entitySelector;
-        }
-
-        public int getStart() {
-            return this.start;
-        }
-
-        public int getEnd() {
-            return this.end;
-        }
-
-        public EntitySelector getSelector() {
-            return this.selector;
-        }
-
-        @Nullable
-        public Component toComponent(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-            return EntitySelector.joinNames(this.selector.findEntities(commandSourceStack));
-        }
-    }
-
     public static class Message {
         private final String text;
         private final Part[] parts;
@@ -152,6 +123,35 @@ public class MessageArgument implements ArgumentType<Message> {
                     list.add(new Part(j - i, stringReader.getCursor() - i, entitySelector2));
                 }
             }
+        }
+    }
+
+    public static class Part {
+        private final int start;
+        private final int end;
+        private final EntitySelector selector;
+
+        public Part(int i, int j, EntitySelector entitySelector) {
+            this.start = i;
+            this.end = j;
+            this.selector = entitySelector;
+        }
+
+        public int getStart() {
+            return this.start;
+        }
+
+        public int getEnd() {
+            return this.end;
+        }
+
+        public EntitySelector getSelector() {
+            return this.selector;
+        }
+
+        @Nullable
+        public Component toComponent(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+            return EntitySelector.joinNames(this.selector.findEntities(commandSourceStack));
         }
     }
 }

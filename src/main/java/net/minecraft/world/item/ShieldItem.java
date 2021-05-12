@@ -22,7 +22,12 @@ public class ShieldItem extends Item {
     }
 
     public String getDescriptionId(ItemStack itemStack) {
-        return itemStack.getTagElement("BlockEntityTag") != null ? this.getDescriptionId() + '.' + getColor(itemStack).getName() : super.getDescriptionId(itemStack);
+        if (itemStack.getTagElement("BlockEntityTag") != null) {
+            String var10000 = this.getDescriptionId();
+            return var10000 + "." + getColor(itemStack).getName();
+        } else {
+            return super.getDescriptionId(itemStack);
+        }
     }
 
     public void appendHoverText(ItemStack itemStack, @Nullable Level level, List<Component> list, TooltipFlag tooltipFlag) {

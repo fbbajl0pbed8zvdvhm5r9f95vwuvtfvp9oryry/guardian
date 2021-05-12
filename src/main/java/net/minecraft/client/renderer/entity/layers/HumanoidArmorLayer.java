@@ -101,7 +101,8 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
     }
 
     private ResourceLocation getArmorLocation(ArmorItem armorItem, boolean bl, @Nullable String string) {
-        String string2 = "textures/models/armor/" + armorItem.getMaterial().getName() + "_layer_" + (bl ? 2 : 1) + (string == null ? "" : "_" + string) + ".png";
+        String var10000 = armorItem.getMaterial().getName();
+        String string2 = "textures/models/armor/" + var10000 + "_layer_" + (bl ? 2 : 1) + (string == null ? "" : "_" + string) + ".png";
         return (ResourceLocation)ARMOR_LOCATION_CACHE.computeIfAbsent(string2, ResourceLocation::new);
     }
 }

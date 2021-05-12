@@ -13,6 +13,7 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -85,9 +86,10 @@ public class FontSet implements AutoCloseable {
 
         });
         Stream var10000 = list.stream();
-        set.getClass();
+        Objects.requireNonNull(set);
         var10000 = var10000.filter(set::contains);
         List var10001 = this.providers;
+        Objects.requireNonNull(var10001);
         var10000.forEach(var10001::add);
     }
 
@@ -152,7 +154,9 @@ public class FontSet implements AutoCloseable {
         BakedGlyph bakedGlyph;
         do {
             if (!var2.hasNext()) {
-                FontTexture fontTexture2 = new FontTexture(new ResourceLocation(this.name.getNamespace(), this.name.getPath() + "/" + this.textures.size()), rawGlyph.isColored());
+                String var10004 = this.name.getNamespace();
+                String var10005 = this.name.getPath();
+                FontTexture fontTexture2 = new FontTexture(new ResourceLocation(var10004, var10005 + "/" + this.textures.size()), rawGlyph.isColored());
                 this.textures.add(fontTexture2);
                 this.textureManager.register((ResourceLocation)fontTexture2.getName(), (AbstractTexture)fontTexture2);
                 BakedGlyph bakedGlyph2 = fontTexture2.add(rawGlyph);

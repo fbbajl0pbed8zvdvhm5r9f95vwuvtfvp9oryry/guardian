@@ -46,13 +46,13 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class FileDownload {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private volatile boolean cancelled;
-    private volatile boolean finished;
-    private volatile boolean error;
-    private volatile boolean extracting;
+    static final Logger LOGGER = LogManager.getLogger();
+    volatile boolean cancelled;
+    volatile boolean finished;
+    volatile boolean error;
+    volatile boolean extracting;
     private volatile File tempFile;
-    private volatile File resourcePackPath;
+    volatile File resourcePackPath;
     private volatile HttpGet request;
     private Thread currentThread;
     private final RequestConfig requestConfig = RequestConfig.custom().setSocketTimeout(120000).setConnectTimeout(120000).build();
@@ -96,12 +96,12 @@ public class FileDownload {
                 CloseableHttpClient closeableHttpClient = null;
                 boolean var90 = false;
 
-                CloseableHttpResponse httpResponse4;
-                FileOutputStream outputStream4;
-                DownloadCountingOutputStream downloadCountingOutputStream4;
-                ResourcePackProgressListener resourcePackProgressListener3;
-                label1376: {
-                    label1397: {
+                label1408: {
+                    CloseableHttpResponse httpResponse4;
+                    FileOutputStream outputStream4;
+                    DownloadCountingOutputStream downloadCountingOutputStream4;
+                    ResourcePackProgressListener resourcePackProgressListener3;
+                    label1402: {
                         try {
                             var90 = true;
                             this.tempFile = File.createTempFile("backup", ".tar.gz");
@@ -109,20 +109,20 @@ public class FileDownload {
                             closeableHttpClient = HttpClientBuilder.create().setDefaultRequestConfig(this.requestConfig).build();
                             httpResponse4 = closeableHttpClient.execute(this.request);
                             downloadStatus.totalBytes = Long.parseLong(httpResponse4.getFirstHeader("Content-Length").getValue());
-                            if (httpResponse4.getStatusLine().getStatusCode() == 200) {
-                                outputStream4 = new FileOutputStream(this.tempFile);
-                                ProgressListener progressListener = new ProgressListener(string.trim(), this.tempFile, levelStorageSource, downloadStatus);
-                                downloadCountingOutputStream4 = new DownloadCountingOutputStream(outputStream4);
-                                downloadCountingOutputStream4.setListener(progressListener);
-                                IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
+                            if (httpResponse4.getStatusLine().getStatusCode() != 200) {
+                                this.error = true;
+                                this.request.abort();
                                 var90 = false;
-                                break label1376;
+                                break label1408;
                             }
 
-                            this.error = true;
-                            this.request.abort();
+                            outputStream4 = new FileOutputStream(this.tempFile);
+                            ProgressListener progressListener = new ProgressListener(string.trim(), this.tempFile, levelStorageSource, downloadStatus);
+                            downloadCountingOutputStream4 = new DownloadCountingOutputStream(outputStream4);
+                            downloadCountingOutputStream4.setListener(progressListener);
+                            IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
                             var90 = false;
-                            break label1397;
+                            break label1402;
                         } catch (Exception var103) {
                             LOGGER.error((String)"Caught exception while downloading: {}", (Object)var103.getMessage());
                             this.error = true;
@@ -236,36 +236,31 @@ public class FileDownload {
 
                     if (!this.error) {
                         if (!worldDownload.resourcePackUrl.isEmpty() && !worldDownload.resourcePackHash.isEmpty()) {
-                            label1316: {
-                                try {
-                                    this.tempFile = File.createTempFile("resources", ".tar.gz");
-                                    this.request = new HttpGet(worldDownload.resourcePackUrl);
-                                    HttpResponse httpResponse2 = closeableHttpClient.execute(this.request);
-                                    downloadStatus.totalBytes = Long.parseLong(httpResponse2.getFirstHeader("Content-Length").getValue());
-                                    if (httpResponse2.getStatusLine().getStatusCode() == 200) {
-                                        OutputStream outputStream = new FileOutputStream(this.tempFile);
-                                        ResourcePackProgressListener resourcePackProgressListener = new ResourcePackProgressListener(this.tempFile, downloadStatus, worldDownload);
-                                        DownloadCountingOutputStream downloadCountingOutputStream = new DownloadCountingOutputStream(outputStream);
-                                        downloadCountingOutputStream.setListener(resourcePackProgressListener);
-                                        IOUtils.copy((InputStream)httpResponse2.getEntity().getContent(), (OutputStream)downloadCountingOutputStream);
-                                        break label1316;
-                                    }
-
+                            try {
+                                this.tempFile = File.createTempFile("resources", ".tar.gz");
+                                this.request = new HttpGet(worldDownload.resourcePackUrl);
+                                httpResponse4 = closeableHttpClient.execute(this.request);
+                                downloadStatus.totalBytes = Long.parseLong(httpResponse4.getFirstHeader("Content-Length").getValue());
+                                if (httpResponse4.getStatusLine().getStatusCode() != 200) {
                                     this.error = true;
                                     this.request.abort();
-                                } catch (Exception var97) {
-                                    LOGGER.error((String)"Caught exception while downloading: {}", (Object)var97.getMessage());
-                                    this.error = true;
-                                    break label1316;
-                                } finally {
-                                    this.request.releaseConnection();
-                                    if (this.tempFile != null) {
-                                        this.tempFile.delete();
-                                    }
-
+                                    return;
                                 }
 
-                                return;
+                                outputStream4 = new FileOutputStream(this.tempFile);
+                                resourcePackProgressListener3 = new ResourcePackProgressListener(this.tempFile, downloadStatus, worldDownload);
+                                downloadCountingOutputStream4 = new DownloadCountingOutputStream(outputStream4);
+                                downloadCountingOutputStream4.setListener(resourcePackProgressListener3);
+                                IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
+                            } catch (Exception var101) {
+                                LOGGER.error((String)"Caught exception while downloading: {}", (Object)var101.getMessage());
+                                this.error = true;
+                            } finally {
+                                this.request.releaseConnection();
+                                if (this.tempFile != null) {
+                                    this.tempFile.delete();
+                                }
+
                             }
                         } else {
                             this.finished = true;
@@ -275,7 +270,7 @@ public class FileDownload {
                     if (closeableHttpClient != null) {
                         try {
                             closeableHttpClient.close();
-                        } catch (IOException var92) {
+                        } catch (IOException var94) {
                             LOGGER.error("Failed to close Realms download client");
                         }
                     }
@@ -293,21 +288,21 @@ public class FileDownload {
                         try {
                             this.tempFile = File.createTempFile("resources", ".tar.gz");
                             this.request = new HttpGet(worldDownload.resourcePackUrl);
-                            httpResponse4 = closeableHttpClient.execute(this.request);
-                            downloadStatus.totalBytes = Long.parseLong(httpResponse4.getFirstHeader("Content-Length").getValue());
-                            if (httpResponse4.getStatusLine().getStatusCode() != 200) {
+                            HttpResponse httpResponse2 = closeableHttpClient.execute(this.request);
+                            downloadStatus.totalBytes = Long.parseLong(httpResponse2.getFirstHeader("Content-Length").getValue());
+                            if (httpResponse2.getStatusLine().getStatusCode() != 200) {
                                 this.error = true;
                                 this.request.abort();
                                 return;
                             }
 
-                            outputStream4 = new FileOutputStream(this.tempFile);
-                            resourcePackProgressListener3 = new ResourcePackProgressListener(this.tempFile, downloadStatus, worldDownload);
-                            downloadCountingOutputStream4 = new DownloadCountingOutputStream(outputStream4);
-                            downloadCountingOutputStream4.setListener(resourcePackProgressListener3);
-                            IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
-                        } catch (Exception var101) {
-                            LOGGER.error((String)"Caught exception while downloading: {}", (Object)var101.getMessage());
+                            OutputStream outputStream = new FileOutputStream(this.tempFile);
+                            ResourcePackProgressListener resourcePackProgressListener = new ResourcePackProgressListener(this.tempFile, downloadStatus, worldDownload);
+                            DownloadCountingOutputStream downloadCountingOutputStream = new DownloadCountingOutputStream(outputStream);
+                            downloadCountingOutputStream.setListener(resourcePackProgressListener);
+                            IOUtils.copy((InputStream)httpResponse2.getEntity().getContent(), (OutputStream)downloadCountingOutputStream);
+                        } catch (Exception var97) {
+                            LOGGER.error((String)"Caught exception while downloading: {}", (Object)var97.getMessage());
                             this.error = true;
                         } finally {
                             this.request.releaseConnection();
@@ -324,7 +319,7 @@ public class FileDownload {
                 if (closeableHttpClient != null) {
                     try {
                         closeableHttpClient.close();
-                    } catch (IOException var94) {
+                    } catch (IOException var92) {
                         LOGGER.error("Failed to close Realms download client");
                     }
                 }
@@ -374,7 +369,7 @@ public class FileDownload {
         return string;
     }
 
-    private void untarGzipArchive(String string, File file, LevelStorageSource levelStorageSource) throws IOException {
+    void untarGzipArchive(String string, File file, LevelStorageSource levelStorageSource) throws IOException {
         Pattern pattern = Pattern.compile(".*-([0-9]+)$");
         int i = 1;
         char[] var7 = SharedConstants.ILLEGAL_FILE_CHARACTERS;
@@ -392,10 +387,10 @@ public class FileDownload {
         string = findAvailableFolderName(string);
 
         try {
-            Iterator var146 = levelStorageSource.getLevelList().iterator();
+            Iterator var47 = levelStorageSource.getLevelList().iterator();
 
-            while(var146.hasNext()) {
-                LevelSummary levelSummary = (LevelSummary)var146.next();
+            while(var47.hasNext()) {
+                LevelSummary levelSummary = (LevelSummary)var47.next();
                 if (levelSummary.getLevelId().toLowerCase(Locale.ROOT).startsWith(string.toLowerCase(Locale.ROOT))) {
                     Matcher matcher = pattern.matcher(levelSummary.getLevelId());
                     if (matcher.matches()) {
@@ -407,8 +402,8 @@ public class FileDownload {
                     }
                 }
             }
-        } catch (Exception var145) {
-            LOGGER.error((String)"Error getting level list", (Throwable)var145);
+        } catch (Exception var46) {
+            LOGGER.error((String)"Error getting level list", (Throwable)var46);
             this.error = true;
             return;
         }
@@ -433,14 +428,13 @@ public class FileDownload {
 
         TarArchiveInputStream tarArchiveInputStream = null;
         File file2 = new File(Minecraft.getInstance().gameDirectory.getAbsolutePath(), "saves");
-        boolean var108 = false;
+        boolean var32 = false;
 
         LevelStorageSource.LevelStorageAccess levelStorageAccess2;
-        Throwable var155;
         Path path2;
-        label1421: {
+        label453: {
             try {
-                var108 = true;
+                var32 = true;
                 file2.mkdir();
                 tarArchiveInputStream = new TarArchiveInputStream(new GzipCompressorInputStream(new BufferedInputStream(new FileInputStream(file))));
 
@@ -451,38 +445,31 @@ public class FileDownload {
                     } else {
                         file3.createNewFile();
                         FileOutputStream fileOutputStream = new FileOutputStream(file3);
-                        Throwable var12 = null;
 
                         try {
                             IOUtils.copy((InputStream)tarArchiveInputStream, (OutputStream)fileOutputStream);
-                        } catch (Throwable var135) {
-                            var12 = var135;
-                            throw var135;
-                        } finally {
-                            if (fileOutputStream != null) {
-                                if (var12 != null) {
-                                    try {
-                                        fileOutputStream.close();
-                                    } catch (Throwable var132) {
-                                        var12.addSuppressed(var132);
-                                    }
-                                } else {
-                                    fileOutputStream.close();
-                                }
+                        } catch (Throwable var37) {
+                            try {
+                                fileOutputStream.close();
+                            } catch (Throwable var35) {
+                                var37.addSuppressed(var35);
                             }
 
+                            throw var37;
                         }
+
+                        fileOutputStream.close();
                     }
                 }
 
-                var108 = false;
-                break label1421;
-            } catch (Exception var143) {
-                LOGGER.error((String)"Error extracting world", (Throwable)var143);
+                var32 = false;
+                break label453;
+            } catch (Exception var44) {
+                LOGGER.error((String)"Error extracting world", (Throwable)var44);
                 this.error = true;
-                var108 = false;
+                var32 = false;
             } finally {
-                if (var108) {
+                if (var32) {
                     if (tarArchiveInputStream != null) {
                         tarArchiveInputStream.close();
                     }
@@ -493,31 +480,28 @@ public class FileDownload {
 
                     try {
                         LevelStorageSource.LevelStorageAccess levelStorageAccess3 = levelStorageSource.createAccess(string3);
-                        Throwable var22 = null;
 
                         try {
                             levelStorageAccess3.renameLevel(string3.trim());
                             Path path3 = levelStorageAccess3.getLevelPath(LevelResource.LEVEL_DATA_FILE);
                             deletePlayerTag(path3.toFile());
-                        } catch (Throwable var129) {
-                            var22 = var129;
-                            throw var129;
-                        } finally {
+                        } catch (Throwable var38) {
                             if (levelStorageAccess3 != null) {
-                                if (var22 != null) {
-                                    try {
-                                        levelStorageAccess3.close();
-                                    } catch (Throwable var128) {
-                                        var22.addSuppressed(var128);
-                                    }
-                                } else {
+                                try {
                                     levelStorageAccess3.close();
+                                } catch (Throwable var33) {
+                                    var38.addSuppressed(var33);
                                 }
                             }
 
+                            throw var38;
                         }
-                    } catch (IOException var137) {
-                        LOGGER.error((String)"Failed to rename unpacked realms level {}", (Object)string3, (Object)var137);
+
+                        if (levelStorageAccess3 != null) {
+                            levelStorageAccess3.close();
+                        }
+                    } catch (IOException var39) {
+                        LOGGER.error((String)"Failed to rename unpacked realms level {}", (Object)string3, (Object)var39);
                     }
 
                     this.resourcePackPath = new File(file2, string3 + File.separator + "resources.zip");
@@ -534,31 +518,28 @@ public class FileDownload {
 
             try {
                 levelStorageAccess2 = levelStorageSource.createAccess(string3);
-                var155 = null;
 
                 try {
                     levelStorageAccess2.renameLevel(string3.trim());
                     path2 = levelStorageAccess2.getLevelPath(LevelResource.LEVEL_DATA_FILE);
                     deletePlayerTag(path2.toFile());
-                } catch (Throwable var131) {
-                    var155 = var131;
-                    throw var131;
-                } finally {
+                } catch (Throwable var40) {
                     if (levelStorageAccess2 != null) {
-                        if (var155 != null) {
-                            try {
-                                levelStorageAccess2.close();
-                            } catch (Throwable var130) {
-                                var155.addSuppressed(var130);
-                            }
-                        } else {
+                        try {
                             levelStorageAccess2.close();
+                        } catch (Throwable var34) {
+                            var40.addSuppressed(var34);
                         }
                     }
 
+                    throw var40;
                 }
-            } catch (IOException var139) {
-                LOGGER.error((String)"Failed to rename unpacked realms level {}", (Object)string3, (Object)var139);
+
+                if (levelStorageAccess2 != null) {
+                    levelStorageAccess2.close();
+                }
+            } catch (IOException var41) {
+                LOGGER.error((String)"Failed to rename unpacked realms level {}", (Object)string3, (Object)var41);
             }
 
             this.resourcePackPath = new File(file2, string3 + File.separator + "resources.zip");
@@ -575,31 +556,28 @@ public class FileDownload {
 
         try {
             levelStorageAccess2 = levelStorageSource.createAccess(string3);
-            var155 = null;
 
             try {
                 levelStorageAccess2.renameLevel(string3.trim());
                 path2 = levelStorageAccess2.getLevelPath(LevelResource.LEVEL_DATA_FILE);
                 deletePlayerTag(path2.toFile());
-            } catch (Throwable var134) {
-                var155 = var134;
-                throw var134;
-            } finally {
+            } catch (Throwable var42) {
                 if (levelStorageAccess2 != null) {
-                    if (var155 != null) {
-                        try {
-                            levelStorageAccess2.close();
-                        } catch (Throwable var133) {
-                            var155.addSuppressed(var133);
-                        }
-                    } else {
+                    try {
                         levelStorageAccess2.close();
+                    } catch (Throwable var36) {
+                        var42.addSuppressed(var36);
                     }
                 }
 
+                throw var42;
             }
-        } catch (IOException var142) {
-            LOGGER.error((String)"Failed to rename unpacked realms level {}", (Object)string3, (Object)var142);
+
+            if (levelStorageAccess2 != null) {
+                levelStorageAccess2.close();
+            }
+        } catch (IOException var43) {
+            LOGGER.error((String)"Failed to rename unpacked realms level {}", (Object)string3, (Object)var43);
         }
 
         this.resourcePackPath = new File(file2, string3 + File.separator + "resources.zip");
@@ -620,33 +598,12 @@ public class FileDownload {
     }
 
     @Environment(EnvType.CLIENT)
-    class DownloadCountingOutputStream extends CountingOutputStream {
-        private ActionListener listener;
-
-        public DownloadCountingOutputStream(OutputStream outputStream) {
-            super(outputStream);
-        }
-
-        public void setListener(ActionListener actionListener) {
-            this.listener = actionListener;
-        }
-
-        protected void afterWrite(int i) throws IOException {
-            super.afterWrite(i);
-            if (this.listener != null) {
-                this.listener.actionPerformed(new ActionEvent(this, 0, (String)null));
-            }
-
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class ResourcePackProgressListener implements ActionListener {
+    private class ResourcePackProgressListener implements ActionListener {
         private final File tempFile;
         private final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus;
         private final WorldDownload worldDownload;
 
-        private ResourcePackProgressListener(File file, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, WorldDownload worldDownload) {
+        ResourcePackProgressListener(File file, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, WorldDownload worldDownload) {
             this.tempFile = file;
             this.downloadStatus = downloadStatus;
             this.worldDownload = worldDownload;
@@ -675,13 +632,34 @@ public class FileDownload {
     }
 
     @Environment(EnvType.CLIENT)
-    class ProgressListener implements ActionListener {
+    class DownloadCountingOutputStream extends CountingOutputStream {
+        private ActionListener listener;
+
+        public DownloadCountingOutputStream(OutputStream outputStream) {
+            super(outputStream);
+        }
+
+        public void setListener(ActionListener actionListener) {
+            this.listener = actionListener;
+        }
+
+        protected void afterWrite(int i) throws IOException {
+            super.afterWrite(i);
+            if (this.listener != null) {
+                this.listener.actionPerformed(new ActionEvent(this, 0, (String)null));
+            }
+
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private class ProgressListener implements ActionListener {
         private final String worldName;
         private final File tempFile;
         private final LevelStorageSource levelStorageSource;
         private final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus;
 
-        private ProgressListener(String string, File file, LevelStorageSource levelStorageSource, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus) {
+        ProgressListener(String string, File file, LevelStorageSource levelStorageSource, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus) {
             this.worldName = string;
             this.tempFile = file;
             this.levelStorageSource = levelStorageSource;

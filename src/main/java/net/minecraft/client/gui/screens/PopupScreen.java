@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -32,7 +33,8 @@ public class PopupScreen extends Screen {
     }
 
     public String getNarrationMessage() {
-        return super.getNarrationMessage() + ". " + this.message.getString();
+        String var10000 = super.getNarrationMessage();
+        return var10000 + ". " + this.message.getString();
     }
 
     public void init(Minecraft minecraft, int i, int j) {
@@ -47,11 +49,11 @@ public class PopupScreen extends Screen {
         int l = k * this.buttonOptions.size();
         this.messageLines = MultiLineLabel.create(this.font, this.message, l);
         int var10000 = this.messageLines.getLineCount();
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         int m = var10000 * 9;
         this.contentTop = (int)((double)j / 2.0 - (double)m / 2.0);
         var10000 = this.contentTop + m;
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         int n = var10000 + 9 * 2;
         int o = (int)((double)i / 2.0 - (double)l / 2.0);
 
@@ -68,7 +70,7 @@ public class PopupScreen extends Screen {
         Component var10002 = this.title;
         int var10003 = this.width / 2;
         int var10004 = this.contentTop;
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         drawCenteredString(poseStack, var10001, var10002, var10003, var10004 - 9 * 2, -1);
         this.messageLines.renderCentered(poseStack, this.width / 2, this.contentTop);
         super.render(poseStack, i, j, f);
@@ -80,8 +82,8 @@ public class PopupScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public static final class ButtonOption {
-        private final Component message;
-        private final Button.OnPress onPress;
+        final Component message;
+        final Button.OnPress onPress;
 
         public ButtonOption(Component component, Button.OnPress onPress) {
             this.message = component;

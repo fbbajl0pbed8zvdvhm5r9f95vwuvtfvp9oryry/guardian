@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -79,7 +80,7 @@ public class AdvancementWidget extends GuiComponent {
 
     private static float getMaxWidth(StringSplitter stringSplitter, List<FormattedText> list) {
         Stream var10000 = list.stream();
-        stringSplitter.getClass();
+        Objects.requireNonNull(stringSplitter);
         return (float)var10000.mapToDouble(stringSplitter::stringWidth).max().orElse(0.0);
     }
 
@@ -196,7 +197,7 @@ public class AdvancementWidget extends GuiComponent {
         int m = string == null ? 0 : this.minecraft.font.width(string);
         int var10000 = 113 - j - this.y - 26;
         int var10002 = this.description.size();
-        this.minecraft.font.getClass();
+        Objects.requireNonNull(this.minecraft.font);
         boolean bl2 = var10000 <= 6 + var10002 * 9;
         float g = this.progress == null ? 0.0F : this.progress.getPercent();
         int n = Mth.floor(g * (float)this.width);
@@ -238,7 +239,7 @@ public class AdvancementWidget extends GuiComponent {
         }
 
         int var10001 = this.description.size();
-        this.minecraft.font.getClass();
+        Objects.requireNonNull(this.minecraft.font);
         int s = 32 + var10001 * 9;
         if (!this.description.isEmpty()) {
             if (bl2) {
@@ -274,7 +275,7 @@ public class AdvancementWidget extends GuiComponent {
                 var22 = (FormattedCharSequence)this.description.get(t);
                 var10003 = (float)(r + 5);
                 var10004 = p + 26 - s + 7;
-                this.minecraft.font.getClass();
+                Objects.requireNonNull(this.minecraft.font);
                 var21.draw(poseStack, var22, var10003, (float)(var10004 + t * 9), -5592406);
             }
         } else {
@@ -283,7 +284,7 @@ public class AdvancementWidget extends GuiComponent {
                 var22 = (FormattedCharSequence)this.description.get(t);
                 var10003 = (float)(r + 5);
                 var10004 = j + this.y + 9 + 17;
-                this.minecraft.font.getClass();
+                Objects.requireNonNull(this.minecraft.font);
                 var21.draw(poseStack, var22, var10003, (float)(var10004 + t * 9), -5592406);
             }
         }

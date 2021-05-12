@@ -3,6 +3,7 @@ package net.minecraft.world.entity.ai.sensing;
 import com.google.common.collect.ImmutableSet;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.server.level.ServerLevel;
@@ -17,13 +18,13 @@ public class NearestLivingEntitySensor extends Sensor<LivingEntity> {
         List<LivingEntity> list = serverLevel.getEntitiesOfClass(LivingEntity.class, aABB, (livingEntity2) -> {
             return livingEntity2 != livingEntity && livingEntity2.isAlive();
         });
-        livingEntity.getClass();
+        Objects.requireNonNull(livingEntity);
         list.sort(Comparator.comparingDouble(livingEntity::distanceToSqr));
         Brain<?> brain = livingEntity.getBrain();
         brain.setMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES, (Object)list);
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, list.stream().filter((livingEntity2) -> {
+        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, (Object)((List)list.stream().filter((livingEntity2) -> {
             return isEntityTargetable(livingEntity, livingEntity2);
-        }).collect(Collectors.toList()));
+        }).collect(Collectors.toList())));
     }
 
     public Set<MemoryModuleType<?>> requires() {

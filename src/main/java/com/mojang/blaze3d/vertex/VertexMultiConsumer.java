@@ -23,6 +23,77 @@ public class VertexMultiConsumer {
     }
 
     @Environment(EnvType.CLIENT)
+    static class Double implements VertexConsumer {
+        private final VertexConsumer first;
+        private final VertexConsumer second;
+
+        public Double(VertexConsumer vertexConsumer, VertexConsumer vertexConsumer2) {
+            if (vertexConsumer == vertexConsumer2) {
+                throw new IllegalArgumentException("Duplicate delegates");
+            } else {
+                this.first = vertexConsumer;
+                this.second = vertexConsumer2;
+            }
+        }
+
+        public VertexConsumer vertex(double d, double e, double f) {
+            this.first.vertex(d, e, f);
+            this.second.vertex(d, e, f);
+            return this;
+        }
+
+        public VertexConsumer color(int i, int j, int k, int l) {
+            this.first.color(i, j, k, l);
+            this.second.color(i, j, k, l);
+            return this;
+        }
+
+        public VertexConsumer uv(float f, float g) {
+            this.first.uv(f, g);
+            this.second.uv(f, g);
+            return this;
+        }
+
+        public VertexConsumer overlayCoords(int i, int j) {
+            this.first.overlayCoords(i, j);
+            this.second.overlayCoords(i, j);
+            return this;
+        }
+
+        public VertexConsumer uv2(int i, int j) {
+            this.first.uv2(i, j);
+            this.second.uv2(i, j);
+            return this;
+        }
+
+        public VertexConsumer normal(float f, float g, float h) {
+            this.first.normal(f, g, h);
+            this.second.normal(f, g, h);
+            return this;
+        }
+
+        public void vertex(float f, float g, float h, float i, float j, float k, float l, float m, float n, int o, int p, float q, float r, float s) {
+            this.first.vertex(f, g, h, i, j, k, l, m, n, o, p, q, r, s);
+            this.second.vertex(f, g, h, i, j, k, l, m, n, o, p, q, r, s);
+        }
+
+        public void endVertex() {
+            this.first.endVertex();
+            this.second.endVertex();
+        }
+
+        public void defaultColor(int i, int j, int k, int l) {
+            this.first.defaultColor(i, j, k, l);
+            this.second.defaultColor(i, j, k, l);
+        }
+
+        public void unsetDefaultColor() {
+            this.first.unsetDefaultColor();
+            this.second.unsetDefaultColor();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     static class Multiple implements VertexConsumer {
         private final VertexConsumer[] delegates;
 
@@ -109,77 +180,6 @@ public class VertexMultiConsumer {
 
         public void unsetDefaultColor() {
             this.forEach(VertexConsumer::unsetDefaultColor);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class Double implements VertexConsumer {
-        private final VertexConsumer first;
-        private final VertexConsumer second;
-
-        public Double(VertexConsumer vertexConsumer, VertexConsumer vertexConsumer2) {
-            if (vertexConsumer == vertexConsumer2) {
-                throw new IllegalArgumentException("Duplicate delegates");
-            } else {
-                this.first = vertexConsumer;
-                this.second = vertexConsumer2;
-            }
-        }
-
-        public VertexConsumer vertex(double d, double e, double f) {
-            this.first.vertex(d, e, f);
-            this.second.vertex(d, e, f);
-            return this;
-        }
-
-        public VertexConsumer color(int i, int j, int k, int l) {
-            this.first.color(i, j, k, l);
-            this.second.color(i, j, k, l);
-            return this;
-        }
-
-        public VertexConsumer uv(float f, float g) {
-            this.first.uv(f, g);
-            this.second.uv(f, g);
-            return this;
-        }
-
-        public VertexConsumer overlayCoords(int i, int j) {
-            this.first.overlayCoords(i, j);
-            this.second.overlayCoords(i, j);
-            return this;
-        }
-
-        public VertexConsumer uv2(int i, int j) {
-            this.first.uv2(i, j);
-            this.second.uv2(i, j);
-            return this;
-        }
-
-        public VertexConsumer normal(float f, float g, float h) {
-            this.first.normal(f, g, h);
-            this.second.normal(f, g, h);
-            return this;
-        }
-
-        public void vertex(float f, float g, float h, float i, float j, float k, float l, float m, float n, int o, int p, float q, float r, float s) {
-            this.first.vertex(f, g, h, i, j, k, l, m, n, o, p, q, r, s);
-            this.second.vertex(f, g, h, i, j, k, l, m, n, o, p, q, r, s);
-        }
-
-        public void endVertex() {
-            this.first.endVertex();
-            this.second.endVertex();
-        }
-
-        public void defaultColor(int i, int j, int k, int l) {
-            this.first.defaultColor(i, j, k, l);
-            this.second.defaultColor(i, j, k, l);
-        }
-
-        public void unsetDefaultColor() {
-            this.first.unsetDefaultColor();
-            this.second.unsetDefaultColor();
         }
     }
 }

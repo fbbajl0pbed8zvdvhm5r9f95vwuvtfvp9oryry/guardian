@@ -19,7 +19,9 @@ public class FluidTagsProvider extends TagsProvider<Fluid> {
     }
 
     protected Path getPath(ResourceLocation resourceLocation) {
-        return this.generator.getOutputFolder().resolve("data/" + resourceLocation.getNamespace() + "/tags/fluids/" + resourceLocation.getPath() + ".json");
+        Path var10000 = this.generator.getOutputFolder();
+        String var10001 = resourceLocation.getNamespace();
+        return var10000.resolve("data/" + var10001 + "/tags/fluids/" + resourceLocation.getPath() + ".json");
     }
 
     public String getName() {

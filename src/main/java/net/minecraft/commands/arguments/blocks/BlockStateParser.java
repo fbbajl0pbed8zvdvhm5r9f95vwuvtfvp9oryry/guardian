@@ -144,7 +144,7 @@ public class BlockStateParser {
         while(var4.hasNext()) {
             Property<?> property = (Property)var4.next();
             if (!this.properties.containsKey(property) && property.getName().startsWith(string)) {
-                suggestionsBuilder.suggest(property.getName() + '=');
+                suggestionsBuilder.suggest(property.getName() + "=");
             }
         }
 
@@ -165,7 +165,7 @@ public class BlockStateParser {
                     while(var7.hasNext()) {
                         Property<?> property = (Property)var7.next();
                         if (!this.vagueProperties.containsKey(property.getName()) && property.getName().startsWith(string)) {
-                            suggestionsBuilder.suggest(property.getName() + '=');
+                            suggestionsBuilder.suggest(property.getName() + "=");
                         }
                     }
                 }
@@ -490,7 +490,7 @@ public class BlockStateParser {
         Optional<T> optional = property.getValue(string);
         if (optional.isPresent()) {
             this.state = (BlockState)this.state.setValue(property, (Comparable)optional.get());
-            this.properties.put(property, optional.get());
+            this.properties.put(property, (Comparable)optional.get());
         } else {
             this.reader.setCursor(i);
             throw ERROR_INVALID_VALUE.createWithContext(this.reader, this.id.toString(), property.getName(), string);

@@ -18,22 +18,6 @@ public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T
         return new Floats();
     }
 
-    public static class Floats implements RangeArgument<MinMaxBounds.Floats> {
-        private static final Collection<String> EXAMPLES = Arrays.asList("0..5.2", "0", "-5.4", "-100.76..", "..100");
-
-        public static MinMaxBounds.Floats getRange(CommandContext<CommandSourceStack> commandContext, String string) {
-            return (MinMaxBounds.Floats)commandContext.getArgument(string, MinMaxBounds.Floats.class);
-        }
-
-        public MinMaxBounds.Floats parse(StringReader stringReader) throws CommandSyntaxException {
-            return MinMaxBounds.Floats.fromReader(stringReader);
-        }
-
-        public Collection<String> getExamples() {
-            return EXAMPLES;
-        }
-    }
-
     public static class Ints implements RangeArgument<MinMaxBounds.Ints> {
         private static final Collection<String> EXAMPLES = Arrays.asList("0..5", "0", "-5", "-100..", "..100");
 
@@ -43,6 +27,22 @@ public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T
 
         public MinMaxBounds.Ints parse(StringReader stringReader) throws CommandSyntaxException {
             return MinMaxBounds.Ints.fromReader(stringReader);
+        }
+
+        public Collection<String> getExamples() {
+            return EXAMPLES;
+        }
+    }
+
+    public static class Floats implements RangeArgument<MinMaxBounds.Floats> {
+        private static final Collection<String> EXAMPLES = Arrays.asList("0..5.2", "0", "-5.4", "-100.76..", "..100");
+
+        public static MinMaxBounds.Floats getRange(CommandContext<CommandSourceStack> commandContext, String string) {
+            return (MinMaxBounds.Floats)commandContext.getArgument(string, MinMaxBounds.Floats.class);
+        }
+
+        public MinMaxBounds.Floats parse(StringReader stringReader) throws CommandSyntaxException {
+            return MinMaxBounds.Floats.fromReader(stringReader);
         }
 
         public Collection<String> getExamples() {

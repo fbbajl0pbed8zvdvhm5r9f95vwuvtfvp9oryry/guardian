@@ -5,6 +5,7 @@ import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 public class EntityShulkerRotationFix extends NamedEntityFix {
@@ -19,7 +20,7 @@ public class EntityShulkerRotationFix extends NamedEntityFix {
         if (!list.isEmpty()) {
             list.set(0, (Double)list.get(0) - 180.0);
             Stream var10003 = list.stream();
-            dynamic.getClass();
+            Objects.requireNonNull(dynamic);
             return dynamic.set("Rotation", dynamic.createList(var10003.map(dynamic::createDouble)));
         } else {
             return dynamic;

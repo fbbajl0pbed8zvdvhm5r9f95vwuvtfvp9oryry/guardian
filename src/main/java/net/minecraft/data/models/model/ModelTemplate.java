@@ -6,6 +6,7 @@ import com.google.common.collect.Streams;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -61,7 +62,7 @@ public class ModelTemplate {
     private Map<TextureSlot, ResourceLocation> createMap(TextureMapping textureMapping) {
         Stream var10000 = Streams.concat(this.requiredSlots.stream(), textureMapping.getForced());
         Function var10001 = Function.identity();
-        textureMapping.getClass();
+        Objects.requireNonNull(textureMapping);
         return (Map)var10000.collect(ImmutableMap.toImmutableMap(var10001, textureMapping::get));
     }
 }

@@ -200,6 +200,25 @@ public abstract class Request<T extends Request<T>> {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class Get extends Request<Get> {
+        public Get(String string, int i, int j) {
+            super(string, i, j);
+        }
+
+        public Get doConnect() {
+            try {
+                this.connection.setDoInput(true);
+                this.connection.setDoOutput(true);
+                this.connection.setUseCaches(false);
+                this.connection.setRequestMethod("GET");
+                return this;
+            } catch (Exception var2) {
+                throw new RealmsHttpException(var2.getMessage(), var2);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class Post extends Request<Post> {
         private final String content;
 
@@ -231,6 +250,24 @@ public abstract class Request<T extends Request<T>> {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class Delete extends Request<Delete> {
+        public Delete(String string, int i, int j) {
+            super(string, i, j);
+        }
+
+        public Delete doConnect() {
+            try {
+                this.connection.setDoOutput(true);
+                this.connection.setRequestMethod("DELETE");
+                this.connection.connect();
+                return this;
+            } catch (Exception var2) {
+                throw new RealmsHttpException(var2.getMessage(), var2);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class Put extends Request<Put> {
         private final String content;
 
@@ -256,43 +293,6 @@ public abstract class Request<T extends Request<T>> {
                 return this;
             } catch (Exception var3) {
                 throw new RealmsHttpException(var3.getMessage(), var3);
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class Get extends Request<Get> {
-        public Get(String string, int i, int j) {
-            super(string, i, j);
-        }
-
-        public Get doConnect() {
-            try {
-                this.connection.setDoInput(true);
-                this.connection.setDoOutput(true);
-                this.connection.setUseCaches(false);
-                this.connection.setRequestMethod("GET");
-                return this;
-            } catch (Exception var2) {
-                throw new RealmsHttpException(var2.getMessage(), var2);
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class Delete extends Request<Delete> {
-        public Delete(String string, int i, int j) {
-            super(string, i, j);
-        }
-
-        public Delete doConnect() {
-            try {
-                this.connection.setDoOutput(true);
-                this.connection.setRequestMethod("DELETE");
-                this.connection.connect();
-                return this;
-            } catch (Exception var2) {
-                throw new RealmsHttpException(var2.getMessage(), var2);
             }
         }
     }

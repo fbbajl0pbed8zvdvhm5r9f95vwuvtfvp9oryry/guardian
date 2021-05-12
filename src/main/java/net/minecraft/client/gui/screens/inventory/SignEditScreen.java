@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Matrix4f;
+import java.util.Objects;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -141,7 +142,7 @@ public class SignEditScreen extends Screen {
         MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
         Material material = Sheets.getSignMaterial(this.woodType);
         SignRenderer.SignModel var10002 = this.signModel;
-        var10002.getClass();
+        Objects.requireNonNull(var10002);
         VertexConsumer vertexConsumer = material.buffer(bufferSource, var10002::renderType);
         this.signModel.stick.visible = bl;
         this.signModel.root.render(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);
@@ -188,7 +189,7 @@ public class SignEditScreen extends Screen {
                 if (bl2 && m < string2.length()) {
                     int var31 = o - 1;
                     int var10003 = v + 1;
-                    this.minecraft.font.getClass();
+                    Objects.requireNonNull(this.minecraft.font);
                     fill(poseStack, v, var31, var10003, o + 9, -16777216 | l);
                 }
 
@@ -206,10 +207,10 @@ public class SignEditScreen extends Screen {
                     RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
                     bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
                     float var32 = (float)ab;
-                    this.minecraft.font.getClass();
+                    Objects.requireNonNull(this.minecraft.font);
                     bufferBuilder.vertex(matrix4f, var32, (float)(o + 9), 0.0F).color(0, 0, 255, 255).endVertex();
                     var32 = (float)bb;
-                    this.minecraft.font.getClass();
+                    Objects.requireNonNull(this.minecraft.font);
                     bufferBuilder.vertex(matrix4f, var32, (float)(o + 9), 0.0F).color(0, 0, 255, 255).endVertex();
                     bufferBuilder.vertex(matrix4f, (float)bb, (float)o, 0.0F).color(0, 0, 255, 255).endVertex();
                     bufferBuilder.vertex(matrix4f, (float)ab, (float)o, 0.0F).color(0, 0, 255, 255).endVertex();

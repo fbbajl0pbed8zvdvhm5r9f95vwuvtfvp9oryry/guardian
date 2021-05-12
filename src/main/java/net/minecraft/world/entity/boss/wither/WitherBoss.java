@@ -24,6 +24,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -249,8 +250,8 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
                     n = this.getAlternativeTarget(j);
                     if (n > 0) {
                         Entity entity = this.level.getEntity(n);
-                        if (entity != null && entity.isAlive() && !(this.distanceToSqr(entity) > 900.0) && this.canSee(entity)) {
-                            if (entity instanceof Player && ((Player)entity).getAbilities().invulnerable) {
+                        if (entity != null && entity.isAlive() && !(this.distanceToSqr(entity) > 900.0) && this.hasLineOfSight(entity)) {
+                            if (!EntitySelector.ATTACK_ALLOWED.test(entity)) {
                                 this.setAlternativeTarget(j, 0);
                             } else {
                                 this.performRangedAttack(j + 1, (LivingEntity)entity);
@@ -265,7 +266,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
 
                         for(int l = 0; l < 10 && !list.isEmpty(); ++l) {
                             LivingEntity livingEntity = (LivingEntity)list.get(this.random.nextInt(list.size()));
-                            if (livingEntity != this && livingEntity.isAlive() && this.canSee(livingEntity)) {
+                            if (livingEntity != this && livingEntity.isAlive() && this.hasLineOfSight(livingEntity)) {
                                 if (livingEntity instanceof Player) {
                                     if (!((Player)livingEntity).getAbilities().invulnerable) {
                                         this.setAlternativeTarget(j, livingEntity.getId());
@@ -532,10 +533,10 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         LIVING_ENTITY_SELECTOR = (livingEntity) -> {
             return livingEntity.getMobType() != MobType.UNDEAD && livingEntity.attackable();
         };
-        TARGETING_CONDITIONS = (new TargetingConditions()).range(20.0).selector(LIVING_ENTITY_SELECTOR);
+        TARGETING_CONDITIONS = TargetingConditions.forCombat().range(20.0).selector(LIVING_ENTITY_SELECTOR);
     }
 
-    class WitherDoNothingGoal extends Goal {
+    private class WitherDoNothingGoal extends Goal {
         public WitherDoNothingGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.JUMP, Goal.Flag.LOOK));
         }

@@ -290,49 +290,170 @@ public abstract class RenderStateShard {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class LineStateShard extends RenderStateShard {
-        private final OptionalDouble width;
+    protected static class TransparencyStateShard extends RenderStateShard {
+        public TransparencyStateShard(String string, Runnable runnable, Runnable runnable2) {
+            super(string, runnable, runnable2);
+        }
+    }
 
-        public LineStateShard(OptionalDouble optionalDouble) {
-            super("line_width", () -> {
-                if (!Objects.equals(optionalDouble, OptionalDouble.of(1.0))) {
-                    if (optionalDouble.isPresent()) {
-                        RenderSystem.lineWidth((float)optionalDouble.getAsDouble());
-                    } else {
-                        RenderSystem.lineWidth(Math.max(2.5F, (float)Minecraft.getInstance().getWindow().getWidth() / 1920.0F * 2.5F));
-                    }
-                }
+    @Environment(EnvType.CLIENT)
+    protected static class ShaderStateShard extends RenderStateShard {
+        private final Optional<Supplier<ShaderInstance>> shader;
 
+        public ShaderStateShard(Supplier<ShaderInstance> supplier) {
+            super("shader", () -> {
+                RenderSystem.setShader(supplier);
             }, () -> {
-                if (!Objects.equals(optionalDouble, OptionalDouble.of(1.0))) {
-                    RenderSystem.lineWidth(1.0F);
-                }
-
             });
-            this.width = optionalDouble;
+            this.shader = Optional.of(supplier);
+        }
+
+        public ShaderStateShard() {
+            super("shader", () -> {
+                RenderSystem.setShader(() -> {
+                    return null;
+                });
+            }, () -> {
+            });
+            this.shader = Optional.empty();
         }
 
         public String toString() {
-            return this.name + '[' + (this.width.isPresent() ? this.width.getAsDouble() : "window_scale") + ']';
+            return this.name + "[" + this.shader + "]";
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class OutputStateShard extends RenderStateShard {
-        public OutputStateShard(String string, Runnable runnable, Runnable runnable2) {
+    protected static class TextureStateShard extends EmptyTextureStateShard {
+        private final Optional<ResourceLocation> texture;
+        private final boolean blur;
+        private final boolean mipmap;
+
+        public TextureStateShard(ResourceLocation resourceLocation, boolean bl, boolean bl2) {
+            super(() -> {
+                RenderSystem.enableTexture();
+                TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+                textureManager.getTexture(resourceLocation).setFilter(bl, bl2);
+                RenderSystem.setShaderTexture(0, resourceLocation);
+            }, () -> {
+            });
+            this.texture = Optional.of(resourceLocation);
+            this.blur = bl;
+            this.mipmap = bl2;
+        }
+
+        public String toString() {
+            return this.name + "[" + this.texture + "(blur=" + this.blur + ", mipmap=" + this.mipmap + ")]";
+        }
+
+        protected Optional<ResourceLocation> cutoutTexture() {
+            return this.texture;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected static class EmptyTextureStateShard extends RenderStateShard {
+        public EmptyTextureStateShard(Runnable runnable, Runnable runnable2) {
+            super("texture", runnable, runnable2);
+        }
+
+        EmptyTextureStateShard() {
+            super("texture", () -> {
+            }, () -> {
+            });
+        }
+
+        protected Optional<ResourceLocation> cutoutTexture() {
+            return Optional.empty();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected static class TexturingStateShard extends RenderStateShard {
+        public TexturingStateShard(String string, Runnable runnable, Runnable runnable2) {
             super(string, runnable, runnable2);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class LayeringStateShard extends RenderStateShard {
-        public LayeringStateShard(String string, Runnable runnable, Runnable runnable2) {
-            super(string, runnable, runnable2);
+    protected static class LightmapStateShard extends BooleanStateShard {
+        public LightmapStateShard(boolean bl) {
+            super("lightmap", () -> {
+                if (bl) {
+                    Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
+                }
+
+            }, () -> {
+                if (bl) {
+                    Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
+                }
+
+            }, bl);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class WriteMaskStateShard extends RenderStateShard {
+    protected static class OverlayStateShard extends BooleanStateShard {
+        public OverlayStateShard(boolean bl) {
+            super("overlay", () -> {
+                if (bl) {
+                    Minecraft.getInstance().gameRenderer.overlayTexture().setupOverlayColor();
+                }
+
+            }, () -> {
+                if (bl) {
+                    Minecraft.getInstance().gameRenderer.overlayTexture().teardownOverlayColor();
+                }
+
+            }, bl);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected static class CullStateShard extends BooleanStateShard {
+        public CullStateShard(boolean bl) {
+            super("cull", () -> {
+                if (!bl) {
+                    RenderSystem.disableCull();
+                }
+
+            }, () -> {
+                if (!bl) {
+                    RenderSystem.enableCull();
+                }
+
+            }, bl);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected static class DepthTestStateShard extends RenderStateShard {
+        private final String functionName;
+
+        public DepthTestStateShard(String string, int i) {
+            super("depth_test", () -> {
+                if (i != 519) {
+                    RenderSystem.enableDepthTest();
+                    RenderSystem.depthFunc(i);
+                }
+
+            }, () -> {
+                if (i != 519) {
+                    RenderSystem.disableDepthTest();
+                    RenderSystem.depthFunc(515);
+                }
+
+            });
+            this.functionName = string;
+        }
+
+        public String toString() {
+            return this.name + "[" + this.functionName + "]";
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected static class WriteMaskStateShard extends RenderStateShard {
         private final boolean writeColor;
         private final boolean writeDepth;
 
@@ -361,89 +482,55 @@ public abstract class RenderStateShard {
         }
 
         public String toString() {
-            return this.name + "[writeColor=" + this.writeColor + ", writeDepth=" + this.writeDepth + ']';
+            return this.name + "[writeColor=" + this.writeColor + ", writeDepth=" + this.writeDepth + "]";
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class DepthTestStateShard extends RenderStateShard {
-        private final String functionName;
+    protected static class LayeringStateShard extends RenderStateShard {
+        public LayeringStateShard(String string, Runnable runnable, Runnable runnable2) {
+            super(string, runnable, runnable2);
+        }
+    }
 
-        public DepthTestStateShard(String string, int i) {
-            super("depth_test", () -> {
-                if (i != 519) {
-                    RenderSystem.enableDepthTest();
-                    RenderSystem.depthFunc(i);
+    @Environment(EnvType.CLIENT)
+    protected static class OutputStateShard extends RenderStateShard {
+        public OutputStateShard(String string, Runnable runnable, Runnable runnable2) {
+            super(string, runnable, runnable2);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected static class LineStateShard extends RenderStateShard {
+        private final OptionalDouble width;
+
+        public LineStateShard(OptionalDouble optionalDouble) {
+            super("line_width", () -> {
+                if (!Objects.equals(optionalDouble, OptionalDouble.of(1.0))) {
+                    if (optionalDouble.isPresent()) {
+                        RenderSystem.lineWidth((float)optionalDouble.getAsDouble());
+                    } else {
+                        RenderSystem.lineWidth(Math.max(2.5F, (float)Minecraft.getInstance().getWindow().getWidth() / 1920.0F * 2.5F));
+                    }
                 }
 
             }, () -> {
-                if (i != 519) {
-                    RenderSystem.disableDepthTest();
-                    RenderSystem.depthFunc(515);
+                if (!Objects.equals(optionalDouble, OptionalDouble.of(1.0))) {
+                    RenderSystem.lineWidth(1.0F);
                 }
 
             });
-            this.functionName = string;
+            this.width = optionalDouble;
         }
 
         public String toString() {
-            return this.name + '[' + this.functionName + ']';
+            String var10000 = this.name;
+            return var10000 + "[" + (this.width.isPresent() ? this.width.getAsDouble() : "window_scale") + "]";
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class CullStateShard extends BooleanStateShard {
-        public CullStateShard(boolean bl) {
-            super("cull", () -> {
-                if (!bl) {
-                    RenderSystem.disableCull();
-                }
-
-            }, () -> {
-                if (!bl) {
-                    RenderSystem.enableCull();
-                }
-
-            }, bl);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class OverlayStateShard extends BooleanStateShard {
-        public OverlayStateShard(boolean bl) {
-            super("overlay", () -> {
-                if (bl) {
-                    Minecraft.getInstance().gameRenderer.overlayTexture().setupOverlayColor();
-                }
-
-            }, () -> {
-                if (bl) {
-                    Minecraft.getInstance().gameRenderer.overlayTexture().teardownOverlayColor();
-                }
-
-            }, bl);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class LightmapStateShard extends BooleanStateShard {
-        public LightmapStateShard(boolean bl) {
-            super("lightmap", () -> {
-                if (bl) {
-                    Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
-                }
-
-            }, () -> {
-                if (bl) {
-                    Minecraft.getInstance().gameRenderer.lightTexture().turnOffLightLayer();
-                }
-
-            }, bl);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class BooleanStateShard extends RenderStateShard {
+    private static class BooleanStateShard extends RenderStateShard {
         private final boolean enabled;
 
         public BooleanStateShard(String string, Runnable runnable, Runnable runnable2, boolean bl) {
@@ -452,12 +539,12 @@ public abstract class RenderStateShard {
         }
 
         public String toString() {
-            return this.name + '[' + this.enabled + ']';
+            return this.name + "[" + this.enabled + "]";
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class OffsetTexturingStateShard extends TexturingStateShard {
+    protected static final class OffsetTexturingStateShard extends TexturingStateShard {
         public OffsetTexturingStateShard(float f, float g) {
             super("offset_texturing", () -> {
                 RenderSystem.setTextureMatrix(Matrix4f.createTranslateMatrix(f, g, 0.0F));
@@ -468,45 +555,10 @@ public abstract class RenderStateShard {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class TexturingStateShard extends RenderStateShard {
-        public TexturingStateShard(String string, Runnable runnable, Runnable runnable2) {
-            super(string, runnable, runnable2);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class TextureStateShard extends EmptyTextureStateShard {
-        private final Optional<ResourceLocation> texture;
-        private final boolean blur;
-        private final boolean mipmap;
-
-        public TextureStateShard(ResourceLocation resourceLocation, boolean bl, boolean bl2) {
-            super(() -> {
-                RenderSystem.enableTexture();
-                TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-                textureManager.getTexture(resourceLocation).setFilter(bl, bl2);
-                RenderSystem.setShaderTexture(0, resourceLocation);
-            }, () -> {
-            });
-            this.texture = Optional.of(resourceLocation);
-            this.blur = bl;
-            this.mipmap = bl2;
-        }
-
-        public String toString() {
-            return this.name + '[' + this.texture + "(blur=" + this.blur + ", mipmap=" + this.mipmap + ")]";
-        }
-
-        protected Optional<ResourceLocation> cutoutTexture() {
-            return this.texture;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class MultiTextureStateShard extends EmptyTextureStateShard {
+    protected static class MultiTextureStateShard extends EmptyTextureStateShard {
         private final Optional<ResourceLocation> cutoutTexture;
 
-        private MultiTextureStateShard(ImmutableList<Triple<ResourceLocation, Boolean, Boolean>> immutableList) {
+        MultiTextureStateShard(ImmutableList<Triple<ResourceLocation, Boolean, Boolean>> immutableList) {
             super(() -> {
                 int i = 0;
                 UnmodifiableIterator var2 = immutableList.iterator();
@@ -543,57 +595,6 @@ public abstract class RenderStateShard {
             public MultiTextureStateShard build() {
                 return new MultiTextureStateShard(this.builder.build());
             }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class EmptyTextureStateShard extends RenderStateShard {
-        public EmptyTextureStateShard(Runnable runnable, Runnable runnable2) {
-            super("texture", runnable, runnable2);
-        }
-
-        private EmptyTextureStateShard() {
-            super("texture", () -> {
-            }, () -> {
-            });
-        }
-
-        protected Optional<ResourceLocation> cutoutTexture() {
-            return Optional.empty();
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class ShaderStateShard extends RenderStateShard {
-        private final Optional<Supplier<ShaderInstance>> shader;
-
-        public ShaderStateShard(Supplier<ShaderInstance> supplier) {
-            super("shader", () -> {
-                RenderSystem.setShader(supplier);
-            }, () -> {
-            });
-            this.shader = Optional.of(supplier);
-        }
-
-        public ShaderStateShard() {
-            super("shader", () -> {
-                RenderSystem.setShader(() -> {
-                    return null;
-                });
-            }, () -> {
-            });
-            this.shader = Optional.empty();
-        }
-
-        public String toString() {
-            return this.name + '[' + this.shader + "]";
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class TransparencyStateShard extends RenderStateShard {
-        public TransparencyStateShard(String string, Runnable runnable, Runnable runnable2) {
-            super(string, runnable, runnable2);
         }
     }
 }

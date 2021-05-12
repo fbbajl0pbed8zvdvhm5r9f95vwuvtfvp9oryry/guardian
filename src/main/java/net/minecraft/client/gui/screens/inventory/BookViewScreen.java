@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
@@ -183,14 +184,14 @@ public class BookViewScreen extends Screen {
         this.cachedPage = this.currentPage;
         int m = this.font.width((FormattedText)this.pageMsg);
         this.font.draw(poseStack, (Component)this.pageMsg, (float)(k - m + 192 - 44), 18.0F, 0);
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         int n = Math.min(128 / 9, this.cachedPageComponents.size());
 
         for(int o = 0; o < n; ++o) {
             FormattedCharSequence formattedCharSequence = (FormattedCharSequence)this.cachedPageComponents.get(o);
             Font var10000 = this.font;
             float var10003 = (float)(k + 36);
-            this.font.getClass();
+            Objects.requireNonNull(this.font);
             var10000.draw(poseStack, (FormattedCharSequence)formattedCharSequence, var10003, (float)(32 + o * 9), 0);
         }
 
@@ -248,12 +249,12 @@ public class BookViewScreen extends Screen {
             int i = Mth.floor(d - (double)((this.width - 192) / 2) - 36.0);
             int j = Mth.floor(e - 2.0 - 30.0);
             if (i >= 0 && j >= 0) {
-                this.font.getClass();
+                Objects.requireNonNull(this.font);
                 int k = Math.min(128 / 9, this.cachedPageComponents.size());
                 if (i <= 114) {
-                    this.minecraft.font.getClass();
+                    Objects.requireNonNull(this.minecraft.font);
                     if (j < 9 * k + k) {
-                        this.minecraft.font.getClass();
+                        Objects.requireNonNull(this.minecraft.font);
                         int l = j / 9;
                         if (l >= 0 && l < this.cachedPageComponents.size()) {
                             FormattedCharSequence formattedCharSequence = (FormattedCharSequence)this.cachedPageComponents.get(l);
@@ -271,8 +272,9 @@ public class BookViewScreen extends Screen {
         }
     }
 
-    private static List<String> loadPages(CompoundTag compoundTag) {
+    static List<String> loadPages(CompoundTag compoundTag) {
         ImmutableList.Builder<String> builder = ImmutableList.builder();
+        Objects.requireNonNull(builder);
         loadPages(compoundTag, builder::add);
         return builder.build();
     }
@@ -287,13 +289,33 @@ public class BookViewScreen extends Screen {
                 return compoundTag2.contains(string) ? compoundTag2.getString(string) : listTag.getString(ix);
             };
         } else {
+            Objects.requireNonNull(listTag);
             intFunction2 = listTag::getString;
         }
 
         for(int i = 0; i < listTag.size(); ++i) {
-            consumer.accept(intFunction2.apply(i));
+            consumer.accept((String)intFunction2.apply(i));
         }
 
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface BookAccess {
+        int getPageCount();
+
+        FormattedText getPageRaw(int var1);
+
+        default FormattedText getPage(int i) {
+            return i >= 0 && i < this.getPageCount() ? this.getPageRaw(i) : FormattedText.EMPTY;
+        }
+
+        static BookAccess fromItem(ItemStack itemStack) {
+            if (itemStack.is(Items.WRITTEN_BOOK)) {
+                return new WrittenBookAccess(itemStack);
+            } else {
+                return (BookAccess)(itemStack.is(Items.WRITABLE_BOOK) ? new WritableBookAccess(itemStack) : BookViewScreen.EMPTY_ACCESS);
+            }
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -347,25 +369,6 @@ public class BookViewScreen extends Screen {
             }
 
             return FormattedText.of(string);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public interface BookAccess {
-        int getPageCount();
-
-        FormattedText getPageRaw(int var1);
-
-        default FormattedText getPage(int i) {
-            return i >= 0 && i < this.getPageCount() ? this.getPageRaw(i) : FormattedText.EMPTY;
-        }
-
-        static BookAccess fromItem(ItemStack itemStack) {
-            if (itemStack.is(Items.WRITTEN_BOOK)) {
-                return new WrittenBookAccess(itemStack);
-            } else {
-                return (BookAccess)(itemStack.is(Items.WRITABLE_BOOK) ? new WritableBookAccess(itemStack) : BookViewScreen.EMPTY_ACCESS);
-            }
         }
     }
 }

@@ -38,7 +38,8 @@ public class RandomizedIntStateProvider extends BlockStateProvider {
 
         for(int i = intProvider.getMinValue(); i <= intProvider.getMaxValue(); ++i) {
             if (!collection.contains(i)) {
-                throw new IllegalArgumentException("Property value out of range: " + integerProperty.getName() + ": " + i);
+                String var10002 = integerProperty.getName();
+                throw new IllegalArgumentException("Property value out of range: " + var10002 + ": " + i);
             }
         }
 

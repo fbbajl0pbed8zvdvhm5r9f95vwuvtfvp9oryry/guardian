@@ -20,10 +20,9 @@ public class VillagerTradeFix extends NamedEntityFix {
         OpticFinder<?> opticFinder = typed.getType().findField("Offers");
         OpticFinder<?> opticFinder2 = opticFinder.type().findField("Recipes");
         Type<?> type = opticFinder2.type();
-        if (!(type instanceof List.ListType)) {
+        if (!(type instanceof List.ListType<?> listType)) {
             throw new IllegalStateException("Recipes are expected to be a list.");
         } else {
-            List.ListType<?> listType = (List.ListType)type;
             Type<?> type2 = listType.getElement();
             OpticFinder<?> opticFinder3 = DSL.typeFinder(type2);
             OpticFinder<?> opticFinder4 = type2.findField("buy");

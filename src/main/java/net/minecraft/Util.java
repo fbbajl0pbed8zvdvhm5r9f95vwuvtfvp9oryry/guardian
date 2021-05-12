@@ -68,7 +68,7 @@ public class Util {
     private static final ExecutorService IO_POOL = makeIoExecutor();
     public static LongSupplier timeSource = System::nanoTime;
     public static final UUID NIL_UUID = new UUID(0L, 0L);
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
 
     public static <K, V> Collector<Map.Entry<? extends K, ? extends V>, ?, Map<K, V>> toMap() {
         return Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue);
@@ -79,7 +79,7 @@ public class Util {
     }
 
     public static String makeDescriptionId(String string, @Nullable ResourceLocation resourceLocation) {
-        return resourceLocation == null ? string + ".unregistered_sadface" : string + '.' + resourceLocation.getNamespace() + '.' + resourceLocation.getPath().replace('/', '.');
+        return resourceLocation == null ? string + ".unregistered_sadface" : string + "." + resourceLocation.getNamespace() + "." + resourceLocation.getPath().replace('/', '.');
     }
 
     public static long getMillis() {
@@ -595,7 +595,8 @@ public class Util {
             }
 
             public String toString() {
-                return "memoize/1[function=" + function + ", size=" + this.cache.size() + "]";
+                Function var10000 = function;
+                return "memoize/1[function=" + var10000 + ", size=" + this.cache.size() + "]";
             }
         };
     }
@@ -611,21 +612,10 @@ public class Util {
             }
 
             public String toString() {
-                return "memoize/2[function=" + biFunction + ", size=" + this.cache.size() + "]";
+                BiFunction var10000 = biFunction;
+                return "memoize/2[function=" + var10000 + ", size=" + this.cache.size() + "]";
             }
         };
-    }
-
-    static enum IdentityStrategy implements Hash.Strategy<Object> {
-        INSTANCE;
-
-        public int hashCode(Object object) {
-            return System.identityHashCode(object);
-        }
-
-        public boolean equals(Object object, Object object2) {
-            return object == object2;
-        }
     }
 
     public static enum OS {
@@ -642,9 +632,6 @@ public class Util {
             }
         },
         UNKNOWN;
-
-        private OS() {
-        }
 
         public void openUrl(URL uRL) {
             try {
@@ -701,6 +688,18 @@ public class Util {
                 Util.LOGGER.error((String)"Couldn't open uri '{}'", (Object)string, (Object)var3);
             }
 
+        }
+    }
+
+    private static enum IdentityStrategy implements Hash.Strategy<Object> {
+        INSTANCE;
+
+        public int hashCode(Object object) {
+            return System.identityHashCode(object);
+        }
+
+        public boolean equals(Object object, Object object2) {
+            return object == object2;
         }
     }
 }

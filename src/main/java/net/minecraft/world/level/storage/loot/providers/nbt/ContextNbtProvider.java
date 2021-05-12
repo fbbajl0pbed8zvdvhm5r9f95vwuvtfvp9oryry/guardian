@@ -36,7 +36,7 @@ public class ContextNbtProvider implements NbtProvider {
         }
     };
     public static final ContextNbtProvider BLOCK_ENTITY;
-    private final Getter getter;
+    final Getter getter;
 
     private static Getter forEntity(final LootContext.EntityTarget entityTarget) {
         return new Getter() {
@@ -77,7 +77,7 @@ public class ContextNbtProvider implements NbtProvider {
         return new ContextNbtProvider(forEntity(entityTarget));
     }
 
-    private static ContextNbtProvider createFromContext(String string) {
+    static ContextNbtProvider createFromContext(String string) {
         if (string.equals("block_entity")) {
             return new ContextNbtProvider(BLOCK_ENTITY_PROVIDER);
         } else {
@@ -88,6 +88,15 @@ public class ContextNbtProvider implements NbtProvider {
 
     static {
         BLOCK_ENTITY = new ContextNbtProvider(BLOCK_ENTITY_PROVIDER);
+    }
+
+    interface Getter {
+        @Nullable
+        Tag get(LootContext var1);
+
+        String getId();
+
+        Set<LootContextParam<?>> getReferencedContextParams();
     }
 
     public static class InlineSerializer implements GsonAdapterFactory.InlineSerializer<ContextNbtProvider> {
@@ -110,15 +119,6 @@ public class ContextNbtProvider implements NbtProvider {
             String string = GsonHelper.getAsString(jsonObject, "target");
             return ContextNbtProvider.createFromContext(string);
         }
-    }
-
-    interface Getter {
-        @Nullable
-        Tag get(LootContext var1);
-
-        String getId();
-
-        Set<LootContextParam<?>> getReferencedContextParams();
     }
 }
 

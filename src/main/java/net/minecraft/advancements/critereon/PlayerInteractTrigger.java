@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class PlayerInteractTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("player_interacted_with_entity");
+    static final ResourceLocation ID = new ResourceLocation("player_interacted_with_entity");
 
     public ResourceLocation getId() {
         return ID;

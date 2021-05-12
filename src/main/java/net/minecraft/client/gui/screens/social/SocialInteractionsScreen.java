@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collection;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -37,7 +38,7 @@ public class SocialInteractionsScreen extends Screen {
     private static final Component TAB_HIDDEN_SELECTED;
     private static final Component TAB_BLOCKED_SELECTED;
     private static final Component SEARCH_HINT;
-    private static final Component EMPTY_SEARCH;
+    static final Component EMPTY_SEARCH;
     private static final Component EMPTY_HIDDEN;
     private static final Component EMPTY_BLOCKED;
     private static final Component BLOCKING_HINT;
@@ -52,8 +53,8 @@ public class SocialInteractionsScreen extends Screen {
     private static final int IMAGE_WIDTH = 238;
     private static final int BUTTON_HEIGHT = 20;
     private static final int ITEM_HEIGHT = 36;
-    private SocialInteractionsPlayerList socialInteractionsPlayerList;
-    private EditBox searchBox;
+    SocialInteractionsPlayerList socialInteractionsPlayerList;
+    EditBox searchBox;
     private String lastSearch = "";
     private Page page;
     private Button allButton;
@@ -90,7 +91,8 @@ public class SocialInteractionsScreen extends Screen {
     }
 
     public String getNarrationMessage() {
-        return super.getNarrationMessage() + ". " + this.serverLabel.getString();
+        String var10000 = super.getNarrationMessage();
+        return var10000 + ". " + this.serverLabel.getString();
     }
 
     public void tick() {
@@ -167,7 +169,7 @@ public class SocialInteractionsScreen extends Screen {
                 this.blockedButton.setMessage(TAB_BLOCKED_SELECTED);
                 PlayerSocialManager playerSocialManager = this.minecraft.getPlayerSocialManager();
                 Stream var10000 = this.minecraft.player.connection.getOnlinePlayerIds().stream();
-                playerSocialManager.getClass();
+                Objects.requireNonNull(playerSocialManager);
                 collection4 = (Collection)var10000.filter(playerSocialManager::isBlocked).collect(Collectors.toSet());
                 break;
             default:

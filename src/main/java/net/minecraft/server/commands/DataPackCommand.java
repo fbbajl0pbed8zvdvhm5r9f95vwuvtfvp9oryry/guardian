@@ -149,7 +149,7 @@ public class DataPackCommand {
         }
     }
 
-    interface Inserter {
+    private interface Inserter {
         void apply(List<Pack> var1, Pack var2) throws CommandSyntaxException;
     }
 }

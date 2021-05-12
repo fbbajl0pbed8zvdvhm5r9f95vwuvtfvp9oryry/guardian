@@ -17,7 +17,7 @@ import net.minecraft.util.Mth;
 @Environment(EnvType.CLIENT)
 public class ToastComponent extends GuiComponent {
     private static final int VISIBLE_TOASTS = 5;
-    private final Minecraft minecraft;
+    final Minecraft minecraft;
     private final ToastInstance<?>[] visible = new ToastInstance[5];
     private final Deque<Toast> queued = Queues.newArrayDeque();
 
@@ -84,13 +84,11 @@ public class ToastComponent extends GuiComponent {
     class ToastInstance<T extends Toast> {
         private static final long ANIMATION_TIME = 600L;
         private final T toast;
-        private long animationTime;
-        private long visibleTime;
+        private long animationTime = -1L;
+        private long visibleTime = -1L;
         private Toast.Visibility visibility;
 
-        private ToastInstance(T toast) {
-            this.animationTime = -1L;
-            this.visibleTime = -1L;
+        ToastInstance(T toast) {
             this.visibility = Toast.Visibility.SHOW;
             this.toast = toast;
         }

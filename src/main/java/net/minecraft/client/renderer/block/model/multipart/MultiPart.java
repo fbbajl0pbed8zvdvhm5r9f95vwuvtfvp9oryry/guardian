@@ -120,7 +120,7 @@ public class MultiPart implements UnbakedModel {
 
             while(var4.hasNext()) {
                 JsonElement jsonElement = (JsonElement)var4.next();
-                list.add(jsonDeserializationContext.deserialize(jsonElement, Selector.class));
+                list.add((Selector)jsonDeserializationContext.deserialize(jsonElement, Selector.class));
             }
 
             return list;

@@ -42,7 +42,7 @@ public class BeehiveDecorator extends TreeDecorator {
                 BlockPos blockPos = (BlockPos)list3.get(random.nextInt(list3.size()));
                 BlockPos blockPos2 = blockPos.relative(direction);
                 if (Feature.isAir(levelSimulatedReader, blockPos2) && Feature.isAir(levelSimulatedReader, blockPos2.relative(Direction.SOUTH))) {
-                    biConsumer.accept(blockPos2, Blocks.BEE_NEST.defaultBlockState().setValue(BeehiveBlock.FACING, Direction.SOUTH));
+                    biConsumer.accept(blockPos2, (BlockState)Blocks.BEE_NEST.defaultBlockState().setValue(BeehiveBlock.FACING, Direction.SOUTH));
                     levelSimulatedReader.getBlockEntity(blockPos2, BlockEntityType.BEEHIVE).ifPresent((beehiveBlockEntity) -> {
                         int i = 2 + random.nextInt(2);
 

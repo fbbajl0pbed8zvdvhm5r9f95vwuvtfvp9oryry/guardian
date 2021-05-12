@@ -8,6 +8,7 @@ import com.mojang.authlib.properties.PropertyMap;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -47,14 +48,16 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
     public ClientboundPlayerInfoPacket(FriendlyByteBuf friendlyByteBuf) {
         this.action = (Action)friendlyByteBuf.readEnum(Action.class);
         Action var10002 = this.action;
-        var10002.getClass();
+        Objects.requireNonNull(var10002);
         this.entries = friendlyByteBuf.readList(var10002::read);
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeEnum(this.action);
+        List var10001 = this.entries;
         Action var10002 = this.action;
-        friendlyByteBuf.writeCollection(this.entries, var10002::write);
+        Objects.requireNonNull(var10002);
+        friendlyByteBuf.writeCollection(var10001, var10002::write);
     }
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {
@@ -70,11 +73,11 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
     }
 
     @Nullable
-    private static Component readDisplayName(FriendlyByteBuf friendlyByteBuf) {
+    static Component readDisplayName(FriendlyByteBuf friendlyByteBuf) {
         return friendlyByteBuf.readBoolean() ? friendlyByteBuf.readComponent() : null;
     }
 
-    private static void writeDisplayName(FriendlyByteBuf friendlyByteBuf, @Nullable Component component) {
+    static void writeDisplayName(FriendlyByteBuf friendlyByteBuf, @Nullable Component component) {
         if (component == null) {
             friendlyByteBuf.writeBoolean(false);
         } else {
@@ -86,42 +89,6 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
 
     public String toString() {
         return MoreObjects.toStringHelper((Object)this).add("action", this.action).add("entries", this.entries).toString();
-    }
-
-    public static class PlayerUpdate {
-        private final int latency;
-        private final GameType gameMode;
-        private final GameProfile profile;
-        @Nullable
-        private final Component displayName;
-
-        public PlayerUpdate(GameProfile gameProfile, int i, @Nullable GameType gameType, @Nullable Component component) {
-            this.profile = gameProfile;
-            this.latency = i;
-            this.gameMode = gameType;
-            this.displayName = component;
-        }
-
-        public GameProfile getProfile() {
-            return this.profile;
-        }
-
-        public int getLatency() {
-            return this.latency;
-        }
-
-        public GameType getGameMode() {
-            return this.gameMode;
-        }
-
-        @Nullable
-        public Component getDisplayName() {
-            return this.displayName;
-        }
-
-        public String toString() {
-            return MoreObjects.toStringHelper((Object)this).add("latency", this.latency).add("gameMode", this.gameMode).add("profile", this.profile).add("displayName", this.displayName == null ? null : Component.Serializer.toJson(this.displayName)).toString();
-        }
     }
 
     public static enum Action {
@@ -212,12 +179,45 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
             }
         };
 
-        private Action() {
-        }
-
         protected abstract PlayerUpdate read(FriendlyByteBuf var1);
 
         protected abstract void write(FriendlyByteBuf var1, PlayerUpdate var2);
+    }
+
+    public static class PlayerUpdate {
+        private final int latency;
+        private final GameType gameMode;
+        private final GameProfile profile;
+        @Nullable
+        private final Component displayName;
+
+        public PlayerUpdate(GameProfile gameProfile, int i, @Nullable GameType gameType, @Nullable Component component) {
+            this.profile = gameProfile;
+            this.latency = i;
+            this.gameMode = gameType;
+            this.displayName = component;
+        }
+
+        public GameProfile getProfile() {
+            return this.profile;
+        }
+
+        public int getLatency() {
+            return this.latency;
+        }
+
+        public GameType getGameMode() {
+            return this.gameMode;
+        }
+
+        @Nullable
+        public Component getDisplayName() {
+            return this.displayName;
+        }
+
+        public String toString() {
+            return MoreObjects.toStringHelper((Object)this).add("latency", this.latency).add("gameMode", this.gameMode).add("profile", this.profile).add("displayName", this.displayName == null ? null : Component.Serializer.toJson(this.displayName)).toString();
+        }
     }
 }
 

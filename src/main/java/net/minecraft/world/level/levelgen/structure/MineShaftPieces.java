@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.serialization.DataResult;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -38,7 +39,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class MineShaftPieces {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int DEFAULT_SHAFT_WIDTH = 3;
     private static final int DEFAULT_SHAFT_HEIGHT = 3;
     private static final int DEFAULT_SHAFT_LENGTH = 5;
@@ -69,7 +70,7 @@ public class MineShaftPieces {
         return null;
     }
 
-    private static MineShaftPiece generateAndAddPiece(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, Random random, int i, int j, int k, Direction direction, int l) {
+    static MineShaftPiece generateAndAddPiece(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, Random random, int i, int j, int k, Direction direction, int l) {
         if (l > 8) {
             return null;
         } else if (Math.abs(i - structurePiece.getBoundingBox().minX()) <= 80 && Math.abs(k - structurePiece.getBoundingBox().minZ()) <= 80) {
@@ -83,76 +84,6 @@ public class MineShaftPieces {
             return mineShaftPiece;
         } else {
             return null;
-        }
-    }
-
-    public static class MineShaftStairs extends MineShaftPiece {
-        public MineShaftStairs(int i, BoundingBox boundingBox, Direction direction, MineshaftFeature.Type type) {
-            super(StructurePieceType.MINE_SHAFT_STAIRS, i, type, boundingBox);
-            this.setOrientation(direction);
-        }
-
-        public MineShaftStairs(ServerLevel serverLevel, CompoundTag compoundTag) {
-            super(StructurePieceType.MINE_SHAFT_STAIRS, compoundTag);
-        }
-
-        @Nullable
-        public static BoundingBox findStairs(StructurePieceAccessor structurePieceAccessor, Random random, int i, int j, int k, Direction direction) {
-            BoundingBox boundingBox4;
-            switch (direction) {
-                case NORTH:
-                default:
-                    boundingBox4 = new BoundingBox(0, -5, -8, 2, 2, 0);
-                    break;
-                case SOUTH:
-                    boundingBox4 = new BoundingBox(0, -5, 0, 2, 2, 8);
-                    break;
-                case WEST:
-                    boundingBox4 = new BoundingBox(-8, -5, 0, 0, 2, 2);
-                    break;
-                case EAST:
-                    boundingBox4 = new BoundingBox(0, -5, 0, 8, 2, 2);
-            }
-
-            boundingBox4.move(i, j, k);
-            return structurePieceAccessor.findCollisionPiece(boundingBox4) != null ? null : boundingBox4;
-        }
-
-        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, Random random) {
-            int i = this.getGenDepth();
-            Direction direction = this.getOrientation();
-            if (direction != null) {
-                switch (direction) {
-                    case NORTH:
-                    default:
-                        MineShaftPieces.generateAndAddPiece(structurePiece, structurePieceAccessor, random, this.boundingBox.minX(), this.boundingBox.minY(), this.boundingBox.minZ() - 1, Direction.NORTH, i);
-                        break;
-                    case SOUTH:
-                        MineShaftPieces.generateAndAddPiece(structurePiece, structurePieceAccessor, random, this.boundingBox.minX(), this.boundingBox.minY(), this.boundingBox.maxZ() + 1, Direction.SOUTH, i);
-                        break;
-                    case WEST:
-                        MineShaftPieces.generateAndAddPiece(structurePiece, structurePieceAccessor, random, this.boundingBox.minX() - 1, this.boundingBox.minY(), this.boundingBox.minZ(), Direction.WEST, i);
-                        break;
-                    case EAST:
-                        MineShaftPieces.generateAndAddPiece(structurePiece, structurePieceAccessor, random, this.boundingBox.maxX() + 1, this.boundingBox.minY(), this.boundingBox.minZ(), Direction.EAST, i);
-                }
-            }
-
-        }
-
-        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
-            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
-                return false;
-            } else {
-                this.generateBox(worldGenLevel, boundingBox, 0, 5, 0, 2, 7, 1, CAVE_AIR, CAVE_AIR, false);
-                this.generateBox(worldGenLevel, boundingBox, 0, 0, 7, 2, 2, 8, CAVE_AIR, CAVE_AIR, false);
-
-                for(int i = 0; i < 5; ++i) {
-                    this.generateBox(worldGenLevel, boundingBox, 0, 5 - i - (i < 4 ? 1 : 0), 2 + i, 2, 7 - i, 2 + i, CAVE_AIR, CAVE_AIR, false);
-                }
-
-                return true;
-            }
         }
     }
 
@@ -289,6 +220,76 @@ public class MineShaftPieces {
                 this.generateBox(worldGenLevel, boundingBox, i, j, k, i, l, k, this.type.getPlanksState(), CAVE_AIR, false);
             }
 
+        }
+    }
+
+    public static class MineShaftStairs extends MineShaftPiece {
+        public MineShaftStairs(int i, BoundingBox boundingBox, Direction direction, MineshaftFeature.Type type) {
+            super(StructurePieceType.MINE_SHAFT_STAIRS, i, type, boundingBox);
+            this.setOrientation(direction);
+        }
+
+        public MineShaftStairs(ServerLevel serverLevel, CompoundTag compoundTag) {
+            super(StructurePieceType.MINE_SHAFT_STAIRS, compoundTag);
+        }
+
+        @Nullable
+        public static BoundingBox findStairs(StructurePieceAccessor structurePieceAccessor, Random random, int i, int j, int k, Direction direction) {
+            BoundingBox boundingBox4;
+            switch (direction) {
+                case NORTH:
+                default:
+                    boundingBox4 = new BoundingBox(0, -5, -8, 2, 2, 0);
+                    break;
+                case SOUTH:
+                    boundingBox4 = new BoundingBox(0, -5, 0, 2, 2, 8);
+                    break;
+                case WEST:
+                    boundingBox4 = new BoundingBox(-8, -5, 0, 0, 2, 2);
+                    break;
+                case EAST:
+                    boundingBox4 = new BoundingBox(0, -5, 0, 8, 2, 2);
+            }
+
+            boundingBox4.move(i, j, k);
+            return structurePieceAccessor.findCollisionPiece(boundingBox4) != null ? null : boundingBox4;
+        }
+
+        public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, Random random) {
+            int i = this.getGenDepth();
+            Direction direction = this.getOrientation();
+            if (direction != null) {
+                switch (direction) {
+                    case NORTH:
+                    default:
+                        MineShaftPieces.generateAndAddPiece(structurePiece, structurePieceAccessor, random, this.boundingBox.minX(), this.boundingBox.minY(), this.boundingBox.minZ() - 1, Direction.NORTH, i);
+                        break;
+                    case SOUTH:
+                        MineShaftPieces.generateAndAddPiece(structurePiece, structurePieceAccessor, random, this.boundingBox.minX(), this.boundingBox.minY(), this.boundingBox.maxZ() + 1, Direction.SOUTH, i);
+                        break;
+                    case WEST:
+                        MineShaftPieces.generateAndAddPiece(structurePiece, structurePieceAccessor, random, this.boundingBox.minX() - 1, this.boundingBox.minY(), this.boundingBox.minZ(), Direction.WEST, i);
+                        break;
+                    case EAST:
+                        MineShaftPieces.generateAndAddPiece(structurePiece, structurePieceAccessor, random, this.boundingBox.maxX() + 1, this.boundingBox.minY(), this.boundingBox.minZ(), Direction.EAST, i);
+                }
+            }
+
+        }
+
+        public boolean postProcess(WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {
+            if (this.edgesLiquid(worldGenLevel, boundingBox)) {
+                return false;
+            } else {
+                this.generateBox(worldGenLevel, boundingBox, 0, 5, 0, 2, 7, 1, CAVE_AIR, CAVE_AIR, false);
+                this.generateBox(worldGenLevel, boundingBox, 0, 0, 7, 2, 2, 8, CAVE_AIR, CAVE_AIR, false);
+
+                for(int i = 0; i < 5; ++i) {
+                    this.generateBox(worldGenLevel, boundingBox, 0, 5 - i - (i < 4 ? 1 : 0), 2 + i, 2, 7 - i, 2 + i, CAVE_AIR, CAVE_AIR, false);
+                }
+
+                return true;
+            }
         }
     }
 
@@ -656,6 +657,100 @@ public class MineShaftPieces {
         }
     }
 
+    private abstract static class MineShaftPiece extends StructurePiece {
+        protected MineshaftFeature.Type type;
+
+        public MineShaftPiece(StructurePieceType structurePieceType, int i, MineshaftFeature.Type type, BoundingBox boundingBox) {
+            super(structurePieceType, i, boundingBox);
+            this.type = type;
+        }
+
+        public MineShaftPiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
+            super(structurePieceType, compoundTag);
+            this.type = MineshaftFeature.Type.byId(compoundTag.getInt("MST"));
+        }
+
+        protected boolean canBeReplaced(LevelReader levelReader, int i, int j, int k, BoundingBox boundingBox) {
+            BlockState blockState = this.getBlock(levelReader, i, j, k, boundingBox);
+            return !blockState.is(this.type.getPlanksState().getBlock()) && !blockState.is(this.type.getWoodState().getBlock()) && !blockState.is(this.type.getFenceState().getBlock()) && !blockState.is(Blocks.CHAIN);
+        }
+
+        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
+            compoundTag.putInt("MST", this.type.ordinal());
+        }
+
+        protected boolean isSupportingBox(BlockGetter blockGetter, BoundingBox boundingBox, int i, int j, int k, int l) {
+            for(int m = i; m <= j; ++m) {
+                if (this.getBlock(blockGetter, m, k + 1, l, boundingBox).isAir()) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        protected boolean edgesLiquid(BlockGetter blockGetter, BoundingBox boundingBox) {
+            int i = Math.max(this.boundingBox.minX() - 1, boundingBox.minX());
+            int j = Math.max(this.boundingBox.minY() - 1, boundingBox.minY());
+            int k = Math.max(this.boundingBox.minZ() - 1, boundingBox.minZ());
+            int l = Math.min(this.boundingBox.maxX() + 1, boundingBox.maxX());
+            int m = Math.min(this.boundingBox.maxY() + 1, boundingBox.maxY());
+            int n = Math.min(this.boundingBox.maxZ() + 1, boundingBox.maxZ());
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+
+            int s;
+            int t;
+            for(s = i; s <= l; ++s) {
+                for(t = k; t <= n; ++t) {
+                    if (blockGetter.getBlockState(mutableBlockPos.set(s, j, t)).getMaterial().isLiquid()) {
+                        return true;
+                    }
+
+                    if (blockGetter.getBlockState(mutableBlockPos.set(s, m, t)).getMaterial().isLiquid()) {
+                        return true;
+                    }
+                }
+            }
+
+            for(s = i; s <= l; ++s) {
+                for(t = j; t <= m; ++t) {
+                    if (blockGetter.getBlockState(mutableBlockPos.set(s, t, k)).getMaterial().isLiquid()) {
+                        return true;
+                    }
+
+                    if (blockGetter.getBlockState(mutableBlockPos.set(s, t, n)).getMaterial().isLiquid()) {
+                        return true;
+                    }
+                }
+            }
+
+            for(s = k; s <= n; ++s) {
+                for(t = j; t <= m; ++t) {
+                    if (blockGetter.getBlockState(mutableBlockPos.set(i, t, s)).getMaterial().isLiquid()) {
+                        return true;
+                    }
+
+                    if (blockGetter.getBlockState(mutableBlockPos.set(l, t, s)).getMaterial().isLiquid()) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        protected void setPlanksBlock(WorldGenLevel worldGenLevel, BoundingBox boundingBox, BlockState blockState, int i, int j, int k) {
+            if (this.isInterior(worldGenLevel, i, j, k, boundingBox)) {
+                BlockPos blockPos = this.getWorldPos(i, j, k);
+                BlockState blockState2 = worldGenLevel.getBlockState(blockPos);
+                if (blockState2.isAir() || blockState2.is(Blocks.CHAIN)) {
+                    worldGenLevel.setBlock(blockPos, blockState, 2);
+                }
+
+            }
+        }
+    }
+
     public static class MineShaftRoom extends MineShaftPiece {
         private final List<BoundingBox> childEntranceBoxes = Lists.newLinkedList();
 
@@ -668,9 +763,10 @@ public class MineShaftPieces {
             super(StructurePieceType.MINE_SHAFT_ROOM, compoundTag);
             DataResult var10000 = BoundingBox.CODEC.listOf().parse(NbtOps.INSTANCE, compoundTag.getList("Entrances", 11));
             Logger var10001 = MineShaftPieces.LOGGER;
-            var10001.getClass();
+            Objects.requireNonNull(var10001);
             Optional var3 = var10000.resultOrPartial(var10001::error);
             List var4 = this.childEntranceBoxes;
+            Objects.requireNonNull(var4);
             var3.ifPresent(var4::addAll);
         }
 
@@ -771,104 +867,10 @@ public class MineShaftPieces {
             super.addAdditionalSaveData(serverLevel, compoundTag);
             DataResult var10000 = BoundingBox.CODEC.listOf().encodeStart(NbtOps.INSTANCE, this.childEntranceBoxes);
             Logger var10001 = MineShaftPieces.LOGGER;
-            var10001.getClass();
+            Objects.requireNonNull(var10001);
             var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
                 compoundTag.put("Entrances", tag);
             });
-        }
-    }
-
-    abstract static class MineShaftPiece extends StructurePiece {
-        protected MineshaftFeature.Type type;
-
-        public MineShaftPiece(StructurePieceType structurePieceType, int i, MineshaftFeature.Type type, BoundingBox boundingBox) {
-            super(structurePieceType, i, boundingBox);
-            this.type = type;
-        }
-
-        public MineShaftPiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-            super(structurePieceType, compoundTag);
-            this.type = MineshaftFeature.Type.byId(compoundTag.getInt("MST"));
-        }
-
-        protected boolean canBeReplaced(LevelReader levelReader, int i, int j, int k, BoundingBox boundingBox) {
-            BlockState blockState = this.getBlock(levelReader, i, j, k, boundingBox);
-            return !blockState.is(this.type.getPlanksState().getBlock()) && !blockState.is(this.type.getWoodState().getBlock()) && !blockState.is(this.type.getFenceState().getBlock()) && !blockState.is(Blocks.CHAIN);
-        }
-
-        protected void addAdditionalSaveData(ServerLevel serverLevel, CompoundTag compoundTag) {
-            compoundTag.putInt("MST", this.type.ordinal());
-        }
-
-        protected boolean isSupportingBox(BlockGetter blockGetter, BoundingBox boundingBox, int i, int j, int k, int l) {
-            for(int m = i; m <= j; ++m) {
-                if (this.getBlock(blockGetter, m, k + 1, l, boundingBox).isAir()) {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        protected boolean edgesLiquid(BlockGetter blockGetter, BoundingBox boundingBox) {
-            int i = Math.max(this.boundingBox.minX() - 1, boundingBox.minX());
-            int j = Math.max(this.boundingBox.minY() - 1, boundingBox.minY());
-            int k = Math.max(this.boundingBox.minZ() - 1, boundingBox.minZ());
-            int l = Math.min(this.boundingBox.maxX() + 1, boundingBox.maxX());
-            int m = Math.min(this.boundingBox.maxY() + 1, boundingBox.maxY());
-            int n = Math.min(this.boundingBox.maxZ() + 1, boundingBox.maxZ());
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-
-            int s;
-            int t;
-            for(s = i; s <= l; ++s) {
-                for(t = k; t <= n; ++t) {
-                    if (blockGetter.getBlockState(mutableBlockPos.set(s, j, t)).getMaterial().isLiquid()) {
-                        return true;
-                    }
-
-                    if (blockGetter.getBlockState(mutableBlockPos.set(s, m, t)).getMaterial().isLiquid()) {
-                        return true;
-                    }
-                }
-            }
-
-            for(s = i; s <= l; ++s) {
-                for(t = j; t <= m; ++t) {
-                    if (blockGetter.getBlockState(mutableBlockPos.set(s, t, k)).getMaterial().isLiquid()) {
-                        return true;
-                    }
-
-                    if (blockGetter.getBlockState(mutableBlockPos.set(s, t, n)).getMaterial().isLiquid()) {
-                        return true;
-                    }
-                }
-            }
-
-            for(s = k; s <= n; ++s) {
-                for(t = j; t <= m; ++t) {
-                    if (blockGetter.getBlockState(mutableBlockPos.set(i, t, s)).getMaterial().isLiquid()) {
-                        return true;
-                    }
-
-                    if (blockGetter.getBlockState(mutableBlockPos.set(l, t, s)).getMaterial().isLiquid()) {
-                        return true;
-                    }
-                }
-            }
-
-            return false;
-        }
-
-        protected void setPlanksBlock(WorldGenLevel worldGenLevel, BoundingBox boundingBox, BlockState blockState, int i, int j, int k) {
-            if (this.isInterior(worldGenLevel, i, j, k, boundingBox)) {
-                BlockPos blockPos = this.getWorldPos(i, j, k);
-                BlockState blockState2 = worldGenLevel.getBlockState(blockPos);
-                if (blockState2.isAir() || blockState2.is(Blocks.CHAIN)) {
-                    worldGenLevel.setBlock(blockPos, blockState, 2);
-                }
-
-            }
         }
     }
 }

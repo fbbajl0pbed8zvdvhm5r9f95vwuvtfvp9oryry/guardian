@@ -36,7 +36,10 @@ public class StatsComponent extends JComponent {
     private void tick() {
         long l = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
         this.msgs[0] = "Memory use: " + l / 1024L / 1024L + " mb (" + Runtime.getRuntime().freeMemory() * 100L / Runtime.getRuntime().maxMemory() + "% free)";
-        this.msgs[1] = "Avg tick: " + DECIMAL_FORMAT.format(this.getAverage(this.server.tickTimes) * 1.0E-6) + " ms";
+        String[] var10000 = this.msgs;
+        DecimalFormat var10002 = DECIMAL_FORMAT;
+        double var10003 = this.getAverage(this.server.tickTimes);
+        var10000[1] = "Avg tick: " + var10002.format(var10003 * 1.0E-6) + " ms";
         this.values[this.vp++ & 255] = (int)(l * 100L / Runtime.getRuntime().maxMemory());
         this.repaint();
     }

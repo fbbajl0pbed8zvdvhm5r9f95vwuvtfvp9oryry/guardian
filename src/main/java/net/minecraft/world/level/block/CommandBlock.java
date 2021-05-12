@@ -65,8 +65,7 @@ public class CommandBlock extends BaseEntityBlock implements GameMasterBlock {
 
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
-        if (blockEntity instanceof CommandBlockEntity) {
-            CommandBlockEntity commandBlockEntity = (CommandBlockEntity)blockEntity;
+        if (blockEntity instanceof CommandBlockEntity commandBlockEntity) {
             BaseCommandBlock baseCommandBlock = commandBlockEntity.getCommandBlock();
             boolean bl = !StringUtil.isNullOrEmpty(baseCommandBlock.getCommand());
             CommandBlockEntity.Mode mode = commandBlockEntity.getMode();
@@ -126,8 +125,7 @@ public class CommandBlock extends BaseEntityBlock implements GameMasterBlock {
 
     public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
         BlockEntity blockEntity = level.getBlockEntity(blockPos);
-        if (blockEntity instanceof CommandBlockEntity) {
-            CommandBlockEntity commandBlockEntity = (CommandBlockEntity)blockEntity;
+        if (blockEntity instanceof CommandBlockEntity commandBlockEntity) {
             BaseCommandBlock baseCommandBlock = commandBlockEntity.getCommandBlock();
             if (itemStack.hasCustomHoverName()) {
                 baseCommandBlock.setName(itemStack.getHoverName());
@@ -168,49 +166,8 @@ public class CommandBlock extends BaseEntityBlock implements GameMasterBlock {
         return (BlockState)this.defaultBlockState().setValue(FACING, blockPlaceContext.getNearestLookingDirection().getOpposite());
     }
 
-    private static void executeChain(Level level, BlockPos blockPos, Direction direction) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-        GameRules gameRules = level.getGameRules();
-
-        int i;
-        BlockState blockState;
-        for(i = gameRules.getInt(GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH); i-- > 0; direction = (Direction)blockState.getValue(FACING)) {
-            mutableBlockPos.move(direction);
-            blockState = level.getBlockState(mutableBlockPos);
-            Block block = blockState.getBlock();
-            if (!blockState.is(Blocks.CHAIN_COMMAND_BLOCK)) {
-                break;
-            }
-
-            BlockEntity blockEntity = level.getBlockEntity(mutableBlockPos);
-            if (!(blockEntity instanceof CommandBlockEntity)) {
-                break;
-            }
-
-            CommandBlockEntity commandBlockEntity = (CommandBlockEntity)blockEntity;
-            if (commandBlockEntity.getMode() != CommandBlockEntity.Mode.SEQUENCE) {
-                break;
-            }
-
-            if (commandBlockEntity.isPowered() || commandBlockEntity.isAutomatic()) {
-                BaseCommandBlock baseCommandBlock = commandBlockEntity.getCommandBlock();
-                if (commandBlockEntity.markConditionMet()) {
-                    if (!baseCommandBlock.performCommand(level)) {
-                        break;
-                    }
-
-                    level.updateNeighbourForOutputSignal(mutableBlockPos, block);
-                } else if (commandBlockEntity.isConditional()) {
-                    baseCommandBlock.setSuccessCount(0);
-                }
-            }
-        }
-
-        if (i <= 0) {
-            int j = Math.max(gameRules.getInt(GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH), 0);
-            LOGGER.warn((String)"Command Block chain tried to execute more than {} steps!", (Object)j);
-        }
-
+    private static void executeChain(Level var0, BlockPos var1, Direction var2) {
+        // $FF: Couldn't be decompiled
     }
 
     static {

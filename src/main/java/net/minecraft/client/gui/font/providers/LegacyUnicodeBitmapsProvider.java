@@ -23,7 +23,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int UNICODE_SHEETS = 256;
     private static final int CHARS_PER_SHEET = 256;
     private static final int TEXTURE_SIZE = 256;
@@ -37,71 +37,75 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
         this.sizes = bs;
         this.texturePattern = string;
 
-        label324:
         for(int i = 0; i < 256; ++i) {
             int j = i * 256;
             ResourceLocation resourceLocation = this.getSheetLocation(j);
 
             try {
                 Resource resource = this.resourceManager.getResource(resourceLocation);
-                Throwable var8 = null;
 
-                try {
-                    NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, resource.getInputStream());
-                    Throwable var10 = null;
-
+                label92: {
                     try {
-                        if (nativeImage.getWidth() == 256 && nativeImage.getHeight() == 256) {
-                            int k = 0;
+                        label105: {
+                            NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, resource.getInputStream());
 
-                            while(true) {
-                                if (k >= 256) {
-                                    continue label324;
-                                }
-
-                                byte b = bs[j + k];
-                                if (b != 0 && getLeft(b) > getRight(b)) {
-                                    bs[j + k] = 0;
-                                }
-
-                                ++k;
-                            }
-                        }
-                    } catch (Throwable var39) {
-                        var10 = var39;
-                        throw var39;
-                    } finally {
-                        if (nativeImage != null) {
-                            if (var10 != null) {
+                            label106: {
                                 try {
-                                    nativeImage.close();
-                                } catch (Throwable var38) {
-                                    var10.addSuppressed(var38);
+                                    if (nativeImage.getWidth() != 256 || nativeImage.getHeight() != 256) {
+                                        break label106;
+                                    }
+
+                                    for(int k = 0; k < 256; ++k) {
+                                        byte b = bs[j + k];
+                                        if (b != 0 && getLeft(b) > getRight(b)) {
+                                            bs[j + k] = 0;
+                                        }
+                                    }
+                                } catch (Throwable var13) {
+                                    if (nativeImage != null) {
+                                        try {
+                                            nativeImage.close();
+                                        } catch (Throwable var12) {
+                                            var13.addSuppressed(var12);
+                                        }
+                                    }
+
+                                    throw var13;
                                 }
-                            } else {
+
+                                if (nativeImage != null) {
+                                    nativeImage.close();
+                                }
+                                break label105;
+                            }
+
+                            if (nativeImage != null) {
                                 nativeImage.close();
                             }
+                            break label92;
                         }
-
-                    }
-                } catch (Throwable var41) {
-                    var8 = var41;
-                    throw var41;
-                } finally {
-                    if (resource != null) {
-                        if (var8 != null) {
+                    } catch (Throwable var14) {
+                        if (resource != null) {
                             try {
                                 resource.close();
-                            } catch (Throwable var37) {
-                                var8.addSuppressed(var37);
+                            } catch (Throwable var11) {
+                                var14.addSuppressed(var11);
                             }
-                        } else {
-                            resource.close();
                         }
+
+                        throw var14;
                     }
 
+                    if (resource != null) {
+                        resource.close();
+                    }
+                    continue;
                 }
-            } catch (IOException var43) {
+
+                if (resource != null) {
+                    resource.close();
+                }
+            } catch (IOException var15) {
             }
 
             Arrays.fill(bs, j, j + 256, (byte)0);
@@ -152,32 +156,29 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
     private NativeImage loadTexture(ResourceLocation resourceLocation) {
         try {
             Resource resource = this.resourceManager.getResource(resourceLocation);
-            Throwable var3 = null;
 
-            NativeImage var4;
+            NativeImage var3;
             try {
-                var4 = NativeImage.read(NativeImage.Format.RGBA, resource.getInputStream());
-            } catch (Throwable var14) {
-                var3 = var14;
-                throw var14;
-            } finally {
+                var3 = NativeImage.read(NativeImage.Format.RGBA, resource.getInputStream());
+            } catch (Throwable var6) {
                 if (resource != null) {
-                    if (var3 != null) {
-                        try {
-                            resource.close();
-                        } catch (Throwable var13) {
-                            var3.addSuppressed(var13);
-                        }
-                    } else {
+                    try {
                         resource.close();
+                    } catch (Throwable var5) {
+                        var6.addSuppressed(var5);
                     }
                 }
 
+                throw var6;
             }
 
-            return var4;
-        } catch (IOException var16) {
-            LOGGER.error((String)"Couldn't load texture {}", (Object)resourceLocation, (Object)var16);
+            if (resource != null) {
+                resource.close();
+            }
+
+            return var3;
+        } catch (IOException var7) {
+            LOGGER.error((String)"Couldn't load texture {}", (Object)resourceLocation, (Object)var7);
             return null;
         }
     }
@@ -198,7 +199,7 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
         private final int sourceY;
         private final NativeImage source;
 
-        private Glyph(int i, int j, int k, int l, NativeImage nativeImage) {
+        Glyph(int i, int j, int k, int l, NativeImage nativeImage) {
             this.width = k;
             this.height = l;
             this.sourceX = i;
@@ -257,33 +258,30 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
         public GlyphProvider create(ResourceManager resourceManager) {
             try {
                 Resource resource = Minecraft.getInstance().getResourceManager().getResource(this.metadata);
-                Throwable var3 = null;
 
-                LegacyUnicodeBitmapsProvider var5;
+                LegacyUnicodeBitmapsProvider var4;
                 try {
                     byte[] bs = new byte[65536];
                     resource.getInputStream().read(bs);
-                    var5 = new LegacyUnicodeBitmapsProvider(resourceManager, bs, this.texturePattern);
-                } catch (Throwable var15) {
-                    var3 = var15;
-                    throw var15;
-                } finally {
+                    var4 = new LegacyUnicodeBitmapsProvider(resourceManager, bs, this.texturePattern);
+                } catch (Throwable var6) {
                     if (resource != null) {
-                        if (var3 != null) {
-                            try {
-                                resource.close();
-                            } catch (Throwable var14) {
-                                var3.addSuppressed(var14);
-                            }
-                        } else {
+                        try {
                             resource.close();
+                        } catch (Throwable var5) {
+                            var6.addSuppressed(var5);
                         }
                     }
 
+                    throw var6;
                 }
 
-                return var5;
-            } catch (IOException var17) {
+                if (resource != null) {
+                    resource.close();
+                }
+
+                return var4;
+            } catch (IOException var7) {
                 LegacyUnicodeBitmapsProvider.LOGGER.error((String)"Cannot load {}, unicode glyphs will not render correctly", (Object)this.metadata);
                 return null;
             }

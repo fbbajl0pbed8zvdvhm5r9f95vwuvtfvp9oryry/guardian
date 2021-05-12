@@ -47,7 +47,7 @@ class ReportGameListener implements GameTestListener {
             reportPassed(gameTestInfo, gameTestInfo.getTestName() + " passed!");
         } else {
             if (this.successes >= gameTestInfo.requiredSuccesses()) {
-                reportPassed(gameTestInfo, gameTestInfo + " passed " + this.successes + " times of " + this.attempts + " attempts.");
+                reportPassed(gameTestInfo, "" + gameTestInfo + " passed " + this.successes + " times of " + this.attempts + " attempts.");
             } else {
                 say(this.originalTestInfo.getLevel(), ChatFormatting.GREEN, "Flaky test " + this.originalTestInfo + " succeeded, attempt: " + this.attempts + " successes: " + this.successes);
                 this.rerunTest();
@@ -61,7 +61,8 @@ class ReportGameListener implements GameTestListener {
             reportFailure(gameTestInfo, gameTestInfo.getError());
         } else {
             TestFunction testFunction = this.originalTestInfo.getTestFunction();
-            String string = "Flaky test " + this.originalTestInfo + " failed, attempt: " + this.attempts + "/" + testFunction.getMaxAttempts();
+            GameTestInfo var10000 = this.originalTestInfo;
+            String string = "Flaky test " + var10000 + " failed, attempt: " + this.attempts + "/" + testFunction.getMaxAttempts();
             if (testFunction.getRequiredSuccesses() > 1) {
                 string = string + ", successes: " + this.successes + " (" + testFunction.getRequiredSuccesses() + " required)";
             }
@@ -93,12 +94,13 @@ class ReportGameListener implements GameTestListener {
     }
 
     protected static void visualizeFailedTest(GameTestInfo gameTestInfo, Throwable throwable) {
-        String string = throwable.getMessage() + (throwable.getCause() == null ? "" : " cause: " + Util.describeError(throwable.getCause()));
-        String string2 = (gameTestInfo.isRequired() ? "" : "(optional) ") + gameTestInfo.getTestName() + " failed! " + string;
+        String var10000 = throwable.getMessage();
+        String string = var10000 + (throwable.getCause() == null ? "" : " cause: " + Util.describeError(throwable.getCause()));
+        var10000 = gameTestInfo.isRequired() ? "" : "(optional) ";
+        String string2 = var10000 + gameTestInfo.getTestName() + " failed! " + string;
         say(gameTestInfo.getLevel(), gameTestInfo.isRequired() ? ChatFormatting.RED : ChatFormatting.YELLOW, string2);
         Throwable throwable2 = (Throwable)MoreObjects.firstNonNull(ExceptionUtils.getRootCause(throwable), throwable);
-        if (throwable2 instanceof GameTestAssertPosException) {
-            GameTestAssertPosException gameTestAssertPosException = (GameTestAssertPosException)throwable2;
+        if (throwable2 instanceof GameTestAssertPosException gameTestAssertPosException) {
             showRedBox(gameTestInfo.getLevel(), gameTestAssertPosException.getAbsolutePos(), gameTestAssertPosException.getMessageToShowAtBlock());
         }
 
@@ -155,7 +157,7 @@ class ReportGameListener implements GameTestListener {
         }
 
         stringBuffer.append("-------------------\n");
-        listTag.add(StringTag.valueOf(stringBuffer + string2));
+        listTag.add(StringTag.valueOf("" + stringBuffer + string2));
         itemStack.addTagElement("pages", listTag);
         return itemStack;
     }

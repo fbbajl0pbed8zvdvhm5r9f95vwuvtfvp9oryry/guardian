@@ -109,7 +109,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
 
     public ReloadInstance createReload(Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture, List<PackResources> list) {
         LOGGER.info("Reloading ResourceManager: {}", () -> {
-            return (String)list.stream().map(PackResources::getName).collect(Collectors.joining(", "));
+            return list.stream().map(PackResources::getName).collect(Collectors.joining(", "));
         });
         this.clear();
         Iterator var5 = list.iterator();

@@ -8,6 +8,7 @@ import com.google.gson.JsonSerializationContext;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.GsonHelper;
@@ -20,9 +21,9 @@ import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetContainerContents extends LootItemConditionalFunction {
-    private final List<LootPoolEntryContainer> entries;
+    final List<LootPoolEntryContainer> entries;
 
-    private SetContainerContents(LootItemCondition[] lootItemConditions, List<LootPoolEntryContainer> list) {
+    SetContainerContents(LootItemCondition[] lootItemConditions, List<LootPoolEntryContainer> list) {
         super(lootItemConditions);
         this.entries = ImmutableList.copyOf((Collection)list);
     }
@@ -38,7 +39,7 @@ public class SetContainerContents extends LootItemConditionalFunction {
             NonNullList<ItemStack> nonNullList = NonNullList.create();
             this.entries.forEach((lootPoolEntryContainer) -> {
                 lootPoolEntryContainer.expand(lootContext, (lootPoolEntry) -> {
-                    nonNullList.getClass();
+                    Objects.requireNonNull(nonNullList);
                     lootPoolEntry.createItemStack(LootTable.createStackSplitter(nonNullList::add), lootContext);
                 });
             });
@@ -63,18 +64,6 @@ public class SetContainerContents extends LootItemConditionalFunction {
         return new Builder();
     }
 
-    public static class Serializer extends LootItemConditionalFunction.Serializer<SetContainerContents> {
-        public void serialize(JsonObject jsonObject, SetContainerContents setContainerContents, JsonSerializationContext jsonSerializationContext) {
-            super.serialize(jsonObject, (LootItemConditionalFunction)setContainerContents, jsonSerializationContext);
-            jsonObject.add("entries", jsonSerializationContext.serialize(setContainerContents.entries));
-        }
-
-        public SetContainerContents deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
-            LootPoolEntryContainer[] lootPoolEntryContainers = (LootPoolEntryContainer[])GsonHelper.getAsObject(jsonObject, "entries", jsonDeserializationContext, LootPoolEntryContainer[].class);
-            return new SetContainerContents(lootItemConditions, Arrays.asList(lootPoolEntryContainers));
-        }
-    }
-
     public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
         private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
 
@@ -89,6 +78,18 @@ public class SetContainerContents extends LootItemConditionalFunction {
 
         public LootItemFunction build() {
             return new SetContainerContents(this.getConditions(), this.entries);
+        }
+    }
+
+    public static class Serializer extends LootItemConditionalFunction.Serializer<SetContainerContents> {
+        public void serialize(JsonObject jsonObject, SetContainerContents setContainerContents, JsonSerializationContext jsonSerializationContext) {
+            super.serialize(jsonObject, (LootItemConditionalFunction)setContainerContents, jsonSerializationContext);
+            jsonObject.add("entries", jsonSerializationContext.serialize(setContainerContents.entries));
+        }
+
+        public SetContainerContents deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
+            LootPoolEntryContainer[] lootPoolEntryContainers = (LootPoolEntryContainer[])GsonHelper.getAsObject(jsonObject, "entries", jsonDeserializationContext, LootPoolEntryContainer[].class);
+            return new SetContainerContents(lootItemConditions, Arrays.asList(lootPoolEntryContainers));
         }
     }
 }

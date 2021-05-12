@@ -59,7 +59,7 @@ public class LootCommand {
     });
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register((LiteralArgumentBuilder)addTargets(Commands.literal("loot").requires((commandSourceStack) -> {
+        commandDispatcher.register((LiteralArgumentBuilder)addTargets((LiteralArgumentBuilder)Commands.literal("loot").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         }), (argumentBuilder, dropConsumer) -> {
             return argumentBuilder.then(Commands.literal("fish").then(Commands.argument("loot_table", ResourceLocationArgument.id()).suggests(SUGGEST_LOOT_TABLE).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("pos", BlockPosArgument.blockPos()).executes((commandContext) -> {
@@ -218,8 +218,7 @@ public class LootCommand {
 
         while(var6.hasNext()) {
             Entity entity = (Entity)var6.next();
-            if (entity instanceof ServerPlayer) {
-                ServerPlayer serverPlayer = (ServerPlayer)entity;
+            if (entity instanceof ServerPlayer serverPlayer) {
                 setSlots(entity, list, i, j, list2);
                 serverPlayer.containerMenu.broadcastChanges();
             } else {
@@ -335,12 +334,12 @@ public class LootCommand {
     }
 
     @FunctionalInterface
-    interface DropConsumer {
+    private interface DropConsumer {
         int accept(CommandContext<CommandSourceStack> var1, List<ItemStack> var2, Callback var3) throws CommandSyntaxException;
     }
 
     @FunctionalInterface
-    interface Callback {
+    private interface Callback {
         void accept(List<ItemStack> var1) throws CommandSyntaxException;
     }
 }

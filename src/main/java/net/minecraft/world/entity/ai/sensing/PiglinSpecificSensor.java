@@ -52,8 +52,7 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
             while(true) {
                 while(var15.hasNext()) {
                     LivingEntity livingEntity2 = (LivingEntity)var15.next();
-                    if (livingEntity2 instanceof Hoglin) {
-                        Hoglin hoglin = (Hoglin)livingEntity2;
+                    if (livingEntity2 instanceof Hoglin hoglin) {
                         if (hoglin.isBaby() && !optional3.isPresent()) {
                             optional3 = Optional.of(hoglin);
                         } else if (hoglin.isAdult()) {

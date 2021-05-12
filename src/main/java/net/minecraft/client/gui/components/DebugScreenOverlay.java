@@ -56,6 +56,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.ChunkStatus;
@@ -126,13 +127,14 @@ public class DebugScreenOverlay extends GuiComponent {
         List<String> list = this.getGameInformation();
         list.add("");
         boolean bl = this.minecraft.getSingleplayerServer() != null;
-        list.add("Debug: Pie [shift]: " + (this.minecraft.options.renderDebugCharts ? "visible" : "hidden") + (bl ? " FPS + TPS" : " FPS") + " [alt]: " + (this.minecraft.options.renderFpsChart ? "visible" : "hidden"));
+        String var10001 = this.minecraft.options.renderDebugCharts ? "visible" : "hidden";
+        list.add("Debug: Pie [shift]: " + var10001 + (bl ? " FPS + TPS" : " FPS") + " [alt]: " + (this.minecraft.options.renderFpsChart ? "visible" : "hidden"));
         list.add("For help: press F3 + Q");
 
         for(int i = 0; i < list.size(); ++i) {
             String string = (String)list.get(i);
             if (!Strings.isNullOrEmpty(string)) {
-                this.font.getClass();
+                Objects.requireNonNull(this.font);
                 int j = 9;
                 int k = this.font.width(string);
                 int l = true;
@@ -150,7 +152,7 @@ public class DebugScreenOverlay extends GuiComponent {
         for(int i = 0; i < list.size(); ++i) {
             String string = (String)list.get(i);
             if (!Strings.isNullOrEmpty(string)) {
-                this.font.getClass();
+                Objects.requireNonNull(this.font);
                 int j = 9;
                 int k = this.font.width(string);
                 int l = this.minecraft.getWindow().getGuiScaledWidth() - 2 - k;
@@ -175,8 +177,22 @@ public class DebugScreenOverlay extends GuiComponent {
         }
 
         BlockPos blockPos = this.minecraft.getCameraEntity().blockPosition();
+        String[] var10000;
+        String var10003;
         if (this.minecraft.showOnlyReducedInfo()) {
-            return Lists.newArrayList((Object[])("Minecraft " + SharedConstants.getCurrentVersion().getName() + " (" + this.minecraft.getLaunchedVersion() + "/" + ClientBrandRetriever.getClientModName() + ")", this.minecraft.fpsString, string2, this.minecraft.levelRenderer.getChunkStatistics(), this.minecraft.levelRenderer.getEntityStatistics(), "P: " + this.minecraft.particleEngine.countParticles() + ". T: " + this.minecraft.level.getEntityCount(), this.minecraft.level.gatherChunkSourceStats(), "", String.format("Chunk-relative: %d %d %d", blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15)));
+            var10000 = new String[9];
+            var10003 = SharedConstants.getCurrentVersion().getName();
+            var10000[0] = "Minecraft " + var10003 + " (" + this.minecraft.getLaunchedVersion() + "/" + ClientBrandRetriever.getClientModName() + ")";
+            var10000[1] = this.minecraft.fpsString;
+            var10000[2] = string2;
+            var10000[3] = this.minecraft.levelRenderer.getChunkStatistics();
+            var10000[4] = this.minecraft.levelRenderer.getEntityStatistics();
+            var10003 = this.minecraft.particleEngine.countParticles();
+            var10000[5] = "P: " + var10003 + ". T: " + this.minecraft.level.getEntityCount();
+            var10000[6] = this.minecraft.level.gatherChunkSourceStats();
+            var10000[7] = "";
+            var10000[8] = String.format("Chunk-relative: %d %d %d", blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15);
+            return Lists.newArrayList((Object[])var10000);
         } else {
             Entity entity = this.minecraft.getCameraEntity();
             Direction direction = entity.getDirection();
@@ -206,13 +222,24 @@ public class DebugScreenOverlay extends GuiComponent {
 
             Level level = this.getLevel();
             LongSet longSet = level instanceof ServerLevel ? ((ServerLevel)level).getForcedChunks() : LongSets.EMPTY_SET;
-            List<String> list = Lists.newArrayList((Object[])("Minecraft " + SharedConstants.getCurrentVersion().getName() + " (" + this.minecraft.getLaunchedVersion() + "/" + ClientBrandRetriever.getClientModName() + ("release".equalsIgnoreCase(this.minecraft.getVersionType()) ? "" : "/" + this.minecraft.getVersionType()) + ")", this.minecraft.fpsString, string2, this.minecraft.levelRenderer.getChunkStatistics(), this.minecraft.levelRenderer.getEntityStatistics(), "P: " + this.minecraft.particleEngine.countParticles() + ". T: " + this.minecraft.level.getEntityCount(), this.minecraft.level.gatherChunkSourceStats()));
+            var10000 = new String[7];
+            var10003 = SharedConstants.getCurrentVersion().getName();
+            var10000[0] = "Minecraft " + var10003 + " (" + this.minecraft.getLaunchedVersion() + "/" + ClientBrandRetriever.getClientModName() + ("release".equalsIgnoreCase(this.minecraft.getVersionType()) ? "" : "/" + this.minecraft.getVersionType()) + ")";
+            var10000[1] = this.minecraft.fpsString;
+            var10000[2] = string2;
+            var10000[3] = this.minecraft.levelRenderer.getChunkStatistics();
+            var10000[4] = this.minecraft.levelRenderer.getEntityStatistics();
+            var10003 = this.minecraft.particleEngine.countParticles();
+            var10000[5] = "P: " + var10003 + ". T: " + this.minecraft.level.getEntityCount();
+            var10000[6] = this.minecraft.level.gatherChunkSourceStats();
+            List<String> list = Lists.newArrayList((Object[])var10000);
             String string8 = this.getServerChunkStats();
             if (string8 != null) {
                 list.add(string8);
             }
 
-            list.add(this.minecraft.level.dimension().location() + " FC: " + ((LongSet)longSet).size());
+            ResourceLocation var10001 = this.minecraft.level.dimension().location();
+            list.add("" + var10001 + " FC: " + ((LongSet)longSet).size());
             list.add("");
             list.add(String.format(Locale.ROOT, "XYZ: %.3f / %.5f / %.3f", this.minecraft.getCameraEntity().getX(), this.minecraft.getCameraEntity().getY(), this.minecraft.getCameraEntity().getZ()));
             list.add(String.format("Block: %d %d %d", blockPos.getX(), blockPos.getY(), blockPos.getZ()));
@@ -260,7 +287,9 @@ public class DebugScreenOverlay extends GuiComponent {
 
                 list.add(stringBuilder.toString());
                 if (blockPos.getY() >= this.minecraft.level.getMinBuildHeight() && blockPos.getY() < this.minecraft.level.getMaxBuildHeight()) {
-                    list.add("Biome: " + this.minecraft.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getKey(this.minecraft.level.getBiome(blockPos)));
+                    Registry var27 = this.minecraft.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
+                    Biome var10002 = this.minecraft.level.getBiome(blockPos);
+                    list.add("Biome: " + var27.getKey(var10002));
                     long l = 0L;
                     float h = 0.0F;
                     if (levelChunk2 != null) {
@@ -280,7 +309,8 @@ public class DebugScreenOverlay extends GuiComponent {
                     Object2IntMap<MobCategory> object2IntMap = spawnState.getMobCategoryCounts();
                     int m = spawnState.getSpawnableChunkCount();
                     list.add("SC: " + m + ", " + (String)Stream.of(MobCategory.values()).map((mobCategory) -> {
-                        return Character.toUpperCase(mobCategory.getName().charAt(0)) + ": " + object2IntMap.getInt(mobCategory);
+                        char var10000 = Character.toUpperCase(mobCategory.getName().charAt(0));
+                        return "" + var10000 + ": " + object2IntMap.getInt(mobCategory);
                     }).collect(Collectors.joining(", ")));
                 } else {
                     list.add("SC: N/A");
@@ -292,7 +322,8 @@ public class DebugScreenOverlay extends GuiComponent {
                 list.add("Shader: " + postChain.getName());
             }
 
-            list.add(this.minecraft.getSoundManager().getDebugString() + String.format(" (Mood %d%%)", Math.round(this.minecraft.player.getCurrentMood() * 100.0F)));
+            String var29 = this.minecraft.getSoundManager().getDebugString();
+            list.add(var29 + String.format(" (Mood %d%%)", Math.round(this.minecraft.player.getCurrentMood() * 100.0F)));
             return list;
         }
     }
@@ -358,12 +389,14 @@ public class DebugScreenOverlay extends GuiComponent {
             UnmodifiableIterator var12;
             Map.Entry entry2;
             Iterator var16;
+            ChatFormatting var10001;
             ResourceLocation resourceLocation2;
             if (this.block.getType() == HitResult.Type.BLOCK) {
                 blockPos2 = ((BlockHitResult)this.block).getBlockPos();
                 BlockState blockState = this.minecraft.level.getBlockState(blockPos2);
                 list.add("");
-                list.add(ChatFormatting.UNDERLINE + "Targeted Block: " + blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ());
+                var10001 = ChatFormatting.UNDERLINE;
+                list.add("" + var10001 + "Targeted Block: " + blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ());
                 list.add(String.valueOf(Registry.BLOCK.getKey(blockState.getBlock())));
                 var12 = blockState.getValues().entrySet().iterator();
 
@@ -384,7 +417,8 @@ public class DebugScreenOverlay extends GuiComponent {
                 blockPos2 = ((BlockHitResult)this.liquid).getBlockPos();
                 FluidState fluidState = this.minecraft.level.getFluidState(blockPos2);
                 list.add("");
-                list.add(ChatFormatting.UNDERLINE + "Targeted Fluid: " + blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ());
+                var10001 = ChatFormatting.UNDERLINE;
+                list.add("" + var10001 + "Targeted Fluid: " + blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ());
                 list.add(String.valueOf(Registry.FLUID.getKey(fluidState.getType())));
                 var12 = fluidState.getValues().entrySet().iterator();
 
@@ -422,7 +456,8 @@ public class DebugScreenOverlay extends GuiComponent {
             string = ChatFormatting.RED + string;
         }
 
-        return property.getName() + ": " + string;
+        String var10000 = property.getName();
+        return var10000 + ": " + string;
     }
 
     private void drawChart(PoseStack poseStack, FrameTimer frameTimer, int i, int j, boolean bl) {
@@ -494,23 +529,23 @@ public class DebugScreenOverlay extends GuiComponent {
             this.hLine(poseStack, i, i + p - 1, v - 1 - (int)(1800.0 / (double)this.minecraft.options.framerateLimit), -16711681);
         }
 
-        String string = r + " ms min";
+        String string = "" + r + " ms min";
         String string2 = q / (long)p + " ms avg";
-        String string3 = s + " ms max";
+        String string3 = "" + s + " ms max";
         Font var10000 = this.font;
         float var10003 = (float)(i + 2);
         int var10004 = v - 60;
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         var10000.drawShadow(poseStack, string, var10003, (float)(var10004 - 9), 14737632);
         var10000 = this.font;
         var10003 = (float)(i + p / 2 - this.font.width(string2) / 2);
         var10004 = v - 60;
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         var10000.drawShadow(poseStack, string2, var10003, (float)(var10004 - 9), 14737632);
         var10000 = this.font;
         var10003 = (float)(i + p - this.font.width(string3));
         var10004 = v - 60;
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         var10000.drawShadow(poseStack, string3, var10003, (float)(var10004 - 9), 14737632);
         RenderSystem.enableDepthTest();
     }

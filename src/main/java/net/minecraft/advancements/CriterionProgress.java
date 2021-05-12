@@ -30,7 +30,8 @@ public class CriterionProgress {
     }
 
     public String toString() {
-        return "CriterionProgress{obtained=" + (this.obtained == null ? "false" : this.obtained) + '}';
+        Object var10000 = this.obtained == null ? "false" : this.obtained;
+        return "CriterionProgress{obtained=" + var10000 + "}";
     }
 
     public void serializeToNetwork(FriendlyByteBuf friendlyByteBuf) {

@@ -95,10 +95,10 @@ public class MultiVariant implements UnbakedModel {
 
                 while(var6.hasNext()) {
                     JsonElement jsonElement2 = (JsonElement)var6.next();
-                    list.add(jsonDeserializationContext.deserialize(jsonElement2, Variant.class));
+                    list.add((Variant)jsonDeserializationContext.deserialize(jsonElement2, Variant.class));
                 }
             } else {
-                list.add(jsonDeserializationContext.deserialize(jsonElement, Variant.class));
+                list.add((Variant)jsonDeserializationContext.deserialize(jsonElement, Variant.class));
             }
 
             return new MultiVariant(list);

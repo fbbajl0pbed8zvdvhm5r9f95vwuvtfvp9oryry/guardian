@@ -29,7 +29,8 @@ public class PktUtils {
     }
 
     public static String toHexString(byte b) {
-        return "" + HEX_CHAR[(b & 240) >>> 4] + HEX_CHAR[b & 15];
+        char var10000 = HEX_CHAR[(b & 240) >>> 4];
+        return "" + var10000 + HEX_CHAR[b & 15];
     }
 }
 

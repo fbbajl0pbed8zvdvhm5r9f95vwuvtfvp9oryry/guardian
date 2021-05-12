@@ -79,7 +79,7 @@ public class GossipContainer {
             for(int l = 0; l < i; ++l) {
                 int m = random.nextInt(j);
                 int n = Arrays.binarySearch(is, m);
-                set.add(list.get(n < 0 ? -n - 1 : n));
+                set.add((GossipEntry)list.get(n < 0 ? -n - 1 : n));
             }
 
             return set;
@@ -178,15 +178,11 @@ public class GossipContainer {
     }
 
     static class EntityGossips {
-        private final Object2IntMap<GossipType> entries;
-
-        private EntityGossips() {
-            this.entries = new Object2IntOpenHashMap();
-        }
+        final Object2IntMap<GossipType> entries = new Object2IntOpenHashMap();
 
         public int weightedValue(Predicate<GossipType> predicate) {
             return this.entries.object2IntEntrySet().stream().filter((entry) -> {
-                return predicate.test(entry.getKey());
+                return predicate.test((GossipType)entry.getKey());
             }).mapToInt((entry) -> {
                 return entry.getIntValue() * ((GossipType)entry.getKey()).weight;
             }).sum();
@@ -234,7 +230,7 @@ public class GossipContainer {
         }
     }
 
-    static class GossipEntry {
+    private static class GossipEntry {
         public static final String TAG_TARGET = "Target";
         public static final String TAG_TYPE = "Type";
         public static final String TAG_VALUE = "Value";
@@ -253,7 +249,7 @@ public class GossipContainer {
         }
 
         public String toString() {
-            return "GossipEntry{target=" + this.target + ", type=" + this.type + ", value=" + this.value + '}';
+            return "GossipEntry{target=" + this.target + ", type=" + this.type + ", value=" + this.value + "}";
         }
 
         public <T> Dynamic<T> store(DynamicOps<T> dynamicOps) {

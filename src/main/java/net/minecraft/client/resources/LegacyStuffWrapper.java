@@ -13,52 +13,45 @@ public class LegacyStuffWrapper {
     @Deprecated
     public static int[] getPixels(ResourceManager resourceManager, ResourceLocation resourceLocation) throws IOException {
         Resource resource = resourceManager.getResource(resourceLocation);
-        Throwable var3 = null;
 
-        Object var6;
+        int[] var4;
         try {
             NativeImage nativeImage = NativeImage.read(resource.getInputStream());
-            Throwable var5 = null;
 
             try {
-                var6 = nativeImage.makePixelArray();
-            } catch (Throwable var29) {
-                var6 = var29;
-                var5 = var29;
-                throw var29;
-            } finally {
+                var4 = nativeImage.makePixelArray();
+            } catch (Throwable var8) {
                 if (nativeImage != null) {
-                    if (var5 != null) {
-                        try {
-                            nativeImage.close();
-                        } catch (Throwable var28) {
-                            var5.addSuppressed(var28);
-                        }
-                    } else {
-                        nativeImage.close();
-                    }
-                }
-
-            }
-        } catch (Throwable var31) {
-            var3 = var31;
-            throw var31;
-        } finally {
-            if (resource != null) {
-                if (var3 != null) {
                     try {
-                        resource.close();
-                    } catch (Throwable var27) {
-                        var3.addSuppressed(var27);
+                        nativeImage.close();
+                    } catch (Throwable var7) {
+                        var8.addSuppressed(var7);
                     }
-                } else {
+                }
+
+                throw var8;
+            }
+
+            if (nativeImage != null) {
+                nativeImage.close();
+            }
+        } catch (Throwable var9) {
+            if (resource != null) {
+                try {
                     resource.close();
+                } catch (Throwable var6) {
+                    var9.addSuppressed(var6);
                 }
             }
 
+            throw var9;
         }
 
-        return (int[])var6;
+        if (resource != null) {
+            resource.close();
+        }
+
+        return var4;
     }
 }
 

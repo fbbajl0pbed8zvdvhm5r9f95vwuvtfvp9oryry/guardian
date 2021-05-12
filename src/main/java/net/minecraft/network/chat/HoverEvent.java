@@ -25,7 +25,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class HoverEvent {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private final Action<?> action;
     private final Object value;
 
@@ -55,7 +55,7 @@ public class HoverEvent {
     }
 
     public String toString() {
-        return "HoverEvent{action=" + this.action + ", value='" + this.value + '\'' + '}';
+        return "HoverEvent{action=" + this.action + ", value='" + this.value + "'}";
     }
 
     public int hashCode() {
@@ -94,13 +94,7 @@ public class HoverEvent {
 
     public static class Action<T> {
         public static final Action<Component> SHOW_TEXT = new Action("show_text", true, Component.Serializer::fromJson, Component.Serializer::toJsonTree, Function.identity());
-        public static final Action<ItemStackInfo> SHOW_ITEM = new Action("show_item", true, (jsonElement) -> {
-            return HoverEvent.ItemStackInfo.create(jsonElement);
-        }, (object) -> {
-            return ((ItemStackInfo)object).serialize();
-        }, (component) -> {
-            return HoverEvent.ItemStackInfo.create(component);
-        });
+        public static final Action<ItemStackInfo> SHOW_ITEM = new Action("show_item", true, ItemStackInfo::create, ItemStackInfo::serialize, ItemStackInfo::create);
         public static final Action<EntityTooltipInfo> SHOW_ENTITY = new Action("show_entity", true, EntityTooltipInfo::create, EntityTooltipInfo::serialize, EntityTooltipInfo::create);
         private static final Map<String, Action<?>> LOOKUP;
         private final String name;
@@ -130,7 +124,7 @@ public class HoverEvent {
             return (Action)LOOKUP.get(string);
         }
 
-        private T cast(Object object) {
+        T cast(Object object) {
             return object;
         }
 

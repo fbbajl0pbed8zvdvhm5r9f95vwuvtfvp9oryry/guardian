@@ -52,7 +52,7 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
             this.additionsSettings = biome.getAmbientAdditions();
             this.loopSounds.values().forEach(LoopSoundInstance::fadeOut);
             biome.getAmbientLoop().ifPresent((soundEvent) -> {
-                LoopSoundInstance var10000 = (LoopSoundInstance)this.loopSounds.compute(biome, (biomex, loopSoundInstance) -> {
+                this.loopSounds.compute(biome, (biomex, loopSoundInstance) -> {
                     if (loopSoundInstance == null) {
                         loopSoundInstance = new LoopSoundInstance(soundEvent);
                         this.soundManager.play(loopSoundInstance);

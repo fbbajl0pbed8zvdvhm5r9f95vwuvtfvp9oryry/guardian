@@ -9,6 +9,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import java.util.Objects;
 import java.util.stream.Stream;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
@@ -27,7 +28,7 @@ public class ItemLoreFix extends DataFix {
                     return dynamic.update("display", (dynamicx) -> {
                         return dynamicx.update("Lore", (dynamic) -> {
                             DataResult var10000 = dynamic.asStreamOpt().map(ItemLoreFix::fixLoreList);
-                            dynamic.getClass();
+                            Objects.requireNonNull(dynamic);
                             return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createList).result(), dynamic);
                         });
                     });
@@ -39,7 +40,7 @@ public class ItemLoreFix extends DataFix {
     private static <T> Stream<Dynamic<T>> fixLoreList(Stream<Dynamic<T>> stream) {
         return stream.map((dynamic) -> {
             DataResult var10000 = dynamic.asString().map(ItemLoreFix::fixLoreEntry);
-            dynamic.getClass();
+            Objects.requireNonNull(dynamic);
             return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createString).result(), dynamic);
         });
     }

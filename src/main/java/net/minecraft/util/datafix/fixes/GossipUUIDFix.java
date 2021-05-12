@@ -5,6 +5,7 @@ import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
+import java.util.Objects;
 import java.util.Optional;
 
 public class GossipUUIDFix extends NamedEntityFix {
@@ -20,7 +21,7 @@ public class GossipUUIDFix extends NamedEntityFix {
                         return (Dynamic)AbstractUUIDFix.replaceUUIDLeastMost(dynamic, "Target", "Target").orElse(dynamic);
                     });
                 });
-                dynamicx.getClass();
+                Objects.requireNonNull(dynamicx);
                 return (Dynamic)DataFixUtils.orElse(var10000.map(dynamicx::createList), dynamicx);
             });
         });

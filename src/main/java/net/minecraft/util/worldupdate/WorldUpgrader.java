@@ -217,7 +217,6 @@ public class WorldUpgrader {
 
                     try {
                         RegionFile regionFile = new RegionFile(file3, file2, true);
-                        Throwable var14 = null;
 
                         try {
                             for(int k = 0; k < 32; ++k) {
@@ -228,24 +227,18 @@ public class WorldUpgrader {
                                     }
                                 }
                             }
-                        } catch (Throwable var26) {
-                            var14 = var26;
-                            throw var26;
-                        } finally {
-                            if (regionFile != null) {
-                                if (var14 != null) {
-                                    try {
-                                        regionFile.close();
-                                    } catch (Throwable var25) {
-                                        var14.addSuppressed(var25);
-                                    }
-                                } else {
-                                    regionFile.close();
-                                }
+                        } catch (Throwable var18) {
+                            try {
+                                regionFile.close();
+                            } catch (Throwable var17) {
+                                var18.addSuppressed(var17);
                             }
 
+                            throw var18;
                         }
-                    } catch (Throwable var28) {
+
+                        regionFile.close();
+                    } catch (Throwable var19) {
                     }
                 }
             }

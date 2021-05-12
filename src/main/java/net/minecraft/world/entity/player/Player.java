@@ -822,8 +822,8 @@ public abstract class Player extends LivingEntity {
 
     }
 
-    public boolean canBeTargeted() {
-        return !this.getAbilities().invulnerable && super.canBeTargeted();
+    public boolean canBeSeenAsEnemy() {
+        return !this.getAbilities().invulnerable && super.canBeSeenAsEnemy();
     }
 
     public boolean canHarmPlayer(Player player) {

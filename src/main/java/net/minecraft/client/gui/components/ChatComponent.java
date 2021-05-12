@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Deque;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -106,7 +107,7 @@ public class ChatComponent extends GuiComponent {
                 }
 
                 if (bl) {
-                    this.minecraft.font.getClass();
+                    Objects.requireNonNull(this.minecraft.font);
                     int w = 9;
                     x = k * w;
                     y = m * w;
@@ -257,9 +258,9 @@ public class ChatComponent extends GuiComponent {
             if (!(f < 0.0) && !(g < 0.0)) {
                 int i = Math.min(this.getLinesPerPage(), this.trimmedMessages.size());
                 if (f <= (double)Mth.floor((double)this.getWidth() / this.getScale())) {
-                    this.minecraft.font.getClass();
+                    Objects.requireNonNull(this.minecraft.font);
                     if (g < (double)(9 * i + i)) {
-                        this.minecraft.font.getClass();
+                        Objects.requireNonNull(this.minecraft.font);
                         int j = (int)(g / 9.0 + (double)this.chatScrollbarPos);
                         if (j >= 0 && j < this.trimmedMessages.size()) {
                             GuiMessage<FormattedCharSequence> guiMessage = (GuiMessage)this.trimmedMessages.get(j);

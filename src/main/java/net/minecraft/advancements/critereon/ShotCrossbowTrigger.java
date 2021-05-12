@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
 public class ShotCrossbowTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("shot_crossbow");
+    static final ResourceLocation ID = new ResourceLocation("shot_crossbow");
 
     public ResourceLocation getId() {
         return ID;

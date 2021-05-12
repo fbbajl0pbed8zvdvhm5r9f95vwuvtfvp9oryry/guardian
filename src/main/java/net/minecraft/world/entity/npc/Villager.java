@@ -11,6 +11,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiPredicate;
@@ -430,7 +431,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         super.addAdditionalSaveData(compoundTag);
         DataResult var10000 = VillagerData.CODEC.encodeStart(NbtOps.INSTANCE, this.getVillagerData());
         Logger var10001 = LOGGER;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
             compoundTag.put("VillagerData", tag);
         });
@@ -451,7 +452,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         if (compoundTag.contains("VillagerData", 10)) {
             DataResult<VillagerData> dataResult = VillagerData.CODEC.parse(new Dynamic(NbtOps.INSTANCE, compoundTag.get("VillagerData")));
             Logger var10001 = LOGGER;
-            var10001.getClass();
+            Objects.requireNonNull(var10001);
             dataResult.resultOrPartial(var10001::error).ifPresent(this::setVillagerData);
         }
 
@@ -601,7 +602,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
                     PoiManager poiManager = serverLevel.getPoiManager();
                     Optional<PoiType> optional = poiManager.getType(globalPos.pos());
                     BiPredicate<Villager, PoiType> biPredicate = (BiPredicate)POI_MEMORIES.get(memoryModuleType);
-                    if (optional.isPresent() && biPredicate.test(this, optional.get())) {
+                    if (optional.isPresent() && biPredicate.test(this, (PoiType)optional.get())) {
                         poiManager.release(globalPos.pos());
                         DebugPackets.sendPoiTicketCountPacket(serverLevel, globalPos.pos());
                     }
@@ -672,7 +673,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     protected Component getTypeName() {
-        return new TranslatableComponent(this.getType().getDescriptionId() + '.' + Registry.VILLAGER_PROFESSION.getKey(this.getVillagerData().getProfession()).getPath());
+        String var10002 = this.getType().getDescriptionId();
+        return new TranslatableComponent(var10002 + "." + Registry.VILLAGER_PROFESSION.getKey(this.getVillagerData().getProfession()).getPath());
     }
 
     public void handleEntityEvent(byte b) {

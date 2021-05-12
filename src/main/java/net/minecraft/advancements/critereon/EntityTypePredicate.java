@@ -7,9 +7,11 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
 import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.SerializationTags;
 import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagContainer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.EntityType;
 
@@ -58,7 +60,7 @@ public abstract class EntityTypePredicate {
         return new TagPredicate(tag);
     }
 
-    static class TagPredicate extends EntityTypePredicate {
+    private static class TagPredicate extends EntityTypePredicate {
         private final Tag<EntityType<?>> tag;
 
         public TagPredicate(Tag<EntityType<?>> tag) {
@@ -70,13 +72,16 @@ public abstract class EntityTypePredicate {
         }
 
         public JsonElement serializeToJson() {
-            return new JsonPrimitive("#" + SerializationTags.getInstance().getIdOrThrow(Registry.ENTITY_TYPE_REGISTRY, this.tag, () -> {
+            TagContainer var10002 = SerializationTags.getInstance();
+            ResourceKey var10003 = Registry.ENTITY_TYPE_REGISTRY;
+            Tag var10004 = this.tag;
+            return new JsonPrimitive("#" + var10002.getIdOrThrow(var10003, var10004, () -> {
                 return new IllegalStateException("Unknown entity type tag");
             }));
         }
     }
 
-    static class TypePredicate extends EntityTypePredicate {
+    private static class TypePredicate extends EntityTypePredicate {
         private final EntityType<?> type;
 
         public TypePredicate(EntityType<?> entityType) {

@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -90,7 +91,7 @@ public class DeathScreen extends Screen {
 
         drawCenteredString(poseStack, this.font, this.deathScore, this.width / 2, 100, 16777215);
         if (this.causeOfDeath != null && j > 85) {
-            this.font.getClass();
+            Objects.requireNonNull(this.font);
             if (j < 85 + 9) {
                 Style style = this.getClickedComponentStyleAt(i);
                 this.renderComponentHoverEffect(poseStack, style, i, j);
@@ -114,7 +115,7 @@ public class DeathScreen extends Screen {
 
     public boolean mouseClicked(double d, double e, int i) {
         if (this.causeOfDeath != null && e > 85.0) {
-            this.font.getClass();
+            Objects.requireNonNull(this.font);
             if (e < (double)(85 + 9)) {
                 Style style = this.getClickedComponentStyleAt((int)d);
                 if (style != null && style.getClickEvent() != null && style.getClickEvent().getAction() == ClickEvent.Action.OPEN_URL) {

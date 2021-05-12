@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -63,7 +64,7 @@ public interface MultiLineLabel {
     static MultiLineLabel createFixed(final Font font, final List<TextWithWidth> list) {
         return list.isEmpty() ? EMPTY : new MultiLineLabel() {
             public int renderCentered(PoseStack poseStack, int i, int j) {
-                font.getClass();
+                Objects.requireNonNull(font);
                 return this.renderCentered(poseStack, i, j, 9, 16777215);
             }
 
@@ -118,10 +119,10 @@ public interface MultiLineLabel {
 
     @Environment(EnvType.CLIENT)
     public static class TextWithWidth {
-        private final FormattedCharSequence text;
-        private final int width;
+        final FormattedCharSequence text;
+        final int width;
 
-        private TextWithWidth(FormattedCharSequence formattedCharSequence, int i) {
+        TextWithWidth(FormattedCharSequence formattedCharSequence, int i) {
             this.text = formattedCharSequence;
             this.width = i;
         }

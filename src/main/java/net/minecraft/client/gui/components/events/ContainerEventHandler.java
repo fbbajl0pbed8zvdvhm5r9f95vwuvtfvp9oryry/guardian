@@ -3,6 +3,7 @@ package net.minecraft.client.gui.components.events;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -114,8 +115,26 @@ public interface ContainerEventHandler extends GuiEventListener {
             }
 
             ListIterator<? extends GuiEventListener> listIterator = list.listIterator(l);
-            BooleanSupplier booleanSupplier = bl ? listIterator::hasNext : listIterator::hasPrevious;
-            Supplier<? extends GuiEventListener> supplier = bl ? listIterator::next : listIterator::previous;
+            BooleanSupplier var10000;
+            if (bl) {
+                Objects.requireNonNull(listIterator);
+                var10000 = listIterator::hasNext;
+            } else {
+                Objects.requireNonNull(listIterator);
+                var10000 = listIterator::hasPrevious;
+            }
+
+            BooleanSupplier booleanSupplier = var10000;
+            Supplier var11;
+            if (bl) {
+                Objects.requireNonNull(listIterator);
+                var11 = listIterator::next;
+            } else {
+                Objects.requireNonNull(listIterator);
+                var11 = listIterator::previous;
+            }
+
+            Supplier<? extends GuiEventListener> supplier = var11;
 
             GuiEventListener guiEventListener2;
             do {

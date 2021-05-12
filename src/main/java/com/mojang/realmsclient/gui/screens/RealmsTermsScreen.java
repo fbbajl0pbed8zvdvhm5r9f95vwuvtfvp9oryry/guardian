@@ -6,6 +6,7 @@ import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.util.task.GetServerDetailsTask;
+import java.util.Objects;
 import java.util.concurrent.locks.ReentrantLock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -86,7 +87,8 @@ public class RealmsTermsScreen extends RealmsScreen {
     }
 
     public String getNarrationMessage() {
-        return super.getNarrationMessage() + ". " + TERMS_STATIC_TEXT.getString() + " " + TERMS_LINK_TEXT.getString();
+        String var10000 = super.getNarrationMessage();
+        return var10000 + ". " + TERMS_STATIC_TEXT.getString() + " " + TERMS_LINK_TEXT.getString();
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
@@ -98,7 +100,7 @@ public class RealmsTermsScreen extends RealmsScreen {
         int m = row(5);
         int n = l + this.font.width((FormattedText)TERMS_LINK_TEXT) + 1;
         int var10000 = m + 1;
-        this.font.getClass();
+        Objects.requireNonNull(this.font);
         int o = var10000 + 9;
         this.onLink = l <= i && i <= n && m <= j && j <= o;
         this.font.draw(poseStack, TERMS_LINK_TEXT, (float)(this.width / 2 - 120 + k), (float)row(5), this.onLink ? 7107012 : 3368635);

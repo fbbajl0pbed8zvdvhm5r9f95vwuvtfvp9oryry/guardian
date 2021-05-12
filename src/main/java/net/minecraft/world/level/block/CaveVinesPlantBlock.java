@@ -27,7 +27,7 @@ public class CaveVinesPlantBlock extends GrowingPlantBodyBlock implements Boneme
     }
 
     protected BlockState updateHeadAfterConvertedFromBody(BlockState blockState, BlockState blockState2) {
-        return (BlockState)blockState2.setValue(BERRIES, blockState.getValue(BERRIES));
+        return (BlockState)blockState2.setValue(BERRIES, (Boolean)blockState.getValue(BERRIES));
     }
 
     public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {

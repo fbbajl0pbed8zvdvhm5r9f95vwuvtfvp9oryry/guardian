@@ -1,5 +1,6 @@
 package net.minecraft.world.phys.shapes;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -38,9 +39,8 @@ public class EntityCollisionContext implements CollisionContext {
         ItemStack var10003 = entity instanceof LivingEntity ? ((LivingEntity)entity).getItemBySlot(EquipmentSlot.FEET) : ItemStack.EMPTY;
         ItemStack var10004 = entity instanceof LivingEntity ? ((LivingEntity)entity).getMainHandItem() : ItemStack.EMPTY;
         Predicate var2;
-        if (entity instanceof LivingEntity) {
-            LivingEntity var10005 = (LivingEntity)entity;
-            ((LivingEntity)entity).getClass();
+        if (entity instanceof LivingEntity var10005) {
+            Objects.requireNonNull((LivingEntity)entity);
             var2 = var10005::canStandOnFluid;
         } else {
             var2 = (fluid) -> {

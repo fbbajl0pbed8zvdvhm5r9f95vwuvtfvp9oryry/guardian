@@ -22,6 +22,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Stream;
@@ -230,7 +231,9 @@ public class RealmsUploadScreen extends RealmsScreen {
             }
 
             if (this.errorMessage != null) {
-                Stream.of(this.errorMessage).map(Component::getString).forEach(list::add);
+                Stream var10000 = Stream.of(this.errorMessage).map(Component::getString);
+                Objects.requireNonNull(list);
+                var10000.forEach(list::add);
             }
 
             NarrationHelper.now(String.join(System.lineSeparator(), list));
@@ -246,53 +249,62 @@ public class RealmsUploadScreen extends RealmsScreen {
             long l = this.worldId;
 
             try {
-                if (!UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
-                    this.status = new TranslatableComponent("mco.upload.close.failure");
-                    return;
-                }
+                if (UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
+                    UploadInfo uploadInfo = null;
 
-                UploadInfo uploadInfo = null;
+                    for(int i = 0; i < 20; ++i) {
+                        try {
+                            if (this.cancelled) {
+                                this.uploadCancelled();
+                                return;
+                            }
 
-                for(int i = 0; i < 20; ++i) {
-                    try {
-                        if (this.cancelled) {
-                            this.uploadCancelled();
+                            uploadInfo = realmsClient.requestUploadInfo(l, UploadTokenCache.get(l));
+                            if (uploadInfo != null) {
+                                break;
+                            }
+                        } catch (RetryCallException var20) {
+                            Thread.sleep((long)(var20.delaySeconds * 1000));
+                        }
+                    }
+
+                    if (uploadInfo == null) {
+                        this.status = new TranslatableComponent("mco.upload.close.failure");
+                        return;
+                    }
+
+                    UploadTokenCache.put(l, uploadInfo.getToken());
+                    if (!uploadInfo.isWorldClosed()) {
+                        this.status = new TranslatableComponent("mco.upload.close.failure");
+                        return;
+                    }
+
+                    if (this.cancelled) {
+                        this.uploadCancelled();
+                        return;
+                    }
+
+                    File file2 = new File(this.minecraft.gameDirectory.getAbsolutePath(), "saves");
+                    file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
+                    if (this.cancelled) {
+                        this.uploadCancelled();
+                        return;
+                    }
+
+                    if (!this.verify(file)) {
+                        long m = file.length();
+                        Unit unit = Unit.getLargest(m);
+                        Unit unit2 = Unit.getLargest(5368709120L);
+                        if (Unit.humanReadable(m, unit).equals(Unit.humanReadable(5368709120L, unit2)) && unit != Unit.B) {
+                            Unit unit3 = Unit.values()[unit.ordinal() - 1];
+                            this.setErrorMessage(new TranslatableComponent("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}), new TranslatableComponent("mco.upload.size.failure.line2", new Object[]{Unit.humanReadable(m, unit3), Unit.humanReadable(5368709120L, unit3)}));
                             return;
                         }
 
-                        uploadInfo = realmsClient.requestUploadInfo(l, UploadTokenCache.get(l));
-                        if (uploadInfo != null) {
-                            break;
-                        }
-                    } catch (RetryCallException var20) {
-                        Thread.sleep((long)(var20.delaySeconds * 1000));
+                        this.setErrorMessage(new TranslatableComponent("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}), new TranslatableComponent("mco.upload.size.failure.line2", new Object[]{Unit.humanReadable(m, unit), Unit.humanReadable(5368709120L, unit2)}));
+                        return;
                     }
-                }
 
-                if (uploadInfo == null) {
-                    this.status = new TranslatableComponent("mco.upload.close.failure");
-                    return;
-                }
-
-                UploadTokenCache.put(l, uploadInfo.getToken());
-                if (!uploadInfo.isWorldClosed()) {
-                    this.status = new TranslatableComponent("mco.upload.close.failure");
-                    return;
-                }
-
-                if (this.cancelled) {
-                    this.uploadCancelled();
-                    return;
-                }
-
-                File file2 = new File(this.minecraft.gameDirectory.getAbsolutePath(), "saves");
-                file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
-                if (this.cancelled) {
-                    this.uploadCancelled();
-                    return;
-                }
-
-                if (this.verify(file)) {
                     this.status = new TranslatableComponent("mco.upload.uploading", new Object[]{this.selectedLevel.getLevelName()});
                     FileUpload fileUpload = new FileUpload(file, this.worldId, this.slotId, uploadInfo, this.minecraft.getUser(), SharedConstants.getCurrentVersion().getName(), this.uploadStatus);
                     fileUpload.upload((uploadResult) -> {
@@ -326,16 +338,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                     return;
                 }
 
-                long m = file.length();
-                Unit unit = Unit.getLargest(m);
-                Unit unit2 = Unit.getLargest(5368709120L);
-                if (!Unit.humanReadable(m, unit).equals(Unit.humanReadable(5368709120L, unit2)) || unit == Unit.B) {
-                    this.setErrorMessage(new TranslatableComponent("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}), new TranslatableComponent("mco.upload.size.failure.line2", new Object[]{Unit.humanReadable(m, unit), Unit.humanReadable(5368709120L, unit2)}));
-                    return;
-                }
-
-                Unit unit3 = Unit.values()[unit.ordinal() - 1];
-                this.setErrorMessage(new TranslatableComponent("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}), new TranslatableComponent("mco.upload.size.failure.line2", new Object[]{Unit.humanReadable(m, unit3), Unit.humanReadable(5368709120L, unit3)}));
+                this.status = new TranslatableComponent("mco.upload.close.failure");
             } catch (IOException var21) {
                 this.setErrorMessage(new TranslatableComponent("mco.upload.failed", new Object[]{var21.getMessage()}));
                 return;

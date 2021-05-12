@@ -30,7 +30,7 @@ public class ModelResourceLocation extends ResourceLocation {
     }
 
     public ModelResourceLocation(String string, String string2) {
-        this(decompose(string + '#' + string2));
+        this(decompose(string + "#" + string2));
     }
 
     protected static String[] decompose(String string) {
@@ -68,7 +68,8 @@ public class ModelResourceLocation extends ResourceLocation {
     }
 
     public String toString() {
-        return super.toString() + '#' + this.variant;
+        String var10000 = super.toString();
+        return var10000 + "#" + this.variant;
     }
 }
 

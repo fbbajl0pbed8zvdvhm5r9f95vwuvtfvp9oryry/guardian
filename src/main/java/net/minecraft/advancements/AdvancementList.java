@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
@@ -71,7 +72,7 @@ public class AdvancementList {
                 ResourceLocation resourceLocation = (ResourceLocation)entry2.getKey();
                 Advancement.Builder builder = (Advancement.Builder)entry2.getValue();
                 Map var10001 = this.advancements;
-                var10001.getClass();
+                Objects.requireNonNull(var10001);
                 if (builder.canBuild(var10001::get)) {
                     Advancement advancement = builder.build(resourceLocation);
                     this.advancements.put(resourceLocation, advancement);

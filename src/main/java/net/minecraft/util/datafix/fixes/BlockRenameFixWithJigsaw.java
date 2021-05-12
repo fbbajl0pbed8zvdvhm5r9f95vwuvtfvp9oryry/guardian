@@ -7,6 +7,7 @@ import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -42,7 +43,7 @@ public abstract class BlockRenameFixWithJigsaw extends BlockRenameFix {
                             String string3 = this.fixBlock(string2);
                             return string3 + string.substring(k);
                         });
-                        dynamic.getClass();
+                        Objects.requireNonNull(dynamic);
                         return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createString), dynamic2);
                     });
                 });

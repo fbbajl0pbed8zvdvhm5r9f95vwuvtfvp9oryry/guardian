@@ -3,6 +3,7 @@ package net.minecraft.world.entity.ai.sensing;
 import com.google.common.collect.ImmutableSet;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -26,15 +27,15 @@ public class NearestItemSensor extends Sensor<Mob> {
         List<ItemEntity> list = serverLevel.getEntitiesOfClass(ItemEntity.class, mob.getBoundingBox().inflate(8.0, 4.0, 8.0), (itemEntity) -> {
             return true;
         });
-        mob.getClass();
+        Objects.requireNonNull(mob);
         list.sort(Comparator.comparingDouble(mob::distanceToSqr));
         Stream var10000 = list.stream().filter((itemEntity) -> {
             return mob.wantsToPickUp(itemEntity.getItem());
         }).filter((itemEntity) -> {
             return itemEntity.closerThan(mob, 9.0);
         });
-        mob.getClass();
-        Optional<ItemEntity> optional = var10000.filter(mob::canSee).findFirst();
+        Objects.requireNonNull(mob);
+        Optional<ItemEntity> optional = var10000.filter(mob::hasLineOfSight).findFirst();
         brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, optional);
     }
 }

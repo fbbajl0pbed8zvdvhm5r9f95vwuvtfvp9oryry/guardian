@@ -122,9 +122,8 @@ public final class NativeImage implements AutoCloseable {
             throw new IllegalArgumentException("Invalid buffer");
         } else {
             MemoryStack memoryStack = MemoryStack.stackPush();
-            Throwable var3 = null;
 
-            NativeImage var8;
+            NativeImage var7;
             try {
                 IntBuffer intBuffer = memoryStack.mallocInt(1);
                 IntBuffer intBuffer2 = memoryStack.mallocInt(1);
@@ -134,26 +133,24 @@ public final class NativeImage implements AutoCloseable {
                     throw new IOException("Could not load image: " + STBImage.stbi_failure_reason());
                 }
 
-                var8 = new NativeImage(format == null ? NativeImage.Format.getStbFormat(intBuffer3.get(0)) : format, intBuffer.get(0), intBuffer2.get(0), true, MemoryUtil.memAddress(byteBuffer2));
-            } catch (Throwable var17) {
-                var3 = var17;
-                throw var17;
-            } finally {
+                var7 = new NativeImage(format == null ? NativeImage.Format.getStbFormat(intBuffer3.get(0)) : format, intBuffer.get(0), intBuffer2.get(0), true, MemoryUtil.memAddress(byteBuffer2));
+            } catch (Throwable var9) {
                 if (memoryStack != null) {
-                    if (var3 != null) {
-                        try {
-                            memoryStack.close();
-                        } catch (Throwable var16) {
-                            var3.addSuppressed(var16);
-                        }
-                    } else {
+                    try {
                         memoryStack.close();
+                    } catch (Throwable var8) {
+                        var9.addSuppressed(var8);
                     }
                 }
 
+                throw var9;
             }
 
-            return var8;
+            if (memoryStack != null) {
+                memoryStack.close();
+            }
+
+            return var7;
         }
     }
 
@@ -451,28 +448,26 @@ public final class NativeImage implements AutoCloseable {
         } else {
             this.checkAllocated();
             WritableByteChannel writableByteChannel = Files.newByteChannel(path, OPEN_OPTIONS);
-            Throwable var3 = null;
 
             try {
                 if (!this.writeToChannel(writableByteChannel)) {
-                    throw new IOException("Could not write image to the PNG file \"" + path.toAbsolutePath() + "\": " + STBImage.stbi_failure_reason());
+                    Path var10002 = path.toAbsolutePath();
+                    throw new IOException("Could not write image to the PNG file \"" + var10002 + "\": " + STBImage.stbi_failure_reason());
                 }
-            } catch (Throwable var12) {
-                var3 = var12;
-                throw var12;
-            } finally {
+            } catch (Throwable var6) {
                 if (writableByteChannel != null) {
-                    if (var3 != null) {
-                        try {
-                            writableByteChannel.close();
-                        } catch (Throwable var11) {
-                            var3.addSuppressed(var11);
-                        }
-                    } else {
+                    try {
                         writableByteChannel.close();
+                    } catch (Throwable var5) {
+                        var6.addSuppressed(var5);
                     }
                 }
 
+                throw var6;
+            }
+
+            if (writableByteChannel != null) {
+                writableByteChannel.close();
             }
 
         }
@@ -480,56 +475,44 @@ public final class NativeImage implements AutoCloseable {
 
     public byte[] asByteArray() throws IOException {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        Throwable var2 = null;
 
-        Object var5;
+        byte[] var3;
         try {
             WritableByteChannel writableByteChannel = Channels.newChannel(byteArrayOutputStream);
-            Throwable var4 = null;
 
             try {
                 if (!this.writeToChannel(writableByteChannel)) {
                     throw new IOException("Could not write image to byte array: " + STBImage.stbi_failure_reason());
                 }
 
-                var5 = byteArrayOutputStream.toByteArray();
-            } catch (Throwable var28) {
-                var5 = var28;
-                var4 = var28;
-                throw var28;
-            } finally {
+                var3 = byteArrayOutputStream.toByteArray();
+            } catch (Throwable var7) {
                 if (writableByteChannel != null) {
-                    if (var4 != null) {
-                        try {
-                            writableByteChannel.close();
-                        } catch (Throwable var27) {
-                            var4.addSuppressed(var27);
-                        }
-                    } else {
-                        writableByteChannel.close();
-                    }
-                }
-
-            }
-        } catch (Throwable var30) {
-            var2 = var30;
-            throw var30;
-        } finally {
-            if (byteArrayOutputStream != null) {
-                if (var2 != null) {
                     try {
-                        byteArrayOutputStream.close();
-                    } catch (Throwable var26) {
-                        var2.addSuppressed(var26);
+                        writableByteChannel.close();
+                    } catch (Throwable var6) {
+                        var7.addSuppressed(var6);
                     }
-                } else {
-                    byteArrayOutputStream.close();
                 }
+
+                throw var7;
             }
 
+            if (writableByteChannel != null) {
+                writableByteChannel.close();
+            }
+        } catch (Throwable var8) {
+            try {
+                byteArrayOutputStream.close();
+            } catch (Throwable var5) {
+                var8.addSuppressed(var5);
+            }
+
+            throw var8;
         }
 
-        return (byte[])var5;
+        byteArrayOutputStream.close();
+        return var3;
     }
 
     private boolean writeToChannel(WritableByteChannel writableByteChannel) throws IOException {
@@ -542,13 +525,13 @@ public final class NativeImage implements AutoCloseable {
                 LOGGER.warn((String)"Dropping image height from {} to {} to fit the size into 32-bit signed int", (Object)this.getHeight(), (Object)i);
             }
 
-            if (STBImageWrite.nstbi_write_png_to_func(writeCallback.address(), 0L, this.getWidth(), i, this.format.components(), this.pixels, 0) != 0) {
-                writeCallback.throwIfException();
-                var4 = true;
+            if (STBImageWrite.nstbi_write_png_to_func(writeCallback.address(), 0L, this.getWidth(), i, this.format.components(), this.pixels, 0) == 0) {
+                var4 = false;
                 return var4;
             }
 
-            var4 = false;
+            writeCallback.throwIfException();
+            var4 = true;
         } finally {
             writeCallback.free();
         }
@@ -603,7 +586,6 @@ public final class NativeImage implements AutoCloseable {
     public void flipY() {
         this.checkAllocated();
         MemoryStack memoryStack = MemoryStack.stackPush();
-        Throwable var2 = null;
 
         try {
             int i = this.format.components();
@@ -617,22 +599,20 @@ public final class NativeImage implements AutoCloseable {
                 MemoryUtil.memCopy(this.pixels + (long)n, this.pixels + (long)m, (long)j);
                 MemoryUtil.memCopy(l, this.pixels + (long)n, (long)j);
             }
-        } catch (Throwable var17) {
-            var2 = var17;
-            throw var17;
-        } finally {
+        } catch (Throwable var10) {
             if (memoryStack != null) {
-                if (var2 != null) {
-                    try {
-                        memoryStack.close();
-                    } catch (Throwable var16) {
-                        var2.addSuppressed(var16);
-                    }
-                } else {
+                try {
                     memoryStack.close();
+                } catch (Throwable var9) {
+                    var10.addSuppressed(var9);
                 }
             }
 
+            throw var10;
+        }
+
+        if (memoryStack != null) {
+            memoryStack.close();
         }
 
     }
@@ -654,33 +634,30 @@ public final class NativeImage implements AutoCloseable {
     public static NativeImage fromBase64(String string) throws IOException {
         byte[] bs = Base64.getDecoder().decode(string.replaceAll("\n", "").getBytes(Charsets.UTF_8));
         MemoryStack memoryStack = MemoryStack.stackPush();
-        Throwable var3 = null;
 
-        NativeImage var5;
+        NativeImage var4;
         try {
             ByteBuffer byteBuffer = memoryStack.malloc(bs.length);
             byteBuffer.put(bs);
             byteBuffer.rewind();
-            var5 = read(byteBuffer);
-        } catch (Throwable var14) {
-            var3 = var14;
-            throw var14;
-        } finally {
+            var4 = read(byteBuffer);
+        } catch (Throwable var6) {
             if (memoryStack != null) {
-                if (var3 != null) {
-                    try {
-                        memoryStack.close();
-                    } catch (Throwable var13) {
-                        var3.addSuppressed(var13);
-                    }
-                } else {
+                try {
                     memoryStack.close();
+                } catch (Throwable var5) {
+                    var6.addSuppressed(var5);
                 }
             }
 
+            throw var6;
         }
 
-        return var5;
+        if (memoryStack != null) {
+            memoryStack.close();
+        }
+
+        return var4;
     }
 
     public static int getA(int i) {
@@ -714,7 +691,7 @@ public final class NativeImage implements AutoCloseable {
         LUMINANCE_ALPHA(2, 33319, false, false, false, true, true, 255, 255, 255, 0, 8, true),
         LUMINANCE(1, 6403, false, false, false, true, false, 0, 0, 0, 0, 255, true);
 
-        private final int components;
+        final int components;
         private final int glFormat;
         private final boolean hasRed;
         private final boolean hasGreen;
@@ -838,7 +815,7 @@ public final class NativeImage implements AutoCloseable {
             return this.supportedByStb;
         }
 
-        private static Format getStbFormat(int i) {
+        static Format getStbFormat(int i) {
             switch (i) {
                 case 1:
                     return LUMINANCE;
@@ -849,6 +826,34 @@ public final class NativeImage implements AutoCloseable {
                 case 4:
                 default:
                     return RGBA;
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static class WriteCallback extends STBIWriteCallback {
+        private final WritableByteChannel output;
+        @Nullable
+        private IOException exception;
+
+        WriteCallback(WritableByteChannel writableByteChannel) {
+            this.output = writableByteChannel;
+        }
+
+        public void invoke(long l, long m, int i) {
+            ByteBuffer byteBuffer = getData(m, i);
+
+            try {
+                this.output.write(byteBuffer);
+            } catch (IOException var8) {
+                this.exception = var8;
+            }
+
+        }
+
+        public void throwIfException() throws IOException {
+            if (this.exception != null) {
+                throw this.exception;
             }
         }
     }
@@ -868,34 +873,6 @@ public final class NativeImage implements AutoCloseable {
 
         public int glFormat() {
             return this.glFormat;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class WriteCallback extends STBIWriteCallback {
-        private final WritableByteChannel output;
-        @Nullable
-        private IOException exception;
-
-        private WriteCallback(WritableByteChannel writableByteChannel) {
-            this.output = writableByteChannel;
-        }
-
-        public void invoke(long l, long m, int i) {
-            ByteBuffer byteBuffer = getData(m, i);
-
-            try {
-                this.output.write(byteBuffer);
-            } catch (IOException var8) {
-                this.exception = var8;
-            }
-
-        }
-
-        public void throwIfException() throws IOException {
-            if (this.exception != null) {
-                throw this.exception;
-            }
         }
     }
 }

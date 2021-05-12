@@ -110,7 +110,7 @@ public class ServerRecipeBook extends RecipeBook {
                 if (!optional.isPresent()) {
                     LOGGER.error((String)"Tried to load unrecognized recipe: {} removed now.", (Object)resourceLocation);
                 } else {
-                    consumer.accept(optional.get());
+                    consumer.accept((Recipe)optional.get());
                 }
             } catch (ResourceLocationException var8) {
                 LOGGER.error((String)"Tried to load improperly formatted recipe: {} removed now.", (Object)string);

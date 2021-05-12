@@ -50,15 +50,14 @@ public class CommandStorage {
         return "command_storage_" + string;
     }
 
-    static class Container extends SavedData {
+    private static class Container extends SavedData {
         private static final String TAG_CONTENTS = "contents";
-        private final Map<String, CompoundTag> storage;
+        private final Map<String, CompoundTag> storage = Maps.newHashMap();
 
-        private Container() {
-            this.storage = Maps.newHashMap();
+        Container() {
         }
 
-        private Container load(CompoundTag compoundTag) {
+        Container load(CompoundTag compoundTag) {
             CompoundTag compoundTag2 = compoundTag.getCompound("contents");
             Iterator var3 = compoundTag2.getAllKeys().iterator();
 

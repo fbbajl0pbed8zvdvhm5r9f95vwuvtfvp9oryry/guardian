@@ -44,7 +44,14 @@ public class UpgradeRecipeBuilder {
     public void save(Consumer<FinishedRecipe> consumer, ResourceLocation resourceLocation) {
         this.ensureValid(resourceLocation);
         this.advancement.parent(new ResourceLocation("recipes/root")).addCriterion("has_the_recipe", (CriterionTriggerInstance)RecipeUnlockedTrigger.unlocked(resourceLocation)).rewards(AdvancementRewards.Builder.recipe(resourceLocation)).requirements(RequirementsStrategy.OR);
-        consumer.accept(new Result(resourceLocation, this.type, this.base, this.addition, this.result, this.advancement, new ResourceLocation(resourceLocation.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + resourceLocation.getPath())));
+        RecipeSerializer var10004 = this.type;
+        Ingredient var10005 = this.base;
+        Ingredient var10006 = this.addition;
+        Item var10007 = this.result;
+        Advancement.Builder var10008 = this.advancement;
+        String var10011 = resourceLocation.getNamespace();
+        String var10012 = this.result.getItemCategory().getRecipeFolderName();
+        consumer.accept(new Result(resourceLocation, var10004, var10005, var10006, var10007, var10008, new ResourceLocation(var10011, "recipes/" + var10012 + "/" + resourceLocation.getPath())));
     }
 
     private void ensureValid(ResourceLocation resourceLocation) {

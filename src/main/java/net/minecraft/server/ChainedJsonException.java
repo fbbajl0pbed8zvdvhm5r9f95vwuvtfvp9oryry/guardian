@@ -32,7 +32,8 @@ public class ChainedJsonException extends IOException {
     }
 
     public String getMessage() {
-        return "Invalid " + this.entries.get(this.entries.size() - 1) + ": " + this.message;
+        Object var10000 = this.entries.get(this.entries.size() - 1);
+        return "Invalid " + var10000 + ": " + this.message;
     }
 
     public static ChainedJsonException forException(Exception exception) {
@@ -50,14 +51,13 @@ public class ChainedJsonException extends IOException {
 
     public static class Entry {
         @Nullable
-        private String filename;
-        private final List<String> jsonKeys;
+        String filename;
+        private final List<String> jsonKeys = Lists.newArrayList();
 
-        private Entry() {
-            this.jsonKeys = Lists.newArrayList();
+        Entry() {
         }
 
-        private void addJsonKey(String string) {
+        void addJsonKey(String string) {
             this.jsonKeys.add(0, string);
         }
 
@@ -72,7 +72,12 @@ public class ChainedJsonException extends IOException {
 
         public String toString() {
             if (this.filename != null) {
-                return this.jsonKeys.isEmpty() ? this.filename : this.filename + " " + this.getJsonKeys();
+                if (this.jsonKeys.isEmpty()) {
+                    return this.filename;
+                } else {
+                    String var10000 = this.filename;
+                    return var10000 + " " + this.getJsonKeys();
+                }
             } else {
                 return this.jsonKeys.isEmpty() ? "(Unknown file)" : "(Unknown file) " + this.getJsonKeys();
             }

@@ -66,9 +66,9 @@ public class SuggestionProviders {
         });
     }
 
-    public static class Wrapper implements SuggestionProvider<SharedSuggestionProvider> {
+    protected static class Wrapper implements SuggestionProvider<SharedSuggestionProvider> {
         private final SuggestionProvider<SharedSuggestionProvider> delegate;
-        private final ResourceLocation name;
+        final ResourceLocation name;
 
         public Wrapper(ResourceLocation resourceLocation, SuggestionProvider<SharedSuggestionProvider> suggestionProvider) {
             this.delegate = suggestionProvider;

@@ -28,9 +28,9 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 
 public class SetStewEffectFunction extends LootItemConditionalFunction {
-    private final Map<MobEffect, NumberProvider> effectDurationMap;
+    final Map<MobEffect, NumberProvider> effectDurationMap;
 
-    private SetStewEffectFunction(LootItemCondition[] lootItemConditions, Map<MobEffect, NumberProvider> map) {
+    SetStewEffectFunction(LootItemCondition[] lootItemConditions, Map<MobEffect, NumberProvider> map) {
         super(lootItemConditions);
         this.effectDurationMap = ImmutableMap.copyOf(map);
     }
@@ -65,6 +65,23 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
 
     public static Builder stewEffect() {
         return new Builder();
+    }
+
+    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
+        private final Map<MobEffect, NumberProvider> effectDurationMap = Maps.newHashMap();
+
+        protected Builder getThis() {
+            return this;
+        }
+
+        public Builder withEffect(MobEffect mobEffect, NumberProvider numberProvider) {
+            this.effectDurationMap.put(mobEffect, numberProvider);
+            return this;
+        }
+
+        public LootItemFunction build() {
+            return new SetStewEffectFunction(this.getConditions(), this.effectDurationMap);
+        }
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetStewEffectFunction> {
@@ -110,23 +127,6 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
             }
 
             return new SetStewEffectFunction(lootItemConditions, map);
-        }
-    }
-
-    public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
-        private final Map<MobEffect, NumberProvider> effectDurationMap = Maps.newHashMap();
-
-        protected Builder getThis() {
-            return this;
-        }
-
-        public Builder withEffect(MobEffect mobEffect, NumberProvider numberProvider) {
-            this.effectDurationMap.put(mobEffect, numberProvider);
-            return this;
-        }
-
-        public LootItemFunction build() {
-            return new SetStewEffectFunction(this.getConditions(), this.effectDurationMap);
         }
     }
 }

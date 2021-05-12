@@ -5,9 +5,11 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.BuiltInExceptionProvider;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -146,13 +148,13 @@ public abstract class MinMaxBounds<T extends Number> {
     }
 
     @FunctionalInterface
-    public interface BoundsFromReaderFactory<T extends Number, R extends MinMaxBounds<T>> {
-        R create(StringReader var1, @Nullable T var2, @Nullable T var3) throws CommandSyntaxException;
+    protected interface BoundsFactory<T extends Number, R extends MinMaxBounds<T>> {
+        R create(@Nullable T var1, @Nullable T var2);
     }
 
     @FunctionalInterface
-    public interface BoundsFactory<T extends Number, R extends MinMaxBounds<T>> {
-        R create(@Nullable T var1, @Nullable T var2);
+    protected interface BoundsFromReaderFactory<T extends Number, R extends MinMaxBounds<T>> {
+        R create(StringReader var1, @Nullable T var2, @Nullable T var3) throws CommandSyntaxException;
     }
 
     public static class Floats extends MinMaxBounds<Float> {
@@ -222,7 +224,11 @@ public abstract class MinMaxBounds<T extends Number> {
         }
 
         public static Floats fromReader(StringReader stringReader, Function<Float, Float> function) throws CommandSyntaxException {
-            return (Floats)fromReader(stringReader, Floats::create, Float::parseFloat, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidFloat, function);
+            BoundsFromReaderFactory var10001 = Floats::create;
+            Function var10002 = Float::parseFloat;
+            BuiltInExceptionProvider var10003 = CommandSyntaxException.BUILT_IN_EXCEPTIONS;
+            Objects.requireNonNull(var10003);
+            return (Floats)fromReader(stringReader, var10001, var10002, var10003::readerInvalidFloat, function);
         }
     }
 
@@ -293,7 +299,11 @@ public abstract class MinMaxBounds<T extends Number> {
         }
 
         public static Ints fromReader(StringReader stringReader, Function<Integer, Integer> function) throws CommandSyntaxException {
-            return (Ints)fromReader(stringReader, Ints::create, Integer::parseInt, CommandSyntaxException.BUILT_IN_EXCEPTIONS::readerInvalidInt, function);
+            BoundsFromReaderFactory var10001 = Ints::create;
+            Function var10002 = Integer::parseInt;
+            BuiltInExceptionProvider var10003 = CommandSyntaxException.BUILT_IN_EXCEPTIONS;
+            Objects.requireNonNull(var10003);
+            return (Ints)fromReader(stringReader, var10001, var10002, var10003::readerInvalidInt, function);
         }
     }
 }

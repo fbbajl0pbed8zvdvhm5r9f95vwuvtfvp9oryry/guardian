@@ -108,7 +108,9 @@ public class Screenshot {
         this.rowHeight = k;
         File file2 = new File(file, "screenshots");
         file2.mkdir();
-        String string = "huge_" + DATE_FORMAT.format(new Date());
+        DateFormat var10000 = DATE_FORMAT;
+        Date var10001 = new Date();
+        String string = "huge_" + var10000.format(var10001);
 
         for(int l = 1; (this.file = new File(file2, string + (l == 1 ? "" : "_" + l) + ".tga")).exists(); ++l) {
         }

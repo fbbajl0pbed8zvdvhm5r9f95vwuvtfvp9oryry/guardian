@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.goal;
 
 import java.util.EnumSet;
+import java.util.Objects;
 import java.util.function.Predicate;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,6 +30,7 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
             return true;
         };
         Predicate var10007 = EntitySelector.NO_CREATIVE_OR_SPECTATOR;
+        Objects.requireNonNull(var10007);
         this(pathfinderMob, class_, var10003, f, d, e, var10007::test);
     }
 
@@ -42,7 +44,7 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
         this.predicateOnAvoidEntity = predicate2;
         this.pathNav = pathfinderMob.getNavigation();
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        this.avoidEntityTargeting = (new TargetingConditions()).range((double)f).selector(predicate2.and(predicate));
+        this.avoidEntityTargeting = TargetingConditions.forCombat().range((double)f).selector(predicate2.and(predicate));
     }
 
     public AvoidEntityGoal(PathfinderMob pathfinderMob, Class<T> class_, float f, double d, double e, Predicate<LivingEntity> predicate) {

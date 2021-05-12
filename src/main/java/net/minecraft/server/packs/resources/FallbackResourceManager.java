@@ -22,7 +22,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class FallbackResourceManager implements ResourceManager {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     protected final List<PackResources> fallbacks = Lists.newArrayList();
     private final PackType type;
     private final String namespace;
@@ -136,7 +136,7 @@ public class FallbackResourceManager implements ResourceManager {
         return new ResourceLocation(resourceLocation.getNamespace(), resourceLocation.getPath() + ".mcmeta");
     }
 
-    static class LeakedResourceWarningInputStream extends FilterInputStream {
+    private static class LeakedResourceWarningInputStream extends FilterInputStream {
         private final String message;
         private boolean closed;
 

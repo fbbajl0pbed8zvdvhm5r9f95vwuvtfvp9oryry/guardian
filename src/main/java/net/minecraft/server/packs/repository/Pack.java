@@ -33,38 +33,43 @@ public class Pack implements AutoCloseable {
     public static Pack create(String string, boolean bl, Supplier<PackResources> supplier, PackConstructor packConstructor, Position position, PackSource packSource) {
         try {
             PackResources packResources = (PackResources)supplier.get();
-            Throwable var7 = null;
 
-            Pack var9;
-            try {
-                PackMetadataSection packMetadataSection = (PackMetadataSection)packResources.getMetadataSection(PackMetadataSection.SERIALIZER);
-                if (packMetadataSection == null) {
+            Pack var8;
+            label54: {
+                try {
+                    PackMetadataSection packMetadataSection = (PackMetadataSection)packResources.getMetadataSection(PackMetadataSection.SERIALIZER);
+                    if (packMetadataSection != null) {
+                        var8 = packConstructor.create(string, new TextComponent(packResources.getName()), bl, supplier, packMetadataSection, position, packSource);
+                        break label54;
+                    }
+
                     LOGGER.warn((String)"Couldn't find pack meta for pack {}", (Object)string);
-                    return null;
-                }
-
-                var9 = packConstructor.create(string, new TextComponent(packResources.getName()), bl, supplier, packMetadataSection, position, packSource);
-            } catch (Throwable var20) {
-                var7 = var20;
-                throw var20;
-            } finally {
-                if (packResources != null) {
-                    if (var7 != null) {
+                } catch (Throwable var10) {
+                    if (packResources != null) {
                         try {
                             packResources.close();
-                        } catch (Throwable var19) {
-                            var7.addSuppressed(var19);
+                        } catch (Throwable var9) {
+                            var10.addSuppressed(var9);
                         }
-                    } else {
-                        packResources.close();
                     }
+
+                    throw var10;
                 }
 
+                if (packResources != null) {
+                    packResources.close();
+                }
+
+                return null;
             }
 
-            return var9;
-        } catch (IOException var22) {
-            LOGGER.warn((String)"Couldn't get pack info for: {}", (Object)var22.toString());
+            if (packResources != null) {
+                packResources.close();
+            }
+
+            return var8;
+        } catch (IOException var11) {
+            LOGGER.warn((String)"Couldn't get pack info for: {}", (Object)var11.toString());
             return null;
         }
     }
@@ -145,6 +150,12 @@ public class Pack implements AutoCloseable {
     public void close() {
     }
 
+    @FunctionalInterface
+    public interface PackConstructor {
+        @Nullable
+        Pack create(String var1, Component var2, boolean var3, Supplier<PackResources> var4, PackMetadataSection var5, Position var6, PackSource var7);
+    }
+
     public static enum Position {
         TOP,
         BOTTOM;
@@ -179,12 +190,6 @@ public class Pack implements AutoCloseable {
         public Position opposite() {
             return this == TOP ? BOTTOM : TOP;
         }
-    }
-
-    @FunctionalInterface
-    public interface PackConstructor {
-        @Nullable
-        Pack create(String var1, Component var2, boolean var3, Supplier<PackResources> var4, PackMetadataSection var5, Position var6, PackSource var7);
     }
 }
 

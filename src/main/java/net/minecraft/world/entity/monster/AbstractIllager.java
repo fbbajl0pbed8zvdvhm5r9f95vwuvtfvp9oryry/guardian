@@ -23,16 +23,6 @@ public abstract class AbstractIllager extends Raider {
         return AbstractIllager.IllagerArmPose.CROSSED;
     }
 
-    public class RaiderOpenDoorGoal extends OpenDoorGoal {
-        public RaiderOpenDoorGoal(Raider raider) {
-            super(raider, false);
-        }
-
-        public boolean canUse() {
-            return super.canUse() && AbstractIllager.this.hasActiveRaid();
-        }
-    }
-
     public static enum IllagerArmPose {
         CROSSED,
         ATTACKING,
@@ -42,6 +32,16 @@ public abstract class AbstractIllager extends Raider {
         CROSSBOW_CHARGE,
         CELEBRATING,
         NEUTRAL;
+    }
+
+    protected class RaiderOpenDoorGoal extends OpenDoorGoal {
+        public RaiderOpenDoorGoal(Raider raider) {
+            super(raider, false);
+        }
+
+        public boolean canUse() {
+            return super.canUse() && AbstractIllager.this.hasActiveRaid();
+        }
     }
 }
 

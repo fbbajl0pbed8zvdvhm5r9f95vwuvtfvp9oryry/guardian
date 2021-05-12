@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen.feature.structures;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Function3;
@@ -10,6 +11,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.Function;
@@ -41,7 +43,7 @@ public class SinglePoolElement extends StructurePoolElement {
 
     private static <T> DataResult<T> encodeTemplate(Either<ResourceLocation, StructureTemplate> either, DynamicOps<T> dynamicOps, T object) {
         Optional<ResourceLocation> optional = either.left();
-        return !optional.isPresent() ? DataResult.error("Can not serialize a runtime pool element") : ResourceLocation.CODEC.encode(optional.get(), dynamicOps, object);
+        return !optional.isPresent() ? DataResult.error("Can not serialize a runtime pool element") : ResourceLocation.CODEC.encode((ResourceLocation)optional.get(), dynamicOps, object);
     }
 
     protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Supplier<StructureProcessorList>> processorsCodec() {
@@ -74,7 +76,9 @@ public class SinglePoolElement extends StructurePoolElement {
     }
 
     private StructureTemplate getTemplate(StructureManager structureManager) {
-        return (StructureTemplate)this.template.map(structureManager::getOrCreate, Function.identity());
+        Either var10000 = this.template;
+        Objects.requireNonNull(structureManager);
+        return (StructureTemplate)var10000.map(structureManager::getOrCreate, Function.identity());
     }
 
     public List<StructureTemplate.StructureBlockInfo> getDataMarkers(StructureManager structureManager, BlockPos blockPos, Rotation rotation, boolean bl) {
@@ -138,8 +142,12 @@ public class SinglePoolElement extends StructurePoolElement {
             structurePlaceSettings.addProcessor(JigsawReplacementProcessor.INSTANCE);
         }
 
-        ((StructureProcessorList)this.processors.get()).list().forEach(structurePlaceSettings::addProcessor);
-        this.getProjection().getProcessors().forEach(structurePlaceSettings::addProcessor);
+        List var10000 = ((StructureProcessorList)this.processors.get()).list();
+        Objects.requireNonNull(structurePlaceSettings);
+        var10000.forEach(structurePlaceSettings::addProcessor);
+        ImmutableList var5 = this.getProjection().getProcessors();
+        Objects.requireNonNull(structurePlaceSettings);
+        var5.forEach(structurePlaceSettings::addProcessor);
         return structurePlaceSettings;
     }
 

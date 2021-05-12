@@ -4,6 +4,7 @@ import com.google.common.base.Joiner;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import java.util.Collection;
+import java.util.Iterator;
 import java.util.Set;
 import net.minecraft.world.level.storage.loot.LootContextUser;
 import net.minecraft.world.level.storage.loot.ValidationContext;
@@ -12,7 +13,7 @@ public class LootContextParamSet {
     private final Set<LootContextParam<?>> required;
     private final Set<LootContextParam<?>> all;
 
-    private LootContextParamSet(Set<LootContextParam<?>> set, Set<LootContextParam<?>> set2) {
+    LootContextParamSet(Set<LootContextParam<?>> set, Set<LootContextParam<?>> set2) {
         this.required = ImmutableSet.copyOf((Collection)set);
         this.all = ImmutableSet.copyOf((Collection)Sets.union(set, set2));
     }
@@ -30,9 +31,12 @@ public class LootContextParamSet {
     }
 
     public String toString() {
-        return "[" + Joiner.on(", ").join(this.all.stream().map((lootContextParam) -> {
-            return (this.required.contains(lootContextParam) ? "!" : "") + lootContextParam.getName();
-        }).iterator()) + "]";
+        Joiner var10000 = Joiner.on(", ");
+        Iterator var10001 = this.all.stream().map((lootContextParam) -> {
+            String var10000 = this.required.contains(lootContextParam) ? "!" : "";
+            return var10000 + lootContextParam.getName();
+        }).iterator();
+        return "[" + var10000.join(var10001) + "]";
     }
 
     public void validateUser(ValidationContext validationContext, LootContextUser lootContextUser) {

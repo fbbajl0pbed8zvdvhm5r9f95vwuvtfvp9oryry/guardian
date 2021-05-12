@@ -14,7 +14,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class KilledByCrossbowTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("killed_by_crossbow");
+    static final ResourceLocation ID = new ResourceLocation("killed_by_crossbow");
 
     public ResourceLocation getId() {
         return ID;

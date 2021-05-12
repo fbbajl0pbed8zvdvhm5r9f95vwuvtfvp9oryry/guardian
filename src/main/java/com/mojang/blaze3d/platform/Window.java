@@ -116,7 +116,6 @@ public final class Window implements AutoCloseable {
     public static void checkGlfwError(BiConsumer<Integer, String> biConsumer) {
         RenderSystem.assertThread(RenderSystem::isInInitPhase);
         MemoryStack memoryStack = MemoryStack.stackPush();
-        Throwable var2 = null;
 
         try {
             PointerBuffer pointerBuffer = memoryStack.mallocPointer(1);
@@ -126,22 +125,20 @@ public final class Window implements AutoCloseable {
                 String string = l == 0L ? "" : MemoryUtil.memUTF8(l);
                 biConsumer.accept(i, string);
             }
-        } catch (Throwable var15) {
-            var2 = var15;
-            throw var15;
-        } finally {
+        } catch (Throwable var8) {
             if (memoryStack != null) {
-                if (var2 != null) {
-                    try {
-                        memoryStack.close();
-                    } catch (Throwable var14) {
-                        var2.addSuppressed(var14);
-                    }
-                } else {
+                try {
                     memoryStack.close();
+                } catch (Throwable var7) {
+                    var8.addSuppressed(var7);
                 }
             }
 
+            throw var8;
+        }
+
+        if (memoryStack != null) {
+            memoryStack.close();
         }
 
     }
@@ -151,7 +148,6 @@ public final class Window implements AutoCloseable {
 
         try {
             MemoryStack memoryStack = MemoryStack.stackPush();
-            Throwable var4 = null;
 
             try {
                 if (inputStream == null) {
@@ -188,25 +184,23 @@ public final class Window implements AutoCloseable {
                 GLFW.glfwSetWindowIcon(this.window, buffer);
                 STBImage.stbi_image_free(byteBuffer);
                 STBImage.stbi_image_free(byteBuffer2);
-            } catch (Throwable var19) {
-                var4 = var19;
-                throw var19;
-            } finally {
+            } catch (Throwable var11) {
                 if (memoryStack != null) {
-                    if (var4 != null) {
-                        try {
-                            memoryStack.close();
-                        } catch (Throwable var18) {
-                            var4.addSuppressed(var18);
-                        }
-                    } else {
+                    try {
                         memoryStack.close();
+                    } catch (Throwable var10) {
+                        var11.addSuppressed(var10);
                     }
                 }
 
+                throw var11;
             }
-        } catch (IOException var21) {
-            LOGGER.error((String)"Couldn't set icon", (Throwable)var21);
+
+            if (memoryStack != null) {
+                memoryStack.close();
+            }
+        } catch (IOException var12) {
+            LOGGER.error((String)"Couldn't set icon", (Throwable)var12);
         }
 
     }
@@ -401,6 +395,13 @@ public final class Window implements AutoCloseable {
         this.fullscreen = !this.fullscreen;
     }
 
+    public void setWindowed(int i, int j) {
+        this.windowedWidth = i;
+        this.windowedHeight = j;
+        this.fullscreen = false;
+        this.setMode();
+    }
+
     private void updateFullscreen(boolean bl) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
 
@@ -502,7 +503,7 @@ public final class Window implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public static class WindowInitFailed extends SilentInitException {
-        private WindowInitFailed(String string) {
+        WindowInitFailed(String string) {
             super(string);
         }
     }

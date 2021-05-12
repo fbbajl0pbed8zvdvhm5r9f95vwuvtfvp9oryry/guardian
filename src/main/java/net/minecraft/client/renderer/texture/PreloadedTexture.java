@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
@@ -50,6 +51,7 @@ public class PreloadedTexture extends SimpleTexture {
     private static Executor executor(Executor executor) {
         return (runnable) -> {
             executor.execute(() -> {
+                Objects.requireNonNull(runnable);
                 RenderSystem.recordRenderCall(runnable::run);
             });
         };

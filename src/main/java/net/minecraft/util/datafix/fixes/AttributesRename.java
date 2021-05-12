@@ -11,6 +11,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 public class AttributesRename extends DataFix {
@@ -32,7 +33,7 @@ public class AttributesRename extends DataFix {
         Optional var10000 = dynamic.asString().result().map((string) -> {
             return (String)RENAMES.getOrDefault(string, string);
         });
-        dynamic.getClass();
+        Objects.requireNonNull(dynamic);
         return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createString), dynamic);
     }
 
@@ -44,7 +45,7 @@ public class AttributesRename extends DataFix {
                         return dynamic.update("AttributeName", AttributesRename::fixName);
                     });
                 });
-                dynamicx.getClass();
+                Objects.requireNonNull(dynamicx);
                 return (Dynamic)DataFixUtils.orElse(var10000.map(dynamicx::createList), dynamicx);
             });
         });
@@ -58,7 +59,7 @@ public class AttributesRename extends DataFix {
                         return dynamic.update("Name", AttributesRename::fixName);
                     });
                 });
-                dynamicx.getClass();
+                Objects.requireNonNull(dynamicx);
                 return (Dynamic)DataFixUtils.orElse(var10000.map(dynamicx::createList), dynamicx);
             });
         });

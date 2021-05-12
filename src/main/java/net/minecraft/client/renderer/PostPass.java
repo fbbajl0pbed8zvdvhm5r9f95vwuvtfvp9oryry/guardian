@@ -12,6 +12,7 @@ import com.mojang.math.Matrix4f;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.IntSupplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -59,8 +60,10 @@ public class PostPass implements AutoCloseable {
         float g = (float)this.outTarget.width;
         float h = (float)this.outTarget.height;
         RenderSystem.viewport(0, 0, (int)g, (int)h);
+        EffectInstance var10000 = this.effect;
         RenderTarget var10002 = this.inTarget;
-        this.effect.setSampler("DiffuseSampler", var10002::getColorTextureId);
+        Objects.requireNonNull(var10002);
+        var10000.setSampler("DiffuseSampler", var10002::getColorTextureId);
 
         for(int i = 0; i < this.auxAssets.size(); ++i) {
             this.effect.setSampler((String)this.auxNames.get(i), (IntSupplier)this.auxAssets.get(i));

@@ -31,18 +31,18 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Component WORLD_TEXT = new TranslatableComponent("selectWorld.world");
-    private static final Component REQUIRES_CONVERSION_TEXT = new TranslatableComponent("selectWorld.conversion");
-    private static final Component HARDCORE_TEXT;
-    private static final Component CHEATS_TEXT;
+    static final Component WORLD_TEXT = new TranslatableComponent("selectWorld.world");
+    static final Component REQUIRES_CONVERSION_TEXT = new TranslatableComponent("selectWorld.conversion");
+    static final Component HARDCORE_TEXT;
+    static final Component CHEATS_TEXT;
     private static final DateFormat DATE_FORMAT;
     private final RealmsResetWorldScreen lastScreen;
     private final long worldId;
     private final int slotId;
-    private Button uploadButton;
-    private List<LevelSummary> levelList = Lists.newArrayList();
-    private int selectedWorld = -1;
-    private WorldSelectionList worldSelectionList;
+    Button uploadButton;
+    List<LevelSummary> levelList = Lists.newArrayList();
+    int selectedWorld = -1;
+    WorldSelectionList worldSelectionList;
     private RealmsLabel titleLabel;
     private RealmsLabel subtitleLabel;
     private RealmsLabel noWorldsLabel;
@@ -136,11 +136,11 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         }
     }
 
-    private static Component gameModeName(LevelSummary levelSummary) {
+    static Component gameModeName(LevelSummary levelSummary) {
         return levelSummary.getGameMode().getLongDisplayName();
     }
 
-    private static String formatLastPlayed(LevelSummary levelSummary) {
+    static String formatLastPlayed(LevelSummary levelSummary) {
         return DATE_FORMAT.format(new Date(levelSummary.getLastPlayed()));
     }
 
@@ -151,7 +151,47 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     }
 
     @Environment(EnvType.CLIENT)
-    class Entry extends ObjectSelectionList.Entry<Entry> {
+    private class WorldSelectionList extends RealmsObjectSelectionList<Entry> {
+        public WorldSelectionList() {
+            super(RealmsSelectFileToUploadScreen.this.width, RealmsSelectFileToUploadScreen.this.height, RealmsSelectFileToUploadScreen.row(0), RealmsSelectFileToUploadScreen.this.height - 40, 36);
+        }
+
+        public void addEntry(LevelSummary levelSummary) {
+            this.addEntry(RealmsSelectFileToUploadScreen.this.new Entry(levelSummary));
+        }
+
+        public int getMaxPosition() {
+            return RealmsSelectFileToUploadScreen.this.levelList.size() * 36;
+        }
+
+        public boolean isFocused() {
+            return RealmsSelectFileToUploadScreen.this.getFocused() == this;
+        }
+
+        public void renderBackground(PoseStack poseStack) {
+            RealmsSelectFileToUploadScreen.this.renderBackground(poseStack);
+        }
+
+        public void selectItem(int i) {
+            this.setSelectedItem(i);
+            if (i != -1) {
+                LevelSummary levelSummary = (LevelSummary)RealmsSelectFileToUploadScreen.this.levelList.get(i);
+                String string = I18n.get("narrator.select.list.position", i + 1, RealmsSelectFileToUploadScreen.this.levelList.size());
+                String string2 = NarrationHelper.join(Arrays.asList(levelSummary.getLevelName(), RealmsSelectFileToUploadScreen.formatLastPlayed(levelSummary), RealmsSelectFileToUploadScreen.gameModeName(levelSummary).getString(), string));
+                NarrationHelper.now(I18n.get("narrator.select", string2));
+            }
+
+        }
+
+        public void setSelected(@Nullable Entry entry) {
+            super.setSelected(entry);
+            RealmsSelectFileToUploadScreen.this.selectedWorld = this.children().indexOf(entry);
+            RealmsSelectFileToUploadScreen.this.uploadButton.active = RealmsSelectFileToUploadScreen.this.selectedWorld >= 0 && RealmsSelectFileToUploadScreen.this.selectedWorld < this.getItemCount() && !((LevelSummary)RealmsSelectFileToUploadScreen.this.levelList.get(RealmsSelectFileToUploadScreen.this.selectedWorld)).isHardcore();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private class Entry extends ObjectSelectionList.Entry<Entry> {
         private final LevelSummary levelSummary;
         private final String name;
         private final String id;
@@ -160,7 +200,8 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         public Entry(LevelSummary levelSummary) {
             this.levelSummary = levelSummary;
             this.name = levelSummary.getLevelName();
-            this.id = levelSummary.getLevelId() + " (" + RealmsSelectFileToUploadScreen.formatLastPlayed(levelSummary) + ")";
+            String var10001 = levelSummary.getLevelId();
+            this.id = var10001 + " (" + RealmsSelectFileToUploadScreen.formatLastPlayed(levelSummary) + ")";
             if (levelSummary.isRequiresConversion()) {
                 this.info = RealmsSelectFileToUploadScreen.REQUIRES_CONVERSION_TEXT;
             } else {
@@ -200,46 +241,6 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             RealmsSelectFileToUploadScreen.this.font.draw(poseStack, string2, (float)(j + 2), (float)(k + 1), 16777215);
             RealmsSelectFileToUploadScreen.this.font.draw(poseStack, this.id, (float)(j + 2), (float)(k + 12), 8421504);
             RealmsSelectFileToUploadScreen.this.font.draw(poseStack, this.info, (float)(j + 2), (float)(k + 12 + 10), 8421504);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class WorldSelectionList extends RealmsObjectSelectionList<Entry> {
-        public WorldSelectionList() {
-            super(RealmsSelectFileToUploadScreen.this.width, RealmsSelectFileToUploadScreen.this.height, RealmsSelectFileToUploadScreen.row(0), RealmsSelectFileToUploadScreen.this.height - 40, 36);
-        }
-
-        public void addEntry(LevelSummary levelSummary) {
-            this.addEntry(RealmsSelectFileToUploadScreen.this.new Entry(levelSummary));
-        }
-
-        public int getMaxPosition() {
-            return RealmsSelectFileToUploadScreen.this.levelList.size() * 36;
-        }
-
-        public boolean isFocused() {
-            return RealmsSelectFileToUploadScreen.this.getFocused() == this;
-        }
-
-        public void renderBackground(PoseStack poseStack) {
-            RealmsSelectFileToUploadScreen.this.renderBackground(poseStack);
-        }
-
-        public void selectItem(int i) {
-            this.setSelectedItem(i);
-            if (i != -1) {
-                LevelSummary levelSummary = (LevelSummary)RealmsSelectFileToUploadScreen.this.levelList.get(i);
-                String string = I18n.get("narrator.select.list.position", i + 1, RealmsSelectFileToUploadScreen.this.levelList.size());
-                String string2 = NarrationHelper.join(Arrays.asList(levelSummary.getLevelName(), RealmsSelectFileToUploadScreen.formatLastPlayed(levelSummary), RealmsSelectFileToUploadScreen.gameModeName(levelSummary).getString(), string));
-                NarrationHelper.now(I18n.get("narrator.select", string2));
-            }
-
-        }
-
-        public void setSelected(@Nullable Entry entry) {
-            super.setSelected(entry);
-            RealmsSelectFileToUploadScreen.this.selectedWorld = this.children().indexOf(entry);
-            RealmsSelectFileToUploadScreen.this.uploadButton.active = RealmsSelectFileToUploadScreen.this.selectedWorld >= 0 && RealmsSelectFileToUploadScreen.this.selectedWorld < this.getItemCount() && !((LevelSummary)RealmsSelectFileToUploadScreen.this.levelList.get(RealmsSelectFileToUploadScreen.this.selectedWorld)).isHardcore();
         }
     }
 }

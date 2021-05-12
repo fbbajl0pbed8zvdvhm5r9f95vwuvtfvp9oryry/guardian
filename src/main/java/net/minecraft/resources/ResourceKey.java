@@ -20,7 +20,7 @@ public class ResourceKey<T> {
     }
 
     private static <T> ResourceKey<T> create(ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
-        String string = (resourceLocation + ":" + resourceLocation2).intern();
+        String string = ("" + resourceLocation + ":" + resourceLocation2).intern();
         return (ResourceKey)VALUES.computeIfAbsent(string, (stringx) -> {
             return new ResourceKey(resourceLocation, resourceLocation2);
         });
@@ -32,7 +32,7 @@ public class ResourceKey<T> {
     }
 
     public String toString() {
-        return "ResourceKey[" + this.registryName + " / " + this.location + ']';
+        return "ResourceKey[" + this.registryName + " / " + this.location + "]";
     }
 
     public boolean isFor(ResourceKey<? extends Registry<?>> resourceKey) {

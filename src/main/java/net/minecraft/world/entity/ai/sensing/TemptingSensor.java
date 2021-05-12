@@ -3,6 +3,7 @@ package net.minecraft.world.entity.ai.sensing;
 import com.google.common.collect.ImmutableSet;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -18,7 +19,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 public class TemptingSensor extends Sensor<PathfinderMob> {
     public static final int TEMPTATION_RANGE = 10;
-    private static final TargetingConditions TEMPT_TARGETING = (new TargetingConditions()).range(10.0).allowInvulnerable().allowSameTeam().allowNonAttackable().allowUnseeable();
+    private static final TargetingConditions TEMPT_TARGETING = TargetingConditions.forNonCombat().range(10.0).ignoreLineOfSight();
     private final Ingredient temptations;
 
     public TemptingSensor(Ingredient ingredient) {
@@ -32,7 +33,7 @@ public class TemptingSensor extends Sensor<PathfinderMob> {
         }).filter((serverPlayer) -> {
             return pathfinderMob.closerThan(serverPlayer, 10.0);
         }).filter(this::playerHoldingTemptation);
-        pathfinderMob.getClass();
+        Objects.requireNonNull(pathfinderMob);
         List<Player> list = (List)var10000.sorted(Comparator.comparingDouble(pathfinderMob::distanceToSqr)).collect(Collectors.toList());
         if (!list.isEmpty()) {
             Player player = (Player)list.get(0);

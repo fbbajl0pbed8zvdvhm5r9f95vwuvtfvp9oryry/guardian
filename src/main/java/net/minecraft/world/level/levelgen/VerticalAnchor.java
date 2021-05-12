@@ -58,23 +58,23 @@ public abstract class VerticalAnchor {
         TOP = belowTop(0);
     }
 
-    static final class BelowTop extends VerticalAnchor {
-        public static final Codec<BelowTop> CODEC;
+    static final class Absolute extends VerticalAnchor {
+        public static final Codec<Absolute> CODEC;
 
-        protected BelowTop(int i) {
+        protected Absolute(int i) {
             super(i);
         }
 
         public int resolveY(WorldGenerationContext worldGenerationContext) {
-            return worldGenerationContext.getGenDepth() - 1 + worldGenerationContext.getMinGenY() - this.value();
+            return this.value();
         }
 
         public String toString() {
-            return this.value() + " below top";
+            return this.value() + " absolute";
         }
 
         static {
-            CODEC = Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y).fieldOf("below_top").xmap(BelowTop::new, VerticalAnchor::value).codec();
+            CODEC = Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y).fieldOf("absolute").xmap(Absolute::new, VerticalAnchor::value).codec();
         }
     }
 
@@ -98,23 +98,23 @@ public abstract class VerticalAnchor {
         }
     }
 
-    static final class Absolute extends VerticalAnchor {
-        public static final Codec<Absolute> CODEC;
+    private static final class BelowTop extends VerticalAnchor {
+        public static final Codec<BelowTop> CODEC;
 
-        protected Absolute(int i) {
+        protected BelowTop(int i) {
             super(i);
         }
 
         public int resolveY(WorldGenerationContext worldGenerationContext) {
-            return this.value();
+            return worldGenerationContext.getGenDepth() - 1 + worldGenerationContext.getMinGenY() - this.value();
         }
 
         public String toString() {
-            return this.value() + " absolute";
+            return this.value() + " below top";
         }
 
         static {
-            CODEC = Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y).fieldOf("absolute").xmap(Absolute::new, VerticalAnchor::value).codec();
+            CODEC = Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y).fieldOf("below_top").xmap(BelowTop::new, VerticalAnchor::value).codec();
         }
     }
 }

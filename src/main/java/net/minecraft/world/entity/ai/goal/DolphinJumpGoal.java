@@ -85,7 +85,7 @@ public class DolphinJumpGoal extends JumpGoal {
         Vec3 vec3 = this.dolphin.getDeltaMovement();
         if (vec3.y * vec3.y < 0.029999999329447746 && this.dolphin.getXRot() != 0.0F) {
             this.dolphin.setXRot(Mth.rotlerp(this.dolphin.getXRot(), 0.0F, 0.2F));
-        } else {
+        } else if (vec3.length() > 9.999999747378752E-6) {
             double d = Math.sqrt(Entity.getHorizontalDistanceSqr(vec3));
             double e = Math.signum(-vec3.y) * Math.acos(d / vec3.length()) * 57.2957763671875;
             this.dolphin.setXRot((float)e);

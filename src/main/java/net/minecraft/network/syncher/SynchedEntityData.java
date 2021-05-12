@@ -68,7 +68,7 @@ public class SynchedEntityData {
         }
 
         if (k > 254) {
-            throw new IllegalArgumentException("Data value id is too big with " + k + "! (Max is " + 254 + ")");
+            throw new IllegalArgumentException("Data value id is too big with " + k + "! (Max is 254)");
         } else {
             ENTITY_ID_POOL.put(class_, k);
             return entityDataSerializer.createAccessor(k);
@@ -78,11 +78,12 @@ public class SynchedEntityData {
     public <T> void define(EntityDataAccessor<T> entityDataAccessor, T object) {
         int i = entityDataAccessor.getId();
         if (i > 254) {
-            throw new IllegalArgumentException("Data value id is too big with " + i + "! (Max is " + 254 + ")");
+            throw new IllegalArgumentException("Data value id is too big with " + i + "! (Max is 254)");
         } else if (this.itemsById.containsKey(i)) {
             throw new IllegalArgumentException("Duplicate id value for " + i + "!");
         } else if (EntityDataSerializers.getSerializedId(entityDataAccessor.getSerializer()) < 0) {
-            throw new IllegalArgumentException("Unregistered serializer " + entityDataAccessor.getSerializer() + " for " + i + "!");
+            EntityDataSerializer var10002 = entityDataAccessor.getSerializer();
+            throw new IllegalArgumentException("Unregistered serializer " + var10002 + " for " + i + "!");
         } else {
             this.createDataItem(entityDataAccessor, object);
         }
@@ -270,8 +271,8 @@ public class SynchedEntityData {
     }
 
     public static class DataItem<T> {
-        private final EntityDataAccessor<T> accessor;
-        private T value;
+        final EntityDataAccessor<T> accessor;
+        T value;
         private boolean dirty;
 
         public DataItem(EntityDataAccessor<T> entityDataAccessor, T object) {

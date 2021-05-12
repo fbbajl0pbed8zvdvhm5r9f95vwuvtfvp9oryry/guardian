@@ -34,7 +34,8 @@ public class RealmsServiceException extends Exception {
         } else {
             String string = "mco.errorMessage." + this.errorCode;
             String string2 = I18n.get(string);
-            return (string2.equals(string) ? this.errorMsg : string2) + " - " + this.errorCode;
+            String var10000 = string2.equals(string) ? this.errorMsg : string2;
+            return var10000 + " - " + this.errorCode;
         }
     }
 }

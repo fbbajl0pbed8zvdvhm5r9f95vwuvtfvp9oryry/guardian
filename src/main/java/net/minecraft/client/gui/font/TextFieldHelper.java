@@ -215,7 +215,8 @@ public class TextFieldHelper {
         } else {
             int i = Math.min(this.cursorPos, this.selectionPos);
             int j = Math.max(this.cursorPos, this.selectionPos);
-            String string2 = string.substring(0, i) + string.substring(j);
+            String var10000 = string.substring(0, i);
+            String string2 = var10000 + string.substring(j);
             this.selectionPos = this.cursorPos = i;
             return string2;
         }

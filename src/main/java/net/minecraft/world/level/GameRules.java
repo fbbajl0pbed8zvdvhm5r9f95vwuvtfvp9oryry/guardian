@@ -11,6 +11,8 @@ import com.mojang.serialization.DynamicLike;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -27,7 +29,7 @@ import org.apache.logging.log4j.Logger;
 
 public class GameRules {
     public static final int DEFAULT_RANDOM_TICK_SPEED = 3;
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final Map<Key<?>, Type<?>> GAME_RULE_TYPES = Maps.newTreeMap(Comparator.comparing((key) -> {
         return key.id;
     }));
@@ -107,7 +109,9 @@ public class GameRules {
 
     private void loadFromTag(DynamicLike<?> dynamicLike) {
         this.rules.forEach((key, value) -> {
-            dynamicLike.get(key.id).asString().result().ifPresent(value::deserialize);
+            Optional var10000 = dynamicLike.get(key.id).asString().result();
+            Objects.requireNonNull(value);
+            var10000.ifPresent(value::deserialize);
         });
     }
 
@@ -202,16 +206,149 @@ public class GameRules {
         RULE_PLAYERS_SLEEPING_PERCENTAGE = register("playersSleepingPercentage", GameRules.Category.PLAYER, GameRules.IntegerValue.create(100));
     }
 
+    public static final class Key<T extends Value<T>> {
+        final String id;
+        private final Category category;
+
+        public Key(String string, Category category) {
+            this.id = string;
+            this.category = category;
+        }
+
+        public String toString() {
+            return this.id;
+        }
+
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            } else {
+                return object instanceof Key && ((Key)object).id.equals(this.id);
+            }
+        }
+
+        public int hashCode() {
+            return this.id.hashCode();
+        }
+
+        public String getId() {
+            return this.id;
+        }
+
+        public String getDescriptionId() {
+            return "gamerule." + this.id;
+        }
+
+        public Category getCategory() {
+            return this.category;
+        }
+    }
+
+    public static enum Category {
+        PLAYER("gamerule.category.player"),
+        MOBS("gamerule.category.mobs"),
+        SPAWNING("gamerule.category.spawning"),
+        DROPS("gamerule.category.drops"),
+        UPDATES("gamerule.category.updates"),
+        CHAT("gamerule.category.chat"),
+        MISC("gamerule.category.misc");
+
+        private final String descriptionId;
+
+        private Category(String string) {
+            this.descriptionId = string;
+        }
+
+        public String getDescriptionId() {
+            return this.descriptionId;
+        }
+    }
+
+    public static class Type<T extends Value<T>> {
+        private final Supplier<ArgumentType<?>> argument;
+        private final Function<Type<T>, T> constructor;
+        final BiConsumer<MinecraftServer, T> callback;
+        private final VisitorCaller<T> visitorCaller;
+
+        Type(Supplier<ArgumentType<?>> supplier, Function<Type<T>, T> function, BiConsumer<MinecraftServer, T> biConsumer, VisitorCaller<T> visitorCaller) {
+            this.argument = supplier;
+            this.constructor = function;
+            this.callback = biConsumer;
+            this.visitorCaller = visitorCaller;
+        }
+
+        public RequiredArgumentBuilder<CommandSourceStack, ?> createArgument(String string) {
+            return Commands.argument(string, (ArgumentType)this.argument.get());
+        }
+
+        public T createRule() {
+            return (Value)this.constructor.apply(this);
+        }
+
+        public void callVisitor(GameRuleTypeVisitor gameRuleTypeVisitor, Key<T> key) {
+            this.visitorCaller.call(gameRuleTypeVisitor, key, this);
+        }
+    }
+
+    public abstract static class Value<T extends Value<T>> {
+        protected final Type<T> type;
+
+        public Value(Type<T> type) {
+            this.type = type;
+        }
+
+        protected abstract void updateFromArgument(CommandContext<CommandSourceStack> var1, String var2);
+
+        public void setFromArgument(CommandContext<CommandSourceStack> commandContext, String string) {
+            this.updateFromArgument(commandContext, string);
+            this.onChanged(((CommandSourceStack)commandContext.getSource()).getServer());
+        }
+
+        protected void onChanged(@Nullable MinecraftServer minecraftServer) {
+            if (minecraftServer != null) {
+                this.type.callback.accept(minecraftServer, this.getSelf());
+            }
+
+        }
+
+        protected abstract void deserialize(String var1);
+
+        public abstract String serialize();
+
+        public String toString() {
+            return this.serialize();
+        }
+
+        public abstract int getCommandResult();
+
+        protected abstract T getSelf();
+
+        protected abstract T copy();
+
+        public abstract void setFrom(T var1, @Nullable MinecraftServer var2);
+    }
+
+    public interface GameRuleTypeVisitor {
+        default <T extends Value<T>> void visit(Key<T> key, Type<T> type) {
+        }
+
+        default void visitBoolean(Key<BooleanValue> key, Type<BooleanValue> type) {
+        }
+
+        default void visitInteger(Key<IntegerValue> key, Type<IntegerValue> type) {
+        }
+    }
+
     public static class BooleanValue extends Value<BooleanValue> {
         private boolean value;
 
-        private static Type<BooleanValue> create(boolean bl, BiConsumer<MinecraftServer, BooleanValue> biConsumer) {
+        static Type<BooleanValue> create(boolean bl, BiConsumer<MinecraftServer, BooleanValue> biConsumer) {
             return new Type(BoolArgumentType::bool, (type) -> {
                 return new BooleanValue(type, bl);
             }, biConsumer, GameRuleTypeVisitor::visitBoolean);
         }
 
-        private static Type<BooleanValue> create(boolean bl) {
+        static Type<BooleanValue> create(boolean bl) {
             return create(bl, (minecraftServer, booleanValue) -> {
             });
         }
@@ -269,7 +406,7 @@ public class GameRules {
             }, biConsumer, GameRuleTypeVisitor::visitInteger);
         }
 
-        private static Type<IntegerValue> create(int i) {
+        static Type<IntegerValue> create(int i) {
             return create(i, (minecraftServer, integerValue) -> {
             });
         }
@@ -339,141 +476,8 @@ public class GameRules {
         }
     }
 
-    public abstract static class Value<T extends Value<T>> {
-        protected final Type<T> type;
-
-        public Value(Type<T> type) {
-            this.type = type;
-        }
-
-        protected abstract void updateFromArgument(CommandContext<CommandSourceStack> var1, String var2);
-
-        public void setFromArgument(CommandContext<CommandSourceStack> commandContext, String string) {
-            this.updateFromArgument(commandContext, string);
-            this.onChanged(((CommandSourceStack)commandContext.getSource()).getServer());
-        }
-
-        protected void onChanged(@Nullable MinecraftServer minecraftServer) {
-            if (minecraftServer != null) {
-                this.type.callback.accept(minecraftServer, this.getSelf());
-            }
-
-        }
-
-        protected abstract void deserialize(String var1);
-
-        public abstract String serialize();
-
-        public String toString() {
-            return this.serialize();
-        }
-
-        public abstract int getCommandResult();
-
-        protected abstract T getSelf();
-
-        protected abstract T copy();
-
-        public abstract void setFrom(T var1, @Nullable MinecraftServer var2);
-    }
-
-    public static class Type<T extends Value<T>> {
-        private final Supplier<ArgumentType<?>> argument;
-        private final Function<Type<T>, T> constructor;
-        private final BiConsumer<MinecraftServer, T> callback;
-        private final VisitorCaller<T> visitorCaller;
-
-        private Type(Supplier<ArgumentType<?>> supplier, Function<Type<T>, T> function, BiConsumer<MinecraftServer, T> biConsumer, VisitorCaller<T> visitorCaller) {
-            this.argument = supplier;
-            this.constructor = function;
-            this.callback = biConsumer;
-            this.visitorCaller = visitorCaller;
-        }
-
-        public RequiredArgumentBuilder<CommandSourceStack, ?> createArgument(String string) {
-            return Commands.argument(string, (ArgumentType)this.argument.get());
-        }
-
-        public T createRule() {
-            return (Value)this.constructor.apply(this);
-        }
-
-        public void callVisitor(GameRuleTypeVisitor gameRuleTypeVisitor, Key<T> key) {
-            this.visitorCaller.call(gameRuleTypeVisitor, key, this);
-        }
-    }
-
-    public static final class Key<T extends Value<T>> {
-        private final String id;
-        private final Category category;
-
-        public Key(String string, Category category) {
-            this.id = string;
-            this.category = category;
-        }
-
-        public String toString() {
-            return this.id;
-        }
-
-        public boolean equals(Object object) {
-            if (this == object) {
-                return true;
-            } else {
-                return object instanceof Key && ((Key)object).id.equals(this.id);
-            }
-        }
-
-        public int hashCode() {
-            return this.id.hashCode();
-        }
-
-        public String getId() {
-            return this.id;
-        }
-
-        public String getDescriptionId() {
-            return "gamerule." + this.id;
-        }
-
-        public Category getCategory() {
-            return this.category;
-        }
-    }
-
-    public interface GameRuleTypeVisitor {
-        default <T extends Value<T>> void visit(Key<T> key, Type<T> type) {
-        }
-
-        default void visitBoolean(Key<BooleanValue> key, Type<BooleanValue> type) {
-        }
-
-        default void visitInteger(Key<IntegerValue> key, Type<IntegerValue> type) {
-        }
-    }
-
-    interface VisitorCaller<T extends Value<T>> {
+    private interface VisitorCaller<T extends Value<T>> {
         void call(GameRuleTypeVisitor var1, Key<T> var2, Type<T> var3);
-    }
-
-    public static enum Category {
-        PLAYER("gamerule.category.player"),
-        MOBS("gamerule.category.mobs"),
-        SPAWNING("gamerule.category.spawning"),
-        DROPS("gamerule.category.drops"),
-        UPDATES("gamerule.category.updates"),
-        CHAT("gamerule.category.chat"),
-        MISC("gamerule.category.misc");
-
-        private final String descriptionId;
-
-        private Category(String string) {
-            this.descriptionId = string;
-        }
-
-        public String getDescriptionId() {
-            return this.descriptionId;
-        }
     }
 }
 

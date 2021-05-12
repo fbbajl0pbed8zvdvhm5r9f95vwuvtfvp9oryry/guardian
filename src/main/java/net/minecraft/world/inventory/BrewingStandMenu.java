@@ -123,39 +123,7 @@ public class BrewingStandMenu extends AbstractContainerMenu {
         return this.brewingStandData.get(0);
     }
 
-    static class FuelSlot extends Slot {
-        public FuelSlot(Container container, int i, int j, int k) {
-            super(container, i, j, k);
-        }
-
-        public boolean mayPlace(ItemStack itemStack) {
-            return mayPlaceItem(itemStack);
-        }
-
-        public static boolean mayPlaceItem(ItemStack itemStack) {
-            return itemStack.is(Items.BLAZE_POWDER);
-        }
-
-        public int getMaxStackSize() {
-            return 64;
-        }
-    }
-
-    static class IngredientsSlot extends Slot {
-        public IngredientsSlot(Container container, int i, int j, int k) {
-            super(container, i, j, k);
-        }
-
-        public boolean mayPlace(ItemStack itemStack) {
-            return PotionBrewing.isIngredient(itemStack);
-        }
-
-        public int getMaxStackSize() {
-            return 64;
-        }
-    }
-
-    static class PotionSlot extends Slot {
+    private static class PotionSlot extends Slot {
         public PotionSlot(Container container, int i, int j, int k) {
             super(container, i, j, k);
         }
@@ -179,6 +147,38 @@ public class BrewingStandMenu extends AbstractContainerMenu {
 
         public static boolean mayPlaceItem(ItemStack itemStack) {
             return itemStack.is(Items.POTION) || itemStack.is(Items.SPLASH_POTION) || itemStack.is(Items.LINGERING_POTION) || itemStack.is(Items.GLASS_BOTTLE);
+        }
+    }
+
+    private static class IngredientsSlot extends Slot {
+        public IngredientsSlot(Container container, int i, int j, int k) {
+            super(container, i, j, k);
+        }
+
+        public boolean mayPlace(ItemStack itemStack) {
+            return PotionBrewing.isIngredient(itemStack);
+        }
+
+        public int getMaxStackSize() {
+            return 64;
+        }
+    }
+
+    private static class FuelSlot extends Slot {
+        public FuelSlot(Container container, int i, int j, int k) {
+            super(container, i, j, k);
+        }
+
+        public boolean mayPlace(ItemStack itemStack) {
+            return mayPlaceItem(itemStack);
+        }
+
+        public static boolean mayPlaceItem(ItemStack itemStack) {
+            return itemStack.is(Items.BLAZE_POWDER);
+        }
+
+        public int getMaxStackSize() {
+            return 64;
         }
     }
 }

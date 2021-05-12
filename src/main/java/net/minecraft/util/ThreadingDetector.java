@@ -22,7 +22,8 @@ public class ThreadingDetector {
 
     public static ReportedException makeThreadingException(String string, @Nullable DebugBuffer<Pair<Thread, StackTraceElement[]>> debugBuffer) {
         String string2 = (String)Thread.getAllStackTraces().keySet().stream().filter(Objects::nonNull).map((thread) -> {
-            return thread.getName() + ": \n\tat " + (String)Arrays.stream(thread.getStackTrace()).map(Object::toString).collect(Collectors.joining("\n\tat "));
+            String var10000 = thread.getName();
+            return var10000 + ": \n\tat " + (String)Arrays.stream(thread.getStackTrace()).map(Object::toString).collect(Collectors.joining("\n\tat "));
         }).collect(Collectors.joining("\n"));
         CrashReport crashReport = new CrashReport("Accessing " + string + " from multiple threads", new IllegalStateException());
         CrashReportCategory crashReportCategory = crashReport.addCategory("Thread dumps");
@@ -34,7 +35,7 @@ public class ThreadingDetector {
 
             while(var7.hasNext()) {
                 Pair<Thread, StackTraceElement[]> pair = (Pair)var7.next();
-                stringBuilder.append("Thread ").append(((Thread)pair.getFirst()).getName()).append(": \n\tat ").append((String)Arrays.stream((Object[])pair.getSecond()).map(Object::toString).collect(Collectors.joining("\n\tat "))).append("\n");
+                stringBuilder.append("Thread ").append(((Thread)pair.getFirst()).getName()).append(": \n\tat ").append((String)Arrays.stream((StackTraceElement[])pair.getSecond()).map(Object::toString).collect(Collectors.joining("\n\tat "))).append("\n");
             }
 
             crashReportCategory.setDetail("Last threads", (Object)stringBuilder.toString());

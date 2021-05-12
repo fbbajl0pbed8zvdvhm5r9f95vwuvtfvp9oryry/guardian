@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public class ItemDurabilityTrigger extends SimpleCriterionTrigger<TriggerInstance> {
-    private static final ResourceLocation ID = new ResourceLocation("item_durability_changed");
+    static final ResourceLocation ID = new ResourceLocation("item_durability_changed");
 
     public ResourceLocation getId() {
         return ID;

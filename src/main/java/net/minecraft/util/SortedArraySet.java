@@ -11,8 +11,8 @@ import javax.annotation.Nullable;
 public class SortedArraySet<T> extends AbstractSet<T> {
     private static final int DEFAULT_INITIAL_CAPACITY = 10;
     private final Comparator<T> comparator;
-    private T[] contents;
-    private int size;
+    T[] contents;
+    int size;
 
     private SortedArraySet(int i, Comparator<T> comparator) {
         this.comparator = comparator;
@@ -40,7 +40,7 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     }
 
     private static <T> T[] castRawArray(Object[] objects) {
-        return (Object[])objects;
+        return objects;
     }
 
     private int findIndex(T object) {
@@ -86,7 +86,7 @@ public class SortedArraySet<T> extends AbstractSet<T> {
         ++this.size;
     }
 
-    private void removeInternal(int i) {
+    void removeInternal(int i) {
         --this.size;
         if (i != this.size) {
             System.arraycopy(this.contents, i + 1, this.contents, i, this.size - i);
@@ -152,7 +152,7 @@ public class SortedArraySet<T> extends AbstractSet<T> {
 
     public <U> U[] toArray(U[] objects) {
         if (objects.length < this.size) {
-            return (Object[])Arrays.copyOf(this.contents, this.size, objects.getClass());
+            return Arrays.copyOf(this.contents, this.size, objects.getClass());
         } else {
             System.arraycopy(this.contents, 0, objects, 0, this.size);
             if (objects.length > this.size) {
@@ -183,12 +183,11 @@ public class SortedArraySet<T> extends AbstractSet<T> {
         }
     }
 
-    class ArrayIterator implements Iterator<T> {
+    private class ArrayIterator implements Iterator<T> {
         private int index;
-        private int last;
+        private int last = -1;
 
-        private ArrayIterator() {
-            this.last = -1;
+        ArrayIterator() {
         }
 
         public boolean hasNext() {

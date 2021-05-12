@@ -77,7 +77,7 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
             }
 
         }, () -> {
-            return "updateChunkStatus " + chunkPos + " " + true;
+            return "updateChunkStatus " + chunkPos + " true";
         }));
     }
 

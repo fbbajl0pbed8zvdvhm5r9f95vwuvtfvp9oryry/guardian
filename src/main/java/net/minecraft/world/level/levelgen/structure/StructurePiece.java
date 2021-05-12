@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.structure;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.DataResult;
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -59,7 +60,7 @@ public abstract class StructurePiece {
         int var10002 = compoundTag.getInt("GD");
         DataResult var10003 = BoundingBox.CODEC.parse(NbtOps.INSTANCE, compoundTag.get("BB"));
         Logger var10004 = LOGGER;
-        var10004.getClass();
+        Objects.requireNonNull(var10004);
         this(structurePieceType, var10002, (BoundingBox)var10003.resultOrPartial(var10004::error).orElseThrow(() -> {
             return new IllegalArgumentException("Invalid boundingbox");
         }));
@@ -80,7 +81,7 @@ public abstract class StructurePiece {
         compoundTag.putString("id", Registry.STRUCTURE_PIECE.getKey(this.getType()).toString());
         DataResult var10000 = BoundingBox.CODEC.encodeStart(NbtOps.INSTANCE, this.boundingBox);
         Logger var10001 = LOGGER;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
             compoundTag.put("BB", tag);
         });
@@ -462,7 +463,7 @@ public abstract class StructurePiece {
         SHAPE_CHECK_BLOCKS = ImmutableSet.builder().add((Object)Blocks.NETHER_BRICK_FENCE).add((Object)Blocks.TORCH).add((Object)Blocks.WALL_TORCH).add((Object)Blocks.OAK_FENCE).add((Object)Blocks.SPRUCE_FENCE).add((Object)Blocks.DARK_OAK_FENCE).add((Object)Blocks.ACACIA_FENCE).add((Object)Blocks.BIRCH_FENCE).add((Object)Blocks.JUNGLE_FENCE).add((Object)Blocks.LADDER).add((Object)Blocks.IRON_BARS).build();
     }
 
-    public abstract static class BlockSelector {
+    protected abstract static class BlockSelector {
         protected BlockState next;
 
         protected BlockSelector() {

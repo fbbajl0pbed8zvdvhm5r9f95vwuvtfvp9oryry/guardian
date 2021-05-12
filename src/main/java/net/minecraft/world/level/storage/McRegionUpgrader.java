@@ -108,11 +108,10 @@ public class McRegionUpgrader {
 
         try {
             RegionFile regionFile = new RegionFile(file2, file, true);
-            Throwable var9 = null;
 
             try {
-                RegionFile regionFile2 = new RegionFile(new File(file, string.substring(0, string.length() - ".mcr".length()) + ".mca"), file, true);
-                Throwable var11 = null;
+                String var10005 = string.substring(0, string.length() - ".mcr".length());
+                RegionFile regionFile2 = new RegionFile(new File(file, var10005 + ".mca"), file, true);
 
                 try {
                     for(int k = 0; k < 32; ++k) {
@@ -122,35 +121,42 @@ public class McRegionUpgrader {
                             if (regionFile.hasChunk(chunkPos) && !regionFile2.hasChunk(chunkPos)) {
                                 CompoundTag compoundTag3;
                                 try {
-                                    DataInputStream dataInputStream = regionFile.getChunkDataInputStream(chunkPos);
-                                    Throwable var17 = null;
+                                    label141: {
+                                        DataInputStream dataInputStream = regionFile.getChunkDataInputStream(chunkPos);
 
-                                    try {
-                                        if (dataInputStream == null) {
-                                            LOGGER.warn((String)"Failed to fetch input stream for chunk {}", (Object)chunkPos);
-                                            continue;
-                                        }
-
-                                        compoundTag3 = NbtIo.read((DataInput)dataInputStream);
-                                    } catch (Throwable var105) {
-                                        var17 = var105;
-                                        throw var105;
-                                    } finally {
-                                        if (dataInputStream != null) {
-                                            if (var17 != null) {
-                                                try {
-                                                    dataInputStream.close();
-                                                } catch (Throwable var102) {
-                                                    var17.addSuppressed(var102);
+                                        label142: {
+                                            try {
+                                                if (dataInputStream == null) {
+                                                    LOGGER.warn((String)"Failed to fetch input stream for chunk {}", (Object)chunkPos);
+                                                    break label142;
                                                 }
-                                            } else {
+
+                                                compoundTag3 = NbtIo.read((DataInput)dataInputStream);
+                                            } catch (Throwable var26) {
+                                                if (dataInputStream != null) {
+                                                    try {
+                                                        dataInputStream.close();
+                                                    } catch (Throwable var24) {
+                                                        var26.addSuppressed(var24);
+                                                    }
+                                                }
+
+                                                throw var26;
+                                            }
+
+                                            if (dataInputStream != null) {
                                                 dataInputStream.close();
                                             }
+                                            break label141;
                                         }
 
+                                        if (dataInputStream != null) {
+                                            dataInputStream.close();
+                                        }
+                                        continue;
                                     }
-                                } catch (IOException var107) {
-                                    LOGGER.warn((String)"Failed to read data for chunk {}", (Object)chunkPos, (Object)var107);
+                                } catch (IOException var27) {
+                                    LOGGER.warn((String)"Failed to read data for chunk {}", (Object)chunkPos, (Object)var27);
                                     continue;
                                 }
 
@@ -161,26 +167,23 @@ public class McRegionUpgrader {
                                 compoundTag5.put("Level", compoundTag6);
                                 OldChunkStorage.convertToAnvilFormat(registryHolder, oldLevelChunk, compoundTag6, biomeSource);
                                 DataOutputStream dataOutputStream = regionFile2.getChunkDataOutputStream(chunkPos);
-                                Throwable var21 = null;
 
                                 try {
                                     NbtIo.write(compoundTag5, (DataOutput)dataOutputStream);
-                                } catch (Throwable var103) {
-                                    var21 = var103;
-                                    throw var103;
-                                } finally {
+                                } catch (Throwable var25) {
                                     if (dataOutputStream != null) {
-                                        if (var21 != null) {
-                                            try {
-                                                dataOutputStream.close();
-                                            } catch (Throwable var101) {
-                                                var21.addSuppressed(var101);
-                                            }
-                                        } else {
+                                        try {
                                             dataOutputStream.close();
+                                        } catch (Throwable var23) {
+                                            var25.addSuppressed(var23);
                                         }
                                     }
 
+                                    throw var25;
+                                }
+
+                                if (dataOutputStream != null) {
+                                    dataOutputStream.close();
                                 }
                             }
                         }
@@ -191,42 +194,30 @@ public class McRegionUpgrader {
                             progressListener.progressStagePercentage(n);
                         }
                     }
-                } catch (Throwable var108) {
-                    var11 = var108;
-                    throw var108;
-                } finally {
-                    if (regionFile2 != null) {
-                        if (var11 != null) {
-                            try {
-                                regionFile2.close();
-                            } catch (Throwable var100) {
-                                var11.addSuppressed(var100);
-                            }
-                        } else {
-                            regionFile2.close();
-                        }
+                } catch (Throwable var28) {
+                    try {
+                        regionFile2.close();
+                    } catch (Throwable var22) {
+                        var28.addSuppressed(var22);
                     }
 
-                }
-            } catch (Throwable var110) {
-                var9 = var110;
-                throw var110;
-            } finally {
-                if (regionFile != null) {
-                    if (var9 != null) {
-                        try {
-                            regionFile.close();
-                        } catch (Throwable var99) {
-                            var9.addSuppressed(var99);
-                        }
-                    } else {
-                        regionFile.close();
-                    }
+                    throw var28;
                 }
 
+                regionFile2.close();
+            } catch (Throwable var29) {
+                try {
+                    regionFile.close();
+                } catch (Throwable var21) {
+                    var29.addSuppressed(var21);
+                }
+
+                throw var29;
             }
-        } catch (IOException var112) {
-            LOGGER.error((String)"Failed to upgrade region file {}", (Object)file2, (Object)var112);
+
+            regionFile.close();
+        } catch (IOException var30) {
+            LOGGER.error((String)"Failed to upgrade region file {}", (Object)file2, (Object)var30);
         }
 
     }

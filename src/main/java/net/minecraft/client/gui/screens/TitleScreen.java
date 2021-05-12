@@ -172,33 +172,30 @@ public class TitleScreen extends Screen {
 
             try {
                 LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess("Demo_World");
-                Throwable var4 = null;
 
                 try {
                     LevelSummary levelSummary = levelStorageAccess.getSummary();
                     if (levelSummary != null) {
                         this.minecraft.setScreen(new ConfirmScreen(this::confirmDemo, new TranslatableComponent("selectWorld.deleteQuestion"), new TranslatableComponent("selectWorld.deleteWarning", new Object[]{levelSummary.getLevelName()}), new TranslatableComponent("selectWorld.deleteButton"), CommonComponents.GUI_CANCEL));
                     }
-                } catch (Throwable var14) {
-                    var4 = var14;
-                    throw var14;
-                } finally {
+                } catch (Throwable var7) {
                     if (levelStorageAccess != null) {
-                        if (var4 != null) {
-                            try {
-                                levelStorageAccess.close();
-                            } catch (Throwable var13) {
-                                var4.addSuppressed(var13);
-                            }
-                        } else {
+                        try {
                             levelStorageAccess.close();
+                        } catch (Throwable var6) {
+                            var7.addSuppressed(var6);
                         }
                     }
 
+                    throw var7;
                 }
-            } catch (IOException var16) {
+
+                if (levelStorageAccess != null) {
+                    levelStorageAccess.close();
+                }
+            } catch (IOException var8) {
                 SystemToast.onWorldAccessFailure(this.minecraft, "Demo_World");
-                LOGGER.warn((String)"Failed to access demo world", (Throwable)var16);
+                LOGGER.warn((String)"Failed to access demo world", (Throwable)var8);
             }
 
         }));
@@ -208,33 +205,30 @@ public class TitleScreen extends Screen {
     private boolean checkDemoWorldPresence() {
         try {
             LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess("Demo_World");
-            Throwable var2 = null;
 
-            boolean var3;
+            boolean var2;
             try {
-                var3 = levelStorageAccess.getSummary() != null;
-            } catch (Throwable var13) {
-                var2 = var13;
-                throw var13;
-            } finally {
+                var2 = levelStorageAccess.getSummary() != null;
+            } catch (Throwable var5) {
                 if (levelStorageAccess != null) {
-                    if (var2 != null) {
-                        try {
-                            levelStorageAccess.close();
-                        } catch (Throwable var12) {
-                            var2.addSuppressed(var12);
-                        }
-                    } else {
+                    try {
                         levelStorageAccess.close();
+                    } catch (Throwable var4) {
+                        var5.addSuppressed(var4);
                     }
                 }
 
+                throw var5;
             }
 
-            return var3;
-        } catch (IOException var15) {
+            if (levelStorageAccess != null) {
+                levelStorageAccess.close();
+            }
+
+            return var2;
+        } catch (IOException var6) {
             SystemToast.onWorldAccessFailure(this.minecraft, "Demo_World");
-            LOGGER.warn((String)"Failed to read demo world data", (Throwable)var15);
+            LOGGER.warn((String)"Failed to read demo world data", (Throwable)var6);
             return false;
         }
     }
@@ -351,30 +345,27 @@ public class TitleScreen extends Screen {
         if (bl) {
             try {
                 LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess("Demo_World");
-                Throwable var3 = null;
 
                 try {
                     levelStorageAccess.deleteLevel();
-                } catch (Throwable var13) {
-                    var3 = var13;
-                    throw var13;
-                } finally {
+                } catch (Throwable var6) {
                     if (levelStorageAccess != null) {
-                        if (var3 != null) {
-                            try {
-                                levelStorageAccess.close();
-                            } catch (Throwable var12) {
-                                var3.addSuppressed(var12);
-                            }
-                        } else {
+                        try {
                             levelStorageAccess.close();
+                        } catch (Throwable var5) {
+                            var6.addSuppressed(var5);
                         }
                     }
 
+                    throw var6;
                 }
-            } catch (IOException var15) {
+
+                if (levelStorageAccess != null) {
+                    levelStorageAccess.close();
+                }
+            } catch (IOException var7) {
                 SystemToast.onWorldDeleteFailure(this.minecraft, "Demo_World");
-                LOGGER.warn((String)"Failed to delete demo world", (Throwable)var15);
+                LOGGER.warn((String)"Failed to delete demo world", (Throwable)var7);
             }
         }
 

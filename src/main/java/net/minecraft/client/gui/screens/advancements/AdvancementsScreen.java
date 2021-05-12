@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -132,12 +133,12 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             Font var10001 = this.font;
             Component var10002 = NO_ADVANCEMENTS_LABEL;
             int var10004 = l + 18 + 56;
-            this.font.getClass();
+            Objects.requireNonNull(this.font);
             drawCenteredString(poseStack, var10001, var10002, m, var10004 - 9 / 2, -1);
             var10001 = this.font;
             var10002 = VERY_SAD_LABEL;
             var10004 = l + 18 + 113;
-            this.font.getClass();
+            Objects.requireNonNull(this.font);
             drawCenteredString(poseStack, var10001, var10002, m, var10004 - 9, -1);
         } else {
             PoseStack poseStack2 = RenderSystem.getModelViewStack();

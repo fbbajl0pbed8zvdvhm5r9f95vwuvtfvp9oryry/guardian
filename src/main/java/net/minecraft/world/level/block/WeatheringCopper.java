@@ -16,7 +16,7 @@ public interface WeatheringCopper extends ChangeOverTimeBlock<WeatherState> {
     });
 
     static Optional<Block> getPrevious(Block block) {
-        return Optional.ofNullable(((BiMap)PREVIOUS_BY_BLOCK.get()).get(block));
+        return Optional.ofNullable((Block)((BiMap)PREVIOUS_BY_BLOCK.get()).get(block));
     }
 
     static Block getFirst(Block block) {
@@ -36,7 +36,7 @@ public interface WeatheringCopper extends ChangeOverTimeBlock<WeatherState> {
     }
 
     static Optional<Block> getNext(Block block) {
-        return Optional.ofNullable(((BiMap)NEXT_BY_BLOCK.get()).get(block));
+        return Optional.ofNullable((Block)((BiMap)NEXT_BY_BLOCK.get()).get(block));
     }
 
     static BlockState getFirst(BlockState blockState) {

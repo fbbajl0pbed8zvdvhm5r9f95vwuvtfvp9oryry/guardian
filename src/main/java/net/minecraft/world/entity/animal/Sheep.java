@@ -3,6 +3,7 @@ package net.minecraft.world.entity.animal;
 import com.google.common.collect.Maps;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Collectors;
@@ -323,9 +324,9 @@ public class Sheep extends Animal implements Shearable {
         Optional var10000 = this.level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftingContainer, this.level).map((craftingRecipe) -> {
             return craftingRecipe.assemble(craftingContainer);
         }).map(ItemStack::getItem);
-        DyeItem.class.getClass();
+        Objects.requireNonNull(DyeItem.class);
         var10000 = var10000.filter(DyeItem.class::isInstance);
-        DyeItem.class.getClass();
+        Objects.requireNonNull(DyeItem.class);
         return (DyeColor)var10000.map(DyeItem.class::cast).map(DyeItem::getDyeColor).orElseGet(() -> {
             return this.level.random.nextBoolean() ? dyeColor : dyeColor2;
         });

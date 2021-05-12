@@ -50,7 +50,7 @@ public interface TagCollection<T> {
         while(var3.hasNext()) {
             Map.Entry<ResourceLocation, Tag<T>> entry = (Map.Entry)var3.next();
             if (((Tag)entry.getValue()).contains(object)) {
-                list.add(entry.getKey());
+                list.add((ResourceLocation)entry.getKey());
             }
         }
 
@@ -116,9 +116,9 @@ public interface TagCollection<T> {
     }
 
     public static class NetworkPayload {
-        private final Map<ResourceLocation, IntList> tags;
+        final Map<ResourceLocation, IntList> tags;
 
-        private NetworkPayload(Map<ResourceLocation, IntList> map) {
+        NetworkPayload(Map<ResourceLocation, IntList> map) {
             this.tags = map;
         }
 

@@ -21,6 +21,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -35,25 +36,25 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public abstract class DistanceManager {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int ENTITY_TICKING_RANGE = 2;
-    private static final int PLAYER_TICKET_LEVEL;
+    static final int PLAYER_TICKET_LEVEL;
     private static final int INITIAL_TICKET_LIST_CAPACITY = 4;
-    private final Long2ObjectMap<ObjectSet<ServerPlayer>> playersPerChunk = new Long2ObjectOpenHashMap();
-    private final Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> tickets = new Long2ObjectOpenHashMap();
+    final Long2ObjectMap<ObjectSet<ServerPlayer>> playersPerChunk = new Long2ObjectOpenHashMap();
+    final Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> tickets = new Long2ObjectOpenHashMap();
     private final ChunkTicketTracker ticketTracker = new ChunkTicketTracker();
     private final FixedPlayerDistanceChunkTracker naturalSpawnChunkCounter = new FixedPlayerDistanceChunkTracker(8);
     private final PlayerTicketTracker playerTicketManager = new PlayerTicketTracker(33);
-    private final Set<ChunkHolder> chunksToUpdateFutures = Sets.newHashSet();
-    private final ChunkTaskPriorityQueueSorter ticketThrottler;
-    private final ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<Runnable>> ticketThrottlerInput;
-    private final ProcessorHandle<ChunkTaskPriorityQueueSorter.Release> ticketThrottlerReleaser;
-    private final LongSet ticketsToRelease = new LongOpenHashSet();
-    private final Executor mainThreadExecutor;
+    final Set<ChunkHolder> chunksToUpdateFutures = Sets.newHashSet();
+    final ChunkTaskPriorityQueueSorter ticketThrottler;
+    final ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<Runnable>> ticketThrottlerInput;
+    final ProcessorHandle<ChunkTaskPriorityQueueSorter.Release> ticketThrottlerReleaser;
+    final LongSet ticketsToRelease = new LongOpenHashSet();
+    final Executor mainThreadExecutor;
     private long ticketTickCounter;
 
     protected DistanceManager(Executor executor, Executor executor2) {
-        executor2.getClass();
+        Objects.requireNonNull(executor2);
         ProcessorHandle<Runnable> processorHandle = ProcessorHandle.of("player ticket throttler", executor2::execute);
         ChunkTaskPriorityQueueSorter chunkTaskPriorityQueueSorter = new ChunkTaskPriorityQueueSorter(ImmutableList.of(processorHandle), executor, 4);
         this.ticketThrottler = chunkTaskPriorityQueueSorter;
@@ -138,7 +139,7 @@ public abstract class DistanceManager {
         }
     }
 
-    private void addTicket(long l, Ticket<?> ticket) {
+    void addTicket(long l, Ticket<?> ticket) {
         SortedArraySet<Ticket<?>> sortedArraySet = this.getTickets(l);
         int i = getTicketLevelAt(sortedArraySet);
         Ticket<?> ticket2 = (Ticket)sortedArraySet.addOrGet(ticket);
@@ -149,7 +150,7 @@ public abstract class DistanceManager {
 
     }
 
-    private void removeTicket(long l, Ticket<?> ticket) {
+    void removeTicket(long l, Ticket<?> ticket) {
         SortedArraySet<Ticket<?>> sortedArraySet = this.getTickets(l);
         if (sortedArraySet.remove(ticket)) {
         }
@@ -249,40 +250,34 @@ public abstract class DistanceManager {
     private void dumpTickets(String string) {
         try {
             FileOutputStream fileOutputStream = new FileOutputStream(new File(string));
-            Throwable var3 = null;
 
             try {
-                ObjectIterator var4 = this.tickets.long2ObjectEntrySet().iterator();
+                ObjectIterator var3 = this.tickets.long2ObjectEntrySet().iterator();
 
-                while(var4.hasNext()) {
-                    Long2ObjectMap.Entry<SortedArraySet<Ticket<?>>> entry = (Long2ObjectMap.Entry)var4.next();
+                while(var3.hasNext()) {
+                    Long2ObjectMap.Entry<SortedArraySet<Ticket<?>>> entry = (Long2ObjectMap.Entry)var3.next();
                     ChunkPos chunkPos = new ChunkPos(entry.getLongKey());
-                    Iterator var7 = ((SortedArraySet)entry.getValue()).iterator();
+                    Iterator var6 = ((SortedArraySet)entry.getValue()).iterator();
 
-                    while(var7.hasNext()) {
-                        Ticket<?> ticket = (Ticket)var7.next();
-                        fileOutputStream.write(("" + chunkPos.x + "\t" + chunkPos.z + "\t" + ticket.getType() + "\t" + ticket.getTicketLevel() + "\t\n").getBytes(StandardCharsets.UTF_8));
+                    while(var6.hasNext()) {
+                        Ticket<?> ticket = (Ticket)var6.next();
+                        int var10001 = chunkPos.x;
+                        fileOutputStream.write(("" + var10001 + "\t" + chunkPos.z + "\t" + ticket.getType() + "\t" + ticket.getTicketLevel() + "\t\n").getBytes(StandardCharsets.UTF_8));
                     }
                 }
-            } catch (Throwable var17) {
-                var3 = var17;
-                throw var17;
-            } finally {
-                if (fileOutputStream != null) {
-                    if (var3 != null) {
-                        try {
-                            fileOutputStream.close();
-                        } catch (Throwable var16) {
-                            var3.addSuppressed(var16);
-                        }
-                    } else {
-                        fileOutputStream.close();
-                    }
+            } catch (Throwable var9) {
+                try {
+                    fileOutputStream.close();
+                } catch (Throwable var8) {
+                    var9.addSuppressed(var8);
                 }
 
+                throw var9;
             }
-        } catch (IOException var19) {
-            LOGGER.error((Object)var19);
+
+            fileOutputStream.close();
+        } catch (IOException var10) {
+            LOGGER.error((Object)var10);
         }
 
     }
@@ -333,7 +328,79 @@ public abstract class DistanceManager {
         }
     }
 
-    class PlayerTicketTracker extends FixedPlayerDistanceChunkTracker {
+    private class FixedPlayerDistanceChunkTracker extends ChunkTracker {
+        protected final Long2ByteMap chunks = new Long2ByteOpenHashMap();
+        protected final int maxDistance;
+
+        protected FixedPlayerDistanceChunkTracker(int i) {
+            super(i + 2, 16, 256);
+            this.maxDistance = i;
+            this.chunks.defaultReturnValue((byte)(i + 2));
+        }
+
+        protected int getLevel(long l) {
+            return this.chunks.get(l);
+        }
+
+        protected void setLevel(long l, int i) {
+            byte c;
+            if (i > this.maxDistance) {
+                c = this.chunks.remove(l);
+            } else {
+                c = this.chunks.put(l, (byte)i);
+            }
+
+            this.onLevelChange(l, c, i);
+        }
+
+        protected void onLevelChange(long l, int i, int j) {
+        }
+
+        protected int getLevelFromSource(long l) {
+            return this.havePlayer(l) ? 0 : Integer.MAX_VALUE;
+        }
+
+        private boolean havePlayer(long l) {
+            ObjectSet<ServerPlayer> objectSet = (ObjectSet)DistanceManager.this.playersPerChunk.get(l);
+            return objectSet != null && !objectSet.isEmpty();
+        }
+
+        public void runAllUpdates() {
+            this.runUpdates(Integer.MAX_VALUE);
+        }
+
+        private void dumpChunks(String string) {
+            try {
+                FileOutputStream fileOutputStream = new FileOutputStream(new File(string));
+
+                try {
+                    ObjectIterator var3 = this.chunks.long2ByteEntrySet().iterator();
+
+                    while(var3.hasNext()) {
+                        Long2ByteMap.Entry entry = (Long2ByteMap.Entry)var3.next();
+                        ChunkPos chunkPos = new ChunkPos(entry.getLongKey());
+                        String string2 = Byte.toString(entry.getByteValue());
+                        fileOutputStream.write((chunkPos.x + "\t" + chunkPos.z + "\t" + string2 + "\n").getBytes(StandardCharsets.UTF_8));
+                    }
+                } catch (Throwable var8) {
+                    try {
+                        fileOutputStream.close();
+                    } catch (Throwable var7) {
+                        var8.addSuppressed(var7);
+                    }
+
+                    throw var8;
+                }
+
+                fileOutputStream.close();
+            } catch (IOException var9) {
+                DistanceManager.LOGGER.error((Object)var9);
+            }
+
+        }
+    }
+
+    private class PlayerTicketTracker extends FixedPlayerDistanceChunkTracker {
         private int viewDistance = 0;
         private final Long2IntMap queueLevels = Long2IntMaps.synchronize(new Long2IntOpenHashMap());
         private final LongSet toUpdate = new LongOpenHashSet();
@@ -420,85 +487,6 @@ public abstract class DistanceManager {
 
         private boolean haveTicketFor(int i) {
             return i <= this.viewDistance - 2;
-        }
-    }
-
-    class FixedPlayerDistanceChunkTracker extends ChunkTracker {
-        protected final Long2ByteMap chunks = new Long2ByteOpenHashMap();
-        protected final int maxDistance;
-
-        protected FixedPlayerDistanceChunkTracker(int i) {
-            super(i + 2, 16, 256);
-            this.maxDistance = i;
-            this.chunks.defaultReturnValue((byte)(i + 2));
-        }
-
-        protected int getLevel(long l) {
-            return this.chunks.get(l);
-        }
-
-        protected void setLevel(long l, int i) {
-            byte c;
-            if (i > this.maxDistance) {
-                c = this.chunks.remove(l);
-            } else {
-                c = this.chunks.put(l, (byte)i);
-            }
-
-            this.onLevelChange(l, c, i);
-        }
-
-        protected void onLevelChange(long l, int i, int j) {
-        }
-
-        protected int getLevelFromSource(long l) {
-            return this.havePlayer(l) ? 0 : Integer.MAX_VALUE;
-        }
-
-        private boolean havePlayer(long l) {
-            ObjectSet<ServerPlayer> objectSet = (ObjectSet)DistanceManager.this.playersPerChunk.get(l);
-            return objectSet != null && !objectSet.isEmpty();
-        }
-
-        public void runAllUpdates() {
-            this.runUpdates(Integer.MAX_VALUE);
-        }
-
-        private void dumpChunks(String string) {
-            try {
-                FileOutputStream fileOutputStream = new FileOutputStream(new File(string));
-                Throwable var3 = null;
-
-                try {
-                    ObjectIterator var4 = this.chunks.long2ByteEntrySet().iterator();
-
-                    while(var4.hasNext()) {
-                        Long2ByteMap.Entry entry = (Long2ByteMap.Entry)var4.next();
-                        ChunkPos chunkPos = new ChunkPos(entry.getLongKey());
-                        String string2 = Byte.toString(entry.getByteValue());
-                        fileOutputStream.write(("" + chunkPos.x + "\t" + chunkPos.z + "\t" + string2 + "\n").getBytes(StandardCharsets.UTF_8));
-                    }
-                } catch (Throwable var16) {
-                    var3 = var16;
-                    throw var16;
-                } finally {
-                    if (fileOutputStream != null) {
-                        if (var3 != null) {
-                            try {
-                                fileOutputStream.close();
-                            } catch (Throwable var15) {
-                                var3.addSuppressed(var15);
-                            }
-                        } else {
-                            fileOutputStream.close();
-                        }
-                    }
-
-                }
-            } catch (IOException var18) {
-                DistanceManager.LOGGER.error((Object)var18);
-            }
-
         }
     }
 }

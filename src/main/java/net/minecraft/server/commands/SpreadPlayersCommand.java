@@ -104,15 +104,15 @@ public class SpreadPlayersCommand {
                         j = Math.min(o, j);
                         if (o < d) {
                             ++m;
-                            position4.x = position4.x + (position3.x - position.x);
-                            position4.z = position4.z + (position3.z - position.z);
+                            position4.x += position3.x - position.x;
+                            position4.z += position3.z - position.z;
                         }
                     }
                 }
 
                 if (m > 0) {
-                    position4.x = position4.x / (double)m;
-                    position4.z = position4.z / (double)m;
+                    position4.x /= (double)m;
+                    position4.z /= (double)m;
                     double p = (double)position4.getLength();
                     if (p > 0.0) {
                         position4.normalize();
@@ -210,11 +210,11 @@ public class SpreadPlayersCommand {
         return positions;
     }
 
-    static class Position {
-        private double x;
-        private double z;
+    private static class Position {
+        double x;
+        double z;
 
-        private Position() {
+        Position() {
         }
 
         double dist(Position position) {

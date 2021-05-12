@@ -2,6 +2,7 @@ package net.minecraft.world.entity.schedule;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -21,6 +22,7 @@ public class ScheduleBuilder {
     public Schedule build() {
         Set var10000 = (Set)this.transitions.stream().map(ActivityTransition::getActivity).collect(Collectors.toSet());
         Schedule var10001 = this.schedule;
+        Objects.requireNonNull(var10001);
         var10000.forEach(var10001::ensureTimelineExistsFor);
         this.transitions.forEach((activityTransition) -> {
             Activity activity = activityTransition.getActivity();

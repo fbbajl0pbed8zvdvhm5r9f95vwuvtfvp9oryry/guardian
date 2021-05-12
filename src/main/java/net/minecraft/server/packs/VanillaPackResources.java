@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -160,30 +161,29 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
     private static void getResources(Collection<ResourceLocation> collection, int i, String string, Path path, String string2, Predicate<String> predicate) throws IOException {
         Path path2 = path.resolve(string);
         Stream<Path> stream = Files.walk(path2.resolve(string2), i, new FileVisitOption[0]);
-        Throwable var8 = null;
 
         try {
-            stream.filter((pathx) -> {
+            Stream var10000 = stream.filter((pathx) -> {
                 return !pathx.endsWith(".mcmeta") && Files.isRegularFile(pathx, new LinkOption[0]) && predicate.test(pathx.getFileName().toString());
             }).map((path2x) -> {
                 return new ResourceLocation(string, path2.relativize(path2x).toString().replaceAll("\\\\", "/"));
-            }).forEach(collection::add);
-        } catch (Throwable var17) {
-            var8 = var17;
-            throw var17;
-        } finally {
+            });
+            Objects.requireNonNull(collection);
+            var10000.forEach(collection::add);
+        } catch (Throwable var11) {
             if (stream != null) {
-                if (var8 != null) {
-                    try {
-                        stream.close();
-                    } catch (Throwable var16) {
-                        var8.addSuppressed(var16);
-                    }
-                } else {
+                try {
                     stream.close();
+                } catch (Throwable var10) {
+                    var11.addSuppressed(var10);
                 }
             }
 
+            throw var11;
+        }
+
+        if (stream != null) {
+            stream.close();
         }
 
     }
@@ -192,7 +192,9 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
     protected InputStream getResourceAsStream(PackType packType, ResourceLocation resourceLocation) {
         String string = createPath(packType, resourceLocation);
         if (generatedDir != null) {
-            Path path = generatedDir.resolve(packType.getDirectory() + "/" + resourceLocation.getNamespace() + "/" + resourceLocation.getPath());
+            Path var10000 = generatedDir;
+            String var10001 = packType.getDirectory();
+            Path path = var10000.resolve(var10001 + "/" + resourceLocation.getNamespace() + "/" + resourceLocation.getPath());
             if (Files.exists(path, new LinkOption[0])) {
                 try {
                     return Files.newInputStream(path);
@@ -210,7 +212,8 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
     }
 
     private static String createPath(PackType packType, ResourceLocation resourceLocation) {
-        return "/" + packType.getDirectory() + "/" + resourceLocation.getNamespace() + "/" + resourceLocation.getPath();
+        String var10000 = packType.getDirectory();
+        return "/" + var10000 + "/" + resourceLocation.getNamespace() + "/" + resourceLocation.getPath();
     }
 
     private static boolean isResourceUrlValid(String string, @Nullable URL uRL) throws IOException {
@@ -225,7 +228,9 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
     public boolean hasResource(PackType packType, ResourceLocation resourceLocation) {
         String string = createPath(packType, resourceLocation);
         if (generatedDir != null) {
-            Path path = generatedDir.resolve(packType.getDirectory() + "/" + resourceLocation.getNamespace() + "/" + resourceLocation.getPath());
+            Path var10000 = generatedDir;
+            String var10001 = packType.getDirectory();
+            Path path = var10000.resolve(var10001 + "/" + resourceLocation.getNamespace() + "/" + resourceLocation.getPath());
             if (Files.exists(path, new LinkOption[0])) {
                 return true;
             }
@@ -247,42 +252,46 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
     public <T> T getMetadataSection(MetadataSectionSerializer<T> metadataSectionSerializer) throws IOException {
         try {
             InputStream inputStream = this.getRootResource("pack.mcmeta");
-            Throwable var3 = null;
 
-            Object var5;
-            try {
-                if (inputStream == null) {
-                    return metadataSectionSerializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null;
-                }
+            label51: {
+                Object var4;
+                try {
+                    if (inputStream == null) {
+                        break label51;
+                    }
 
-                T object = AbstractPackResources.getMetadataFromStream(metadataSectionSerializer, inputStream);
-                if (object == null) {
-                    return metadataSectionSerializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null;
-                }
+                    T object = AbstractPackResources.getMetadataFromStream(metadataSectionSerializer, inputStream);
+                    if (object == null) {
+                        break label51;
+                    }
 
-                var5 = object;
-            } catch (Throwable var16) {
-                var3 = var16;
-                throw var16;
-            } finally {
-                if (inputStream != null) {
-                    if (var3 != null) {
+                    var4 = object;
+                } catch (Throwable var6) {
+                    if (inputStream != null) {
                         try {
                             inputStream.close();
-                        } catch (Throwable var15) {
-                            var3.addSuppressed(var15);
+                        } catch (Throwable var5) {
+                            var6.addSuppressed(var5);
                         }
-                    } else {
-                        inputStream.close();
                     }
+
+                    throw var6;
                 }
 
+                if (inputStream != null) {
+                    inputStream.close();
+                }
+
+                return var4;
             }
 
-            return var5;
-        } catch (FileNotFoundException | RuntimeException var18) {
-            return metadataSectionSerializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null;
+            if (inputStream != null) {
+                inputStream.close();
+            }
+        } catch (FileNotFoundException | RuntimeException var7) {
         }
+
+        return metadataSectionSerializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null;
     }
 
     public String getName() {

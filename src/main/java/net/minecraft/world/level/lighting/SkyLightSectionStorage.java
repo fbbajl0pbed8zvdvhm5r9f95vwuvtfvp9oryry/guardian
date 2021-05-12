@@ -302,9 +302,9 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyDataLaye
         HORIZONTALS = new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
     }
 
-    public static final class SkyDataLayerStorageMap extends DataLayerStorageMap<SkyDataLayerStorageMap> {
-        private int currentLowestY;
-        private final Long2IntOpenHashMap topSections;
+    protected static final class SkyDataLayerStorageMap extends DataLayerStorageMap<SkyDataLayerStorageMap> {
+        int currentLowestY;
+        final Long2IntOpenHashMap topSections;
 
         public SkyDataLayerStorageMap(Long2ObjectOpenHashMap<DataLayer> long2ObjectOpenHashMap, Long2IntOpenHashMap long2IntOpenHashMap, int i) {
             super(long2ObjectOpenHashMap);

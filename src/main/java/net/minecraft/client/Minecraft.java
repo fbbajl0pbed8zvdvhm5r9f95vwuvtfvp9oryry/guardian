@@ -14,7 +14,9 @@ import com.mojang.authlib.minecraft.OfflineSocialInteractions;
 import com.mojang.authlib.minecraft.SocialInteractionsService;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
+import com.mojang.blaze3d.pipeline.MainTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.DisplayData;
 import com.mojang.blaze3d.platform.GlDebug;
 import com.mojang.blaze3d.platform.GlUtil;
@@ -49,6 +51,7 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -108,6 +111,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.profiling.ActiveClientMetricsLogger;
@@ -245,6 +249,7 @@ import net.minecraft.world.phys.HitResult;
 import org.apache.commons.io.Charsets;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.util.tinyfd.TinyFileDialogs;
 
 @Environment(EnvType.CLIENT)
 public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements SnooperPopulator, WindowEventHandler {
@@ -257,6 +262,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public static final ResourceLocation ALT_FONT;
     private static final CompletableFuture<Unit> RESOURCE_RELOAD_INITIAL_TASK;
     private static final Component SOCIAL_INTERACTIONS_NOT_AVAILABLE;
+    public static final String UPDATE_DRIVERS_ADVICE = "Please make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions).";
     private final File resourcePackDirectory;
     private final PropertyMap profileProperties;
     private final TextureManager textureManager;
@@ -449,8 +455,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.keyboardHandler = new KeyboardHandler(this);
         this.keyboardHandler.setup(this.window.getWindow());
         RenderSystem.initRenderer(this.options.glDebugVerbosity, false);
-        this.mainRenderTarget = new RenderTarget(this.window.getWidth(), this.window.getHeight(), true, ON_OSX);
+        this.mainRenderTarget = new MainTarget(this.window.getWidth(), this.window.getHeight());
         this.mainRenderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+        this.mainRenderTarget.clear(ON_OSX);
         this.resourceManager = new SimpleReloadableResourceManager(PackType.CLIENT_RESOURCES);
         this.resourcePackRepository.reload();
         this.options.loadSelectedResourcePacks(this.resourcePackRepository);
@@ -510,9 +517,20 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.gui = new Gui(this);
         this.debugRenderer = new DebugRenderer(this);
         RenderSystem.setErrorCallback(this::onFullscreenError);
-        if (this.options.fullscreen && !this.window.isFullscreen()) {
-            this.window.toggleFullScreen();
-            this.options.fullscreen = this.window.isFullscreen();
+        if (this.mainRenderTarget.width == this.window.getWidth() && this.mainRenderTarget.height == this.window.getHeight()) {
+            if (this.options.fullscreen && !this.window.isFullscreen()) {
+                this.window.toggleFullScreen();
+                this.options.fullscreen = this.window.isFullscreen();
+            }
+        } else {
+            int var10002 = this.window.getWidth();
+            StringBuilder stringBuilder = new StringBuilder("Recovering from unsupported resolution (" + var10002 + "x" + this.window.getHeight() + ").\nPlease make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions).");
+            if (GlDebug.isDebugEnabled()) {
+                stringBuilder.append("\n\nReported GL debug messages:\n").append(String.join("\n", GlDebug.getLastOpenGlDebugMessages()));
+            }
+
+            this.window.setWindowed(this.mainRenderTarget.width, this.mainRenderTarget.height);
+            TinyFileDialogs.tinyfd_messageBox((CharSequence)"Minecraft", (CharSequence)stringBuilder.toString(), (CharSequence)"ok", (CharSequence)"error", false);
         }
 
         this.window.updateVsync(this.options.enableVsync);
@@ -520,7 +538,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.window.setDefaultErrorCallback();
         this.resizeDisplay();
         if (string2 != null) {
-            this.setScreen(new ConnectScreen(new TitleScreen(), this, string2, j));
+            ConnectScreen.startConnecting(new TitleScreen(), this, new ServerAddress(string2, j), (ServerData)null);
         } else {
             this.setScreen(new TitleScreen(true));
         }
@@ -745,7 +763,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public static void crash(CrashReport crashReport) {
         File file = new File(getInstance().gameDirectory, "crash-reports");
-        File file2 = new File(file, "crash-" + (new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date()) + "-client.txt");
+        SimpleDateFormat var10003 = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
+        Date var10004 = new Date();
+        File file2 = new File(file, "crash-" + var10003.format(var10004) + "-client.txt");
         Bootstrap.realStdoutPrintln(crashReport.getFriendlyReport());
         if (crashReport.getSaveFile() != null) {
             Bootstrap.realStdoutPrintln("#@!@# Game crashed! Crash report saved to: #@!@# " + crashReport.getSaveFile());
@@ -1190,10 +1210,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                     --i;
                     if (i < list.size() && !"unspecified".equals(((ResultField)list.get(i)).name)) {
                         if (!this.debugPath.isEmpty()) {
-                            this.debugPath = this.debugPath + '\u001e';
+                            this.debugPath = this.debugPath + "\u001e";
                         }
 
-                        this.debugPath = this.debugPath + ((ResultField)list.get(i)).name;
+                        String var10001 = this.debugPath;
+                        this.debugPath = var10001 + ((ResultField)list.get(i)).name;
                     }
                 }
 
@@ -1280,12 +1301,13 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         if (string.isEmpty()) {
             string2 = string2 + "ROOT ";
         } else {
-            string2 = string2 + string + ' ';
+            string2 = string2 + string + " ";
         }
 
         v = 16777215;
         this.font.drawShadow(poseStack, string2, (float)(j - 160), (float)(k - 80 - 16), 16777215);
-        string2 = decimalFormat.format(resultField.globalPercentage) + "%";
+        String var10000 = decimalFormat.format(resultField.globalPercentage);
+        string2 = var10000 + "%";
         this.font.drawShadow(poseStack, string2, (float)(j + 160 - this.font.width(string2)), (float)(k - 80 - 16), 16777215);
 
         for(int w = 0; w < list.size(); ++w) {
@@ -1299,9 +1321,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
             String string3 = stringBuilder.append(resultField3.name).toString();
             this.font.drawShadow(poseStack, string3, (float)(j - 160), (float)(k + 80 + w * 8 + 20), resultField3.getColor());
-            string3 = decimalFormat.format(resultField3.percentage) + "%";
+            var10000 = decimalFormat.format(resultField3.percentage);
+            string3 = var10000 + "%";
             this.font.drawShadow(poseStack, string3, (float)(j + 160 - 50 - this.font.width(string3)), (float)(k + 80 + w * 8 + 20), resultField3.getColor());
-            string3 = decimalFormat.format(resultField3.globalPercentage) + "%";
+            var10000 = decimalFormat.format(resultField3.globalPercentage);
+            string3 = var10000 + "%";
             this.font.drawShadow(poseStack, string3, (float)(j + 160 - this.font.width(string3)), (float)(k + 80 + w * 8 + 20), resultField3.getColor());
         }
 
@@ -1742,7 +1766,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 return WorldGenSettings.CODEC.parse(registryReadOps, jsonElement);
             });
             Logger var10002 = LOGGER;
-            var10002.getClass();
+            Objects.requireNonNull(var10002);
             WorldGenSettings worldGenSettings2 = (WorldGenSettings)dataResult.resultOrPartial(Util.prefix("Error reading worldgen settings after loading data packs: ", var10002::error)).orElse(worldGenSettings);
             return new PrimaryLevelData(levelSettings, worldGenSettings2, dataResult.lifecycle());
         }, false, Minecraft.ExperimentalDialogType.CREATE);
@@ -1799,7 +1823,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                         StoringChunkProgressListener storingChunkProgressListener = new StoringChunkProgressListener(i + 0);
                         this.progressListener.set(storingChunkProgressListener);
                         Queue var10001 = this.progressTasks;
-                        var10001.getClass();
+                        Objects.requireNonNull(var10001);
                         return ProcessorChunkProgressListener.createStarted(storingChunkProgressListener, var10001::add);
                     });
                 });
@@ -1886,30 +1910,27 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                     try {
                         LevelStorageSource.LevelStorageAccess levelStorageAccess = this.levelSource.createAccess(string);
-                        Throwable var5 = null;
 
                         try {
                             levelStorageAccess.deleteLevel();
-                        } catch (Throwable var15) {
-                            var5 = var15;
-                            throw var15;
-                        } finally {
+                        } catch (Throwable var8) {
                             if (levelStorageAccess != null) {
-                                if (var5 != null) {
-                                    try {
-                                        levelStorageAccess.close();
-                                    } catch (Throwable var14) {
-                                        var5.addSuppressed(var14);
-                                    }
-                                } else {
+                                try {
                                     levelStorageAccess.close();
+                                } catch (Throwable var7) {
+                                    var8.addSuppressed(var7);
                                 }
                             }
 
+                            throw var8;
                         }
-                    } catch (IOException var17) {
+
+                        if (levelStorageAccess != null) {
+                            levelStorageAccess.close();
+                        }
+                    } catch (IOException var9) {
                         SystemToast.onWorldDeleteFailure(this, string);
-                        LOGGER.error((String)"Failed to delete world {}", (Object)string, (Object)var17);
+                        LOGGER.error((String)"Failed to delete world {}", (Object)string, (Object)var9);
                     }
                 }
 
@@ -1925,6 +1946,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         try {
             DataPackConfig dataPackConfig2 = MinecraftServer.configurePackRepository(packRepository, dataPackConfig, bl);
             CompletableFuture<ServerResources> completableFuture = ServerResources.loadResources(packRepository.openAllSelected(), registryHolder, Commands.CommandSelection.INTEGRATED, 2, Util.backgroundExecutor(), this);
+            Objects.requireNonNull(completableFuture);
             this.managedBlock(completableFuture::isDone);
             ServerResources serverResources = (ServerResources)completableFuture.get();
             WorldData worldData = (WorldData)function4.apply(levelStorageAccess, registryHolder, serverResources.getResourceManager(), dataPackConfig2);
@@ -2257,7 +2279,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         while(var4.hasNext()) {
             Pack pack = (Pack)var4.next();
             if (!pack.isRequired() && !pack.isFixedPosition()) {
-                snooper.setDynamicData("resource_pack[" + i++ + "]", pack.getId());
+                int var10001 = i++;
+                snooper.setDynamicData("resource_pack[" + var10001 + "]", pack.getId());
             }
         }
 
@@ -2291,6 +2314,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     private static void populateSnooperWithOpenGL(Snooper snooper) {
+        Objects.requireNonNull(snooper);
         GlUtil.populateSnooperWithOpenGL(snooper::setFixedData);
     }
 
@@ -2367,6 +2391,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public Function<ResourceLocation, TextureAtlasSprite> getTextureAtlas(ResourceLocation resourceLocation) {
         TextureAtlas var10000 = this.modelManager.getAtlas(resourceLocation);
+        Objects.requireNonNull(var10000);
         return var10000::getSprite;
     }
 
@@ -2534,7 +2559,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public Component grabPanoramixScreenshot(File file, int i, int j) {
         int k = this.window.getWidth();
         int l = this.window.getHeight();
-        RenderTarget renderTarget = new RenderTarget(i, j, true, ON_OSX);
+        RenderTarget renderTarget = new TextureTarget(i, j, true, ON_OSX);
         float f = this.player.getXRot();
         float g = this.player.getYRot();
         float h = this.player.xRotO;
@@ -2764,7 +2789,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         private final Component message;
 
-        private ChatStatus(Component component) {
+        ChatStatus(Component component) {
             this.message = component;
         }
 
@@ -2776,12 +2801,19 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     @Environment(EnvType.CLIENT)
+    static enum ExperimentalDialogType {
+        NONE,
+        CREATE,
+        BACKUP;
+    }
+
+    @Environment(EnvType.CLIENT)
     public static final class ServerStem implements AutoCloseable {
         private final PackRepository packRepository;
         private final ServerResources serverResources;
         private final WorldData worldData;
 
-        private ServerStem(PackRepository packRepository, ServerResources serverResources, WorldData worldData) {
+        ServerStem(PackRepository packRepository, ServerResources serverResources, WorldData worldData) {
             this.packRepository = packRepository;
             this.serverResources = serverResources;
             this.worldData = worldData;
@@ -2803,13 +2835,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.packRepository.close();
             this.serverResources.close();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static enum ExperimentalDialogType {
-        NONE,
-        CREATE,
-        BACKUP;
     }
 }
 

@@ -174,7 +174,7 @@ public class Axolotl extends Animal implements Bucketable {
         this.entityData.set(DATA_VARIANT, variant.getId());
     }
 
-    private static boolean useRareVariant(Random random) {
+    static boolean useRareVariant(Random random) {
         return random.nextInt(1200) == 0;
     }
 
@@ -324,8 +324,8 @@ public class Axolotl extends Animal implements Bucketable {
         return SoundEvents.BUCKET_FILL_AXOLOTL;
     }
 
-    public boolean canBeTargeted() {
-        return !this.isPlayingDead() && super.canBeTargeted();
+    public boolean canBeSeenAsEnemy() {
+        return !this.isPlayingDead() && super.canBeSeenAsEnemy();
     }
 
     public static void onStopAttacking(Axolotl axolotl) {
@@ -432,51 +432,6 @@ public class Axolotl extends Animal implements Bucketable {
         FROM_BUCKET = SynchedEntityData.defineId(Axolotl.class, EntityDataSerializers.BOOLEAN);
     }
 
-    static class AxolotlPathNavigation extends WaterBoundPathNavigation {
-        AxolotlPathNavigation(Axolotl axolotl, Level level) {
-            super(axolotl, level);
-        }
-
-        protected boolean canUpdatePath() {
-            return true;
-        }
-
-        protected PathFinder createPathFinder(int i) {
-            this.nodeEvaluator = new AmphibiousNodeEvaluator(false);
-            return new PathFinder(this.nodeEvaluator, i);
-        }
-
-        public boolean isStableDestination(BlockPos blockPos) {
-            return !this.level.getBlockState(blockPos.below()).isAir();
-        }
-    }
-
-    public static class AxolotlGroupData extends AgeableMob.AgeableMobGroupData {
-        public final Variant[] types;
-
-        public AxolotlGroupData(Variant... variants) {
-            super(false);
-            this.types = variants;
-        }
-
-        public Variant getVariant(Random random) {
-            return Axolotl.useRareVariant(random) ? Axolotl.Variant.getRareSpawnVariant(random) : this.types[random.nextInt(this.types.length)];
-        }
-    }
-
-    class AxolotlLookControl extends SmoothSwimmingLookControl {
-        public AxolotlLookControl(Axolotl axolotl, int i) {
-            super(axolotl, i);
-        }
-
-        public void tick() {
-            if (!Axolotl.this.isPlayingDead()) {
-                super.tick();
-            }
-
-        }
-    }
-
     static class AxolotlMoveControl extends SmoothSwimmingMoveControl {
         private final Axolotl axolotl;
 
@@ -487,6 +442,19 @@ public class Axolotl extends Animal implements Bucketable {
 
         public void tick() {
             if (!this.axolotl.isPlayingDead()) {
+                super.tick();
+            }
+
+        }
+    }
+
+    private class AxolotlLookControl extends SmoothSwimmingLookControl {
+        public AxolotlLookControl(Axolotl axolotl, int i) {
+            super(axolotl, i);
+        }
+
+        public void tick() {
+            if (!Axolotl.this.isPlayingDead()) {
                 super.tick();
             }
 
@@ -536,6 +504,38 @@ public class Axolotl extends Animal implements Bucketable {
                 return new Variant[i];
             });
             return (Variant)Util.getRandom((Object[])variants, random);
+        }
+    }
+
+    public static class AxolotlGroupData extends AgeableMob.AgeableMobGroupData {
+        public final Variant[] types;
+
+        public AxolotlGroupData(Variant... variants) {
+            super(false);
+            this.types = variants;
+        }
+
+        public Variant getVariant(Random random) {
+            return Axolotl.useRareVariant(random) ? Axolotl.Variant.getRareSpawnVariant(random) : this.types[random.nextInt(this.types.length)];
+        }
+    }
+
+    static class AxolotlPathNavigation extends WaterBoundPathNavigation {
+        AxolotlPathNavigation(Axolotl axolotl, Level level) {
+            super(axolotl, level);
+        }
+
+        protected boolean canUpdatePath() {
+            return true;
+        }
+
+        protected PathFinder createPathFinder(int i) {
+            this.nodeEvaluator = new AmphibiousNodeEvaluator(false);
+            return new PathFinder(this.nodeEvaluator, i);
+        }
+
+        public boolean isStableDestination(BlockPos blockPos) {
+            return !this.level.getBlockState(blockPos.below()).isAir();
         }
     }
 }

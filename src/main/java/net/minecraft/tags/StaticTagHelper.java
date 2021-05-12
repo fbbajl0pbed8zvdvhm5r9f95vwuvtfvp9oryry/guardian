@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -44,6 +45,7 @@ public class StaticTagHelper<T> {
         TagCollection<T> tagCollection = tagContainer.getOrEmpty(this.key);
         this.source = tagCollection;
         this.wrappers.forEach((wrapper) -> {
+            Objects.requireNonNull(tagCollection);
             wrapper.rebind(tagCollection::getTag);
         });
     }
@@ -73,12 +75,12 @@ public class StaticTagHelper<T> {
         }))));
     }
 
-    static class Wrapper<T> implements Tag.Named<T> {
+    private static class Wrapper<T> implements Tag.Named<T> {
         @Nullable
         private Tag<T> tag;
         protected final ResourceLocation name;
 
-        private Wrapper(ResourceLocation resourceLocation) {
+        Wrapper(ResourceLocation resourceLocation) {
             this.name = resourceLocation;
         }
 

@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.SharedConstants;
@@ -78,12 +79,16 @@ public class ServerStatsCounter extends StatsCounter {
     public void parseLocal(DataFixer dataFixer, String string) {
         try {
             JsonReader jsonReader = new JsonReader(new StringReader(string));
-            Throwable var4 = null;
 
-            try {
-                jsonReader.setLenient(false);
-                JsonElement jsonElement = Streams.parse(jsonReader);
-                if (!jsonElement.isJsonNull()) {
+            label66: {
+                try {
+                    jsonReader.setLenient(false);
+                    JsonElement jsonElement = Streams.parse(jsonReader);
+                    if (jsonElement.isJsonNull()) {
+                        LOGGER.error((String)"Unable to parse Stat data from {}", (Object)this.file);
+                        break label66;
+                    }
+
                     CompoundTag compoundTag = fromJson(jsonElement.getAsJsonObject());
                     if (!compoundTag.contains("DataVersion", 99)) {
                         compoundTag.putInt("DataVersion", 1343);
@@ -92,10 +97,10 @@ public class ServerStatsCounter extends StatsCounter {
                     compoundTag = NbtUtils.update(dataFixer, DataFixTypes.STATS, compoundTag, compoundTag.getInt("DataVersion"));
                     if (compoundTag.contains("stats", 10)) {
                         CompoundTag compoundTag2 = compoundTag.getCompound("stats");
-                        Iterator var8 = compoundTag2.getAllKeys().iterator();
+                        Iterator var7 = compoundTag2.getAllKeys().iterator();
 
-                        while(var8.hasNext()) {
-                            String string2 = (String)var8.next();
+                        while(var7.hasNext()) {
+                            String string2 = (String)var7.next();
                             if (compoundTag2.contains(string2, 10)) {
                                 Util.ifElse(Registry.STAT_TYPE.getOptional(new ResourceLocation(string2)), (statType) -> {
                                     CompoundTag compoundTag2x = compoundTag2.getCompound(string2);
@@ -120,40 +125,32 @@ public class ServerStatsCounter extends StatsCounter {
                             }
                         }
                     }
-
-                    return;
-                }
-
-                LOGGER.error((String)"Unable to parse Stat data from {}", (Object)this.file);
-            } catch (Throwable var19) {
-                var4 = var19;
-                throw var19;
-            } finally {
-                if (jsonReader != null) {
-                    if (var4 != null) {
-                        try {
-                            jsonReader.close();
-                        } catch (Throwable var18) {
-                            var4.addSuppressed(var18);
-                        }
-                    } else {
+                } catch (Throwable var10) {
+                    try {
                         jsonReader.close();
+                    } catch (Throwable var9) {
+                        var10.addSuppressed(var9);
                     }
+
+                    throw var10;
                 }
 
+                jsonReader.close();
+                return;
             }
 
-        } catch (IOException | JsonParseException var21) {
-            LOGGER.error((String)"Unable to parse Stat data from {}", (Object)this.file, (Object)var21);
+            jsonReader.close();
+        } catch (IOException | JsonParseException var11) {
+            LOGGER.error((String)"Unable to parse Stat data from {}", (Object)this.file, (Object)var11);
         }
     }
 
     private <T> Optional<Stat<T>> getStat(StatType<T> statType, String string) {
         Optional var10000 = Optional.ofNullable(ResourceLocation.tryParse(string));
         Registry var10001 = statType.getRegistry();
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         var10000 = var10000.flatMap(var10001::getOptional);
-        statType.getClass();
+        Objects.requireNonNull(statType);
         return var10000.map(statType::get);
     }
 
@@ -194,7 +191,7 @@ public class ServerStatsCounter extends StatsCounter {
 
         while(var6.hasNext()) {
             Map.Entry<StatType<?>, JsonObject> entry2 = (Map.Entry)var6.next();
-            jsonObject.add(Registry.STAT_TYPE.getKey(entry2.getKey()).toString(), (JsonElement)entry2.getValue());
+            jsonObject.add(Registry.STAT_TYPE.getKey((StatType)entry2.getKey()).toString(), (JsonElement)entry2.getValue());
         }
 
         JsonObject jsonObject2 = new JsonObject();

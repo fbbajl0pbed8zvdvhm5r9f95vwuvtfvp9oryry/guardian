@@ -56,7 +56,15 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
     public void save(Consumer<FinishedRecipe> consumer, ResourceLocation resourceLocation) {
         this.ensureValid(resourceLocation);
         this.advancement.parent(new ResourceLocation("recipes/root")).addCriterion("has_the_recipe", (CriterionTriggerInstance)RecipeUnlockedTrigger.unlocked(resourceLocation)).rewards(AdvancementRewards.Builder.recipe(resourceLocation)).requirements(RequirementsStrategy.OR);
-        consumer.accept(new Result(resourceLocation, this.type, this.group == null ? "" : this.group, this.ingredient, this.result, this.count, this.advancement, new ResourceLocation(resourceLocation.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + resourceLocation.getPath())));
+        RecipeSerializer var10004 = this.type;
+        String var10005 = this.group == null ? "" : this.group;
+        Ingredient var10006 = this.ingredient;
+        Item var10007 = this.result;
+        int var10008 = this.count;
+        Advancement.Builder var10009 = this.advancement;
+        String var10012 = resourceLocation.getNamespace();
+        String var10013 = this.result.getItemCategory().getRecipeFolderName();
+        consumer.accept(new Result(resourceLocation, var10004, var10005, var10006, var10007, var10008, var10009, new ResourceLocation(var10012, "recipes/" + var10013 + "/" + resourceLocation.getPath())));
     }
 
     private void ensureValid(ResourceLocation resourceLocation) {

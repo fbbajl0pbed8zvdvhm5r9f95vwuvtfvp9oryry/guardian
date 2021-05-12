@@ -73,7 +73,7 @@ public class ActiveProfiler implements ProfileCollector {
             LOGGER.error((String)"Cannot push '{}' to profiler if profiler tick hasn't started - missing startTick()?", (Object)string);
         } else {
             if (!this.path.isEmpty()) {
-                this.path = this.path + '\u001e';
+                this.path = this.path + "\u001e";
             }
 
             this.path = this.path + string;
@@ -98,8 +98,8 @@ public class ActiveProfiler implements ProfileCollector {
             this.paths.remove(this.paths.size() - 1);
             long n = l - m;
             PathEntry pathEntry = this.getCurrentEntry();
-            pathEntry.duration = pathEntry.duration + n;
-            pathEntry.count = pathEntry.count + 1L;
+            pathEntry.duration += n;
+            ++pathEntry.count;
             if (this.warn && n > WARNING_TIME_NANOS) {
                 LOGGER.warn("Something's taking too long! '{}' took aprox {} ms", () -> {
                     return ProfileResults.demanglePath(this.path);
@@ -138,7 +138,7 @@ public class ActiveProfiler implements ProfileCollector {
     }
 
     public void incrementCounter(Supplier<String> supplier) {
-        this.getCurrentEntry().counters.addTo(supplier.get(), 1L);
+        this.getCurrentEntry().counters.addTo((String)supplier.get(), 1L);
     }
 
     public ProfileResults getResults() {
@@ -151,9 +151,9 @@ public class ActiveProfiler implements ProfileCollector {
     }
 
     public static class PathEntry implements ProfilerPathEntry {
-        private long duration;
-        private long count;
-        private final Object2LongOpenHashMap<String> counters = new Object2LongOpenHashMap();
+        long duration;
+        long count;
+        final Object2LongOpenHashMap<String> counters = new Object2LongOpenHashMap();
 
         public long getDuration() {
             return this.duration;

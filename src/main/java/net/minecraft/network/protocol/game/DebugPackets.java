@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -141,8 +142,7 @@ public class DebugPackets {
             friendlyByteBuf.writeBoolean(false);
         }
 
-        if (livingEntity instanceof Villager) {
-            Villager villager = (Villager)livingEntity;
+        if (livingEntity instanceof Villager villager) {
             boolean bl = villager.wantsToSpawnGolem(l);
             friendlyByteBuf.writeBoolean(bl);
         } else {
@@ -162,7 +162,7 @@ public class DebugPackets {
         Stream var10000;
         if (livingEntity instanceof Villager) {
             var10000 = Stream.of(MemoryModuleType.JOB_SITE, MemoryModuleType.HOME, MemoryModuleType.MEETING_POINT);
-            brain.getClass();
+            Objects.requireNonNull(brain);
             set3 = (Set)var10000.map(brain::getMemory).flatMap(Util::toStream).map(GlobalPos::pos).collect(Collectors.toSet());
             friendlyByteBuf.writeCollection(set3, FriendlyByteBuf::writeBlockPos);
         } else {
@@ -171,7 +171,7 @@ public class DebugPackets {
 
         if (livingEntity instanceof Villager) {
             var10000 = Stream.of(MemoryModuleType.POTENTIAL_JOB_SITE);
-            brain.getClass();
+            Objects.requireNonNull(brain);
             set3 = (Set)var10000.map(brain::getMemory).flatMap(Util::toStream).map(GlobalPos::pos).collect(Collectors.toSet());
             friendlyByteBuf.writeCollection(set3, FriendlyByteBuf::writeBlockPos);
         } else {
@@ -197,13 +197,13 @@ public class DebugPackets {
     private static List<String> getMemoryDescriptions(LivingEntity livingEntity, long l) {
         Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> map = livingEntity.getBrain().getMemories();
         List<String> list = Lists.newArrayList();
+        Iterator var5 = map.entrySet().iterator();
 
-        MemoryModuleType memoryModuleType;
-        String string4;
-        for(Iterator var5 = map.entrySet().iterator(); var5.hasNext(); list.add(Registry.MEMORY_MODULE_TYPE.getKey(memoryModuleType).getPath() + ": " + string4)) {
+        while(var5.hasNext()) {
             Map.Entry<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> entry = (Map.Entry)var5.next();
-            memoryModuleType = (MemoryModuleType)entry.getKey();
+            MemoryModuleType<?> memoryModuleType = (MemoryModuleType)entry.getKey();
             Optional<? extends ExpirableValue<?>> optional = (Optional)entry.getValue();
+            String string4;
             if (optional.isPresent()) {
                 ExpirableValue<?> expirableValue = (ExpirableValue)optional.get();
                 Object object = expirableValue.getValue();
@@ -211,13 +211,17 @@ public class DebugPackets {
                     long m = l - (Long)object;
                     string4 = "" + m + " ticks ago";
                 } else if (expirableValue.canExpire()) {
-                    string4 = getShortDescription((ServerLevel)livingEntity.level, object) + " (ttl: " + expirableValue.getTimeToLive() + ")";
+                    String var10000 = getShortDescription((ServerLevel)livingEntity.level, object);
+                    string4 = var10000 + " (ttl: " + expirableValue.getTimeToLive() + ")";
                 } else {
                     string4 = getShortDescription((ServerLevel)livingEntity.level, object);
                 }
             } else {
                 string4 = "-";
             }
+
+            String var10001 = Registry.MEMORY_MODULE_TYPE.getKey(memoryModuleType).getPath();
+            list.add(var10001 + ": " + string4);
         }
 
         list.sort(String::compareTo);

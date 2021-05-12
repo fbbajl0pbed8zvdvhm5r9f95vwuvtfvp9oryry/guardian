@@ -9,6 +9,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
@@ -70,7 +71,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         this.verticalPlacement = RuinedPortalPiece.VerticalPlacement.byName(compoundTag.getString("VerticalPlacement"));
         DataResult var10001 = RuinedPortalPiece.Properties.CODEC.parse(new Dynamic(NbtOps.INSTANCE, compoundTag.get("Properties")));
         Logger var10003 = LOGGER;
-        var10003.getClass();
+        Objects.requireNonNull(var10003);
         this.properties = (Properties)var10001.getOrThrow(true, var10003::error);
     }
 
@@ -81,7 +82,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         compoundTag.putString("VerticalPlacement", this.verticalPlacement.getName());
         DataResult var10000 = RuinedPortalPiece.Properties.CODEC.encodeStart(NbtOps.INSTANCE, this.properties);
         Logger var10001 = LOGGER;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
             compoundTag.put("Properties", tag);
         });
@@ -95,7 +96,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         VerticalPlacement var10002 = RuinedPortalPiece.VerticalPlacement.byName(compoundTag.getString("VerticalPlacement"));
         DataResult var10004 = RuinedPortalPiece.Properties.CODEC.parse(new Dynamic(NbtOps.INSTANCE, compoundTag.get("Properties")));
         Logger var10006 = LOGGER;
-        var10006.getClass();
+        Objects.requireNonNull(var10006);
         return makeSettings(var10000, var10001, var10002, blockPos, (Properties)var10004.getOrThrow(true, var10006::error));
     }
 

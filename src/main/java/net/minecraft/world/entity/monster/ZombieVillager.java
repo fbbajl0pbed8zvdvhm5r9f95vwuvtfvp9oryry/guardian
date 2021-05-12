@@ -2,6 +2,7 @@ package net.minecraft.world.entity.monster;
 
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -74,7 +75,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         super.addAdditionalSaveData(compoundTag);
         DataResult var10000 = VillagerData.CODEC.encodeStart(NbtOps.INSTANCE, this.getVillagerData());
         Logger var10001 = LOGGER;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
             compoundTag.put("VillagerData", tag);
         });
@@ -99,7 +100,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         if (compoundTag.contains("VillagerData", 10)) {
             DataResult<VillagerData> dataResult = VillagerData.CODEC.parse(new Dynamic(NbtOps.INSTANCE, compoundTag.get("VillagerData")));
             Logger var10001 = LOGGER;
-            var10001.getClass();
+            Objects.requireNonNull(var10001);
             dataResult.resultOrPartial(var10001::error).ifPresent(this::setVillagerData);
         }
 

@@ -47,7 +47,8 @@ public class MapFrame {
     }
 
     public static String frameId(BlockPos blockPos) {
-        return "frame-" + blockPos.getX() + "," + blockPos.getY() + "," + blockPos.getZ();
+        int var10000 = blockPos.getX();
+        return "frame-" + var10000 + "," + blockPos.getY() + "," + blockPos.getZ();
     }
 }
 

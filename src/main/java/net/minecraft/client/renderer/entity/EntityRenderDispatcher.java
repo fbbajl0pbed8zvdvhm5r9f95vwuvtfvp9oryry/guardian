@@ -240,8 +240,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
 
     private static void renderShadow(PoseStack poseStack, MultiBufferSource multiBufferSource, Entity entity, float f, float g, LevelReader levelReader, float h) {
         float i = h;
-        if (entity instanceof Mob) {
-            Mob mob = (Mob)entity;
+        if (entity instanceof Mob mob) {
             if (mob.isBaby()) {
                 i = h * 0.5F;
             }

@@ -83,7 +83,8 @@ public class AdvancementRewards {
     }
 
     public String toString() {
-        return "AdvancementRewards{experience=" + this.experience + ", loot=" + Arrays.toString(this.loot) + ", recipes=" + Arrays.toString(this.recipes) + ", function=" + this.function + '}';
+        int var10000 = this.experience;
+        return "AdvancementRewards{experience=" + var10000 + ", loot=" + Arrays.toString(this.loot) + ", recipes=" + Arrays.toString(this.recipes) + ", function=" + this.function + "}";
     }
 
     public JsonElement serializeToJson() {

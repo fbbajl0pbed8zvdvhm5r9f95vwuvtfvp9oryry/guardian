@@ -176,7 +176,7 @@ public class BellBlockEntity extends BlockEntity {
     }
 
     @FunctionalInterface
-    interface ResonationEndAction {
+    private interface ResonationEndAction {
         void run(Level var1, BlockPos var2, List<LivingEntity> var3);
     }
 }

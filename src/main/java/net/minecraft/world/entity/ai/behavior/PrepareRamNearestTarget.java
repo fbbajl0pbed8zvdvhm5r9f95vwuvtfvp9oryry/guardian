@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
@@ -138,7 +139,7 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
             PathNavigation pathNavigation = pathfinderMob.getNavigation();
             Stream var10000 = list.stream();
             BlockPos var10001 = pathfinderMob.blockPosition();
-            var10001.getClass();
+            Objects.requireNonNull(var10001);
             return var10000.sorted(Comparator.comparingDouble(var10001::distSqr)).filter((blockPosx) -> {
                 Path path = pathNavigation.createPath((BlockPos)blockPosx, 0);
                 return path != null && path.canReach();
@@ -160,7 +161,7 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
     public static class RamCandidate {
         private final BlockPos startPosition;
         private final BlockPos targetPosition;
-        private final LivingEntity target;
+        final LivingEntity target;
 
         public RamCandidate(BlockPos blockPos, BlockPos blockPos2, LivingEntity livingEntity) {
             this.startPosition = blockPos;

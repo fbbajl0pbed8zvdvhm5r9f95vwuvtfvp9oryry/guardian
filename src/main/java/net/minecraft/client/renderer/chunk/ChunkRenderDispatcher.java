@@ -13,6 +13,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Random;
@@ -64,11 +65,11 @@ public class ChunkRenderDispatcher {
     private final Queue<Runnable> toUpload = Queues.newConcurrentLinkedQueue();
     private volatile int toBatchCount;
     private volatile int freeBufferCount;
-    private final ChunkBufferBuilderPack fixedBuffers;
+    final ChunkBufferBuilderPack fixedBuffers;
     private final ProcessorMailbox<Runnable> mailbox;
     private final Executor executor;
-    private Level level;
-    private final LevelRenderer renderer;
+    Level level;
+    final LevelRenderer renderer;
     private Vec3 camera;
 
     public ChunkRenderDispatcher(Level level, LevelRenderer levelRenderer, Executor executor, boolean bl, ChunkBufferBuilderPack chunkBufferBuilderPack) {
@@ -194,7 +195,7 @@ public class ChunkRenderDispatcher {
         Runnable var10000 = () -> {
         };
         Queue var10001 = this.toUpload;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         return CompletableFuture.runAsync(var10000, var10001::add).thenCompose((void_) -> {
             return this.doUploadChunkLayer(bufferBuilder, vertexBuffer);
         });
@@ -230,44 +231,6 @@ public class ChunkRenderDispatcher {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class CompiledChunk {
-        public static final CompiledChunk UNCOMPILED = new CompiledChunk() {
-            public boolean facesCanSeeEachother(Direction direction, Direction direction2) {
-                return false;
-            }
-        };
-        private final Set<RenderType> hasBlocks = new ObjectArraySet();
-        private final Set<RenderType> hasLayer = new ObjectArraySet();
-        private boolean isCompletelyEmpty = true;
-        private final List<BlockEntity> renderableBlockEntities = Lists.newArrayList();
-        private VisibilitySet visibilitySet = new VisibilitySet();
-        @Nullable
-        private BufferBuilder.SortState transparencyState;
-
-        public boolean hasNoRenderableLayers() {
-            return this.isCompletelyEmpty;
-        }
-
-        public boolean isEmpty(RenderType renderType) {
-            return !this.hasBlocks.contains(renderType);
-        }
-
-        public List<BlockEntity> getRenderableBlockEntities() {
-            return this.renderableBlockEntities;
-        }
-
-        public boolean facesCanSeeEachother(Direction direction, Direction direction2) {
-            return this.visibilitySet.visibilityBetween(direction, direction2);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static enum ChunkTaskResult {
-        SUCCESSFUL,
-        CANCELLED;
-    }
-
-    @Environment(EnvType.CLIENT)
     public class RenderChunk {
         public static final int SIZE = 16;
         public final int index;
@@ -281,7 +244,7 @@ public class ChunkRenderDispatcher {
         public AABB bb;
         private int lastFrame;
         private boolean dirty;
-        private final BlockPos.MutableBlockPos origin;
+        final BlockPos.MutableBlockPos origin;
         private final BlockPos.MutableBlockPos[] relativeOrigins;
         private boolean playerChanged;
 
@@ -355,7 +318,7 @@ public class ChunkRenderDispatcher {
             return d * d + e * e + f * f;
         }
 
-        private void beginLayer(BufferBuilder bufferBuilder) {
+        void beginLayer(BufferBuilder bufferBuilder) {
             bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
         }
 
@@ -443,7 +406,7 @@ public class ChunkRenderDispatcher {
             chunkRenderDispatcher.schedule(chunkCompileTask);
         }
 
-        private void updateGlobalBlockEntities(Set<BlockEntity> set) {
+        void updateGlobalBlockEntities(Set<BlockEntity> set) {
             Set<BlockEntity> set2 = Sets.newHashSet((Iterable)set);
             Set<BlockEntity> set3 = Sets.newHashSet((Iterable)this.globalBlockEntities);
             set2.removeAll(this.globalBlockEntities);
@@ -456,24 +419,6 @@ public class ChunkRenderDispatcher {
         public void compileSync() {
             ChunkCompileTask chunkCompileTask = this.createCompileTask();
             chunkCompileTask.doTask(ChunkRenderDispatcher.this.fixedBuffers);
-        }
-
-        @Environment(EnvType.CLIENT)
-        abstract class ChunkCompileTask implements Comparable<ChunkCompileTask> {
-            protected final double distAtCreation;
-            protected final AtomicBoolean isCancelled = new AtomicBoolean(false);
-
-            public ChunkCompileTask(double d) {
-                this.distAtCreation = d;
-            }
-
-            public abstract CompletableFuture<ChunkTaskResult> doTask(ChunkBufferBuilderPack var1);
-
-            public abstract void cancel();
-
-            public int compareTo(ChunkCompileTask chunkCompileTask) {
-                return Doubles.compare(this.distAtCreation, chunkCompileTask.distAtCreation);
-            }
         }
 
         @Environment(EnvType.CLIENT)
@@ -532,11 +477,29 @@ public class ChunkRenderDispatcher {
         }
 
         @Environment(EnvType.CLIENT)
-        class RebuildTask extends ChunkCompileTask {
+        private abstract class ChunkCompileTask implements Comparable<ChunkCompileTask> {
+            protected final double distAtCreation;
+            protected final AtomicBoolean isCancelled = new AtomicBoolean(false);
+
+            public ChunkCompileTask(double d) {
+                this.distAtCreation = d;
+            }
+
+            public abstract CompletableFuture<ChunkTaskResult> doTask(ChunkBufferBuilderPack var1);
+
+            public abstract void cancel();
+
+            public int compareTo(ChunkCompileTask chunkCompileTask) {
+                return Doubles.compare(this.distAtCreation, chunkCompileTask.distAtCreation);
+            }
+        }
+
+        @Environment(EnvType.CLIENT)
+        private class RebuildTask extends ChunkCompileTask {
             @Nullable
             protected RenderChunkRegion region;
 
-            public RebuildTask(double d, RenderChunkRegion renderChunkRegion) {
+            public RebuildTask(double d, @Nullable RenderChunkRegion renderChunkRegion) {
                 super(d);
                 this.region = renderChunkRegion;
             }
@@ -652,7 +615,7 @@ public class ChunkRenderDispatcher {
                     }
 
                     Stream var10000 = compiledChunk.hasLayer.stream();
-                    chunkBufferBuilderPack.getClass();
+                    Objects.requireNonNull(chunkBufferBuilderPack);
                     var10000.map(chunkBufferBuilderPack::builder).forEach(BufferBuilder::end);
                     ModelBlockRenderer.clearCache();
                 }
@@ -679,6 +642,44 @@ public class ChunkRenderDispatcher {
                 }
 
             }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static enum ChunkTaskResult {
+        SUCCESSFUL,
+        CANCELLED;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class CompiledChunk {
+        public static final CompiledChunk UNCOMPILED = new CompiledChunk() {
+            public boolean facesCanSeeEachother(Direction direction, Direction direction2) {
+                return false;
+            }
+        };
+        final Set<RenderType> hasBlocks = new ObjectArraySet();
+        final Set<RenderType> hasLayer = new ObjectArraySet();
+        boolean isCompletelyEmpty = true;
+        final List<BlockEntity> renderableBlockEntities = Lists.newArrayList();
+        VisibilitySet visibilitySet = new VisibilitySet();
+        @Nullable
+        BufferBuilder.SortState transparencyState;
+
+        public boolean hasNoRenderableLayers() {
+            return this.isCompletelyEmpty;
+        }
+
+        public boolean isEmpty(RenderType renderType) {
+            return !this.hasBlocks.contains(renderType);
+        }
+
+        public List<BlockEntity> getRenderableBlockEntities() {
+            return this.renderableBlockEntities;
+        }
+
+        public boolean facesCanSeeEachother(Direction direction, Direction direction2) {
+            return this.visibilitySet.visibilityBetween(direction, direction2);
         }
     }
 }

@@ -18,7 +18,9 @@ public class GameEventTagsProvider extends TagsProvider<GameEvent> {
     }
 
     protected Path getPath(ResourceLocation resourceLocation) {
-        return this.generator.getOutputFolder().resolve("data/" + resourceLocation.getNamespace() + "/tags/game_events/" + resourceLocation.getPath() + ".json");
+        Path var10000 = this.generator.getOutputFolder();
+        String var10001 = resourceLocation.getNamespace();
+        return var10000.resolve("data/" + var10001 + "/tags/game_events/" + resourceLocation.getPath() + ".json");
     }
 
     public String getName() {

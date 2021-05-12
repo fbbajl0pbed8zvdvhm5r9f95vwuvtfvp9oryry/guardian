@@ -11,6 +11,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 import org.apache.commons.lang3.math.NumberUtils;
@@ -38,7 +39,7 @@ public class LevelFlatGeneratorInfoFix extends DataFix {
     private Dynamic<?> fix(Dynamic<?> dynamic) {
         return dynamic.get("generatorName").asString("").equalsIgnoreCase("flat") ? dynamic.update("generatorOptions", (dynamicx) -> {
             DataResult var10000 = dynamicx.asString().map(this::fixString);
-            dynamicx.getClass();
+            Objects.requireNonNull(dynamicx);
             return (Dynamic)DataFixUtils.orElse(var10000.map(dynamicx::createString).result(), dynamicx);
         }) : dynamic;
     }
@@ -81,7 +82,8 @@ public class LevelFlatGeneratorInfoFix extends DataFix {
                     int m = j == 3 ? EntityBlockStateFix.getBlockId("minecraft:" + string4) : NumberUtils.toInt(string4, 0);
                     int n = l + 1;
                     int o = list2.size() > n ? NumberUtils.toInt((String)list2.get(n), 0) : 0;
-                    return (k == 1 ? "" : k + "*") + BlockStateData.getTag(m << 4 | o).get("Name").asString("");
+                    String var10000 = k == 1 ? "" : "" + k + "*";
+                    return var10000 + BlockStateData.getTag(m << 4 | o).get("Name").asString("");
                 }).collect(Collectors.joining(",")));
 
                 while(iterator.hasNext()) {

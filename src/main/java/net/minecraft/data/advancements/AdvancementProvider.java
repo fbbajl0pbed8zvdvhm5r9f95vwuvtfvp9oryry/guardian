@@ -55,7 +55,8 @@ public class AdvancementProvider implements DataProvider {
     }
 
     private static Path createPath(Path path, Advancement advancement) {
-        return path.resolve("data/" + advancement.getId().getNamespace() + "/advancements/" + advancement.getId().getPath() + ".json");
+        String var10001 = advancement.getId().getNamespace();
+        return path.resolve("data/" + var10001 + "/advancements/" + advancement.getId().getPath() + ".json");
     }
 
     public String getName() {

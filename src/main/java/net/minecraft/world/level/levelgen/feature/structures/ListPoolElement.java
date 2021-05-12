@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
@@ -62,7 +63,7 @@ public class ListPoolElement extends StructurePoolElement {
         }).map((structurePoolElement) -> {
             return structurePoolElement.getBoundingBox(structureManager, blockPos, rotation);
         });
-        stream.getClass();
+        Objects.requireNonNull(stream);
         return (BoundingBox)BoundingBox.encapsulatingBoxes(stream::iterator).orElseThrow(() -> {
             return new IllegalStateException("Unable to calculate boundingbox for ListPoolElement");
         });
@@ -94,7 +95,8 @@ public class ListPoolElement extends StructurePoolElement {
     }
 
     public String toString() {
-        return "List[" + (String)this.elements.stream().map(Object::toString).collect(Collectors.joining(", ")) + "]";
+        Stream var10000 = this.elements.stream().map(Object::toString);
+        return "List[" + (String)var10000.collect(Collectors.joining(", ")) + "]";
     }
 
     private void setProjectionOnEachElement(StructureTemplatePool.Projection projection) {

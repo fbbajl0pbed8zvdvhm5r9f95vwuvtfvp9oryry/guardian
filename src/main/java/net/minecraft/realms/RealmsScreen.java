@@ -2,6 +2,7 @@ package net.minecraft.realms;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
@@ -66,9 +67,9 @@ public abstract class RealmsScreen extends Screen {
 
     public void narrateLabels() {
         Stream var10000 = this.children.stream();
-        RealmsLabel.class.getClass();
+        Objects.requireNonNull(RealmsLabel.class);
         var10000 = var10000.filter(RealmsLabel.class::isInstance);
-        RealmsLabel.class.getClass();
+        Objects.requireNonNull(RealmsLabel.class);
         List<String> list = (List)var10000.map(RealmsLabel.class::cast).map(RealmsLabel::getText).collect(Collectors.toList());
         NarrationHelper.now((Iterable)list);
     }

@@ -9,6 +9,7 @@ import java.nio.IntBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.SeekableByteChannel;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.stb.STBIEOFCallback;
@@ -26,26 +27,21 @@ public class PngInfo {
 
     public PngInfo(String string, InputStream inputStream) throws IOException {
         MemoryStack memoryStack = MemoryStack.stackPush();
-        Throwable var4 = null;
 
         try {
             StbReader stbReader = createCallbacks(inputStream);
-            Throwable var6 = null;
 
             try {
-                stbReader.getClass();
+                Objects.requireNonNull(stbReader);
                 STBIReadCallback sTBIReadCallback = STBIReadCallback.create(stbReader::read);
-                Throwable var8 = null;
 
                 try {
-                    stbReader.getClass();
+                    Objects.requireNonNull(stbReader);
                     STBISkipCallback sTBISkipCallback = STBISkipCallback.create(stbReader::skip);
-                    Throwable var10 = null;
 
                     try {
-                        stbReader.getClass();
+                        Objects.requireNonNull(stbReader);
                         STBIEOFCallback sTBIEOFCallback = STBIEOFCallback.create(stbReader::eof);
-                        Throwable var12 = null;
 
                         try {
                             STBIIOCallbacks sTBIIOCallbacks = STBIIOCallbacks.mallocStack(memoryStack);
@@ -61,90 +57,80 @@ public class PngInfo {
 
                             this.width = intBuffer.get(0);
                             this.height = intBuffer2.get(0);
-                        } catch (Throwable var122) {
-                            var12 = var122;
-                            throw var122;
-                        } finally {
+                        } catch (Throwable var17) {
                             if (sTBIEOFCallback != null) {
-                                if (var12 != null) {
-                                    try {
-                                        sTBIEOFCallback.close();
-                                    } catch (Throwable var121) {
-                                        var12.addSuppressed(var121);
-                                    }
-                                } else {
-                                    sTBIEOFCallback.close();
-                                }
-                            }
-
-                        }
-                    } catch (Throwable var124) {
-                        var10 = var124;
-                        throw var124;
-                    } finally {
-                        if (sTBISkipCallback != null) {
-                            if (var10 != null) {
                                 try {
-                                    sTBISkipCallback.close();
-                                } catch (Throwable var120) {
-                                    var10.addSuppressed(var120);
+                                    sTBIEOFCallback.close();
+                                } catch (Throwable var16) {
+                                    var17.addSuppressed(var16);
                                 }
-                            } else {
-                                sTBISkipCallback.close();
                             }
+
+                            throw var17;
                         }
 
-                    }
-                } catch (Throwable var126) {
-                    var8 = var126;
-                    throw var126;
-                } finally {
-                    if (sTBIReadCallback != null) {
-                        if (var8 != null) {
+                        if (sTBIEOFCallback != null) {
+                            sTBIEOFCallback.close();
+                        }
+                    } catch (Throwable var18) {
+                        if (sTBISkipCallback != null) {
                             try {
-                                sTBIReadCallback.close();
-                            } catch (Throwable var119) {
-                                var8.addSuppressed(var119);
+                                sTBISkipCallback.close();
+                            } catch (Throwable var15) {
+                                var18.addSuppressed(var15);
                             }
-                        } else {
-                            sTBIReadCallback.close();
                         }
+
+                        throw var18;
                     }
 
-                }
-            } catch (Throwable var128) {
-                var6 = var128;
-                throw var128;
-            } finally {
-                if (stbReader != null) {
-                    if (var6 != null) {
+                    if (sTBISkipCallback != null) {
+                        sTBISkipCallback.close();
+                    }
+                } catch (Throwable var19) {
+                    if (sTBIReadCallback != null) {
                         try {
-                            stbReader.close();
-                        } catch (Throwable var118) {
-                            var6.addSuppressed(var118);
+                            sTBIReadCallback.close();
+                        } catch (Throwable var14) {
+                            var19.addSuppressed(var14);
                         }
-                    } else {
-                        stbReader.close();
                     }
+
+                    throw var19;
                 }
 
-            }
-        } catch (Throwable var130) {
-            var4 = var130;
-            throw var130;
-        } finally {
-            if (memoryStack != null) {
-                if (var4 != null) {
+                if (sTBIReadCallback != null) {
+                    sTBIReadCallback.close();
+                }
+            } catch (Throwable var20) {
+                if (stbReader != null) {
                     try {
-                        memoryStack.close();
-                    } catch (Throwable var117) {
-                        var4.addSuppressed(var117);
+                        stbReader.close();
+                    } catch (Throwable var13) {
+                        var20.addSuppressed(var13);
                     }
-                } else {
+                }
+
+                throw var20;
+            }
+
+            if (stbReader != null) {
+                stbReader.close();
+            }
+        } catch (Throwable var21) {
+            if (memoryStack != null) {
+                try {
                     memoryStack.close();
+                } catch (Throwable var12) {
+                    var21.addSuppressed(var12);
                 }
             }
 
+            throw var21;
+        }
+
+        if (memoryStack != null) {
+            memoryStack.close();
         }
 
     }
@@ -154,18 +140,77 @@ public class PngInfo {
     }
 
     @Environment(EnvType.CLIENT)
+    private abstract static class StbReader implements AutoCloseable {
+        protected boolean closed;
+
+        StbReader() {
+        }
+
+        int read(long l, long m, int i) {
+            try {
+                return this.read(m, i);
+            } catch (IOException var7) {
+                this.closed = true;
+                return 0;
+            }
+        }
+
+        void skip(long l, int i) {
+            try {
+                this.skip(i);
+            } catch (IOException var5) {
+                this.closed = true;
+            }
+
+        }
+
+        int eof(long l) {
+            return this.closed ? 1 : 0;
+        }
+
+        protected abstract int read(long var1, int var3) throws IOException;
+
+        protected abstract void skip(int var1) throws IOException;
+
+        public abstract void close() throws IOException;
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class StbReaderSeekableByteChannel extends StbReader {
+        private final SeekableByteChannel channel;
+
+        StbReaderSeekableByteChannel(SeekableByteChannel seekableByteChannel) {
+            this.channel = seekableByteChannel;
+        }
+
+        public int read(long l, int i) throws IOException {
+            ByteBuffer byteBuffer = MemoryUtil.memByteBuffer(l, i);
+            return this.channel.read(byteBuffer);
+        }
+
+        public void skip(int i) throws IOException {
+            this.channel.position(this.channel.position() + (long)i);
+        }
+
+        public int eof(long l) {
+            return super.eof(l) != 0 && this.channel.isOpen() ? 1 : 0;
+        }
+
+        public void close() throws IOException {
+            this.channel.close();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     static class StbReaderBufferedChannel extends StbReader {
         private static final int START_BUFFER_SIZE = 128;
         private final ReadableByteChannel channel;
-        private long readBufferAddress;
-        private int bufferSize;
+        private long readBufferAddress = MemoryUtil.nmemAlloc(128L);
+        private int bufferSize = 128;
         private int read;
         private int consumed;
 
-        private StbReaderBufferedChannel(ReadableByteChannel readableByteChannel) {
-            super(null);
-            this.readBufferAddress = MemoryUtil.nmemAlloc(128L);
-            this.bufferSize = 128;
+        StbReaderBufferedChannel(ReadableByteChannel readableByteChannel) {
             this.channel = readableByteChannel;
         }
 
@@ -212,7 +257,8 @@ public class PngInfo {
             }
 
             if (this.consumed + i < 0) {
-                throw new IOException("Can't seek before the beginning: " + (this.consumed + i));
+                int var10002 = this.consumed + i;
+                throw new IOException("Can't seek before the beginning: " + var10002);
             } else {
                 this.consumed += i;
             }
@@ -222,69 +268,6 @@ public class PngInfo {
             MemoryUtil.nmemFree(this.readBufferAddress);
             this.channel.close();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class StbReaderSeekableByteChannel extends StbReader {
-        private final SeekableByteChannel channel;
-
-        private StbReaderSeekableByteChannel(SeekableByteChannel seekableByteChannel) {
-            super(null);
-            this.channel = seekableByteChannel;
-        }
-
-        public int read(long l, int i) throws IOException {
-            ByteBuffer byteBuffer = MemoryUtil.memByteBuffer(l, i);
-            return this.channel.read(byteBuffer);
-        }
-
-        public void skip(int i) throws IOException {
-            this.channel.position(this.channel.position() + (long)i);
-        }
-
-        public int eof(long l) {
-            return super.eof(l) != 0 && this.channel.isOpen() ? 1 : 0;
-        }
-
-        public void close() throws IOException {
-            this.channel.close();
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    abstract static class StbReader implements AutoCloseable {
-        protected boolean closed;
-
-        private StbReader() {
-        }
-
-        int read(long l, long m, int i) {
-            try {
-                return this.read(m, i);
-            } catch (IOException var7) {
-                this.closed = true;
-                return 0;
-            }
-        }
-
-        void skip(long l, int i) {
-            try {
-                this.skip(i);
-            } catch (IOException var5) {
-                this.closed = true;
-            }
-
-        }
-
-        int eof(long l) {
-            return this.closed ? 1 : 0;
-        }
-
-        protected abstract int read(long var1, int var3) throws IOException;
-
-        protected abstract void skip(int var1) throws IOException;
-
-        public abstract void close() throws IOException;
     }
 }
 

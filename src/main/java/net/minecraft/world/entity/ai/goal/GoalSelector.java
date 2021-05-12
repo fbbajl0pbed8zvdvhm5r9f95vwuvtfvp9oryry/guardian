@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -60,7 +61,7 @@ public class GoalSelector {
             if (wrappedGoal.isRunning()) {
                 Stream var10000 = wrappedGoal.getFlags().stream();
                 EnumSet var10001 = this.disabledFlags;
-                var10001.getClass();
+                Objects.requireNonNull(var10001);
                 if (!var10000.anyMatch(var10001::contains) && wrappedGoal.canContinueToUse()) {
                     var2 = false;
                     return var2;
@@ -83,7 +84,7 @@ public class GoalSelector {
         }).filter((wrappedGoal) -> {
             Stream var10000 = wrappedGoal.getFlags().stream();
             EnumSet var10001 = this.disabledFlags;
-            var10001.getClass();
+            Objects.requireNonNull(var10001);
             return var10000.noneMatch(var10001::contains);
         }).filter((wrappedGoal) -> {
             return wrappedGoal.getFlags().stream().allMatch((flag) -> {

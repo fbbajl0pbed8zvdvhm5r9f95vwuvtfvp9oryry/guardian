@@ -3,6 +3,7 @@ package net.minecraft.world.level.block;
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.BiPredicate;
@@ -240,11 +241,13 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
             }
 
             public Float2FloatFunction acceptSingle(ChestBlockEntity chestBlockEntity) {
+                Objects.requireNonNull(chestBlockEntity);
                 return chestBlockEntity::getOpenNess;
             }
 
             public Float2FloatFunction acceptNone() {
                 LidBlockEntity var10000 = lidBlockEntity;
+                Objects.requireNonNull(var10000);
                 return var10000::getOpenNess;
             }
         };

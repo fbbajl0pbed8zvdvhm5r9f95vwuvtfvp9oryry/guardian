@@ -45,7 +45,7 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         BlockState blockState = Blocks.WALL_TORCH.getStateForPlacement(blockPlaceContext);
-        return blockState == null ? null : (BlockState)this.defaultBlockState().setValue(FACING, blockState.getValue(FACING));
+        return blockState == null ? null : (BlockState)this.defaultBlockState().setValue(FACING, (Direction)blockState.getValue(FACING));
     }
 
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {

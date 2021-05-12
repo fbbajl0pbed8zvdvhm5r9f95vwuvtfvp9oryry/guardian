@@ -188,7 +188,8 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
     }
 
     public String toString() {
-        return "TranslatableComponent{key='" + this.key + '\'' + ", args=" + Arrays.toString(this.args) + ", siblings=" + this.siblings + ", style=" + this.getStyle() + '}';
+        String var10000 = this.key;
+        return "TranslatableComponent{key='" + var10000 + "', args=" + Arrays.toString(this.args) + ", siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
     }
 
     public String getKey() {

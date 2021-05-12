@@ -7,6 +7,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.OptionalDynamic;
 import java.util.List;
+import java.util.Objects;
 
 public class EntityRedundantChanceTagsFix extends DataFix {
     private static final Codec<List<Float>> FLOAT_LIST_CODEC;
@@ -33,7 +34,7 @@ public class EntityRedundantChanceTagsFix extends DataFix {
 
     private static boolean isZeroList(OptionalDynamic<?> optionalDynamic, int i) {
         Codec var10001 = FLOAT_LIST_CODEC;
-        var10001.getClass();
+        Objects.requireNonNull(var10001);
         return (Boolean)optionalDynamic.flatMap(var10001::parse).map((list) -> {
             return list.size() == i && list.stream().allMatch((float_) -> {
                 return float_ == 0.0F;

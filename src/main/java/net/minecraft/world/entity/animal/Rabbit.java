@@ -79,7 +79,7 @@ public class Rabbit extends Animal {
     private int jumpDuration;
     private boolean wasOnGround;
     private int jumpDelayTicks;
-    private int moreCarrotTicks;
+    int moreCarrotTicks;
 
     public Rabbit(EntityType<? extends Rabbit> entityType, Level level) {
         super(entityType, level);
@@ -368,7 +368,7 @@ public class Rabbit extends Animal {
         return (blockState.is(Blocks.GRASS_BLOCK) || blockState.is(Blocks.SNOW) || blockState.is(Blocks.SAND)) && levelAccessor.getRawBrightness(blockPos, 0) > 8;
     }
 
-    private boolean wantsMoreFood() {
+    boolean wantsMoreFood() {
         return this.moreCarrotTicks == 0;
     }
 
@@ -392,13 +392,65 @@ public class Rabbit extends Animal {
         KILLER_BUNNY = new ResourceLocation("killer_bunny");
     }
 
-    static class EvilRabbitAttackGoal extends MeleeAttackGoal {
-        public EvilRabbitAttackGoal(Rabbit rabbit) {
-            super(rabbit, 1.4, true);
+    public class RabbitJumpControl extends JumpControl {
+        private final Rabbit rabbit;
+        private boolean canJump;
+
+        public RabbitJumpControl(Rabbit rabbit2) {
+            super(rabbit2);
+            this.rabbit = rabbit2;
         }
 
-        protected double getAttackReachSqr(LivingEntity livingEntity) {
-            return (double)(4.0F + livingEntity.getBbWidth());
+        public boolean wantJump() {
+            return this.jump;
+        }
+
+        public boolean canJump() {
+            return this.canJump;
+        }
+
+        public void setCanJump(boolean bl) {
+            this.canJump = bl;
+        }
+
+        public void tick() {
+            if (this.jump) {
+                this.rabbit.startJumping();
+                this.jump = false;
+            }
+
+        }
+    }
+
+    private static class RabbitMoveControl extends MoveControl {
+        private final Rabbit rabbit;
+        private double nextJumpSpeed;
+
+        public RabbitMoveControl(Rabbit rabbit) {
+            super(rabbit);
+            this.rabbit = rabbit;
+        }
+
+        public void tick() {
+            if (this.rabbit.onGround && !this.rabbit.jumping && !((RabbitJumpControl)this.rabbit.jumpControl).wantJump()) {
+                this.rabbit.setSpeedModifier(0.0);
+            } else if (this.hasWanted()) {
+                this.rabbit.setSpeedModifier(this.nextJumpSpeed);
+            }
+
+            super.tick();
+        }
+
+        public void setWantedPosition(double d, double e, double f, double g) {
+            if (this.rabbit.isInWater()) {
+                g = 1.5;
+            }
+
+            super.setWantedPosition(d, e, f, g);
+            if (g > 0.0) {
+                this.nextJumpSpeed = g;
+            }
+
         }
     }
 
@@ -413,6 +465,19 @@ public class Rabbit extends Animal {
         public void tick() {
             super.tick();
             this.rabbit.setSpeedModifier(this.speedModifier);
+        }
+    }
+
+    static class RabbitAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
+        private final Rabbit rabbit;
+
+        public RabbitAvoidEntityGoal(Rabbit rabbit, Class<T> class_, float f, double d, double e) {
+            super(rabbit, class_, f, d, e);
+            this.rabbit = rabbit;
+        }
+
+        public boolean canUse() {
+            return this.rabbit.getRabbitType() != 99 && super.canUse();
         }
     }
 
@@ -485,78 +550,13 @@ public class Rabbit extends Animal {
         }
     }
 
-    static class RabbitAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
-        private final Rabbit rabbit;
-
-        public RabbitAvoidEntityGoal(Rabbit rabbit, Class<T> class_, float f, double d, double e) {
-            super(rabbit, class_, f, d, e);
-            this.rabbit = rabbit;
+    static class EvilRabbitAttackGoal extends MeleeAttackGoal {
+        public EvilRabbitAttackGoal(Rabbit rabbit) {
+            super(rabbit, 1.4, true);
         }
 
-        public boolean canUse() {
-            return this.rabbit.getRabbitType() != 99 && super.canUse();
-        }
-    }
-
-    static class RabbitMoveControl extends MoveControl {
-        private final Rabbit rabbit;
-        private double nextJumpSpeed;
-
-        public RabbitMoveControl(Rabbit rabbit) {
-            super(rabbit);
-            this.rabbit = rabbit;
-        }
-
-        public void tick() {
-            if (this.rabbit.onGround && !this.rabbit.jumping && !((RabbitJumpControl)this.rabbit.jumpControl).wantJump()) {
-                this.rabbit.setSpeedModifier(0.0);
-            } else if (this.hasWanted()) {
-                this.rabbit.setSpeedModifier(this.nextJumpSpeed);
-            }
-
-            super.tick();
-        }
-
-        public void setWantedPosition(double d, double e, double f, double g) {
-            if (this.rabbit.isInWater()) {
-                g = 1.5;
-            }
-
-            super.setWantedPosition(d, e, f, g);
-            if (g > 0.0) {
-                this.nextJumpSpeed = g;
-            }
-
-        }
-    }
-
-    public class RabbitJumpControl extends JumpControl {
-        private final Rabbit rabbit;
-        private boolean canJump;
-
-        public RabbitJumpControl(Rabbit rabbit2) {
-            super(rabbit2);
-            this.rabbit = rabbit2;
-        }
-
-        public boolean wantJump() {
-            return this.jump;
-        }
-
-        public boolean canJump() {
-            return this.canJump;
-        }
-
-        public void setCanJump(boolean bl) {
-            this.canJump = bl;
-        }
-
-        public void tick() {
-            if (this.jump) {
-                this.rabbit.startJumping();
-                this.jump = false;
-            }
-
+        protected double getAttackReachSqr(LivingEntity livingEntity) {
+            return (double)(4.0F + livingEntity.getBbWidth());
         }
     }
 

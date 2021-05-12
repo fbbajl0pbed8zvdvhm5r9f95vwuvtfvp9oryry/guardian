@@ -103,17 +103,17 @@ public class OperationArgument implements ArgumentType<Operation> {
     }
 
     @FunctionalInterface
+    public interface Operation {
+        void apply(Score var1, Score var2) throws CommandSyntaxException;
+    }
+
+    @FunctionalInterface
     interface SimpleOperation extends Operation {
         int apply(int var1, int var2) throws CommandSyntaxException;
 
         default void apply(Score score, Score score2) throws CommandSyntaxException {
             score.setScore(this.apply(score.getScore(), score2.getScore()));
         }
-    }
-
-    @FunctionalInterface
-    public interface Operation {
-        void apply(Score var1, Score var2) throws CommandSyntaxException;
     }
 }
 

@@ -225,7 +225,7 @@ public class Bat extends AmbientCreature {
 
     static {
         DATA_ID_FLAGS = SynchedEntityData.defineId(Bat.class, EntityDataSerializers.BYTE);
-        BAT_RESTING_TARGETING = (new TargetingConditions()).range(4.0).allowSameTeam();
+        BAT_RESTING_TARGETING = TargetingConditions.forNonCombat().range(4.0);
     }
 }
 

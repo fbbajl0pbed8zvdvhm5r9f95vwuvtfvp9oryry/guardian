@@ -15,7 +15,7 @@ public class EntityPositionSource implements PositionSource {
             return entityPositionSource.sourceEntityId;
         })).apply(instance, (Function)(EntityPositionSource::new));
     });
-    private final int sourceEntityId;
+    final int sourceEntityId;
     private Optional<Entity> sourceEntity = Optional.empty();
 
     public EntityPositionSource(int i) {

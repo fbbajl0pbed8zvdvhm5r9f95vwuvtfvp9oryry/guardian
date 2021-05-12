@@ -52,21 +52,24 @@ public class ValidationContext {
 
     public ValidationContext forChild(String string) {
         return new ValidationContext(this.problems, () -> {
-            return this.getContext() + string;
+            String var10000 = this.getContext();
+            return var10000 + string;
         }, this.params, this.conditionResolver, this.visitedConditions, this.tableResolver, this.visitedTables);
     }
 
     public ValidationContext enterTable(String string, ResourceLocation resourceLocation) {
         ImmutableSet<ResourceLocation> immutableSet = ImmutableSet.builder().addAll((Iterable)this.visitedTables).add((Object)resourceLocation).build();
         return new ValidationContext(this.problems, () -> {
-            return this.getContext() + string;
+            String var10000 = this.getContext();
+            return var10000 + string;
         }, this.params, this.conditionResolver, this.visitedConditions, this.tableResolver, immutableSet);
     }
 
     public ValidationContext enterCondition(String string, ResourceLocation resourceLocation) {
         ImmutableSet<ResourceLocation> immutableSet = ImmutableSet.builder().addAll((Iterable)this.visitedConditions).add((Object)resourceLocation).build();
         return new ValidationContext(this.problems, () -> {
-            return this.getContext() + string;
+            String var10000 = this.getContext();
+            return var10000 + string;
         }, this.params, this.conditionResolver, immutableSet, this.tableResolver, this.visitedTables);
     }
 

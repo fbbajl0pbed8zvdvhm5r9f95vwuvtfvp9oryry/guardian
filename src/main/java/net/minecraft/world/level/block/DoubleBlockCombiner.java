@@ -77,18 +77,18 @@ public class DoubleBlockCombiner {
         }
     }
 
+    public static enum BlockType {
+        SINGLE,
+        FIRST,
+        SECOND;
+    }
+
     public interface Combiner<S, T> {
         T acceptDouble(S var1, S var2);
 
         T acceptSingle(S var1);
 
         T acceptNone();
-    }
-
-    public static enum BlockType {
-        SINGLE,
-        FIRST,
-        SECOND;
     }
 }
 

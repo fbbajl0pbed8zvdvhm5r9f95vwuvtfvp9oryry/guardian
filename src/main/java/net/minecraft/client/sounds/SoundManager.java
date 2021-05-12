@@ -41,7 +41,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class SoundManager extends SimplePreparableReloadListener<Preparations> {
     public static final Sound EMPTY_SOUND;
-    private static final Logger LOGGER;
+    static final Logger LOGGER;
     private static final String SOUNDS_PATH = "sounds.json";
     private static final Gson GSON;
     private static final TypeToken<Map<String, SoundEventRegistration>> SOUND_EVENT_REGISTRATION_TYPE;
@@ -69,63 +69,53 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
 
                     try {
                         InputStream inputStream = resource.getInputStream();
-                        Throwable var10 = null;
 
                         try {
                             Reader reader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
-                            Throwable var12 = null;
 
                             try {
                                 profilerFiller.push("parse");
                                 Map<String, SoundEventRegistration> map = (Map)GsonHelper.fromJson(GSON, (Reader)reader, (TypeToken)SOUND_EVENT_REGISTRATION_TYPE);
                                 profilerFiller.popPush("register");
-                                Iterator var14 = map.entrySet().iterator();
+                                Iterator var12 = map.entrySet().iterator();
 
-                                while(var14.hasNext()) {
-                                    Map.Entry<String, SoundEventRegistration> entry = (Map.Entry)var14.next();
+                                while(var12.hasNext()) {
+                                    Map.Entry<String, SoundEventRegistration> entry = (Map.Entry)var12.next();
                                     preparations.handleRegistration(new ResourceLocation(string, (String)entry.getKey()), (SoundEventRegistration)entry.getValue(), resourceManager);
                                 }
 
                                 profilerFiller.pop();
-                            } catch (Throwable var41) {
-                                var12 = var41;
-                                throw var41;
-                            } finally {
-                                if (reader != null) {
-                                    if (var12 != null) {
-                                        try {
-                                            reader.close();
-                                        } catch (Throwable var40) {
-                                            var12.addSuppressed(var40);
-                                        }
-                                    } else {
-                                        reader.close();
-                                    }
+                            } catch (Throwable var16) {
+                                try {
+                                    reader.close();
+                                } catch (Throwable var15) {
+                                    var16.addSuppressed(var15);
                                 }
 
+                                throw var16;
                             }
-                        } catch (Throwable var43) {
-                            var10 = var43;
-                            throw var43;
-                        } finally {
+
+                            reader.close();
+                        } catch (Throwable var17) {
                             if (inputStream != null) {
-                                if (var10 != null) {
-                                    try {
-                                        inputStream.close();
-                                    } catch (Throwable var39) {
-                                        var10.addSuppressed(var39);
-                                    }
-                                } else {
+                                try {
                                     inputStream.close();
+                                } catch (Throwable var14) {
+                                    var17.addSuppressed(var14);
                                 }
                             }
 
+                            throw var17;
                         }
-                    } catch (RuntimeException var45) {
-                        LOGGER.warn((String)"Invalid {} in resourcepack: '{}'", (Object)"sounds.json", resource.getSourceName(), var45);
+
+                        if (inputStream != null) {
+                            inputStream.close();
+                        }
+                    } catch (RuntimeException var18) {
+                        LOGGER.warn((String)"Invalid {} in resourcepack: '{}'", (Object)"sounds.json", resource.getSourceName(), var18);
                     }
                 }
-            } catch (IOException var46) {
+            } catch (IOException var19) {
             }
         }
 
@@ -166,7 +156,7 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
         this.soundEngine.reload();
     }
 
-    private static boolean validateSoundResource(Sound sound, ResourceLocation resourceLocation, ResourceManager resourceManager) {
+    static boolean validateSoundResource(Sound sound, ResourceLocation resourceLocation, ResourceManager resourceManager) {
         ResourceLocation resourceLocation2 = sound.getPath();
         if (!resourceManager.hasResource(resourceLocation2)) {
             LOGGER.warn((String)"File {} does not exist, cannot add it to event {}", (Object)resourceLocation2, (Object)resourceLocation);
@@ -262,13 +252,10 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Preparations {
-        private final Map<ResourceLocation, WeighedSoundEvents> registry = Maps.newHashMap();
+    protected static class Preparations {
+        final Map<ResourceLocation, WeighedSoundEvents> registry = Maps.newHashMap();
 
-        protected Preparations() {
-        }
-
-        private void handleRegistration(ResourceLocation resourceLocation, SoundEventRegistration soundEventRegistration, ResourceManager resourceManager) {
+        void handleRegistration(ResourceLocation resourceLocation, SoundEventRegistration soundEventRegistration, ResourceManager resourceManager) {
             WeighedSoundEvents weighedSoundEvents = (WeighedSoundEvents)this.registry.get(resourceLocation);
             boolean bl = weighedSoundEvents == null;
             if (bl || soundEventRegistration.isReplace()) {
@@ -334,7 +321,7 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
 
             while(var3.hasNext()) {
                 Map.Entry<ResourceLocation, WeighedSoundEvents> entry = (Map.Entry)var3.next();
-                map.put(entry.getKey(), entry.getValue());
+                map.put((ResourceLocation)entry.getKey(), (WeighedSoundEvents)entry.getValue());
                 ((WeighedSoundEvents)entry.getValue()).preloadIfRequired(soundEngine);
             }
 

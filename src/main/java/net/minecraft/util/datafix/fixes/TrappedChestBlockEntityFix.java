@@ -32,10 +32,9 @@ public class TrappedChestBlockEntityFix extends DataFix {
         Type<?> type = this.getOutputSchema().getType(References.CHUNK);
         Type<?> type2 = type.findFieldType("Level");
         Type<?> type3 = type2.findFieldType("TileEntities");
-        if (!(type3 instanceof List.ListType)) {
+        if (!(type3 instanceof List.ListType<?> listType)) {
             throw new IllegalStateException("Tile entity type is not a list type.");
         } else {
-            List.ListType<?> listType = (List.ListType)type3;
             OpticFinder<? extends java.util.List<?>> opticFinder = DSL.fieldFinder("TileEntities", listType);
             Type<?> type4 = this.getInputSchema().getType(References.CHUNK);
             OpticFinder<?> opticFinder2 = type4.findField("Level");

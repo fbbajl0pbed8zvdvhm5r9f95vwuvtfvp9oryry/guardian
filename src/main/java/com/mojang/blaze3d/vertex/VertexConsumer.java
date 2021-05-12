@@ -73,7 +73,6 @@ public interface VertexConsumer {
         int j = true;
         int k = ks.length / 8;
         MemoryStack memoryStack = MemoryStack.stackPush();
-        Throwable var19 = null;
 
         try {
             ByteBuffer byteBuffer = memoryStack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());
@@ -110,22 +109,20 @@ public interface VertexConsumer {
                 vector4f.transform(matrix4f);
                 this.vertex(vector4f.x(), vector4f.y(), vector4f.z(), v, w, x, 1.0F, z, ab, i, y, vector3f.x(), vector3f.y(), vector3f.z());
             }
-        } catch (Throwable var40) {
-            var19 = var40;
-            throw var40;
-        } finally {
+        } catch (Throwable var33) {
             if (memoryStack != null) {
-                if (var19 != null) {
-                    try {
-                        memoryStack.close();
-                    } catch (Throwable var39) {
-                        var19.addSuppressed(var39);
-                    }
-                } else {
+                try {
                     memoryStack.close();
+                } catch (Throwable var32) {
+                    var33.addSuppressed(var32);
                 }
             }
 
+            throw var33;
+        }
+
+        if (memoryStack != null) {
+            memoryStack.close();
         }
 
     }

@@ -19,7 +19,8 @@ public class Stat<T> extends ObjectiveCriteria {
     }
 
     public static <T> String buildName(StatType<T> statType, T object) {
-        return locationToKey(Registry.STAT_TYPE.getKey(statType)) + ":" + locationToKey(statType.getRegistry().getKey(object));
+        String var10000 = locationToKey(Registry.STAT_TYPE.getKey(statType));
+        return var10000 + ":" + locationToKey(statType.getRegistry().getKey(object));
     }
 
     private static <T> String locationToKey(@Nullable ResourceLocation resourceLocation) {
@@ -47,7 +48,8 @@ public class Stat<T> extends ObjectiveCriteria {
     }
 
     public String toString() {
-        return "Stat{name=" + this.getName() + ", formatter=" + this.formatter + '}';
+        String var10000 = this.getName();
+        return "Stat{name=" + var10000 + ", formatter=" + this.formatter + "}";
     }
 }
 

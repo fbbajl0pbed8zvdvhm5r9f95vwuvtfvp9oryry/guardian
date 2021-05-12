@@ -105,14 +105,14 @@ public class ItemOverrides {
     static class BakedOverride {
         private final PropertyMatcher[] matchers;
         @Nullable
-        private final BakedModel model;
+        final BakedModel model;
 
-        private BakedOverride(PropertyMatcher[] propertyMatchers, @Nullable BakedModel bakedModel) {
+        BakedOverride(PropertyMatcher[] propertyMatchers, @Nullable BakedModel bakedModel) {
             this.matchers = propertyMatchers;
             this.model = bakedModel;
         }
 
-        private boolean test(float[] fs) {
+        boolean test(float[] fs) {
             PropertyMatcher[] var2 = this.matchers;
             int var3 = var2.length;
 
@@ -129,11 +129,11 @@ public class ItemOverrides {
     }
 
     @Environment(EnvType.CLIENT)
-    static class PropertyMatcher {
+    private static class PropertyMatcher {
         public final int index;
         public final float value;
 
-        private PropertyMatcher(int i, float f) {
+        PropertyMatcher(int i, float f) {
             this.index = i;
             this.value = f;
         }

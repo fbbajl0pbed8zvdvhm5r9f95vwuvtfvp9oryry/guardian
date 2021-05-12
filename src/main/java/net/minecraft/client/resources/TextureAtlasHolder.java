@@ -30,7 +30,9 @@ public abstract class TextureAtlasHolder extends SimplePreparableReloadListener<
     }
 
     private ResourceLocation resolveLocation(ResourceLocation resourceLocation) {
-        return new ResourceLocation(resourceLocation.getNamespace(), this.prefix + "/" + resourceLocation.getPath());
+        String var10002 = resourceLocation.getNamespace();
+        String var10003 = this.prefix;
+        return new ResourceLocation(var10002, var10003 + "/" + resourceLocation.getPath());
     }
 
     protected TextureAtlas.Preparations prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {

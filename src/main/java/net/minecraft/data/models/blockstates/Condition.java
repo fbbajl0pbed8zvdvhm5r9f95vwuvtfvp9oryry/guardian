@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -32,7 +33,7 @@ public interface Condition extends Supplier<JsonElement> {
         private final Map<Property<?>, String> terms = Maps.newHashMap();
 
         private static <T extends Comparable<T>> String joinValues(Property<T> property, Stream<T> stream) {
-            property.getClass();
+            Objects.requireNonNull(property);
             return (String)stream.map(property::getName).collect(Collectors.joining("|"));
         }
 
@@ -59,13 +60,15 @@ public interface Condition extends Supplier<JsonElement> {
         }
 
         public final <T extends Comparable<T>> TerminalCondition negatedTerm(Property<T> property, T comparable) {
-            this.putValue(property, "!" + property.getName(comparable));
+            String var10002 = property.getName(comparable);
+            this.putValue(property, "!" + var10002);
             return this;
         }
 
         @SafeVarargs
         public final <T extends Comparable<T>> TerminalCondition negatedTerm(Property<T> property, T comparable, T... comparables) {
-            this.putValue(property, "!" + getTerm(property, comparable, comparables));
+            String var10002 = getTerm(property, comparable, comparables);
+            this.putValue(property, "!" + var10002);
             return this;
         }
 
@@ -91,7 +94,7 @@ public interface Condition extends Supplier<JsonElement> {
         private final Operation operation;
         private final List<Condition> subconditions;
 
-        private CompositeCondition(Operation operation, List<Condition> list) {
+        CompositeCondition(Operation operation, List<Condition> list) {
             this.operation = operation;
             this.subconditions = list;
         }
@@ -104,7 +107,9 @@ public interface Condition extends Supplier<JsonElement> {
 
         public JsonElement get() {
             JsonArray jsonArray = new JsonArray();
-            this.subconditions.stream().map(Supplier::get).forEach(jsonArray::add);
+            Stream var10000 = this.subconditions.stream().map(Supplier::get);
+            Objects.requireNonNull(jsonArray);
+            var10000.forEach(jsonArray::add);
             JsonObject jsonObject = new JsonObject();
             jsonObject.add(this.operation.id, jsonArray);
             return jsonObject;
@@ -115,7 +120,7 @@ public interface Condition extends Supplier<JsonElement> {
         AND("AND"),
         OR("OR");
 
-        private final String id;
+        final String id;
 
         private Operation(String string) {
             this.id = string;

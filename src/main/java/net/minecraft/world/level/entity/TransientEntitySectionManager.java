@@ -2,6 +2,7 @@ package net.minecraft.world.level.entity;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
+import java.util.Objects;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -12,10 +13,10 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class TransientEntitySectionManager<T extends EntityAccess> {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private final LevelCallback<T> callbacks;
-    private final EntityLookup<T> entityStorage = new EntityLookup();
-    private final EntitySectionStorage<T> sectionStorage;
+    static final Logger LOGGER = LogManager.getLogger();
+    final LevelCallback<T> callbacks;
+    final EntityLookup<T> entityStorage = new EntityLookup();
+    final EntitySectionStorage<T> sectionStorage;
     private final LongSet tickingChunks = new LongOpenHashSet();
     private final LevelEntityGetter<T> entityGetter;
 
@@ -37,6 +38,7 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
                     return !entityAccess.isAlwaysTicking();
                 });
                 LevelCallback var10001 = this.callbacks;
+                Objects.requireNonNull(var10001);
                 var10000.forEach(var10001::onTickingStart);
             }
 
@@ -53,6 +55,7 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
                     return !entityAccess.isAlwaysTicking();
                 });
                 LevelCallback var10001 = this.callbacks;
+                Objects.requireNonNull(var10001);
                 var10000.forEach(var10001::onTickingEnd);
             }
 
@@ -82,7 +85,7 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
         return this.entityStorage.count();
     }
 
-    private void removeSectionIfEmpty(long l, EntitySection<T> entitySection) {
+    void removeSectionIfEmpty(long l, EntitySection<T> entitySection) {
         if (entitySection.isEmpty()) {
             this.sectionStorage.remove(l);
         }
@@ -91,15 +94,16 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
 
     @VisibleForDebug
     public String gatherStats() {
-        return this.entityStorage.count() + "," + this.sectionStorage.count() + "," + this.tickingChunks.size();
+        int var10000 = this.entityStorage.count();
+        return "" + var10000 + "," + this.sectionStorage.count() + "," + this.tickingChunks.size();
     }
 
-    class Callback implements EntityInLevelCallback {
+    private class Callback implements EntityInLevelCallback {
         private final T entity;
         private long currentSectionKey;
         private EntitySection<T> currentSection;
 
-        private Callback(T entityAccess, long l, EntitySection<T> entitySection) {
+        Callback(T entityAccess, long l, EntitySection<T> entitySection) {
             this.entity = entityAccess;
             this.currentSectionKey = l;
             this.currentSection = entitySection;

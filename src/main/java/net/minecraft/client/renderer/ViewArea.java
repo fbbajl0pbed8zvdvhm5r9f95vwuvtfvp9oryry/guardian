@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer;
 
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -32,7 +33,9 @@ public class ViewArea {
             for(int k = 0; k < this.chunkGridSizeY; ++k) {
                 for(int l = 0; l < this.chunkGridSizeZ; ++l) {
                     int m = this.getChunkIndex(j, k, l);
-                    this.chunks[m] = chunkRenderDispatcher.new RenderChunk(m);
+                    ChunkRenderDispatcher.RenderChunk[] var10000 = this.chunks;
+                    Objects.requireNonNull(chunkRenderDispatcher);
+                    var10000[m] = chunkRenderDispatcher.new RenderChunk(m);
                     this.chunks[m].setOrigin(j * 16, k * 16, l * 16);
                 }
             }

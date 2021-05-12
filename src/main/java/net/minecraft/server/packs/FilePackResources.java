@@ -106,7 +106,8 @@ public class FilePackResources extends AbstractPackResources {
 
         Enumeration<? extends ZipEntry> enumeration = zipFile2.entries();
         List<ResourceLocation> list = Lists.newArrayList();
-        String string3 = packType.getDirectory() + "/" + string + "/";
+        String var10000 = packType.getDirectory();
+        String string3 = var10000 + "/" + string + "/";
         String string4 = string3 + string2 + "/";
 
         while(enumeration.hasMoreElements()) {

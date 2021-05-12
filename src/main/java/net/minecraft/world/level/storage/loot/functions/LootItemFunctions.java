@@ -54,7 +54,7 @@ public class LootItemFunctions {
                 BiFunction<ItemStack, LootContext, ItemStack> biFunction = biFunctions[0];
                 BiFunction<ItemStack, LootContext, ItemStack> biFunction2 = biFunctions[1];
                 return (itemStack, lootContext) -> {
-                    return (ItemStack)biFunction2.apply(biFunction.apply(itemStack, lootContext), lootContext);
+                    return (ItemStack)biFunction2.apply((ItemStack)biFunction.apply(itemStack, lootContext), lootContext);
                 };
             default:
                 return (itemStack, lootContext) -> {

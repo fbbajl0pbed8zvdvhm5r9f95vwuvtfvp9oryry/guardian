@@ -53,7 +53,7 @@ public abstract class GlslPreprocessor {
                             string7 = string7 + System.lineSeparator();
                         }
 
-                        context.sourceId = context.sourceId + 1;
+                        ++context.sourceId;
                         k = context.sourceId;
                         List<String> list2 = this.processImports(string7, context, bl ? FileUtil.getFullResourcePath(string6) : "");
                         list2.set(0, String.format("#line %d %d\n%s", 0, k, this.processVersions((String)list2.get(0), context)));
@@ -86,7 +86,8 @@ public abstract class GlslPreprocessor {
         Matcher matcher = REGEX_VERSION.matcher(string);
         if (matcher.find() && isDirectiveEnabled(string, matcher)) {
             context.glslVersion = Math.max(context.glslVersion, Integer.parseInt(matcher.group(2)));
-            return string.substring(0, matcher.start(1)) + "/*" + string.substring(matcher.start(1), matcher.end(1)) + "*/" + string.substring(matcher.end(1));
+            String var10000 = string.substring(0, matcher.start(1));
+            return var10000 + "/*" + string.substring(matcher.start(1), matcher.end(1)) + "*/" + string.substring(matcher.end(1));
         } else {
             return string;
         }
@@ -94,7 +95,12 @@ public abstract class GlslPreprocessor {
 
     private String setVersion(String string, int i) {
         Matcher matcher = REGEX_VERSION.matcher(string);
-        return matcher.find() && isDirectiveEnabled(string, matcher) ? string.substring(0, matcher.start(2)) + Math.max(i, Integer.parseInt(matcher.group(2))) + string.substring(matcher.end(2)) : string;
+        if (matcher.find() && isDirectiveEnabled(string, matcher)) {
+            String var10000 = string.substring(0, matcher.start(2));
+            return var10000 + Math.max(i, Integer.parseInt(matcher.group(2))) + string.substring(matcher.end(2));
+        } else {
+            return string;
+        }
     }
 
     private static boolean isDirectiveEnabled(String string, Matcher matcher) {
@@ -120,11 +126,11 @@ public abstract class GlslPreprocessor {
     public abstract String applyImport(boolean var1, String var2);
 
     @Environment(EnvType.CLIENT)
-    static final class Context {
-        private int glslVersion;
-        private int sourceId;
+    private static final class Context {
+        int glslVersion;
+        int sourceId;
 
-        private Context() {
+        Context() {
         }
     }
 }

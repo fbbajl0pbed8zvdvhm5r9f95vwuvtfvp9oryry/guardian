@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -55,7 +56,7 @@ public class LootTableProvider implements DataProvider {
         Function var10003 = (resourceLocationx) -> {
             return null;
         };
-        map.getClass();
+        Objects.requireNonNull(map);
         ValidationContext validationContext = new ValidationContext(var10002, var10003, map::get);
         Set<ResourceLocation> set = Sets.difference(BuiltInLootTables.all(), map.keySet());
         Iterator var6 = set.iterator();
@@ -89,7 +90,8 @@ public class LootTableProvider implements DataProvider {
     }
 
     private static Path createPath(Path path, ResourceLocation resourceLocation) {
-        return path.resolve("data/" + resourceLocation.getNamespace() + "/loot_tables/" + resourceLocation.getPath() + ".json");
+        String var10001 = resourceLocation.getNamespace();
+        return path.resolve("data/" + var10001 + "/loot_tables/" + resourceLocation.getPath() + ".json");
     }
 
     public String getName() {

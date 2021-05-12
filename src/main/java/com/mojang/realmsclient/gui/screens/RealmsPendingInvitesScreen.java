@@ -34,19 +34,19 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsPendingInvitesScreen extends RealmsScreen {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final ResourceLocation ACCEPT_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/accept_icon.png");
-    private static final ResourceLocation REJECT_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/reject_icon.png");
+    static final Logger LOGGER = LogManager.getLogger();
+    static final ResourceLocation ACCEPT_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/accept_icon.png");
+    static final ResourceLocation REJECT_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/reject_icon.png");
     private static final Component NO_PENDING_INVITES_TEXT = new TranslatableComponent("mco.invites.nopending");
-    private static final Component ACCEPT_INVITE_TOOLTIP = new TranslatableComponent("mco.invites.button.accept");
-    private static final Component REJECT_INVITE_TOOLTIP = new TranslatableComponent("mco.invites.button.reject");
+    static final Component ACCEPT_INVITE_TOOLTIP = new TranslatableComponent("mco.invites.button.accept");
+    static final Component REJECT_INVITE_TOOLTIP = new TranslatableComponent("mco.invites.button.reject");
     private final Screen lastScreen;
     @Nullable
-    private Component toolTip;
-    private boolean loaded;
-    private PendingInvitationSelectionList pendingInvitationSelectionList;
+    Component toolTip;
+    boolean loaded;
+    PendingInvitationSelectionList pendingInvitationSelectionList;
     private RealmsLabel titleLabel;
-    private int selectedInvite = -1;
+    int selectedInvite = -1;
     private Button acceptButton;
     private Button rejectButton;
 
@@ -106,11 +106,11 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
     }
 
-    private void updateList(int i) {
+    void updateList(int i) {
         this.pendingInvitationSelectionList.removeAtIndex(i);
     }
 
-    private void reject(final int i) {
+    void reject(final int i) {
         if (i < this.pendingInvitationSelectionList.getItemCount()) {
             (new Thread("Realms-reject-invitation") {
                 public void run() {
@@ -130,7 +130,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
 
     }
 
-    private void accept(final int i) {
+    void accept(final int i) {
         if (i < this.pendingInvitationSelectionList.getItemCount()) {
             (new Thread("Realms-accept-invitation") {
                 public void run() {
@@ -176,90 +176,13 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
     }
 
-    private void updateButtonStates() {
+    void updateButtonStates() {
         this.acceptButton.visible = this.shouldAcceptAndRejectButtonBeVisible(this.selectedInvite);
         this.rejectButton.visible = this.shouldAcceptAndRejectButtonBeVisible(this.selectedInvite);
     }
 
     private boolean shouldAcceptAndRejectButtonBeVisible(int i) {
         return i != -1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    class Entry extends ObjectSelectionList.Entry<Entry> {
-        private static final int TEXT_LEFT = 38;
-        private final PendingInvite pendingInvite;
-        private final List<RowButton> rowButtons;
-
-        Entry(PendingInvite pendingInvite) {
-            this.pendingInvite = pendingInvite;
-            this.rowButtons = Arrays.asList(new AcceptRowButton(), new RejectRowButton());
-        }
-
-        public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            this.renderPendingInvitationItem(poseStack, this.pendingInvite, k, j, n, o);
-        }
-
-        public boolean mouseClicked(double d, double e, int i) {
-            RowButton.rowButtonMouseClicked(RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, this, this.rowButtons, i, d, e);
-            return true;
-        }
-
-        private void renderPendingInvitationItem(PoseStack poseStack, PendingInvite pendingInvite, int i, int j, int k, int l) {
-            RealmsPendingInvitesScreen.this.font.draw(poseStack, pendingInvite.worldName, (float)(i + 38), (float)(j + 1), 16777215);
-            RealmsPendingInvitesScreen.this.font.draw(poseStack, pendingInvite.worldOwnerName, (float)(i + 38), (float)(j + 12), 7105644);
-            RealmsPendingInvitesScreen.this.font.draw(poseStack, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), (float)(i + 38), (float)(j + 24), 7105644);
-            RowButton.drawButtonsInRow(poseStack, this.rowButtons, RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, i, j, k, l);
-            RealmsTextureManager.withBoundFace(pendingInvite.worldOwnerUuid, () -> {
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                GuiComponent.blit(poseStack, i, j, 32, 32, 8.0F, 8.0F, 8, 8, 64, 64);
-                GuiComponent.blit(poseStack, i, j, 32, 32, 40.0F, 8.0F, 8, 8, 64, 64);
-            });
-        }
-
-        @Environment(EnvType.CLIENT)
-        class RejectRowButton extends RowButton {
-            RejectRowButton() {
-                super(15, 15, 235, 5);
-            }
-
-            protected void draw(PoseStack poseStack, int i, int j, boolean bl) {
-                RenderSystem.setShaderTexture(0, RealmsPendingInvitesScreen.REJECT_ICON_LOCATION);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                float f = bl ? 19.0F : 0.0F;
-                GuiComponent.blit(poseStack, i, j, f, 0.0F, 18, 18, 37, 18);
-                if (bl) {
-                    RealmsPendingInvitesScreen.this.toolTip = RealmsPendingInvitesScreen.REJECT_INVITE_TOOLTIP;
-                }
-
-            }
-
-            public void onClick(int i) {
-                RealmsPendingInvitesScreen.this.reject(i);
-            }
-        }
-
-        @Environment(EnvType.CLIENT)
-        class AcceptRowButton extends RowButton {
-            AcceptRowButton() {
-                super(15, 15, 215, 5);
-            }
-
-            protected void draw(PoseStack poseStack, int i, int j, boolean bl) {
-                RenderSystem.setShaderTexture(0, RealmsPendingInvitesScreen.ACCEPT_ICON_LOCATION);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                float f = bl ? 19.0F : 0.0F;
-                GuiComponent.blit(poseStack, i, j, f, 0.0F, 18, 18, 37, 18);
-                if (bl) {
-                    RealmsPendingInvitesScreen.this.toolTip = RealmsPendingInvitesScreen.ACCEPT_INVITE_TOOLTIP;
-                }
-
-            }
-
-            public void onClick(int i) {
-                RealmsPendingInvitesScreen.this.accept(i);
-            }
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -310,6 +233,83 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             super.setSelected(entry);
             RealmsPendingInvitesScreen.this.selectedInvite = this.children().indexOf(entry);
             RealmsPendingInvitesScreen.this.updateButtonStates();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private class Entry extends ObjectSelectionList.Entry<Entry> {
+        private static final int TEXT_LEFT = 38;
+        final PendingInvite pendingInvite;
+        private final List<RowButton> rowButtons;
+
+        Entry(PendingInvite pendingInvite) {
+            this.pendingInvite = pendingInvite;
+            this.rowButtons = Arrays.asList(new AcceptRowButton(), new RejectRowButton());
+        }
+
+        public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            this.renderPendingInvitationItem(poseStack, this.pendingInvite, k, j, n, o);
+        }
+
+        public boolean mouseClicked(double d, double e, int i) {
+            RowButton.rowButtonMouseClicked(RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, this, this.rowButtons, i, d, e);
+            return true;
+        }
+
+        private void renderPendingInvitationItem(PoseStack poseStack, PendingInvite pendingInvite, int i, int j, int k, int l) {
+            RealmsPendingInvitesScreen.this.font.draw(poseStack, pendingInvite.worldName, (float)(i + 38), (float)(j + 1), 16777215);
+            RealmsPendingInvitesScreen.this.font.draw(poseStack, pendingInvite.worldOwnerName, (float)(i + 38), (float)(j + 12), 7105644);
+            RealmsPendingInvitesScreen.this.font.draw(poseStack, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), (float)(i + 38), (float)(j + 24), 7105644);
+            RowButton.drawButtonsInRow(poseStack, this.rowButtons, RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, i, j, k, l);
+            RealmsTextureManager.withBoundFace(pendingInvite.worldOwnerUuid, () -> {
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                GuiComponent.blit(poseStack, i, j, 32, 32, 8.0F, 8.0F, 8, 8, 64, 64);
+                GuiComponent.blit(poseStack, i, j, 32, 32, 40.0F, 8.0F, 8, 8, 64, 64);
+            });
+        }
+
+        @Environment(EnvType.CLIENT)
+        class AcceptRowButton extends RowButton {
+            AcceptRowButton() {
+                super(15, 15, 215, 5);
+            }
+
+            protected void draw(PoseStack poseStack, int i, int j, boolean bl) {
+                RenderSystem.setShaderTexture(0, RealmsPendingInvitesScreen.ACCEPT_ICON_LOCATION);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                float f = bl ? 19.0F : 0.0F;
+                GuiComponent.blit(poseStack, i, j, f, 0.0F, 18, 18, 37, 18);
+                if (bl) {
+                    RealmsPendingInvitesScreen.this.toolTip = RealmsPendingInvitesScreen.ACCEPT_INVITE_TOOLTIP;
+                }
+
+            }
+
+            public void onClick(int i) {
+                RealmsPendingInvitesScreen.this.accept(i);
+            }
+        }
+
+        @Environment(EnvType.CLIENT)
+        class RejectRowButton extends RowButton {
+            RejectRowButton() {
+                super(15, 15, 235, 5);
+            }
+
+            protected void draw(PoseStack poseStack, int i, int j, boolean bl) {
+                RenderSystem.setShaderTexture(0, RealmsPendingInvitesScreen.REJECT_ICON_LOCATION);
+                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                float f = bl ? 19.0F : 0.0F;
+                GuiComponent.blit(poseStack, i, j, f, 0.0F, 18, 18, 37, 18);
+                if (bl) {
+                    RealmsPendingInvitesScreen.this.toolTip = RealmsPendingInvitesScreen.REJECT_INVITE_TOOLTIP;
+                }
+
+            }
+
+            public void onClick(int i) {
+                RealmsPendingInvitesScreen.this.reject(i);
+            }
         }
     }
 }

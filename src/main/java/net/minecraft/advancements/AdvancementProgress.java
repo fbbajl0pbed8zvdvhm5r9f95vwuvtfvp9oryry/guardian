@@ -21,7 +21,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.GsonHelper;
 
 public class AdvancementProgress implements Comparable<AdvancementProgress> {
-    private final Map<String, CriterionProgress> criteria;
+    final Map<String, CriterionProgress> criteria;
     private String[][] requirements = new String[0][];
 
     private AdvancementProgress(Map<String, CriterionProgress> map) {
@@ -116,7 +116,8 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     }
 
     public String toString() {
-        return "AdvancementProgress{criteria=" + this.criteria + ", requirements=" + Arrays.deepToString(this.requirements) + '}';
+        Map var10000 = this.criteria;
+        return "AdvancementProgress{criteria=" + var10000 + ", requirements=" + Arrays.deepToString(this.requirements) + "}";
     }
 
     public void serializeToNetwork(FriendlyByteBuf friendlyByteBuf) {
@@ -155,7 +156,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
                 return null;
             } else {
                 int j = this.countCompletedRequirements();
-                return j + "/" + i;
+                return "" + j + "/" + i;
             }
         }
     }
@@ -195,7 +196,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         while(var2.hasNext()) {
             Map.Entry<String, CriterionProgress> entry = (Map.Entry)var2.next();
             if (!((CriterionProgress)entry.getValue()).isDone()) {
-                list.add(entry.getKey());
+                list.add((String)entry.getKey());
             }
         }
 
@@ -209,7 +210,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         while(var2.hasNext()) {
             Map.Entry<String, CriterionProgress> entry = (Map.Entry)var2.next();
             if (((CriterionProgress)entry.getValue()).isDone()) {
-                list.add(entry.getKey());
+                list.add((String)entry.getKey());
             }
         }
 

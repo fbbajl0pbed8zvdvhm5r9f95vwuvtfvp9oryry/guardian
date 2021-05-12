@@ -18,6 +18,8 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.util.GsonHelper;
@@ -114,32 +116,31 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
 
     public void save() throws IOException {
         JsonArray jsonArray = new JsonArray();
-        this.map.values().stream().map((storedUserEntry) -> {
+        Stream var10000 = this.map.values().stream().map((storedUserEntry) -> {
             JsonObject var10000 = new JsonObject();
-            storedUserEntry.getClass();
+            Objects.requireNonNull(storedUserEntry);
             return (JsonObject)Util.make(var10000, storedUserEntry::serialize);
-        }).forEach(jsonArray::add);
+        });
+        Objects.requireNonNull(jsonArray);
+        var10000.forEach(jsonArray::add);
         BufferedWriter bufferedWriter = Files.newWriter(this.file, StandardCharsets.UTF_8);
-        Throwable var3 = null;
 
         try {
             GSON.toJson((JsonElement)jsonArray, (Appendable)bufferedWriter);
-        } catch (Throwable var12) {
-            var3 = var12;
-            throw var12;
-        } finally {
+        } catch (Throwable var6) {
             if (bufferedWriter != null) {
-                if (var3 != null) {
-                    try {
-                        bufferedWriter.close();
-                    } catch (Throwable var11) {
-                        var3.addSuppressed(var11);
-                    }
-                } else {
+                try {
                     bufferedWriter.close();
+                } catch (Throwable var5) {
+                    var6.addSuppressed(var5);
                 }
             }
 
+            throw var6;
+        }
+
+        if (bufferedWriter != null) {
+            bufferedWriter.close();
         }
 
     }
@@ -147,37 +148,34 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
     public void load() throws IOException {
         if (this.file.exists()) {
             BufferedReader bufferedReader = Files.newReader(this.file, StandardCharsets.UTF_8);
-            Throwable var2 = null;
 
             try {
                 JsonArray jsonArray = (JsonArray)GSON.fromJson((Reader)bufferedReader, (Class)JsonArray.class);
                 this.map.clear();
-                Iterator var4 = jsonArray.iterator();
+                Iterator var3 = jsonArray.iterator();
 
-                while(var4.hasNext()) {
-                    JsonElement jsonElement = (JsonElement)var4.next();
+                while(var3.hasNext()) {
+                    JsonElement jsonElement = (JsonElement)var3.next();
                     JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "entry");
                     StoredUserEntry<K> storedUserEntry = this.createEntry(jsonObject);
                     if (storedUserEntry.getUser() != null) {
                         this.map.put(this.getKeyForUser(storedUserEntry.getUser()), storedUserEntry);
                     }
                 }
-            } catch (Throwable var15) {
-                var2 = var15;
-                throw var15;
-            } finally {
+            } catch (Throwable var8) {
                 if (bufferedReader != null) {
-                    if (var2 != null) {
-                        try {
-                            bufferedReader.close();
-                        } catch (Throwable var14) {
-                            var2.addSuppressed(var14);
-                        }
-                    } else {
+                    try {
                         bufferedReader.close();
+                    } catch (Throwable var7) {
+                        var8.addSuppressed(var7);
                     }
                 }
 
+                throw var8;
+            }
+
+            if (bufferedReader != null) {
+                bufferedReader.close();
             }
 
         }

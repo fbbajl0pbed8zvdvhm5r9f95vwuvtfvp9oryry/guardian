@@ -79,52 +79,6 @@ public class BlockPredicateArgument implements ArgumentType<Result> {
         return EXAMPLES;
     }
 
-    static class TagPredicate implements Predicate<BlockInWorld> {
-        private final Tag<Block> tag;
-        @Nullable
-        private final CompoundTag nbt;
-        private final Map<String, String> vagueProperties;
-
-        private TagPredicate(Tag<Block> tag, Map<String, String> map, @Nullable CompoundTag compoundTag) {
-            this.tag = tag;
-            this.vagueProperties = map;
-            this.nbt = compoundTag;
-        }
-
-        public boolean test(BlockInWorld blockInWorld) {
-            BlockState blockState = blockInWorld.getState();
-            if (!blockState.is(this.tag)) {
-                return false;
-            } else {
-                Iterator var3 = this.vagueProperties.entrySet().iterator();
-
-                while(var3.hasNext()) {
-                    Map.Entry<String, String> entry = (Map.Entry)var3.next();
-                    Property<?> property = blockState.getBlock().getStateDefinition().getProperty((String)entry.getKey());
-                    if (property == null) {
-                        return false;
-                    }
-
-                    Comparable<?> comparable = (Comparable)property.getValue((String)entry.getValue()).orElse((Object)null);
-                    if (comparable == null) {
-                        return false;
-                    }
-
-                    if (blockState.getValue(property) != comparable) {
-                        return false;
-                    }
-                }
-
-                if (this.nbt == null) {
-                    return true;
-                } else {
-                    BlockEntity blockEntity = blockInWorld.getEntity();
-                    return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.save(new CompoundTag()), true);
-                }
-            }
-        }
-    }
-
     static class BlockPredicate implements Predicate<BlockInWorld> {
         private final BlockState state;
         private final Set<Property<?>> properties;
@@ -163,6 +117,52 @@ public class BlockPredicateArgument implements ArgumentType<Result> {
 
     public interface Result {
         Predicate<BlockInWorld> create(TagContainer var1) throws CommandSyntaxException;
+    }
+
+    private static class TagPredicate implements Predicate<BlockInWorld> {
+        private final Tag<Block> tag;
+        @Nullable
+        private final CompoundTag nbt;
+        private final Map<String, String> vagueProperties;
+
+        TagPredicate(Tag<Block> tag, Map<String, String> map, @Nullable CompoundTag compoundTag) {
+            this.tag = tag;
+            this.vagueProperties = map;
+            this.nbt = compoundTag;
+        }
+
+        public boolean test(BlockInWorld blockInWorld) {
+            BlockState blockState = blockInWorld.getState();
+            if (!blockState.is(this.tag)) {
+                return false;
+            } else {
+                Iterator var3 = this.vagueProperties.entrySet().iterator();
+
+                while(var3.hasNext()) {
+                    Map.Entry<String, String> entry = (Map.Entry)var3.next();
+                    Property<?> property = blockState.getBlock().getStateDefinition().getProperty((String)entry.getKey());
+                    if (property == null) {
+                        return false;
+                    }
+
+                    Comparable<?> comparable = (Comparable)property.getValue((String)entry.getValue()).orElse((Object)null);
+                    if (comparable == null) {
+                        return false;
+                    }
+
+                    if (blockState.getValue(property) != comparable) {
+                        return false;
+                    }
+                }
+
+                if (this.nbt == null) {
+                    return true;
+                } else {
+                    BlockEntity blockEntity = blockInWorld.getEntity();
+                    return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.save(new CompoundTag()), true);
+                }
+            }
+        }
     }
 }
 

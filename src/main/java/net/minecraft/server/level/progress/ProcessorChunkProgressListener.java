@@ -1,5 +1,6 @@
 package net.minecraft.server.level.progress;
 
+import java.util.Objects;
 import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import net.minecraft.util.thread.ProcessorMailbox;
@@ -34,13 +35,17 @@ public class ProcessorChunkProgressListener implements ChunkProgressListener {
     }
 
     public void start() {
+        ProcessorMailbox var10000 = this.mailbox;
         ChunkProgressListener var10001 = this.delegate;
-        this.mailbox.tell(var10001::start);
+        Objects.requireNonNull(var10001);
+        var10000.tell(var10001::start);
     }
 
     public void stop() {
+        ProcessorMailbox var10000 = this.mailbox;
         ChunkProgressListener var10001 = this.delegate;
-        this.mailbox.tell(var10001::stop);
+        Objects.requireNonNull(var10001);
+        var10000.tell(var10001::stop);
     }
 }
 

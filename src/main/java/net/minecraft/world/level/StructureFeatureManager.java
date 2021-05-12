@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.FeatureAccess;
@@ -23,7 +24,8 @@ public class StructureFeatureManager {
 
     public StructureFeatureManager forWorldGenRegion(WorldGenRegion worldGenRegion) {
         if (worldGenRegion.getLevel() != this.level) {
-            throw new IllegalStateException("Using invalid feature manager (source level: " + worldGenRegion.getLevel() + ", region: " + worldGenRegion);
+            ServerLevel var10002 = worldGenRegion.getLevel();
+            throw new IllegalStateException("Using invalid feature manager (source level: " + var10002 + ", region: " + worldGenRegion);
         } else {
             return new StructureFeatureManager(worldGenRegion, this.worldGenSettings);
         }

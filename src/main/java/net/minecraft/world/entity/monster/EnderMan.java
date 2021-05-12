@@ -184,7 +184,7 @@ public class EnderMan extends Monster implements NeutralMob {
         this.readPersistentAngerSaveData(this.level, compoundTag);
     }
 
-    private boolean isLookingAtMe(Player player) {
+    boolean isLookingAtMe(Player player) {
         ItemStack itemStack = (ItemStack)player.getInventory().armor.get(3);
         if (itemStack.is(Blocks.CARVED_PUMPKIN.asItem())) {
             return false;
@@ -194,7 +194,7 @@ public class EnderMan extends Monster implements NeutralMob {
             double d = vec32.length();
             vec32 = vec32.normalize();
             double e = vec3.dot(vec32);
-            return e > 1.0 - 0.025 / d ? player.canSee(this) : false;
+            return e > 1.0 - 0.025 / d ? player.hasLineOfSight(this) : false;
         }
     }
 
@@ -244,7 +244,7 @@ public class EnderMan extends Monster implements NeutralMob {
         }
     }
 
-    private boolean teleportTowards(Entity entity) {
+    boolean teleportTowards(Entity entity) {
         Vec3 vec3 = new Vec3(this.getX() - entity.getX(), this.getY(0.5) - entity.getEyeY(), this.getZ() - entity.getZ());
         vec3 = vec3.normalize();
         double d = 16.0;
@@ -352,41 +352,31 @@ public class EnderMan extends Monster implements NeutralMob {
         PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     }
 
-    static class EndermanTakeBlockGoal extends Goal {
+    static class EndermanFreezeWhenLookedAt extends Goal {
         private final EnderMan enderman;
+        private LivingEntity target;
 
-        public EndermanTakeBlockGoal(EnderMan enderMan) {
+        public EndermanFreezeWhenLookedAt(EnderMan enderMan) {
             this.enderman = enderMan;
+            this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
         }
 
         public boolean canUse() {
-            if (this.enderman.getCarriedBlock() != null) {
-                return false;
-            } else if (!this.enderman.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            this.target = this.enderman.getTarget();
+            if (!(this.target instanceof Player)) {
                 return false;
             } else {
-                return this.enderman.getRandom().nextInt(20) == 0;
+                double d = this.target.distanceToSqr(this.enderman);
+                return d > 256.0 ? false : this.enderman.isLookingAtMe((Player)this.target);
             }
         }
 
-        public void tick() {
-            Random random = this.enderman.getRandom();
-            Level level = this.enderman.level;
-            int i = Mth.floor(this.enderman.getX() - 2.0 + random.nextDouble() * 4.0);
-            int j = Mth.floor(this.enderman.getY() + random.nextDouble() * 3.0);
-            int k = Mth.floor(this.enderman.getZ() - 2.0 + random.nextDouble() * 4.0);
-            BlockPos blockPos = new BlockPos(i, j, k);
-            BlockState blockState = level.getBlockState(blockPos);
-            Vec3 vec3 = new Vec3((double)this.enderman.getBlockX() + 0.5, (double)j + 0.5, (double)this.enderman.getBlockZ() + 0.5);
-            Vec3 vec32 = new Vec3((double)i + 0.5, (double)j + 0.5, (double)k + 0.5);
-            BlockHitResult blockHitResult = level.clip(new ClipContext(vec3, vec32, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this.enderman));
-            boolean bl = blockHitResult.getBlockPos().equals(blockPos);
-            if (blockState.is(BlockTags.ENDERMAN_HOLDABLE) && bl) {
-                level.removeBlock(blockPos, false);
-                level.gameEvent(this.enderman, GameEvent.BLOCK_DESTROY, blockPos);
-                this.enderman.setCarriedBlock(blockState.getBlock().defaultBlockState());
-            }
+        public void start() {
+            this.enderman.getNavigation().stop();
+        }
 
+        public void tick() {
+            this.enderman.getLookControl().setLookAt(this.target.getX(), this.target.getEyeY(), this.target.getZ());
         }
     }
 
@@ -434,46 +424,56 @@ public class EnderMan extends Monster implements NeutralMob {
         }
     }
 
-    static class EndermanFreezeWhenLookedAt extends Goal {
+    static class EndermanTakeBlockGoal extends Goal {
         private final EnderMan enderman;
-        private LivingEntity target;
 
-        public EndermanFreezeWhenLookedAt(EnderMan enderMan) {
+        public EndermanTakeBlockGoal(EnderMan enderMan) {
             this.enderman = enderMan;
-            this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
         }
 
         public boolean canUse() {
-            this.target = this.enderman.getTarget();
-            if (!(this.target instanceof Player)) {
+            if (this.enderman.getCarriedBlock() != null) {
+                return false;
+            } else if (!this.enderman.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
                 return false;
             } else {
-                double d = this.target.distanceToSqr(this.enderman);
-                return d > 256.0 ? false : this.enderman.isLookingAtMe((Player)this.target);
+                return this.enderman.getRandom().nextInt(20) == 0;
             }
         }
 
-        public void start() {
-            this.enderman.getNavigation().stop();
-        }
-
         public void tick() {
-            this.enderman.getLookControl().setLookAt(this.target.getX(), this.target.getEyeY(), this.target.getZ());
+            Random random = this.enderman.getRandom();
+            Level level = this.enderman.level;
+            int i = Mth.floor(this.enderman.getX() - 2.0 + random.nextDouble() * 4.0);
+            int j = Mth.floor(this.enderman.getY() + random.nextDouble() * 3.0);
+            int k = Mth.floor(this.enderman.getZ() - 2.0 + random.nextDouble() * 4.0);
+            BlockPos blockPos = new BlockPos(i, j, k);
+            BlockState blockState = level.getBlockState(blockPos);
+            Vec3 vec3 = new Vec3((double)this.enderman.getBlockX() + 0.5, (double)j + 0.5, (double)this.enderman.getBlockZ() + 0.5);
+            Vec3 vec32 = new Vec3((double)i + 0.5, (double)j + 0.5, (double)k + 0.5);
+            BlockHitResult blockHitResult = level.clip(new ClipContext(vec3, vec32, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, this.enderman));
+            boolean bl = blockHitResult.getBlockPos().equals(blockPos);
+            if (blockState.is(BlockTags.ENDERMAN_HOLDABLE) && bl) {
+                level.removeBlock(blockPos, false);
+                level.gameEvent(this.enderman, GameEvent.BLOCK_DESTROY, blockPos);
+                this.enderman.setCarriedBlock(blockState.getBlock().defaultBlockState());
+            }
+
         }
     }
 
-    static class EndermanLookForPlayerGoal extends NearestAttackableTargetGoal<Player> {
+    private static class EndermanLookForPlayerGoal extends NearestAttackableTargetGoal<Player> {
         private final EnderMan enderman;
         private Player pendingTarget;
         private int aggroTime;
         private int teleportTime;
         private final TargetingConditions startAggroTargetConditions;
-        private final TargetingConditions continueAggroTargetConditions = (new TargetingConditions()).allowUnseeable();
+        private final TargetingConditions continueAggroTargetConditions = TargetingConditions.forCombat().ignoreLineOfSight();
 
         public EndermanLookForPlayerGoal(EnderMan enderMan, @Nullable Predicate<LivingEntity> predicate) {
             super(enderMan, Player.class, 10, false, false, predicate);
             this.enderman = enderMan;
-            this.startAggroTargetConditions = (new TargetingConditions()).range(this.getFollowDistance()).selector((livingEntity) -> {
+            this.startAggroTargetConditions = TargetingConditions.forCombat().range(this.getFollowDistance()).selector((livingEntity) -> {
                 return enderMan.isLookingAtMe((Player)livingEntity);
             });
         }

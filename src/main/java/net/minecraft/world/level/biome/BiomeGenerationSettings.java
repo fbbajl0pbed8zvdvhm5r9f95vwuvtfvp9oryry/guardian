@@ -12,6 +12,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.Util;
@@ -41,19 +42,19 @@ public class BiomeGenerationSettings {
         Codec var10002 = GenerationStep.Carving.CODEC;
         Codec var10003 = ConfiguredWorldCarver.LIST_CODEC;
         Logger var10005 = LOGGER;
-        var10005.getClass();
+        Objects.requireNonNull(var10005);
         RecordCodecBuilder var1 = Codec.simpleMap(var10002, var10003.promotePartial(Util.prefix("Carver: ", var10005::error)), StringRepresentable.keys(GenerationStep.Carving.values())).fieldOf("carvers").forGetter((biomeGenerationSettings) -> {
             return biomeGenerationSettings.carvers;
         });
         var10003 = ConfiguredFeature.LIST_CODEC;
         var10005 = LOGGER;
-        var10005.getClass();
+        Objects.requireNonNull(var10005);
         RecordCodecBuilder var2 = var10003.promotePartial(Util.prefix("Feature: ", var10005::error)).listOf().fieldOf("features").forGetter((biomeGenerationSettings) -> {
             return biomeGenerationSettings.features;
         });
         Codec var10004 = ConfiguredStructureFeature.LIST_CODEC;
         Logger var10006 = LOGGER;
-        var10006.getClass();
+        Objects.requireNonNull(var10006);
         return instance.group(var10001, var1, var2, var10004.promotePartial(Util.prefix("Structure start: ", var10006::error)).fieldOf("starts").forGetter((biomeGenerationSettings) -> {
             return biomeGenerationSettings.structureStarts;
         })).apply(instance, (Function4)(BiomeGenerationSettings::new));
@@ -64,7 +65,7 @@ public class BiomeGenerationSettings {
     private final List<Supplier<ConfiguredStructureFeature<?, ?>>> structureStarts;
     private final List<ConfiguredFeature<?, ?>> flowerFeatures;
 
-    private BiomeGenerationSettings(Supplier<ConfiguredSurfaceBuilder<?>> supplier, Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> map, List<List<Supplier<ConfiguredFeature<?, ?>>>> list, List<Supplier<ConfiguredStructureFeature<?, ?>>> list2) {
+    BiomeGenerationSettings(Supplier<ConfiguredSurfaceBuilder<?>> supplier, Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> map, List<List<Supplier<ConfiguredFeature<?, ?>>>> list, List<Supplier<ConfiguredStructureFeature<?, ?>>> list2) {
         this.surfaceBuilder = supplier;
         this.carvers = map;
         this.features = list;

@@ -99,7 +99,7 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
             MobEffectInstance mobEffectInstance = (MobEffectInstance)var6.next();
             String string = I18n.get(mobEffectInstance.getEffect().getDescriptionId());
             if (mobEffectInstance.getAmplifier() >= 1 && mobEffectInstance.getAmplifier() <= 9) {
-                string = string + ' ' + I18n.get("enchantment.level." + (mobEffectInstance.getAmplifier() + 1));
+                string = string + " " + I18n.get("enchantment.level." + (mobEffectInstance.getAmplifier() + 1));
             }
 
             this.font.drawShadow(poseStack, string, (float)(i + 10 + 18), (float)(k + 6), 16777215);

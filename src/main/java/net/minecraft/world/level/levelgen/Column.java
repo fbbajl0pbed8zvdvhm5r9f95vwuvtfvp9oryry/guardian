@@ -83,55 +83,6 @@ public abstract class Column {
         return levelSimulatedReader.isStateAtPosition(mutableBlockPos, predicate2) ? OptionalInt.of(mutableBlockPos.getY()) : OptionalInt.empty();
     }
 
-    public static final class Ray extends Column {
-        private final int edge;
-        private final boolean pointingUp;
-
-        public Ray(int i, boolean bl) {
-            this.edge = i;
-            this.pointingUp = bl;
-        }
-
-        public OptionalInt getCeiling() {
-            return this.pointingUp ? OptionalInt.empty() : OptionalInt.of(this.edge);
-        }
-
-        public OptionalInt getFloor() {
-            return this.pointingUp ? OptionalInt.of(this.edge) : OptionalInt.empty();
-        }
-
-        public OptionalInt getHeight() {
-            return OptionalInt.empty();
-        }
-
-        public String toString() {
-            return this.pointingUp ? "C(" + this.edge + "-)" : "C(-" + this.edge + ")";
-        }
-    }
-
-    public static final class Line extends Column {
-        private static final Line INSTANCE = new Line();
-
-        private Line() {
-        }
-
-        public OptionalInt getCeiling() {
-            return OptionalInt.empty();
-        }
-
-        public OptionalInt getFloor() {
-            return OptionalInt.empty();
-        }
-
-        public OptionalInt getHeight() {
-            return OptionalInt.empty();
-        }
-
-        public String toString() {
-            return "C(-)";
-        }
-    }
-
     public static final class Range extends Column {
         private final int floor;
         private final int ceiling;
@@ -169,7 +120,56 @@ public abstract class Column {
         }
 
         public String toString() {
-            return "C(" + this.ceiling + "-" + this.floor + ')';
+            return "C(" + this.ceiling + "-" + this.floor + ")";
+        }
+    }
+
+    public static final class Ray extends Column {
+        private final int edge;
+        private final boolean pointingUp;
+
+        public Ray(int i, boolean bl) {
+            this.edge = i;
+            this.pointingUp = bl;
+        }
+
+        public OptionalInt getCeiling() {
+            return this.pointingUp ? OptionalInt.empty() : OptionalInt.of(this.edge);
+        }
+
+        public OptionalInt getFloor() {
+            return this.pointingUp ? OptionalInt.of(this.edge) : OptionalInt.empty();
+        }
+
+        public OptionalInt getHeight() {
+            return OptionalInt.empty();
+        }
+
+        public String toString() {
+            return this.pointingUp ? "C(" + this.edge + "-)" : "C(-" + this.edge + ")";
+        }
+    }
+
+    public static final class Line extends Column {
+        static final Line INSTANCE = new Line();
+
+        private Line() {
+        }
+
+        public OptionalInt getCeiling() {
+            return OptionalInt.empty();
+        }
+
+        public OptionalInt getFloor() {
+            return OptionalInt.empty();
+        }
+
+        public OptionalInt getHeight() {
+            return OptionalInt.empty();
+        }
+
+        public String toString() {
+            return "C(-)";
         }
     }
 }

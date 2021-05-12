@@ -150,7 +150,8 @@ public abstract class Particle {
     public abstract ParticleRenderType getRenderType();
 
     public String toString() {
-        return this.getClass().getSimpleName() + ", Pos (" + this.x + "," + this.y + "," + this.z + "), RGBA (" + this.rCol + "," + this.gCol + "," + this.bCol + "," + this.alpha + "), Age " + this.age;
+        String var10000 = this.getClass().getSimpleName();
+        return var10000 + ", Pos (" + this.x + "," + this.y + "," + this.z + "), RGBA (" + this.rCol + "," + this.gCol + "," + this.bCol + "," + this.alpha + "), Age " + this.age;
     }
 
     public void remove() {

@@ -64,7 +64,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         this(l, list, Optional.empty());
     }
 
-    private MultiNoiseBiomeSource(long l, List<Pair<Biome.ClimateParameters, Supplier<Biome>>> list, Optional<Pair<Registry<Biome>, Preset>> optional) {
+    MultiNoiseBiomeSource(long l, List<Pair<Biome.ClimateParameters, Supplier<Biome>>> list, Optional<Pair<Registry<Biome>, Preset>> optional) {
         this(l, list, DEFAULT_NOISE_PARAMETERS, DEFAULT_NOISE_PARAMETERS, DEFAULT_NOISE_PARAMETERS, DEFAULT_NOISE_PARAMETERS, optional);
     }
 
@@ -139,72 +139,6 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         }).codec();
     }
 
-    public static class Preset {
-        private static final Map<ResourceLocation, Preset> BY_NAME = Maps.newHashMap();
-        public static final Preset NETHER = new Preset(new ResourceLocation("nether"), (preset, registry, long_) -> {
-            return new MultiNoiseBiomeSource(long_, ImmutableList.of(Pair.of(new Biome.ClimateParameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F), () -> {
-                return (Biome)registry.getOrThrow(Biomes.NETHER_WASTES);
-            }), Pair.of(new Biome.ClimateParameters(0.0F, -0.5F, 0.0F, 0.0F, 0.0F), () -> {
-                return (Biome)registry.getOrThrow(Biomes.SOUL_SAND_VALLEY);
-            }), Pair.of(new Biome.ClimateParameters(0.4F, 0.0F, 0.0F, 0.0F, 0.0F), () -> {
-                return (Biome)registry.getOrThrow(Biomes.CRIMSON_FOREST);
-            }), Pair.of(new Biome.ClimateParameters(0.0F, 0.5F, 0.0F, 0.0F, 0.375F), () -> {
-                return (Biome)registry.getOrThrow(Biomes.WARPED_FOREST);
-            }), Pair.of(new Biome.ClimateParameters(-0.5F, 0.0F, 0.0F, 0.0F, 0.175F), () -> {
-                return (Biome)registry.getOrThrow(Biomes.BASALT_DELTAS);
-            })), Optional.of(Pair.of(registry, preset)));
-        });
-        private final ResourceLocation name;
-        private final Function3<Preset, Registry<Biome>, Long, MultiNoiseBiomeSource> biomeSource;
-
-        public Preset(ResourceLocation resourceLocation, Function3<Preset, Registry<Biome>, Long, MultiNoiseBiomeSource> function3) {
-            this.name = resourceLocation;
-            this.biomeSource = function3;
-            BY_NAME.put(resourceLocation, this);
-        }
-
-        public MultiNoiseBiomeSource biomeSource(Registry<Biome> registry, long l) {
-            return (MultiNoiseBiomeSource)this.biomeSource.apply(this, registry, l);
-        }
-    }
-
-    static final class PresetInstance {
-        public static final MapCodec<PresetInstance> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
-            return instance.group(ResourceLocation.CODEC.flatXmap((resourceLocation) -> {
-                return (DataResult)Optional.ofNullable(MultiNoiseBiomeSource.Preset.BY_NAME.get(resourceLocation)).map(DataResult::success).orElseGet(() -> {
-                    return DataResult.error("Unknown preset: " + resourceLocation);
-                });
-            }, (preset) -> {
-                return DataResult.success(preset.name);
-            }).fieldOf("preset").stable().forGetter(PresetInstance::preset), RegistryLookupCodec.create(Registry.BIOME_REGISTRY).forGetter(PresetInstance::biomes), Codec.LONG.fieldOf("seed").stable().forGetter(PresetInstance::seed)).apply(instance, (App)instance.stable(PresetInstance::new));
-        });
-        private final Preset preset;
-        private final Registry<Biome> biomes;
-        private final long seed;
-
-        private PresetInstance(Preset preset, Registry<Biome> registry, long l) {
-            this.preset = preset;
-            this.biomes = registry;
-            this.seed = l;
-        }
-
-        public Preset preset() {
-            return this.preset;
-        }
-
-        public Registry<Biome> biomes() {
-            return this.biomes;
-        }
-
-        public long seed() {
-            return this.seed;
-        }
-
-        public MultiNoiseBiomeSource biomeSource() {
-            return this.preset.biomeSource(this.biomes, this.seed);
-        }
-    }
-
     static class NoiseParameters {
         private final int firstOctave;
         private final DoubleList amplitudes;
@@ -228,6 +162,72 @@ public class MultiNoiseBiomeSource extends BiomeSource {
 
         public DoubleList amplitudes() {
             return this.amplitudes;
+        }
+    }
+
+    public static class Preset {
+        static final Map<ResourceLocation, Preset> BY_NAME = Maps.newHashMap();
+        public static final Preset NETHER = new Preset(new ResourceLocation("nether"), (preset, registry, long_) -> {
+            return new MultiNoiseBiomeSource(long_, ImmutableList.of(Pair.of(new Biome.ClimateParameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F), () -> {
+                return (Biome)registry.getOrThrow(Biomes.NETHER_WASTES);
+            }), Pair.of(new Biome.ClimateParameters(0.0F, -0.5F, 0.0F, 0.0F, 0.0F), () -> {
+                return (Biome)registry.getOrThrow(Biomes.SOUL_SAND_VALLEY);
+            }), Pair.of(new Biome.ClimateParameters(0.4F, 0.0F, 0.0F, 0.0F, 0.0F), () -> {
+                return (Biome)registry.getOrThrow(Biomes.CRIMSON_FOREST);
+            }), Pair.of(new Biome.ClimateParameters(0.0F, 0.5F, 0.0F, 0.0F, 0.375F), () -> {
+                return (Biome)registry.getOrThrow(Biomes.WARPED_FOREST);
+            }), Pair.of(new Biome.ClimateParameters(-0.5F, 0.0F, 0.0F, 0.0F, 0.175F), () -> {
+                return (Biome)registry.getOrThrow(Biomes.BASALT_DELTAS);
+            })), Optional.of(Pair.of(registry, preset)));
+        });
+        final ResourceLocation name;
+        private final Function3<Preset, Registry<Biome>, Long, MultiNoiseBiomeSource> biomeSource;
+
+        public Preset(ResourceLocation resourceLocation, Function3<Preset, Registry<Biome>, Long, MultiNoiseBiomeSource> function3) {
+            this.name = resourceLocation;
+            this.biomeSource = function3;
+            BY_NAME.put(resourceLocation, this);
+        }
+
+        public MultiNoiseBiomeSource biomeSource(Registry<Biome> registry, long l) {
+            return (MultiNoiseBiomeSource)this.biomeSource.apply(this, registry, l);
+        }
+    }
+
+    static final class PresetInstance {
+        public static final MapCodec<PresetInstance> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+            return instance.group(ResourceLocation.CODEC.flatXmap((resourceLocation) -> {
+                return (DataResult)Optional.ofNullable((Preset)MultiNoiseBiomeSource.Preset.BY_NAME.get(resourceLocation)).map(DataResult::success).orElseGet(() -> {
+                    return DataResult.error("Unknown preset: " + resourceLocation);
+                });
+            }, (preset) -> {
+                return DataResult.success(preset.name);
+            }).fieldOf("preset").stable().forGetter(PresetInstance::preset), RegistryLookupCodec.create(Registry.BIOME_REGISTRY).forGetter(PresetInstance::biomes), Codec.LONG.fieldOf("seed").stable().forGetter(PresetInstance::seed)).apply(instance, (App)instance.stable(PresetInstance::new));
+        });
+        private final Preset preset;
+        private final Registry<Biome> biomes;
+        private final long seed;
+
+        PresetInstance(Preset preset, Registry<Biome> registry, long l) {
+            this.preset = preset;
+            this.biomes = registry;
+            this.seed = l;
+        }
+
+        public Preset preset() {
+            return this.preset;
+        }
+
+        public Registry<Biome> biomes() {
+            return this.biomes;
+        }
+
+        public long seed() {
+            return this.seed;
+        }
+
+        public MultiNoiseBiomeSource biomeSource() {
+            return this.preset.biomeSource(this.biomes, this.seed);
         }
     }
 }

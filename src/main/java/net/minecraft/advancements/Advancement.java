@@ -82,7 +82,8 @@ public class Advancement {
     }
 
     public String toString() {
-        return "SimpleAdvancement{id=" + this.getId() + ", parent=" + (this.parent == null ? "null" : this.parent.getId()) + ", display=" + this.display + ", rewards=" + this.rewards + ", criteria=" + this.criteria + ", requirements=" + Arrays.deepToString(this.requirements) + '}';
+        ResourceLocation var10000 = this.getId();
+        return "SimpleAdvancement{id=" + var10000 + ", parent=" + (this.parent == null ? "null" : this.parent.getId()) + ", display=" + this.display + ", rewards=" + this.rewards + ", criteria=" + this.criteria + ", requirements=" + Arrays.deepToString(this.requirements) + "}";
     }
 
     public Iterable<Advancement> getChildren() {
@@ -137,7 +138,7 @@ public class Advancement {
         private String[][] requirements;
         private RequirementsStrategy requirementsStrategy;
 
-        private Builder(@Nullable ResourceLocation resourceLocation, @Nullable DisplayInfo displayInfo, AdvancementRewards advancementRewards, Map<String, Criterion> map, String[][] strings) {
+        Builder(@Nullable ResourceLocation resourceLocation, @Nullable DisplayInfo displayInfo, AdvancementRewards advancementRewards, Map<String, Criterion> map, String[][] strings) {
             this.rewards = AdvancementRewards.EMPTY;
             this.criteria = Maps.newLinkedHashMap();
             this.requirementsStrategy = RequirementsStrategy.AND;
@@ -328,7 +329,8 @@ public class Advancement {
         }
 
         public String toString() {
-            return "Task Advancement{parentId=" + this.parentId + ", display=" + this.display + ", rewards=" + this.rewards + ", criteria=" + this.criteria + ", requirements=" + Arrays.deepToString(this.requirements) + '}';
+            ResourceLocation var10000 = this.parentId;
+            return "Task Advancement{parentId=" + var10000 + ", display=" + this.display + ", rewards=" + this.rewards + ", criteria=" + this.criteria + ", requirements=" + Arrays.deepToString(this.requirements) + "}";
         }
 
         public static Builder fromJson(JsonObject jsonObject, DeserializationContext deserializationContext) {

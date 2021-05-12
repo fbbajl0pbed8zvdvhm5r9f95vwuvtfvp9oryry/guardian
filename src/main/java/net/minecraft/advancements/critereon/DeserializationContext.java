@@ -3,6 +3,7 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import java.util.Objects;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.Deserializers;
 import net.minecraft.world.level.storage.loot.PredicateManager;
@@ -25,7 +26,9 @@ public class DeserializationContext {
 
     public final LootItemCondition[] deserializeConditions(JsonArray jsonArray, String string, LootContextParamSet lootContextParamSet) {
         LootItemCondition[] lootItemConditions = (LootItemCondition[])this.predicateGson.fromJson((JsonElement)jsonArray, (Class)LootItemCondition[].class);
-        ValidationContext validationContext = new ValidationContext(lootContextParamSet, this.predicateManager::get, (resourceLocation) -> {
+        PredicateManager var10003 = this.predicateManager;
+        Objects.requireNonNull(var10003);
+        ValidationContext validationContext = new ValidationContext(lootContextParamSet, var10003::get, (resourceLocation) -> {
             return null;
         });
         LootItemCondition[] var6 = lootItemConditions;

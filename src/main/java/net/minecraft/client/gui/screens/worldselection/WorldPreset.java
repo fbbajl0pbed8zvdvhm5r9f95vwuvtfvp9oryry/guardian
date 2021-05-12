@@ -97,7 +97,7 @@ public abstract class WorldPreset {
     protected static final Map<Optional<WorldPreset>, PresetEditor> EDITORS;
     private final Component description;
 
-    private WorldPreset(String string) {
+    WorldPreset(String string) {
         this.description = new TranslatableComponent("generator." + string);
     }
 
@@ -124,7 +124,7 @@ public abstract class WorldPreset {
     }
 
     private static Biome parseBuffetSettings(RegistryAccess registryAccess, WorldGenSettings worldGenSettings) {
-        return (Biome)worldGenSettings.overworld().getBiomeSource().possibleBiomes().stream().findFirst().orElse(registryAccess.registryOrThrow(Registry.BIOME_REGISTRY).getOrThrow(Biomes.PLAINS));
+        return (Biome)worldGenSettings.overworld().getBiomeSource().possibleBiomes().stream().findFirst().orElse((Biome)registryAccess.registryOrThrow(Registry.BIOME_REGISTRY).getOrThrow(Biomes.PLAINS));
     }
 
     public static Optional<WorldPreset> of(WorldGenSettings worldGenSettings) {

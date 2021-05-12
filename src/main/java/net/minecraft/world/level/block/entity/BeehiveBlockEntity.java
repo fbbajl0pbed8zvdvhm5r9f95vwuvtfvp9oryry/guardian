@@ -221,7 +221,7 @@ public class BeehiveBlockEntity extends BlockEntity {
         }
     }
 
-    private static void removeIgnoredBeeTags(CompoundTag compoundTag) {
+    static void removeIgnoredBeeTags(CompoundTag compoundTag) {
         Iterator var1 = IGNORED_BEE_TAGS.iterator();
 
         while(var1.hasNext()) {
@@ -248,7 +248,7 @@ public class BeehiveBlockEntity extends BlockEntity {
 
     private static void tickOccupants(Level level, BlockPos blockPos, BlockState blockState, List<BeeData> list, @Nullable BlockPos blockPos2) {
         BeeData beeData;
-        for(Iterator<BeeData> iterator = list.iterator(); iterator.hasNext(); beeData.ticksInHive++) {
+        for(Iterator<BeeData> iterator = list.iterator(); iterator.hasNext(); ++beeData.ticksInHive) {
             beeData = (BeeData)iterator.next();
             if (beeData.ticksInHive > beeData.minOccupationTicks) {
                 BeeReleaseStatus beeReleaseStatus = beeData.entityData.getBoolean("HasNectar") ? BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED : BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED;
@@ -317,23 +317,23 @@ public class BeehiveBlockEntity extends BlockEntity {
         return listTag;
     }
 
-    static class BeeData {
-        private final CompoundTag entityData;
-        private int ticksInHive;
-        private final int minOccupationTicks;
+    public static enum BeeReleaseStatus {
+        HONEY_DELIVERED,
+        BEE_RELEASED,
+        EMERGENCY;
+    }
 
-        private BeeData(CompoundTag compoundTag, int i, int j) {
+    static class BeeData {
+        final CompoundTag entityData;
+        int ticksInHive;
+        final int minOccupationTicks;
+
+        BeeData(CompoundTag compoundTag, int i, int j) {
             BeehiveBlockEntity.removeIgnoredBeeTags(compoundTag);
             this.entityData = compoundTag;
             this.ticksInHive = i;
             this.minOccupationTicks = j;
         }
-    }
-
-    public static enum BeeReleaseStatus {
-        HONEY_DELIVERED,
-        BEE_RELEASED,
-        EMERGENCY;
     }
 }
 

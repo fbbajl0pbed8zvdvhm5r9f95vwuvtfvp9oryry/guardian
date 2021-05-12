@@ -47,7 +47,7 @@ public abstract class PoiTypeRename extends DataFix {
             return dynamic.createList(stream.map((dynamicx) -> {
                 return dynamicx.update("type", (dynamic) -> {
                     DataResult var10000 = dynamic.asString().map(this::rename);
-                    dynamic.getClass();
+                    Objects.requireNonNull(dynamic);
                     return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createString).result(), dynamic);
                 });
             }));

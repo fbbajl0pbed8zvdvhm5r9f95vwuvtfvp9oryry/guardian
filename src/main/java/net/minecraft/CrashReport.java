@@ -43,13 +43,16 @@ public class CrashReport {
             return SharedConstants.getCurrentVersion().getId();
         });
         this.systemDetails.setDetail("Operating System", () -> {
-            return System.getProperty("os.name") + " (" + System.getProperty("os.arch") + ") version " + System.getProperty("os.version");
+            String var10000 = System.getProperty("os.name");
+            return var10000 + " (" + System.getProperty("os.arch") + ") version " + System.getProperty("os.version");
         });
         this.systemDetails.setDetail("Java Version", () -> {
-            return System.getProperty("java.version") + ", " + System.getProperty("java.vendor");
+            String var10000 = System.getProperty("java.version");
+            return var10000 + ", " + System.getProperty("java.vendor");
         });
         this.systemDetails.setDetail("Java VM Version", () -> {
-            return System.getProperty("java.vm.name") + " (" + System.getProperty("java.vm.info") + "), " + System.getProperty("java.vm.vendor");
+            String var10000 = System.getProperty("java.vm.name");
+            return var10000 + " (" + System.getProperty("java.vm.info") + "), " + System.getProperty("java.vm.vendor");
         });
         this.systemDetails.setDetail("Memory", () -> {
             Runtime runtime = Runtime.getRuntime();
@@ -59,7 +62,7 @@ public class CrashReport {
             long o = l / 1024L / 1024L;
             long p = m / 1024L / 1024L;
             long q = n / 1024L / 1024L;
-            return n + " bytes (" + q + " MB) / " + m + " bytes (" + p + " MB) up to " + l + " bytes (" + o + " MB)";
+            return "" + n + " bytes (" + q + " MB) / " + m + " bytes (" + p + " MB) up to " + l + " bytes (" + o + " MB)";
         });
         this.systemDetails.setDetail("CPUs", (Object)Runtime.getRuntime().availableProcessors());
         this.systemDetails.setDetail("JVM Flags", () -> {
