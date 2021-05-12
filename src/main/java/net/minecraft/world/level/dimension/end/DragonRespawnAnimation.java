@@ -109,9 +109,6 @@ public enum DragonRespawnAnimation {
         }
     };
 
-    DragonRespawnAnimation() {
-    }
-
     public abstract void tick(ServerLevel serverLevel, EndDragonFight endDragonFight, List<EndCrystal> list, int i, BlockPos blockPos);
 }
 

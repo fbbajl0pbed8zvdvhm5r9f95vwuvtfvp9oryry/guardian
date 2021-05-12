@@ -60,7 +60,7 @@ public class ResourceLoadStateTracker {
     static class RecoveryInfo {
         private final Throwable error;
 
-        private RecoveryInfo(Throwable throwable) {
+        RecoveryInfo(Throwable throwable) {
             this.error = throwable;
         }
 
@@ -80,7 +80,7 @@ public class ResourceLoadStateTracker {
         MANUAL("manual"),
         UNKNOWN("unknown");
 
-        private final String name;
+        final String name;
 
         ReloadReason(String string) {
             this.name = string;
@@ -92,10 +92,10 @@ public class ResourceLoadStateTracker {
         private final ResourceLoadStateTracker.ReloadReason reloadReason;
         private final List<String> packs;
         @Nullable
-        private ResourceLoadStateTracker.RecoveryInfo recoveryReloadInfo;
-        private boolean finished;
+        ResourceLoadStateTracker.RecoveryInfo recoveryReloadInfo;
+        boolean finished;
 
-        private ReloadState(ResourceLoadStateTracker.ReloadReason reloadReason, List<String> list) {
+        ReloadState(ResourceLoadStateTracker.ReloadReason reloadReason, List<String> list) {
             this.reloadReason = reloadReason;
             this.packs = list;
         }

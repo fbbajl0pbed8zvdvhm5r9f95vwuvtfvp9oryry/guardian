@@ -141,14 +141,9 @@ public class Pack implements AutoCloseable {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof Pack pack) ? false : this.id.equals(pack.id);
         }
-
-        if (!(object instanceof Pack)) {
-            return false;
-        }
-
-        Pack pack = (Pack)object;
-        return this.id.equals(pack.id);
     }
 
     @Override

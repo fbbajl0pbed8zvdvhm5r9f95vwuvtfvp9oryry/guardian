@@ -108,9 +108,6 @@ public class GateBehavior<E extends LivingEntity> extends Behavior<E> {
             }
         };
 
-        RunningPolicy() {
-        }
-
         public abstract <E extends LivingEntity> void apply(Stream<Behavior<? super E>> stream, ServerLevel serverLevel, E livingEntity, long l);
     }
 }

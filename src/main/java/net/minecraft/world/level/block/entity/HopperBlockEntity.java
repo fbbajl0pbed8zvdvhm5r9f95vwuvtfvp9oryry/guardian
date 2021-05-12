@@ -274,19 +274,13 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
             }
 
             if (bl) {
-                if (bl2 && container2 instanceof HopperBlockEntity) {
-                    HopperBlockEntity hopperBlockEntity = (HopperBlockEntity)container2;
-                    if (!hopperBlockEntity.isOnCustomCooldown()) {
-                        int l = 0;
-                        if (container instanceof HopperBlockEntity) {
-                            HopperBlockEntity hopperBlockEntity2 = (HopperBlockEntity)container;
-                            if (hopperBlockEntity.tickedGameTime >= hopperBlockEntity2.tickedGameTime) {
-                                l = 1;
-                            }
-                        }
-
-                        hopperBlockEntity.setCooldown(8 - l);
+                if (bl2 && container2 instanceof HopperBlockEntity hopperBlockEntity && !hopperBlockEntity.isOnCustomCooldown()) {
+                    int l = 0;
+                    if (container instanceof HopperBlockEntity hopperBlockEntity2 && hopperBlockEntity.tickedGameTime >= hopperBlockEntity2.tickedGameTime) {
+                        l = 1;
                     }
+
+                    hopperBlockEntity.setCooldown(8 - l);
                 }
 
                 container2.setChanged();

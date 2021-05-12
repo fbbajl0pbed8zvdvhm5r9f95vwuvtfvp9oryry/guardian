@@ -500,14 +500,11 @@ public class Block extends BlockBehaviour implements ItemLike {
         public boolean equals(Object object) {
             if (this == object) {
                 return true;
+            } else {
+                return !(object instanceof Block.BlockStatePairKey blockStatePairKey)
+                    ? false
+                    : this.first == blockStatePairKey.first && this.second == blockStatePairKey.second && this.direction == blockStatePairKey.direction;
             }
-
-            if (!(object instanceof Block.BlockStatePairKey)) {
-                return false;
-            }
-
-            Block.BlockStatePairKey blockStatePairKey = (Block.BlockStatePairKey)object;
-            return this.first == blockStatePairKey.first && this.second == blockStatePairKey.second && this.direction == blockStatePairKey.direction;
         }
 
         @Override

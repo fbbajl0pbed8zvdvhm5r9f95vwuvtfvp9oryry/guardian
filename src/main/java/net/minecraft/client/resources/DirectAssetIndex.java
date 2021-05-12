@@ -37,17 +37,17 @@ public class DirectAssetIndex extends AssetIndex {
         Path path = this.assetsDirectory.toPath().resolve(string2);
 
         try {
-            Collection var8;
+            Collection var7;
             try (Stream<Path> stream = Files.walk(path.resolve(string), i)) {
-                var8 = stream.filter(pathx -> Files.isRegularFile(pathx))
+                var7 = stream.filter(pathx -> Files.isRegularFile(pathx))
                     .filter(pathx -> !pathx.endsWith(".mcmeta"))
                     .filter(pathx -> predicate.test(pathx.getFileName().toString()))
                     .map(path2 -> new ResourceLocation(string2, path.relativize(path2).toString().replaceAll("\\\\", "/")))
                     .collect(Collectors.toList());
             }
 
-            return var8;
-        } catch (NoSuchFileException var21) {
+            return var7;
+        } catch (NoSuchFileException var11) {
         } catch (IOException iOException) {
             LOGGER.warn("Unable to getFiles on {}", string, iOException);
         }

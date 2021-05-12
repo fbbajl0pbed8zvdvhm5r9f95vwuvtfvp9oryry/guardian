@@ -161,7 +161,7 @@ public abstract class Settings<T extends Settings<T>> {
         private final V value;
         private final Function<V, String> serializer;
 
-        private MutableValue(String string, V object, Function<V, String> function) {
+        MutableValue(String string, V object, Function<V, String> function) {
             this.key = string;
             this.value = object;
             this.serializer = function;

@@ -42,7 +42,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Brain<E extends LivingEntity> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private final Supplier<Codec<Brain<E>>> codec;
     private static final int SCHEDULE_UPDATE_DELAY = 20;
     private final Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> memories = Maps.newHashMap();
@@ -151,7 +151,7 @@ public class Brain<E extends LivingEntity> {
         return this.codec.get().encodeStart(dynamicOps, this);
     }
 
-    private Stream<Brain.MemoryValue<?>> memories() {
+    Stream<Brain.MemoryValue<?>> memories() {
         return this.memories.entrySet().stream().map(entry -> Brain.MemoryValue.createUnchecked(entry.getKey(), entry.getValue()));
     }
 
@@ -175,7 +175,7 @@ public class Brain<E extends LivingEntity> {
         this.setMemoryInternal(memoryModuleType, optional.map(ExpirableValue::of));
     }
 
-    private <U> void setMemoryInternal(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<?>> optional) {
+    <U> void setMemoryInternal(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<?>> optional) {
         if (this.memories.containsKey(memoryModuleType)) {
             if (optional.isPresent() && this.isEmptyCollection(optional.get().getValue())) {
                 this.eraseMemory(memoryModuleType);
@@ -469,16 +469,16 @@ public class Brain<E extends LivingEntity> {
         private final MemoryModuleType<U> type;
         private final Optional<? extends ExpirableValue<U>> value;
 
-        private static <U> Brain.MemoryValue<U> createUnchecked(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<?>> optional) {
+        static <U> Brain.MemoryValue<U> createUnchecked(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<?>> optional) {
             return new Brain.MemoryValue<>(memoryModuleType, (Optional<? extends ExpirableValue<U>>)optional);
         }
 
-        private MemoryValue(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<U>> optional) {
+        MemoryValue(MemoryModuleType<U> memoryModuleType, Optional<? extends ExpirableValue<U>> optional) {
             this.type = memoryModuleType;
             this.value = optional;
         }
 
-        private void setMemoryInternal(Brain<?> brain) {
+        void setMemoryInternal(Brain<?> brain) {
             brain.setMemoryInternal(this.type, this.value);
         }
 
@@ -502,7 +502,7 @@ public class Brain<E extends LivingEntity> {
         private final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes;
         private final Codec<Brain<E>> codec;
 
-        private Provider(Collection<? extends MemoryModuleType<?>> collection, Collection<? extends SensorType<? extends Sensor<? super E>>> collection2) {
+        Provider(Collection<? extends MemoryModuleType<?>> collection, Collection<? extends SensorType<? extends Sensor<? super E>>> collection2) {
             this.memoryTypes = collection;
             this.sensorTypes = collection2;
             this.codec = Brain.codec(collection, collection2);

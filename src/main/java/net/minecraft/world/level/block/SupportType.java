@@ -38,9 +38,6 @@ public enum SupportType {
         }
     };
 
-    SupportType() {
-    }
-
     public abstract boolean isSupporting(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction);
 }
 

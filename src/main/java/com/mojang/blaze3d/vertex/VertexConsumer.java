@@ -4,7 +4,6 @@ import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
@@ -79,7 +78,7 @@ public interface VertexConsumer {
             IntBuffer intBuffer = byteBuffer.asIntBuffer();
 
             for (int l = 0; l < k; l++) {
-                ((Buffer)intBuffer).clear();
+                intBuffer.clear();
                 intBuffer.put(ks, l * 8, 8);
                 float m = byteBuffer.getFloat(0);
                 float n = byteBuffer.getFloat(4);

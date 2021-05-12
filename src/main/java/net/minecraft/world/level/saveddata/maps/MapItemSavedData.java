@@ -45,7 +45,7 @@ public class MapItemSavedData extends SavedData {
     private final List<MapItemSavedData.HoldingPlayer> carriedBy = Lists.newArrayList();
     private final Map<Player, MapItemSavedData.HoldingPlayer> carriedByPlayers = Maps.newHashMap();
     private final Map<String, MapBanner> bannerMarkers = Maps.newHashMap();
-    private final Map<String, MapDecoration> decorations = Maps.newLinkedHashMap();
+    final Map<String, MapDecoration> decorations = Maps.newLinkedHashMap();
     private final Map<String, MapFrame> frameMarkers = Maps.newHashMap();
 
     private MapItemSavedData(int i, int j, byte b, boolean bl, boolean bl2, boolean bl3, ResourceKey<Level> resourceKey) {
@@ -340,7 +340,7 @@ public class MapItemSavedData extends SavedData {
 
     private void setDecorationsDirty() {
         this.setDirty();
-        this.carriedBy.forEach(object -> object.markDecorationsDirty());
+        this.carriedBy.forEach(MapItemSavedData.HoldingPlayer::markDecorationsDirty);
     }
 
     public MapItemSavedData.HoldingPlayer getHoldingPlayer(Player player) {
@@ -449,7 +449,7 @@ public class MapItemSavedData extends SavedData {
         private int tick;
         public int step;
 
-        private HoldingPlayer(Player player) {
+        HoldingPlayer(Player player) {
             this.player = player;
         }
 
@@ -470,7 +470,7 @@ public class MapItemSavedData extends SavedData {
         }
 
         @Nullable
-        private Packet<?> nextUpdatePacket(int i) {
+        Packet<?> nextUpdatePacket(int i) {
             MapItemSavedData.MapPatch mapPatch;
             if (this.dirtyData) {
                 this.dirtyData = false;
@@ -492,7 +492,7 @@ public class MapItemSavedData extends SavedData {
                 : new ClientboundMapItemDataPacket(i, MapItemSavedData.this.scale, MapItemSavedData.this.locked, collection, mapPatch);
         }
 
-        private void markColorsDirty(int i, int j) {
+        void markColorsDirty(int i, int j) {
             if (this.dirtyData) {
                 this.minDirtyX = Math.min(this.minDirtyX, i);
                 this.minDirtyY = Math.min(this.minDirtyY, j);

@@ -34,7 +34,7 @@ public class ShufflingList<U> {
 
     public ShufflingList<U> shuffle() {
         this.entries.forEach(weightedEntry -> weightedEntry.setRandom(this.random.nextFloat()));
-        this.entries.sort(Comparator.comparingDouble(object -> object.getRandWeight()));
+        this.entries.sort(Comparator.comparingDouble(ShufflingList.WeightedEntry::getRandWeight));
         return this;
     }
 
@@ -48,11 +48,11 @@ public class ShufflingList<U> {
     }
 
     public static class WeightedEntry<T> {
-        private final T data;
-        private final int weight;
+        final T data;
+        final int weight;
         private double randWeight;
 
-        private WeightedEntry(T object, int i) {
+        WeightedEntry(T object, int i) {
             this.weight = i;
             this.data = object;
         }
@@ -61,7 +61,7 @@ public class ShufflingList<U> {
             return this.randWeight;
         }
 
-        private void setRandom(float f) {
+        void setRandom(float f) {
             this.randWeight = -Math.pow(f, 1.0F / this.weight);
         }
 
@@ -85,7 +85,7 @@ public class ShufflingList<U> {
                     Dynamic<T> dynamic = new Dynamic<>(dynamicOps, object);
                     return dynamic.get("data")
                         .flatMap(codec::parse)
-                        .map(objectx -> new ShufflingList.WeightedEntry(objectx, dynamic.get("weight").asInt(1)))
+                        .map(objectx -> new ShufflingList.WeightedEntry<>(objectx, dynamic.get("weight").asInt(1)))
                         .map(weightedEntry -> Pair.of((ShufflingList.WeightedEntry<E>)weightedEntry, dynamicOps.empty()));
                 }
 

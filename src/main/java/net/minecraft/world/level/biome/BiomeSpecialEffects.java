@@ -46,7 +46,7 @@ public class BiomeSpecialEffects {
     private final Optional<AmbientAdditionsSettings> ambientAdditionsSettings;
     private final Optional<Music> backgroundMusic;
 
-    private BiomeSpecialEffects(
+    BiomeSpecialEffects(
         int i,
         int j,
         int k,

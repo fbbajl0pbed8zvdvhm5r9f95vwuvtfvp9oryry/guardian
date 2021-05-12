@@ -344,17 +344,17 @@ public class TestCommand {
         GameTestRunner.runTest(gameTestInfo, blockPos2, GameTestTicker.SINGLETON);
     }
 
-    private static void showTestSummaryIfAllDone(ServerLevel serverLevel, MultipleTestTracker multipleTestTracker) {
+    static void showTestSummaryIfAllDone(ServerLevel serverLevel, MultipleTestTracker multipleTestTracker) {
         if (multipleTestTracker.isDone()) {
             say(serverLevel, "GameTest done! " + multipleTestTracker.getTotalCount() + " tests were run", ChatFormatting.WHITE);
             if (multipleTestTracker.hasFailedRequired()) {
-                say(serverLevel, "" + multipleTestTracker.getFailedRequiredCount() + " required tests failed :(", ChatFormatting.RED);
+                say(serverLevel, multipleTestTracker.getFailedRequiredCount() + " required tests failed :(", ChatFormatting.RED);
             } else {
                 say(serverLevel, "All required tests passed :)", ChatFormatting.GREEN);
             }
 
             if (multipleTestTracker.hasFailedOptional()) {
-                say(serverLevel, "" + multipleTestTracker.getFailedOptionalCount() + " optional tests failed", ChatFormatting.GRAY);
+                say(serverLevel, multipleTestTracker.getFailedOptionalCount() + " optional tests failed", ChatFormatting.GRAY);
             }
         }
     }

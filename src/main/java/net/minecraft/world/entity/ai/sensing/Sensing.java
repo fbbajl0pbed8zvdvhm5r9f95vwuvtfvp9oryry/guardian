@@ -19,7 +19,7 @@ public class Sensing {
         this.unseen.clear();
     }
 
-    public boolean canSee(Entity entity) {
+    public boolean hasLineOfSight(Entity entity) {
         if (this.seen.contains(entity)) {
             return true;
         }
@@ -28,8 +28,8 @@ public class Sensing {
             return false;
         }
 
-        this.mob.level.getProfiler().push("canSee");
-        boolean bl = this.mob.canSee(entity);
+        this.mob.level.getProfiler().push("hasLineOfSight");
+        boolean bl = this.mob.hasLineOfSight(entity);
         this.mob.level.getProfiler().pop();
         if (bl) {
             this.seen.add(entity);

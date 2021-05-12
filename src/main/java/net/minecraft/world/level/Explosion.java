@@ -227,11 +227,8 @@ public class Explosion {
                         }
 
                         entity.setDeltaMovement(entity.getDeltaMovement().add(z * fb, ab * fb, bb * fb));
-                        if (entity instanceof Player) {
-                            Player player = (Player)entity;
-                            if (!player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
-                                this.hitPlayers.put(player, new Vec3(z * eb, ab * eb, bb * eb));
-                            }
+                        if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
+                            this.hitPlayers.put(player, new Vec3(z * eb, ab * eb, bb * eb));
                         }
                     }
                 }

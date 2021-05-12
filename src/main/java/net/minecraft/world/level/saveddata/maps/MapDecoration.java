@@ -54,18 +54,15 @@ public class MapDecoration {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof MapDecoration mapDecoration)
+                ? false
+                : this.type == mapDecoration.type
+                    && this.rot == mapDecoration.rot
+                    && this.x == mapDecoration.x
+                    && this.y == mapDecoration.y
+                    && Objects.equals(this.name, mapDecoration.name);
         }
-
-        if (!(object instanceof MapDecoration)) {
-            return false;
-        }
-
-        MapDecoration mapDecoration = (MapDecoration)object;
-        return this.type == mapDecoration.type
-            && this.rot == mapDecoration.rot
-            && this.x == mapDecoration.x
-            && this.y == mapDecoration.y
-            && Objects.equals(this.name, mapDecoration.name);
     }
 
     @Override

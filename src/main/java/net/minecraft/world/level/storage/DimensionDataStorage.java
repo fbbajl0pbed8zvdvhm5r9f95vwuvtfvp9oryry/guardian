@@ -79,7 +79,7 @@ public class DimensionDataStorage {
     public CompoundTag readTagFromDisk(String string, int i) throws IOException {
         File file = this.getDataFile(string);
 
-        CompoundTag var61;
+        CompoundTag var8;
         try (
             FileInputStream fileInputStream = new FileInputStream(file);
             PushbackInputStream pushbackInputStream = new PushbackInputStream(fileInputStream, 2);
@@ -94,10 +94,10 @@ public class DimensionDataStorage {
             }
 
             int j = compoundTag.contains("DataVersion", 99) ? compoundTag.getInt("DataVersion") : 1343;
-            var61 = NbtUtils.update(this.fixerUpper, DataFixTypes.SAVED_DATA, compoundTag, j, i);
+            var8 = NbtUtils.update(this.fixerUpper, DataFixTypes.SAVED_DATA, compoundTag, j, i);
         }
 
-        return var61;
+        return var8;
     }
 
     private boolean isGzip(PushbackInputStream pushbackInputStream) throws IOException {

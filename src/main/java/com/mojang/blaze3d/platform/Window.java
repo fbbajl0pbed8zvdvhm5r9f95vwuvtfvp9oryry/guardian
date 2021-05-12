@@ -180,7 +180,7 @@ public final class Window implements AutoCloseable {
         ByteBuffer var6;
         try {
             byteBuffer = TextureUtil.readResource(inputStream);
-            ((java.nio.Buffer)byteBuffer).rewind();
+            byteBuffer.rewind();
             var6 = STBImage.stbi_load_from_memory(byteBuffer, intBuffer, intBuffer2, intBuffer3, 0);
         } finally {
             if (byteBuffer != null) {
@@ -356,6 +356,13 @@ public final class Window implements AutoCloseable {
         this.fullscreen = !this.fullscreen;
     }
 
+    public void setWindowed(int i, int j) {
+        this.windowedWidth = i;
+        this.windowedHeight = j;
+        this.fullscreen = false;
+        this.setMode();
+    }
+
     private void updateFullscreen(boolean bl) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
 
@@ -464,7 +471,7 @@ public final class Window implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public static class WindowInitFailed extends SilentInitException {
-        private WindowInitFailed(String string) {
+        WindowInitFailed(String string) {
             super(string);
         }
     }

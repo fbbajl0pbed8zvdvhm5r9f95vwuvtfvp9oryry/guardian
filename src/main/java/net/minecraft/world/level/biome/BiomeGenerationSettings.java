@@ -62,7 +62,7 @@ public class BiomeGenerationSettings {
     private final List<Supplier<ConfiguredStructureFeature<?, ?>>> structureStarts;
     private final List<ConfiguredFeature<?, ?>> flowerFeatures;
 
-    private BiomeGenerationSettings(
+    BiomeGenerationSettings(
         Supplier<ConfiguredSurfaceBuilder<?>> supplier,
         Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> map,
         List<List<Supplier<ConfiguredFeature<?, ?>>>> list,
@@ -165,10 +165,7 @@ public class BiomeGenerationSettings {
         public BiomeGenerationSettings build() {
             return new BiomeGenerationSettings(
                 this.surfaceBuilder.orElseThrow(() -> new IllegalStateException("Missing surface builder")),
-                this.carvers
-                    .entrySet()
-                    .stream()
-                    .collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> ImmutableList.copyOf((Collection)entry.getValue()))),
+                this.carvers.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> ImmutableList.copyOf(entry.getValue()))),
                 this.features.stream().map(ImmutableList::copyOf).collect(ImmutableList.toImmutableList()),
                 ImmutableList.copyOf(this.structureStarts)
             );

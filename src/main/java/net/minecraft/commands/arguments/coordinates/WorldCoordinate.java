@@ -83,14 +83,11 @@ public class WorldCoordinate {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
-        }
-
-        if (!(object instanceof WorldCoordinate)) {
+        } else if (!(object instanceof WorldCoordinate worldCoordinate)) {
             return false;
+        } else {
+            return this.relative != worldCoordinate.relative ? false : Double.compare(worldCoordinate.value, this.value) == 0;
         }
-
-        WorldCoordinate worldCoordinate = (WorldCoordinate)object;
-        return this.relative != worldCoordinate.relative ? false : Double.compare(worldCoordinate.value, this.value) == 0;
     }
 
     @Override

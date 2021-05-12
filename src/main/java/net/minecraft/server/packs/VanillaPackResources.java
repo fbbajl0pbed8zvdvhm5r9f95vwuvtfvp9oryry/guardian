@@ -222,17 +222,15 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
     @Override
     public <T> T getMetadataSection(MetadataSectionSerializer<T> metadataSectionSerializer) throws IOException {
         try (InputStream inputStream = this.getRootResource("pack.mcmeta")) {
-            if (inputStream == null) {
-                return (T)(metadataSectionSerializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null);
-            } else {
+            if (inputStream != null) {
                 T object = AbstractPackResources.getMetadataFromStream(metadataSectionSerializer, inputStream);
-                if (object == null) {
-                    return (T)(metadataSectionSerializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null);
-                } else {
+                if (object != null) {
                     return object;
                 }
             }
-        } catch (RuntimeException | FileNotFoundException var18) {
+
+            return (T)(metadataSectionSerializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null);
+        } catch (RuntimeException | FileNotFoundException var7) {
             return (T)(metadataSectionSerializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null);
         }
     }

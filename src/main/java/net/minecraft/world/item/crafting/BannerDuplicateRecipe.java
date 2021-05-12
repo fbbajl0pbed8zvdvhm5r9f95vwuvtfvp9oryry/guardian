@@ -5,7 +5,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
@@ -23,12 +22,10 @@ public class BannerDuplicateRecipe extends CustomRecipe {
         for (int i = 0; i < craftingContainer.getContainerSize(); i++) {
             ItemStack itemStack3 = craftingContainer.getItem(i);
             if (!itemStack3.isEmpty()) {
-                Item item = itemStack3.getItem();
-                if (!(item instanceof BannerItem)) {
+                if (!(itemStack3.getItem() instanceof BannerItem bannerItem)) {
                     return false;
                 }
 
-                BannerItem bannerItem = (BannerItem)item;
                 if (dyeColor == null) {
                     dyeColor = bannerItem.getColor();
                 } else if (dyeColor != bannerItem.getColor()) {

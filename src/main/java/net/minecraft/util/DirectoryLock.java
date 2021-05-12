@@ -2,7 +2,6 @@ package net.minecraft.util;
 
 import com.google.common.base.Charsets;
 import java.io.IOException;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
@@ -87,7 +86,7 @@ public class DirectoryLock implements AutoCloseable {
         byte[] bs = "☃".getBytes(Charsets.UTF_8);
         DUMMY = ByteBuffer.allocateDirect(bs.length);
         DUMMY.put(bs);
-        ((Buffer)DUMMY).flip();
+        DUMMY.flip();
     }
 
     public static class LockException extends IOException {

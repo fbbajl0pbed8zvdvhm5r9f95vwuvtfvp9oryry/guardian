@@ -99,9 +99,6 @@ public enum EnchantmentCategory {
         }
     };
 
-    EnchantmentCategory() {
-    }
-
     public abstract boolean canEnchant(Item item);
 }
 

@@ -100,7 +100,7 @@ public class Advancement {
             + this.criteria
             + ", requirements="
             + Arrays.deepToString(this.requirements)
-            + '}';
+            + "}";
     }
 
     public Iterable<Advancement> getChildren() {
@@ -127,14 +127,9 @@ public class Advancement {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof Advancement advancement) ? false : this.id.equals(advancement.id);
         }
-
-        if (!(object instanceof Advancement)) {
-            return false;
-        }
-
-        Advancement advancement = (Advancement)object;
-        return this.id.equals(advancement.id);
     }
 
     @Override
@@ -159,7 +154,7 @@ public class Advancement {
         private String[][] requirements;
         private RequirementsStrategy requirementsStrategy = RequirementsStrategy.AND;
 
-        private Builder(
+        Builder(
             @Nullable ResourceLocation resourceLocation,
             @Nullable DisplayInfo displayInfo,
             AdvancementRewards advancementRewards,
@@ -362,7 +357,7 @@ public class Advancement {
                 + this.criteria
                 + ", requirements="
                 + Arrays.deepToString(this.requirements)
-                + '}';
+                + "}";
         }
 
         public static Advancement.Builder fromJson(JsonObject jsonObject, DeserializationContext deserializationContext) {

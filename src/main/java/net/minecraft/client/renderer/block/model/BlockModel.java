@@ -303,7 +303,7 @@ public class BlockModel implements UnbakedModel {
         return Either.left(new Material(TextureAtlas.LOCATION_BLOCKS, MissingTextureAtlasSprite.getLocation()));
     }
 
-    private static boolean isTextureReference(String string) {
+    static boolean isTextureReference(String string) {
         return string.charAt(0) == '#';
     }
 

@@ -83,8 +83,8 @@ public class VillagerProfessionLayer<T extends LivingEntity & VillagerDataHolder
         return object2ObjectMap.computeIfAbsent(object, object2 -> {
             try (Resource resource = this.resourceManager.getResource(this.getResourceLocation(string, defaultedRegistry.getKey(object)))) {
                 VillagerMetaDataSection villagerMetaDataSection = resource.getMetadata(VillagerMetaDataSection.SERIALIZER);
-                return villagerMetaDataSection == null ? VillagerMetaDataSection.Hat.NONE : villagerMetaDataSection.getHat();
-            } catch (IOException var21) {
+                return villagerMetaDataSection != null ? villagerMetaDataSection.getHat() : VillagerMetaDataSection.Hat.NONE;
+            } catch (IOException var10) {
                 return VillagerMetaDataSection.Hat.NONE;
             }
         });

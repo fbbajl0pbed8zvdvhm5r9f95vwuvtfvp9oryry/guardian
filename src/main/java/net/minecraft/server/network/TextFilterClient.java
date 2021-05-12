@@ -41,13 +41,13 @@ public class TextFilterClient implements AutoCloseable {
         return thread;
     };
     private final URL chatEndpoint;
-    private final URL joinEndpoint;
-    private final URL leaveEndpoint;
+    final URL joinEndpoint;
+    final URL leaveEndpoint;
     private final String authKey;
     private final int ruleId;
     private final String serverId;
-    private final TextFilterClient.IgnoreStrategy chatIgnoreStrategy;
-    private final ExecutorService workerPool;
+    final TextFilterClient.IgnoreStrategy chatIgnoreStrategy;
+    final ExecutorService workerPool;
 
     private TextFilterClient(URI uRI, String string, int i, String string2, TextFilterClient.IgnoreStrategy ignoreStrategy, int j) throws MalformedURLException {
         this.authKey = string;
@@ -86,7 +86,7 @@ public class TextFilterClient implements AutoCloseable {
         }
     }
 
-    private void processJoinOrLeave(GameProfile gameProfile, URL uRL, Executor executor) {
+    void processJoinOrLeave(GameProfile gameProfile, URL uRL, Executor executor) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("server", this.serverId);
         jsonObject.addProperty("room", "Chat");
@@ -101,7 +101,7 @@ public class TextFilterClient implements AutoCloseable {
         });
     }
 
-    private CompletableFuture<TextFilter.FilteredText> requestMessageProcessing(
+    CompletableFuture<TextFilter.FilteredText> requestMessageProcessing(
         GameProfile gameProfile, String string, TextFilterClient.IgnoreStrategy ignoreStrategy, Executor executor
     ) {
         if (string.isEmpty()) {
@@ -152,20 +152,20 @@ public class TextFilterClient implements AutoCloseable {
     private JsonObject processRequestResponse(JsonObject jsonObject, URL uRL) throws IOException {
         HttpURLConnection httpURLConnection = this.makeRequest(jsonObject, uRL);
 
-        JsonObject var6;
+        JsonObject var5;
         try (InputStream inputStream = httpURLConnection.getInputStream()) {
-            if (httpURLConnection.getResponseCode() != 204) {
-                try {
-                    return Streams.parse(new JsonReader(new InputStreamReader(inputStream))).getAsJsonObject();
-                } finally {
-                    this.drainStream(inputStream);
-                }
+            if (httpURLConnection.getResponseCode() == 204) {
+                return new JsonObject();
             }
 
-            var6 = new JsonObject();
+            try {
+                var5 = Streams.parse(new JsonReader(new InputStreamReader(inputStream))).getAsJsonObject();
+            } finally {
+                this.drainStream(inputStream);
+            }
         }
 
-        return var6;
+        return var5;
     }
 
     private void processRequest(JsonObject jsonObject, URL uRL) throws IOException {
@@ -188,14 +188,21 @@ public class TextFilterClient implements AutoCloseable {
         httpURLConnection.setRequestProperty("Accept", "application/json");
         httpURLConnection.setRequestProperty("Authorization", "Basic " + this.authKey);
         httpURLConnection.setRequestProperty("User-Agent", "Minecraft server" + SharedConstants.getCurrentVersion().getName());
+        OutputStreamWriter outputStreamWriter = new OutputStreamWriter(httpURLConnection.getOutputStream(), StandardCharsets.UTF_8);
 
-        try (
-            OutputStreamWriter outputStreamWriter = new OutputStreamWriter(httpURLConnection.getOutputStream(), StandardCharsets.UTF_8);
-            JsonWriter jsonWriter = new JsonWriter(outputStreamWriter);
-        ) {
+        try (JsonWriter jsonWriter = new JsonWriter(outputStreamWriter)) {
             Streams.write(jsonObject, jsonWriter);
+        } catch (Throwable var11) {
+            try {
+                outputStreamWriter.close();
+            } catch (Throwable var8) {
+                var11.addSuppressed(var8);
+            }
+
+            throw var11;
         }
 
+        outputStreamWriter.close();
         int i = httpURLConnection.getResponseCode();
         if (i >= 200 && i < 300) {
             return httpURLConnection;
@@ -235,7 +242,7 @@ public class TextFilterClient implements AutoCloseable {
         private final GameProfile profile;
         private final Executor streamExecutor;
 
-        private PlayerContext(GameProfile gameProfile) {
+        PlayerContext(GameProfile gameProfile) {
             this.profile = gameProfile;
             ProcessorMailbox<Runnable> processorMailbox = ProcessorMailbox.create(TextFilterClient.this.workerPool, "chat stream for " + gameProfile.getName());
             this.streamExecutor = processorMailbox::tell;
@@ -270,7 +277,7 @@ public class TextFilterClient implements AutoCloseable {
     }
 
     public static class RequestFailedException extends RuntimeException {
-        private RequestFailedException(String string) {
+        RequestFailedException(String string) {
             super(string);
         }
     }

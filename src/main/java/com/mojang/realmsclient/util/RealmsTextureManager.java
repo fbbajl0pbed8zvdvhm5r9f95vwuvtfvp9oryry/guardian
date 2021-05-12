@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.IntBuffer;
@@ -35,9 +34,9 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsTextureManager {
     private static final Map<String, RealmsTextureManager.RealmsTexture> TEXTURES = Maps.newHashMap();
-    private static final Map<String, Boolean> SKIN_FETCH_STATUS = Maps.newHashMap();
-    private static final Map<String, String> FETCHED_SKINS = Maps.newHashMap();
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Map<String, Boolean> SKIN_FETCH_STATUS = Maps.newHashMap();
+    static final Map<String, String> FETCHED_SKINS = Maps.newHashMap();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final ResourceLocation TEMPLATE_ICON_LOCATION = new ResourceLocation("textures/gui/presets/isles.png");
 
     public static void bindWorldTemplate(String string, @Nullable String string2) {
@@ -163,7 +162,7 @@ public class RealmsTextureManager {
             bufferedImage.getRGB(0, 0, k, l, is, 0, k);
             intBuffer = ByteBuffer.allocateDirect(4 * k * l).order(ByteOrder.nativeOrder()).asIntBuffer();
             intBuffer.put(is);
-            ((Buffer)intBuffer).flip();
+            intBuffer.flip();
         } catch (IOException iOException) {
             iOException.printStackTrace();
         }
@@ -177,8 +176,8 @@ public class RealmsTextureManager {
 
     @Environment(EnvType.CLIENT)
     public static class RealmsTexture {
-        private final String image;
-        private final int textureId;
+        final String image;
+        final int textureId;
 
         public RealmsTexture(String string, int i) {
             this.image = string;

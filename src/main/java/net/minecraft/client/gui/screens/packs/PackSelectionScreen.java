@@ -47,7 +47,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class PackSelectionScreen extends Screen {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int LIST_WIDTH = 200;
     private static final Component DRAG_AND_DROP = new TranslatableComponent("pack.dropInfo").withStyle(ChatFormatting.GRAY);
     private static final Component DIRECTORY_BUTTON_TOOLTIP = new TranslatableComponent("pack.folderInfo");
@@ -197,27 +197,27 @@ public class PackSelectionScreen extends Screen {
 
     private ResourceLocation loadPackIcon(TextureManager textureManager, Pack pack) {
         try {
-            ResourceLocation string;
+            ResourceLocation var8;
             try (
                 PackResources packResources = pack.open();
                 InputStream inputStream = packResources.getRootResource("pack.png");
             ) {
-                if (inputStream != null) {
-                    String stringx = pack.getId();
-                    ResourceLocation resourceLocation = new ResourceLocation(
-                        "minecraft",
-                        "pack/" + Util.sanitizeName(stringx, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(stringx) + "/icon"
-                    );
-                    NativeImage nativeImage = NativeImage.read(inputStream);
-                    textureManager.register(resourceLocation, new DynamicTexture(nativeImage));
-                    return resourceLocation;
+                if (inputStream == null) {
+                    return DEFAULT_ICON;
                 }
 
-                string = DEFAULT_ICON;
+                String string = pack.getId();
+                ResourceLocation resourceLocation = new ResourceLocation(
+                    "minecraft",
+                    "pack/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
+                );
+                NativeImage nativeImage = NativeImage.read(inputStream);
+                textureManager.register(resourceLocation, new DynamicTexture(nativeImage));
+                var8 = resourceLocation;
             }
 
-            return string;
-        } catch (FileNotFoundException var44) {
+            return var8;
+        } catch (FileNotFoundException var13) {
         } catch (Exception exception) {
             LOGGER.warn("Failed to load icon from pack {}", pack.getId(), exception);
         }

@@ -33,9 +33,7 @@ public class EntityDataAccessor implements DataAccessor {
             ArgumentBuilder<CommandSourceStack, ?> argumentBuilder,
             Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> function
         ) {
-            return argumentBuilder.then(
-                Commands.literal("entity").then((ArgumentBuilder<CommandSourceStack, ?>)function.apply(Commands.argument(string, EntityArgument.entity())))
-            );
+            return argumentBuilder.then(Commands.literal("entity").then(function.apply(Commands.argument(string, EntityArgument.entity()))));
         }
     };
     private final Entity entity;

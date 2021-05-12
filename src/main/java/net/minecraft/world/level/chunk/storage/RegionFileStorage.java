@@ -48,16 +48,16 @@ public final class RegionFileStorage implements AutoCloseable {
     public CompoundTag read(ChunkPos chunkPos) throws IOException {
         RegionFile regionFile = this.getRegionFile(chunkPos);
 
-        Object var5;
+        CompoundTag var4;
         try (DataInputStream dataInputStream = regionFile.getChunkDataInputStream(chunkPos)) {
-            if (dataInputStream != null) {
-                return NbtIo.read(dataInputStream);
+            if (dataInputStream == null) {
+                return null;
             }
 
-            var5 = null;
+            var4 = NbtIo.read(dataInputStream);
         }
 
-        return (CompoundTag)var5;
+        return var4;
     }
 
     protected void write(ChunkPos chunkPos, @Nullable CompoundTag compoundTag) throws IOException {

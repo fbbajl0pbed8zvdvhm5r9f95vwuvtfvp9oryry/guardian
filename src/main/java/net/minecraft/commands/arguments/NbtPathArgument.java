@@ -140,7 +140,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         return c != ' ' && c != '"' && c != '[' && c != ']' && c != '.' && c != '{' && c != '}';
     }
 
-    private static Predicate<Tag> createTagPredicate(CompoundTag compoundTag) {
+    static Predicate<Tag> createTagPredicate(CompoundTag compoundTag) {
         return tag -> NbtUtils.compareNbt(compoundTag, tag, true);
     }
 
@@ -159,8 +159,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public void getOrCreateTag(Tag tag, Supplier<Tag> supplier, List<Tag> list) {
-            if (tag instanceof CollectionTag) {
-                CollectionTag<?> collectionTag = (CollectionTag<?>)tag;
+            if (tag instanceof CollectionTag<?> collectionTag) {
                 if (collectionTag.isEmpty()) {
                     Tag tag2 = supplier.get();
                     if (collectionTag.addTag(0, tag2)) {
@@ -179,39 +178,37 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public int setTag(Tag tag, Supplier<Tag> supplier) {
-            if (!(tag instanceof CollectionTag)) {
+            if (!(tag instanceof CollectionTag<?> collectionTag)) {
                 return 0;
-            }
+            } else {
+                int i = collectionTag.size();
+                if (i == 0) {
+                    collectionTag.addTag(0, supplier.get());
+                    return 1;
+                }
 
-            CollectionTag<?> collectionTag = (CollectionTag<?>)tag;
-            int i = collectionTag.size();
-            if (i == 0) {
-                collectionTag.addTag(0, supplier.get());
-                return 1;
-            }
+                Tag tag2 = supplier.get();
+                int j = i - (int)collectionTag.stream().filter(tag2::equals).count();
+                if (j == 0) {
+                    return 0;
+                }
 
-            Tag tag2 = supplier.get();
-            int j = i - (int)collectionTag.stream().filter(tag2::equals).count();
-            if (j == 0) {
-                return 0;
-            }
+                collectionTag.clear();
+                if (!collectionTag.addTag(0, tag2)) {
+                    return 0;
+                }
 
-            collectionTag.clear();
-            if (!collectionTag.addTag(0, tag2)) {
-                return 0;
-            }
+                for (int k = 1; k < i; k++) {
+                    collectionTag.addTag(k, supplier.get());
+                }
 
-            for (int k = 1; k < i; k++) {
-                collectionTag.addTag(k, supplier.get());
+                return j;
             }
-
-            return j;
         }
 
         @Override
         public int removeTag(Tag tag) {
-            if (tag instanceof CollectionTag) {
-                CollectionTag<?> collectionTag = (CollectionTag<?>)tag;
+            if (tag instanceof CollectionTag<?> collectionTag) {
                 int i = collectionTag.size();
                 if (i > 0) {
                     collectionTag.clear();
@@ -242,8 +239,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public void getOrCreateTag(Tag tag, Supplier<Tag> supplier, List<Tag> list) {
-            if (tag instanceof CompoundTag) {
-                CompoundTag compoundTag = (CompoundTag)tag;
+            if (tag instanceof CompoundTag compoundTag) {
                 Tag tag2;
                 if (compoundTag.contains(this.name)) {
                     tag2 = compoundTag.get(this.name);
@@ -263,8 +259,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public int setTag(Tag tag, Supplier<Tag> supplier) {
-            if (tag instanceof CompoundTag) {
-                CompoundTag compoundTag = (CompoundTag)tag;
+            if (tag instanceof CompoundTag compoundTag) {
                 Tag tag2 = supplier.get();
                 Tag tag3 = compoundTag.put(this.name, tag2);
                 if (!tag2.equals(tag3)) {
@@ -277,15 +272,12 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public int removeTag(Tag tag) {
-            if (tag instanceof CompoundTag) {
-                CompoundTag compoundTag = (CompoundTag)tag;
-                if (compoundTag.contains(this.name)) {
-                    compoundTag.remove(this.name);
-                    return 1;
-                }
+            if (tag instanceof CompoundTag compoundTag && compoundTag.contains(this.name)) {
+                compoundTag.remove(this.name);
+                return 1;
+            } else {
+                return 0;
             }
-
-            return 0;
         }
     }
 
@@ -298,8 +290,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public void getTag(Tag tag, List<Tag> list) {
-            if (tag instanceof CollectionTag) {
-                CollectionTag<?> collectionTag = (CollectionTag<?>)tag;
+            if (tag instanceof CollectionTag<?> collectionTag) {
                 int i = collectionTag.size();
                 int j = this.index < 0 ? i + this.index : this.index;
                 if (0 <= j && j < i) {
@@ -320,8 +311,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public int setTag(Tag tag, Supplier<Tag> supplier) {
-            if (tag instanceof CollectionTag) {
-                CollectionTag<?> collectionTag = (CollectionTag<?>)tag;
+            if (tag instanceof CollectionTag<?> collectionTag) {
                 int i = collectionTag.size();
                 int j = this.index < 0 ? i + this.index : this.index;
                 if (0 <= j && j < i) {
@@ -338,8 +328,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public int removeTag(Tag tag) {
-            if (tag instanceof CollectionTag) {
-                CollectionTag<?> collectionTag = (CollectionTag<?>)tag;
+            if (tag instanceof CollectionTag<?> collectionTag) {
                 int i = collectionTag.size();
                 int j = this.index < 0 ? i + this.index : this.index;
                 if (0 <= j && j < i) {
@@ -363,8 +352,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public void getTag(Tag tag, List<Tag> list) {
-            if (tag instanceof ListTag) {
-                ListTag listTag = (ListTag)tag;
+            if (tag instanceof ListTag listTag) {
                 listTag.stream().filter(this.predicate).forEach(list::add);
             }
         }
@@ -372,8 +360,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         @Override
         public void getOrCreateTag(Tag tag, Supplier<Tag> supplier, List<Tag> list) {
             MutableBoolean mutableBoolean = new MutableBoolean();
-            if (tag instanceof ListTag) {
-                ListTag listTag = (ListTag)tag;
+            if (tag instanceof ListTag listTag) {
                 listTag.stream().filter(this.predicate).forEach(tagx -> {
                     list.add(tagx);
                     mutableBoolean.setTrue();
@@ -394,8 +381,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         @Override
         public int setTag(Tag tag, Supplier<Tag> supplier) {
             int i = 0;
-            if (tag instanceof ListTag) {
-                ListTag listTag = (ListTag)tag;
+            if (tag instanceof ListTag listTag) {
                 int j = listTag.size();
                 if (j == 0) {
                     listTag.add(supplier.get());
@@ -419,9 +405,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
         @Override
         public int removeTag(Tag tag) {
             int i = 0;
-            if (tag instanceof ListTag) {
-                ListTag listTag = (ListTag)tag;
-
+            if (tag instanceof ListTag listTag) {
                 for (int j = listTag.size() - 1; j >= 0; j--) {
                     if (this.predicate.test(listTag.get(j))) {
                         listTag.remove(j);
@@ -457,8 +441,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public void getOrCreateTag(Tag tag, Supplier<Tag> supplier, List<Tag> list) {
-            if (tag instanceof CompoundTag) {
-                CompoundTag compoundTag = (CompoundTag)tag;
+            if (tag instanceof CompoundTag compoundTag) {
                 Tag tag2 = compoundTag.get(this.name);
                 if (tag2 == null) {
                     tag2 = this.pattern.copy();
@@ -477,8 +460,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public int setTag(Tag tag, Supplier<Tag> supplier) {
-            if (tag instanceof CompoundTag) {
-                CompoundTag compoundTag = (CompoundTag)tag;
+            if (tag instanceof CompoundTag compoundTag) {
                 Tag tag2 = compoundTag.get(this.name);
                 if (this.predicate.test(tag2)) {
                     Tag tag3 = supplier.get();
@@ -494,8 +476,7 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
 
         @Override
         public int removeTag(Tag tag) {
-            if (tag instanceof CompoundTag) {
-                CompoundTag compoundTag = (CompoundTag)tag;
+            if (tag instanceof CompoundTag compoundTag) {
                 Tag tag2 = compoundTag.get(this.name);
                 if (this.predicate.test(tag2)) {
                     compoundTag.remove(this.name);

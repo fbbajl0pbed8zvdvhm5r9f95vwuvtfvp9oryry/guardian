@@ -151,8 +151,7 @@ public final class NbtUtils {
             return false;
         }
 
-        if (tag instanceof CompoundTag) {
-            CompoundTag compoundTag = (CompoundTag)tag;
+        if (tag instanceof CompoundTag compoundTag) {
             CompoundTag compoundTag2 = (CompoundTag)tag2;
 
             for (String string : compoundTag.getAllKeys()) {
@@ -627,7 +626,7 @@ public final class NbtUtils {
             String string = compoundTag2.getAllKeys()
                 .stream()
                 .sorted()
-                .map(stringx -> stringx + ':' + compoundTag2.get(stringx).getAsString())
+                .map(stringx -> stringx + ":" + compoundTag2.get(stringx).getAsString())
                 .collect(Collectors.joining(","));
             stringBuilder.append('{').append(string).append('}');
         }

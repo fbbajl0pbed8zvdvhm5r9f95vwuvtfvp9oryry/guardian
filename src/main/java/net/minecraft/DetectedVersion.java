@@ -29,9 +29,9 @@ public class DetectedVersion implements GameVersion {
 
     private DetectedVersion() {
         this.id = UUID.randomUUID().toString().replaceAll("-", "");
-        this.name = "21w18a";
+        this.name = "21w19a";
         this.stable = false;
-        this.worldVersion = 2713;
+        this.worldVersion = 2714;
         this.protocolVersion = SharedConstants.getProtocolVersion();
         this.resourcePackVersion = 7;
         this.dataPackVersion = 7;
@@ -59,12 +59,12 @@ public class DetectedVersion implements GameVersion {
                 return BUILT_IN;
             }
 
-            DetectedVersion var4;
+            DetectedVersion var2;
             try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream)) {
-                var4 = new DetectedVersion(GsonHelper.parse(inputStreamReader));
+                var2 = new DetectedVersion(GsonHelper.parse(inputStreamReader));
             }
 
-            return var4;
+            return var2;
         } catch (IOException | JsonParseException exception) {
             throw new IllegalStateException("Game version information is corrupt", exception);
         }

@@ -29,12 +29,7 @@ public class Rotations {
 
     @Override
     public boolean equals(Object object) {
-        if (!(object instanceof Rotations)) {
-            return false;
-        }
-
-        Rotations rotations = (Rotations)object;
-        return this.x == rotations.x && this.y == rotations.y && this.z == rotations.z;
+        return !(object instanceof Rotations rotations) ? false : this.x == rotations.x && this.y == rotations.y && this.z == rotations.z;
     }
 
     public float getX() {

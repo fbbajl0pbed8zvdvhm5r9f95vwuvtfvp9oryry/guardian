@@ -6,7 +6,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.Channels;
@@ -103,7 +102,7 @@ public final class NativeImage implements AutoCloseable {
         NativeImage var3;
         try {
             byteBuffer = TextureUtil.readResource(inputStream);
-            ((Buffer)byteBuffer).rewind();
+            byteBuffer.rewind();
             var3 = read(format, byteBuffer);
         } finally {
             MemoryUtil.memFree(byteBuffer);
@@ -126,7 +125,7 @@ public final class NativeImage implements AutoCloseable {
             throw new IllegalArgumentException("Invalid buffer");
         }
 
-        NativeImage var8;
+        NativeImage var7;
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             IntBuffer intBuffer = memoryStack.mallocInt(1);
             IntBuffer intBuffer2 = memoryStack.mallocInt(1);
@@ -136,7 +135,7 @@ public final class NativeImage implements AutoCloseable {
                 throw new IOException("Could not load image: " + STBImage.stbi_failure_reason());
             }
 
-            var8 = new NativeImage(
+            var7 = new NativeImage(
                 format == null ? NativeImage.Format.getStbFormat(intBuffer3.get(0)) : format,
                 intBuffer.get(0),
                 intBuffer2.get(0),
@@ -145,7 +144,7 @@ public final class NativeImage implements AutoCloseable {
             );
         }
 
-        return var8;
+        return var7;
     }
 
     private static void setFilter(boolean bl, boolean bl2) {
@@ -463,7 +462,7 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public byte[] asByteArray() throws IOException {
-        byte[] var5;
+        byte[] var3;
         try (
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
             WritableByteChannel writableByteChannel = Channels.newChannel(byteArrayOutputStream);
@@ -472,10 +471,10 @@ public final class NativeImage implements AutoCloseable {
                 throw new IOException("Could not write image to byte array: " + STBImage.stbi_failure_reason());
             }
 
-            var5 = byteArrayOutputStream.toByteArray();
+            var3 = byteArrayOutputStream.toByteArray();
         }
 
-        return var5;
+        return var3;
     }
 
     private boolean writeToChannel(WritableByteChannel writableByteChannel) throws IOException {
@@ -579,15 +578,15 @@ public final class NativeImage implements AutoCloseable {
     public static NativeImage fromBase64(String string) throws IOException {
         byte[] bs = Base64.getDecoder().decode(string.replaceAll("\n", "").getBytes(Charsets.UTF_8));
 
-        NativeImage var5;
+        NativeImage var4;
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = memoryStack.malloc(bs.length);
             byteBuffer.put(bs);
-            ((Buffer)byteBuffer).rewind();
-            var5 = read(byteBuffer);
+            byteBuffer.rewind();
+            var4 = read(byteBuffer);
         }
 
-        return var5;
+        return var4;
     }
 
     public static int getA(int i) {
@@ -617,7 +616,7 @@ public final class NativeImage implements AutoCloseable {
         LUMINANCE_ALPHA(2, 33319, false, false, false, true, true, 255, 255, 255, 0, 8, true),
         LUMINANCE(1, 6403, false, false, false, true, false, 0, 0, 0, 0, 255, true);
 
-        private final int components;
+        final int components;
         private final int glFormat;
         private final boolean hasRed;
         private final boolean hasGreen;
@@ -741,7 +740,7 @@ public final class NativeImage implements AutoCloseable {
             return this.supportedByStb;
         }
 
-        private static NativeImage.Format getStbFormat(int i) {
+        static NativeImage.Format getStbFormat(int i) {
             switch (i) {
                 case 1:
                     return LUMINANCE;
@@ -780,7 +779,7 @@ public final class NativeImage implements AutoCloseable {
         @Nullable
         private IOException exception;
 
-        private WriteCallback(WritableByteChannel writableByteChannel) {
+        WriteCallback(WritableByteChannel writableByteChannel) {
             this.output = writableByteChannel;
         }
 

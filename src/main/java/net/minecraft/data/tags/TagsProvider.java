@@ -89,12 +89,12 @@ public abstract class TagsProvider<T> implements DataProvider {
         return this.builders.computeIfAbsent(named.getName(), resourceLocation -> new Tag.Builder());
     }
 
-    public static class TagAppender<T> {
+    protected static class TagAppender<T> {
         private final Tag.Builder builder;
         private final Registry<T> registry;
         private final String source;
 
-        private TagAppender(Tag.Builder builder, Registry<T> registry, String string) {
+        TagAppender(Tag.Builder builder, Registry<T> registry, String string) {
             this.builder = builder;
             this.registry = registry;
             this.source = string;

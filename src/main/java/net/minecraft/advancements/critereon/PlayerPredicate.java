@@ -53,7 +53,7 @@ public class PlayerPredicate {
         }
     }
 
-    private PlayerPredicate(
+    PlayerPredicate(
         MinMaxBounds.Ints ints,
         @Nullable GameType gameType,
         Map<Stat<?>, MinMaxBounds.Ints> map,
@@ -70,51 +70,48 @@ public class PlayerPredicate {
     public boolean matches(Entity entity) {
         if (this == ANY) {
             return true;
-        }
-
-        if (!(entity instanceof ServerPlayer)) {
+        } else if (!(entity instanceof ServerPlayer serverPlayer)) {
             return false;
-        }
-
-        ServerPlayer serverPlayer = (ServerPlayer)entity;
-        if (!this.level.matches(serverPlayer.experienceLevel)) {
-            return false;
-        }
-
-        if (this.gameType != null && this.gameType != serverPlayer.gameMode.getGameModeForPlayer()) {
-            return false;
-        }
-
-        StatsCounter statsCounter = serverPlayer.getStats();
-
-        for (Entry<Stat<?>, MinMaxBounds.Ints> entry : this.stats.entrySet()) {
-            int i = statsCounter.getValue(entry.getKey());
-            if (!entry.getValue().matches(i)) {
+        } else {
+            if (!this.level.matches(serverPlayer.experienceLevel)) {
                 return false;
             }
-        }
 
-        RecipeBook recipeBook = serverPlayer.getRecipeBook();
-
-        for (it.unimi.dsi.fastutil.objects.Object2BooleanMap.Entry<ResourceLocation> entry2 : this.recipes.object2BooleanEntrySet()) {
-            if (recipeBook.contains(entry2.getKey()) != entry2.getBooleanValue()) {
+            if (this.gameType != null && this.gameType != serverPlayer.gameMode.getGameModeForPlayer()) {
                 return false;
             }
-        }
 
-        if (!this.advancements.isEmpty()) {
-            PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
-            ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
+            StatsCounter statsCounter = serverPlayer.getStats();
 
-            for (Entry<ResourceLocation, PlayerPredicate.AdvancementPredicate> entry3 : this.advancements.entrySet()) {
-                Advancement advancement = serverAdvancementManager.getAdvancement(entry3.getKey());
-                if (advancement == null || !entry3.getValue().test(playerAdvancements.getOrStartProgress(advancement))) {
+            for (Entry<Stat<?>, MinMaxBounds.Ints> entry : this.stats.entrySet()) {
+                int i = statsCounter.getValue(entry.getKey());
+                if (!entry.getValue().matches(i)) {
                     return false;
                 }
             }
-        }
 
-        return true;
+            RecipeBook recipeBook = serverPlayer.getRecipeBook();
+
+            for (it.unimi.dsi.fastutil.objects.Object2BooleanMap.Entry<ResourceLocation> entry2 : this.recipes.object2BooleanEntrySet()) {
+                if (recipeBook.contains(entry2.getKey()) != entry2.getBooleanValue()) {
+                    return false;
+                }
+            }
+
+            if (!this.advancements.isEmpty()) {
+                PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
+                ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
+
+                for (Entry<ResourceLocation, PlayerPredicate.AdvancementPredicate> entry3 : this.advancements.entrySet()) {
+                    Advancement advancement = serverAdvancementManager.getAdvancement(entry3.getKey());
+                    if (advancement == null || !entry3.getValue().test(playerAdvancements.getOrStartProgress(advancement))) {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
     }
 
     public static PlayerPredicate fromJson(@Nullable JsonElement jsonElement) {

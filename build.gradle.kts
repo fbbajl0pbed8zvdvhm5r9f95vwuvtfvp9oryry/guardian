@@ -4,13 +4,13 @@ plugins {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
+    sourceCompatibility = JavaVersion.VERSION_16
+    targetCompatibility = JavaVersion.VERSION_16
 }
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
-    options.release = 8
+    options.release = 16
 }
 
 repositories {
@@ -32,7 +32,8 @@ val os_name = System.getProperty("os.name").lowercase().let {
 dependencies {
     compileOnly("com.google.code.findbugs:jsr305:3.0.1")
     compileOnly("org.jetbrains:annotations:26.0.2")
-    implementation("com.mojang:patchy:1.3.9")
+    implementation("com.mojang:blocklist:1.0.5")
+    implementation("com.mojang:patchy:2.0.5")
     implementation("oshi-project:oshi-core:1.1")
     implementation("net.java.dev.jna:jna:4.4.0")
     implementation("net.java.dev.jna:platform:3.4.0")

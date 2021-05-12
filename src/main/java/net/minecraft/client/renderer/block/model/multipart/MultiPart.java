@@ -60,14 +60,11 @@ public class MultiPart implements UnbakedModel {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof MultiPart multiPart)
+                ? false
+                : Objects.equals(this.definition, multiPart.definition) && Objects.equals(this.selectors, multiPart.selectors);
         }
-
-        if (!(object instanceof MultiPart)) {
-            return false;
-        }
-
-        MultiPart multiPart = (MultiPart)object;
-        return Objects.equals(this.definition, multiPart.definition) && Objects.equals(this.selectors, multiPart.selectors);
     }
 
     @Override

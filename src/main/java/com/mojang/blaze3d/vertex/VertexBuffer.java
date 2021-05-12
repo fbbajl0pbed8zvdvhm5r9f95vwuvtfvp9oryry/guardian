@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Matrix4f;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
@@ -74,18 +73,18 @@ public class VertexBuffer implements AutoCloseable {
             this.bindVertexArray();
             this.bind();
             if (!drawState.indexOnly()) {
-                ((Buffer)byteBuffer).limit(i);
+                byteBuffer.limit(i);
                 RenderSystem.glBufferData(34962, byteBuffer, 35044);
-                ((Buffer)byteBuffer).position(i);
+                byteBuffer.position(i);
             }
 
             if (!this.sequentialIndices) {
-                ((Buffer)byteBuffer).limit(drawState.bufferSize());
+                byteBuffer.limit(drawState.bufferSize());
                 RenderSystem.glBufferData(34963, byteBuffer, 35044);
-                ((Buffer)byteBuffer).position(0);
+                byteBuffer.position(0);
             } else {
-                ((Buffer)byteBuffer).limit(drawState.bufferSize());
-                ((Buffer)byteBuffer).position(0);
+                byteBuffer.limit(drawState.bufferSize());
+                byteBuffer.position(0);
             }
 
             unbind();

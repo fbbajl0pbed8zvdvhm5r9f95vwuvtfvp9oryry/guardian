@@ -162,7 +162,7 @@ public class MoveControl implements Control {
         return this.wantedZ;
     }
 
-    public enum Operation {
+    protected enum Operation {
         WAIT,
         MOVE_TO,
         STRAFE,

@@ -166,11 +166,11 @@ public class GameProfileCache {
         List<GameProfileCache.GameProfileInfo> list = Lists.newArrayList();
 
         try {
-            List dateFormat;
+            List var9;
             try (Reader reader = Files.newReader(this.file, StandardCharsets.UTF_8)) {
                 JsonArray jsonArray = this.gson.fromJson(reader, JsonArray.class);
                 if (jsonArray != null) {
-                    DateFormat dateFormatx = createDateFormat();
+                    DateFormat dateFormat = createDateFormat();
                     jsonArray.forEach(jsonElement -> {
                         GameProfileCache.GameProfileInfo gameProfileInfo = readGameProfile(jsonElement, dateFormat);
                         if (gameProfileInfo != null) {
@@ -180,11 +180,11 @@ public class GameProfileCache {
                     return list;
                 }
 
-                dateFormat = list;
+                var9 = list;
             }
 
-            return dateFormat;
-        } catch (FileNotFoundException var19) {
+            return var9;
+        } catch (FileNotFoundException var7) {
         } catch (IOException | JsonParseException exception) {
             LOGGER.warn("Failed to load profile cache {}", this.file, exception);
         }
@@ -200,7 +200,7 @@ public class GameProfileCache {
 
         try (Writer writer = Files.newWriter(this.file, StandardCharsets.UTF_8)) {
             writer.write(string);
-        } catch (IOException var17) {
+        } catch (IOException var9) {
         }
     }
 
@@ -260,10 +260,10 @@ public class GameProfileCache {
 
     static class GameProfileInfo {
         private final GameProfile profile;
-        private final Date expirationDate;
+        final Date expirationDate;
         private volatile long lastAccess;
 
-        private GameProfileInfo(GameProfile gameProfile, Date date) {
+        GameProfileInfo(GameProfile gameProfile, Date date) {
             this.profile = gameProfile;
             this.expirationDate = date;
         }

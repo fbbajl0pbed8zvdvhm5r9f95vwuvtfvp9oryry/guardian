@@ -83,7 +83,7 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
             for (int j = this.levelHeightAccessor.getMinSection(); j < this.levelHeightAccessor.getMaxSection(); j++) {
                 super.updateSectionStatus(SectionPos.of(chunkPos, j), true);
             }
-        }, () -> "updateChunkStatus " + chunkPos + " " + true));
+        }, () -> "updateChunkStatus " + chunkPos + " true"));
     }
 
     @Override

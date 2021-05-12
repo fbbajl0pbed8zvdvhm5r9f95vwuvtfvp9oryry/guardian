@@ -229,19 +229,16 @@ public class BoundingBox {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof BoundingBox boundingBox)
+                ? false
+                : this.minX == boundingBox.minX
+                    && this.minY == boundingBox.minY
+                    && this.minZ == boundingBox.minZ
+                    && this.maxX == boundingBox.maxX
+                    && this.maxY == boundingBox.maxY
+                    && this.maxZ == boundingBox.maxZ;
         }
-
-        if (!(object instanceof BoundingBox)) {
-            return false;
-        }
-
-        BoundingBox boundingBox = (BoundingBox)object;
-        return this.minX == boundingBox.minX
-            && this.minY == boundingBox.minY
-            && this.minZ == boundingBox.minZ
-            && this.maxX == boundingBox.maxX
-            && this.maxY == boundingBox.maxY
-            && this.maxZ == boundingBox.maxZ;
     }
 
     @Override

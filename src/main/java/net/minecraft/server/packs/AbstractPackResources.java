@@ -61,12 +61,12 @@ public abstract class AbstractPackResources implements PackResources {
     @Nullable
     @Override
     public <T> T getMetadataSection(MetadataSectionSerializer<T> metadataSectionSerializer) throws IOException {
-        Object var4;
+        Object var3;
         try (InputStream inputStream = this.getResource("pack.mcmeta")) {
-            var4 = getMetadataFromStream(metadataSectionSerializer, inputStream);
+            var3 = getMetadataFromStream(metadataSectionSerializer, inputStream);
         }
 
-        return (T)var4;
+        return (T)var3;
     }
 
     @Nullable

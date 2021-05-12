@@ -17,7 +17,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SimpleTexture extends AbstractTexture {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     protected final ResourceLocation location;
 
     public SimpleTexture(ResourceLocation resourceLocation) {
@@ -57,7 +57,7 @@ public class SimpleTexture extends AbstractTexture {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class TextureImage implements Closeable {
+    protected static class TextureImage implements Closeable {
         @Nullable
         private final TextureMetadataSection metadata;
         @Nullable

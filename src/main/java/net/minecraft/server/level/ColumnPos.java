@@ -51,14 +51,9 @@ public class ColumnPos {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
+        } else {
+            return !(object instanceof ColumnPos columnPos) ? false : this.x == columnPos.x && this.z == columnPos.z;
         }
-
-        if (!(object instanceof ColumnPos)) {
-            return false;
-        }
-
-        ColumnPos columnPos = (ColumnPos)object;
-        return this.x == columnPos.x && this.z == columnPos.z;
     }
 }
 

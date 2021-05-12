@@ -88,12 +88,12 @@ public class ChunkTickList<T> implements TickList<T> {
     }
 
     static class ScheduledTick<T> {
-        private final T type;
+        final T type;
         public final BlockPos pos;
         public final int delay;
         public final TickPriority priority;
 
-        private ScheduledTick(T object, BlockPos blockPos, int i, TickPriority tickPriority) {
+        ScheduledTick(T object, BlockPos blockPos, int i, TickPriority tickPriority) {
             this.type = object;
             this.pos = blockPos;
             this.delay = i;

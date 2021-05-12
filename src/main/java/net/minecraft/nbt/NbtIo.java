@@ -21,21 +21,21 @@ import net.minecraft.ReportedException;
 
 public class NbtIo {
     public static CompoundTag readCompressed(File file) throws IOException {
-        CompoundTag var3;
+        CompoundTag var2;
         try (InputStream inputStream = new FileInputStream(file)) {
-            var3 = readCompressed(inputStream);
+            var2 = readCompressed(inputStream);
         }
 
-        return var3;
+        return var2;
     }
 
     public static CompoundTag readCompressed(InputStream inputStream) throws IOException {
-        CompoundTag var3;
+        CompoundTag var2;
         try (DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(inputStream)))) {
-            var3 = read(dataInputStream, NbtAccounter.UNLIMITED);
+            var2 = read(dataInputStream, NbtAccounter.UNLIMITED);
         }
 
-        return var3;
+        return var2;
     }
 
     public static void writeCompressed(CompoundTag compoundTag, File file) throws IOException {
@@ -65,15 +65,15 @@ public class NbtIo {
             return null;
         }
 
-        CompoundTag var5;
+        CompoundTag var3;
         try (
             FileInputStream fileInputStream = new FileInputStream(file);
             DataInputStream dataInputStream = new DataInputStream(fileInputStream);
         ) {
-            var5 = read(dataInputStream, NbtAccounter.UNLIMITED);
+            var3 = read(dataInputStream, NbtAccounter.UNLIMITED);
         }
 
-        return var5;
+        return var3;
     }
 
     public static CompoundTag read(DataInput dataInput) throws IOException {

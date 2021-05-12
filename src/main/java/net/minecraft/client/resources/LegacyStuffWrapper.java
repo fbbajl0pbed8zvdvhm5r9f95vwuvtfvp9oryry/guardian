@@ -12,15 +12,15 @@ import net.minecraft.server.packs.resources.ResourceManager;
 public class LegacyStuffWrapper {
     @Deprecated
     public static int[] getPixels(ResourceManager resourceManager, ResourceLocation resourceLocation) throws IOException {
-        int[] var6;
+        int[] var4;
         try (
             Resource resource = resourceManager.getResource(resourceLocation);
             NativeImage nativeImage = NativeImage.read(resource.getInputStream());
         ) {
-            var6 = nativeImage.makePixelArray();
+            var4 = nativeImage.makePixelArray();
         }
 
-        return var6;
+        return var4;
     }
 }
 

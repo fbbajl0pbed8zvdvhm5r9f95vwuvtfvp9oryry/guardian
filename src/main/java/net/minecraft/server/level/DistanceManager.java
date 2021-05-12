@@ -35,21 +35,21 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public abstract class DistanceManager {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int ENTITY_TICKING_RANGE = 2;
-    private static final int PLAYER_TICKET_LEVEL = 33 + ChunkStatus.getDistance(ChunkStatus.FULL) - 2;
+    static final int PLAYER_TICKET_LEVEL = 33 + ChunkStatus.getDistance(ChunkStatus.FULL) - 2;
     private static final int INITIAL_TICKET_LIST_CAPACITY = 4;
-    private final Long2ObjectMap<ObjectSet<ServerPlayer>> playersPerChunk = new Long2ObjectOpenHashMap<>();
-    private final Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> tickets = new Long2ObjectOpenHashMap<>();
+    final Long2ObjectMap<ObjectSet<ServerPlayer>> playersPerChunk = new Long2ObjectOpenHashMap<>();
+    final Long2ObjectOpenHashMap<SortedArraySet<Ticket<?>>> tickets = new Long2ObjectOpenHashMap<>();
     private final DistanceManager.ChunkTicketTracker ticketTracker = new DistanceManager.ChunkTicketTracker();
     private final DistanceManager.FixedPlayerDistanceChunkTracker naturalSpawnChunkCounter = new DistanceManager.FixedPlayerDistanceChunkTracker(8);
     private final DistanceManager.PlayerTicketTracker playerTicketManager = new DistanceManager.PlayerTicketTracker(33);
-    private final Set<ChunkHolder> chunksToUpdateFutures = Sets.newHashSet();
-    private final ChunkTaskPriorityQueueSorter ticketThrottler;
-    private final ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<Runnable>> ticketThrottlerInput;
-    private final ProcessorHandle<ChunkTaskPriorityQueueSorter.Release> ticketThrottlerReleaser;
-    private final LongSet ticketsToRelease = new LongOpenHashSet();
-    private final Executor mainThreadExecutor;
+    final Set<ChunkHolder> chunksToUpdateFutures = Sets.newHashSet();
+    final ChunkTaskPriorityQueueSorter ticketThrottler;
+    final ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<Runnable>> ticketThrottlerInput;
+    final ProcessorHandle<ChunkTaskPriorityQueueSorter.Release> ticketThrottlerReleaser;
+    final LongSet ticketsToRelease = new LongOpenHashSet();
+    final Executor mainThreadExecutor;
     private long ticketTickCounter;
 
     protected DistanceManager(Executor executor, Executor executor2) {
@@ -128,7 +128,7 @@ public abstract class DistanceManager {
         return bl;
     }
 
-    private void addTicket(long l, Ticket<?> ticket) {
+    void addTicket(long l, Ticket<?> ticket) {
         SortedArraySet<Ticket<?>> sortedArraySet = this.getTickets(l);
         int i = getTicketLevelAt(sortedArraySet);
         Ticket<?> ticket2 = sortedArraySet.addOrGet(ticket);
@@ -138,7 +138,7 @@ public abstract class DistanceManager {
         }
     }
 
-    private void removeTicket(long l, Ticket<?> ticket) {
+    void removeTicket(long l, Ticket<?> ticket) {
         SortedArraySet<Ticket<?>> sortedArraySet = this.getTickets(l);
         if (sortedArraySet.remove(ticket)) {
         }
@@ -236,8 +236,7 @@ public abstract class DistanceManager {
 
                 for (Ticket<?> ticket : entry.getValue()) {
                     fileOutputStream.write(
-                        ("" + chunkPos.x + "\t" + chunkPos.z + "\t" + ticket.getType() + "\t" + ticket.getTicketLevel() + "\t\n")
-                            .getBytes(StandardCharsets.UTF_8)
+                        (chunkPos.x + "\t" + chunkPos.z + "\t" + ticket.getType() + "\t" + ticket.getTicketLevel() + "\t\n").getBytes(StandardCharsets.UTF_8)
                     );
                 }
             }
@@ -339,7 +338,7 @@ public abstract class DistanceManager {
                 for (it.unimi.dsi.fastutil.longs.Long2ByteMap.Entry entry : this.chunks.long2ByteEntrySet()) {
                     ChunkPos chunkPos = new ChunkPos(entry.getLongKey());
                     String string2 = Byte.toString(entry.getByteValue());
-                    fileOutputStream.write(("" + chunkPos.x + "\t" + chunkPos.z + "\t" + string2 + "\n").getBytes(StandardCharsets.UTF_8));
+                    fileOutputStream.write((chunkPos.x + "\t" + chunkPos.z + "\t" + string2 + "\n").getBytes(StandardCharsets.UTF_8));
                 }
             } catch (IOException iOException) {
                 DistanceManager.LOGGER.error(iOException);

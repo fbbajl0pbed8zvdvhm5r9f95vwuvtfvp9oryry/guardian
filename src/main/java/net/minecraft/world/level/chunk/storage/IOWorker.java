@@ -144,8 +144,8 @@ public class IOWorker implements AutoCloseable {
 
     static class PendingStore {
         @Nullable
-        private CompoundTag data;
-        private final CompletableFuture<Void> result = new CompletableFuture<>();
+        CompoundTag data;
+        final CompletableFuture<Void> result = new CompletableFuture<>();
 
         public PendingStore(@Nullable CompoundTag compoundTag) {
             this.data = compoundTag;

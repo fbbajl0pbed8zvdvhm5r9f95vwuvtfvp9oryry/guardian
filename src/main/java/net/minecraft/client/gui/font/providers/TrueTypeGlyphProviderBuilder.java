@@ -8,7 +8,6 @@ import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.TrueTypeGlyphProvider;
 import com.mojang.blaze3d.platform.TextureUtil;
 import java.io.IOException;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -86,21 +85,21 @@ public class TrueTypeGlyphProviderBuilder implements GlyphProviderBuilder {
         ByteBuffer byteBuffer = null;
 
         try {
-            TrueTypeGlyphProvider var6;
+            TrueTypeGlyphProvider var5;
             try (Resource resource = resourceManager.getResource(new ResourceLocation(this.location.getNamespace(), "font/" + this.location.getPath()))) {
                 LOGGER.debug("Loading font {}", this.location);
                 sTBTTFontinfo = STBTTFontinfo.malloc();
                 byteBuffer = TextureUtil.readResource(resource.getInputStream());
-                ((Buffer)byteBuffer).flip();
+                byteBuffer.flip();
                 LOGGER.debug("Reading font {}", this.location);
                 if (!STBTruetype.stbtt_InitFont(sTBTTFontinfo, byteBuffer)) {
                     throw new IOException("Invalid ttf");
                 }
 
-                var6 = new TrueTypeGlyphProvider(byteBuffer, sTBTTFontinfo, this.size, this.oversample, this.shiftX, this.shiftY, this.skip);
+                var5 = new TrueTypeGlyphProvider(byteBuffer, sTBTTFontinfo, this.size, this.oversample, this.shiftX, this.shiftY, this.skip);
             }
 
-            return var6;
+            return var5;
         } catch (Exception exception) {
             LOGGER.error("Couldn't load truetype font {}", this.location, exception);
             if (sTBTTFontinfo != null) {
