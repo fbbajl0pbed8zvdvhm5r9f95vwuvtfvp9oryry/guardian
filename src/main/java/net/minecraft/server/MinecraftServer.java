@@ -170,7 +170,7 @@ import org.apache.logging.log4j.Logger;
  * @see net.minecraft.server.integrated.IntegratedServer
  */
 public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask> implements SnooperListener, CommandOutput, AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final float field_33212 = 0.8F;
     private static final int field_33213 = 100;
     public static final int field_33206 = 50;
@@ -570,7 +570,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             String string = this.session.getDirectoryName();
 
             try {
-                this.setResourcePack("level://" + URLEncoder.encode(string, StandardCharsets.UTF_8.toString()) + "/" + "resources.zip", "");
+                this.setResourcePack("level://" + URLEncoder.encode(string, StandardCharsets.UTF_8.toString()) + "/resources.zip", "");
             } catch (UnsupportedEncodingException unsupportedEncodingException) {
                 LOGGER.warn("Something went wrong url encoding {}", string);
             }
@@ -626,7 +626,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.shutdown();
     }
 
-    protected void shutdown() {
+    public void shutdown() {
         LOGGER.info("Stopping server");
         if (this.getNetworkIo() != null) {
             this.getNetworkIo().stop();
@@ -847,10 +847,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     protected void setCrashReport(CrashReport report) {
     }
 
-    protected void exit() {
+    public void exit() {
     }
 
-    protected void tick(BooleanSupplier shouldKeepTicking) {
+    public void tick(BooleanSupplier shouldKeepTicking) {
         long l = Util.getMeasuringTimeNano();
         this.ticks++;
         this.tickWorlds(shouldKeepTicking);
@@ -895,7 +895,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.profiler.pop();
     }
 
-    protected void tickWorlds(BooleanSupplier shouldKeepTicking) {
+    public void tickWorlds(BooleanSupplier shouldKeepTicking) {
         this.profiler.push("commandFunctions");
         this.getCommandFunctionManager().tick();
         this.profiler.swap("levels");
@@ -1104,7 +1104,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         player.networkHandler.sendPacket(new DifficultyS2CPacket(worldProperties.getDifficulty(), worldProperties.isDifficultyLocked()));
     }
 
-    protected boolean isMonsterSpawningEnabled() {
+    public boolean isMonsterSpawningEnabled() {
         return this.saveProperties.getDifficulty() != Difficulty.PEACEFUL;
     }
 

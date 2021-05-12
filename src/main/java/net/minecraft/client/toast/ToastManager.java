@@ -16,7 +16,7 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class ToastManager extends DrawableHelper {
     private static final int field_32220 = 5;
-    private final MinecraftClient client;
+    final MinecraftClient client;
     private final ToastManager.Entry<?>[] visibleEntries = new ToastManager.Entry[5];
     private final Deque<Toast> toastQueue = Queues.newArrayDeque();
 
@@ -33,7 +33,7 @@ public class ToastManager extends DrawableHelper {
                 }
 
                 if (this.visibleEntries[i] == null && !this.toastQueue.isEmpty()) {
-                    this.visibleEntries[i] = new ToastManager.Entry(this.toastQueue.removeFirst());
+                    this.visibleEntries[i] = new ToastManager.Entry<>(this.toastQueue.removeFirst());
                 }
             }
         }
@@ -77,7 +77,7 @@ public class ToastManager extends DrawableHelper {
         private long field_2242 = -1L;
         private Toast.Visibility visibility = Toast.Visibility.SHOW;
 
-        private Entry(T toast) {
+        Entry(T toast) {
             this.instance = toast;
         }
 

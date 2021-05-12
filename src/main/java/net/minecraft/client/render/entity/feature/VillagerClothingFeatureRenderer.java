@@ -88,7 +88,7 @@ public class VillagerClothingFeatureRenderer<T extends LivingEntity & VillagerDa
                 if (villagerResourceMetadata != null) {
                     return villagerResourceMetadata.getHatType();
                 }
-            } catch (IOException var21) {
+            } catch (IOException var10) {
             }
 
             return VillagerResourceMetadata.HatType.NONE;

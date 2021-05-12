@@ -85,7 +85,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         this(l, list, Optional.empty());
     }
 
-    private MultiNoiseBiomeSource(
+    MultiNoiseBiomeSource(
         long seed, List<Pair<Biome.MixedNoisePoint, Supplier<Biome>>> biomePoints, Optional<Pair<Registry<Biome>, MultiNoiseBiomeSource.Preset>> instance
     ) {
         this(seed, biomePoints, DEFAULT_NOISE_PARAMETERS, DEFAULT_NOISE_PARAMETERS, DEFAULT_NOISE_PARAMETERS, DEFAULT_NOISE_PARAMETERS, instance);
@@ -213,10 +213,10 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         private final Registry<Biome> biomeRegistry;
         private final long seed;
 
-        private Instance(MultiNoiseBiomeSource.Preset preset, Registry<Biome> biomeRegistry, long seed) {
+        Instance(MultiNoiseBiomeSource.Preset preset, Registry<Biome> registry, long l) {
             this.preset = preset;
-            this.biomeRegistry = biomeRegistry;
-            this.seed = seed;
+            this.biomeRegistry = registry;
+            this.seed = l;
         }
 
         public MultiNoiseBiomeSource.Preset getPreset() {
@@ -267,7 +267,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     }
 
     public static class Preset {
-        private static final Map<Identifier, MultiNoiseBiomeSource.Preset> BY_IDENTIFIER = Maps.newHashMap();
+        static final Map<Identifier, MultiNoiseBiomeSource.Preset> BY_IDENTIFIER = Maps.newHashMap();
         public static final MultiNoiseBiomeSource.Preset NETHER = new MultiNoiseBiomeSource.Preset(
             new Identifier("nether"),
             (preset, biomeRegistry, seed) -> new MultiNoiseBiomeSource(
@@ -282,7 +282,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
                 Optional.of(Pair.of(biomeRegistry, preset))
             )
         );
-        private final Identifier id;
+        final Identifier id;
         private final Function3<MultiNoiseBiomeSource.Preset, Registry<Biome>, Long, MultiNoiseBiomeSource> biomeSourceFunction;
 
         public Preset(Identifier id, Function3<MultiNoiseBiomeSource.Preset, Registry<Biome>, Long, MultiNoiseBiomeSource> biomeSourceFunction) {

@@ -123,8 +123,8 @@ public final class RecipeBookOptions {
     }
 
     static final class CategoryOption {
-        private boolean guiOpen;
-        private boolean filteringCraftable;
+        boolean guiOpen;
+        boolean filteringCraftable;
 
         public CategoryOption(boolean guiOpen, boolean filteringCraftable) {
             this.guiOpen = guiOpen;
@@ -139,14 +139,11 @@ public final class RecipeBookOptions {
         public boolean equals(Object o) {
             if (this == o) {
                 return true;
+            } else {
+                return !(o instanceof RecipeBookOptions.CategoryOption categoryOption)
+                    ? false
+                    : this.guiOpen == categoryOption.guiOpen && this.filteringCraftable == categoryOption.filteringCraftable;
             }
-
-            if (!(o instanceof RecipeBookOptions.CategoryOption)) {
-                return false;
-            }
-
-            RecipeBookOptions.CategoryOption categoryOption = (RecipeBookOptions.CategoryOption)o;
-            return this.guiOpen == categoryOption.guiOpen && this.filteringCraftable == categoryOption.filteringCraftable;
         }
 
         @Override
@@ -157,7 +154,7 @@ public final class RecipeBookOptions {
 
         @Override
         public String toString() {
-            return "[open=" + this.guiOpen + ", filtering=" + this.filteringCraftable + ']';
+            return "[open=" + this.guiOpen + ", filtering=" + this.filteringCraftable + "]";
         }
     }
 }

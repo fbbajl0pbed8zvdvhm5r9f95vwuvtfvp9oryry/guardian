@@ -67,16 +67,7 @@ public class EntityAttributeModifier {
 
     @Override
     public String toString() {
-        return "AttributeModifier{amount="
-            + this.value
-            + ", operation="
-            + this.operation
-            + ", name='"
-            + this.nameGetter.get()
-            + '\''
-            + ", id="
-            + this.uuid
-            + '}';
+        return "AttributeModifier{amount=" + this.value + ", operation=" + this.operation + ", name='" + this.nameGetter.get() + "', id=" + this.uuid + "}";
     }
 
     public NbtCompound toNbt() {

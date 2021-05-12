@@ -137,15 +137,15 @@ public class VideoWarningManager extends SinglePreparationResourceReloader<Video
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class WarningPatternLoader {
+    protected static final class WarningPatternLoader {
         private final List<Pattern> rendererPatterns;
         private final List<Pattern> versionPatterns;
         private final List<Pattern> vendorPatterns;
 
-        private WarningPatternLoader(List<Pattern> rendererPatterns, List<Pattern> versionPatterns, List<Pattern> vendorPatterns) {
-            this.rendererPatterns = rendererPatterns;
-            this.versionPatterns = versionPatterns;
-            this.vendorPatterns = vendorPatterns;
+        WarningPatternLoader(List<Pattern> list, List<Pattern> list2, List<Pattern> list3) {
+            this.rendererPatterns = list;
+            this.versionPatterns = list2;
+            this.vendorPatterns = list3;
         }
 
         private static String buildWarning(List<Pattern> warningPattern, String info) {
@@ -162,7 +162,7 @@ public class VideoWarningManager extends SinglePreparationResourceReloader<Video
             return String.join(", ", list);
         }
 
-        private ImmutableMap<String, String> buildWarnings() {
+        ImmutableMap<String, String> buildWarnings() {
             Builder<String, String> builder = new Builder<>();
             String string = buildWarning(this.rendererPatterns, GlDebugInfo.getRenderer());
             if (!string.isEmpty()) {

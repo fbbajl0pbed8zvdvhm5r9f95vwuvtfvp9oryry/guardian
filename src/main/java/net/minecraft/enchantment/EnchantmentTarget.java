@@ -99,9 +99,6 @@ public enum EnchantmentTarget {
         }
     };
 
-    EnchantmentTarget() {
-    }
-
     public abstract boolean isAcceptableItem(Item item);
 }
 

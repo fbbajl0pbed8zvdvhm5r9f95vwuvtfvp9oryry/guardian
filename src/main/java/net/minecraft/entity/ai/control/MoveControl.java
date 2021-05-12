@@ -164,7 +164,7 @@ public class MoveControl implements Control {
         return this.targetZ;
     }
 
-    public enum State {
+    protected enum State {
         WAIT,
         MOVE_TO,
         STRAFE,

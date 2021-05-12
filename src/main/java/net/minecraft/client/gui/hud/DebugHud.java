@@ -198,24 +198,14 @@ public class DebugHud extends DrawableHelper {
 
         Entity entity = this.client.getCameraEntity();
         Direction direction = entity.getHorizontalFacing();
-        String string3;
-        switch (direction) {
-            case NORTH:
-                string3 = "Towards negative Z";
-                break;
-            case SOUTH:
-                string3 = "Towards positive Z";
-                break;
-            case WEST:
-                string3 = "Towards negative X";
-                break;
-            case EAST:
-                string3 = "Towards positive X";
-                break;
-            default:
-                string3 = "Invalid";
-        }
 
+        String string7 = switch (direction) {
+            case NORTH -> "Towards negative Z";
+            case SOUTH -> "Towards positive Z";
+            case WEST -> "Towards negative X";
+            case EAST -> "Towards positive X";
+            default -> "Invalid";
+        };
         ChunkPos chunkPos = new ChunkPos(blockPos);
         if (!Objects.equals(this.pos, chunkPos)) {
             this.pos = chunkPos;
@@ -273,7 +263,7 @@ public class DebugHud extends DrawableHelper {
                 Locale.ROOT,
                 "Facing: %s (%s) (%.1f / %.1f)",
                 direction,
-                string3,
+                string7,
                 MathHelper.wrapDegrees(entity.getYaw()),
                 MathHelper.wrapDegrees(entity.getPitch())
             )

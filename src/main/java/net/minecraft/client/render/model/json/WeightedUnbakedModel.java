@@ -41,11 +41,8 @@ public class WeightedUnbakedModel implements UnbakedModel {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
-        } else if (o instanceof WeightedUnbakedModel) {
-            WeightedUnbakedModel weightedUnbakedModel = (WeightedUnbakedModel)o;
-            return this.variants.equals(weightedUnbakedModel.variants);
         } else {
-            return false;
+            return o instanceof WeightedUnbakedModel weightedUnbakedModel ? this.variants.equals(weightedUnbakedModel.variants) : false;
         }
     }
 

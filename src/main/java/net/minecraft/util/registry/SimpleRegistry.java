@@ -186,7 +186,7 @@ public class SimpleRegistry<T> extends MutableRegistry<T> {
     }
 
     @Override
-    public boolean method_35863() {
+    public boolean isEmpty() {
         return this.idToEntry.isEmpty();
     }
 

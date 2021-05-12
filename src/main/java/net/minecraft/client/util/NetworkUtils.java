@@ -90,7 +90,7 @@ public class NetworkUtils {
             HttpURLConnection httpURLConnection = (HttpURLConnection)uRL.openConnection(proxy);
             httpURLConnection.setRequestMethod("POST");
             httpURLConnection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-            httpURLConnection.setRequestProperty("Content-Length", "" + string.getBytes().length);
+            httpURLConnection.setRequestProperty("Content-Length", string.getBytes().length + "");
             httpURLConnection.setRequestProperty("Content-Language", "en-US");
             httpURLConnection.setUseCaches(false);
             httpURLConnection.setDoInput(true);

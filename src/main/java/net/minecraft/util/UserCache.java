@@ -178,7 +178,7 @@ public class UserCache {
                     list.add(entry);
                 }
             });
-        } catch (FileNotFoundException var19) {
+        } catch (FileNotFoundException var7) {
         } catch (IOException | JsonParseException exception) {
             LOGGER.warn("Failed to load profile cache {}", this.cacheFile, exception);
         }
@@ -194,7 +194,7 @@ public class UserCache {
 
         try (Writer writer = Files.newWriter(this.cacheFile, StandardCharsets.UTF_8)) {
             writer.write(string);
-        } catch (IOException var17) {
+        } catch (IOException var9) {
         }
     }
 
@@ -251,10 +251,10 @@ public class UserCache {
 
     static class Entry {
         private final GameProfile profile;
-        private final Date expirationDate;
+        final Date expirationDate;
         private volatile long lastAccessed;
 
-        private Entry(GameProfile profile, Date expirationDate) {
+        Entry(GameProfile profile, Date expirationDate) {
             this.profile = profile;
             this.expirationDate = expirationDate;
         }

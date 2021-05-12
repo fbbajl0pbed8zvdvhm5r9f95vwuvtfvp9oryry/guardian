@@ -41,13 +41,13 @@ public class TextFilterer implements AutoCloseable {
         return thread;
     };
     private final URL chatEndpoint;
-    private final URL joinEndpoint;
-    private final URL leaveEndpoint;
+    final URL joinEndpoint;
+    final URL leaveEndpoint;
     private final String apiKey;
     private final int ruleId;
     private final String serverId;
-    private final TextFilterer.HashIgnorer ignorer;
-    private final ExecutorService executor;
+    final TextFilterer.HashIgnorer ignorer;
+    final ExecutorService executor;
 
     private TextFilterer(URI apiUrl, String apiKey, int ruleId, String serverId, TextFilterer.HashIgnorer ignorer, int i) throws MalformedURLException {
         this.apiKey = apiKey;
@@ -86,7 +86,7 @@ public class TextFilterer implements AutoCloseable {
         }
     }
 
-    private void sendJoinOrLeaveRequest(GameProfile gameProfile, URL endpoint, Executor executor) {
+    void sendJoinOrLeaveRequest(GameProfile gameProfile, URL endpoint, Executor executor) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("server", this.serverId);
         jsonObject.addProperty("room", "Chat");
@@ -101,7 +101,7 @@ public class TextFilterer implements AutoCloseable {
         });
     }
 
-    private CompletableFuture<TextStream.Message> filterMessage(GameProfile gameProfile, String message, TextFilterer.HashIgnorer ignorer, Executor executor) {
+    CompletableFuture<TextStream.Message> filterMessage(GameProfile gameProfile, String message, TextFilterer.HashIgnorer ignorer, Executor executor) {
         if (message.isEmpty()) {
             return CompletableFuture.completedFuture(TextStream.Message.EMPTY);
         }
@@ -183,14 +183,21 @@ public class TextFilterer implements AutoCloseable {
         httpURLConnection.setRequestProperty("Accept", "application/json");
         httpURLConnection.setRequestProperty("Authorization", "Basic " + this.apiKey);
         httpURLConnection.setRequestProperty("User-Agent", "Minecraft server" + SharedConstants.getGameVersion().getName());
+        OutputStreamWriter outputStreamWriter = new OutputStreamWriter(httpURLConnection.getOutputStream(), StandardCharsets.UTF_8);
 
-        try (
-            OutputStreamWriter outputStreamWriter = new OutputStreamWriter(httpURLConnection.getOutputStream(), StandardCharsets.UTF_8);
-            JsonWriter jsonWriter = new JsonWriter(outputStreamWriter);
-        ) {
+        try (JsonWriter jsonWriter = new JsonWriter(outputStreamWriter)) {
             Streams.write(payload, jsonWriter);
+        } catch (Throwable var11) {
+            try {
+                outputStreamWriter.close();
+            } catch (Throwable var8) {
+                var11.addSuppressed(var8);
+            }
+
+            throw var11;
         }
 
+        outputStreamWriter.close();
         int i = httpURLConnection.getResponseCode();
         if (i >= 200 && i < 300) {
             return httpURLConnection;
@@ -204,8 +211,8 @@ public class TextFilterer implements AutoCloseable {
     }
 
     public static class FailedHttpRequestException extends RuntimeException {
-        private FailedHttpRequestException(String message) {
-            super(message);
+        FailedHttpRequestException(String string) {
+            super(string);
         }
     }
 
@@ -236,7 +243,7 @@ public class TextFilterer implements AutoCloseable {
         private final GameProfile gameProfile;
         private final Executor executor;
 
-        private Impl(GameProfile gameProfile) {
+        Impl(GameProfile gameProfile) {
             this.gameProfile = gameProfile;
             TaskExecutor<Runnable> taskExecutor = TaskExecutor.create(TextFilterer.this.executor, "chat stream for " + gameProfile.getName());
             this.executor = taskExecutor::send;

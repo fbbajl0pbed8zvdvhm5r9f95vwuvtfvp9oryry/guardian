@@ -142,7 +142,7 @@ public class BlockArgumentParser {
 
         for (Property<?> property : this.blockState.getProperties()) {
             if (!this.blockProperties.containsKey(property) && property.getName().startsWith(string)) {
-                suggestionsBuilder.suggest(property.getName() + '=');
+                suggestionsBuilder.suggest(property.getName() + "=");
             }
         }
 
@@ -157,7 +157,7 @@ public class BlockArgumentParser {
                 for (Block block : tag.values()) {
                     for (Property<?> property : block.getStateManager().getProperties()) {
                         if (!this.tagProperties.containsKey(property.getName()) && property.getName().startsWith(string)) {
-                            suggestionsBuilder.suggest(property.getName() + '=');
+                            suggestionsBuilder.suggest(property.getName() + "=");
                         }
                     }
                 }

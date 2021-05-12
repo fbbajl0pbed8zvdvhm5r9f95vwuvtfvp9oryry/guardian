@@ -16,7 +16,7 @@ public class VariantSettings {
         R180(180),
         R270(270);
 
-        private final int degrees;
+        final int degrees;
 
         Rotation(int degrees) {
             this.degrees = degrees;

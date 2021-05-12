@@ -44,13 +44,13 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class FileDownload {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private volatile boolean cancelled;
-    private volatile boolean finished;
-    private volatile boolean error;
-    private volatile boolean extracting;
+    static final Logger LOGGER = LogManager.getLogger();
+    volatile boolean cancelled;
+    volatile boolean finished;
+    volatile boolean error;
+    volatile boolean extracting;
     private volatile File backupFile;
-    private volatile File resourcePackPath;
+    volatile File resourcePackPath;
     private volatile HttpGet httpRequest;
     private Thread currentThread;
     private final RequestConfig requestConfig = RequestConfig.custom().setSocketTimeout(120000).setConnectTimeout(120000).build();
@@ -230,7 +230,7 @@ public class FileDownload {
         return folder;
     }
 
-    private void untarGzipArchive(String name, File archive, LevelStorage storage) throws IOException {
+    void untarGzipArchive(String name, File archive, LevelStorage storage) throws IOException {
         Pattern pattern = Pattern.compile(".*-([0-9]+)$");
         int i = 1;
 
@@ -367,10 +367,10 @@ public class FileDownload {
         private final LevelStorage levelStorageSource;
         private final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus;
 
-        private ProgressListener(String worldName, File tempFile, LevelStorage storage, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus) {
-            this.worldName = worldName;
-            this.tempFile = tempFile;
-            this.levelStorageSource = storage;
+        ProgressListener(String string, File file, LevelStorage levelStorage, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus) {
+            this.worldName = string;
+            this.tempFile = file;
+            this.levelStorageSource = levelStorage;
             this.downloadStatus = downloadStatus;
         }
 
@@ -395,8 +395,8 @@ public class FileDownload {
         private final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus;
         private final WorldDownload worldDownload;
 
-        private ResourcePackProgressListener(File tempFile, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, WorldDownload worldDownload) {
-            this.tempFile = tempFile;
+        ResourcePackProgressListener(File file, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, WorldDownload worldDownload) {
+            this.tempFile = file;
             this.downloadStatus = downloadStatus;
             this.worldDownload = worldDownload;
         }

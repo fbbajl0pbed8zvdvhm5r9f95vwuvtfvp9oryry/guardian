@@ -47,7 +47,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class PackScreen extends Screen {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int field_32395 = 200;
     private static final Text DROP_INFO = new TranslatableText("pack.dropInfo").formatted(Formatting.GRAY);
     private static final Text FOLDER_INFO = new TranslatableText("pack.folderInfo");
@@ -198,19 +198,19 @@ public class PackScreen extends Screen {
             ResourcePack resourcePack = resourcePackProfile.createResourcePack();
             InputStream inputStream = resourcePack.openRoot("pack.png");
         ) {
-            if (inputStream == null) {
-                return UNKNOWN_PACK;
+            if (inputStream != null) {
+                String string = resourcePackProfile.getName();
+                Identifier identifier = new Identifier(
+                    "minecraft",
+                    "pack/" + Util.replaceInvalidChars(string, Identifier::isPathCharacterValid) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
+                );
+                NativeImage nativeImage = NativeImage.read(inputStream);
+                textureManager.registerTexture(identifier, new NativeImageBackedTexture(nativeImage));
+                return identifier;
             }
 
-            String string = resourcePackProfile.getName();
-            Identifier identifier = new Identifier(
-                "minecraft",
-                "pack/" + Util.replaceInvalidChars(string, Identifier::isPathCharacterValid) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
-            );
-            NativeImage nativeImage = NativeImage.read(inputStream);
-            textureManager.registerTexture(identifier, new NativeImageBackedTexture(nativeImage));
-            return identifier;
-        } catch (FileNotFoundException var44) {
+            return UNKNOWN_PACK;
+        } catch (FileNotFoundException var13) {
         } catch (Exception exception) {
             LOGGER.warn("Failed to load icon from pack {}", resourcePackProfile.getName(), exception);
         }

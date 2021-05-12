@@ -11,8 +11,8 @@ import javax.annotation.Nullable;
 public class SortedArraySet<T> extends AbstractSet<T> {
     private static final int DEFAULT_CAPACITY = 10;
     private final Comparator<T> comparator;
-    private T[] elements;
-    private int size;
+    T[] elements;
+    int size;
 
     private SortedArraySet(int initialCapacity, Comparator<T> comparator) {
         this.comparator = comparator;
@@ -87,7 +87,7 @@ public class SortedArraySet<T> extends AbstractSet<T> {
         this.size++;
     }
 
-    private void remove(int index) {
+    void remove(int index) {
         this.size--;
         if (index != this.size) {
             System.arraycopy(this.elements, index + 1, this.elements, index, this.size - index);
@@ -180,24 +180,16 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return o instanceof SortedArraySet<?> sortedArraySet && this.comparator.equals(sortedArraySet.comparator)
+                ? this.size == sortedArraySet.size && Arrays.equals(this.elements, sortedArraySet.elements)
+                : super.equals(o);
         }
-
-        if (o instanceof SortedArraySet) {
-            SortedArraySet<?> sortedArraySet = (SortedArraySet<?>)o;
-            if (this.comparator.equals(sortedArraySet.comparator)) {
-                return this.size == sortedArraySet.size && Arrays.equals(this.elements, sortedArraySet.elements);
-            }
-        }
-
-        return super.equals(o);
     }
 
     class SetIterator implements Iterator<T> {
         private int nextIndex;
         private int lastIndex = -1;
-
-        private SetIterator() {
-        }
 
         @Override
         public boolean hasNext() {

@@ -1,6 +1,5 @@
 package net.minecraft.client.render;
 
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
@@ -105,7 +104,7 @@ public interface VertexConsumer {
             IntBuffer intBuffer = byteBuffer.asIntBuffer();
 
             for (int k = 0; k < j; k++) {
-                ((Buffer)intBuffer).clear();
+                intBuffer.clear();
                 intBuffer.put(js, k * 8, 8);
                 float f = byteBuffer.getFloat(0);
                 float g = byteBuffer.getFloat(4);

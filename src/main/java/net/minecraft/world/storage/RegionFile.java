@@ -10,7 +10,6 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.FileChannel;
@@ -38,7 +37,7 @@ public class RegionFile implements AutoCloseable {
     private static final int field_31424 = 0;
     private final FileChannel channel;
     private final Path directory;
-    private final ChunkStreamVersion outputChunkStreamVersion;
+    final ChunkStreamVersion outputChunkStreamVersion;
     private final ByteBuffer header = ByteBuffer.allocateDirect(8192);
     private final IntBuffer sectorData;
     private final IntBuffer saveTimes;
@@ -57,8 +56,8 @@ public class RegionFile implements AutoCloseable {
 
         this.directory = directory;
         this.sectorData = this.header.asIntBuffer();
-        ((Buffer)this.sectorData).limit(1024);
-        ((Buffer)this.header).position(4096);
+        this.sectorData.limit(1024);
+        this.header.position(4096);
         this.saveTimes = this.header.asIntBuffer();
         if (dsync) {
             this.channel = FileChannel.open(file, StandardOpenOption.CREATE, StandardOpenOption.READ, StandardOpenOption.WRITE, StandardOpenOption.DSYNC);
@@ -67,7 +66,7 @@ public class RegionFile implements AutoCloseable {
         }
 
         this.sectors.allocate(0, 2);
-        ((Buffer)this.header).position(0);
+        this.header.position(0);
         int i = this.channel.read(this.header, 0L);
         if (i != -1) {
             if (i != 8192) {
@@ -115,7 +114,7 @@ public class RegionFile implements AutoCloseable {
         int l = k * 4096;
         ByteBuffer byteBuffer = ByteBuffer.allocate(l);
         this.channel.read(byteBuffer, j * 4096);
-        ((Buffer)byteBuffer).flip();
+        byteBuffer.flip();
         if (byteBuffer.remaining() < 5) {
             LOGGER.error("Chunk {} header is truncated: expected {} but read {}", pos, l, byteBuffer.remaining());
             return null;
@@ -212,7 +211,7 @@ public class RegionFile implements AutoCloseable {
 
         try {
             this.channel.read(byteBuffer, j * 4096);
-            ((Buffer)byteBuffer).flip();
+            byteBuffer.flip();
             if (byteBuffer.remaining() != 5) {
                 return false;
             }
@@ -304,7 +303,7 @@ public class RegionFile implements AutoCloseable {
         ByteBuffer byteBuffer = ByteBuffer.allocate(5);
         byteBuffer.putInt(1);
         byteBuffer.put((byte)(this.outputChunkStreamVersion.getId() | 128));
-        ((Buffer)byteBuffer).flip();
+        byteBuffer.flip();
         return byteBuffer;
     }
 
@@ -312,7 +311,7 @@ public class RegionFile implements AutoCloseable {
         Path path2 = Files.createTempFile(this.directory, "tmp", null);
 
         try (FileChannel fileChannel = FileChannel.open(path2, StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
-            ((Buffer)byteBuffer).position(5);
+            byteBuffer.position(5);
             fileChannel.write(byteBuffer);
         }
 
@@ -320,7 +319,7 @@ public class RegionFile implements AutoCloseable {
     }
 
     private void writeHeader() throws IOException {
-        ((Buffer)this.header).position(0);
+        this.header.position(0);
         this.channel.write(this.header, 0L);
     }
 
@@ -354,7 +353,7 @@ public class RegionFile implements AutoCloseable {
         int j = getSectorCount(i) * 4096;
         if (i != j) {
             ByteBuffer byteBuffer = ZERO.duplicate();
-            ((Buffer)byteBuffer).position(0);
+            byteBuffer.position(0);
             this.channel.write(byteBuffer, j - 1);
         }
     }

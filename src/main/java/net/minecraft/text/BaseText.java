@@ -65,14 +65,9 @@ public abstract class BaseText implements MutableText {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return !(o instanceof BaseText baseText) ? false : this.siblings.equals(baseText.siblings) && Objects.equals(this.getStyle(), baseText.getStyle());
         }
-
-        if (!(o instanceof BaseText)) {
-            return false;
-        }
-
-        BaseText baseText = (BaseText)o;
-        return this.siblings.equals(baseText.siblings) && Objects.equals(this.getStyle(), baseText.getStyle());
     }
 
     @Override
@@ -82,7 +77,7 @@ public abstract class BaseText implements MutableText {
 
     @Override
     public String toString() {
-        return "BaseComponent{style=" + this.style + ", siblings=" + this.siblings + '}';
+        return "BaseComponent{style=" + this.style + ", siblings=" + this.siblings + "}";
     }
 }
 

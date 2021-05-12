@@ -34,7 +34,7 @@ public class WeightedList<U> {
 
     public WeightedList<U> shuffle() {
         this.entries.forEach(entry -> entry.setShuffledOrder(this.random.nextFloat()));
-        this.entries.sort(Comparator.comparingDouble(entry -> entry.getShuffledOrder()));
+        this.entries.sort(Comparator.comparingDouble(WeightedList.Entry::getShuffledOrder));
         return this;
     }
 
@@ -48,11 +48,11 @@ public class WeightedList<U> {
     }
 
     public static class Entry<T> {
-        private final T data;
-        private final int weight;
+        final T data;
+        final int weight;
         private double shuffledOrder;
 
-        private Entry(T data, int weight) {
+        Entry(T data, int weight) {
             this.weight = weight;
             this.data = data;
         }
@@ -61,7 +61,7 @@ public class WeightedList<U> {
             return this.shuffledOrder;
         }
 
-        private void setShuffledOrder(float random) {
+        void setShuffledOrder(float random) {
             this.shuffledOrder = -Math.pow(random, 1.0F / this.weight);
         }
 
@@ -85,7 +85,7 @@ public class WeightedList<U> {
                     Dynamic<T> dynamic = new Dynamic<>(ops, data);
                     return dynamic.get("data")
                         .flatMap(codec::parse)
-                        .map(datax -> new WeightedList.Entry(datax, dynamic.get("weight").asInt(1)))
+                        .map(datax -> new WeightedList.Entry<>(datax, dynamic.get("weight").asInt(1)))
                         .map(entry -> Pair.of((WeightedList.Entry<E>)entry, ops.empty()));
                 }
 

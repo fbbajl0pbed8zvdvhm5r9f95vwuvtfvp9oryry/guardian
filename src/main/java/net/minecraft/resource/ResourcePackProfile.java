@@ -159,14 +159,9 @@ public class ResourcePackProfile implements AutoCloseable {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return !(o instanceof ResourcePackProfile resourcePackProfile) ? false : this.name.equals(resourcePackProfile.name);
         }
-
-        if (!(o instanceof ResourcePackProfile)) {
-            return false;
-        }
-
-        ResourcePackProfile resourcePackProfile = (ResourcePackProfile)o;
-        return this.name.equals(resourcePackProfile.name);
     }
 
     @Override

@@ -3,7 +3,6 @@ package net.minecraft.recipe;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.BannerItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
@@ -23,12 +22,10 @@ public class BannerDuplicateRecipe extends SpecialCraftingRecipe {
         for (int i = 0; i < craftingInventory.size(); i++) {
             ItemStack itemStack3 = craftingInventory.getStack(i);
             if (!itemStack3.isEmpty()) {
-                Item item = itemStack3.getItem();
-                if (!(item instanceof BannerItem)) {
+                if (!(itemStack3.getItem() instanceof BannerItem bannerItem)) {
                     return false;
                 }
 
-                BannerItem bannerItem = (BannerItem)item;
                 if (dyeColor == null) {
                     dyeColor = bannerItem.getColor();
                 } else if (dyeColor != bannerItem.getColor()) {

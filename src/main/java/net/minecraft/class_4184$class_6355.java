@@ -6,11 +6,11 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class class_4184$class_6355 {
-    private final Vec3d field_33622;
+    final Vec3d field_33622;
     private final Vec3d field_33623;
     private final Vec3d field_33624;
 
-    private class_4184$class_6355(Vec3d vec3d, Vec3d vec3d2, Vec3d vec3d3) {
+    class_4184$class_6355(Vec3d vec3d, Vec3d vec3d2, Vec3d vec3d3) {
         this.field_33622 = vec3d;
         this.field_33623 = vec3d2;
         this.field_33624 = vec3d3;

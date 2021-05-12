@@ -42,7 +42,7 @@ import org.apache.logging.log4j.Logger;
  */
 public abstract class DynamicRegistryManager {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Map<RegistryKey<? extends Registry<?>>, DynamicRegistryManager.Info<?>> INFOS = Util.make(() -> {
+    static final Map<RegistryKey<? extends Registry<?>>, DynamicRegistryManager.Info<?>> INFOS = Util.make(() -> {
         Builder<RegistryKey<? extends Registry<?>>, DynamicRegistryManager.Info<?>> builder = ImmutableMap.builder();
         register(builder, Registry.DIMENSION_TYPE_KEY, DimensionType.CODEC, DimensionType.CODEC);
         register(builder, Registry.BIOME_KEY, Biome.CODEC, Biome.field_26633);

@@ -95,14 +95,11 @@ public class LookingPosArgument implements PosArgument {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return !(o instanceof LookingPosArgument lookingPosArgument)
+                ? false
+                : this.x == lookingPosArgument.x && this.y == lookingPosArgument.y && this.z == lookingPosArgument.z;
         }
-
-        if (!(o instanceof LookingPosArgument)) {
-            return false;
-        }
-
-        LookingPosArgument lookingPosArgument = (LookingPosArgument)o;
-        return this.x == lookingPosArgument.x && this.y == lookingPosArgument.y && this.z == lookingPosArgument.z;
     }
 
     @Override

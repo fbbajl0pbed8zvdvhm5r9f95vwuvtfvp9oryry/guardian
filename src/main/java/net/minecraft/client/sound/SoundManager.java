@@ -35,7 +35,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class SoundManager extends SinglePreparationResourceReloader<SoundManager.SoundList> {
     public static final Sound MISSING_SOUND = new Sound("meta:missing_sound", 1.0F, 1.0F, 1, Sound.RegistrationType.FILE, false, false, 16);
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final String SOUNDS_JSON = "sounds.json";
     private static final Gson GSON = new GsonBuilder()
         .registerTypeHierarchyAdapter(Text.class, new Text.Serializer())
@@ -79,7 +79,7 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
 
                     profiler.pop();
                 }
-            } catch (IOException var46) {
+            } catch (IOException var19) {
             }
 
             profiler.pop();
@@ -114,7 +114,7 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
         this.soundSystem.reloadSounds();
     }
 
-    private static boolean isSoundResourcePresent(Sound sound, Identifier id, ResourceManager resourceManager) {
+    static boolean isSoundResourcePresent(Sound sound, Identifier id, ResourceManager resourceManager) {
         Identifier identifier = sound.getLocation();
         if (!resourceManager.containsResource(identifier)) {
             LOGGER.warn("File {} does not exist, cannot add it to event {}", identifier, id);
@@ -202,13 +202,10 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
     }
 
     @Environment(EnvType.CLIENT)
-    public static class SoundList {
-        private final Map<Identifier, WeightedSoundSet> loadedSounds = Maps.newHashMap();
+    protected static class SoundList {
+        final Map<Identifier, WeightedSoundSet> loadedSounds = Maps.newHashMap();
 
-        protected SoundList() {
-        }
-
-        private void register(Identifier id, SoundEntry entry, ResourceManager resourceManager) {
+        void register(Identifier id, SoundEntry entry, ResourceManager resourceManager) {
             WeightedSoundSet weightedSoundSet = this.loadedSounds.get(id);
             boolean bl = weightedSoundSet == null;
             if (bl || entry.canReplace()) {

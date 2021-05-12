@@ -297,7 +297,7 @@ public class JsonUnbakedModel implements UnbakedModel {
         return Either.left(new SpriteIdentifier(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, MissingSprite.getMissingSpriteId()));
     }
 
-    private static boolean isTextureReference(String reference) {
+    static boolean isTextureReference(String reference) {
         return reference.charAt(0) == '#';
     }
 

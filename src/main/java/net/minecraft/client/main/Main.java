@@ -41,7 +41,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Main {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
 
     @DontObfuscate
     public static void main(String[] args) {
@@ -221,8 +221,7 @@ public class Main {
         try {
             return optionSet.valueOf(optionSpec);
         } catch (Throwable throwable) {
-            if (optionSpec instanceof ArgumentAcceptingOptionSpec) {
-                ArgumentAcceptingOptionSpec<T> argumentAcceptingOptionSpec = (ArgumentAcceptingOptionSpec<T>)optionSpec;
+            if (optionSpec instanceof ArgumentAcceptingOptionSpec<T> argumentAcceptingOptionSpec) {
                 List<T> list = argumentAcceptingOptionSpec.defaultValues();
                 if (!list.isEmpty()) {
                     return list.get(0);

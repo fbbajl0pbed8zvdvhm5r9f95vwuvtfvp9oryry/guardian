@@ -21,31 +21,29 @@ public class VillagerTradeFix extends ChoiceFix {
     protected Typed<?> transform(Typed<?> inputType) {
         OpticFinder<?> opticFinder = inputType.getType().findField("Offers");
         OpticFinder<?> opticFinder2 = opticFinder.type().findField("Recipes");
-        Type<?> type = opticFinder2.type();
-        if (!(type instanceof ListType)) {
+        if (!(opticFinder2.type() instanceof ListType<?> listType)) {
             throw new IllegalStateException("Recipes are expected to be a list.");
-        }
-
-        ListType<?> listType = (ListType<?>)type;
-        Type<?> type2 = listType.getElement();
-        OpticFinder<?> opticFinder3 = DSL.typeFinder(type2);
-        OpticFinder<?> opticFinder4 = type2.findField("buy");
-        OpticFinder<?> opticFinder5 = type2.findField("buyB");
-        OpticFinder<?> opticFinder6 = type2.findField("sell");
-        OpticFinder<Pair<String, String>> opticFinder7 = DSL.fieldFinder(
-            "id", DSL.named(TypeReferences.ITEM_NAME.typeName(), IdentifierNormalizingSchema.getIdentifierType())
-        );
-        Function<Typed<?>, Typed<?>> function = typed -> this.fixPumpkinTrade(opticFinder7, typed);
-        return inputType.updateTyped(
-            opticFinder,
-            typed -> typed.updateTyped(
-                opticFinder2,
-                typedx -> typedx.updateTyped(
-                    opticFinder3,
-                    typedxx -> typedxx.updateTyped(opticFinder4, function).updateTyped(opticFinder5, function).updateTyped(opticFinder6, function)
+        } else {
+            Type<?> type2 = listType.getElement();
+            OpticFinder<?> opticFinder3 = DSL.typeFinder(type2);
+            OpticFinder<?> opticFinder4 = type2.findField("buy");
+            OpticFinder<?> opticFinder5 = type2.findField("buyB");
+            OpticFinder<?> opticFinder6 = type2.findField("sell");
+            OpticFinder<Pair<String, String>> opticFinder7 = DSL.fieldFinder(
+                "id", DSL.named(TypeReferences.ITEM_NAME.typeName(), IdentifierNormalizingSchema.getIdentifierType())
+            );
+            Function<Typed<?>, Typed<?>> function = typed -> this.fixPumpkinTrade(opticFinder7, typed);
+            return inputType.updateTyped(
+                opticFinder,
+                typed -> typed.updateTyped(
+                    opticFinder2,
+                    typedx -> typedx.updateTyped(
+                        opticFinder3,
+                        typedxx -> typedxx.updateTyped(opticFinder4, function).updateTyped(opticFinder5, function).updateTyped(opticFinder6, function)
+                    )
                 )
-            )
-        );
+            );
+        }
     }
 
     private Typed<?> fixPumpkinTrade(OpticFinder<Pair<String, String>> opticFinder, Typed<?> typed) {

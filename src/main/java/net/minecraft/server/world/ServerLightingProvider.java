@@ -83,7 +83,7 @@ public class ServerLightingProvider extends LightingProvider implements AutoClos
             for (int j = this.world.getBottomSectionCoord(); j < this.world.getTopSectionCoord(); j++) {
                 super.setSectionStatus(ChunkSectionPos.from(pos, j), true);
             }
-        }, () -> "updateChunkStatus " + pos + " " + true));
+        }, () -> "updateChunkStatus " + pos + " true"));
     }
 
     @Override

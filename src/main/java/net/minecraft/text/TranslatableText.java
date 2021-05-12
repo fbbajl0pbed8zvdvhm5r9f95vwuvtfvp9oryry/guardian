@@ -165,14 +165,11 @@ public class TranslatableText extends BaseText implements ParsableText {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return !(o instanceof TranslatableText translatableText)
+                ? false
+                : Arrays.equals(this.args, translatableText.args) && this.key.equals(translatableText.key) && super.equals(o);
         }
-
-        if (!(o instanceof TranslatableText)) {
-            return false;
-        }
-
-        TranslatableText translatableText = (TranslatableText)o;
-        return Arrays.equals(this.args, translatableText.args) && this.key.equals(translatableText.key) && super.equals(o);
     }
 
     @Override
@@ -186,14 +183,13 @@ public class TranslatableText extends BaseText implements ParsableText {
     public String toString() {
         return "TranslatableComponent{key='"
             + this.key
-            + '\''
-            + ", args="
+            + "', args="
             + Arrays.toString(this.args)
             + ", siblings="
             + this.siblings
             + ", style="
             + this.getStyle()
-            + '}';
+            + "}";
     }
 
     public String getKey() {

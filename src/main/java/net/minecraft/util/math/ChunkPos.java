@@ -60,14 +60,9 @@ public class ChunkPos {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return !(o instanceof ChunkPos chunkPos) ? false : this.x == chunkPos.x && this.z == chunkPos.z;
         }
-
-        if (!(o instanceof ChunkPos)) {
-            return false;
-        }
-
-        ChunkPos chunkPos = (ChunkPos)o;
-        return this.x == chunkPos.x && this.z == chunkPos.z;
     }
 
     public int getCenterX() {

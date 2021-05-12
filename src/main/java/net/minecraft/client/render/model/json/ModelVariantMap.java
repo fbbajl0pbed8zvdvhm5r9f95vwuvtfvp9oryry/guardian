@@ -93,16 +93,11 @@ public class ModelVariantMap {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else if (o instanceof ModelVariantMap modelVariantMap && this.variantMap.equals(modelVariantMap.variantMap)) {
+            return this.hasMultipartModel() ? this.multipartModel.equals(modelVariantMap.multipartModel) : !modelVariantMap.hasMultipartModel();
+        } else {
+            return false;
         }
-
-        if (o instanceof ModelVariantMap) {
-            ModelVariantMap modelVariantMap = (ModelVariantMap)o;
-            if (this.variantMap.equals(modelVariantMap.variantMap)) {
-                return this.hasMultipartModel() ? this.multipartModel.equals(modelVariantMap.multipartModel) : !modelVariantMap.hasMultipartModel();
-            }
-        }
-
-        return false;
     }
 
     @Override
@@ -193,9 +188,7 @@ public class ModelVariantMap {
      * An unchecked exception indicating a variant is not found with a string key.
      */
     @Environment(EnvType.CLIENT)
-    public class VariantAbsentException extends RuntimeException {
-        protected VariantAbsentException() {
-        }
+    protected class VariantAbsentException extends RuntimeException {
     }
 }
 

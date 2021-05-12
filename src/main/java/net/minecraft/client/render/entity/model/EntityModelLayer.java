@@ -26,14 +26,9 @@ public final class EntityModelLayer {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return !(o instanceof EntityModelLayer entityModelLayer) ? false : this.id.equals(entityModelLayer.id) && this.name.equals(entityModelLayer.name);
         }
-
-        if (!(o instanceof EntityModelLayer)) {
-            return false;
-        }
-
-        EntityModelLayer entityModelLayer = (EntityModelLayer)o;
-        return this.id.equals(entityModelLayer.id) && this.name.equals(entityModelLayer.name);
     }
 
     @Override

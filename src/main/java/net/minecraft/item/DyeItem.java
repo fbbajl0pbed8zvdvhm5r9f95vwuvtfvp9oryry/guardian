@@ -23,20 +23,17 @@ public class DyeItem extends Item {
 
     @Override
     public ActionResult useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
-        if (entity instanceof SheepEntity) {
-            SheepEntity sheepEntity = (SheepEntity)entity;
-            if (sheepEntity.isAlive() && !sheepEntity.isSheared() && sheepEntity.getColor() != this.color) {
-                sheepEntity.world.playSoundFromEntity(user, sheepEntity, SoundEvents.ITEM_DYE_USE, SoundCategory.PLAYERS, 1.0F, 1.0F);
-                if (!user.world.isClient) {
-                    sheepEntity.setColor(this.color);
-                    stack.decrement(1);
-                }
-
-                return ActionResult.success(user.world.isClient);
+        if (entity instanceof SheepEntity sheepEntity && sheepEntity.isAlive() && !sheepEntity.isSheared() && sheepEntity.getColor() != this.color) {
+            sheepEntity.world.playSoundFromEntity(user, sheepEntity, SoundEvents.ITEM_DYE_USE, SoundCategory.PLAYERS, 1.0F, 1.0F);
+            if (!user.world.isClient) {
+                sheepEntity.setColor(this.color);
+                stack.decrement(1);
             }
-        }
 
-        return ActionResult.PASS;
+            return ActionResult.success(user.world.isClient);
+        } else {
+            return ActionResult.PASS;
+        }
     }
 
     public DyeColor getColor() {

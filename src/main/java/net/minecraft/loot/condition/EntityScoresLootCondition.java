@@ -21,12 +21,12 @@ import net.minecraft.util.JsonHelper;
 import net.minecraft.util.JsonSerializer;
 
 public class EntityScoresLootCondition implements LootCondition {
-    private final Map<String, BoundedIntUnaryOperator> scores;
-    private final LootContext.EntityTarget target;
+    final Map<String, BoundedIntUnaryOperator> scores;
+    final LootContext.EntityTarget target;
 
-    private EntityScoresLootCondition(Map<String, BoundedIntUnaryOperator> scores, LootContext.EntityTarget target) {
-        this.scores = ImmutableMap.copyOf(scores);
-        this.target = target;
+    EntityScoresLootCondition(Map<String, BoundedIntUnaryOperator> map, LootContext.EntityTarget entityTarget) {
+        this.scores = ImmutableMap.copyOf(map);
+        this.target = entityTarget;
     }
 
     @Override

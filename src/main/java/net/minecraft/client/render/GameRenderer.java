@@ -24,7 +24,7 @@ import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.util.ScreenshotUtils;
+import net.minecraft.client.util.Screenshooter;
 import net.minecraft.client.util.Window;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
@@ -792,10 +792,10 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
         }
     }
 
-    public void method_35766(float f, float g, float h) {
-        this.zoom = f;
-        this.zoomX = g;
-        this.zoomY = h;
+    public void renderWithZoom(float zoom, float zoomX, float zoomY) {
+        this.zoom = zoom;
+        this.zoomX = zoomX;
+        this.zoomY = zoomY;
         this.setBlockOutlineEnabled(false);
         this.setRenderHand(false);
         this.renderWorld(1.0F, 0L, new MatrixStack());
@@ -913,7 +913,7 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
 
             Window window = this.client.getWindow();
             RenderSystem.clear(256, MinecraftClient.IS_SYSTEM_MAC);
-            Matrix4f matrix4f = Matrix4f.method_34239(
+            Matrix4f matrix4f = Matrix4f.projectionMatrix(
                 0.0F,
                 (float)(window.getFramebufferWidth() / window.getScaleFactor()),
                 0.0F,
@@ -988,7 +988,7 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
         if (this.client.worldRenderer.getCompletedChunkCount() > 10
             && this.client.worldRenderer.isTerrainRenderComplete()
             && !this.client.getServer().hasIconFile()) {
-            NativeImage nativeImage = ScreenshotUtils.takeScreenshot(
+            NativeImage nativeImage = Screenshooter.takeScreenshot(
                 this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight(), this.client.getFramebuffer()
             );
             Util.getIoWorkerExecutor().execute(() -> {

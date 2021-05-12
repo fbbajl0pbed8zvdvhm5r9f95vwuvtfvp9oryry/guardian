@@ -148,8 +148,8 @@ public class StorageIoWorker implements AutoCloseable {
 
     static class Result {
         @Nullable
-        private NbtCompound nbt;
-        private final CompletableFuture<Void> future = new CompletableFuture<>();
+        NbtCompound nbt;
+        final CompletableFuture<Void> future = new CompletableFuture<>();
 
         public Result(@Nullable NbtCompound nbt) {
             this.nbt = nbt;

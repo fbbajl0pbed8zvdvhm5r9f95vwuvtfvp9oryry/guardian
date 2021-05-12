@@ -332,164 +332,155 @@ public class ModelLoader {
     }
 
     private void loadModel(Identifier id) throws Exception {
-        if (!(id instanceof ModelIdentifier)) {
+        if (!(id instanceof ModelIdentifier modelIdentifier)) {
             this.putModel(id, this.loadModelFromJson(id));
+        } else if (Objects.equals(modelIdentifier.getVariant(), "inventory")) {
+            Identifier identifier = new Identifier(id.getNamespace(), "item/" + id.getPath());
+            JsonUnbakedModel jsonUnbakedModel = this.loadModelFromJson(identifier);
+            this.putModel(modelIdentifier, jsonUnbakedModel);
+            this.unbakedModels.put(identifier, jsonUnbakedModel);
         } else {
-            ModelIdentifier modelIdentifier = (ModelIdentifier)id;
-            if (Objects.equals(modelIdentifier.getVariant(), "inventory")) {
-                Identifier identifier = new Identifier(id.getNamespace(), "item/" + id.getPath());
-                JsonUnbakedModel jsonUnbakedModel = this.loadModelFromJson(identifier);
-                this.putModel(modelIdentifier, jsonUnbakedModel);
-                this.unbakedModels.put(identifier, jsonUnbakedModel);
-            } else {
-                Identifier identifier2 = new Identifier(id.getNamespace(), id.getPath());
-                StateManager<Block, BlockState> stateManager = Optional.ofNullable(STATIC_DEFINITIONS.get(identifier2))
-                    .orElseGet(() -> Registry.BLOCK.get(identifier2).getStateManager());
-                this.variantMapDeserializationContext.setStateFactory(stateManager);
-                List<Property<?>> list = ImmutableList.copyOf(this.blockColors.getProperties(stateManager.getOwner()));
-                ImmutableList<BlockState> immutableList = stateManager.getStates();
-                Map<ModelIdentifier, BlockState> map = Maps.newHashMap();
-                immutableList.forEach(blockState -> {
-                    BlockState var10000 = map.put(BlockModels.getModelId(identifier2, blockState), blockState);
-                });
-                Map<BlockState, Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>>> map2 = Maps.newHashMap();
-                Identifier identifier3 = new Identifier(id.getNamespace(), "blockstates/" + id.getPath() + ".json");
-                UnbakedModel unbakedModel = this.unbakedModels.get(MISSING_ID);
-                ModelLoader.ModelDefinition modelDefinition = new ModelLoader.ModelDefinition(ImmutableList.of(unbakedModel), ImmutableList.of());
-                Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>> pair = Pair.of(unbakedModel, () -> modelDefinition);
+            Identifier identifier2 = new Identifier(id.getNamespace(), id.getPath());
+            StateManager<Block, BlockState> stateManager = Optional.ofNullable(STATIC_DEFINITIONS.get(identifier2))
+                .orElseGet(() -> Registry.BLOCK.get(identifier2).getStateManager());
+            this.variantMapDeserializationContext.setStateFactory(stateManager);
+            List<Property<?>> list = ImmutableList.copyOf(this.blockColors.getProperties(stateManager.getOwner()));
+            ImmutableList<BlockState> immutableList = stateManager.getStates();
+            Map<ModelIdentifier, BlockState> map = Maps.newHashMap();
+            immutableList.forEach(blockState -> map.put(BlockModels.getModelId(identifier2, blockState), blockState));
+            Map<BlockState, Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>>> map2 = Maps.newHashMap();
+            Identifier identifier3 = new Identifier(id.getNamespace(), "blockstates/" + id.getPath() + ".json");
+            UnbakedModel unbakedModel = this.unbakedModels.get(MISSING_ID);
+            ModelLoader.ModelDefinition modelDefinition = new ModelLoader.ModelDefinition(ImmutableList.of(unbakedModel), ImmutableList.of());
+            Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>> pair = Pair.of(unbakedModel, () -> modelDefinition);
 
+            try {
+                List<Pair<String, ModelVariantMap>> list2;
                 try {
-                    List<Pair<String, ModelVariantMap>> list2;
-                    try {
-                        list2 = this.resourceManager
-                            .getAllResources(identifier3)
-                            .stream()
-                            .map(
-                                resource -> {
-                                    try (InputStream inputStream = resource.getInputStream()) {
-                                        return Pair.of(
+                    list2 = this.resourceManager
+                        .getAllResources(identifier3)
+                        .stream()
+                        .map(
+                            resource -> {
+                                try (InputStream inputStream = resource.getInputStream()) {
+                                    return Pair.of(
+                                        resource.getResourcePackName(),
+                                        ModelVariantMap.fromJson(
+                                            this.variantMapDeserializationContext, new InputStreamReader(inputStream, StandardCharsets.UTF_8)
+                                        )
+                                    );
+                                } catch (Exception exception) {
+                                    throw new ModelLoader.ModelLoaderException(
+                                        String.format(
+                                            "Exception loading blockstate definition: '%s' in resourcepack: '%s': %s",
+                                            resource.getId(),
                                             resource.getResourcePackName(),
-                                            ModelVariantMap.fromJson(
-                                                this.variantMapDeserializationContext, new InputStreamReader(inputStream, StandardCharsets.UTF_8)
-                                            )
-                                        );
-                                    } catch (Exception exception) {
-                                        throw new ModelLoader.ModelLoaderException(
-                                            String.format(
-                                                "Exception loading blockstate definition: '%s' in resourcepack: '%s': %s",
-                                                resource.getId(),
-                                                resource.getResourcePackName(),
-                                                exceptionx.getMessage()
-                                            )
-                                        );
-                                    }
-                                }
-                            )
-                            .collect(Collectors.toList());
-                    } catch (IOException iOException) {
-                        LOGGER.warn("Exception loading blockstate definition: {}: {}", identifier3, iOException);
-                        return;
-                    }
-
-                    for (Pair<String, ModelVariantMap> pair2 : list2) {
-                        ModelVariantMap modelVariantMap = pair2.getSecond();
-                        Map<BlockState, Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>>> map4 = Maps.newIdentityHashMap();
-                        MultipartUnbakedModel multipartUnbakedModel;
-                        if (modelVariantMap.hasMultipartModel()) {
-                            multipartUnbakedModel = modelVariantMap.getMultipartModel();
-                            immutableList.forEach(
-                                blockState -> {
-                                    Pair var10000 = map4.put(
-                                        blockState,
-                                        Pair.of(multipartUnbakedModel, () -> ModelLoader.ModelDefinition.create(blockState, multipartUnbakedModel, list))
+                                            exceptionx.getMessage()
+                                        )
                                     );
                                 }
-                            );
-                        } else {
-                            multipartUnbakedModel = null;
-                        }
-
-                        modelVariantMap.getVariantMap()
-                            .forEach(
-                                (string, weightedUnbakedModel) -> {
-                                    try {
-                                        immutableList.stream()
-                                            .filter(stateKeyToPredicate(stateManager, string))
-                                            .forEach(
-                                                blockState -> {
-                                                    Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>> pair2xx = map4.put(
-                                                        blockState,
-                                                        Pair.of(
-                                                            weightedUnbakedModel,
-                                                            () -> ModelLoader.ModelDefinition.create(blockState, weightedUnbakedModel, list)
-                                                        )
-                                                    );
-                                                    if (pair2xx != null && pair2xx.getFirst() != multipartUnbakedModel) {
-                                                        map4.put(blockState, pair);
-                                                        throw new RuntimeException(
-                                                            "Overlapping definition with: "
-                                                                + modelVariantMap.getVariantMap()
-                                                                    .entrySet()
-                                                                    .stream()
-                                                                    .filter(entry -> entry.getValue() == pair2xx.getFirst())
-                                                                    .findFirst()
-                                                                    .get()
-                                                                    .getKey()
-                                                        );
-                                                    }
-                                                }
-                                            );
-                                    } catch (Exception exception) {
-                                        LOGGER.warn(
-                                            "Exception loading blockstate definition: '{}' in resourcepack: '{}' for variant: '{}': {}",
-                                            identifier3,
-                                            pair2.getFirst(),
-                                            string,
-                                            exceptionx.getMessage()
-                                        );
-                                    }
-                                }
-                            );
-                        map2.putAll(map4);
-                    }
-                } catch (ModelLoader.ModelLoaderException modelLoaderException) {
-                    throw modelLoaderException;
-                } catch (Exception exception) {
-                    throw new ModelLoader.ModelLoaderException(String.format("Exception loading blockstate definition: '%s': %s", identifier3, exception));
-                } finally {
-                    Map<ModelLoader.ModelDefinition, Set<BlockState>> map6 = Maps.newHashMap();
-                    map.forEach((modelIdentifierx, blockState) -> {
-                        Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>> pair2x = map2.get(blockState);
-                        if (pair2x == null) {
-                            LOGGER.warn("Exception loading blockstate definition: '{}' missing model for variant: '{}'", identifier3, modelIdentifierx);
-                            pair2x = pair;
-                        }
-
-                        this.putModel(modelIdentifierx, pair2x.getFirst());
-
-                        try {
-                            ModelLoader.ModelDefinition modelDefinitionx = pair2x.getSecond().get();
-                            map6.computeIfAbsent(modelDefinitionx, modelDefinitionxx -> Sets.newIdentityHashSet()).add(blockState);
-                        } catch (Exception exception) {
-                            LOGGER.warn("Exception evaluating model definition: '{}'", modelIdentifierx, exceptionx);
-                        }
-                    });
-                    map6.forEach((modelDefinitionx, set) -> {
-                        Iterator<BlockState> iterator = set.iterator();
-
-                        while (iterator.hasNext()) {
-                            BlockState blockState = iterator.next();
-                            if (blockState.getRenderType() != BlockRenderType.MODEL) {
-                                iterator.remove();
-                                this.stateLookup.put(blockState, 0);
                             }
-                        }
-
-                        if (set.size() > 1) {
-                            this.addStates(set);
-                        }
-                    });
+                        )
+                        .collect(Collectors.toList());
+                } catch (IOException iOException) {
+                    LOGGER.warn("Exception loading blockstate definition: {}: {}", identifier3, iOException);
+                    return;
                 }
+
+                for (Pair<String, ModelVariantMap> pair2 : list2) {
+                    ModelVariantMap modelVariantMap = pair2.getSecond();
+                    Map<BlockState, Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>>> map4 = Maps.newIdentityHashMap();
+                    MultipartUnbakedModel multipartUnbakedModel;
+                    if (modelVariantMap.hasMultipartModel()) {
+                        multipartUnbakedModel = modelVariantMap.getMultipartModel();
+                        immutableList.forEach(
+                            blockState -> map4.put(
+                                blockState, Pair.of(multipartUnbakedModel, () -> ModelLoader.ModelDefinition.create(blockState, multipartUnbakedModel, list))
+                            )
+                        );
+                    } else {
+                        multipartUnbakedModel = null;
+                    }
+
+                    modelVariantMap.getVariantMap()
+                        .forEach(
+                            (string, weightedUnbakedModel) -> {
+                                try {
+                                    immutableList.stream()
+                                        .filter(stateKeyToPredicate(stateManager, string))
+                                        .forEach(
+                                            blockState -> {
+                                                Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>> pair2xx = map4.put(
+                                                    blockState,
+                                                    Pair.of(
+                                                        weightedUnbakedModel, () -> ModelLoader.ModelDefinition.create(blockState, weightedUnbakedModel, list)
+                                                    )
+                                                );
+                                                if (pair2xx != null && pair2xx.getFirst() != multipartUnbakedModel) {
+                                                    map4.put(blockState, pair);
+                                                    throw new RuntimeException(
+                                                        "Overlapping definition with: "
+                                                            + modelVariantMap.getVariantMap()
+                                                                .entrySet()
+                                                                .stream()
+                                                                .filter(entry -> entry.getValue() == pair2xx.getFirst())
+                                                                .findFirst()
+                                                                .get()
+                                                                .getKey()
+                                                    );
+                                                }
+                                            }
+                                        );
+                                } catch (Exception exception) {
+                                    LOGGER.warn(
+                                        "Exception loading blockstate definition: '{}' in resourcepack: '{}' for variant: '{}': {}",
+                                        identifier3,
+                                        pair2.getFirst(),
+                                        string,
+                                        exceptionx.getMessage()
+                                    );
+                                }
+                            }
+                        );
+                    map2.putAll(map4);
+                }
+            } catch (ModelLoader.ModelLoaderException modelLoaderException) {
+                throw modelLoaderException;
+            } catch (Exception exception) {
+                throw new ModelLoader.ModelLoaderException(String.format("Exception loading blockstate definition: '%s': %s", identifier3, exception));
+            } finally {
+                Map<ModelLoader.ModelDefinition, Set<BlockState>> map6 = Maps.newHashMap();
+                map.forEach((modelIdentifierx, blockState) -> {
+                    Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>> pair2x = map2.get(blockState);
+                    if (pair2x == null) {
+                        LOGGER.warn("Exception loading blockstate definition: '{}' missing model for variant: '{}'", identifier3, modelIdentifierx);
+                        pair2x = pair;
+                    }
+
+                    this.putModel(modelIdentifierx, pair2x.getFirst());
+
+                    try {
+                        ModelLoader.ModelDefinition modelDefinitionx = pair2x.getSecond().get();
+                        map6.computeIfAbsent(modelDefinitionx, modelDefinitionxx -> Sets.newIdentityHashSet()).add(blockState);
+                    } catch (Exception exception) {
+                        LOGGER.warn("Exception evaluating model definition: '{}'", modelIdentifierx, exceptionx);
+                    }
+                });
+                map6.forEach((modelDefinitionx, set) -> {
+                    Iterator<BlockState> iterator = set.iterator();
+
+                    while (iterator.hasNext()) {
+                        BlockState blockState = iterator.next();
+                        if (blockState.getRenderType() != BlockRenderType.MODEL) {
+                            iterator.remove();
+                            this.stateLookup.put(blockState, 0);
+                        }
+                    }
+
+                    if (set.size() > 1) {
+                        this.addStates(set);
+                    }
+                });
             }
         }
     }
@@ -515,24 +506,19 @@ public class ModelLoader {
         Triple<Identifier, AffineTransformation, Boolean> triple = Triple.of(id, settings.getRotation(), settings.isUvLocked());
         if (this.bakedModelCache.containsKey(triple)) {
             return this.bakedModelCache.get(triple);
-        }
-
-        if (this.spriteAtlasManager == null) {
+        } else if (this.spriteAtlasManager == null) {
             throw new IllegalStateException("bake called too early");
-        }
-
-        UnbakedModel unbakedModel = this.getOrLoadModel(id);
-        if (unbakedModel instanceof JsonUnbakedModel) {
-            JsonUnbakedModel jsonUnbakedModel = (JsonUnbakedModel)unbakedModel;
-            if (jsonUnbakedModel.getRootModel() == GENERATION_MARKER) {
+        } else {
+            UnbakedModel unbakedModel = this.getOrLoadModel(id);
+            if (unbakedModel instanceof JsonUnbakedModel jsonUnbakedModel && jsonUnbakedModel.getRootModel() == GENERATION_MARKER) {
                 return ITEM_MODEL_GENERATOR.create(this.spriteAtlasManager::getSprite, jsonUnbakedModel)
                     .bake(this, jsonUnbakedModel, this.spriteAtlasManager::getSprite, settings, id, false);
+            } else {
+                BakedModel bakedModel = unbakedModel.bake(this, this.spriteAtlasManager::getSprite, settings, id);
+                this.bakedModelCache.put(triple, bakedModel);
+                return bakedModel;
             }
         }
-
-        BakedModel bakedModel = unbakedModel.bake(this, this.spriteAtlasManager::getSprite, settings, id);
-        this.bakedModelCache.put(triple, bakedModel);
-        return bakedModel;
     }
 
     private JsonUnbakedModel loadModelFromJson(Identifier id) throws IOException {
@@ -593,14 +579,11 @@ public class ModelLoader {
         public boolean equals(Object o) {
             if (this == o) {
                 return true;
+            } else {
+                return !(o instanceof ModelLoader.ModelDefinition modelDefinition)
+                    ? false
+                    : Objects.equals(this.components, modelDefinition.components) && Objects.equals(this.values, modelDefinition.values);
             }
-
-            if (!(o instanceof ModelLoader.ModelDefinition)) {
-                return false;
-            }
-
-            ModelLoader.ModelDefinition modelDefinition = (ModelLoader.ModelDefinition)o;
-            return Objects.equals(this.components, modelDefinition.components) && Objects.equals(this.values, modelDefinition.values);
         }
 
         @Override

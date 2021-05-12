@@ -585,7 +585,7 @@ public class InGameHud extends DrawableHelper {
         this.client.getProfiler().pop();
         if (this.client.player.experienceLevel > 0) {
             this.client.getProfiler().push("expLevel");
-            String string = "" + this.client.player.experienceLevel;
+            String string = this.client.player.experienceLevel + "";
             int m = (this.scaledWidth - this.getFontRenderer().getWidth(string)) / 2;
             int n = this.scaledHeight - 31 - 4;
             this.getFontRenderer().draw(matrices, string, m + 1, n, 0);
@@ -680,7 +680,7 @@ public class InGameHud extends DrawableHelper {
             p++;
             ScoreboardPlayerScore scoreboardPlayerScore2 = pair.getFirst();
             Text text3 = pair.getSecond();
-            String string = Formatting.RED + "" + scoreboardPlayerScore2.getScore();
+            String string = "" + Formatting.RED + scoreboardPlayerScore2.getScore();
             int s = o;
             int t = m - p * 9;
             int u = this.scaledWidth - 3 + 2;

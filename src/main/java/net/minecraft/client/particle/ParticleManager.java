@@ -511,9 +511,6 @@ public class ParticleManager implements ResourceReloader {
     class SimpleSpriteProvider implements SpriteProvider {
         private List<Sprite> sprites;
 
-        private SimpleSpriteProvider() {
-        }
-
         @Override
         public Sprite getSprite(int i, int j) {
             return this.sprites.get(i * (this.sprites.size() - 1) / j);

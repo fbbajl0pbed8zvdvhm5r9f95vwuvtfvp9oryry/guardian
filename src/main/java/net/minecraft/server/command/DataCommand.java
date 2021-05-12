@@ -145,11 +145,10 @@ public class DataCommand {
                                 int i = 0;
 
                                 for (NbtElement nbtElement : collection) {
-                                    if (!(nbtElement instanceof NbtCompound)) {
+                                    if (!(nbtElement instanceof NbtCompound nbtCompound)) {
                                         throw MODIFY_EXPECTED_OBJECT_EXCEPTION.create(nbtElement);
                                     }
 
-                                    NbtCompound nbtCompound = (NbtCompound)nbtElement;
                                     NbtCompound nbtCompound2 = nbtCompound.copy();
 
                                     for (NbtElement nbtElement2 : elements) {
@@ -230,7 +229,7 @@ public class DataCommand {
 
                     subArgumentAdder.accept(
                         argumentBuilder,
-                        modifier -> (LiteralArgumentBuilder)CommandManager.literal("value")
+                        modifier -> CommandManager.literal("value")
                             .then(CommandManager.argument("value", NbtElementArgumentType.nbtElement()).executes(context -> {
                                 List<NbtElement> list = Collections.singletonList(NbtElementArgumentType.getNbtElement(context, "value"));
                                 return executeModify(context, objectType, modifier, list);

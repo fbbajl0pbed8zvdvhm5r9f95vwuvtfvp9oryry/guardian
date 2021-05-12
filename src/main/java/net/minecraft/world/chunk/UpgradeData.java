@@ -41,8 +41,8 @@ public class UpgradeData {
     private static final EightWayDirection[] EIGHT_WAYS = EightWayDirection.values();
     private final EnumSet<EightWayDirection> sidesToUpgrade = EnumSet.noneOf(EightWayDirection.class);
     private final int[][] centerIndicesToUpgrade;
-    private static final Map<Block, UpgradeData.Logic> BLOCK_TO_LOGIC = new IdentityHashMap<>();
-    private static final Set<UpgradeData.Logic> CALLBACK_LOGICS = Sets.newHashSet();
+    static final Map<Block, UpgradeData.Logic> BLOCK_TO_LOGIC = new IdentityHashMap<>();
+    static final Set<UpgradeData.Logic> CALLBACK_LOGICS = Sets.newHashSet();
 
     private UpgradeData(HeightLimitView world) {
         this.centerIndicesToUpgrade = new int[world.countVerticalSections()][];

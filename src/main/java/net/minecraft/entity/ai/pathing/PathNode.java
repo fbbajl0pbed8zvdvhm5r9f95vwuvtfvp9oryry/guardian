@@ -97,12 +97,9 @@ public class PathNode {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof PathNode)) {
-            return false;
-        }
-
-        PathNode pathNode = (PathNode)o;
-        return this.hashCode == pathNode.hashCode && this.x == pathNode.x && this.y == pathNode.y && this.z == pathNode.z;
+        return !(o instanceof PathNode pathNode)
+            ? false
+            : this.hashCode == pathNode.hashCode && this.x == pathNode.x && this.y == pathNode.y && this.z == pathNode.z;
     }
 
     @Override
@@ -116,7 +113,7 @@ public class PathNode {
 
     @Override
     public String toString() {
-        return "Node{x=" + this.x + ", y=" + this.y + ", z=" + this.z + '}';
+        return "Node{x=" + this.x + ", y=" + this.y + ", z=" + this.z + "}";
     }
 
     public void toBuffer(PacketByteBuf buffer) {

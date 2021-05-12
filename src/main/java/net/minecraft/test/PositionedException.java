@@ -17,8 +17,7 @@ public class PositionedException extends GameTestException {
 
     @Override
     public String getMessage() {
-        String string = ""
-            + this.pos.getX()
+        String string = this.pos.getX()
             + ","
             + this.pos.getY()
             + ","

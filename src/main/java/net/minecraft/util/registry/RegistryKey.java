@@ -71,7 +71,7 @@ public class RegistryKey<T> {
 
     @Override
     public String toString() {
-        return "ResourceKey[" + this.registry + " / " + this.value + ']';
+        return "ResourceKey[" + this.registry + " / " + this.value + "]";
     }
 
     /**

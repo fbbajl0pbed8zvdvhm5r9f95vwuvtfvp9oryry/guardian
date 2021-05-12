@@ -156,29 +156,16 @@ public abstract class NbtText extends BaseText implements ParsableText {
         public boolean equals(Object o) {
             if (this == o) {
                 return true;
+            } else {
+                return !(o instanceof NbtText.BlockNbtText blockNbtText)
+                    ? false
+                    : Objects.equals(this.rawPos, blockNbtText.rawPos) && Objects.equals(this.rawPath, blockNbtText.rawPath) && super.equals(o);
             }
-
-            if (!(o instanceof NbtText.BlockNbtText)) {
-                return false;
-            }
-
-            NbtText.BlockNbtText blockNbtText = (NbtText.BlockNbtText)o;
-            return Objects.equals(this.rawPos, blockNbtText.rawPos) && Objects.equals(this.rawPath, blockNbtText.rawPath) && super.equals(o);
         }
 
         @Override
         public String toString() {
-            return "BlockPosArgument{pos='"
-                + this.rawPos
-                + '\''
-                + "path='"
-                + this.rawPath
-                + '\''
-                + ", siblings="
-                + this.siblings
-                + ", style="
-                + this.getStyle()
-                + '}';
+            return "BlockPosArgument{pos='" + this.rawPos + "'path='" + this.rawPath + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
         }
     }
 
@@ -238,29 +225,24 @@ public abstract class NbtText extends BaseText implements ParsableText {
         public boolean equals(Object o) {
             if (this == o) {
                 return true;
+            } else {
+                return !(o instanceof NbtText.EntityNbtText entityNbtText)
+                    ? false
+                    : Objects.equals(this.rawSelector, entityNbtText.rawSelector) && Objects.equals(this.rawPath, entityNbtText.rawPath) && super.equals(o);
             }
-
-            if (!(o instanceof NbtText.EntityNbtText)) {
-                return false;
-            }
-
-            NbtText.EntityNbtText entityNbtText = (NbtText.EntityNbtText)o;
-            return Objects.equals(this.rawSelector, entityNbtText.rawSelector) && Objects.equals(this.rawPath, entityNbtText.rawPath) && super.equals(o);
         }
 
         @Override
         public String toString() {
             return "EntityNbtComponent{selector='"
                 + this.rawSelector
-                + '\''
-                + "path='"
+                + "'path='"
                 + this.rawPath
-                + '\''
-                + ", siblings="
+                + "', siblings="
                 + this.siblings
                 + ", style="
                 + this.getStyle()
-                + '}';
+                + "}";
         }
     }
 
@@ -295,29 +277,16 @@ public abstract class NbtText extends BaseText implements ParsableText {
         public boolean equals(Object o) {
             if (this == o) {
                 return true;
+            } else {
+                return !(o instanceof NbtText.StorageNbtText storageNbtText)
+                    ? false
+                    : Objects.equals(this.id, storageNbtText.id) && Objects.equals(this.rawPath, storageNbtText.rawPath) && super.equals(o);
             }
-
-            if (!(o instanceof NbtText.StorageNbtText)) {
-                return false;
-            }
-
-            NbtText.StorageNbtText storageNbtText = (NbtText.StorageNbtText)o;
-            return Objects.equals(this.id, storageNbtText.id) && Objects.equals(this.rawPath, storageNbtText.rawPath) && super.equals(o);
         }
 
         @Override
         public String toString() {
-            return "StorageNbtComponent{id='"
-                + this.id
-                + '\''
-                + "path='"
-                + this.rawPath
-                + '\''
-                + ", siblings="
-                + this.siblings
-                + ", style="
-                + this.getStyle()
-                + '}';
+            return "StorageNbtComponent{id='" + this.id + "'path='" + this.rawPath + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
         }
     }
 }

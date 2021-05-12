@@ -457,8 +457,8 @@ public enum Direction implements StringIdentifiable {
             .collect(Collectors.toMap(Direction.Axis::getName, axis -> (Direction.Axis)axis));
         private final String name;
 
-        Axis(String name) {
-            this.name = name;
+        Axis(String string) {
+            this.name = string;
         }
 
         @Nullable

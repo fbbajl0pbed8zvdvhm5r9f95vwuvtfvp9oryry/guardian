@@ -37,23 +37,23 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public abstract class ChunkTicketManager {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int field_29764 = 2;
-    private static final int NEARBY_PLAYER_TICKET_LEVEL = 33 + ChunkStatus.getDistanceFromFull(ChunkStatus.FULL) - 2;
+    static final int NEARBY_PLAYER_TICKET_LEVEL = 33 + ChunkStatus.getDistanceFromFull(ChunkStatus.FULL) - 2;
     private static final int field_29765 = 4;
-    private final Long2ObjectMap<ObjectSet<ServerPlayerEntity>> playersByChunkPos = new Long2ObjectOpenHashMap<>();
-    private final Long2ObjectOpenHashMap<SortedArraySet<ChunkTicket<?>>> ticketsByPosition = new Long2ObjectOpenHashMap<>();
+    final Long2ObjectMap<ObjectSet<ServerPlayerEntity>> playersByChunkPos = new Long2ObjectOpenHashMap<>();
+    final Long2ObjectOpenHashMap<SortedArraySet<ChunkTicket<?>>> ticketsByPosition = new Long2ObjectOpenHashMap<>();
     private final ChunkTicketManager.TicketDistanceLevelPropagator distanceFromTicketTracker = new ChunkTicketManager.TicketDistanceLevelPropagator();
     private final ChunkTicketManager.DistanceFromNearestPlayerTracker distanceFromNearestPlayerTracker = new ChunkTicketManager.DistanceFromNearestPlayerTracker(
         8
     );
     private final ChunkTicketManager.NearbyChunkTicketUpdater nearbyChunkTicketUpdater = new ChunkTicketManager.NearbyChunkTicketUpdater(33);
-    private final Set<ChunkHolder> chunkHolders = Sets.newHashSet();
-    private final ChunkTaskPrioritySystem levelUpdateListener;
-    private final MessageListener<ChunkTaskPrioritySystem.Task<Runnable>> playerTicketThrottler;
-    private final MessageListener<ChunkTaskPrioritySystem.UnblockingMessage> playerTicketThrottlerUnblocker;
-    private final LongSet chunkPositions = new LongOpenHashSet();
-    private final Executor mainThreadExecutor;
+    final Set<ChunkHolder> chunkHolders = Sets.newHashSet();
+    final ChunkTaskPrioritySystem levelUpdateListener;
+    final MessageListener<ChunkTaskPrioritySystem.Task<Runnable>> playerTicketThrottler;
+    final MessageListener<ChunkTaskPrioritySystem.UnblockingMessage> playerTicketThrottlerUnblocker;
+    final LongSet chunkPositions = new LongOpenHashSet();
+    final Executor mainThreadExecutor;
     private long age;
 
     protected ChunkTicketManager(Executor workerExecutor, Executor mainThreadExecutor) {
@@ -132,7 +132,7 @@ public abstract class ChunkTicketManager {
         return bl;
     }
 
-    private void addTicket(long position, ChunkTicket<?> ticket) {
+    void addTicket(long position, ChunkTicket<?> ticket) {
         SortedArraySet<ChunkTicket<?>> sortedArraySet = this.getTicketSet(position);
         int i = getLevel(sortedArraySet);
         ChunkTicket<?> chunkTicket = sortedArraySet.addAndGet(ticket);
@@ -142,7 +142,7 @@ public abstract class ChunkTicketManager {
         }
     }
 
-    private void removeTicket(long pos, ChunkTicket<?> ticket) {
+    void removeTicket(long pos, ChunkTicket<?> ticket) {
         SortedArraySet<ChunkTicket<?>> sortedArraySet = this.getTicketSet(pos);
         if (sortedArraySet.remove(ticket)) {
         }
@@ -240,7 +240,7 @@ public abstract class ChunkTicketManager {
 
                 for (ChunkTicket<?> chunkTicket : entry.getValue()) {
                     fileOutputStream.write(
-                        ("" + chunkPos.x + "\t" + chunkPos.z + "\t" + chunkTicket.getType() + "\t" + chunkTicket.getLevel() + "\t\n")
+                        (chunkPos.x + "\t" + chunkPos.z + "\t" + chunkTicket.getType() + "\t" + chunkTicket.getLevel() + "\t\n")
                             .getBytes(StandardCharsets.UTF_8)
                     );
                 }
@@ -299,7 +299,7 @@ public abstract class ChunkTicketManager {
                 for (it.unimi.dsi.fastutil.longs.Long2ByteMap.Entry entry : this.distanceFromNearestPlayer.long2ByteEntrySet()) {
                     ChunkPos chunkPos = new ChunkPos(entry.getLongKey());
                     String string2 = Byte.toString(entry.getByteValue());
-                    fileOutputStream.write(("" + chunkPos.x + "\t" + chunkPos.z + "\t" + string2 + "\n").getBytes(StandardCharsets.UTF_8));
+                    fileOutputStream.write((chunkPos.x + "\t" + chunkPos.z + "\t" + string2 + "\n").getBytes(StandardCharsets.UTF_8));
                 }
             } catch (IOException iOException) {
                 ChunkTicketManager.LOGGER.error(iOException);

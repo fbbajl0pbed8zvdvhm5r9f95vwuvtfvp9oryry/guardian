@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.platform.TextureUtil;
 import java.io.IOException;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -87,7 +86,7 @@ public class TrueTypeFontLoader implements FontLoader {
             LOGGER.debug("Loading font {}", this.filename);
             sTBTTFontinfo = STBTTFontinfo.malloc();
             byteBuffer = TextureUtil.readResource(resource.getInputStream());
-            ((Buffer)byteBuffer).flip();
+            byteBuffer.flip();
             LOGGER.debug("Reading font {}", this.filename);
             if (!STBTruetype.stbtt_InitFont(sTBTTFontinfo, byteBuffer)) {
                 throw new IOException("Invalid ttf");

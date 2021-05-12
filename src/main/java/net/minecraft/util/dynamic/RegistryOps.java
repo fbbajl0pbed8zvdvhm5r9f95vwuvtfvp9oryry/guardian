@@ -41,8 +41,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class RegistryOps<T> extends ForwardingDynamicOps<T> {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final String field_33379 = ".json";
+    static final Logger LOGGER = LogManager.getLogger();
+    private static final String JSON_FILE_EXTENSION = ".json";
     private final RegistryOps.EntryLoader entryLoader;
     private final DynamicRegistryManager registryManager;
     private final Map<RegistryKey<? extends Registry<?>>, RegistryOps.ValueHolder<?>> valueHolders;
@@ -69,14 +69,14 @@ public class RegistryOps<T> extends ForwardingDynamicOps<T> {
     private RegistryOps(
         DynamicOps<T> delegate,
         RegistryOps.EntryLoader entryLoader,
-        DynamicRegistryManager dynamicRegistryManager,
+        DynamicRegistryManager registryManager,
         IdentityHashMap<RegistryKey<? extends Registry<?>>, RegistryOps.ValueHolder<?>> valueHolders
     ) {
         super(delegate);
         this.entryLoader = entryLoader;
-        this.registryManager = dynamicRegistryManager;
+        this.registryManager = registryManager;
         this.valueHolders = valueHolders;
-        this.entryOps = delegate == JsonOps.INSTANCE ? this : new RegistryOps<>(JsonOps.INSTANCE, entryLoader, dynamicRegistryManager, valueHolders);
+        this.entryOps = delegate == JsonOps.INSTANCE ? this : new RegistryOps<>(JsonOps.INSTANCE, entryLoader, registryManager, valueHolders);
     }
 
     /**
@@ -271,10 +271,7 @@ public class RegistryOps<T> extends ForwardingDynamicOps<T> {
     }
 
     static final class ValueHolder<E> {
-        private final Map<RegistryKey<E>, DataResult<Supplier<E>>> values = Maps.newIdentityHashMap();
-
-        private ValueHolder() {
-        }
+        final Map<RegistryKey<E>, DataResult<Supplier<E>>> values = Maps.newIdentityHashMap();
     }
 }
 

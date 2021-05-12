@@ -32,7 +32,7 @@ public abstract class AbstractCriterionConditions implements CriterionConditions
 
     @Override
     public String toString() {
-        return "AbstractCriterionInstance{criterion=" + this.id + '}';
+        return "AbstractCriterionInstance{criterion=" + this.id + "}";
     }
 }
 

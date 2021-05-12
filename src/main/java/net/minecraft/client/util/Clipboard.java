@@ -1,7 +1,6 @@
 package net.minecraft.client.util;
 
 import com.google.common.base.Charsets;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -30,10 +29,10 @@ public class Clipboard {
     }
 
     private static void setClipboard(long l, ByteBuffer byteBuffer, byte[] bs) {
-        ((Buffer)byteBuffer).clear();
+        byteBuffer.clear();
         byteBuffer.put(bs);
         byteBuffer.put((byte)0);
-        ((Buffer)byteBuffer).flip();
+        byteBuffer.flip();
         GLFW.glfwSetClipboardString(l, byteBuffer);
     }
 

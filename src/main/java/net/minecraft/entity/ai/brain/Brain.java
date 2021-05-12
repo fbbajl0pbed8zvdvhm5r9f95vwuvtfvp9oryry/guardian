@@ -37,7 +37,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Brain<E extends LivingEntity> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private final Supplier<Codec<Brain<E>>> codecSupplier;
     private static final int ACTIVITY_REFRESH_COOLDOWN = 20;
     private final Map<MemoryModuleType<?>, Optional<? extends Memory<?>>> memories = Maps.newHashMap();
@@ -150,7 +150,7 @@ public class Brain<E extends LivingEntity> {
         return this.codecSupplier.get().encodeStart(ops, this);
     }
 
-    private Stream<Brain.MemoryEntry<?>> streamMemories() {
+    Stream<Brain.MemoryEntry<?>> streamMemories() {
         return this.memories.entrySet().stream().map(entry -> Brain.MemoryEntry.of(entry.getKey(), entry.getValue()));
     }
 
@@ -174,7 +174,7 @@ public class Brain<E extends LivingEntity> {
         this.setMemory(type, value.map(Memory::permanent));
     }
 
-    private <U> void setMemory(MemoryModuleType<U> type, Optional<? extends Memory<?>> memory) {
+    <U> void setMemory(MemoryModuleType<U> type, Optional<? extends Memory<?>> memory) {
         if (this.memories.containsKey(type)) {
             if (memory.isPresent() && this.isEmptyCollection(memory.get().getValue())) {
                 this.forget(type);
@@ -469,16 +469,16 @@ public class Brain<E extends LivingEntity> {
         private final MemoryModuleType<U> type;
         private final Optional<? extends Memory<U>> data;
 
-        private static <U> Brain.MemoryEntry<U> of(MemoryModuleType<U> type, Optional<? extends Memory<?>> data) {
+        static <U> Brain.MemoryEntry<U> of(MemoryModuleType<U> type, Optional<? extends Memory<?>> data) {
             return new Brain.MemoryEntry<>(type, (Optional<? extends Memory<U>>)data);
         }
 
-        private MemoryEntry(MemoryModuleType<U> type, Optional<? extends Memory<U>> data) {
-            this.type = type;
-            this.data = data;
+        MemoryEntry(MemoryModuleType<U> memoryModuleType, Optional<? extends Memory<U>> optional) {
+            this.type = memoryModuleType;
+            this.data = optional;
         }
 
-        private void apply(Brain<?> brain) {
+        void apply(Brain<?> brain) {
             brain.setMemory(this.type, this.data);
         }
 
@@ -501,10 +501,10 @@ public class Brain<E extends LivingEntity> {
         private final Collection<? extends SensorType<? extends Sensor<? super E>>> sensors;
         private final Codec<Brain<E>> codec;
 
-        private Profile(Collection<? extends MemoryModuleType<?>> memoryModules, Collection<? extends SensorType<? extends Sensor<? super E>>> sensors) {
-            this.memoryModules = memoryModules;
-            this.sensors = sensors;
-            this.codec = Brain.createBrainCodec(memoryModules, sensors);
+        Profile(Collection<? extends MemoryModuleType<?>> collection, Collection<? extends SensorType<? extends Sensor<? super E>>> collection2) {
+            this.memoryModules = collection;
+            this.sensors = collection2;
+            this.codec = Brain.createBrainCodec(collection, collection2);
         }
 
         public Brain<E> deserialize(Dynamic<?> data) {

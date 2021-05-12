@@ -62,16 +62,16 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidget.Entry> {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final DateFormat DATE_FORMAT = new SimpleDateFormat();
-    private static final Identifier UNKNOWN_SERVER_LOCATION = new Identifier("textures/misc/unknown_server.png");
-    private static final Identifier WORLD_SELECTION_LOCATION = new Identifier("textures/gui/world_selection.png");
-    private static final Text FROM_NEWER_VERSION_FIRST_LINE = new TranslatableText("selectWorld.tooltip.fromNewerVersion1").formatted(Formatting.RED);
-    private static final Text FROM_NEWER_VERSION_SECOND_LINE = new TranslatableText("selectWorld.tooltip.fromNewerVersion2").formatted(Formatting.RED);
-    private static final Text SNAPSHOT_FIRST_LINE = new TranslatableText("selectWorld.tooltip.snapshot1").formatted(Formatting.GOLD);
-    private static final Text SNAPSHOT_SECOND_LINE = new TranslatableText("selectWorld.tooltip.snapshot2").formatted(Formatting.GOLD);
-    private static final Text LOCKED_TEXT = new TranslatableText("selectWorld.locked").formatted(Formatting.RED);
-    private static final Text PRE_WORLDHEIGHT_TEXT = new TranslatableText("selectWorld.pre_worldheight").formatted(Formatting.RED);
+    static final Logger LOGGER = LogManager.getLogger();
+    static final DateFormat DATE_FORMAT = new SimpleDateFormat();
+    static final Identifier UNKNOWN_SERVER_LOCATION = new Identifier("textures/misc/unknown_server.png");
+    static final Identifier WORLD_SELECTION_LOCATION = new Identifier("textures/gui/world_selection.png");
+    static final Text FROM_NEWER_VERSION_FIRST_LINE = new TranslatableText("selectWorld.tooltip.fromNewerVersion1").formatted(Formatting.RED);
+    static final Text FROM_NEWER_VERSION_SECOND_LINE = new TranslatableText("selectWorld.tooltip.fromNewerVersion2").formatted(Formatting.RED);
+    static final Text SNAPSHOT_FIRST_LINE = new TranslatableText("selectWorld.tooltip.snapshot1").formatted(Formatting.GOLD);
+    static final Text SNAPSHOT_SECOND_LINE = new TranslatableText("selectWorld.tooltip.snapshot2").formatted(Formatting.GOLD);
+    static final Text LOCKED_TEXT = new TranslatableText("selectWorld.locked").formatted(Formatting.RED);
+    static final Text PRE_WORLDHEIGHT_TEXT = new TranslatableText("selectWorld.pre_worldheight").formatted(Formatting.RED);
     private final SelectWorldScreen parent;
     @Nullable
     private List<LevelSummary> levels;
@@ -193,7 +193,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         private static final int field_32442 = 32;
         private final MinecraftClient client;
         private final SelectWorldScreen screen;
-        private final LevelSummary level;
+        final LevelSummary level;
         private final Identifier iconLocation;
         private File iconFile;
         @Nullable
@@ -364,14 +364,14 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             }
         }
 
-        public void delete() {
+        public void deleteIfConfirmed() {
             this.client
                 .openScreen(
                     new ConfirmScreen(
-                        bl -> {
-                            if (bl) {
+                        confirmed -> {
+                            if (confirmed) {
                                 this.client.openScreen(new ProgressScreen(true));
-                                this.method_33685();
+                                this.delete();
                             }
 
                             this.client.openScreen(this.screen);
@@ -384,7 +384,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                 );
         }
 
-        public void method_33685() {
+        public void delete() {
             LevelStorage levelStorage = this.client.getLevelStorage();
             String string = this.level.getName();
 

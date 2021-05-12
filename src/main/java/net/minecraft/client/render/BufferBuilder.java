@@ -6,7 +6,6 @@ import com.google.common.primitives.Floats;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.ints.IntArrays;
 import it.unimi.dsi.fastutil.ints.IntConsumer;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.util.List;
@@ -59,9 +58,9 @@ public class BufferBuilder extends FixedColorVertexConsumer implements BufferVer
             int j = i + roundBufferSize(size);
             LOGGER.debug("Needed to grow BufferBuilder buffer: Old size {} bytes, new size {} bytes.", i, j);
             ByteBuffer byteBuffer = GlAllocationUtils.allocateByteBuffer(j);
-            ((Buffer)this.buffer).position(0);
+            this.buffer.position(0);
             byteBuffer.put(this.buffer);
-            ((Buffer)byteBuffer).rewind();
+            byteBuffer.rewind();
             this.buffer = byteBuffer;
         }
     }
@@ -98,7 +97,7 @@ public class BufferBuilder extends FixedColorVertexConsumer implements BufferVer
     }
 
     public void restoreState(BufferBuilder.State state) {
-        ((Buffer)this.buffer).clear();
+        this.buffer.clear();
         this.drawMode = state.drawMode;
         this.vertexCount = state.vertexCount;
         this.elementOffset = this.buildStart;
@@ -119,7 +118,7 @@ public class BufferBuilder extends FixedColorVertexConsumer implements BufferVer
         this.setFormat(format);
         this.currentElement = format.getElements().get(0);
         this.currentElementId = 0;
-        ((Buffer)this.buffer).clear();
+        this.buffer.clear();
     }
 
     private void setFormat(VertexFormat format) {
@@ -181,7 +180,7 @@ public class BufferBuilder extends FixedColorVertexConsumer implements BufferVer
 
         IntArrays.mergeSort(is, (i, jx) -> Floats.compare(fs[jx], fs[i]));
         IntConsumer intConsumer = this.createConsumer(elementFormat);
-        ((Buffer)this.buffer).position(this.elementOffset);
+        this.buffer.position(this.elementOffset);
 
         for (int j : is) {
             intConsumer.accept(j * this.drawMode.size + 0);
@@ -250,9 +249,9 @@ public class BufferBuilder extends FixedColorVertexConsumer implements BufferVer
         this.grow();
         if (this.drawMode == VertexFormat.DrawMode.LINES || this.drawMode == VertexFormat.DrawMode.LINE_STRIP) {
             int i = this.format.getVertexSize();
-            ((Buffer)this.buffer).position(this.elementOffset);
+            this.buffer.position(this.elementOffset);
             ByteBuffer byteBuffer = this.buffer.duplicate();
-            ((Buffer)byteBuffer).position(this.elementOffset - i).limit(this.elementOffset);
+            byteBuffer.position(this.elementOffset - i).limit(this.elementOffset);
             this.buffer.put(byteBuffer);
             this.elementOffset += i;
             this.vertexCount++;
@@ -339,15 +338,15 @@ public class BufferBuilder extends FixedColorVertexConsumer implements BufferVer
 
     public Pair<BufferBuilder.DrawArrayParameters, ByteBuffer> popData() {
         BufferBuilder.DrawArrayParameters drawArrayParameters = this.parameters.get(this.lastParameterIndex++);
-        ((Buffer)this.buffer).position(this.nextDrawStart);
+        this.buffer.position(this.nextDrawStart);
         this.nextDrawStart = this.nextDrawStart + MathHelper.roundUpToMultiple(drawArrayParameters.getDrawStart(), 4);
-        ((Buffer)this.buffer).limit(this.nextDrawStart);
+        this.buffer.limit(this.nextDrawStart);
         if (this.lastParameterIndex == this.parameters.size() && this.vertexCount == 0) {
             this.clear();
         }
 
         ByteBuffer byteBuffer = this.buffer.slice();
-        ((Buffer)this.buffer).clear();
+        this.buffer.clear();
         return Pair.of(drawArrayParameters, byteBuffer);
     }
 
@@ -390,22 +389,14 @@ public class BufferBuilder extends FixedColorVertexConsumer implements BufferVer
         private final boolean cameraOffset;
         private final boolean textured;
 
-        private DrawArrayParameters(
-            VertexFormat vertexFormat,
-            int count,
-            int vertexCount,
-            VertexFormat.DrawMode drawMode,
-            VertexFormat.IntType elementFormat,
-            boolean cameraOffset,
-            boolean textured
-        ) {
+        DrawArrayParameters(VertexFormat vertexFormat, int i, int j, VertexFormat.DrawMode drawMode, VertexFormat.IntType intType, boolean bl, boolean bl2) {
             this.vertexFormat = vertexFormat;
-            this.count = count;
-            this.vertexCount = vertexCount;
+            this.count = i;
+            this.vertexCount = j;
             this.mode = drawMode;
-            this.elementFormat = elementFormat;
-            this.cameraOffset = cameraOffset;
-            this.textured = textured;
+            this.elementFormat = intType;
+            this.cameraOffset = bl;
+            this.textured = bl2;
         }
 
         public VertexFormat getVertexFormat() {
@@ -451,21 +442,21 @@ public class BufferBuilder extends FixedColorVertexConsumer implements BufferVer
 
     @Environment(EnvType.CLIENT)
     public static class State {
-        private final VertexFormat.DrawMode drawMode;
-        private final int vertexCount;
+        final VertexFormat.DrawMode drawMode;
+        final int vertexCount;
         @Nullable
-        private final Vec3f[] currentParameters;
-        private final float cameraX;
-        private final float cameraY;
-        private final float cameraZ;
+        final Vec3f[] currentParameters;
+        final float cameraX;
+        final float cameraY;
+        final float cameraZ;
 
-        private State(VertexFormat.DrawMode drawMode, int vertexCount, @Nullable Vec3f[] currentParameters, float cameraX, float cameraY, float cameraZ) {
+        State(VertexFormat.DrawMode drawMode, int i, @Nullable Vec3f[] vec3fs, float f, float g, float h) {
             this.drawMode = drawMode;
-            this.vertexCount = vertexCount;
-            this.currentParameters = currentParameters;
-            this.cameraX = cameraX;
-            this.cameraY = cameraY;
-            this.cameraZ = cameraZ;
+            this.vertexCount = i;
+            this.currentParameters = vec3fs;
+            this.cameraX = f;
+            this.cameraY = g;
+            this.cameraZ = h;
         }
     }
 }

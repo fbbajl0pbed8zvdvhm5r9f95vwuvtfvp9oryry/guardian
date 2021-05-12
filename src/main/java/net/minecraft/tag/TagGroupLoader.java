@@ -131,9 +131,7 @@ public class TagGroupLoader<T> {
                                 collection.stream().map(Objects::toString).collect(Collectors.joining(","))
                             )
                         )
-                        .ifRight(tag -> {
-                            Tag var10000 = map.put(identifierx, (Tag<T>)tag);
-                        })
+                        .ifRight(tag -> map.put(identifierx, (Tag<T>)tag))
                 )
             );
         return TagGroup.create(map);

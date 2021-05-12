@@ -34,12 +34,7 @@ public class UpdateAttackTargetTask<E extends MobEntity> extends Task<E> {
         }
 
         Optional<? extends LivingEntity> optional = this.targetGetter.apply(mobEntity);
-        if (!optional.isPresent()) {
-            return false;
-        }
-
-        LivingEntity livingEntity = optional.get();
-        return livingEntity.isAlive() && livingEntity.canTakeDamage();
+        return optional.isPresent() ? optional.get().canTakeDamage() : false;
     }
 
     protected void run(ServerWorld serverWorld, E mobEntity, long l) {

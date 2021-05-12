@@ -182,9 +182,7 @@ public class Camera {
 
         class_4184$class_6355 lvt2 = this.method_36425();
 
-        for (Vec3d vec3d : Arrays.asList(
-            class_4184$class_6355.method_36428(lvt2), lvt2.method_36426(), lvt2.method_36429(), lvt2.method_36430(), lvt2.method_36431()
-        )) {
+        for (Vec3d vec3d : Arrays.asList(lvt2.field_33622, lvt2.method_36426(), lvt2.method_36429(), lvt2.method_36430(), lvt2.method_36431())) {
             Vec3d vec3d2 = this.pos.add(vec3d);
             BlockPos blockPos = new BlockPos(vec3d2);
             FluidState fluidState2 = this.area.getFluidState(blockPos);
@@ -211,7 +209,7 @@ public class Camera {
         return this.verticalPlane;
     }
 
-    public final Vec3f method_35689() {
+    public final Vec3f getDiagonalPlane() {
         return this.diagonalPlane;
     }
 

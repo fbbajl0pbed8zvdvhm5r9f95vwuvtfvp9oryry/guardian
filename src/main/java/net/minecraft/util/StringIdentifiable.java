@@ -23,7 +23,7 @@ public interface StringIdentifiable {
      */
     static <E extends Enum<E> & StringIdentifiable> Codec<E> createCodec(Supplier<E[]> enumValues, Function<? super String, ? extends E> fromString) {
         E[] enums = (E[])enumValues.get();
-        return createCodec(Enum::ordinal, ordinal -> enums[ordinal], fromString);
+        return createCodec(object -> object.ordinal(), ordinal -> enums[ordinal], fromString);
     }
 
     /**

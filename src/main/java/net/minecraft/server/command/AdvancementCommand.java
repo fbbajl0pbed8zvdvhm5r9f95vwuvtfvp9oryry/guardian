@@ -425,8 +425,8 @@ public class AdvancementCommand {
 
         private final String commandPrefix;
 
-        Operation(String name) {
-            this.commandPrefix = "commands.advancement." + name;
+        Operation(String string) {
+            this.commandPrefix = "commands.advancement." + string;
         }
 
         public int processAll(ServerPlayerEntity player, Iterable<Advancement> advancements) {
@@ -457,8 +457,8 @@ public class AdvancementCommand {
         UNTIL(true, false),
         EVERYTHING(true, true);
 
-        private final boolean before;
-        private final boolean after;
+        final boolean before;
+        final boolean after;
 
         Selection(boolean before, boolean after) {
             this.before = before;

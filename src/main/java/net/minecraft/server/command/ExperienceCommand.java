@@ -195,7 +195,7 @@ public class ExperienceCommand {
         public final BiConsumer<ServerPlayerEntity, Integer> adder;
         public final BiPredicate<ServerPlayerEntity, Integer> setter;
         public final String name;
-        private final ToIntFunction<ServerPlayerEntity> getter;
+        final ToIntFunction<ServerPlayerEntity> getter;
 
         Component(
             String name,

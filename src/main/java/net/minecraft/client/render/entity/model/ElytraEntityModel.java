@@ -74,8 +74,7 @@ public class ElytraEntityModel<T extends LivingEntity> extends AnimalModel<T> {
         }
 
         this.leftWing.pivotY = m;
-        if (livingEntity instanceof AbstractClientPlayerEntity) {
-            AbstractClientPlayerEntity abstractClientPlayerEntity = (AbstractClientPlayerEntity)livingEntity;
+        if (livingEntity instanceof AbstractClientPlayerEntity abstractClientPlayerEntity) {
             abstractClientPlayerEntity.elytraPitch = (float)(abstractClientPlayerEntity.elytraPitch + (k - abstractClientPlayerEntity.elytraPitch) * 0.1);
             abstractClientPlayerEntity.elytraYaw = (float)(abstractClientPlayerEntity.elytraYaw + (n - abstractClientPlayerEntity.elytraYaw) * 0.1);
             abstractClientPlayerEntity.elytraRoll = (float)(abstractClientPlayerEntity.elytraRoll + (l - abstractClientPlayerEntity.elytraRoll) * 0.1);

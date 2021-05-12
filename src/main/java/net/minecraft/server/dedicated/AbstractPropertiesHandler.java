@@ -171,10 +171,10 @@ public abstract class AbstractPropertiesHandler<T extends AbstractPropertiesHand
         private final V value;
         private final Function<V, String> stringifier;
 
-        private PropertyAccessor(String key, V value, Function<V, String> stringifier) {
-            this.key = key;
-            this.value = value;
-            this.stringifier = stringifier;
+        PropertyAccessor(String string, V object, Function<V, String> function) {
+            this.key = string;
+            this.value = object;
+            this.stringifier = function;
         }
 
         @Override

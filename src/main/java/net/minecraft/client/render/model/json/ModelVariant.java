@@ -49,24 +49,21 @@ public class ModelVariant implements ModelBakeSettings {
 
     @Override
     public String toString() {
-        return "Variant{modelLocation=" + this.location + ", rotation=" + this.rotation + ", uvLock=" + this.uvLock + ", weight=" + this.weight + '}';
+        return "Variant{modelLocation=" + this.location + ", rotation=" + this.rotation + ", uvLock=" + this.uvLock + ", weight=" + this.weight + "}";
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return !(o instanceof ModelVariant modelVariant)
+                ? false
+                : this.location.equals(modelVariant.location)
+                    && Objects.equals(this.rotation, modelVariant.rotation)
+                    && this.uvLock == modelVariant.uvLock
+                    && this.weight == modelVariant.weight;
         }
-
-        if (!(o instanceof ModelVariant)) {
-            return false;
-        }
-
-        ModelVariant modelVariant = (ModelVariant)o;
-        return this.location.equals(modelVariant.location)
-            && Objects.equals(this.rotation, modelVariant.rotation)
-            && this.uvLock == modelVariant.uvLock
-            && this.weight == modelVariant.weight;
     }
 
     @Override

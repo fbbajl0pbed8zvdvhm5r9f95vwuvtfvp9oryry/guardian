@@ -101,29 +101,16 @@ public class ScoreText extends BaseText implements ParsableText {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return !(o instanceof ScoreText scoreText)
+                ? false
+                : this.name.equals(scoreText.name) && this.objective.equals(scoreText.objective) && super.equals(o);
         }
-
-        if (!(o instanceof ScoreText)) {
-            return false;
-        }
-
-        ScoreText scoreText = (ScoreText)o;
-        return this.name.equals(scoreText.name) && this.objective.equals(scoreText.objective) && super.equals(o);
     }
 
     @Override
     public String toString() {
-        return "ScoreComponent{name='"
-            + this.name
-            + '\''
-            + "objective='"
-            + this.objective
-            + '\''
-            + ", siblings="
-            + this.siblings
-            + ", style="
-            + this.getStyle()
-            + '}';
+        return "ScoreComponent{name='" + this.name + "'objective='" + this.objective + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
     }
 }
 

@@ -226,7 +226,7 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
                     return object;
                 }
             }
-        } catch (RuntimeException | FileNotFoundException var18) {
+        } catch (RuntimeException | FileNotFoundException var7) {
         }
 
         return (T)(metaReader == PackResourceMetadata.READER ? this.metadata : null);

@@ -727,7 +727,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
     @Override
     protected Text getDefaultName() {
         return new TranslatableText(
-            this.getType().getTranslationKey() + '.' + Registry.VILLAGER_PROFESSION.getId(this.getVillagerData().getProfession()).getPath()
+            this.getType().getTranslationKey() + "." + Registry.VILLAGER_PROFESSION.getId(this.getVillagerData().getProfession()).getPath()
         );
     }
 

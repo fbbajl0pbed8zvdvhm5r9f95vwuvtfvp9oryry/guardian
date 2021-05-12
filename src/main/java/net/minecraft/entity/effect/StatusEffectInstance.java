@@ -200,17 +200,14 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return !(o instanceof StatusEffectInstance statusEffectInstance)
+                ? false
+                : this.duration == statusEffectInstance.duration
+                    && this.amplifier == statusEffectInstance.amplifier
+                    && this.ambient == statusEffectInstance.ambient
+                    && this.type.equals(statusEffectInstance.type);
         }
-
-        if (!(o instanceof StatusEffectInstance)) {
-            return false;
-        }
-
-        StatusEffectInstance statusEffectInstance = (StatusEffectInstance)o;
-        return this.duration == statusEffectInstance.duration
-            && this.amplifier == statusEffectInstance.amplifier
-            && this.ambient == statusEffectInstance.ambient
-            && this.type.equals(statusEffectInstance.type);
     }
 
     @Override

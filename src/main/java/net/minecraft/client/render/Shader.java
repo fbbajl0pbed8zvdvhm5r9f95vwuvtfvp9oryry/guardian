@@ -42,7 +42,7 @@ import org.apache.logging.log4j.Logger;
 public class Shader implements GlShader, AutoCloseable {
     private static final String field_32778 = "shaders/core/";
     private static final String field_32779 = "shaders/include/";
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final Uniform DEFAULT_UNIFORM = new Uniform();
     private static final boolean field_32780 = true;
     private static Shader activeShader;

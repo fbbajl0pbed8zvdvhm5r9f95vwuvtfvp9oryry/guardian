@@ -68,9 +68,7 @@ public class VariantsBlockStateSupplier implements BlockStateSupplier {
         }
 
         Map<String, JsonElement> map2 = new TreeMap<>();
-        stream.forEach(pair -> {
-            JsonElement var10000 = map2.put(pair.getFirst().asString(), BlockStateVariant.toJson(pair.getSecond()));
-        });
+        stream.forEach(pair -> map2.put(pair.getFirst().asString(), BlockStateVariant.toJson(pair.getSecond())));
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("variants", Util.make(new JsonObject(), jsonObjectx -> map2.forEach(jsonObjectx::add)));
         return jsonObject;

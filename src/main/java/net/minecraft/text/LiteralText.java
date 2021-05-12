@@ -25,19 +25,14 @@ public class LiteralText extends BaseText {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return !(o instanceof LiteralText literalText) ? false : this.string.equals(literalText.getRawString()) && super.equals(o);
         }
-
-        if (!(o instanceof LiteralText)) {
-            return false;
-        }
-
-        LiteralText literalText = (LiteralText)o;
-        return this.string.equals(literalText.getRawString()) && super.equals(o);
     }
 
     @Override
     public String toString() {
-        return "TextComponent{text='" + this.string + '\'' + ", siblings=" + this.siblings + ", style=" + this.getStyle() + '}';
+        return "TextComponent{text='" + this.string + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
     }
 }
 

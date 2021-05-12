@@ -36,10 +36,7 @@ public class EntityDataObject implements DataCommandObject {
             ArgumentBuilder<ServerCommandSource, ?> argument,
             Function<ArgumentBuilder<ServerCommandSource, ?>, ArgumentBuilder<ServerCommandSource, ?>> argumentAdder
         ) {
-            return argument.then(
-                CommandManager.literal("entity")
-                    .then((ArgumentBuilder<ServerCommandSource, ?>)argumentAdder.apply(CommandManager.argument(string, EntityArgumentType.entity())))
-            );
+            return argument.then(CommandManager.literal("entity").then(argumentAdder.apply(CommandManager.argument(string, EntityArgumentType.entity()))));
         }
     };
     private final Entity entity;

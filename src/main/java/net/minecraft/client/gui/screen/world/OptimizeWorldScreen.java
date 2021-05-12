@@ -127,8 +127,8 @@ public class OptimizeWorldScreen extends Screen {
             }
 
             int o = this.updater.getUpgradedChunkCount() + this.updater.getSkippedChunkCount();
-            drawCenteredString(matrices, this.textRenderer, o + " / " + this.updater.getTotalChunkCount(), this.width / 2, k + 2 * 9 + 2, 10526880);
-            drawCenteredString(
+            drawCenteredText(matrices, this.textRenderer, o + " / " + this.updater.getTotalChunkCount(), this.width / 2, k + 2 * 9 + 2, 10526880);
+            drawCenteredText(
                 matrices, this.textRenderer, MathHelper.floor(this.updater.getProgress() * 100.0F) + "%", this.width / 2, k + (l - k) / 2 - 9 / 2, 10526880
             );
         }

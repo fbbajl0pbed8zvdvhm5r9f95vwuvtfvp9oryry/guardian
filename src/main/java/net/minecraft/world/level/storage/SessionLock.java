@@ -2,7 +2,6 @@ package net.minecraft.world.level.storage;
 
 import com.google.common.base.Charsets;
 import java.io.IOException;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
@@ -87,7 +86,7 @@ public class SessionLock implements AutoCloseable {
         byte[] bs = "☃".getBytes(Charsets.UTF_8);
         SNOWMAN = ByteBuffer.allocateDirect(bs.length);
         SNOWMAN.put(bs);
-        ((Buffer)SNOWMAN).flip();
+        SNOWMAN.flip();
     }
 
     public static class AlreadyLockedException extends IOException {

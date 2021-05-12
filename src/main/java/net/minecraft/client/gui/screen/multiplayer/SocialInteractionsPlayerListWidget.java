@@ -27,8 +27,8 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
     ) {
         super(client, width, height, top, bottom, itemHeight);
         this.parent = parent;
-        this.method_31322(false);
-        this.method_31323(false);
+        this.setRenderBackground(false);
+        this.setRenderHorizontalShadows(false);
     }
 
     @Override
@@ -64,21 +64,14 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
         }
 
         this.filterPlayers();
-        this.players
-            .sort(
-                (socialInteractionsPlayerListEntry, socialInteractionsPlayerListEntry2) -> socialInteractionsPlayerListEntry.getName()
-                    .compareToIgnoreCase(socialInteractionsPlayerListEntry2.getName())
-            );
+        this.players.sort((player1, player2) -> player1.getName().compareToIgnoreCase(player2.getName()));
         this.replaceEntries(this.players);
         this.setScrollAmount(scrollAmount);
     }
 
     private void filterPlayers() {
         if (this.currentSearch != null) {
-            this.players
-                .removeIf(
-                    socialInteractionsPlayerListEntry -> !socialInteractionsPlayerListEntry.getName().toLowerCase(Locale.ROOT).contains(this.currentSearch)
-                );
+            this.players.removeIf(player -> !player.getName().toLowerCase(Locale.ROOT).contains(this.currentSearch));
             this.replaceEntries(this.players);
         }
     }

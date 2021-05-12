@@ -30,7 +30,7 @@ public class BlockPosLookTarget implements LookTarget {
 
     @Override
     public String toString() {
-        return "BlockPosTracker{blockPos=" + this.blockPos + ", centerPosition=" + this.pos + '}';
+        return "BlockPosTracker{blockPos=" + this.blockPos + ", centerPosition=" + this.pos + "}";
     }
 }
 

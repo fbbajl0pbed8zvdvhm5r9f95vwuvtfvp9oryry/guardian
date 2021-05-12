@@ -21,8 +21,8 @@ import net.minecraft.client.gui.screen.SaveLevelScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ScreenTexts;
 import net.minecraft.client.gui.screen.pack.PackScreen;
-import net.minecraft.client.gui.widget.AbstractButtonWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -60,7 +60,7 @@ import org.lwjgl.glfw.GLFW;
 @Environment(EnvType.CLIENT)
 public class CreateWorldScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final String field_32434 = "mcworld-";
+    private static final String TEMP_DIR_PREFIX = "mcworld-";
     private static final Text GAME_MODE_TEXT = new TranslatableText("selectWorld.gameMode");
     private static final Text ENTER_SEED_TEXT = new TranslatableText("selectWorld.enterSeed");
     private static final Text SEED_INFO_TEXT = new TranslatableText("selectWorld.seedInfo");
@@ -69,7 +69,7 @@ public class CreateWorldScreen extends Screen {
     private static final Text ALLOW_COMMANDS_INFO_TEXT = new TranslatableText("selectWorld.allowCommands.info");
     private final Screen parent;
     private TextFieldWidget levelNameField;
-    private String saveDirectoryName;
+    String saveDirectoryName;
     private CreateWorldScreen.Mode currentMode = CreateWorldScreen.Mode.SURVIVAL;
     @Nullable
     private CreateWorldScreen.Mode lastMode;
@@ -184,7 +184,7 @@ public class CreateWorldScreen extends Screen {
                 .values(CreateWorldScreen.Mode.SURVIVAL, CreateWorldScreen.Mode.HARDCORE, CreateWorldScreen.Mode.CREATIVE)
                 .initially(this.currentMode)
                 .narration(
-                    cyclingButtonWidget -> AbstractButtonWidget.getNarrationMessage(cyclingButtonWidget.getMessage())
+                    cyclingButtonWidget -> ClickableWidget.getNarrationMessage(cyclingButtonWidget.getMessage())
                         .append(". ")
                         .append(this.firstGameModeDescriptionLine)
                         .append(" ")
@@ -210,7 +210,7 @@ public class CreateWorldScreen extends Screen {
                     this.cheatsEnabled = boolean_;
                 })
         );
-        this.dataPacksButton = this.addButton(new ButtonWidget(j, 151, 150, 20, new TranslatableText("selectWorld.dataPacks"), button -> this.method_29694()));
+        this.dataPacksButton = this.addButton(new ButtonWidget(j, 151, 150, 20, new TranslatableText("selectWorld.dataPacks"), button -> this.openPackScreen()));
         this.gameRulesButton = this.addButton(
             new ButtonWidget(
                 i,
@@ -439,7 +439,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Override
-    protected <T extends AbstractButtonWidget> T addButton(T button) {
+    protected <T extends ClickableWidget> T addButton(T button) {
         return super.addButton(button);
     }
 
@@ -458,14 +458,14 @@ public class CreateWorldScreen extends Screen {
         return this.dataPackTempDir;
     }
 
-    private void method_29694() {
+    private void openPackScreen() {
         Pair<File, ResourcePackManager> pair = this.method_30296();
         if (pair != null) {
-            this.client.openScreen(new PackScreen(this, pair.getSecond(), this::method_29682, pair.getFirst(), new TranslatableText("dataPack.title")));
+            this.client.openScreen(new PackScreen(this, pair.getSecond(), this::applyDataPacks, pair.getFirst(), new TranslatableText("dataPack.title")));
         }
     }
 
-    private void method_29682(ResourcePackManager resourcePackManager) {
+    private void applyDataPacks(ResourcePackManager resourcePackManager) {
         List<String> list = ImmutableList.copyOf(resourcePackManager.getEnabledNames());
         List<String> list2 = resourcePackManager.getNames().stream().filter(string -> !list.contains(string)).collect(ImmutableList.toImmutableList());
         DataPackSettings dataPackSettings = new DataPackSettings(list, list2);
@@ -492,7 +492,7 @@ public class CreateWorldScreen extends Screen {
                                             new ConfirmScreen(
                                                 bl -> {
                                                     if (bl) {
-                                                        this.method_29694();
+                                                        this.openPackScreen();
                                                     } else {
                                                         this.dataPackSettings = DataPackSettings.SAFE_MODE;
                                                         this.client.openScreen(this);
@@ -622,8 +622,8 @@ public class CreateWorldScreen extends Screen {
         CREATIVE("creative", GameMode.CREATIVE),
         DEBUG("spectator", GameMode.SPECTATOR);
 
-        private final String translationSuffix;
-        private final GameMode defaultGameMode;
+        final String translationSuffix;
+        final GameMode defaultGameMode;
         private final Text text;
 
         Mode(String translationSuffix, GameMode defaultGameMode) {

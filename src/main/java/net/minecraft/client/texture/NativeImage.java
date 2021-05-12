@@ -8,7 +8,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.Channels;
@@ -105,7 +104,7 @@ public final class NativeImage implements AutoCloseable {
 
         try {
             byteBuffer = TextureUtil.readResource(inputStream);
-            ((Buffer)byteBuffer).rewind();
+            byteBuffer.rewind();
             return read(format, byteBuffer);
         } finally {
             MemoryUtil.memFree(byteBuffer);
@@ -623,7 +622,7 @@ public final class NativeImage implements AutoCloseable {
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = memoryStack.malloc(bs.length);
             byteBuffer.put(bs);
-            ((Buffer)byteBuffer).rewind();
+            byteBuffer.rewind();
             return read(byteBuffer);
         }
     }
@@ -658,7 +657,7 @@ public final class NativeImage implements AutoCloseable {
         LUMINANCE_ALPHA(2, 33319, false, false, false, true, true, 255, 255, 255, 0, 8, true),
         LUMINANCE(1, 6403, false, false, false, true, false, 0, 0, 0, 0, 255, true);
 
-        private final int channelCount;
+        final int channelCount;
         private final int pixelDataFormat;
         private final boolean hasRed;
         private final boolean hasGreen;
@@ -796,7 +795,7 @@ public final class NativeImage implements AutoCloseable {
             return this.writeable;
         }
 
-        private static NativeImage.Format getFormat(int glFormat) {
+        static NativeImage.Format getFormat(int glFormat) {
             switch (glFormat) {
                 case 1:
                     return LUMINANCE;
@@ -835,8 +834,8 @@ public final class NativeImage implements AutoCloseable {
         @Nullable
         private IOException exception;
 
-        private WriteCallback(WritableByteChannel channel) {
-            this.channel = channel;
+        WriteCallback(WritableByteChannel writableByteChannel) {
+            this.channel = writableByteChannel;
         }
 
         @Override

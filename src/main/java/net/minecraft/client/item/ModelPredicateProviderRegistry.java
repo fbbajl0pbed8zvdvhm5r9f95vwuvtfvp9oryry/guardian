@@ -110,28 +110,28 @@ public class ModelPredicateProviderRegistry {
             private long lastTick;
 
             @Override
-            public float call(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed) {
+            public float call(ItemStack stack, @Nullable ClientWorld worldx, @Nullable LivingEntity entity, int seed) {
                 Entity entity2 = entity != null ? entity : stack.getHolder();
                 if (entity2 == null) {
                     return 0.0F;
                 }
 
-                if (world == null && entity2.world instanceof ClientWorld) {
-                    world = (ClientWorld)entity2.world;
+                if (worldx == null && entity2.world instanceof ClientWorld worldx) {
+                    ;
                 }
 
-                if (world == null) {
+                if (worldx == null) {
                     return 0.0F;
                 }
 
                 double d;
-                if (world.getDimension().isNatural()) {
-                    d = world.getSkyAngle(1.0F);
+                if (worldx.getDimension().isNatural()) {
+                    d = worldx.getSkyAngle(1.0F);
                 } else {
                     d = Math.random();
                 }
 
-                d = this.getTime(world, d);
+                d = this.getTime(worldx, d);
                 return (float)d;
             }
 
@@ -156,18 +156,18 @@ public class ModelPredicateProviderRegistry {
                 private final ModelPredicateProviderRegistry.AngleInterpolator speed = new ModelPredicateProviderRegistry.AngleInterpolator();
 
                 @Override
-                public float call(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed) {
+                public float call(ItemStack stack, @Nullable ClientWorld worldx, @Nullable LivingEntity entity, int seed) {
                     Entity entity2 = entity != null ? entity : stack.getHolder();
                     if (entity2 == null) {
                         return 0.0F;
                     }
 
-                    if (world == null && entity2.world instanceof ClientWorld) {
-                        world = (ClientWorld)entity2.world;
+                    if (worldx == null && entity2.world instanceof ClientWorld worldx) {
+                        ;
                     }
 
-                    BlockPos blockPos = CompassItem.hasLodestone(stack) ? this.getLodestonePos(world, stack.getOrCreateTag()) : this.getSpawnPos(world);
-                    long l = world.getTime();
+                    BlockPos blockPos = CompassItem.hasLodestone(stack) ? this.getLodestonePos(worldx, stack.getOrCreateTag()) : this.getSpawnPos(worldx);
+                    long l = worldx.getTime();
                     if (blockPos != null
                         && !(entity2.getPos().squaredDistanceTo(blockPos.getX() + 0.5, entity2.getPos().getY(), blockPos.getZ() + 0.5) < 1.0E-5F)) {
                         boolean bl = entity instanceof PlayerEntity && ((PlayerEntity)entity).isMainPlayer();
@@ -321,18 +321,15 @@ public class ModelPredicateProviderRegistry {
 
     @Environment(EnvType.CLIENT)
     static class AngleInterpolator {
-        private double value;
+        double value;
         private double speed;
         private long lastUpdateTime;
 
-        private AngleInterpolator() {
-        }
-
-        private boolean shouldUpdate(long time) {
+        boolean shouldUpdate(long time) {
             return this.lastUpdateTime != time;
         }
 
-        private void update(long time, double d) {
+        void update(long time, double d) {
             this.lastUpdateTime = time;
             double e = d - this.value;
             e = MathHelper.floorMod(e + 0.5, 1.0) - 0.5;

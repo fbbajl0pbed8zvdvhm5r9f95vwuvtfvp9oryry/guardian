@@ -97,9 +97,8 @@ public class GlDebug {
         class_1008$class_6359 lvt10;
         synchronized (field_33670) {
             lvt10 = field_33671;
-            if (lvt10 != null && class_1008$class_6359.method_36483(lvt10, source, type, id, severity, string)) {
-                class_1008$class_6359 var12 = lvt10;
-                class_1008$class_6359.method_36482(var12, class_1008$class_6359.method_36481(var12) + 1);
+            if (lvt10 != null && lvt10.method_36480(source, type, id, severity, string)) {
+                lvt10.field_33678++;
             } else {
                 lvt10 = new class_1008$class_6359(source, type, id, severity, string);
                 field_33670.add(lvt10);
@@ -115,7 +114,7 @@ public class GlDebug {
             List<String> list = Lists.newArrayListWithCapacity(field_33670.size());
 
             for (class_1008$class_6359 lvt3 : field_33670) {
-                list.add(lvt3 + " x " + class_1008$class_6359.method_36481(lvt3));
+                list.add(lvt3 + " x " + lvt3.field_33678);
             }
 
             return list;

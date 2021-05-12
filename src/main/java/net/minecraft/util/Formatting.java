@@ -49,7 +49,7 @@ public enum Formatting {
         return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
     }
 
-    Formatting(String name, char code, int colorIndex, Integer colorValue) {
+    Formatting(String name, char code, int colorIndex, @Nullable Integer colorValue) {
         this(name, code, false, colorIndex, colorValue);
     }
 
@@ -57,7 +57,7 @@ public enum Formatting {
         this(name, code, modifier, -1, null);
     }
 
-    Formatting(String name, char code, boolean modifier, int colorIndex, Integer colorValue) {
+    Formatting(String name, char code, boolean modifier, int colorIndex, @Nullable Integer colorValue) {
         this.name = name;
         this.code = code;
         this.modifier = modifier;

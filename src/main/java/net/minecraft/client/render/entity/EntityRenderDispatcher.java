@@ -278,11 +278,8 @@ public class EntityRenderDispatcher implements SynchronousResourceReloader {
         MatrixStack matrices, VertexConsumerProvider vertexConsumers, Entity entity, float opacity, float tickDelta, WorldView world, float radius
     ) {
         float f = radius;
-        if (entity instanceof MobEntity) {
-            MobEntity mobEntity = (MobEntity)entity;
-            if (mobEntity.isBaby()) {
-                f *= 0.5F;
-            }
+        if (entity instanceof MobEntity mobEntity && mobEntity.isBaby()) {
+            f *= 0.5F;
         }
 
         double d = MathHelper.lerp(tickDelta, entity.lastRenderX, entity.getX());

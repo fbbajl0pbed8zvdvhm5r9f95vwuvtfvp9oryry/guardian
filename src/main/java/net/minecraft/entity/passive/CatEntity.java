@@ -363,14 +363,9 @@ public class CatEntity extends TameableEntity {
     public boolean canBreedWith(AnimalEntity other) {
         if (!this.isTamed()) {
             return false;
+        } else {
+            return !(other instanceof CatEntity catEntity) ? false : catEntity.isTamed() && super.canBreedWith(other);
         }
-
-        if (!(other instanceof CatEntity)) {
-            return false;
-        }
-
-        CatEntity catEntity = (CatEntity)other;
-        return catEntity.isTamed() && super.canBreedWith(other);
     }
 
     @Nullable

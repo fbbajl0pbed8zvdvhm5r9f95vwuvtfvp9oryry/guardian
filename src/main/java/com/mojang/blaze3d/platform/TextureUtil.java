@@ -5,7 +5,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.Channels;
@@ -82,8 +81,7 @@ public class TextureUtil {
 
     public static ByteBuffer readResource(InputStream inputStream) throws IOException {
         ByteBuffer byteBuffer;
-        if (inputStream instanceof FileInputStream) {
-            FileInputStream fileInputStream = (FileInputStream)inputStream;
+        if (inputStream instanceof FileInputStream fileInputStream) {
             FileChannel fileChannel = fileInputStream.getChannel();
             byteBuffer = MemoryUtil.memAlloc((int)fileChannel.size() + 1);
 
@@ -111,7 +109,7 @@ public class TextureUtil {
         try {
             byteBuffer = readResource(inputStream);
             int i = byteBuffer.position();
-            ((Buffer)byteBuffer).rewind();
+            byteBuffer.rewind();
             return MemoryUtil.memASCII(byteBuffer, i);
         } catch (IOException var7) {
         } finally {

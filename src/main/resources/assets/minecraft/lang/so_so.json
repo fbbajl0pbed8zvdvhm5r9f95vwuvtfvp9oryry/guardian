@@ -887,6 +887,7 @@
   "command.context.here": "<--[HERE]",
   "command.context.parse_error": "%s xagaaga%s:%s",
   "command.unknown.command": "Amarka aan la aqoon ama aan dhammaystirnayn, hoos ka fiiri khaladka\n",
+  "commands.attribute.failed.modifier_already_present": "Modifier hore loo bandhigaa on eedeeyay for cidda",
   "commands.attribute.failed.no_attribute": "Ciddu%s ma laha sifo%s",
   "commands.attribute.failed.no_modifier": "Ku sifo%s dhismeedka%s ma laha wax beddel ah%s",
   "commands.data.get.multiple": "Dooddan waxay aqbashaa qiimaha keliya ee NBT",

@@ -107,7 +107,7 @@ public class Codecs {
 
         @Override
         public String toString() {
-            return "XorCodec[" + this.first + ", " + this.second + ']';
+            return "XorCodec[" + this.first + ", " + this.second + "]";
         }
     }
 }

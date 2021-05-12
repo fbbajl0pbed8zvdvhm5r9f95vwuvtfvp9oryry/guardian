@@ -4,7 +4,6 @@ import java.io.EOFException;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.Channels;
@@ -64,7 +63,7 @@ public class PngFile {
         private int bufferPosition;
         private int readPosition;
 
-        private ChannelReader(ReadableByteChannel readableByteChannel) {
+        ChannelReader(ReadableByteChannel readableByteChannel) {
             this.channel = readableByteChannel;
         }
 
@@ -76,7 +75,7 @@ public class PngFile {
                 this.buffer = MemoryUtil.memAddress(byteBuffer);
             }
 
-            ((Buffer)byteBuffer).position(this.bufferPosition);
+            byteBuffer.position(this.bufferPosition);
 
             while (size + this.readPosition > this.bufferPosition) {
                 try {
@@ -129,9 +128,6 @@ public class PngFile {
     abstract static class Reader implements AutoCloseable {
         protected boolean errored;
 
-        private Reader() {
-        }
-
         int read(long user, long data, int size) {
             try {
                 return this.read(data, size);
@@ -165,8 +161,8 @@ public class PngFile {
     static class SeekableChannelReader extends PngFile.Reader {
         private final SeekableByteChannel channel;
 
-        private SeekableChannelReader(SeekableByteChannel channel) {
-            this.channel = channel;
+        SeekableChannelReader(SeekableByteChannel seekableByteChannel) {
+            this.channel = seekableByteChannel;
         }
 
         @Override

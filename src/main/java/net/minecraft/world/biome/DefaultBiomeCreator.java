@@ -35,7 +35,7 @@ public class DefaultBiomeCreator {
         if (spruce) {
             DefaultBiomeFeatures.addBatsAndMonsters(builder);
         } else {
-            DefaultBiomeFeatures.addBats(builder);
+            DefaultBiomeFeatures.addCaveMobs(builder);
             DefaultBiomeFeatures.addMonsters(builder, 100, 25, 100);
         }
 
@@ -48,7 +48,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addDungeons(builder2);
         DefaultBiomeFeatures.addMossyRocks(builder2);
         DefaultBiomeFeatures.addLargeFerns(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
         builder2.feature(GenerationStep.Feature.VEGETAL_DECORATION, spruce ? ConfiguredFeatures.TREES_GIANT_SPRUCE : ConfiguredFeatures.TREES_GIANT);
@@ -92,7 +92,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
         DefaultBiomeFeatures.addForestFlowers(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
         if (tallTrees) {
@@ -197,7 +197,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
         if (bamboo) {
@@ -255,7 +255,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
         if (extraTrees) {
@@ -316,7 +316,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addDesertLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
         DefaultBiomeFeatures.addDefaultFlowers(builder2);
@@ -371,7 +371,7 @@ public class DefaultBiomeCreator {
             builder2.feature(GenerationStep.Feature.VEGETAL_DECORATION, ConfiguredFeatures.PATCH_SUNFLOWER);
         }
 
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
         DefaultBiomeFeatures.addPlainsFeatures(builder2);
@@ -470,7 +470,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
         DefaultBiomeFeatures.addMushroomFieldsFeatures(builder2);
@@ -518,7 +518,7 @@ public class DefaultBiomeCreator {
             DefaultBiomeFeatures.addSavannaTallGrass(builder);
         }
 
-        DefaultBiomeFeatures.method_36453(builder);
+        DefaultBiomeFeatures.addMineables(builder);
         DefaultBiomeFeatures.addDefaultOres(builder);
         DefaultBiomeFeatures.addDefaultDisks(builder);
         if (shattered) {
@@ -588,7 +588,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addExtraGoldOre(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
@@ -836,7 +836,7 @@ public class DefaultBiomeCreator {
             DefaultBiomeFeatures.addForestFlowers(builder);
         }
 
-        DefaultBiomeFeatures.method_36453(builder);
+        DefaultBiomeFeatures.addMineables(builder);
         DefaultBiomeFeatures.addDefaultOres(builder);
         DefaultBiomeFeatures.addDefaultDisks(builder);
         if (flower) {
@@ -922,7 +922,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
         DefaultBiomeFeatures.addLargeFerns(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
         DefaultBiomeFeatures.addTaigaTrees(builder2);
@@ -975,7 +975,7 @@ public class DefaultBiomeCreator {
             GenerationStep.Feature.VEGETAL_DECORATION, hills ? ConfiguredFeatures.DARK_FOREST_VEGETATION_RED : ConfiguredFeatures.DARK_FOREST_VEGETATION_BROWN
         );
         DefaultBiomeFeatures.addForestFlowers(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
         DefaultBiomeFeatures.addDefaultFlowers(builder2);
@@ -1026,7 +1026,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addClayDisk(builder2);
         DefaultBiomeFeatures.addSwampFeatures(builder2);
@@ -1087,7 +1087,7 @@ public class DefaultBiomeCreator {
             builder2.feature(GenerationStep.Feature.SURFACE_STRUCTURES, ConfiguredFeatures.ICE_PATCH);
         }
 
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
         DefaultBiomeFeatures.addSnowySpruceTrees(builder2);
@@ -1131,7 +1131,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
         DefaultBiomeFeatures.addWaterBiomeOakTrees(builder2);
@@ -1188,7 +1188,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addDefaultLakes(builder2);
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
         DefaultBiomeFeatures.addDefaultFlowers(builder2);
@@ -1516,7 +1516,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
         DefaultBiomeFeatures.addPlainsTallGrass(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addClayOre(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
@@ -1545,7 +1545,7 @@ public class DefaultBiomeCreator {
         DefaultBiomeFeatures.addAmethystGeodes(builder2);
         DefaultBiomeFeatures.addDungeons(builder2);
         DefaultBiomeFeatures.addPlainsTallGrass(builder2);
-        DefaultBiomeFeatures.method_36453(builder2);
+        DefaultBiomeFeatures.addMineables(builder2);
         DefaultBiomeFeatures.addDefaultOres(builder2);
         DefaultBiomeFeatures.addDefaultDisks(builder2);
         DefaultBiomeFeatures.addPlainsFeatures(builder2);

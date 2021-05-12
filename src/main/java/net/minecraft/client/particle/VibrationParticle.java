@@ -21,11 +21,11 @@ public class VibrationParticle extends SpriteBillboardParticle {
     private float field_28250;
     private float field_28248;
 
-    private VibrationParticle(ClientWorld world, Vibration vibration, int maxAge) {
-        super(world, vibration.getOrigin().getX() + 0.5F, vibration.getOrigin().getY() + 0.5F, vibration.getOrigin().getZ() + 0.5F, 0.0, 0.0, 0.0);
+    VibrationParticle(ClientWorld clientWorld, Vibration vibration, int i) {
+        super(clientWorld, vibration.getOrigin().getX() + 0.5F, vibration.getOrigin().getY() + 0.5F, vibration.getOrigin().getZ() + 0.5F, 0.0, 0.0, 0.0);
         this.scale = 0.3F;
         this.vibration = vibration;
-        this.maxAge = maxAge;
+        this.maxAge = i;
     }
 
     @Override

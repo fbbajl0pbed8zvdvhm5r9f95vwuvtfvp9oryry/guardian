@@ -33,12 +33,12 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class FontManager implements AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final String FONTS_JSON = "fonts.json";
     public static final Identifier MISSING_STORAGE_ID = new Identifier("minecraft", "missing");
     private final FontStorage missingStorage;
-    private final Map<Identifier, FontStorage> fontStorages = Maps.newHashMap();
-    private final TextureManager textureManager;
+    final Map<Identifier, FontStorage> fontStorages = Maps.newHashMap();
+    final TextureManager textureManager;
     private Map<Identifier, Identifier> idOverrides = ImmutableMap.of();
     private final ResourceReloader resourceReloadListener = new SinglePreparationResourceReloader<Map<Identifier, List<Font>>>() {
         protected Map<Identifier, List<Font>> prepare(ResourceManager resourceManager, Profiler profiler) {

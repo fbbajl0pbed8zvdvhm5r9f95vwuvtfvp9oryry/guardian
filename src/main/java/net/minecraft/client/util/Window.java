@@ -180,7 +180,7 @@ public final class Window implements AutoCloseable {
 
         try {
             byteBuffer = TextureUtil.readResource(in);
-            ((java.nio.Buffer)byteBuffer).rewind();
+            byteBuffer.rewind();
             return STBImage.stbi_load_from_memory(byteBuffer, x, y, channels, 0);
         } finally {
             if (byteBuffer != null) {
@@ -354,6 +354,13 @@ public final class Window implements AutoCloseable {
         this.fullscreen = !this.fullscreen;
     }
 
+    public void method_36813(int i, int j) {
+        this.windowedWidth = i;
+        this.windowedHeight = j;
+        this.fullscreen = false;
+        this.updateWindowRegion();
+    }
+
     private void updateFullscreen(boolean vsync) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
 
@@ -462,7 +469,7 @@ public final class Window implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public static class GlErroredException extends GlException {
-        private GlErroredException(String string) {
+        GlErroredException(String string) {
             super(string);
         }
     }

@@ -89,12 +89,12 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
         return this.tagBuilders.computeIfAbsent(tag.getId(), id -> new Tag.Builder());
     }
 
-    public static class ObjectBuilder<T> {
+    protected static class ObjectBuilder<T> {
         private final Tag.Builder builder;
         private final Registry<T> registry;
         private final String source;
 
-        private ObjectBuilder(Tag.Builder builder, Registry<T> registry, String source) {
+        ObjectBuilder(Tag.Builder builder, Registry<T> registry, String source) {
             this.builder = builder;
             this.registry = registry;
             this.source = source;

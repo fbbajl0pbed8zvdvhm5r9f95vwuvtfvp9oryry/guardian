@@ -59,7 +59,7 @@ public class UniformFloatProvider extends FloatProvider {
 
     @Override
     public String toString() {
-        return "[" + this.min + '-' + this.max + ']';
+        return "[" + this.min + "-" + this.max + "]";
     }
 }
 

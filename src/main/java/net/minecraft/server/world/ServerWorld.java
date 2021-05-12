@@ -148,11 +148,11 @@ public class ServerWorld extends World implements StructureWorldAccess {
      * all players have left and the world does not contain any forced chunks.
      */
     private static final int SERVER_IDLE_COOLDOWN = 300;
-    private final List<ServerPlayerEntity> players = Lists.newArrayList();
+    final List<ServerPlayerEntity> players = Lists.newArrayList();
     private final ServerChunkManager serverChunkManager;
     private final MinecraftServer server;
     private final ServerWorldProperties worldProperties;
-    private final EntityList entityList = new EntityList();
+    final EntityList entityList = new EntityList();
     private final ServerEntityManager<Entity> entityManager;
     public boolean savingDisabled;
     private final SleepManager sleepManager;
@@ -164,14 +164,14 @@ public class ServerWorld extends World implements StructureWorldAccess {
     private final ServerTickScheduler<Fluid> fluidTickScheduler = new ServerTickScheduler<>(
         this, fluid -> fluid == null || fluid == Fluids.EMPTY, Registry.FLUID::getId, this::tickFluid
     );
-    private final Set<MobEntity> loadedMobs = new ObjectOpenHashSet<>();
+    final Set<MobEntity> loadedMobs = new ObjectOpenHashSet<>();
     protected final RaidManager raidManager;
     private final ObjectLinkedOpenHashSet<BlockEvent> syncedBlockEventQueue = new ObjectLinkedOpenHashSet<>();
     private boolean inBlockTick;
     private final List<Spawner> spawners;
     @Nullable
     private final EnderDragonFight enderDragonFight;
-    private final Int2ObjectMap<EnderDragonPart> dragonParts = new Int2ObjectOpenHashMap<>();
+    final Int2ObjectMap<EnderDragonPart> dragonParts = new Int2ObjectOpenHashMap<>();
     private final StructureAccessor structureAccessor;
     private final boolean shouldTickTime;
 
@@ -1417,9 +1417,6 @@ public class ServerWorld extends World implements StructureWorldAccess {
     }
 
     final class ServerEntityHandler implements EntityHandler<Entity> {
-        private ServerEntityHandler() {
-        }
-
         public void create(Entity entity) {
         }
 
@@ -1455,8 +1452,7 @@ public class ServerWorld extends World implements StructureWorldAccess {
 
         public void stopTracking(Entity entity) {
             ServerWorld.this.getChunkManager().unloadEntity(entity);
-            if (entity instanceof ServerPlayerEntity) {
-                ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
+            if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
                 ServerWorld.this.players.remove(serverPlayerEntity);
                 ServerWorld.this.updateSleepingPlayers();
             }

@@ -81,14 +81,11 @@ public class CoordinateArgument {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
-        }
-
-        if (!(o instanceof CoordinateArgument)) {
+        } else if (!(o instanceof CoordinateArgument coordinateArgument)) {
             return false;
+        } else {
+            return this.relative != coordinateArgument.relative ? false : Double.compare(coordinateArgument.value, this.value) == 0;
         }
-
-        CoordinateArgument coordinateArgument = (CoordinateArgument)o;
-        return this.relative != coordinateArgument.relative ? false : Double.compare(coordinateArgument.value, this.value) == 0;
     }
 
     @Override

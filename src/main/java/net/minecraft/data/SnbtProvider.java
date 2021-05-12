@@ -137,11 +137,11 @@ public class SnbtProvider implements DataProvider {
     }
 
     static class CompressedData {
-        private final String name;
-        private final byte[] bytes;
+        final String name;
+        final byte[] bytes;
         @Nullable
-        private final String snbtContent;
-        private final String sha1;
+        final String snbtContent;
+        final String sha1;
 
         public CompressedData(String name, byte[] bytes, @Nullable String snbtContent, String sha1) {
             this.name = name;

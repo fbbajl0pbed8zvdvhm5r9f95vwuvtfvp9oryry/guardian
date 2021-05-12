@@ -205,11 +205,22 @@ public class ClientBuiltinResourcePackProvider implements ResourcePackProvider {
 
     private boolean verifyFile(String expectedSha1, File file) {
         try {
+            FileInputStream fileInputStream = new FileInputStream(file);
+
             String string;
-            try (FileInputStream fileInputStream = new FileInputStream(file)) {
+            try {
                 string = DigestUtils.sha1Hex(fileInputStream);
+            } catch (Throwable var8) {
+                try {
+                    fileInputStream.close();
+                } catch (Throwable var7) {
+                    var8.addSuppressed(var7);
+                }
+
+                throw var8;
             }
 
+            fileInputStream.close();
             if (expectedSha1.isEmpty()) {
                 LOGGER.info("Found file {} without verification hash", file);
                 return true;

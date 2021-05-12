@@ -278,59 +278,58 @@ public class ZombieEntity extends HostileEntity {
     public boolean damage(DamageSource source, float amount) {
         if (!super.damage(source, amount)) {
             return false;
-        }
-
-        if (!(this.world instanceof ServerWorld)) {
+        } else if (!(this.world instanceof ServerWorld serverWorld)) {
             return false;
-        }
+        } else {
+            LivingEntity livingEntity = this.getTarget();
+            if (livingEntity == null && source.getAttacker() instanceof LivingEntity) {
+                livingEntity = (LivingEntity)source.getAttacker();
+            }
 
-        ServerWorld serverWorld = (ServerWorld)this.world;
-        LivingEntity livingEntity = this.getTarget();
-        if (livingEntity == null && source.getAttacker() instanceof LivingEntity) {
-            livingEntity = (LivingEntity)source.getAttacker();
-        }
+            if (livingEntity != null
+                && this.world.getDifficulty() == Difficulty.HARD
+                && this.random.nextFloat() < this.getAttributeValue(EntityAttributes.ZOMBIE_SPAWN_REINFORCEMENTS)
+                && this.world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
+                int i = MathHelper.floor(this.getX());
+                int j = MathHelper.floor(this.getY());
+                int k = MathHelper.floor(this.getZ());
+                ZombieEntity zombieEntity = new ZombieEntity(this.world);
 
-        if (livingEntity != null
-            && this.world.getDifficulty() == Difficulty.HARD
-            && this.random.nextFloat() < this.getAttributeValue(EntityAttributes.ZOMBIE_SPAWN_REINFORCEMENTS)
-            && this.world.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
-            int i = MathHelper.floor(this.getX());
-            int j = MathHelper.floor(this.getY());
-            int k = MathHelper.floor(this.getZ());
-            ZombieEntity zombieEntity = new ZombieEntity(this.world);
-
-            for (int l = 0; l < 50; l++) {
-                int m = i + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
-                int n = j + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
-                int o = k + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
-                BlockPos blockPos = new BlockPos(m, n, o);
-                EntityType<?> entityType = zombieEntity.getType();
-                SpawnRestriction.Location location = SpawnRestriction.getLocation(entityType);
-                if (SpawnHelper.canSpawn(location, this.world, blockPos, entityType)
-                    && SpawnRestriction.canSpawn(entityType, serverWorld, SpawnReason.REINFORCEMENT, blockPos, this.world.random)) {
-                    zombieEntity.setPosition(m, n, o);
-                    if (!this.world.isPlayerInRange(m, n, o, 7.0)
-                        && this.world.intersectsEntities(zombieEntity)
-                        && this.world.isSpaceEmpty(zombieEntity)
-                        && !this.world.containsFluid(zombieEntity.getBoundingBox())) {
-                        zombieEntity.setTarget(livingEntity);
-                        zombieEntity.initialize(serverWorld, this.world.getLocalDifficulty(zombieEntity.getBlockPos()), SpawnReason.REINFORCEMENT, null, null);
-                        serverWorld.spawnEntityAndPassengers(zombieEntity);
-                        this.getAttributeInstance(EntityAttributes.ZOMBIE_SPAWN_REINFORCEMENTS)
-                            .addPersistentModifier(
-                                new EntityAttributeModifier("Zombie reinforcement caller charge", -0.05F, EntityAttributeModifier.Operation.ADDITION)
+                for (int l = 0; l < 50; l++) {
+                    int m = i + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
+                    int n = j + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
+                    int o = k + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
+                    BlockPos blockPos = new BlockPos(m, n, o);
+                    EntityType<?> entityType = zombieEntity.getType();
+                    SpawnRestriction.Location location = SpawnRestriction.getLocation(entityType);
+                    if (SpawnHelper.canSpawn(location, this.world, blockPos, entityType)
+                        && SpawnRestriction.canSpawn(entityType, serverWorld, SpawnReason.REINFORCEMENT, blockPos, this.world.random)) {
+                        zombieEntity.setPosition(m, n, o);
+                        if (!this.world.isPlayerInRange(m, n, o, 7.0)
+                            && this.world.intersectsEntities(zombieEntity)
+                            && this.world.isSpaceEmpty(zombieEntity)
+                            && !this.world.containsFluid(zombieEntity.getBoundingBox())) {
+                            zombieEntity.setTarget(livingEntity);
+                            zombieEntity.initialize(
+                                serverWorld, this.world.getLocalDifficulty(zombieEntity.getBlockPos()), SpawnReason.REINFORCEMENT, null, null
                             );
-                        zombieEntity.getAttributeInstance(EntityAttributes.ZOMBIE_SPAWN_REINFORCEMENTS)
-                            .addPersistentModifier(
-                                new EntityAttributeModifier("Zombie reinforcement callee charge", -0.05F, EntityAttributeModifier.Operation.ADDITION)
-                            );
-                        break;
+                            serverWorld.spawnEntityAndPassengers(zombieEntity);
+                            this.getAttributeInstance(EntityAttributes.ZOMBIE_SPAWN_REINFORCEMENTS)
+                                .addPersistentModifier(
+                                    new EntityAttributeModifier("Zombie reinforcement caller charge", -0.05F, EntityAttributeModifier.Operation.ADDITION)
+                                );
+                            zombieEntity.getAttributeInstance(EntityAttributes.ZOMBIE_SPAWN_REINFORCEMENTS)
+                                .addPersistentModifier(
+                                    new EntityAttributeModifier("Zombie reinforcement callee charge", -0.05F, EntityAttributeModifier.Operation.ADDITION)
+                                );
+                            break;
+                        }
                     }
                 }
             }
-        }
 
-        return true;
+            return true;
+        }
     }
 
     @Override
@@ -453,8 +452,7 @@ public class ZombieEntity extends HostileEntity {
             entityData = new ZombieEntity.ZombieData(shouldBeBaby(world.getRandom()), true);
         }
 
-        if (entityData instanceof ZombieEntity.ZombieData) {
-            ZombieEntity.ZombieData zombieData = (ZombieEntity.ZombieData)entityData;
+        if (entityData instanceof ZombieEntity.ZombieData zombieData) {
             if (zombieData.baby) {
                 this.setBaby(true);
                 if (zombieData.tryChickenJockey) {
@@ -538,15 +536,11 @@ public class ZombieEntity extends HostileEntity {
     @Override
     protected void dropEquipment(DamageSource source, int lootingMultiplier, boolean allowDrops) {
         super.dropEquipment(source, lootingMultiplier, allowDrops);
-        Entity entity = source.getAttacker();
-        if (entity instanceof CreeperEntity) {
-            CreeperEntity creeperEntity = (CreeperEntity)entity;
-            if (creeperEntity.shouldDropHead()) {
-                ItemStack itemStack = this.getSkull();
-                if (!itemStack.isEmpty()) {
-                    creeperEntity.onHeadDropped();
-                    this.dropStack(itemStack);
-                }
+        if (source.getAttacker() instanceof CreeperEntity creeperEntity && creeperEntity.shouldDropHead()) {
+            ItemStack itemStack = this.getSkull();
+            if (!itemStack.isEmpty()) {
+                creeperEntity.onHeadDropped();
+                this.dropStack(itemStack);
             }
         }
     }

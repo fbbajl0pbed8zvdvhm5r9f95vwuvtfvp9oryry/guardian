@@ -43,7 +43,12 @@ public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
         packetByteBuf.writeVarInt(integer);
 
         try {
+            int i = packetByteBuf.writerIndex();
             packet.write(packetByteBuf);
+            int j = packetByteBuf.writerIndex() - i;
+            if (j > 2097152) {
+                throw new IllegalArgumentException("Packet too big (is " + j + ", should be less than 2097152): " + packet);
+            }
         } catch (Throwable throwable) {
             LOGGER.error(throwable);
             if (packet.isWritingErrorSkippable()) {

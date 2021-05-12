@@ -47,7 +47,7 @@ import net.minecraft.world.poi.PointOfInterestType;
 
 public abstract class RaiderEntity extends PatrolEntity {
     protected static final TrackedData<Boolean> CELEBRATING = DataTracker.registerData(RaiderEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final Predicate<ItemEntity> OBTAINABLE_OMINOUS_BANNER_PREDICATE = itemEntity -> !itemEntity.cannotPickup()
+    static final Predicate<ItemEntity> OBTAINABLE_OMINOUS_BANNER_PREDICATE = itemEntity -> !itemEntity.cannotPickup()
         && itemEntity.isAlive()
         && ItemStack.areEqual(itemEntity.getStack(), Raid.getOminousBanner());
     @Nullable
@@ -137,8 +137,7 @@ public abstract class RaiderEntity extends PatrolEntity {
                 Entity entity2 = entity;
                 if (entity2 instanceof PlayerEntity) {
                     playerEntity = (PlayerEntity)entity2;
-                } else if (entity2 instanceof WolfEntity) {
-                    WolfEntity wolfEntity = (WolfEntity)entity2;
+                } else if (entity2 instanceof WolfEntity wolfEntity) {
                     LivingEntity livingEntity = wolfEntity.getOwner();
                     if (wolfEntity.isTamed() && livingEntity instanceof PlayerEntity) {
                         playerEntity = (PlayerEntity)livingEntity;
@@ -435,15 +434,12 @@ public abstract class RaiderEntity extends PatrolEntity {
         }
     }
 
-    public class PatrolApproachGoal extends Goal {
+    protected class PatrolApproachGoal extends Goal {
         private final RaiderEntity raider;
         private final float squaredDistance;
-        public final TargetPredicate closeRaiderPredicate = new TargetPredicate()
+        public final TargetPredicate closeRaiderPredicate = TargetPredicate.createNonAttackable()
             .setBaseMaxDistance(8.0)
-            .ignoreEntityTargetRules()
-            .includeInvulnerable()
-            .includeTeammates()
-            .includeHidden()
+            .visibleOnly()
             .ignoreDistanceScalingFactor();
 
         public PatrolApproachGoal(IllagerEntity illager, float distance) {

@@ -56,14 +56,11 @@ public class MultipartUnbakedModel implements UnbakedModel {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return !(o instanceof MultipartUnbakedModel multipartUnbakedModel)
+                ? false
+                : Objects.equals(this.stateFactory, multipartUnbakedModel.stateFactory) && Objects.equals(this.components, multipartUnbakedModel.components);
         }
-
-        if (!(o instanceof MultipartUnbakedModel)) {
-            return false;
-        }
-
-        MultipartUnbakedModel multipartUnbakedModel = (MultipartUnbakedModel)o;
-        return Objects.equals(this.stateFactory, multipartUnbakedModel.stateFactory) && Objects.equals(this.components, multipartUnbakedModel.components);
     }
 
     @Override

@@ -2,7 +2,6 @@ package net.minecraft.client.gl;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
@@ -77,18 +76,18 @@ public class VertexBuffer implements AutoCloseable {
             this.bindVertexArray();
             this.bind();
             if (!drawArrayParameters.isCameraOffset()) {
-                ((Buffer)byteBuffer).limit(i);
+                byteBuffer.limit(i);
                 RenderSystem.glBufferData(34962, byteBuffer, 35044);
-                ((Buffer)byteBuffer).position(i);
+                byteBuffer.position(i);
             }
 
             if (!this.usesTexture) {
-                ((Buffer)byteBuffer).limit(drawArrayParameters.getDrawStart());
+                byteBuffer.limit(drawArrayParameters.getDrawStart());
                 RenderSystem.glBufferData(34963, byteBuffer, 35044);
-                ((Buffer)byteBuffer).position(0);
+                byteBuffer.position(0);
             } else {
-                ((Buffer)byteBuffer).limit(drawArrayParameters.getDrawStart());
-                ((Buffer)byteBuffer).position(0);
+                byteBuffer.limit(drawArrayParameters.getDrawStart());
+                byteBuffer.position(0);
             }
 
             unbind();

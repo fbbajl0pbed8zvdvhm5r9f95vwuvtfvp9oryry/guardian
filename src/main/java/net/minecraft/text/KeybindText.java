@@ -43,19 +43,14 @@ public class KeybindText extends BaseText {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return !(o instanceof KeybindText keybindText) ? false : this.key.equals(keybindText.key) && super.equals(o);
         }
-
-        if (!(o instanceof KeybindText)) {
-            return false;
-        }
-
-        KeybindText keybindText = (KeybindText)o;
-        return this.key.equals(keybindText.key) && super.equals(o);
     }
 
     @Override
     public String toString() {
-        return "KeybindComponent{keybind='" + this.key + '\'' + ", siblings=" + this.siblings + ", style=" + this.getStyle() + '}';
+        return "KeybindComponent{keybind='" + this.key + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
     }
 
     public String getKey() {

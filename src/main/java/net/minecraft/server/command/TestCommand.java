@@ -332,17 +332,17 @@ public class TestCommand {
         TestUtil.startTest(gameTestState, blockPos, TestManager.INSTANCE);
     }
 
-    private static void onCompletion(ServerWorld world, TestSet tests) {
+    static void onCompletion(ServerWorld world, TestSet tests) {
         if (tests.isDone()) {
             sendMessage(world, "GameTest done! " + tests.getTestCount() + " tests were run", Formatting.WHITE);
             if (tests.failed()) {
-                sendMessage(world, "" + tests.getFailedRequiredTestCount() + " required tests failed :(", Formatting.RED);
+                sendMessage(world, tests.getFailedRequiredTestCount() + " required tests failed :(", Formatting.RED);
             } else {
                 sendMessage(world, "All required tests passed :)", Formatting.GREEN);
             }
 
             if (tests.hasFailedOptionalTests()) {
-                sendMessage(world, "" + tests.getFailedOptionalTestCount() + " optional tests failed", Formatting.GRAY);
+                sendMessage(world, tests.getFailedOptionalTestCount() + " optional tests failed", Formatting.GRAY);
             }
         }
     }

@@ -69,19 +69,14 @@ public class SelectorText extends BaseText implements ParsableText {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
+        } else {
+            return !(o instanceof SelectorText selectorText) ? false : this.pattern.equals(selectorText.pattern) && super.equals(o);
         }
-
-        if (!(o instanceof SelectorText)) {
-            return false;
-        }
-
-        SelectorText selectorText = (SelectorText)o;
-        return this.pattern.equals(selectorText.pattern) && super.equals(o);
     }
 
     @Override
     public String toString() {
-        return "SelectorComponent{pattern='" + this.pattern + '\'' + ", siblings=" + this.siblings + ", style=" + this.getStyle() + '}';
+        return "SelectorComponent{pattern='" + this.pattern + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
     }
 }
 

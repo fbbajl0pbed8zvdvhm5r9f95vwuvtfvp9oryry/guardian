@@ -264,7 +264,7 @@ public class BookScreen extends Screen {
         }
     }
 
-    private static List<String> readPages(NbtCompound nbt) {
+    static List<String> readPages(NbtCompound nbt) {
         Builder<String> builder = ImmutableList.builder();
         method_33888(nbt, builder::add);
         return builder.build();

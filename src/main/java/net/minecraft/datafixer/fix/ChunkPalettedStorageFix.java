@@ -39,20 +39,20 @@ public class ChunkPalettedStorageFix extends DataFix {
     private static final int field_29876 = 4;
     private static final int field_29877 = 2;
     private static final int field_29878 = 1;
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final BitSet BLOCKS_NEEDING_SIDE_UPDATE = new BitSet(256);
-    private static final BitSet BLOCKS_NEEDING_IN_PLACE_UPDATE = new BitSet(256);
-    private static final Dynamic<?> PUMPKIN = BlockStateFlattening.parseState("{Name:'minecraft:pumpkin'}");
-    private static final Dynamic<?> PODZOL = BlockStateFlattening.parseState("{Name:'minecraft:podzol',Properties:{snowy:'true'}}");
-    private static final Dynamic<?> SNOWY_GRASS = BlockStateFlattening.parseState("{Name:'minecraft:grass_block',Properties:{snowy:'true'}}");
-    private static final Dynamic<?> SNOWY_MYCELIUM = BlockStateFlattening.parseState("{Name:'minecraft:mycelium',Properties:{snowy:'true'}}");
-    private static final Dynamic<?> SUNFLOWER_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:sunflower',Properties:{half:'upper'}}");
-    private static final Dynamic<?> LILAC_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:lilac',Properties:{half:'upper'}}");
-    private static final Dynamic<?> GRASS_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:tall_grass',Properties:{half:'upper'}}");
-    private static final Dynamic<?> FERN_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:large_fern',Properties:{half:'upper'}}");
-    private static final Dynamic<?> ROSE_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:rose_bush',Properties:{half:'upper'}}");
-    private static final Dynamic<?> PEONY_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:peony',Properties:{half:'upper'}}");
-    private static final Map<String, Dynamic<?>> FLOWER_POT = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
+    static final Logger LOGGER = LogManager.getLogger();
+    static final BitSet BLOCKS_NEEDING_SIDE_UPDATE = new BitSet(256);
+    static final BitSet BLOCKS_NEEDING_IN_PLACE_UPDATE = new BitSet(256);
+    static final Dynamic<?> PUMPKIN = BlockStateFlattening.parseState("{Name:'minecraft:pumpkin'}");
+    static final Dynamic<?> PODZOL = BlockStateFlattening.parseState("{Name:'minecraft:podzol',Properties:{snowy:'true'}}");
+    static final Dynamic<?> SNOWY_GRASS = BlockStateFlattening.parseState("{Name:'minecraft:grass_block',Properties:{snowy:'true'}}");
+    static final Dynamic<?> SNOWY_MYCELIUM = BlockStateFlattening.parseState("{Name:'minecraft:mycelium',Properties:{snowy:'true'}}");
+    static final Dynamic<?> SUNFLOWER_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:sunflower',Properties:{half:'upper'}}");
+    static final Dynamic<?> LILAC_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:lilac',Properties:{half:'upper'}}");
+    static final Dynamic<?> GRASS_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:tall_grass',Properties:{half:'upper'}}");
+    static final Dynamic<?> FERN_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:large_fern',Properties:{half:'upper'}}");
+    static final Dynamic<?> ROSE_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:rose_bush',Properties:{half:'upper'}}");
+    static final Dynamic<?> PEONY_UPPER = BlockStateFlattening.parseState("{Name:'minecraft:peony',Properties:{half:'upper'}}");
+    static final Map<String, Dynamic<?>> FLOWER_POT = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         hashMap.put("minecraft:air0", BlockStateFlattening.parseState("{Name:'minecraft:flower_pot'}"));
         hashMap.put("minecraft:red_flower0", BlockStateFlattening.parseState("{Name:'minecraft:potted_poppy'}"));
         hashMap.put("minecraft:red_flower1", BlockStateFlattening.parseState("{Name:'minecraft:potted_blue_orchid'}"));
@@ -76,7 +76,7 @@ public class ChunkPalettedStorageFix extends DataFix {
         hashMap.put("minecraft:tallgrass2", BlockStateFlattening.parseState("{Name:'minecraft:potted_fern'}"));
         hashMap.put("minecraft:cactus0", BlockStateFlattening.lookupState(2240));
     });
-    private static final Map<String, Dynamic<?>> SKULL = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
+    static final Map<String, Dynamic<?>> SKULL = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         buildSkull(hashMap, 0, "skeleton", "skull");
         buildSkull(hashMap, 1, "wither_skeleton", "skull");
         buildSkull(hashMap, 2, "zombie", "head");
@@ -84,7 +84,7 @@ public class ChunkPalettedStorageFix extends DataFix {
         buildSkull(hashMap, 4, "creeper", "head");
         buildSkull(hashMap, 5, "dragon", "head");
     });
-    private static final Map<String, Dynamic<?>> DOOR = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
+    static final Map<String, Dynamic<?>> DOOR = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         buildDoor(hashMap, "oak_door", 1024);
         buildDoor(hashMap, "iron_door", 1136);
         buildDoor(hashMap, "spruce_door", 3088);
@@ -93,7 +93,7 @@ public class ChunkPalettedStorageFix extends DataFix {
         buildDoor(hashMap, "acacia_door", 3136);
         buildDoor(hashMap, "dark_oak_door", 3152);
     });
-    private static final Map<String, Dynamic<?>> NOTE_BLOCK = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
+    static final Map<String, Dynamic<?>> NOTE_BLOCK = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         for (int i = 0; i < 26; i++) {
             hashMap.put("true" + i, BlockStateFlattening.parseState("{Name:'minecraft:note_block',Properties:{powered:'true',note:'" + i + "'}}"));
             hashMap.put("false" + i, BlockStateFlattening.parseState("{Name:'minecraft:note_block',Properties:{powered:'false',note:'" + i + "'}}"));
@@ -117,21 +117,21 @@ public class ChunkPalettedStorageFix extends DataFix {
         int2ObjectOpenHashMap.put(14, "red");
         int2ObjectOpenHashMap.put(15, "black");
     });
-    private static final Map<String, Dynamic<?>> BED = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
+    static final Map<String, Dynamic<?>> BED = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         for (Entry<String> entry : COLORS.int2ObjectEntrySet()) {
             if (!Objects.equals(entry.getValue(), "red")) {
                 buildBed(hashMap, entry.getIntKey(), entry.getValue());
             }
         }
     });
-    private static final Map<String, Dynamic<?>> BANNER = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
+    static final Map<String, Dynamic<?>> BANNER = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
         for (Entry<String> entry : COLORS.int2ObjectEntrySet()) {
             if (!Objects.equals(entry.getValue(), "white")) {
                 buildBanner(hashMap, 15 - entry.getIntKey(), entry.getValue());
             }
         }
     });
-    private static final Dynamic<?> AIR = BlockStateFlattening.lookupState(0);
+    static final Dynamic<?> AIR = BlockStateFlattening.lookupState(0);
     private static final int field_29870 = 4096;
 
     public ChunkPalettedStorageFix(Schema outputSchema, boolean changesType) {
@@ -145,7 +145,7 @@ public class ChunkPalettedStorageFix extends DataFix {
         out.put(i + "west", BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_wall_" + block + "',Properties:{facing:'west'}}"));
 
         for (int j = 0; j < 16; j++) {
-            out.put(i + "" + j, BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_" + block + "',Properties:{rotation:'" + j + "'}}"));
+            out.put("" + i + j, BlockStateFlattening.parseState("{Name:'minecraft:" + mob + "_" + block + "',Properties:{rotation:'" + j + "'}}"));
         }
     }
 
@@ -449,7 +449,7 @@ public class ChunkPalettedStorageFix extends DataFix {
 
     private static void buildBanner(Map<String, Dynamic<?>> out, int i, String string) {
         for (int j = 0; j < 16; j++) {
-            out.put("" + j + "_" + i, BlockStateFlattening.parseState("{Name:'minecraft:" + string + "_banner',Properties:{rotation:'" + j + "'}}"));
+            out.put(j + "_" + i, BlockStateFlattening.parseState("{Name:'minecraft:" + string + "_banner',Properties:{rotation:'" + j + "'}}"));
         }
 
         out.put("north_" + i, BlockStateFlattening.parseState("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'north'}}"));
@@ -824,7 +824,7 @@ public class ChunkPalettedStorageFix extends DataFix {
                                         if (!"up".equals(string10) && !"down".equals(string10)) {
                                             string12 = string9 + string10;
                                         } else {
-                                            string12 = string9 + String.valueOf(dynamic12.get("Rot").asInt(0));
+                                            string12 = string9 + dynamic12.get("Rot").asInt(0);
                                         }
 
                                         dynamic12.remove("SkullType");
@@ -961,8 +961,8 @@ public class ChunkPalettedStorageFix extends DataFix {
         private final List<Dynamic<?>> paletteData;
         private final Dynamic<?> section;
         private final boolean hasBlocks;
-        private final Int2ObjectMap<IntList> inPlaceUpdates = new Int2ObjectLinkedOpenHashMap<>();
-        private final IntList innerPositions = new IntArrayList();
+        final Int2ObjectMap<IntList> inPlaceUpdates = new Int2ObjectLinkedOpenHashMap<>();
+        final IntList innerPositions = new IntArrayList();
         public final int y;
         private final Set<Dynamic<?>> seenStates = Sets.newIdentityHashSet();
         private final int[] states = new int[4096];

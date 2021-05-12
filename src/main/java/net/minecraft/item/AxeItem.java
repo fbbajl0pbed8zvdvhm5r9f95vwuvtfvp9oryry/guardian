@@ -1,40 +1,23 @@
 package net.minecraft.item;
 
-import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.Material;
 import net.minecraft.block.Oxidizable;
 import net.minecraft.block.PillarBlock;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.tag.BlockTags;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 
 public class AxeItem extends MiningToolItem {
-    private static final Set<Material> EFFECTIVE_MATERIALS = Sets.newHashSet(
-        Material.WOOD, Material.NETHER_WOOD, Material.PLANT, Material.REPLACEABLE_PLANT, Material.BAMBOO, Material.GOURD
-    );
-    private static final Set<Block> EFFECTIVE_BLOCKS = Sets.newHashSet(
-        Blocks.LADDER,
-        Blocks.SCAFFOLDING,
-        Blocks.OAK_BUTTON,
-        Blocks.SPRUCE_BUTTON,
-        Blocks.BIRCH_BUTTON,
-        Blocks.JUNGLE_BUTTON,
-        Blocks.DARK_OAK_BUTTON,
-        Blocks.ACACIA_BUTTON,
-        Blocks.CRIMSON_BUTTON,
-        Blocks.WARPED_BUTTON
-    );
     protected static final Map<Block, Block> STRIPPED_BLOCKS = new Builder<Block, Block>()
         .put(Blocks.OAK_WOOD, Blocks.STRIPPED_OAK_WOOD)
         .put(Blocks.OAK_LOG, Blocks.STRIPPED_OAK_LOG)
@@ -55,13 +38,7 @@ public class AxeItem extends MiningToolItem {
         .build();
 
     protected AxeItem(ToolMaterial material, float attackDamage, float attackSpeed, Item.Settings settings) {
-        super(attackDamage, attackSpeed, material, EFFECTIVE_BLOCKS, settings);
-    }
-
-    @Override
-    public float getMiningSpeedMultiplier(ItemStack stack, BlockState state) {
-        Material material = state.getMaterial();
-        return EFFECTIVE_MATERIALS.contains(material) ? this.miningSpeed : super.getMiningSpeedMultiplier(stack, state);
+        super(attackDamage, attackSpeed, material, BlockTags.AXE_MINEABLE, settings);
     }
 
     @Override

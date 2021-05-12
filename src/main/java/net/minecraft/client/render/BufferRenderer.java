@@ -3,7 +3,6 @@ package net.minecraft.client.render;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -80,12 +79,12 @@ public class BufferRenderer {
         boolean textured
     ) {
         RenderSystem.assertThread(RenderSystem::isOnRenderThread);
-        ((Buffer)buffer).clear();
+        buffer.clear();
         if (count > 0) {
             int i = count * vertexFormat.getVertexSize();
             bind(vertexFormat);
-            ((Buffer)buffer).position(0);
-            ((Buffer)buffer).limit(i);
+            buffer.position(0);
+            buffer.limit(i);
             GlStateManager._glBufferData(34962, buffer, 35048);
             int k;
             if (textured) {
@@ -104,8 +103,8 @@ public class BufferRenderer {
                     currentElementBuffer = l;
                 }
 
-                ((Buffer)buffer).position(i);
-                ((Buffer)buffer).limit(i + vertexCount * elementFormat.size);
+                buffer.position(i);
+                buffer.limit(i + vertexCount * elementFormat.size);
                 GlStateManager._glBufferData(34963, buffer, 35048);
                 k = elementFormat.count;
             }
@@ -162,7 +161,7 @@ public class BufferRenderer {
             shader.upload();
             GlStateManager._drawElements(drawMode.mode, vertexCount, k, 0L);
             shader.bind();
-            ((Buffer)buffer).position(0);
+            buffer.position(0);
         }
     }
 
@@ -176,12 +175,12 @@ public class BufferRenderer {
         ByteBuffer byteBuffer = pair.getSecond();
         VertexFormat vertexFormat = drawArrayParameters.getVertexFormat();
         int i = drawArrayParameters.getCount();
-        ((Buffer)byteBuffer).clear();
+        byteBuffer.clear();
         if (i > 0) {
             int j = i * vertexFormat.getVertexSize();
             bind(vertexFormat);
-            ((Buffer)byteBuffer).position(0);
-            ((Buffer)byteBuffer).limit(j);
+            byteBuffer.position(0);
+            byteBuffer.limit(j);
             GlStateManager._glBufferData(34962, byteBuffer, 35048);
             RenderSystem.IndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(drawArrayParameters.getMode(), drawArrayParameters.getVertexCount());
             int k = indexBuffer.getId();
@@ -192,7 +191,7 @@ public class BufferRenderer {
 
             int l = indexBuffer.getElementFormat().count;
             GlStateManager._drawElements(drawArrayParameters.getMode().mode, drawArrayParameters.getVertexCount(), l, 0L);
-            ((Buffer)byteBuffer).position(0);
+            byteBuffer.position(0);
         }
     }
 

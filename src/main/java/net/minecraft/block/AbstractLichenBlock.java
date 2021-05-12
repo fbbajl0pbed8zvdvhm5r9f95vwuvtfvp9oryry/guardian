@@ -81,12 +81,12 @@ public class AbstractLichenBlock extends Block {
     public BlockState getStateForNeighborUpdate(
         BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos
     ) {
-        if (hasAnyDirection(state)) {
+        if (!hasAnyDirection(state)) {
+            return Blocks.AIR.getDefaultState();
+        } else {
             return hasDirection(state, direction) && !canGrowOn(world, direction, neighborPos, neighborState)
                 ? disableDirection(state, getProperty(direction))
                 : state;
-        } else {
-            return state.contains(Properties.WATERLOGGED) && state.get(Properties.WATERLOGGED) ? Blocks.WATER.getDefaultState() : Blocks.AIR.getDefaultState();
         }
     }
 
@@ -260,11 +260,7 @@ public class AbstractLichenBlock extends Block {
 
     private static BlockState disableDirection(BlockState state, BooleanProperty direction) {
         BlockState blockState = state.with(direction, false);
-        if (hasAnyDirection(blockState)) {
-            return blockState;
-        } else {
-            return state.contains(Properties.WATERLOGGED) && state.get(Properties.WATERLOGGED) ? Blocks.WATER.getDefaultState() : Blocks.AIR.getDefaultState();
-        }
+        return hasAnyDirection(blockState) ? blockState : Blocks.AIR.getDefaultState();
     }
 
     public static BooleanProperty getProperty(Direction direction) {

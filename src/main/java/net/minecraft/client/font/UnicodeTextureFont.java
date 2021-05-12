@@ -21,7 +21,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class UnicodeTextureFont implements Font {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     private static final int field_32232 = 256;
     private static final int field_32233 = 256;
     private static final int field_32234 = 256;
@@ -52,7 +52,7 @@ public class UnicodeTextureFont implements Font {
                     }
                     continue;
                 }
-            } catch (IOException var43) {
+            } catch (IOException var15) {
             }
 
             Arrays.fill(sizes, j, j + 256, (byte)0);
@@ -155,12 +155,12 @@ public class UnicodeTextureFont implements Font {
         private final int unpackSkipRows;
         private final NativeImage image;
 
-        private UnicodeTextureGlyph(int x, int y, int width, int height, NativeImage image) {
-            this.width = width;
-            this.height = height;
-            this.unpackSkipPixels = x;
-            this.unpackSkipRows = y;
-            this.image = image;
+        UnicodeTextureGlyph(int i, int j, int k, int l, NativeImage nativeImage) {
+            this.width = k;
+            this.height = l;
+            this.unpackSkipPixels = i;
+            this.unpackSkipRows = j;
+            this.image = nativeImage;
         }
 
         @Override

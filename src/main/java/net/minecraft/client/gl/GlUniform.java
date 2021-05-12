@@ -2,7 +2,6 @@ package net.minecraft.client.gl;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
@@ -118,28 +117,28 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void set(float value1) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, value1);
         this.markStateDirty();
     }
 
     @Override
     public final void set(float value1, float value2) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, value1);
         this.floatData.put(1, value2);
         this.markStateDirty();
     }
 
     public final void set(int index, float value) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(index, value);
         this.markStateDirty();
     }
 
     @Override
     public final void set(float value1, float value2, float value3) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, value1);
         this.floatData.put(1, value2);
         this.floatData.put(2, value3);
@@ -148,7 +147,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void set(Vec3f vector) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, vector.getX());
         this.floatData.put(1, vector.getY());
         this.floatData.put(2, vector.getZ());
@@ -157,18 +156,18 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void set(float value1, float value2, float value3, float value4) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(value1);
         this.floatData.put(value2);
         this.floatData.put(value3);
         this.floatData.put(value4);
-        ((Buffer)this.floatData).flip();
+        this.floatData.flip();
         this.markStateDirty();
     }
 
     @Override
     public final void set(Vector4f vec) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, vec.getX());
         this.floatData.put(1, vec.getY());
         this.floatData.put(2, vec.getZ());
@@ -178,7 +177,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void setForDataType(float value1, float value2, float value3, float value4) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         if (this.dataType >= 4) {
             this.floatData.put(0, value1);
         }
@@ -200,7 +199,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void setForDataType(int value1, int value2, int value3, int value4) {
-        ((Buffer)this.intData).position(0);
+        this.intData.position(0);
         if (this.dataType >= 0) {
             this.intData.put(0, value1);
         }
@@ -222,14 +221,14 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void set(int value) {
-        ((Buffer)this.intData).position(0);
+        this.intData.position(0);
         this.intData.put(0, value);
         this.markStateDirty();
     }
 
     @Override
     public final void set(int value1, int value2) {
-        ((Buffer)this.intData).position(0);
+        this.intData.position(0);
         this.intData.put(0, value1);
         this.intData.put(1, value2);
         this.markStateDirty();
@@ -237,7 +236,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void set(int value1, int value2, int value3) {
-        ((Buffer)this.intData).position(0);
+        this.intData.position(0);
         this.intData.put(0, value1);
         this.intData.put(1, value2);
         this.intData.put(2, value3);
@@ -246,7 +245,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void set(int value1, int value2, int value3, int value4) {
-        ((Buffer)this.intData).position(0);
+        this.intData.position(0);
         this.intData.put(0, value1);
         this.intData.put(1, value2);
         this.intData.put(2, value3);
@@ -259,16 +258,16 @@ public class GlUniform extends Uniform implements AutoCloseable {
         if (values.length < this.count) {
             LOGGER.warn("Uniform.set called with a too-small value array (expected {}, got {}). Ignoring.", this.count, values.length);
         } else {
-            ((Buffer)this.floatData).position(0);
+            this.floatData.position(0);
             this.floatData.put(values);
-            ((Buffer)this.floatData).position(0);
+            this.floatData.position(0);
             this.markStateDirty();
         }
     }
 
     @Override
     public final void method_35657(float value1, float value2, float value3, float value4) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, value1);
         this.floatData.put(1, value2);
         this.floatData.put(2, value3);
@@ -278,7 +277,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void set(float value1, float value2, float value3, float value4, float value5, float value6) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, value1);
         this.floatData.put(1, value2);
         this.floatData.put(2, value3);
@@ -290,7 +289,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void set(float value1, float value2, float value3, float value4, float value5, float value6, float value7, float value8) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, value1);
         this.floatData.put(1, value2);
         this.floatData.put(2, value3);
@@ -304,7 +303,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void method_35653(float value1, float value2, float value3, float value4, float value5, float value6) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, value1);
         this.floatData.put(1, value2);
         this.floatData.put(2, value3);
@@ -316,7 +315,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void set(float value1, float value2, float value3, float value4, float value5, float value6, float value7, float value8, float value9) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, value1);
         this.floatData.put(1, value2);
         this.floatData.put(2, value3);
@@ -344,7 +343,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
         float value11,
         float value12
     ) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, value1);
         this.floatData.put(1, value2);
         this.floatData.put(2, value3);
@@ -362,7 +361,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void method_35654(float value1, float value2, float value3, float value4, float value5, float value6, float value7, float value8) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, value1);
         this.floatData.put(1, value2);
         this.floatData.put(2, value3);
@@ -389,7 +388,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
         float value11,
         float value12
     ) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, value1);
         this.floatData.put(1, value2);
         this.floatData.put(2, value3);
@@ -424,7 +423,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
         float value15,
         float value16
     ) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         this.floatData.put(0, value1);
         this.floatData.put(1, value2);
         this.floatData.put(2, value3);
@@ -446,7 +445,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
 
     @Override
     public final void set(Matrix4f values) {
-        ((Buffer)this.floatData).position(0);
+        this.floatData.position(0);
         values.writeRowFirst(this.floatData);
         this.markStateDirty();
     }
@@ -471,7 +470,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
     }
 
     private void uploadInts() {
-        ((Buffer)this.intData).rewind();
+        this.intData.rewind();
         switch (this.dataType) {
             case 0:
                 RenderSystem.glUniform1(this.location, this.intData);
@@ -491,7 +490,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
     }
 
     private void uploadFloats() {
-        ((Buffer)this.floatData).rewind();
+        this.floatData.rewind();
         switch (this.dataType) {
             case 4:
                 RenderSystem.glUniform1(this.location, this.floatData);
@@ -511,7 +510,7 @@ public class GlUniform extends Uniform implements AutoCloseable {
     }
 
     private void uploadMatrix() {
-        ((Buffer)this.floatData).clear();
+        this.floatData.clear();
         switch (this.dataType) {
             case 8:
                 RenderSystem.glUniformMatrix2(this.location, false, this.floatData);

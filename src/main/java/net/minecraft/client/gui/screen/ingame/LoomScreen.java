@@ -83,8 +83,8 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
         this.renderBackground(matrices);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, TEXTURE);
-        int i = this.field_2776;
-        int j = this.field_2800;
+        int i = this.x;
+        int j = this.y;
         this.drawTexture(matrices, i, j, 0, 0, this.backgroundWidth, this.backgroundHeight);
         Slot slot = this.handler.getBannerSlot();
         Slot slot2 = this.handler.getDyeSlot();
@@ -184,8 +184,8 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         this.scrollbarClicked = false;
         if (this.canApplyDyePattern) {
-            int i = this.field_2776 + 60;
-            int j = this.field_2800 + 13;
+            int i = this.x + 60;
+            int j = this.y + 13;
             int k = this.firstPatternButtonId + 16;
 
             for (int l = this.firstPatternButtonId; l < k; l++) {
@@ -199,8 +199,8 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
                 }
             }
 
-            i = this.field_2776 + 119;
-            j = this.field_2800 + 9;
+            i = this.x + 119;
+            j = this.y + 9;
             if (mouseX >= i && mouseX < i + 12 && mouseY >= j && mouseY < j + 56) {
                 this.scrollbarClicked = true;
             }
@@ -212,7 +212,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if (this.scrollbarClicked && this.canApplyDyePattern) {
-            int i = this.field_2800 + 13;
+            int i = this.y + 13;
             int j = i + 56;
             this.scrollPosition = ((float)mouseY - i - 7.5F) / (j - i - 15.0F);
             this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);

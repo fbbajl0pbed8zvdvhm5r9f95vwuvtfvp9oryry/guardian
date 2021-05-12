@@ -556,14 +556,11 @@ public class Block extends AbstractBlock implements ItemConvertible {
         public boolean equals(Object o) {
             if (this == o) {
                 return true;
+            } else {
+                return !(o instanceof Block.NeighborGroup neighborGroup)
+                    ? false
+                    : this.self == neighborGroup.self && this.other == neighborGroup.other && this.facing == neighborGroup.facing;
             }
-
-            if (!(o instanceof Block.NeighborGroup)) {
-                return false;
-            }
-
-            Block.NeighborGroup neighborGroup = (Block.NeighborGroup)o;
-            return this.self == neighborGroup.self && this.other == neighborGroup.other && this.facing == neighborGroup.facing;
         }
 
         @Override
