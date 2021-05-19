@@ -2734,6 +2734,7 @@
   "disconnect.quitting": "退出",
   "disconnect.spam": "由于滥发信息而被踢出游戏",
   "disconnect.timeout": "连接超时",
+  "disconnect.unknownHost": "未知的主机",
   "editGamerule.default": "默认：%s",
   "editGamerule.title": "编辑游戏规则",
   "effect.effectNotFound": "未知的效果：%s",

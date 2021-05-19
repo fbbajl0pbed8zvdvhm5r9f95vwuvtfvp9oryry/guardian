@@ -43,7 +43,7 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!livingEntity.isAlive()) {
+        if (!livingEntity.canTakeDamage()) {
             return false;
         }
 
@@ -64,10 +64,6 @@ public abstract class TrackTargetGoal extends Goal {
             } else if (++this.timeWithoutVisibility > this.maxTimeWithoutVisibility) {
                 return false;
             }
-        }
-
-        if (!livingEntity.canTakeDamage()) {
-            return false;
         }
 
         this.mob.setTarget(livingEntity);

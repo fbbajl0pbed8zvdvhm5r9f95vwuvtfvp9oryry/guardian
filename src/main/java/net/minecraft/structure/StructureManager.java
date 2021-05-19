@@ -12,7 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Map;
-import javax.annotation.Nullable;
+import java.util.Optional;
 import net.minecraft.datafixer.DataFixTypes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -33,7 +33,7 @@ public class StructureManager {
     private static final String field_31684 = "structures";
     private static final String field_31685 = ".nbt";
     private static final String field_31686 = ".snbt";
-    private final Map<Identifier, Structure> structures = Maps.newHashMap();
+    private final Map<Identifier, Optional<Structure>> structures = Maps.newConcurrentMap();
     private final DataFixer dataFixer;
     private ResourceManager resourceManager;
     private final Path generatedPath;
@@ -45,20 +45,20 @@ public class StructureManager {
     }
 
     public Structure getStructureOrBlank(Identifier id) {
-        Structure structure = this.getStructure(id);
-        if (structure == null) {
-            structure = new Structure();
-            this.structures.put(id, structure);
+        Optional<Structure> optional = this.getStructure(id);
+        if (optional.isPresent()) {
+            return optional.get();
         }
 
+        Structure structure = new Structure();
+        this.structures.put(id, Optional.of(structure));
         return structure;
     }
 
-    @Nullable
-    public Structure getStructure(Identifier id) {
+    public Optional<Structure> getStructure(Identifier id) {
         return this.structures.computeIfAbsent(id, identifier -> {
-            Structure structure = this.loadStructureFromFile(identifier);
-            return structure != null ? structure : this.loadStructureFromResource(identifier);
+            Optional<Structure> optional = this.loadStructureFromFile(identifier);
+            return optional.isPresent() ? optional : this.loadStructureFromResource(identifier);
         });
     }
 
@@ -67,35 +67,33 @@ public class StructureManager {
         this.structures.clear();
     }
 
-    @Nullable
-    private Structure loadStructureFromResource(Identifier id) {
+    private Optional<Structure> loadStructureFromResource(Identifier id) {
         Identifier identifier = new Identifier(id.getNamespace(), "structures/" + id.getPath() + ".nbt");
 
         try (Resource resource = this.resourceManager.getResource(identifier)) {
-            return this.readStructure(resource.getInputStream());
+            return Optional.of(this.readStructure(resource.getInputStream()));
         } catch (FileNotFoundException fileNotFoundException) {
-            return null;
+            return Optional.empty();
         } catch (Throwable throwable) {
             LOGGER.error("Couldn't load structure {}: {}", id, throwable.toString());
-            return null;
+            return Optional.empty();
         }
     }
 
-    @Nullable
-    private Structure loadStructureFromFile(Identifier id) {
+    private Optional<Structure> loadStructureFromFile(Identifier id) {
         if (!this.generatedPath.toFile().isDirectory()) {
-            return null;
+            return Optional.empty();
         }
 
         Path path = this.getAndCheckStructurePath(id, ".nbt");
 
         try (InputStream inputStream = new FileInputStream(path.toFile())) {
-            return this.readStructure(inputStream);
+            return Optional.of(this.readStructure(inputStream));
         } catch (FileNotFoundException fileNotFoundException) {
-            return null;
+            return Optional.empty();
         } catch (IOException iOException) {
             LOGGER.error("Couldn't load structure from {}", path, iOException);
-            return null;
+            return Optional.empty();
         }
     }
 
@@ -114,13 +112,14 @@ public class StructureManager {
         return structure;
     }
 
-    public boolean saveStructure(Identifier id) {
-        Structure structure = this.structures.get(id);
-        if (structure == null) {
+    public boolean saveStructure(Identifier identifier) {
+        Optional<Structure> optional = this.structures.get(identifier);
+        if (!optional.isPresent()) {
             return false;
         }
 
-        Path path = this.getAndCheckStructurePath(id, ".nbt");
+        Structure structure = optional.get();
+        Path path = this.getAndCheckStructurePath(identifier, ".nbt");
         Path path2 = path.getParent();
         if (path2 == null) {
             return false;

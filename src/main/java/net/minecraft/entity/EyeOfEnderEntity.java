@@ -79,8 +79,8 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
         double e = pos.getZ();
         double f = d - this.getX();
         double g = e - this.getZ();
-        float h = MathHelper.sqrt(f * f + g * g);
-        if (h > 12.0F) {
+        double h = Math.sqrt(f * f + g * g);
+        if (h > 12.0) {
             this.targetX = this.getX() + f / h * 12.0;
             this.targetZ = this.getZ() + g / h * 12.0;
             this.targetY = this.getY() + 8.0;
@@ -98,9 +98,9 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
     public void setVelocityClient(double x, double y, double z) {
         this.setVelocity(x, y, z);
         if (this.prevPitch == 0.0F && this.prevYaw == 0.0F) {
-            float f = MathHelper.sqrt(x * x + z * z);
+            double d = Math.sqrt(x * x + z * z);
             this.setYaw((float)(MathHelper.atan2(x, z) * 180.0F / (float)Math.PI));
-            this.setPitch((float)(MathHelper.atan2(y, f) * 180.0F / (float)Math.PI));
+            this.setPitch((float)(MathHelper.atan2(y, d) * 180.0F / (float)Math.PI));
             this.prevYaw = this.getYaw();
             this.prevPitch = this.getPitch();
         }
@@ -113,7 +113,7 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
         double d = this.getX() + vec3d.x;
         double e = this.getY() + vec3d.y;
         double f = this.getZ() + vec3d.z;
-        float g = MathHelper.sqrt(squaredHorizontalLength(vec3d));
+        double g = Math.sqrt(squaredHorizontalLength(vec3d));
         this.setPitch(ProjectileEntity.updateRotation(this.prevPitch, (float)(MathHelper.atan2(vec3d.y, g) * 180.0F / (float)Math.PI)));
         this.setYaw(ProjectileEntity.updateRotation(this.prevYaw, (float)(MathHelper.atan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI)));
         if (!this.world.isClient) {

@@ -121,8 +121,8 @@ public class EntitySelectorReader {
         Box box2;
         if (this.dx == null && this.dy == null && this.dz == null) {
             if (this.distance.getMax() != null) {
-                float f = (Float)this.distance.getMax();
-                box2 = new Box(-f, -f, -f, f + 1.0F, f + 1.0F, f + 1.0F);
+                double d = (Double)this.distance.getMax();
+                box2 = new Box(-d, -d, -d, d + 1.0, d + 1.0, d + 1.0);
             } else {
                 box2 = null;
             }

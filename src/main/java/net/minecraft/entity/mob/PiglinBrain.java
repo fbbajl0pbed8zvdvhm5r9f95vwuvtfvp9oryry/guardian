@@ -16,6 +16,7 @@ import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.brain.Activity;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
+import net.minecraft.entity.ai.brain.sensor.Sensor;
 import net.minecraft.entity.ai.brain.task.AdmireItemTask;
 import net.minecraft.entity.ai.brain.task.AdmireItemTimeLimitTask;
 import net.minecraft.entity.ai.brain.task.AttackTask;
@@ -61,7 +62,6 @@ import net.minecraft.loot.LootTables;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
-import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -494,7 +494,7 @@ public class PiglinBrain {
         }
 
         Optional<LivingEntity> optional = LookTargetUtil.getEntity(piglin, MemoryModuleType.ANGRY_AT);
-        if (optional.isPresent() && shouldAttack(optional.get())) {
+        if (optional.isPresent() && Sensor.method_36982(piglin, optional.get())) {
             return optional;
         }
 
@@ -511,7 +511,7 @@ public class PiglinBrain {
         }
 
         Optional<PlayerEntity> optional4 = brain.getOptionalMemory(MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD);
-        return optional4.isPresent() && shouldAttack(optional4.get()) ? optional4 : Optional.empty();
+        return optional4.isPresent() && Sensor.method_36982(piglin, optional4.get()) ? optional4 : Optional.empty();
     }
 
     public static void onGuardedBlockInteracted(PlayerEntity player, boolean blockOpen) {
@@ -566,7 +566,7 @@ public class PiglinBrain {
             });
             if (piglin.isBaby()) {
                 brain.remember(MemoryModuleType.AVOID_TARGET, attacker, 100L);
-                if (shouldAttack(attacker)) {
+                if (Sensor.method_36982(piglin, attacker)) {
                     angerAtCloserTargets(piglin, attacker);
                 }
             } else if (attacker.getType() == EntityType.HOGLIN && hasOutnumberedHoglins(piglin)) {
@@ -580,7 +580,7 @@ public class PiglinBrain {
 
     protected static void tryRevenge(AbstractPiglinEntity piglin, LivingEntity target) {
         if (!piglin.getBrain().hasActivity(Activity.AVOID)) {
-            if (shouldAttack(target)) {
+            if (Sensor.method_36982(piglin, target)) {
                 if (!LookTargetUtil.isNewTargetTooFar(piglin, target, 4.0)) {
                     if (target.getType() == EntityType.PLAYER && piglin.world.getGameRules().getBoolean(GameRules.UNIVERSAL_ANGER)) {
                         becomeAngryWithPlayer(piglin, target);
@@ -684,7 +684,7 @@ public class PiglinBrain {
     }
 
     protected static void becomeAngryWith(AbstractPiglinEntity piglin, LivingEntity target) {
-        if (shouldAttack(target)) {
+        if (Sensor.method_36982(piglin, target)) {
             piglin.getBrain().forget(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             piglin.getBrain().remember(MemoryModuleType.ANGRY_AT, target.getUuid(), 600L);
             if (target.getType() == EntityType.HOGLIN && piglin.canHunt()) {
@@ -821,10 +821,6 @@ public class PiglinBrain {
 
     private static boolean isFood(ItemStack stack) {
         return stack.isIn(ItemTags.PIGLIN_FOOD);
-    }
-
-    private static boolean shouldAttack(LivingEntity target) {
-        return EntityPredicates.EXCEPT_CREATIVE_SPECTATOR_OR_PEACEFUL.test(target);
     }
 
     private static boolean hasSoulFireNearby(PiglinEntity piglin) {

@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.io.InputStream;
@@ -89,31 +90,36 @@ public class SplashScreen extends Overlay {
             fill(matrices, 0, 0, i, j, withAlpha(BRAND_ARGB.getAsInt(), m));
             h = MathHelper.clamp(g, 0.0F, 1.0F);
         } else {
-            fill(matrices, 0, 0, i, j, BRAND_ARGB.getAsInt());
+            int o = BRAND_ARGB.getAsInt();
+            float p = (o >> 16 & 0xFF) / 255.0F;
+            float q = (o >> 8 & 0xFF) / 255.0F;
+            float r = (o & 0xFF) / 255.0F;
+            GlStateManager._clearColor(p, q, r, 1.0F);
+            GlStateManager._clear(16384, MinecraftClient.IS_SYSTEM_MAC);
             h = 1.0F;
         }
 
-        int p = (int)(this.client.getWindow().getScaledWidth() * 0.5);
-        int q = (int)(this.client.getWindow().getScaledHeight() * 0.5);
+        int t = (int)(this.client.getWindow().getScaledWidth() * 0.5);
+        int u = (int)(this.client.getWindow().getScaledHeight() * 0.5);
         double d = Math.min(this.client.getWindow().getScaledWidth() * 0.75, this.client.getWindow().getScaledHeight()) * 0.25;
-        int r = (int)(d * 0.5);
+        int v = (int)(d * 0.5);
         double e = d * 4.0;
-        int s = (int)(e * 0.5);
+        int w = (int)(e * 0.5);
         RenderSystem.setShaderTexture(0, LOGO);
         RenderSystem.enableBlend();
         RenderSystem.blendEquation(32774);
         RenderSystem.blendFunc(770, 1);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, h);
-        drawTexture(matrices, p - s, q - r, s, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
-        drawTexture(matrices, p, q - r, s, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);
+        drawTexture(matrices, t - w, u - v, w, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
+        drawTexture(matrices, t, u - v, w, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
-        int t = (int)(this.client.getWindow().getScaledHeight() * 0.8325);
-        float u = this.reload.getProgress();
-        this.progress = MathHelper.clamp(this.progress * 0.95F + u * 0.050000012F, 0.0F, 1.0F);
+        int x = (int)(this.client.getWindow().getScaledHeight() * 0.8325);
+        float y = this.reload.getProgress();
+        this.progress = MathHelper.clamp(this.progress * 0.95F + y * 0.050000012F, 0.0F, 1.0F);
         if (f < 1.0F) {
-            this.renderProgressBar(matrices, i / 2 - s, t - 5, i / 2 + s, t + 5, 1.0F - MathHelper.clamp(f, 0.0F, 1.0F));
+            this.renderProgressBar(matrices, i / 2 - w, x - 5, i / 2 + w, x + 5, 1.0F - MathHelper.clamp(f, 0.0F, 1.0F));
         }
 
         if (f >= 2.0F) {
@@ -135,15 +141,15 @@ public class SplashScreen extends Overlay {
         }
     }
 
-    private void renderProgressBar(MatrixStack matrices, int x1, int y1, int x2, int y2, float opacity) {
-        int i = MathHelper.ceil((x2 - x1 - 2) * this.progress);
-        int j = Math.round(opacity * 255.0F);
-        int k = BackgroundHelper.ColorMixer.getArgb(j, 255, 255, 255);
-        fill(matrices, x1 + 1, y1, x2 - 1, y1 + 1, k);
-        fill(matrices, x1 + 1, y2, x2 - 1, y2 - 1, k);
-        fill(matrices, x1, y1, x1 + 1, y2, k);
-        fill(matrices, x2, y1, x2 - 1, y2, k);
-        fill(matrices, x1 + 2, y1 + 2, x1 + i, y2 - 2, k);
+    private void renderProgressBar(MatrixStack matrices, int i, int j, int k, int l, float opacity) {
+        int m = MathHelper.ceil((k - i - 2) * this.progress);
+        int n = Math.round(opacity * 255.0F);
+        int o = BackgroundHelper.ColorMixer.getArgb(n, 255, 255, 255);
+        fill(matrices, i + 2, j + 2, i + m, l - 2, o);
+        fill(matrices, i + 1, j, k - 1, j + 1, o);
+        fill(matrices, i + 1, l, k - 1, l - 1, o);
+        fill(matrices, i, j, i + 1, l, o);
+        fill(matrices, k, j, k - 1, l, o);
     }
 
     @Override

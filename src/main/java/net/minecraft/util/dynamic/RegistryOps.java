@@ -152,22 +152,23 @@ public class RegistryOps<T> extends ForwardingDynamicOps<T> {
             }
         });
         valueHolder.values.put(registryKey, DataResult.success(supplier));
-        DataResult<Pair<E, OptionalInt>> dataResult2 = this.entryLoader.load(this.entryOps, key, registryKey, codec);
-        Optional<Pair<E, OptionalInt>> optional = dataResult2.result();
-        if (optional.isPresent()) {
-            Pair<E, OptionalInt> pair = optional.get();
-            registry.replace(pair.getSecond(), registryKey, pair.getFirst(), dataResult2.lifecycle());
-        }
-
-        DataResult<Supplier<E>> dataResult3;
-        if (!optional.isPresent() && registry.get(registryKey) != null) {
-            dataResult3 = DataResult.success(() -> registry.get(registryKey), Lifecycle.stable());
+        Optional<DataResult<Pair<E, OptionalInt>>> optional = this.entryLoader.load(this.entryOps, key, registryKey, codec);
+        DataResult<Supplier<E>> dataResult2;
+        if (!optional.isPresent()) {
+            dataResult2 = DataResult.success(() -> registry.get(registryKey), Lifecycle.stable());
         } else {
-            dataResult3 = dataResult2.map(pair -> () -> registry.get(registryKey));
+            DataResult<Pair<E, OptionalInt>> dataResult3 = optional.get();
+            Optional<Pair<E, OptionalInt>> optional2 = dataResult3.result();
+            if (optional2.isPresent()) {
+                Pair<E, OptionalInt> pair = optional2.get();
+                registry.replace(pair.getSecond(), registryKey, pair.getFirst(), dataResult3.lifecycle());
+            }
+
+            dataResult2 = dataResult3.map(pairx -> () -> registry.get(registryKey));
         }
 
-        valueHolder.values.put(registryKey, dataResult3);
-        return dataResult3;
+        valueHolder.values.put(registryKey, dataResult2);
+        return dataResult2;
     }
 
     private <E> RegistryOps.ValueHolder<E> getValueHolder(RegistryKey<? extends Registry<E>> registryRef) {
@@ -188,7 +189,7 @@ public class RegistryOps<T> extends ForwardingDynamicOps<T> {
          */
         Collection<Identifier> getKnownEntryPaths(RegistryKey<? extends Registry<?>> key);
 
-        <E> DataResult<Pair<E, OptionalInt>> load(
+        <E> Optional<DataResult<Pair<E, OptionalInt>>> load(
             DynamicOps<JsonElement> dynamicOps, RegistryKey<? extends Registry<E>> registryId, RegistryKey<E> entryId, Decoder<E> decoder
         );
 
@@ -200,11 +201,14 @@ public class RegistryOps<T> extends ForwardingDynamicOps<T> {
                 }
 
                 @Override
-                public <E> DataResult<Pair<E, OptionalInt>> load(
+                public <E> Optional<DataResult<Pair<E, OptionalInt>>> load(
                     DynamicOps<JsonElement> dynamicOps, RegistryKey<? extends Registry<E>> registryId, RegistryKey<E> entryId, Decoder<E> decoder
                 ) {
                     Identifier identifier = entryId.getValue();
                     Identifier identifier2 = new Identifier(identifier.getNamespace(), registryId.getValue().getPath() + "/" + identifier.getPath() + ".json");
+                    if (!resourceManager.containsResource(identifier2)) {
+                        return Optional.empty();
+                    }
 
                     try (
                         Resource resource = resourceManager.getResource(identifier2);
@@ -212,9 +216,9 @@ public class RegistryOps<T> extends ForwardingDynamicOps<T> {
                     ) {
                         JsonParser jsonParser = new JsonParser();
                         JsonElement jsonElement = jsonParser.parse(reader);
-                        return decoder.parse(dynamicOps, jsonElement).map(object -> Pair.of((E)object, OptionalInt.empty()));
+                        return Optional.of(decoder.parse(dynamicOps, jsonElement).map(object -> Pair.of((E)object, OptionalInt.empty())));
                     } catch (IOException | JsonIOException | JsonSyntaxException exception) {
-                        return DataResult.error("Failed to parse " + identifier2 + " file: " + exception.getMessage());
+                        return Optional.of(DataResult.error("Failed to parse " + identifier2 + " file: " + exception.getMessage()));
                     }
                 }
 
@@ -257,15 +261,17 @@ public class RegistryOps<T> extends ForwardingDynamicOps<T> {
             }
 
             @Override
-            public <E> DataResult<Pair<E, OptionalInt>> load(
+            public <E> Optional<DataResult<Pair<E, OptionalInt>>> load(
                 DynamicOps<JsonElement> dynamicOps, RegistryKey<? extends Registry<E>> registryId, RegistryKey<E> entryId, Decoder<E> decoder
             ) {
                 JsonElement jsonElement = this.values.get(entryId);
                 return jsonElement == null
-                    ? DataResult.error("Unknown element: " + entryId)
-                    : decoder.parse(dynamicOps, jsonElement)
-                        .setLifecycle(this.entryToLifecycle.get(entryId))
-                        .map(object -> Pair.of((E)object, OptionalInt.of(this.entryToRawId.getInt(entryId))));
+                    ? Optional.of(DataResult.error("Unknown element: " + entryId))
+                    : Optional.of(
+                        decoder.parse(dynamicOps, jsonElement)
+                            .setLifecycle(this.entryToLifecycle.get(entryId))
+                            .map(object -> Pair.of((E)object, OptionalInt.of(this.entryToRawId.getInt(entryId))))
+                    );
             }
         }
     }

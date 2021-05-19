@@ -980,6 +980,17 @@ public class GameRenderer implements SynchronousResourceReloader, AutoCloseable 
                     );
                     throw new CrashException(crashReport2);
                 }
+
+                try {
+                    if (this.client.currentScreen != null) {
+                        this.client.currentScreen.updateNarrator();
+                    }
+                } catch (Throwable throwable3) {
+                    CrashReport crashReport3 = CrashReport.create(throwable3, "Narrating screen");
+                    CrashReportSection crashReportSection3 = crashReport3.addElement("Screen details");
+                    crashReportSection3.add("Screen name", () -> this.client.currentScreen.getClass().getCanonicalName());
+                    throw new CrashException(crashReport3);
+                }
             }
         }
     }

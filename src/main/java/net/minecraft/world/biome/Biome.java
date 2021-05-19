@@ -111,9 +111,9 @@ public final class Biome {
     Biome(
         Biome.Weather weather,
         Biome.Category category,
-        float f,
-        float g,
-        BiomeEffects biomeEffects,
+        float depth,
+        float scale,
+        BiomeEffects effects,
         GenerationSettings generationSettings,
         SpawnSettings spawnSettings
     ) {
@@ -121,9 +121,9 @@ public final class Biome {
         this.generationSettings = generationSettings;
         this.spawnSettings = spawnSettings;
         this.category = category;
-        this.depth = f;
-        this.scale = g;
-        this.effects = biomeEffects;
+        this.depth = depth;
+        this.scale = scale;
+        this.effects = effects;
     }
 
     public int getSkyColor() {
@@ -223,6 +223,8 @@ public final class Biome {
         StructureAccessor structureAccessor, ChunkGenerator chunkGenerator, ChunkRegion region, long populationSeed, ChunkRandom random, BlockPos origin
     ) {
         List<List<Supplier<ConfiguredFeature<?, ?>>>> list = this.generationSettings.getFeatures();
+        Registry<ConfiguredFeature<?, ?>> registry = region.getRegistryManager().get(Registry.CONFIGURED_FEATURE_KEY);
+        Registry<StructureFeature<?>> registry2 = region.getRegistryManager().get(Registry.STRUCTURE_FEATURE_KEY);
         int i = GenerationStep.Feature.values().length;
 
         for (int j = 0; j < i; j++) {
@@ -234,10 +236,12 @@ public final class Biome {
                     int m = ChunkSectionPos.getSectionCoord(origin.getZ());
                     int n = ChunkSectionPos.getBlockCoord(l);
                     int o = ChunkSectionPos.getBlockCoord(m);
+                    Supplier<String> supplier = () -> registry2.getKey(structureFeature).map(Object::toString).orElseGet(structureFeature::toString);
 
                     try {
                         int p = region.getBottomY() + 1;
                         int q = region.getTopY() - 1;
+                        region.method_36972(supplier);
                         structureAccessor.getStructuresWithChildren(ChunkSectionPos.from(origin), structureFeature)
                             .forEach(
                                 structureStart -> structureStart.generateStructure(
@@ -246,9 +250,7 @@ public final class Biome {
                             );
                     } catch (Exception exception) {
                         CrashReport crashReport = CrashReport.create(exception, "Feature placement");
-                        crashReport.addElement("Feature")
-                            .add("Id", Registry.STRUCTURE_FEATURE.getId(structureFeature))
-                            .add("Description", () -> structureFeature.toString());
+                        crashReport.addElement("Feature").add("Description", supplier::get);
                         throw new CrashException(crashReport);
                     }
 
@@ -257,18 +259,17 @@ public final class Biome {
             }
 
             if (list.size() > j) {
-                for (Supplier<ConfiguredFeature<?, ?>> supplier : list.get(j)) {
-                    ConfiguredFeature<?, ?> configuredFeature = supplier.get();
+                for (Supplier<ConfiguredFeature<?, ?>> supplier2 : list.get(j)) {
+                    ConfiguredFeature<?, ?> configuredFeature = supplier2.get();
+                    Supplier<String> supplier3 = () -> registry.getKey(configuredFeature).map(Object::toString).orElseGet(configuredFeature::toString);
                     random.setDecoratorSeed(populationSeed, k, j);
 
                     try {
+                        region.method_36972(supplier3);
                         configuredFeature.generate(region, chunkGenerator, random, origin);
                     } catch (Exception exception2) {
                         CrashReport crashReport2 = CrashReport.create(exception2, "Feature placement");
-                        crashReport2.addElement("Feature")
-                            .add("Id", Registry.FEATURE.getId(configuredFeature.feature))
-                            .add("Config", configuredFeature.config)
-                            .add("Description", () -> configuredFeature.feature.toString());
+                        crashReport2.addElement("Feature").add("Description", supplier3::get);
                         throw new CrashException(crashReport2);
                     }
 
@@ -276,6 +277,8 @@ public final class Biome {
                 }
             }
         }
+
+        region.method_36972(null);
     }
 
     public int getFogColor() {

@@ -29,7 +29,7 @@ public class ResourcePackOrganizer {
         Runnable updateCallback,
         Function<ResourcePackProfile, Identifier> function,
         ResourcePackManager resourcePackManager,
-        Consumer<ResourcePackManager> consumer
+        Consumer<ResourcePackManager> applier
     ) {
         this.updateCallback = updateCallback;
         this.field_25785 = function;
@@ -38,15 +38,15 @@ public class ResourcePackOrganizer {
         Collections.reverse(this.enabledPacks);
         this.disabledPacks = Lists.newArrayList(resourcePackManager.getProfiles());
         this.disabledPacks.removeAll(this.enabledPacks);
-        this.applier = consumer;
+        this.applier = applier;
     }
 
     public Stream<ResourcePackOrganizer.Pack> getDisabledPacks() {
-        return this.disabledPacks.stream().map(resourcePackProfile -> new ResourcePackOrganizer.DisabledPack(resourcePackProfile));
+        return this.disabledPacks.stream().map(pack -> new ResourcePackOrganizer.DisabledPack(pack));
     }
 
     public Stream<ResourcePackOrganizer.Pack> getEnabledPacks() {
-        return this.enabledPacks.stream().map(resourcePackProfile -> new ResourcePackOrganizer.EnabledPack(resourcePackProfile));
+        return this.enabledPacks.stream().map(pack -> new ResourcePackOrganizer.EnabledPack(pack));
     }
 
     public void apply() {

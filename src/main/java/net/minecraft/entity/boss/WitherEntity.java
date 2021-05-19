@@ -37,7 +37,6 @@ import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -181,7 +180,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
                 double h = entity2.getX() - e;
                 double l = entity2.getEyeY() - f;
                 double m = entity2.getZ() - g;
-                double n = MathHelper.sqrt(h * h + m * m);
+                double n = Math.sqrt(h * h + m * m);
                 float o = (float)(MathHelper.atan2(m, h) * 180.0F / (float)Math.PI) - 90.0F;
                 float p = (float)(-(MathHelper.atan2(l, n) * 180.0F / (float)Math.PI));
                 this.sideHeadPitches[j] = this.getNextAngle(this.sideHeadPitches[j], p, 40.0F);
@@ -275,34 +274,23 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
 
                     int k = this.getTrackedEntityId(j);
                     if (k > 0) {
-                        Entity entity = this.world.getEntityById(k);
-                        if (entity == null || !entity.isAlive() || this.squaredDistanceTo(entity) > 900.0 || !this.canSee(entity)) {
-                            this.setTrackedEntityId(j, 0);
-                        } else if (!EntityPredicates.EXCEPT_CREATIVE_SPECTATOR_OR_PEACEFUL.test(entity)) {
-                            this.setTrackedEntityId(j, 0);
-                        } else {
-                            this.shootSkullAt(j + 1, (LivingEntity)entity);
+                        LivingEntity livingEntity = (LivingEntity)this.world.getEntityById(k);
+                        if (livingEntity != null
+                            && this.canTarget(livingEntity)
+                            && !(this.squaredDistanceTo(livingEntity) > 900.0)
+                            && this.canSee(livingEntity)) {
+                            this.shootSkullAt(j + 1, livingEntity);
                             this.skullCooldowns[j - 1] = this.age + 40 + this.random.nextInt(20);
                             this.chargedSkullCooldowns[j - 1] = 0;
+                        } else {
+                            this.setTrackedEntityId(j, 0);
                         }
                     } else {
                         List<LivingEntity> list = this.world
                             .getTargets(LivingEntity.class, HEAD_TARGET_PREDICATE, this, this.getBoundingBox().expand(20.0, 8.0, 20.0));
-
-                        for (int l = 0; l < 10 && !list.isEmpty(); l++) {
-                            LivingEntity livingEntity = list.get(this.random.nextInt(list.size()));
-                            if (livingEntity != this && livingEntity.isAlive() && this.canSee(livingEntity)) {
-                                if (livingEntity instanceof PlayerEntity) {
-                                    if (!((PlayerEntity)livingEntity).getAbilities().invulnerable) {
-                                        this.setTrackedEntityId(j, livingEntity.getId());
-                                    }
-                                } else {
-                                    this.setTrackedEntityId(j, livingEntity.getId());
-                                }
-                                break;
-                            }
-
-                            list.remove(livingEntity);
+                        if (!list.isEmpty()) {
+                            LivingEntity livingEntity2 = list.get(this.random.nextInt(list.size()));
+                            this.setTrackedEntityId(j, livingEntity2.getId());
                         }
                     }
                 }
@@ -317,18 +305,18 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
             if (this.blockBreakingCooldown > 0) {
                 this.blockBreakingCooldown--;
                 if (this.blockBreakingCooldown == 0 && this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
-                    int m = MathHelper.floor(this.getY());
-                    int n = MathHelper.floor(this.getX());
-                    int o = MathHelper.floor(this.getZ());
+                    int l = MathHelper.floor(this.getY());
+                    int m = MathHelper.floor(this.getX());
+                    int n = MathHelper.floor(this.getZ());
                     boolean bl = false;
 
-                    for (int p = -1; p <= 1; p++) {
-                        for (int q = -1; q <= 1; q++) {
-                            for (int r = 0; r <= 3; r++) {
-                                int s = n + p;
-                                int t = m + r;
-                                int u = o + q;
-                                BlockPos blockPos = new BlockPos(s, t, u);
+                    for (int o = -1; o <= 1; o++) {
+                        for (int p = -1; p <= 1; p++) {
+                            for (int q = 0; q <= 3; q++) {
+                                int r = m + o;
+                                int s = l + q;
+                                int t = n + p;
+                                BlockPos blockPos = new BlockPos(r, s, t);
                                 BlockState blockState = this.world.getBlockState(blockPos);
                                 if (canDestroy(blockState)) {
                                     bl = this.world.breakBlock(blockPos, true, this) || bl;

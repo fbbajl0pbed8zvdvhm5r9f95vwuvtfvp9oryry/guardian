@@ -216,12 +216,12 @@ public class Explosion {
         for (int x = 0; x < list.size(); x++) {
             Entity entity = list.get(x);
             if (!entity.isImmuneToExplosion()) {
-                double y = MathHelper.sqrt(entity.squaredDistanceTo(vec3d)) / q;
+                double y = Math.sqrt(entity.squaredDistanceTo(vec3d)) / q;
                 if (y <= 1.0) {
                     double z = entity.getX() - this.x;
                     double ab = (entity instanceof TntEntity ? entity.getY() : entity.getEyeY()) - this.y;
                     double bb = entity.getZ() - this.z;
-                    double cb = MathHelper.sqrt(z * z + ab * ab + bb * bb);
+                    double cb = Math.sqrt(z * z + ab * ab + bb * bb);
                     if (cb != 0.0) {
                         z /= cb;
                         ab /= cb;

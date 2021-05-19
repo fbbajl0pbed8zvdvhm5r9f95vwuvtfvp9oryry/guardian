@@ -12,12 +12,11 @@ import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.util.NarratorManager;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.gen.chunk.FlatChunkGeneratorConfig;
@@ -60,9 +59,9 @@ public class CustomizeFlatLevelScreen extends Screen {
         this.tileText = new TranslatableText("createWorld.customize.flat.tile");
         this.heightText = new TranslatableText("createWorld.customize.flat.height");
         this.layers = new CustomizeFlatLevelScreen.SuperflatLayersListWidget();
-        this.children.add(this.layers);
-        this.widgetButtonRemoveLayer = this.addButton(
-            new ButtonWidget(this.width / 2 - 155, this.height - 52, 150, 20, new TranslatableText("createWorld.customize.flat.removeLayer"), buttonWidget -> {
+        this.addSelectableChild(this.layers);
+        this.widgetButtonRemoveLayer = this.addDrawableChild(
+            new ButtonWidget(this.width / 2 - 155, this.height - 52, 150, 20, new TranslatableText("createWorld.customize.flat.removeLayer"), button -> {
                 if (this.hasLayerSelected()) {
                     List<FlatChunkGeneratorLayer> list = this.config.getLayers();
                     int i = this.layers.children().indexOf(this.layers.getSelected());
@@ -75,17 +74,19 @@ public class CustomizeFlatLevelScreen extends Screen {
                 }
             })
         );
-        this.addButton(new ButtonWidget(this.width / 2 + 5, this.height - 52, 150, 20, new TranslatableText("createWorld.customize.presets"), buttonWidget -> {
-            this.client.openScreen(new PresetsScreen(this));
-            this.config.updateLayerBlocks();
-            this.updateRemoveLayerButton();
-        }));
-        this.addButton(new ButtonWidget(this.width / 2 - 155, this.height - 28, 150, 20, ScreenTexts.DONE, buttonWidget -> {
+        this.addDrawableChild(
+            new ButtonWidget(this.width / 2 + 5, this.height - 52, 150, 20, new TranslatableText("createWorld.customize.presets"), button -> {
+                this.client.openScreen(new PresetsScreen(this));
+                this.config.updateLayerBlocks();
+                this.updateRemoveLayerButton();
+            })
+        );
+        this.addDrawableChild(new ButtonWidget(this.width / 2 - 155, this.height - 28, 150, 20, ScreenTexts.DONE, button -> {
             this.configConsumer.accept(this.config);
             this.client.openScreen(this.parent);
             this.config.updateLayerBlocks();
         }));
-        this.addButton(new ButtonWidget(this.width / 2 + 5, this.height - 28, 150, 20, ScreenTexts.CANCEL, buttonWidget -> {
+        this.addDrawableChild(new ButtonWidget(this.width / 2 + 5, this.height - 28, 150, 20, ScreenTexts.CANCEL, button -> {
             this.client.openScreen(this.parent);
             this.config.updateLayerBlocks();
         }));
@@ -136,16 +137,6 @@ public class CustomizeFlatLevelScreen extends Screen {
 
         public void setSelected(@Nullable CustomizeFlatLevelScreen.SuperflatLayersListWidget.SuperflatLayerEntry superflatLayerEntry) {
             super.setSelected(superflatLayerEntry);
-            if (superflatLayerEntry != null) {
-                FlatChunkGeneratorLayer flatChunkGeneratorLayer = CustomizeFlatLevelScreen.this.config
-                    .getLayers()
-                    .get(CustomizeFlatLevelScreen.this.config.getLayers().size() - this.children().indexOf(superflatLayerEntry) - 1);
-                ItemStack itemStack = new ItemStack(flatChunkGeneratorLayer.getBlockState().getBlock());
-                if (!itemStack.isEmpty()) {
-                    NarratorManager.INSTANCE.narrate(new TranslatableText("narrator.select", itemStack.getItem().getName(itemStack)).getString());
-                }
-            }
-
             CustomizeFlatLevelScreen.this.updateRemoveLayerButton();
         }
 
@@ -183,29 +174,42 @@ public class CustomizeFlatLevelScreen extends Screen {
                     .getLayers()
                     .get(CustomizeFlatLevelScreen.this.config.getLayers().size() - index - 1);
                 BlockState blockState = flatChunkGeneratorLayer.getBlockState();
-                Item item = blockState.getBlock().asItem();
+                ItemStack itemStack = this.createItemStackFor(blockState);
+                this.renderIcon(matrices, x, y, itemStack);
+                CustomizeFlatLevelScreen.this.textRenderer.draw(matrices, itemStack.getName(), x + 18 + 5, y + 3, 16777215);
+                Text text;
+                if (index == 0) {
+                    text = new TranslatableText("createWorld.customize.flat.layer.top", flatChunkGeneratorLayer.getThickness());
+                } else if (index == CustomizeFlatLevelScreen.this.config.getLayers().size() - 1) {
+                    text = new TranslatableText("createWorld.customize.flat.layer.bottom", flatChunkGeneratorLayer.getThickness());
+                } else {
+                    text = new TranslatableText("createWorld.customize.flat.layer", flatChunkGeneratorLayer.getThickness());
+                }
+
+                CustomizeFlatLevelScreen.this.textRenderer
+                    .draw(matrices, text, x + 2 + 213 - CustomizeFlatLevelScreen.this.textRenderer.getWidth(text), y + 3, 16777215);
+            }
+
+            private ItemStack createItemStackFor(BlockState state) {
+                Item item = state.getBlock().asItem();
                 if (item == Items.AIR) {
-                    if (blockState.isOf(Blocks.WATER)) {
+                    if (state.isOf(Blocks.WATER)) {
                         item = Items.WATER_BUCKET;
-                    } else if (blockState.isOf(Blocks.LAVA)) {
+                    } else if (state.isOf(Blocks.LAVA)) {
                         item = Items.LAVA_BUCKET;
                     }
                 }
 
-                ItemStack itemStack = new ItemStack(item);
-                this.renderIcon(matrices, x, y, itemStack);
-                CustomizeFlatLevelScreen.this.textRenderer.draw(matrices, item.getName(itemStack), x + 18 + 5, y + 3, 16777215);
-                String string;
-                if (index == 0) {
-                    string = I18n.translate("createWorld.customize.flat.layer.top", flatChunkGeneratorLayer.getThickness());
-                } else if (index == CustomizeFlatLevelScreen.this.config.getLayers().size() - 1) {
-                    string = I18n.translate("createWorld.customize.flat.layer.bottom", flatChunkGeneratorLayer.getThickness());
-                } else {
-                    string = I18n.translate("createWorld.customize.flat.layer", flatChunkGeneratorLayer.getThickness());
-                }
+                return new ItemStack(item);
+            }
 
-                CustomizeFlatLevelScreen.this.textRenderer
-                    .draw(matrices, string, x + 2 + 213 - CustomizeFlatLevelScreen.this.textRenderer.getWidth(string), y + 3, 16777215);
+            @Override
+            public Text method_37006() {
+                FlatChunkGeneratorLayer flatChunkGeneratorLayer = CustomizeFlatLevelScreen.this.config
+                    .getLayers()
+                    .get(CustomizeFlatLevelScreen.this.config.getLayers().size() - SuperflatLayersListWidget.this.children().indexOf(this) - 1);
+                ItemStack itemStack = this.createItemStackFor(flatChunkGeneratorLayer.getBlockState());
+                return !itemStack.isEmpty() ? new TranslatableText("narrator.select", itemStack.getName()) : LiteralText.EMPTY;
             }
 
             @Override

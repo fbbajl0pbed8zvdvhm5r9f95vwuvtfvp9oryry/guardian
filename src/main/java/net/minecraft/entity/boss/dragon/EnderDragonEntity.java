@@ -256,7 +256,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                         double o = vec3d2.z - this.getZ();
                         double p = m * m + n * n + o * o;
                         float q = phase.getMaxYAcceleration();
-                        double r = MathHelper.sqrt(m * m + o * o);
+                        double r = Math.sqrt(m * m + o * o);
                         if (r > 0.0) {
                             n = MathHelper.clamp(n / r, -q, q);
                         }
@@ -823,20 +823,20 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     public float getChangeInNeckPitch(int segmentOffset, double[] segment1, double[] segment2) {
         Phase phase = this.phaseManager.getCurrent();
         PhaseType<? extends Phase> phaseType = phase.getType();
-        double d;
+        double e;
         if (phaseType == PhaseType.LANDING || phaseType == PhaseType.TAKEOFF) {
             BlockPos blockPos = this.world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, EndPortalFeature.ORIGIN);
-            float f = Math.max(MathHelper.sqrt(blockPos.getSquaredDistance(this.getPos(), true)) / 4.0F, 1.0F);
-            d = segmentOffset / f;
+            double d = Math.max(Math.sqrt(blockPos.getSquaredDistance(this.getPos(), true)) / 4.0, 1.0);
+            e = segmentOffset / d;
         } else if (phase.isSittingOrHovering()) {
-            d = segmentOffset;
+            e = segmentOffset;
         } else if (segmentOffset == 6) {
-            d = 0.0;
+            e = 0.0;
         } else {
-            d = segment2[1] - segment1[1];
+            e = segment2[1] - segment1[1];
         }
 
-        return (float)d;
+        return (float)e;
     }
 
     public Vec3d getRotationVectorFromPhase(float tickDelta) {
@@ -921,6 +921,13 @@ public class EnderDragonEntity extends MobEntity implements Monster {
         for (int i = 0; i < enderDragonParts.length; i++) {
             enderDragonParts[i].setEntityId(i + packet.getId());
         }
+    }
+
+    @Override
+    public boolean canTarget(LivingEntity target) {
+        return !(target instanceof PlayerEntity)
+            ? super.canTarget(target)
+            : !((PlayerEntity)target).getAbilities().invulnerable && !target.isInvulnerable() && target.isPartOfGame();
     }
 }
 

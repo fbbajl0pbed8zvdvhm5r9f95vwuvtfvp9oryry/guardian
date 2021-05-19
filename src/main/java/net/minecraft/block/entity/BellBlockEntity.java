@@ -155,12 +155,12 @@ public class BellBlockEntity extends BlockEntity {
             .forEach(
                 livingEntity -> {
                     float f = 1.0F;
-                    float g = MathHelper.sqrt(
+                    double d = Math.sqrt(
                         (livingEntity.getX() - pos.getX()) * (livingEntity.getX() - pos.getX())
                             + (livingEntity.getZ() - pos.getZ()) * (livingEntity.getZ() - pos.getZ())
                     );
-                    double d = pos.getX() + 0.5F + 1.0F / g * (livingEntity.getX() - pos.getX());
-                    double e = pos.getZ() + 0.5F + 1.0F / g * (livingEntity.getZ() - pos.getZ());
+                    double e = pos.getX() + 0.5F + 1.0 / d * (livingEntity.getX() - pos.getX());
+                    double g = pos.getZ() + 0.5F + 1.0 / d * (livingEntity.getZ() - pos.getZ());
                     int j = MathHelper.clamp((i - 21) / -2, 3, 15);
 
                     for (int k = 0; k < j; k++) {
@@ -168,7 +168,7 @@ public class BellBlockEntity extends BlockEntity {
                         double h = BackgroundHelper.ColorMixer.getRed(l) / 255.0;
                         double m = BackgroundHelper.ColorMixer.getGreen(l) / 255.0;
                         double n = BackgroundHelper.ColorMixer.getBlue(l) / 255.0;
-                        world.addParticle(ParticleTypes.ENTITY_EFFECT, d, pos.getY() + 0.5F, e, h, m, n);
+                        world.addParticle(ParticleTypes.ENTITY_EFFECT, e, pos.getY() + 0.5F, g, h, m, n);
                     }
                 }
             );

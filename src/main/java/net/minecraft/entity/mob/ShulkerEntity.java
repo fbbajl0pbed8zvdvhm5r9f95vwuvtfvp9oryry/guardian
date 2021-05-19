@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.class_1606$class_6376;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -39,11 +40,14 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.DyeColor;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3f;
+import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
@@ -65,6 +69,10 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     private static final int field_30491 = 8;
     private static final int field_30492 = 5;
     private static final float field_30493 = 0.05F;
+    static final Vec3f field_33765 = Util.make(() -> {
+        Vec3i vec3i = Direction.SOUTH.getVector();
+        return new Vec3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+    });
     private float prevOpenProgress;
     private float openProgress;
     @Nullable
@@ -75,11 +83,12 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     public ShulkerEntity(EntityType<? extends ShulkerEntity> entityType, World world) {
         super(entityType, world);
         this.experiencePoints = 5;
+        this.lookControl = new class_1606$class_6376(this, this);
     }
 
     @Override
     protected void initGoals() {
-        this.goalSelector.add(1, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goalSelector.add(1, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F, 0.02F, true));
         this.goalSelector.add(4, new ShulkerEntity.ShootBulletGoal());
         this.goalSelector.add(7, new ShulkerEntity.PeekGoal());
         this.goalSelector.add(8, new LookAroundGoal(this));

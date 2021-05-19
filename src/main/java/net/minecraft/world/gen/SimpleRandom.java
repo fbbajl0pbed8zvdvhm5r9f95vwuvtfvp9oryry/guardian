@@ -20,8 +20,8 @@ public class SimpleRandom implements WorldGenRandom {
     }
 
     @Override
-    public void setSeed(long l) {
-        if (!this.seed.compareAndSet(this.seed.get(), (l ^ 25214903917L) & 281474976710655L)) {
+    public void setSeed(long seed) {
+        if (!this.seed.compareAndSet(this.seed.get(), (seed ^ 25214903917L) & 281474976710655L)) {
             throw LockHelper.crash("SimpleRandomSource", null);
         }
     }

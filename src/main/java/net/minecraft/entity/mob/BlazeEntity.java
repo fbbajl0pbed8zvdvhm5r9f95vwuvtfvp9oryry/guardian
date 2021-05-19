@@ -22,7 +22,6 @@ import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
@@ -236,7 +235,7 @@ public class BlazeEntity extends HostileEntity {
                         }
 
                         if (this.fireballsFired > 1) {
-                            float h = MathHelper.sqrt(MathHelper.sqrt(d)) * 0.5F;
+                            double h = Math.sqrt(Math.sqrt(d)) * 0.5;
                             if (!this.blaze.isSilent()) {
                                 this.blaze.world.syncWorldEvent(null, WorldEvents.BLAZE_SHOOTS, this.blaze.getBlockPos(), 0);
                             }

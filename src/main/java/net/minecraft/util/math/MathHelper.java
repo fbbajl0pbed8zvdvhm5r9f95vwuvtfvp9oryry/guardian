@@ -827,7 +827,7 @@ public class MathHelper {
     }
 
     public static double magnitude(int x, double y, int z) {
-        return sqrt(x * x + y * y + z * z);
+        return Math.sqrt(x * x + y * y + z * z);
     }
 
     static {

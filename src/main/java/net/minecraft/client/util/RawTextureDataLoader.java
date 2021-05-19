@@ -11,9 +11,9 @@ import net.minecraft.util.Identifier;
 @Environment(EnvType.CLIENT)
 public class RawTextureDataLoader {
     @Deprecated
-    public static int[] loadRawTextureData(ResourceManager resourceManager, Identifier identifier) throws IOException {
+    public static int[] loadRawTextureData(ResourceManager resourceManager, Identifier id) throws IOException {
         try (
-            Resource resource = resourceManager.getResource(identifier);
+            Resource resource = resourceManager.getResource(id);
             NativeImage nativeImage = NativeImage.read(resource.getInputStream());
         ) {
             return nativeImage.makePixelArray();

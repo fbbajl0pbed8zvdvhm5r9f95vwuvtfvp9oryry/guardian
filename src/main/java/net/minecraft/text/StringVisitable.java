@@ -104,7 +104,7 @@ public interface StringVisitable {
      * 
      * @param visitables a list of visitables
      */
-    static StringVisitable concat(final List<StringVisitable> visitables) {
+    static StringVisitable concat(final List<? extends StringVisitable> visitables) {
         return new StringVisitable() {
             @Override
             public <T> Optional<T> visit(StringVisitable.Visitor<T> visitor) {
