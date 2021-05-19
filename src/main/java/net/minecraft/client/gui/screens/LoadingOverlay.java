@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens;
 
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -91,31 +92,36 @@ public class LoadingOverlay extends Overlay {
             fill(poseStack, 0, 0, k, l, replaceAlpha(BRAND_BACKGROUND.getAsInt(), p));
             o = Mth.clamp(h, 0.0F, 1.0F);
         } else {
-            fill(poseStack, 0, 0, k, l, BRAND_BACKGROUND.getAsInt());
+            int r = BRAND_BACKGROUND.getAsInt();
+            float s = (r >> 16 & 0xFF) / 255.0F;
+            float t = (r >> 8 & 0xFF) / 255.0F;
+            float u = (r & 0xFF) / 255.0F;
+            GlStateManager._clearColor(s, t, u, 1.0F);
+            GlStateManager._clear(16384, Minecraft.ON_OSX);
             o = 1.0F;
         }
 
-        int s = (int)(this.minecraft.getWindow().getGuiScaledWidth() * 0.5);
-        int t = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.5);
+        int w = (int)(this.minecraft.getWindow().getGuiScaledWidth() * 0.5);
+        int x = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.5);
         double d = Math.min(this.minecraft.getWindow().getGuiScaledWidth() * 0.75, this.minecraft.getWindow().getGuiScaledHeight()) * 0.25;
-        int u = (int)(d * 0.5);
+        int y = (int)(d * 0.5);
         double e = d * 4.0;
-        int v = (int)(e * 0.5);
+        int z = (int)(e * 0.5);
         RenderSystem.setShaderTexture(0, MOJANG_STUDIOS_LOGO_LOCATION);
         RenderSystem.enableBlend();
         RenderSystem.blendEquation(32774);
         RenderSystem.blendFunc(770, 1);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, o);
-        blit(poseStack, s - v, t - u, v, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
-        blit(poseStack, s, t - u, v, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);
+        blit(poseStack, w - z, x - y, z, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
+        blit(poseStack, w, x - y, z, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
-        int w = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.8325);
-        float x = this.reload.getActualProgress();
-        this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + x * 0.050000012F, 0.0F, 1.0F);
+        int ab = (int)(this.minecraft.getWindow().getGuiScaledHeight() * 0.8325);
+        float bb = this.reload.getActualProgress();
+        this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + bb * 0.050000012F, 0.0F, 1.0F);
         if (g < 1.0F) {
-            this.drawProgressBar(poseStack, k / 2 - v, w - 5, k / 2 + v, w + 5, 1.0F - Mth.clamp(g, 0.0F, 1.0F));
+            this.drawProgressBar(poseStack, k / 2 - z, ab - 5, k / 2 + z, ab + 5, 1.0F - Mth.clamp(g, 0.0F, 1.0F));
         }
 
         if (g >= 2.0F) {
@@ -141,11 +147,11 @@ public class LoadingOverlay extends Overlay {
         int m = Mth.ceil((k - i - 2) * this.currentProgress);
         int n = Math.round(f * 255.0F);
         int o = FastColor.ARGB32.color(n, 255, 255, 255);
+        fill(poseStack, i + 2, j + 2, i + m, l - 2, o);
         fill(poseStack, i + 1, j, k - 1, j + 1, o);
         fill(poseStack, i + 1, l, k - 1, l - 1, o);
         fill(poseStack, i, j, i + 1, l, o);
         fill(poseStack, k, j, k - 1, l, o);
-        fill(poseStack, i + 2, j + 2, i + m, l - 2, o);
     }
 
     @Override

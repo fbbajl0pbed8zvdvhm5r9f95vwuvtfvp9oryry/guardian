@@ -1074,6 +1074,17 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
                     );
                     throw new ReportedException(crashReport2);
                 }
+
+                try {
+                    if (this.minecraft.screen != null) {
+                        this.minecraft.screen.handleDelayedNarration();
+                    }
+                } catch (Throwable throwable3) {
+                    CrashReport crashReport3 = CrashReport.forThrowable(throwable3, "Narrating screen");
+                    CrashReportCategory crashReportCategory3 = crashReport3.addCategory("Screen details");
+                    crashReportCategory3.setDetail("Screen name", () -> this.minecraft.screen.getClass().getCanonicalName());
+                    throw new ReportedException(crashReport3);
+                }
             }
         }
     }

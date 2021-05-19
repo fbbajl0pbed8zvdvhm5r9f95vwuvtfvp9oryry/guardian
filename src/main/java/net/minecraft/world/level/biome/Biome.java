@@ -233,6 +233,8 @@ public final class Biome {
         BlockPos blockPos
     ) {
         List<List<Supplier<ConfiguredFeature<?, ?>>>> list = this.generationSettings.features();
+        Registry<ConfiguredFeature<?, ?>> registry = worldGenRegion.registryAccess().registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY);
+        Registry<StructureFeature<?>> registry2 = worldGenRegion.registryAccess().registryOrThrow(Registry.STRUCTURE_FEATURE_REGISTRY);
         int i = GenerationStep.Decoration.values().length;
 
         for (int j = 0; j < i; j++) {
@@ -244,10 +246,12 @@ public final class Biome {
                     int n = SectionPos.blockToSectionCoord(blockPos.getZ());
                     int o = SectionPos.sectionToBlockCoord(m);
                     int p = SectionPos.sectionToBlockCoord(n);
+                    Supplier<String> supplier = () -> registry2.getResourceKey(structureFeature).map(Object::toString).orElseGet(structureFeature::toString);
 
                     try {
                         int q = worldGenRegion.getMinBuildHeight() + 1;
                         int r = worldGenRegion.getMaxBuildHeight() - 1;
+                        worldGenRegion.setCurrentlyGenerating(supplier);
                         structureFeatureManager.startsForFeature(SectionPos.of(blockPos), structureFeature)
                             .forEach(
                                 structureStart -> structureStart.placeInChunk(
@@ -261,9 +265,7 @@ public final class Biome {
                             );
                     } catch (Exception exception) {
                         CrashReport crashReport = CrashReport.forThrowable(exception, "Feature placement");
-                        crashReport.addCategory("Feature")
-                            .setDetail("Id", Registry.STRUCTURE_FEATURE.getKey(structureFeature))
-                            .setDetail("Description", () -> structureFeature.toString());
+                        crashReport.addCategory("Feature").setDetail("Description", supplier::get);
                         throw new ReportedException(crashReport);
                     }
 
@@ -272,18 +274,17 @@ public final class Biome {
             }
 
             if (list.size() > j) {
-                for (Supplier<ConfiguredFeature<?, ?>> supplier : list.get(j)) {
-                    ConfiguredFeature<?, ?> configuredFeature = supplier.get();
+                for (Supplier<ConfiguredFeature<?, ?>> supplier2 : list.get(j)) {
+                    ConfiguredFeature<?, ?> configuredFeature = supplier2.get();
+                    Supplier<String> supplier3 = () -> registry.getResourceKey(configuredFeature).map(Object::toString).orElseGet(configuredFeature::toString);
                     worldgenRandom.setFeatureSeed(l, k, j);
 
                     try {
+                        worldGenRegion.setCurrentlyGenerating(supplier3);
                         configuredFeature.place(worldGenRegion, chunkGenerator, worldgenRandom, blockPos);
                     } catch (Exception exception2) {
                         CrashReport crashReport2 = CrashReport.forThrowable(exception2, "Feature placement");
-                        crashReport2.addCategory("Feature")
-                            .setDetail("Id", Registry.FEATURE.getKey(configuredFeature.feature))
-                            .setDetail("Config", configuredFeature.config)
-                            .setDetail("Description", () -> configuredFeature.feature.toString());
+                        crashReport2.addCategory("Feature").setDetail("Description", supplier3::get);
                         throw new ReportedException(crashReport2);
                     }
 
@@ -291,6 +292,8 @@ public final class Biome {
                 }
             }
         }
+
+        worldGenRegion.setCurrentlyGenerating(null);
     }
 
     public int getFogColor() {

@@ -142,12 +142,12 @@ public class BellBlockEntity extends BlockEntity {
             .forEach(
                 livingEntity -> {
                     float f = 1.0F;
-                    float g = Mth.sqrt(
+                    double d = Math.sqrt(
                         (livingEntity.getX() - blockPos.getX()) * (livingEntity.getX() - blockPos.getX())
                             + (livingEntity.getZ() - blockPos.getZ()) * (livingEntity.getZ() - blockPos.getZ())
                     );
-                    double d = blockPos.getX() + 0.5F + 1.0F / g * (livingEntity.getX() - blockPos.getX());
-                    double e = blockPos.getZ() + 0.5F + 1.0F / g * (livingEntity.getZ() - blockPos.getZ());
+                    double e = blockPos.getX() + 0.5F + 1.0 / d * (livingEntity.getX() - blockPos.getX());
+                    double g = blockPos.getZ() + 0.5F + 1.0 / d * (livingEntity.getZ() - blockPos.getZ());
                     int j = Mth.clamp((i - 21) / -2, 3, 15);
 
                     for (int k = 0; k < j; k++) {
@@ -155,7 +155,7 @@ public class BellBlockEntity extends BlockEntity {
                         double h = FastColor.ARGB32.red(l) / 255.0;
                         double m = FastColor.ARGB32.green(l) / 255.0;
                         double n = FastColor.ARGB32.blue(l) / 255.0;
-                        level.addParticle(ParticleTypes.ENTITY_EFFECT, d, blockPos.getY() + 0.5F, e, h, m, n);
+                        level.addParticle(ParticleTypes.ENTITY_EFFECT, e, blockPos.getY() + 0.5F, g, h, m, n);
                     }
                 }
             );

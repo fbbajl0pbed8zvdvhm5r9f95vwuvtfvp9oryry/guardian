@@ -2734,6 +2734,7 @@
   "disconnect.quitting": "Zawiyrańy",
   "disconnect.spam": "Wyciepnyty za spamōwańy",
   "disconnect.timeout": "Limit czasu minył",
+  "disconnect.unknownHost": "Ńyznony host",
   "editGamerule.default": "Akuratny: %s",
   "editGamerule.title": "Edytuj prawidła gry",
   "effect.effectNotFound": "Ńyznony efykt: %s",

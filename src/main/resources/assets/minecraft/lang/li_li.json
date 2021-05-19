@@ -2734,6 +2734,7 @@
   "disconnect.quitting": "Afmelden",
   "disconnect.spam": "Eruit gezat vuuer spammen",
   "disconnect.timeout": "Geen respons",
+  "disconnect.unknownHost": "Onbekinde host",
   "editGamerule.default": "Standaard: %s",
   "editGamerule.title": "Spelregels verangere",
   "effect.effectNotFound": "Effect '%s' is onbekend",

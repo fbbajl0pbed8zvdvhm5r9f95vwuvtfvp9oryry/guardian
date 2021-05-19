@@ -39,7 +39,7 @@ public class FlyingMoveControl extends MoveControl {
             }
 
             this.mob.setSpeed(i);
-            double k = Mth.sqrt(d * d + f * f);
+            double k = Math.sqrt(d * d + f * f);
             float l = (float)(-(Mth.atan2(e, k) * 180.0F / (float)Math.PI));
             this.mob.setXRot(this.rotlerp(this.mob.getXRot(), l, this.maxTurn));
             this.mob.setYya(e > 0.0 ? i : -i);

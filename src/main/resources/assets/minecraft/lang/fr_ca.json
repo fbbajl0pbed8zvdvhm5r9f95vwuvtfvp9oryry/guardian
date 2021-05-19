@@ -2734,6 +2734,7 @@
   "disconnect.quitting": "Fermeture...",
   "disconnect.spam": "Kické(e) pour spam",
   "disconnect.timeout": "Délai expiré",
+  "disconnect.unknownHost": "Hôte inconnu",
   "editGamerule.default": "Par défaut : %s",
   "editGamerule.title": "Modification des règles du jeu",
   "effect.effectNotFound": "Effet inconnu : %s",
