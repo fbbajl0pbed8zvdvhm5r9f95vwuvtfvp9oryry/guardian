@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
 
 public class PlayerSensor extends Sensor<LivingEntity> {
     public Set<MemoryModuleType<?>> requires() {
-        return ImmutableSet.of(MemoryModuleType.NEAREST_PLAYERS, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER);
+        return ImmutableSet.of(MemoryModuleType.NEAREST_PLAYERS, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER);
     }
 
     protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
@@ -32,8 +32,10 @@ public class PlayerSensor extends Sensor<LivingEntity> {
             return isEntityTargetable(livingEntity, player);
         }).collect(Collectors.toList());
         brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_PLAYER, (Object)(list2.isEmpty() ? null : (Player)list2.get(0)));
-        Optional<Player> optional = list2.stream().filter(EntitySelector.ATTACK_ALLOWED).findFirst();
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER, optional);
+        Optional<Player> optional = list2.stream().filter((player) -> {
+            return isEntityAttackable(livingEntity, player);
+        }).findFirst();
+        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER, optional);
     }
 }
 

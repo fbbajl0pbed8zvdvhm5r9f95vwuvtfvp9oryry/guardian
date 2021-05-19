@@ -19,7 +19,7 @@ public class AccessibilityOptionsScreen extends SimpleOptionsSubScreen {
     }
 
     protected void createFooter() {
-        this.addButton(new Button(this.width / 2 - 155, this.height - 27, 150, 20, new TranslatableComponent("options.accessibility.link"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 27, 150, 20, new TranslatableComponent("options.accessibility.link"), (button) -> {
             this.minecraft.setScreen(new ConfirmLinkScreen((bl) -> {
                 if (bl) {
                     Util.getPlatform().openUri("https://aka.ms/MinecraftJavaAccessibility");
@@ -28,7 +28,7 @@ public class AccessibilityOptionsScreen extends SimpleOptionsSubScreen {
                 this.minecraft.setScreen(this);
             }, "https://aka.ms/MinecraftJavaAccessibility", true));
         }));
-        this.addButton(new Button(this.width / 2 + 5, this.height - 27, 150, 20, CommonComponents.GUI_DONE, (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height - 27, 150, 20, CommonComponents.GUI_DONE, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
     }

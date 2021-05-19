@@ -1,16 +1,14 @@
 package net.minecraft.realms;
 
-import java.util.Iterator;
+import com.google.common.collect.Lists;
+import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.chat.NarratorChatListener;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.TickableWidget;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsScreen extends Screen {
@@ -44,34 +42,23 @@ public abstract class RealmsScreen extends Screen {
     protected static final int SKIN_HAT_HEIGHT = 8;
     protected static final int SKIN_TEX_WIDTH = 64;
     protected static final int SKIN_TEX_HEIGHT = 64;
+    private final List<RealmsLabel> labels = Lists.newArrayList();
 
-    public RealmsScreen() {
-        super(NarratorChatListener.NO_TITLE);
+    public RealmsScreen(Component component) {
+        super(component);
     }
 
     protected static int row(int i) {
         return 40 + i * 13;
     }
 
-    public void tick() {
-        Iterator var1 = this.buttons.iterator();
-
-        while(var1.hasNext()) {
-            AbstractWidget abstractWidget = (AbstractWidget)var1.next();
-            if (abstractWidget instanceof TickableWidget) {
-                ((TickableWidget)abstractWidget).tick();
-            }
-        }
-
+    protected RealmsLabel addLabel(RealmsLabel realmsLabel) {
+        this.labels.add(realmsLabel);
+        return (RealmsLabel)this.addRenderableOnly(realmsLabel);
     }
 
-    public void narrateLabels() {
-        Stream var10000 = this.children.stream();
-        Objects.requireNonNull(RealmsLabel.class);
-        var10000 = var10000.filter(RealmsLabel.class::isInstance);
-        Objects.requireNonNull(RealmsLabel.class);
-        List<String> list = (List)var10000.map(RealmsLabel.class::cast).map(RealmsLabel::getText).collect(Collectors.toList());
-        NarrationHelper.now((Iterable)list);
+    public Component createLabelNarration() {
+        return CommonComponents.joinLines((Collection)this.labels.stream().map(RealmsLabel::getText).collect(Collectors.toList()));
     }
 }
 

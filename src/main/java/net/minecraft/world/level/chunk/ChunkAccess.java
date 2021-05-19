@@ -69,7 +69,9 @@ public interface ChunkAccess extends BlockGetter, FeatureAccess {
 
     Collection<Map.Entry<Heightmap.Types, Heightmap>> getHeightmaps();
 
-    void setHeightmap(Heightmap.Types var1, long[] var2);
+    default void setHeightmap(Heightmap.Types types, long[] ls) {
+        this.getOrCreateHeightmapUnprimed(types).setRawData(this, types, ls);
+    }
 
     Heightmap getOrCreateHeightmapUnprimed(Heightmap.Types var1);
 

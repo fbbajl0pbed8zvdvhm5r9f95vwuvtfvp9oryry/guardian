@@ -35,7 +35,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<List<LivingEntity>> VISIBLE_VILLAGER_BABIES;
     public static final MemoryModuleType<List<Player>> NEAREST_PLAYERS;
     public static final MemoryModuleType<Player> NEAREST_VISIBLE_PLAYER;
-    public static final MemoryModuleType<Player> NEAREST_VISIBLE_TARGETABLE_PLAYER;
+    public static final MemoryModuleType<Player> NEAREST_VISIBLE_ATTACKABLE_PLAYER;
     public static final MemoryModuleType<WalkTarget> WALK_TARGET;
     public static final MemoryModuleType<PositionTracker> LOOK_TARGET;
     public static final MemoryModuleType<LivingEntity> ATTACK_TARGET;
@@ -127,7 +127,7 @@ public class MemoryModuleType<U> {
         VISIBLE_VILLAGER_BABIES = register("visible_villager_babies");
         NEAREST_PLAYERS = register("nearest_players");
         NEAREST_VISIBLE_PLAYER = register("nearest_visible_player");
-        NEAREST_VISIBLE_TARGETABLE_PLAYER = register("nearest_visible_targetable_player");
+        NEAREST_VISIBLE_ATTACKABLE_PLAYER = register("nearest_visible_targetable_player");
         WALK_TARGET = register("walk_target");
         LOOK_TARGET = register("look_target");
         ATTACK_TARGET = register("attack_target");

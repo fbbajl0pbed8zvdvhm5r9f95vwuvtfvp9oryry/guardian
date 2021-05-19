@@ -112,10 +112,10 @@ public class StructureBlockEditScreen extends Screen {
 
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.addButton(new Button(this.width / 2 - 4 - 150, 210, 150, 20, CommonComponents.GUI_DONE, (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 4 - 150, 210, 150, 20, CommonComponents.GUI_DONE, (button) -> {
             this.onDone();
         }));
-        this.addButton(new Button(this.width / 2 + 4, 210, 150, 20, CommonComponents.GUI_CANCEL, (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 4, 210, 150, 20, CommonComponents.GUI_CANCEL, (button) -> {
             this.onCancel();
         }));
         this.initialMirror = this.structure.getMirror();
@@ -124,58 +124,58 @@ public class StructureBlockEditScreen extends Screen {
         this.initialEntityIgnoring = this.structure.isIgnoreEntities();
         this.initialShowAir = this.structure.getShowAir();
         this.initialShowBoundingBox = this.structure.getShowBoundingBox();
-        this.saveButton = (Button)this.addButton(new Button(this.width / 2 + 4 + 100, 185, 50, 20, new TranslatableComponent("structure_block.button.save"), (button) -> {
+        this.saveButton = (Button)this.addRenderableWidget(new Button(this.width / 2 + 4 + 100, 185, 50, 20, new TranslatableComponent("structure_block.button.save"), (button) -> {
             if (this.structure.getMode() == StructureMode.SAVE) {
                 this.sendToServer(StructureBlockEntity.UpdateType.SAVE_AREA);
                 this.minecraft.setScreen((Screen)null);
             }
 
         }));
-        this.loadButton = (Button)this.addButton(new Button(this.width / 2 + 4 + 100, 185, 50, 20, new TranslatableComponent("structure_block.button.load"), (button) -> {
+        this.loadButton = (Button)this.addRenderableWidget(new Button(this.width / 2 + 4 + 100, 185, 50, 20, new TranslatableComponent("structure_block.button.load"), (button) -> {
             if (this.structure.getMode() == StructureMode.LOAD) {
                 this.sendToServer(StructureBlockEntity.UpdateType.LOAD_AREA);
                 this.minecraft.setScreen((Screen)null);
             }
 
         }));
-        this.addButton(CycleButton.builder((structureMode) -> {
+        this.addRenderableWidget(CycleButton.builder((structureMode) -> {
             return new TranslatableComponent("structure_block.mode." + structureMode.getSerializedName());
         }).withValues(DEFAULT_MODES, ALL_MODES).displayOnlyValue().withInitialValue(this.initialMode).create(this.width / 2 - 4 - 150, 185, 50, 20, new TextComponent("MODE"), (cycleButton, structureMode) -> {
             this.structure.setMode(structureMode);
             this.updateMode(structureMode);
         }));
-        this.detectButton = (Button)this.addButton(new Button(this.width / 2 + 4 + 100, 120, 50, 20, new TranslatableComponent("structure_block.button.detect_size"), (button) -> {
+        this.detectButton = (Button)this.addRenderableWidget(new Button(this.width / 2 + 4 + 100, 120, 50, 20, new TranslatableComponent("structure_block.button.detect_size"), (button) -> {
             if (this.structure.getMode() == StructureMode.SAVE) {
                 this.sendToServer(StructureBlockEntity.UpdateType.SCAN_AREA);
                 this.minecraft.setScreen((Screen)null);
             }
 
         }));
-        this.includeEntitiesButton = (CycleButton)this.addButton(CycleButton.onOffBuilder(!this.structure.isIgnoreEntities()).displayOnlyValue().create(this.width / 2 + 4 + 100, 160, 50, 20, INCLUDE_ENTITIES_LABEL, (cycleButton, boolean_) -> {
+        this.includeEntitiesButton = (CycleButton)this.addRenderableWidget(CycleButton.onOffBuilder(!this.structure.isIgnoreEntities()).displayOnlyValue().create(this.width / 2 + 4 + 100, 160, 50, 20, INCLUDE_ENTITIES_LABEL, (cycleButton, boolean_) -> {
             this.structure.setIgnoreEntities(!boolean_);
         }));
-        this.mirrorButton = (CycleButton)this.addButton(CycleButton.builder(Mirror::symbol).withValues((Object[])Mirror.values()).displayOnlyValue().withInitialValue(this.initialMirror).create(this.width / 2 - 20, 185, 40, 20, new TextComponent("MIRROR"), (cycleButton, mirror) -> {
+        this.mirrorButton = (CycleButton)this.addRenderableWidget(CycleButton.builder(Mirror::symbol).withValues((Object[])Mirror.values()).displayOnlyValue().withInitialValue(this.initialMirror).create(this.width / 2 - 20, 185, 40, 20, new TextComponent("MIRROR"), (cycleButton, mirror) -> {
             this.structure.setMirror(mirror);
         }));
-        this.toggleAirButton = (CycleButton)this.addButton(CycleButton.onOffBuilder(this.structure.getShowAir()).displayOnlyValue().create(this.width / 2 + 4 + 100, 80, 50, 20, SHOW_AIR_LABEL, (cycleButton, boolean_) -> {
+        this.toggleAirButton = (CycleButton)this.addRenderableWidget(CycleButton.onOffBuilder(this.structure.getShowAir()).displayOnlyValue().create(this.width / 2 + 4 + 100, 80, 50, 20, SHOW_AIR_LABEL, (cycleButton, boolean_) -> {
             this.structure.setShowAir(boolean_);
         }));
-        this.toggleBoundingBox = (CycleButton)this.addButton(CycleButton.onOffBuilder(this.structure.getShowBoundingBox()).displayOnlyValue().create(this.width / 2 + 4 + 100, 80, 50, 20, SHOW_BOUNDING_BOX_LABEL, (cycleButton, boolean_) -> {
+        this.toggleBoundingBox = (CycleButton)this.addRenderableWidget(CycleButton.onOffBuilder(this.structure.getShowBoundingBox()).displayOnlyValue().create(this.width / 2 + 4 + 100, 80, 50, 20, SHOW_BOUNDING_BOX_LABEL, (cycleButton, boolean_) -> {
             this.structure.setShowBoundingBox(boolean_);
         }));
-        this.rot0Button = (Button)this.addButton(new Button(this.width / 2 - 1 - 40 - 1 - 40 - 20, 185, 40, 20, new TextComponent("0"), (button) -> {
+        this.rot0Button = (Button)this.addRenderableWidget(new Button(this.width / 2 - 1 - 40 - 1 - 40 - 20, 185, 40, 20, new TextComponent("0"), (button) -> {
             this.structure.setRotation(Rotation.NONE);
             this.updateDirectionButtons();
         }));
-        this.rot90Button = (Button)this.addButton(new Button(this.width / 2 - 1 - 40 - 20, 185, 40, 20, new TextComponent("90"), (button) -> {
+        this.rot90Button = (Button)this.addRenderableWidget(new Button(this.width / 2 - 1 - 40 - 20, 185, 40, 20, new TextComponent("90"), (button) -> {
             this.structure.setRotation(Rotation.CLOCKWISE_90);
             this.updateDirectionButtons();
         }));
-        this.rot180Button = (Button)this.addButton(new Button(this.width / 2 + 1 + 20, 185, 40, 20, new TextComponent("180"), (button) -> {
+        this.rot180Button = (Button)this.addRenderableWidget(new Button(this.width / 2 + 1 + 20, 185, 40, 20, new TextComponent("180"), (button) -> {
             this.structure.setRotation(Rotation.CLOCKWISE_180);
             this.updateDirectionButtons();
         }));
-        this.rot270Button = (Button)this.addButton(new Button(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20, new TextComponent("270"), (button) -> {
+        this.rot270Button = (Button)this.addRenderableWidget(new Button(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20, new TextComponent("270"), (button) -> {
             this.structure.setRotation(Rotation.COUNTERCLOCKWISE_90);
             this.updateDirectionButtons();
         }));
@@ -186,45 +186,45 @@ public class StructureBlockEditScreen extends Screen {
         };
         this.nameEdit.setMaxLength(64);
         this.nameEdit.setValue(this.structure.getStructureName());
-        this.children.add(this.nameEdit);
+        this.addWidget(this.nameEdit);
         BlockPos blockPos = this.structure.getStructurePos();
         this.posXEdit = new EditBox(this.font, this.width / 2 - 152, 80, 80, 20, new TranslatableComponent("structure_block.position.x"));
         this.posXEdit.setMaxLength(15);
         this.posXEdit.setValue(Integer.toString(blockPos.getX()));
-        this.children.add(this.posXEdit);
+        this.addWidget(this.posXEdit);
         this.posYEdit = new EditBox(this.font, this.width / 2 - 72, 80, 80, 20, new TranslatableComponent("structure_block.position.y"));
         this.posYEdit.setMaxLength(15);
         this.posYEdit.setValue(Integer.toString(blockPos.getY()));
-        this.children.add(this.posYEdit);
+        this.addWidget(this.posYEdit);
         this.posZEdit = new EditBox(this.font, this.width / 2 + 8, 80, 80, 20, new TranslatableComponent("structure_block.position.z"));
         this.posZEdit.setMaxLength(15);
         this.posZEdit.setValue(Integer.toString(blockPos.getZ()));
-        this.children.add(this.posZEdit);
+        this.addWidget(this.posZEdit);
         Vec3i vec3i = this.structure.getStructureSize();
         this.sizeXEdit = new EditBox(this.font, this.width / 2 - 152, 120, 80, 20, new TranslatableComponent("structure_block.size.x"));
         this.sizeXEdit.setMaxLength(15);
         this.sizeXEdit.setValue(Integer.toString(vec3i.getX()));
-        this.children.add(this.sizeXEdit);
+        this.addWidget(this.sizeXEdit);
         this.sizeYEdit = new EditBox(this.font, this.width / 2 - 72, 120, 80, 20, new TranslatableComponent("structure_block.size.y"));
         this.sizeYEdit.setMaxLength(15);
         this.sizeYEdit.setValue(Integer.toString(vec3i.getY()));
-        this.children.add(this.sizeYEdit);
+        this.addWidget(this.sizeYEdit);
         this.sizeZEdit = new EditBox(this.font, this.width / 2 + 8, 120, 80, 20, new TranslatableComponent("structure_block.size.z"));
         this.sizeZEdit.setMaxLength(15);
         this.sizeZEdit.setValue(Integer.toString(vec3i.getZ()));
-        this.children.add(this.sizeZEdit);
+        this.addWidget(this.sizeZEdit);
         this.integrityEdit = new EditBox(this.font, this.width / 2 - 152, 120, 80, 20, new TranslatableComponent("structure_block.integrity.integrity"));
         this.integrityEdit.setMaxLength(15);
         this.integrityEdit.setValue(this.decimalFormat.format((double)this.structure.getIntegrity()));
-        this.children.add(this.integrityEdit);
+        this.addWidget(this.integrityEdit);
         this.seedEdit = new EditBox(this.font, this.width / 2 - 72, 120, 80, 20, new TranslatableComponent("structure_block.integrity.seed"));
         this.seedEdit.setMaxLength(31);
         this.seedEdit.setValue(Long.toString(this.structure.getSeed()));
-        this.children.add(this.seedEdit);
+        this.addWidget(this.seedEdit);
         this.dataEdit = new EditBox(this.font, this.width / 2 - 152, 120, 240, 20, new TranslatableComponent("structure_block.custom_data"));
         this.dataEdit.setMaxLength(128);
         this.dataEdit.setValue(this.structure.getMetaData());
-        this.children.add(this.dataEdit);
+        this.addWidget(this.dataEdit);
         this.updateDirectionButtons();
         this.updateMode(this.initialMode);
         this.setInitialFocus(this.nameEdit);

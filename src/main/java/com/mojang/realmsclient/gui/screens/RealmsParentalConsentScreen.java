@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
+import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.screens.Screen;
@@ -11,7 +12,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.realms.NarrationHelper;
 import net.minecraft.realms.RealmsScreen;
 
 @Environment(EnvType.CLIENT)
@@ -21,27 +21,31 @@ public class RealmsParentalConsentScreen extends RealmsScreen {
     private MultiLineLabel messageLines;
 
     public RealmsParentalConsentScreen(Screen screen) {
+        super(NarratorChatListener.NO_TITLE);
         this.messageLines = MultiLineLabel.EMPTY;
         this.nextScreen = screen;
     }
 
     public void init() {
-        NarrationHelper.now(MESSAGE.getString());
         Component component = new TranslatableComponent("mco.account.update");
         Component component2 = CommonComponents.GUI_BACK;
         int i = Math.max(this.font.width((FormattedText)component), this.font.width((FormattedText)component2)) + 30;
         Component component3 = new TranslatableComponent("mco.account.privacy.info");
         int j = (int)((double)this.font.width((FormattedText)component3) * 1.2);
-        this.addButton(new Button(this.width / 2 - j / 2, row(11), j, 20, component3, (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - j / 2, row(11), j, 20, component3, (button) -> {
             Util.getPlatform().openUri("https://aka.ms/MinecraftGDPR");
         }));
-        this.addButton(new Button(this.width / 2 - (i + 5), row(13), i, 20, component, (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - (i + 5), row(13), i, 20, component, (button) -> {
             Util.getPlatform().openUri("https://aka.ms/UpdateMojangAccount");
         }));
-        this.addButton(new Button(this.width / 2 + 5, row(13), i, 20, component2, (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 5, row(13), i, 20, component2, (button) -> {
             this.minecraft.setScreen(this.nextScreen);
         }));
         this.messageLines = MultiLineLabel.create(this.font, MESSAGE, (int)Math.round((double)this.width * 0.9));
+    }
+
+    public Component getNarrationMessage() {
+        return MESSAGE;
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {

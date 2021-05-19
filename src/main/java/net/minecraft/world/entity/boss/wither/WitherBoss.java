@@ -24,7 +24,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -176,7 +175,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
                 double h = entity2.getX() - e;
                 double l = entity2.getEyeY() - f;
                 double m = entity2.getZ() - g;
-                double n = (double)Mth.sqrt(h * h + m * m);
+                double n = Math.sqrt(h * h + m * m);
                 float o = (float)(Mth.atan2(m, h) * 57.2957763671875) - 90.0F;
                 float p = (float)(-(Mth.atan2(l, n) * 57.2957763671875));
                 this.xRotHeads[j] = this.rotlerp(this.xRotHeads[j], p, 40.0F);
@@ -207,11 +206,11 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
     }
 
     protected void customServerAiStep() {
-        int j;
+        int l;
         if (this.getInvulnerableTicks() > 0) {
-            j = this.getInvulnerableTicks() - 1;
-            this.bossEvent.setProgress(1.0F - (float)j / 220.0F);
-            if (j <= 0) {
+            l = this.getInvulnerableTicks() - 1;
+            this.bossEvent.setProgress(1.0F - (float)l / 220.0F);
+            if (l <= 0) {
                 Explosion.BlockInteraction blockInteraction = this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) ? Explosion.BlockInteraction.DESTROY : Explosion.BlockInteraction.NONE;
                 this.level.explode(this, this.getX(), this.getEyeY(), this.getZ(), 7.0F, false, blockInteraction);
                 if (!this.isSilent()) {
@@ -219,7 +218,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
                 }
             }
 
-            this.setInvulnerableTicks(j);
+            this.setInvulnerableTicks(l);
             if (this.tickCount % 10 == 0) {
                 this.heal(10.0F);
             }
@@ -227,57 +226,41 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         } else {
             super.customServerAiStep();
 
-            int n;
-            for(j = 1; j < 3; ++j) {
-                if (this.tickCount >= this.nextHeadUpdate[j - 1]) {
-                    this.nextHeadUpdate[j - 1] = this.tickCount + 10 + this.random.nextInt(10);
+            int m;
+            for(l = 1; l < 3; ++l) {
+                if (this.tickCount >= this.nextHeadUpdate[l - 1]) {
+                    this.nextHeadUpdate[l - 1] = this.tickCount + 10 + this.random.nextInt(10);
                     if (this.level.getDifficulty() == Difficulty.NORMAL || this.level.getDifficulty() == Difficulty.HARD) {
                         int[] var10000 = this.idleHeadUpdates;
-                        int var10001 = j - 1;
-                        int var10003 = var10000[j - 1];
-                        var10000[var10001] = var10000[j - 1] + 1;
+                        int var10001 = l - 1;
+                        int var10003 = var10000[l - 1];
+                        var10000[var10001] = var10000[l - 1] + 1;
                         if (var10003 > 15) {
                             float f = 10.0F;
                             float g = 5.0F;
                             double d = Mth.nextDouble(this.random, this.getX() - 10.0, this.getX() + 10.0);
                             double e = Mth.nextDouble(this.random, this.getY() - 5.0, this.getY() + 5.0);
                             double h = Mth.nextDouble(this.random, this.getZ() - 10.0, this.getZ() + 10.0);
-                            this.performRangedAttack(j + 1, d, e, h, true);
-                            this.idleHeadUpdates[j - 1] = 0;
+                            this.performRangedAttack(l + 1, d, e, h, true);
+                            this.idleHeadUpdates[l - 1] = 0;
                         }
                     }
 
-                    n = this.getAlternativeTarget(j);
-                    if (n > 0) {
-                        Entity entity = this.level.getEntity(n);
-                        if (entity != null && entity.isAlive() && !(this.distanceToSqr(entity) > 900.0) && this.hasLineOfSight(entity)) {
-                            if (!EntitySelector.ATTACK_ALLOWED.test(entity)) {
-                                this.setAlternativeTarget(j, 0);
-                            } else {
-                                this.performRangedAttack(j + 1, (LivingEntity)entity);
-                                this.nextHeadUpdate[j - 1] = this.tickCount + 40 + this.random.nextInt(20);
-                                this.idleHeadUpdates[j - 1] = 0;
-                            }
+                    m = this.getAlternativeTarget(l);
+                    if (m > 0) {
+                        LivingEntity livingEntity = (LivingEntity)this.level.getEntity(m);
+                        if (livingEntity != null && this.canAttack(livingEntity) && !(this.distanceToSqr(livingEntity) > 900.0) && this.hasLineOfSight(livingEntity)) {
+                            this.performRangedAttack(l + 1, livingEntity);
+                            this.nextHeadUpdate[l - 1] = this.tickCount + 40 + this.random.nextInt(20);
+                            this.idleHeadUpdates[l - 1] = 0;
                         } else {
-                            this.setAlternativeTarget(j, 0);
+                            this.setAlternativeTarget(l, 0);
                         }
                     } else {
                         List<LivingEntity> list = this.level.getNearbyEntities(LivingEntity.class, TARGETING_CONDITIONS, this, this.getBoundingBox().inflate(20.0, 8.0, 20.0));
-
-                        for(int l = 0; l < 10 && !list.isEmpty(); ++l) {
-                            LivingEntity livingEntity = (LivingEntity)list.get(this.random.nextInt(list.size()));
-                            if (livingEntity != this && livingEntity.isAlive() && this.hasLineOfSight(livingEntity)) {
-                                if (livingEntity instanceof Player) {
-                                    if (!((Player)livingEntity).getAbilities().invulnerable) {
-                                        this.setAlternativeTarget(j, livingEntity.getId());
-                                    }
-                                } else {
-                                    this.setAlternativeTarget(j, livingEntity.getId());
-                                }
-                                break;
-                            }
-
-                            list.remove(livingEntity);
+                        if (!list.isEmpty()) {
+                            LivingEntity livingEntity2 = (LivingEntity)list.get(this.random.nextInt(list.size()));
+                            this.setAlternativeTarget(l, livingEntity2.getId());
                         }
                     }
                 }
@@ -292,18 +275,18 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
             if (this.destroyBlocksTick > 0) {
                 --this.destroyBlocksTick;
                 if (this.destroyBlocksTick == 0 && this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-                    j = Mth.floor(this.getY());
-                    n = Mth.floor(this.getX());
-                    int o = Mth.floor(this.getZ());
+                    l = Mth.floor(this.getY());
+                    m = Mth.floor(this.getX());
+                    int n = Mth.floor(this.getZ());
                     boolean bl = false;
 
-                    for(int p = -1; p <= 1; ++p) {
-                        for(int q = -1; q <= 1; ++q) {
-                            for(int r = 0; r <= 3; ++r) {
-                                int s = n + p;
-                                int t = j + r;
-                                int u = o + q;
-                                BlockPos blockPos = new BlockPos(s, t, u);
+                    for(int o = -1; o <= 1; ++o) {
+                        for(int p = -1; p <= 1; ++p) {
+                            for(int q = 0; q <= 3; ++q) {
+                                int r = m + o;
+                                int s = l + q;
+                                int t = n + p;
+                                BlockPos blockPos = new BlockPos(r, s, t);
                                 BlockState blockState = this.level.getBlockState(blockPos);
                                 if (canDestroy(blockState)) {
                                     bl = this.level.destroyBlock(blockPos, true, this) || bl;

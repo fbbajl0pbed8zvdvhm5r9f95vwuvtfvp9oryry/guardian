@@ -1,13 +1,17 @@
 package net.minecraft.client.gui.screens.inventory;
 
+import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.CommonComponents;
@@ -19,7 +23,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundSetBeaconPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.BeaconMenu;
@@ -33,9 +36,10 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     static final ResourceLocation BEACON_LOCATION = new ResourceLocation("textures/gui/container/beacon.png");
     private static final Component PRIMARY_EFFECT_LABEL = new TranslatableComponent("block.minecraft.beacon.primary");
     private static final Component SECONDARY_EFFECT_LABEL = new TranslatableComponent("block.minecraft.beacon.secondary");
-    private BeaconConfirmButton confirmButton;
-    boolean initPowerButtons;
+    private final List<BeaconButton> beaconButtons = Lists.newArrayList();
+    @Nullable
     MobEffect primary;
+    @Nullable
     MobEffect secondary;
 
     public BeaconScreen(final BeaconMenu beaconMenu, Inventory inventory, Component component) {
@@ -49,84 +53,75 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
             public void dataChanged(AbstractContainerMenu abstractContainerMenu, int i, int j) {
                 BeaconScreen.this.primary = beaconMenu.getPrimaryEffect();
                 BeaconScreen.this.secondary = beaconMenu.getSecondaryEffect();
-                BeaconScreen.this.initPowerButtons = true;
             }
         });
     }
 
+    private <T extends AbstractWidget & BeaconButton> void addBeaconButton(T abstractWidget) {
+        this.addRenderableWidget(abstractWidget);
+        this.beaconButtons.add((BeaconButton)abstractWidget);
+    }
+
     protected void init() {
         super.init();
-        this.confirmButton = (BeaconConfirmButton)this.addButton(new BeaconConfirmButton(this.leftPos + 164, this.topPos + 107));
-        this.addButton(new BeaconCancelButton(this.leftPos + 190, this.topPos + 107));
-        this.initPowerButtons = true;
-        this.confirmButton.active = false;
+        this.beaconButtons.clear();
+        this.addBeaconButton(new BeaconConfirmButton(this.leftPos + 164, this.topPos + 107));
+        this.addBeaconButton(new BeaconCancelButton(this.leftPos + 190, this.topPos + 107));
+
+        int n;
+        int o;
+        int p;
+        MobEffect mobEffect2;
+        BeaconPowerButton beaconPowerButton2;
+        for(int i = 0; i <= 2; ++i) {
+            n = BeaconBlockEntity.BEACON_EFFECTS[i].length;
+            o = n * 22 + (n - 1) * 2;
+
+            for(p = 0; p < n; ++p) {
+                mobEffect2 = BeaconBlockEntity.BEACON_EFFECTS[i][p];
+                beaconPowerButton2 = new BeaconPowerButton(this.leftPos + 76 + p * 24 - o / 2, this.topPos + 22 + i * 25, mobEffect2, true, i);
+                beaconPowerButton2.active = false;
+                this.addBeaconButton(beaconPowerButton2);
+            }
+        }
+
+        int m = true;
+        n = BeaconBlockEntity.BEACON_EFFECTS[3].length + 1;
+        o = n * 22 + (n - 1) * 2;
+
+        for(p = 0; p < n - 1; ++p) {
+            mobEffect2 = BeaconBlockEntity.BEACON_EFFECTS[3][p];
+            beaconPowerButton2 = new BeaconPowerButton(this.leftPos + 167 + p * 24 - o / 2, this.topPos + 47, mobEffect2, false, 3);
+            beaconPowerButton2.active = false;
+            this.addBeaconButton(beaconPowerButton2);
+        }
+
+        BeaconPowerButton beaconPowerButton3 = new BeaconUpgradePowerButton(this.leftPos + 167 + (n - 1) * 24 - o / 2, this.topPos + 47, BeaconBlockEntity.BEACON_EFFECTS[0][0]);
+        beaconPowerButton3.visible = false;
+        this.addBeaconButton(beaconPowerButton3);
     }
 
     public void tick() {
         super.tick();
+        this.updateButtons();
+    }
+
+    void updateButtons() {
         int i = ((BeaconMenu)this.menu).getLevels();
-        if (this.initPowerButtons && i >= 0) {
-            this.initPowerButtons = false;
-
-            int o;
-            int p;
-            int q;
-            MobEffect mobEffect2;
-            BeaconPowerButton beaconPowerButton2;
-            for(int j = 0; j <= 2; ++j) {
-                o = BeaconBlockEntity.BEACON_EFFECTS[j].length;
-                p = o * 22 + (o - 1) * 2;
-
-                for(q = 0; q < o; ++q) {
-                    mobEffect2 = BeaconBlockEntity.BEACON_EFFECTS[j][q];
-                    beaconPowerButton2 = new BeaconPowerButton(this.leftPos + 76 + q * 24 - p / 2, this.topPos + 22 + j * 25, mobEffect2, true);
-                    this.addButton(beaconPowerButton2);
-                    if (j >= i) {
-                        beaconPowerButton2.active = false;
-                    } else if (mobEffect2 == this.primary) {
-                        beaconPowerButton2.setSelected(true);
-                    }
-                }
-            }
-
-            int n = true;
-            o = BeaconBlockEntity.BEACON_EFFECTS[3].length + 1;
-            p = o * 22 + (o - 1) * 2;
-
-            for(q = 0; q < o - 1; ++q) {
-                mobEffect2 = BeaconBlockEntity.BEACON_EFFECTS[3][q];
-                beaconPowerButton2 = new BeaconPowerButton(this.leftPos + 167 + q * 24 - p / 2, this.topPos + 47, mobEffect2, false);
-                this.addButton(beaconPowerButton2);
-                if (3 >= i) {
-                    beaconPowerButton2.active = false;
-                } else if (mobEffect2 == this.secondary) {
-                    beaconPowerButton2.setSelected(true);
-                }
-            }
-
-            if (this.primary != null) {
-                BeaconPowerButton beaconPowerButton3 = new BeaconPowerButton(this.leftPos + 167 + (o - 1) * 24 - p / 2, this.topPos + 47, this.primary, false);
-                this.addButton(beaconPowerButton3);
-                if (3 >= i) {
-                    beaconPowerButton3.active = false;
-                } else if (this.primary == this.secondary) {
-                    beaconPowerButton3.setSelected(true);
-                }
-            }
-        }
-
-        this.confirmButton.active = ((BeaconMenu)this.menu).hasPayment() && this.primary != null;
+        this.beaconButtons.forEach((beaconButton) -> {
+            beaconButton.updateStatus(i);
+        });
     }
 
     protected void renderLabels(PoseStack poseStack, int i, int j) {
         drawCenteredString(poseStack, this.font, PRIMARY_EFFECT_LABEL, 62, 10, 14737632);
         drawCenteredString(poseStack, this.font, SECONDARY_EFFECT_LABEL, 169, 10, 14737632);
-        Iterator var4 = this.buttons.iterator();
+        Iterator var4 = this.beaconButtons.iterator();
 
         while(var4.hasNext()) {
-            AbstractWidget abstractWidget = (AbstractWidget)var4.next();
-            if (abstractWidget.isHovered()) {
-                abstractWidget.renderToolTip(poseStack, i - this.leftPos, j - this.topPos);
+            BeaconButton beaconButton = (BeaconButton)var4.next();
+            if (beaconButton.isShowingTooltip()) {
+                beaconButton.renderToolTip(poseStack, i - this.leftPos, j - this.topPos);
                 break;
             }
         }
@@ -156,9 +151,18 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     }
 
     @Environment(EnvType.CLIENT)
+    interface BeaconButton {
+        boolean isShowingTooltip();
+
+        void renderToolTip(PoseStack var1, int var2, int var3);
+
+        void updateStatus(int var1);
+    }
+
+    @Environment(EnvType.CLIENT)
     private class BeaconConfirmButton extends BeaconSpriteScreenButton {
         public BeaconConfirmButton(int i, int j) {
-            super(i, j, 90, 220);
+            super(i, j, 90, 220, CommonComponents.GUI_DONE);
         }
 
         public void onPress() {
@@ -166,48 +170,48 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
             BeaconScreen.this.minecraft.player.closeContainer();
         }
 
-        public void renderToolTip(PoseStack poseStack, int i, int j) {
-            BeaconScreen.this.renderTooltip(poseStack, CommonComponents.GUI_DONE, i, j);
+        public void updateStatus(int i) {
+            this.active = ((BeaconMenu)BeaconScreen.this.menu).hasPayment() && BeaconScreen.this.primary != null;
         }
     }
 
     @Environment(EnvType.CLIENT)
     class BeaconCancelButton extends BeaconSpriteScreenButton {
         public BeaconCancelButton(int i, int j) {
-            super(i, j, 112, 220);
+            super(i, j, 112, 220, CommonComponents.GUI_CANCEL);
         }
 
         public void onPress() {
             BeaconScreen.this.minecraft.player.closeContainer();
         }
 
-        public void renderToolTip(PoseStack poseStack, int i, int j) {
-            BeaconScreen.this.renderTooltip(poseStack, CommonComponents.GUI_CANCEL, i, j);
+        public void updateStatus(int i) {
         }
     }
 
     @Environment(EnvType.CLIENT)
     private class BeaconPowerButton extends BeaconScreenButton {
-        private final MobEffect effect;
-        private final TextureAtlasSprite sprite;
         private final boolean isPrimary;
-        private final Component tooltip;
+        protected final int tier;
+        private MobEffect effect;
+        private TextureAtlasSprite sprite;
+        private Component tooltip;
 
-        public BeaconPowerButton(int i, int j, MobEffect mobEffect, boolean bl) {
+        public BeaconPowerButton(int i, int j, MobEffect mobEffect, boolean bl, int k) {
             super(i, j);
-            this.effect = mobEffect;
-            this.sprite = Minecraft.getInstance().getMobEffectTextures().get(mobEffect);
             this.isPrimary = bl;
-            this.tooltip = this.createTooltip(mobEffect, bl);
+            this.tier = k;
+            this.setEffect(mobEffect);
         }
 
-        private Component createTooltip(MobEffect mobEffect, boolean bl) {
-            MutableComponent mutableComponent = new TranslatableComponent(mobEffect.getDescriptionId());
-            if (!bl && mobEffect != MobEffects.REGENERATION) {
-                mutableComponent.append(" II");
-            }
+        protected void setEffect(MobEffect mobEffect) {
+            this.effect = mobEffect;
+            this.sprite = Minecraft.getInstance().getMobEffectTextures().get(mobEffect);
+            this.tooltip = this.createEffectDescription(mobEffect);
+        }
 
-            return mutableComponent;
+        protected MutableComponent createEffectDescription(MobEffect mobEffect) {
+            return new TranslatableComponent(mobEffect.getDescriptionId());
         }
 
         public void onPress() {
@@ -218,10 +222,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
                     BeaconScreen.this.secondary = this.effect;
                 }
 
-                BeaconScreen.this.buttons.clear();
-                BeaconScreen.this.children.clear();
-                BeaconScreen.this.init();
-                BeaconScreen.this.tick();
+                BeaconScreen.this.updateButtons();
             }
         }
 
@@ -233,15 +234,46 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
             RenderSystem.setShaderTexture(0, this.sprite.atlas().location());
             blit(poseStack, this.x + 2, this.y + 2, this.getBlitOffset(), 18, 18, this.sprite);
         }
+
+        public void updateStatus(int i) {
+            this.active = this.tier < i;
+            this.setSelected(this.effect == (this.isPrimary ? BeaconScreen.this.primary : BeaconScreen.this.secondary));
+        }
+
+        protected MutableComponent createNarrationMessage() {
+            return this.createEffectDescription(this.effect);
+        }
     }
 
     @Environment(EnvType.CLIENT)
-    private abstract static class BeaconSpriteScreenButton extends BeaconScreenButton {
+    class BeaconUpgradePowerButton extends BeaconPowerButton {
+        public BeaconUpgradePowerButton(int i, int j, MobEffect mobEffect) {
+            super(i, j, mobEffect, false, 3);
+        }
+
+        protected MutableComponent createEffectDescription(MobEffect mobEffect) {
+            return (new TranslatableComponent(mobEffect.getDescriptionId())).append(" II");
+        }
+
+        public void updateStatus(int i) {
+            if (BeaconScreen.this.primary != null) {
+                this.visible = true;
+                this.setEffect(BeaconScreen.this.primary);
+                super.updateStatus(i);
+            } else {
+                this.visible = false;
+            }
+
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private abstract class BeaconSpriteScreenButton extends BeaconScreenButton {
         private final int iconX;
         private final int iconY;
 
-        protected BeaconSpriteScreenButton(int i, int j, int k, int l) {
-            super(i, j);
+        protected BeaconSpriteScreenButton(int i, int j, int k, int l, Component component) {
+            super(i, j, component);
             this.iconX = k;
             this.iconY = l;
         }
@@ -249,14 +281,22 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         protected void renderIcon(PoseStack poseStack) {
             this.blit(poseStack, this.x + 2, this.y + 2, this.iconX, this.iconY, 18, 18);
         }
+
+        public void renderToolTip(PoseStack poseStack, int i, int j) {
+            BeaconScreen.this.renderTooltip(poseStack, BeaconScreen.this.title, i, j);
+        }
     }
 
     @Environment(EnvType.CLIENT)
-    private abstract static class BeaconScreenButton extends AbstractButton {
+    private abstract static class BeaconScreenButton extends AbstractButton implements BeaconButton {
         private boolean selected;
 
         protected BeaconScreenButton(int i, int j) {
             super(i, j, 22, 22, TextComponent.EMPTY);
+        }
+
+        protected BeaconScreenButton(int i, int j, Component component) {
+            super(i, j, 22, 22, component);
         }
 
         public void renderButton(PoseStack poseStack, int i, int j, float f) {
@@ -285,6 +325,14 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
         public void setSelected(boolean bl) {
             this.selected = bl;
+        }
+
+        public boolean isShowingTooltip() {
+            return this.isHovered;
+        }
+
+        public void updateNarration(NarrationElementOutput narrationElementOutput) {
+            this.defaultButtonNarrationText(narrationElementOutput);
         }
     }
 }

@@ -9,6 +9,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.chat.NarratorChatListener;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.progress.StoringChunkProgressListener;
 import net.minecraft.util.Mth;
@@ -19,6 +22,7 @@ public class LevelLoadingScreen extends Screen {
     private static final long NARRATION_DELAY_MS = 2000L;
     private final StoringChunkProgressListener progressListener;
     private long lastNarration = -1L;
+    private boolean done;
     private static final Object2IntMap<ChunkStatus> COLORS = (Object2IntMap)Util.make(new Object2IntOpenHashMap(), (object2IntOpenHashMap) -> {
         object2IntOpenHashMap.defaultReturnValue(0);
         object2IntOpenHashMap.put(ChunkStatus.EMPTY, 5526612);
@@ -46,17 +50,31 @@ public class LevelLoadingScreen extends Screen {
     }
 
     public void removed() {
-        NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.loading.done")).getString());
+        this.done = true;
+        this.triggerImmediateNarration(true);
+    }
+
+    protected void updateNarratedWidget(NarrationElementOutput narrationElementOutput) {
+        if (this.done) {
+            narrationElementOutput.add(NarratedElementType.TITLE, (Component)(new TranslatableComponent("narrator.loading.done")));
+        } else {
+            String string = this.getFormattedProgress();
+            narrationElementOutput.add(NarratedElementType.TITLE, string);
+        }
+
+    }
+
+    private String getFormattedProgress() {
+        int var10000 = this.progressListener.getProgress();
+        return Mth.clamp((int)var10000, (int)0, (int)100) + "%";
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
-        int var10000 = this.progressListener.getProgress();
-        String string = Mth.clamp((int)var10000, (int)0, (int)100) + "%";
         long l = Util.getMillis();
         if (l - this.lastNarration > 2000L) {
             this.lastNarration = l;
-            NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.loading", new Object[]{string})).getString());
+            this.triggerImmediateNarration(true);
         }
 
         int k = this.width / 2;
@@ -64,8 +82,9 @@ public class LevelLoadingScreen extends Screen {
         int n = true;
         renderChunks(poseStack, this.progressListener, k, m + 30, 2, 0);
         Font var10001 = this.font;
+        String var10002 = this.getFormattedProgress();
         Objects.requireNonNull(this.font);
-        drawCenteredString(poseStack, var10001, string, k, m - 9 / 2 - 30, 16777215);
+        drawCenteredString(poseStack, var10001, var10002, k, m - 9 / 2 - 30, 16777215);
     }
 
     public static void renderChunks(PoseStack poseStack, StoringChunkProgressListener storingChunkProgressListener, int i, int j, int k, int l) {

@@ -20,6 +20,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
@@ -36,7 +38,6 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     private static final int CURSOR_INSERT_WIDTH = 1;
     private static final int CURSOR_INSERT_COLOR = -3092272;
     private static final String CURSOR_APPEND_CHARACTER = "_";
-    private static final long NARRATE_DELAY_TYPING_MS = 500L;
     public static final int DEFAULT_TEXT_COLOR = 14737632;
     private static final int BORDER_COLOR_FOCUSED = -1;
     private static final int BORDER_COLOR = -6250336;
@@ -54,7 +55,9 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     private int highlightPos;
     private int textColor;
     private int textColorUneditable;
+    @Nullable
     private String suggestion;
+    @Nullable
     private Consumer<String> responder;
     private Predicate<String> filter;
     private BiFunction<String, Integer, FormattedCharSequence> formatter;
@@ -119,8 +122,8 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     }
 
     public String getHighlighted() {
-        int i = this.cursorPos < this.highlightPos ? this.cursorPos : this.highlightPos;
-        int j = this.cursorPos < this.highlightPos ? this.highlightPos : this.cursorPos;
+        int i = Math.min(this.cursorPos, this.highlightPos);
+        int j = Math.max(this.cursorPos, this.highlightPos);
         return this.value.substring(i, j);
     }
 
@@ -129,8 +132,8 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     }
 
     public void insertText(String string) {
-        int i = this.cursorPos < this.highlightPos ? this.cursorPos : this.highlightPos;
-        int j = this.cursorPos < this.highlightPos ? this.highlightPos : this.cursorPos;
+        int i = Math.min(this.cursorPos, this.highlightPos);
+        int j = Math.max(this.cursorPos, this.highlightPos);
         int k = this.maxLength - this.value.length() - (i - j);
         String string2 = SharedConstants.filterText(string);
         int l = string2.length();
@@ -153,7 +156,6 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
             this.responder.accept(string);
         }
 
-        this.nextNarration = Util.getMillis() + 500L;
     }
 
     private void deleteText(int i) {
@@ -381,7 +383,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     }
 
     public void setFocus(boolean bl) {
-        super.setFocused(bl);
+        this.setFocused(bl);
     }
 
     public void renderButton(PoseStack poseStack, int i, int j, float f) {
@@ -603,6 +605,10 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
 
     public void setX(int i) {
         this.x = i;
+    }
+
+    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+        narrationElementOutput.add(NarratedElementType.TITLE, (Component)(new TranslatableComponent("narration.edit_box", new Object[]{this.getValue()})));
     }
 }
 

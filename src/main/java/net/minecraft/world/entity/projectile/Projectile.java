@@ -3,6 +3,7 @@ package net.minecraft.world.entity.projectile;
 import java.util.Iterator;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -10,6 +11,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -109,9 +112,9 @@ public abstract class Projectile extends Entity {
     public void shoot(double d, double e, double f, float g, float h) {
         Vec3 vec3 = (new Vec3(d, e, f)).normalize().add(this.random.nextGaussian() * 0.007499999832361937 * (double)h, this.random.nextGaussian() * 0.007499999832361937 * (double)h, this.random.nextGaussian() * 0.007499999832361937 * (double)h).scale((double)g);
         this.setDeltaMovement(vec3);
-        float i = Mth.sqrt(getHorizontalDistanceSqr(vec3));
+        double i = Math.sqrt(getHorizontalDistanceSqr(vec3));
         this.setYRot((float)(Mth.atan2(vec3.x, vec3.z) * 57.2957763671875));
-        this.setXRot((float)(Mth.atan2(vec3.y, (double)i) * 57.2957763671875));
+        this.setXRot((float)(Mth.atan2(vec3.y, i) * 57.2957763671875));
         this.yRotO = this.getYRot();
         this.xRotO = this.getXRot();
     }
@@ -150,8 +153,8 @@ public abstract class Projectile extends Entity {
     public void lerpMotion(double d, double e, double f) {
         this.setDeltaMovement(d, e, f);
         if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
-            float g = Mth.sqrt(d * d + f * f);
-            this.setXRot((float)(Mth.atan2(e, (double)g) * 57.2957763671875));
+            double g = Math.sqrt(d * d + f * f);
+            this.setXRot((float)(Mth.atan2(e, g) * 57.2957763671875));
             this.setYRot((float)(Mth.atan2(d, f) * 57.2957763671875));
             this.xRotO = this.getXRot();
             this.yRotO = this.getYRot();
@@ -171,8 +174,8 @@ public abstract class Projectile extends Entity {
 
     protected void updateRotation() {
         Vec3 vec3 = this.getDeltaMovement();
-        float f = Mth.sqrt(getHorizontalDistanceSqr(vec3));
-        this.setXRot(lerpRotation(this.xRotO, (float)(Mth.atan2(vec3.y, (double)f) * 57.2957763671875)));
+        double d = Math.sqrt(getHorizontalDistanceSqr(vec3));
+        this.setXRot(lerpRotation(this.xRotO, (float)(Mth.atan2(vec3.y, d) * 57.2957763671875)));
         this.setYRot(lerpRotation(this.yRotO, (float)(Mth.atan2(vec3.x, vec3.z) * 57.2957763671875)));
     }
 
@@ -200,6 +203,15 @@ public abstract class Projectile extends Entity {
             this.setOwner(entity);
         }
 
+    }
+
+    public boolean mayInteract(Level level, BlockPos blockPos) {
+        Entity entity = this.getOwner();
+        if (entity instanceof Player) {
+            return entity.mayInteract(level, blockPos);
+        } else {
+            return entity == null || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+        }
     }
 }
 

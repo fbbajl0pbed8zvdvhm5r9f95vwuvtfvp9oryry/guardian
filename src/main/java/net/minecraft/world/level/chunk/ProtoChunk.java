@@ -267,10 +267,6 @@ public class ProtoChunk implements ChunkAccess {
         return Collections.unmodifiableSet(this.heightmaps.entrySet());
     }
 
-    public void setHeightmap(Heightmap.Types types, long[] ls) {
-        this.getOrCreateHeightmapUnprimed(types).setRawData(ls);
-    }
-
     public Heightmap getOrCreateHeightmapUnprimed(Heightmap.Types types) {
         return (Heightmap)this.heightmaps.computeIfAbsent(types, (typesx) -> {
             return new Heightmap(this, typesx);

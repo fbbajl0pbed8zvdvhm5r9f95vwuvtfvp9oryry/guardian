@@ -228,8 +228,8 @@ public class FlatLevelGeneratorSettings {
             }
         }
 
-        this.voidGen = this.layers.stream().anyMatch((blockState) -> {
-            return !blockState.is(Blocks.AIR);
+        this.voidGen = this.layers.stream().allMatch((blockState) -> {
+            return blockState.is(Blocks.AIR);
         });
     }
 

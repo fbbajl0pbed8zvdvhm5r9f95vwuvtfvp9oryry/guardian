@@ -18,11 +18,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
@@ -53,11 +57,11 @@ public class EditGameRulesScreen extends Screen {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         super.init();
         this.rules = new RuleList(this.gameRules);
-        this.children.add(this.rules);
-        this.addButton(new Button(this.width / 2 - 155 + 160, this.height - 29, 150, 20, CommonComponents.GUI_CANCEL, (button) -> {
+        this.addWidget(this.rules);
+        this.addRenderableWidget(new Button(this.width / 2 - 155 + 160, this.height - 29, 150, 20, CommonComponents.GUI_CANCEL, (button) -> {
             this.exitCallback.accept(Optional.empty());
         }));
-        this.doneButton = (Button)this.addButton(new Button(this.width / 2 - 155, this.height - 29, 150, 20, CommonComponents.GUI_DONE, (button) -> {
+        this.doneButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 29, 150, 20, CommonComponents.GUI_DONE, (button) -> {
             this.exitCallback.accept(Optional.of(this.gameRules));
         }));
     }
@@ -155,11 +159,9 @@ public class EditGameRulesScreen extends Screen {
 
         public void render(PoseStack poseStack, int i, int j, float f) {
             super.render(poseStack, i, j, f);
-            if (this.isMouseOver((double)i, (double)j)) {
-                RuleEntry ruleEntry = (RuleEntry)this.getEntryAtPosition((double)i, (double)j);
-                if (ruleEntry != null) {
-                    EditGameRulesScreen.this.setTooltip(ruleEntry.tooltip);
-                }
+            RuleEntry ruleEntry = (RuleEntry)this.getHovered();
+            if (ruleEntry != null) {
+                EditGameRulesScreen.this.setTooltip(ruleEntry.tooltip);
             }
 
         }
@@ -219,7 +221,7 @@ public class EditGameRulesScreen extends Screen {
     @Environment(EnvType.CLIENT)
     public abstract class GameRuleEntry extends RuleEntry {
         private final List<FormattedCharSequence> label;
-        protected final List<GuiEventListener> children = Lists.newArrayList();
+        protected final List<AbstractWidget> children = Lists.newArrayList();
 
         public GameRuleEntry(@Nullable List<FormattedCharSequence> list, Component component) {
             super(list);
@@ -227,6 +229,10 @@ public class EditGameRulesScreen extends Screen {
         }
 
         public List<? extends GuiEventListener> children() {
+            return this.children;
+        }
+
+        public List<? extends NarratableEntry> narratables() {
             return this.children;
         }
 
@@ -249,7 +255,7 @@ public class EditGameRulesScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public class CategoryRuleEntry extends RuleEntry {
-        private final Component label;
+        final Component label;
 
         public CategoryRuleEntry(Component component) {
             super((List)null);
@@ -262,6 +268,18 @@ public class EditGameRulesScreen extends Screen {
 
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of();
+        }
+
+        public List<? extends NarratableEntry> narratables() {
+            return ImmutableList.of(new NarratableEntry() {
+                public NarratableEntry.NarrationPriority narrationPriority() {
+                    return NarratableEntry.NarrationPriority.HOVERED;
+                }
+
+                public void updateNarration(NarrationElementOutput narrationElementOutput) {
+                    narrationElementOutput.add(NarratedElementType.TITLE, CategoryRuleEntry.this.label);
+                }
+            });
         }
     }
 

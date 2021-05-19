@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
@@ -15,12 +16,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class Heightmap {
+    private static final Logger LOGGER = LogManager.getLogger();
     static final Predicate<BlockState> NOT_AIR = (blockState) -> {
         return !blockState.isAir();
     };
@@ -123,8 +128,16 @@ public class Heightmap {
         this.data.set(getIndex(i, j), k - this.chunk.getMinBuildHeight());
     }
 
-    public void setRawData(long[] ls) {
-        System.arraycopy(ls, 0, this.data.getRaw(), 0, ls.length);
+    public void setRawData(ChunkAccess chunkAccess, Types types, long[] ls) {
+        long[] ms = this.data.getRaw();
+        if (ms.length == ls.length) {
+            System.arraycopy(ls, 0, ms, 0, ls.length);
+        } else {
+            Logger var10000 = LOGGER;
+            ChunkPos var10001 = chunkAccess.getPos();
+            var10000.warn("Ignoring heightmap data for chunk " + var10001 + ", size does not match; expected: " + ms.length + ", got: " + ls.length);
+            primeHeightmaps(chunkAccess, EnumSet.of(types));
+        }
     }
 
     public long[] getRawData() {

@@ -805,10 +805,12 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
     }
 
     public void render(float f, long l, boolean bl) {
-        if (this.minecraft.isWindowActive() || !this.minecraft.options.pauseOnLostFocus || this.minecraft.options.touchscreen && this.minecraft.mouseHandler.isRightPressed()) {
+        if (!this.minecraft.isWindowActive() && this.minecraft.options.pauseOnLostFocus && (!this.minecraft.options.touchscreen || !this.minecraft.mouseHandler.isRightPressed())) {
+            if (Util.getMillis() - this.lastActiveTime > 500L) {
+                this.minecraft.pauseGame(false);
+            }
+        } else {
             this.lastActiveTime = Util.getMillis();
-        } else if (Util.getMillis() - this.lastActiveTime > 500L) {
-            this.minecraft.pauseGame(false);
         }
 
         if (!this.minecraft.noRender) {
@@ -865,35 +867,48 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
                 this.minecraft.getProfiler().pop();
             }
 
-            CrashReport crashReport2;
-            CrashReportCategory crashReportCategory2;
+            CrashReport crashReport3;
+            CrashReportCategory crashReportCategory3;
             if (this.minecraft.getOverlay() != null) {
                 try {
                     this.minecraft.getOverlay().render(poseStack2, i, j, this.minecraft.getDeltaFrameTime());
-                } catch (Throwable var15) {
-                    crashReport2 = CrashReport.forThrowable(var15, "Rendering overlay");
-                    crashReportCategory2 = crashReport2.addCategory("Overlay render details");
-                    crashReportCategory2.setDetail("Overlay name", () -> {
+                } catch (Throwable var16) {
+                    crashReport3 = CrashReport.forThrowable(var16, "Rendering overlay");
+                    crashReportCategory3 = crashReport3.addCategory("Overlay render details");
+                    crashReportCategory3.setDetail("Overlay name", () -> {
                         return this.minecraft.getOverlay().getClass().getCanonicalName();
                     });
-                    throw new ReportedException(crashReport2);
+                    throw new ReportedException(crashReport3);
                 }
             } else if (this.minecraft.screen != null) {
                 try {
                     this.minecraft.screen.render(poseStack2, i, j, this.minecraft.getDeltaFrameTime());
-                } catch (Throwable var14) {
-                    crashReport2 = CrashReport.forThrowable(var14, "Rendering screen");
-                    crashReportCategory2 = crashReport2.addCategory("Screen render details");
-                    crashReportCategory2.setDetail("Screen name", () -> {
+                } catch (Throwable var15) {
+                    crashReport3 = CrashReport.forThrowable(var15, "Rendering screen");
+                    crashReportCategory3 = crashReport3.addCategory("Screen render details");
+                    crashReportCategory3.setDetail("Screen name", () -> {
                         return this.minecraft.screen.getClass().getCanonicalName();
                     });
-                    crashReportCategory2.setDetail("Mouse location", () -> {
+                    crashReportCategory3.setDetail("Mouse location", () -> {
                         return String.format(Locale.ROOT, "Scaled: (%d, %d). Absolute: (%f, %f)", i, j, this.minecraft.mouseHandler.xpos(), this.minecraft.mouseHandler.ypos());
                     });
-                    crashReportCategory2.setDetail("Screen size", () -> {
+                    crashReportCategory3.setDetail("Screen size", () -> {
                         return String.format(Locale.ROOT, "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %f", this.minecraft.getWindow().getGuiScaledWidth(), this.minecraft.getWindow().getGuiScaledHeight(), this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight(), this.minecraft.getWindow().getGuiScale());
                     });
-                    throw new ReportedException(crashReport2);
+                    throw new ReportedException(crashReport3);
+                }
+
+                try {
+                    if (this.minecraft.screen != null) {
+                        this.minecraft.screen.handleDelayedNarration();
+                    }
+                } catch (Throwable var14) {
+                    crashReport3 = CrashReport.forThrowable(var14, "Narrating screen");
+                    crashReportCategory3 = crashReport3.addCategory("Screen details");
+                    crashReportCategory3.setDetail("Screen name", () -> {
+                        return this.minecraft.screen.getClass().getCanonicalName();
+                    });
+                    throw new ReportedException(crashReport3);
                 }
             }
 

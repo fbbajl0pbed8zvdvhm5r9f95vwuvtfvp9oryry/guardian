@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Option;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
 
 @Environment(EnvType.CLIENT)
 public class OptionsList extends ContainerObjectSelectionList<Entry> {
@@ -107,6 +108,10 @@ public class OptionsList extends ContainerObjectSelectionList<Entry> {
         }
 
         public List<? extends GuiEventListener> children() {
+            return this.children;
+        }
+
+        public List<? extends NarratableEntry> narratables() {
             return this.children;
         }
     }

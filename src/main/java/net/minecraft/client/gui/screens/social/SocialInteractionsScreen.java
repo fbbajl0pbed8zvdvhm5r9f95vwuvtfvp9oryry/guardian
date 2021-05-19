@@ -22,6 +22,7 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
@@ -90,9 +91,8 @@ public class SocialInteractionsScreen extends Screen {
         return (this.width - 238) / 2;
     }
 
-    public String getNarrationMessage() {
-        String var10000 = super.getNarrationMessage();
-        return var10000 + ". " + this.serverLabel.getString();
+    public Component getNarrationMessage() {
+        return (Component)(this.serverLabel != null ? CommonComponents.joinForNarration(super.getNarrationMessage(), this.serverLabel) : super.getNarrationMessage());
     }
 
     public void tick() {
@@ -114,16 +114,16 @@ public class SocialInteractionsScreen extends Screen {
         int l = this.font.width((FormattedText)BLOCKING_HINT) + 40;
         int m = 64 + 16 * this.backgroundUnits();
         int n = (this.width - l) / 2;
-        this.allButton = (Button)this.addButton(new Button(j, 45, i, 20, TAB_ALL, (button) -> {
+        this.allButton = (Button)this.addRenderableWidget(new Button(j, 45, i, 20, TAB_ALL, (button) -> {
             this.showPage(SocialInteractionsScreen.Page.ALL);
         }));
-        this.hiddenButton = (Button)this.addButton(new Button((j + k - i) / 2 + 1, 45, i, 20, TAB_HIDDEN, (button) -> {
+        this.hiddenButton = (Button)this.addRenderableWidget(new Button((j + k - i) / 2 + 1, 45, i, 20, TAB_HIDDEN, (button) -> {
             this.showPage(SocialInteractionsScreen.Page.HIDDEN);
         }));
-        this.blockedButton = (Button)this.addButton(new Button(k - i + 1, 45, i, 20, TAB_BLOCKED, (button) -> {
+        this.blockedButton = (Button)this.addRenderableWidget(new Button(k - i + 1, 45, i, 20, TAB_BLOCKED, (button) -> {
             this.showPage(SocialInteractionsScreen.Page.BLOCKED);
         }));
-        this.blockingHintButton = (Button)this.addButton(new Button(n, m, l, 20, BLOCKING_HINT, (button) -> {
+        this.blockingHintButton = (Button)this.addRenderableWidget(new Button(n, m, l, 20, BLOCKING_HINT, (button) -> {
             this.minecraft.setScreen(new ConfirmLinkScreen((bl) -> {
                 if (bl) {
                     Util.getPlatform().openUri("https://aka.ms/javablocking");
@@ -144,8 +144,8 @@ public class SocialInteractionsScreen extends Screen {
         this.searchBox.setTextColor(16777215);
         this.searchBox.setValue(string);
         this.searchBox.setResponder(this::checkSearchStringUpdate);
-        this.children.add(this.searchBox);
-        this.children.add(this.socialInteractionsPlayerList);
+        this.addWidget(this.searchBox);
+        this.addWidget(this.socialInteractionsPlayerList);
         this.initialized = true;
         this.showPage(this.page);
     }
@@ -178,12 +178,12 @@ public class SocialInteractionsScreen extends Screen {
 
         this.socialInteractionsPlayerList.updatePlayerList((Collection)collection4, this.socialInteractionsPlayerList.getScrollAmount());
         if (!this.searchBox.getValue().isEmpty() && this.socialInteractionsPlayerList.isEmpty() && !this.searchBox.isFocused()) {
-            NarratorChatListener.INSTANCE.sayNow(EMPTY_SEARCH.getString());
+            NarratorChatListener.INSTANCE.sayNow(EMPTY_SEARCH);
         } else if (((Collection)collection4).isEmpty()) {
             if (page == SocialInteractionsScreen.Page.HIDDEN) {
-                NarratorChatListener.INSTANCE.sayNow(EMPTY_HIDDEN.getString());
+                NarratorChatListener.INSTANCE.sayNow(EMPTY_HIDDEN);
             } else if (page == SocialInteractionsScreen.Page.BLOCKED) {
-                NarratorChatListener.INSTANCE.sayNow(EMPTY_BLOCKED.getString());
+                NarratorChatListener.INSTANCE.sayNow(EMPTY_BLOCKED);
             }
         }
 

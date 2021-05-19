@@ -12,7 +12,7 @@ public class ReplaceSphereConfiguration implements FeatureConfiguration {
             return replaceSphereConfiguration.targetState;
         }), BlockState.CODEC.fieldOf("state").forGetter((replaceSphereConfiguration) -> {
             return replaceSphereConfiguration.replaceState;
-        }), IntProvider.CODEC.fieldOf("radius").forGetter((replaceSphereConfiguration) -> {
+        }), IntProvider.codec(0, 12).fieldOf("radius").forGetter((replaceSphereConfiguration) -> {
             return replaceSphereConfiguration.radius;
         })).apply(instance, (Function3)(ReplaceSphereConfiguration::new));
     });

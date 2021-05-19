@@ -1,13 +1,14 @@
 package net.minecraft.client.gui.screens;
 
+import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -22,6 +23,7 @@ public class DeathScreen extends Screen {
     private final Component causeOfDeath;
     private final boolean hardcore;
     private Component deathScore;
+    private final List<Button> exitButtons = Lists.newArrayList();
 
     public DeathScreen(@Nullable Component component, boolean bl) {
         super(new TranslatableComponent(bl ? "deathScreen.title.hardcore" : "deathScreen.title"));
@@ -31,11 +33,12 @@ public class DeathScreen extends Screen {
 
     protected void init() {
         this.delayTicker = 0;
-        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 72, 200, 20, this.hardcore ? new TranslatableComponent("deathScreen.spectate") : new TranslatableComponent("deathScreen.respawn"), (buttonx) -> {
+        this.exitButtons.clear();
+        this.exitButtons.add((Button)this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 72, 200, 20, this.hardcore ? new TranslatableComponent("deathScreen.spectate") : new TranslatableComponent("deathScreen.respawn"), (buttonx) -> {
             this.minecraft.player.respawn();
             this.minecraft.setScreen((Screen)null);
-        }));
-        Button button = (Button)this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 96, 200, 20, new TranslatableComponent("deathScreen.titleScreen"), (buttonx) -> {
+        })));
+        this.exitButtons.add((Button)this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 96, 200, 20, new TranslatableComponent("deathScreen.titleScreen"), (buttonx) -> {
             if (this.hardcore) {
                 this.exitToTitleScreen();
             } else {
@@ -43,14 +46,11 @@ public class DeathScreen extends Screen {
                 this.minecraft.setScreen(confirmScreen);
                 confirmScreen.setDelay(20);
             }
-        }));
-        if (!this.hardcore && this.minecraft.getUser() == null) {
-            button.active = false;
-        }
+        })));
 
-        AbstractWidget abstractWidget;
-        for(Iterator var2 = this.buttons.iterator(); var2.hasNext(); abstractWidget.active = false) {
-            abstractWidget = (AbstractWidget)var2.next();
+        Button button;
+        for(Iterator var1 = this.exitButtons.iterator(); var1.hasNext(); button.active = false) {
+            button = (Button)var1.next();
         }
 
         this.deathScore = (new TranslatableComponent("deathScreen.score")).append(": ").append((Component)(new TextComponent(Integer.toString(this.minecraft.player.getScore()))).withStyle(ChatFormatting.YELLOW));
@@ -135,10 +135,10 @@ public class DeathScreen extends Screen {
     public void tick() {
         super.tick();
         ++this.delayTicker;
-        AbstractWidget abstractWidget;
+        Button button;
         if (this.delayTicker == 20) {
-            for(Iterator var1 = this.buttons.iterator(); var1.hasNext(); abstractWidget.active = true) {
-                abstractWidget = (AbstractWidget)var1.next();
+            for(Iterator var1 = this.exitButtons.iterator(); var1.hasNext(); button.active = true) {
+                button = (Button)var1.next();
             }
         }
 

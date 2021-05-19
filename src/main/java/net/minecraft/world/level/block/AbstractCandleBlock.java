@@ -30,7 +30,7 @@ public abstract class AbstractCandleBlock extends Block {
     protected abstract Iterable<Vec3> getParticleOffsets(BlockState var1);
 
     public static boolean isLit(BlockState blockState) {
-        return blockState.hasProperty(LIT) && blockState.is(BlockTags.CANDLES) && (Boolean)blockState.getValue(LIT);
+        return blockState.hasProperty(LIT) && (blockState.is(BlockTags.CANDLES) || blockState.is(BlockTags.CANDLE_CAKES)) && (Boolean)blockState.getValue(LIT);
     }
 
     public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {

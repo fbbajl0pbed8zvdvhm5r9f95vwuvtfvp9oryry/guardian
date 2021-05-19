@@ -22,7 +22,7 @@ public class SimpleRandomFeatureConfiguration implements FeatureConfiguration {
     }
 
     static {
-        CODEC = ConfiguredFeature.LIST_CODEC.fieldOf("features").flatXmap(ExtraCodecs.nonEmptyListCheck(), ExtraCodecs.nonEmptyListCheck()).xmap(SimpleRandomFeatureConfiguration::new, (simpleRandomFeatureConfiguration) -> {
+        CODEC = ExtraCodecs.nonEmptyList(ConfiguredFeature.LIST_CODEC).fieldOf("features").xmap(SimpleRandomFeatureConfiguration::new, (simpleRandomFeatureConfiguration) -> {
             return simpleRandomFeatureConfiguration.features;
         }).codec();
     }

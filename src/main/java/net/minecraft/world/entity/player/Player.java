@@ -523,7 +523,7 @@ public abstract class Player extends LivingEntity {
 
         this.playShoulderEntityAmbientSound(this.getShoulderEntityLeft());
         this.playShoulderEntityAmbientSound(this.getShoulderEntityRight());
-        if (!this.level.isClientSide && (this.fallDistance > 0.5F || this.isInWater()) || this.abilities.flying || this.isSleeping()) {
+        if (!this.level.isClientSide && (this.fallDistance > 0.5F || this.isInWater()) || this.abilities.flying || this.isSleeping() || this.isInPowderSnow) {
             this.removeEntitiesOnShoulder();
         }
 
@@ -837,7 +837,11 @@ public abstract class Player extends LivingEntity {
     }
 
     protected void hurtArmor(DamageSource damageSource, float f) {
-        this.inventory.hurtArmor(damageSource, f);
+        this.inventory.hurtArmor(damageSource, f, Inventory.ALL_ARMOR_SLOTS);
+    }
+
+    protected void hurtHelmet(DamageSource damageSource, float f) {
+        this.inventory.hurtArmor(damageSource, f, Inventory.HELMET_SLOT_ONLY);
     }
 
     protected void hurtCurrentlyUsedShield(float f) {
@@ -1705,7 +1709,7 @@ public abstract class Player extends LivingEntity {
     }
 
     public boolean setEntityOnShoulder(CompoundTag compoundTag) {
-        if (!this.isPassenger() && this.onGround && !this.isInWater()) {
+        if (!this.isPassenger() && this.onGround && !this.isInWater() && !this.isInPowderSnow) {
             if (this.getShoulderEntityLeft().isEmpty()) {
                 this.setShoulderEntityLeft(compoundTag);
                 this.timeEntitySatOnShoulder = this.level.getGameTime();

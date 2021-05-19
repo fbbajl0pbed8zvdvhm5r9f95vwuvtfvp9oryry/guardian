@@ -23,7 +23,6 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
@@ -79,10 +78,6 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
 
     public void setSelected(@Nullable Entry entry) {
         super.setSelected(entry);
-        if (this.getSelected() instanceof OnlineServerEntry) {
-            NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{((OnlineServerEntry)this.getSelected()).serverData.name})).getString());
-        }
-
         this.screen.onSelectedChange();
     }
 
@@ -171,6 +166,10 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             Objects.requireNonNull(this.minecraft.font);
             var13.draw(poseStack, string3, var10003, (float)(p + 9), 8421504);
         }
+
+        public Component getNarration() {
+            return TextComponent.EMPTY;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -189,7 +188,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         private static final int ICON_OVERLAY_Y_SELECTED = 32;
         private final JoinMultiplayerScreen screen;
         private final Minecraft minecraft;
-        final ServerData serverData;
+        private final ServerData serverData;
         private final ResourceLocation iconLocation;
         private String lastIconB64;
         @Nullable
@@ -449,6 +448,10 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         public ServerData getServerData() {
             return this.serverData;
         }
+
+        public Component getNarration() {
+            return new TranslatableComponent("narrator.select", new Object[]{this.serverData.name});
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -490,6 +493,10 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
 
         public LanServer getServerData() {
             return this.serverData;
+        }
+
+        public Component getNarration() {
+            return new TranslatableComponent("narrator.select", new Object[]{(new TextComponent("")).append(LAN_SERVER_HEADER).append(" ").append(this.serverData.getMotd())});
         }
     }
 }

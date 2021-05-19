@@ -42,7 +42,6 @@ import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.sensing.Sensing;
-import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -745,7 +744,7 @@ public abstract class Mob extends LivingEntity {
             i = (entity.getBoundingBox().minY + entity.getBoundingBox().maxY) / 2.0 - this.getEyeY();
         }
 
-        double j = (double)Mth.sqrt(d * d + e * e);
+        double j = Math.sqrt(d * d + e * e);
         float k = (float)(Mth.atan2(e, d) * 57.2957763671875) - 90.0F;
         float l = (float)(-(Mth.atan2(i, j) * 57.2957763671875));
         this.setXRot(this.rotlerp(this.getXRot(), l, g));
@@ -1317,14 +1316,6 @@ public abstract class Mob extends LivingEntity {
 
     public double getMeleeAttackRangeSqr(LivingEntity livingEntity) {
         return (double)(this.getBbWidth() * 2.0F * this.getBbWidth() * 2.0F + livingEntity.getBbWidth());
-    }
-
-    public boolean canAttack(LivingEntity livingEntity) {
-        if (livingEntity.getType() == EntityType.PLAYER && ((Player)livingEntity).getAbilities().invulnerable) {
-            return false;
-        } else {
-            return livingEntity.getType() == EntityType.AXOLOTL && ((Axolotl)livingEntity).isPlayingDead() ? false : super.canAttack(livingEntity);
-        }
     }
 
     public boolean doHurtTarget(Entity entity) {

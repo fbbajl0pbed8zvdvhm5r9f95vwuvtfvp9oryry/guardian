@@ -1,13 +1,15 @@
 package net.minecraft.world.entity.animal.axolotl;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Maps;
+import com.mojang.math.Vector3f;
 import com.mojang.serialization.Dynamic;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -30,6 +32,7 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LerpingModel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -50,7 +53,6 @@ import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -61,11 +63,8 @@ import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.phys.Vec3;
 
-public class Axolotl extends Animal implements Bucketable {
+public class Axolotl extends Animal implements LerpingModel, Bucketable {
     public static final int TOTAL_PLAYDEAD_TIME = 200;
-    public static final Predicate<LivingEntity> NOT_PLAYING_DEAD_SELECTOR = (livingEntity) -> {
-        return livingEntity.getType() == EntityType.AXOLOTL && !((Axolotl)livingEntity).isPlayingDead();
-    };
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Axolotl>>> SENSOR_TYPES;
     protected static final ImmutableList<? extends MemoryModuleType<?>> MEMORY_TYPES;
     private static final EntityDataAccessor<Integer> DATA_VARIANT;
@@ -76,6 +75,7 @@ public class Axolotl extends Animal implements Bucketable {
     private static final int AXOLOTL_TOTAL_AIR_SUPPLY = 6000;
     public static final String VARIANT_TAG = "Variant";
     private static final int REHYDRATE_AIR_SUPPLY = 1800;
+    private final Map<String, Vector3f> modelRotationValues = Maps.newHashMap();
     private static final int REGEN_BUFF_BASE_DURATION = 100;
 
     public Axolotl(EntityType<? extends Axolotl> entityType, Level level) {
@@ -84,6 +84,10 @@ public class Axolotl extends Animal implements Bucketable {
         this.moveControl = new AxolotlMoveControl(this);
         this.lookControl = new AxolotlLookControl(this, 20);
         this.maxUpStep = 1.0F;
+    }
+
+    public Map<String, Vector3f> getModelRotationValues() {
+        return this.modelRotationValues;
     }
 
     public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
@@ -210,10 +214,6 @@ public class Axolotl extends Animal implements Bucketable {
         this.entityData.set(FROM_BUCKET, bl);
     }
 
-    public double getVisibilityPercent(@Nullable Entity entity) {
-        return this.isPlayingDead() ? 0.0 : super.getVisibilityPercent(entity);
-    }
-
     @Nullable
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Axolotl axolotl = (Axolotl)EntityType.AXOLOTL.create(serverLevel);
@@ -277,7 +277,7 @@ public class Axolotl extends Animal implements Bucketable {
 
     public boolean hurt(DamageSource damageSource, float f) {
         float g = this.getHealth();
-        if (!this.level.isClientSide && !this.isNoAi() && this.level.random.nextInt(3) == 0 && ((float)this.level.random.nextInt(3) < f || g / this.getMaxHealth() < 0.5F) && f < g && damageSource != DamageSource.DRY_OUT && !this.isPlayingDead()) {
+        if (!this.level.isClientSide && !this.isNoAi() && this.level.random.nextInt(3) == 0 && ((float)this.level.random.nextInt(3) < f || g / this.getMaxHealth() < 0.5F) && f < g && this.isInWater() && (damageSource.getEntity() != null || damageSource.getDirectEntity() != null) && !this.isPlayingDead()) {
             this.brain.setMemory(MemoryModuleType.PLAY_DEAD_TICKS, (int)200);
         }
 
@@ -305,6 +305,11 @@ public class Axolotl extends Animal implements Bucketable {
         CompoundTag compoundTag = itemStack.getOrCreateTag();
         compoundTag.putInt("Variant", this.getVariant().getId());
         compoundTag.putInt("Age", this.getAge());
+        Brain<?> brain = this.getBrain();
+        if (brain.hasMemoryValue(MemoryModuleType.HAS_HUNTING_COOLDOWN)) {
+            compoundTag.putLong("HuntingCooldown", brain.getTimeUntilExpiry(MemoryModuleType.HAS_HUNTING_COOLDOWN));
+        }
+
     }
 
     public void loadFromBucketTag(CompoundTag compoundTag) {
@@ -312,6 +317,10 @@ public class Axolotl extends Animal implements Bucketable {
         this.setVariant(Axolotl.Variant.BY_ID[compoundTag.getInt("Variant")]);
         if (compoundTag.contains("Age")) {
             this.setAge(compoundTag.getInt("Age"));
+        }
+
+        if (compoundTag.contains("HuntingCooldown")) {
+            this.getBrain().setMemoryWithExpiry(MemoryModuleType.HAS_HUNTING_COOLDOWN, true, compoundTag.getLong("HuntingCooldown"));
         }
 
     }
@@ -413,7 +422,7 @@ public class Axolotl extends Animal implements Bucketable {
 
     protected void usePlayerItem(Player player, InteractionHand interactionHand, ItemStack itemStack) {
         if (itemStack.is(Items.TROPICAL_FISH_BUCKET)) {
-            player.setItemInHand(interactionHand, BucketItem.getEmptySuccessItem(itemStack, player));
+            player.setItemInHand(interactionHand, new ItemStack(Items.WATER_BUCKET));
         } else {
             super.usePlayerItem(player, interactionHand, itemStack);
         }
@@ -426,7 +435,7 @@ public class Axolotl extends Animal implements Bucketable {
 
     static {
         SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.HURT_BY, SensorType.AXOLOTL_ATTACKABLES, SensorType.AXOLOTL_TEMPTATIONS);
-        MEMORY_TYPES = ImmutableList.of(MemoryModuleType.BREED_TARGET, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER, MemoryModuleType.LOOK_TARGET, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ATTACK_COOLING_DOWN, MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.PLAY_DEAD_TICKS, MemoryModuleType.NEAREST_ATTACKABLE, MemoryModuleType.TEMPTING_PLAYER, MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryModuleType.IS_TEMPTED, MemoryModuleType.HAS_HUNTING_COOLDOWN);
+        MEMORY_TYPES = ImmutableList.of(MemoryModuleType.BREED_TARGET, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER, MemoryModuleType.LOOK_TARGET, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ATTACK_COOLING_DOWN, MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.PLAY_DEAD_TICKS, MemoryModuleType.NEAREST_ATTACKABLE, MemoryModuleType.TEMPTING_PLAYER, MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryModuleType.IS_TEMPTED, MemoryModuleType.HAS_HUNTING_COOLDOWN);
         DATA_VARIANT = SynchedEntityData.defineId(Axolotl.class, EntityDataSerializers.INT);
         DATA_PLAYING_DEAD = SynchedEntityData.defineId(Axolotl.class, EntityDataSerializers.BOOLEAN);
         FROM_BUCKET = SynchedEntityData.defineId(Axolotl.class, EntityDataSerializers.BOOLEAN);

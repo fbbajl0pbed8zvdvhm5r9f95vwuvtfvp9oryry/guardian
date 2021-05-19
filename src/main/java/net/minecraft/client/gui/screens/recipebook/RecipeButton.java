@@ -9,6 +9,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
@@ -140,6 +142,17 @@ public class RecipeButton extends AbstractWidget {
         }
 
         return list;
+    }
+
+    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+        ItemStack itemStack = ((Recipe)this.getOrderedRecipes().get(this.currentIndex)).getResultItem();
+        narrationElementOutput.add(NarratedElementType.TITLE, (Component)(new TranslatableComponent("narration.recipe", new Object[]{itemStack.getHoverName()})));
+        if (this.collection.getRecipes(this.book.isFiltering(this.menu)).size() > 1) {
+            narrationElementOutput.add(NarratedElementType.USAGE, new TranslatableComponent("narration.button.usage.hovered"), new TranslatableComponent("narration.recipe.usage.more"));
+        } else {
+            narrationElementOutput.add(NarratedElementType.USAGE, (Component)(new TranslatableComponent("narration.button.usage.hovered")));
+        }
+
     }
 
     public int getWidth() {

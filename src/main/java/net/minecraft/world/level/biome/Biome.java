@@ -13,12 +13,14 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -223,56 +225,72 @@ public final class Biome {
 
     public void generate(StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, WorldGenRegion worldGenRegion, long l, WorldgenRandom worldgenRandom, BlockPos blockPos) {
         List<List<Supplier<ConfiguredFeature<?, ?>>>> list = this.generationSettings.features();
+        Registry<ConfiguredFeature<?, ?>> registry = worldGenRegion.registryAccess().registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY);
+        Registry<StructureFeature<?>> registry2 = worldGenRegion.registryAccess().registryOrThrow(Registry.STRUCTURE_FEATURE_REGISTRY);
         int i = GenerationStep.Decoration.values().length;
 
         for(int j = 0; j < i; ++j) {
             int k = 0;
+            CrashReportCategory var10000;
             if (structureFeatureManager.shouldGenerateFeatures()) {
                 List<StructureFeature<?>> list2 = (List)this.structuresByStep.getOrDefault(j, Collections.emptyList());
 
-                for(Iterator var13 = list2.iterator(); var13.hasNext(); ++k) {
-                    StructureFeature<?> structureFeature = (StructureFeature)var13.next();
+                for(Iterator var15 = list2.iterator(); var15.hasNext(); ++k) {
+                    StructureFeature<?> structureFeature = (StructureFeature)var15.next();
                     worldgenRandom.setFeatureSeed(l, k, j);
                     int m = SectionPos.blockToSectionCoord(blockPos.getX());
                     int n = SectionPos.blockToSectionCoord(blockPos.getZ());
                     int o = SectionPos.sectionToBlockCoord(m);
                     int p = SectionPos.sectionToBlockCoord(n);
+                    Supplier<String> supplier = () -> {
+                        Optional var10000 = registry2.getResourceKey(structureFeature).map(Object::toString);
+                        Objects.requireNonNull(structureFeature);
+                        return (String)var10000.orElseGet(structureFeature::toString);
+                    };
 
                     try {
                         int q = worldGenRegion.getMinBuildHeight() + 1;
                         int r = worldGenRegion.getMaxBuildHeight() - 1;
+                        worldGenRegion.setCurrentlyGenerating(supplier);
                         structureFeatureManager.startsForFeature(SectionPos.of(blockPos), structureFeature).forEach((structureStart) -> {
                             structureStart.placeInChunk(worldGenRegion, structureFeatureManager, chunkGenerator, worldgenRandom, new BoundingBox(o, q, p, o + 15, r, p + 15), new ChunkPos(m, n));
                         });
-                    } catch (Exception var21) {
-                        CrashReport crashReport = CrashReport.forThrowable(var21, "Feature placement");
-                        crashReport.addCategory("Feature").setDetail("Id", (Object)Registry.STRUCTURE_FEATURE.getKey(structureFeature)).setDetail("Description", () -> {
-                            return structureFeature.toString();
-                        });
+                    } catch (Exception var24) {
+                        CrashReport crashReport = CrashReport.forThrowable(var24, "Feature placement");
+                        var10000 = crashReport.addCategory("Feature");
+                        Objects.requireNonNull(supplier);
+                        var10000.setDetail("Description", supplier::get);
                         throw new ReportedException(crashReport);
                     }
                 }
             }
 
             if (list.size() > j) {
-                for(Iterator var23 = ((List)list.get(j)).iterator(); var23.hasNext(); ++k) {
-                    Supplier<ConfiguredFeature<?, ?>> supplier = (Supplier)var23.next();
-                    ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)supplier.get();
+                for(Iterator var27 = ((List)list.get(j)).iterator(); var27.hasNext(); ++k) {
+                    Supplier<ConfiguredFeature<?, ?>> supplier2 = (Supplier)var27.next();
+                    ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)supplier2.get();
+                    Supplier<String> supplier3 = () -> {
+                        Optional var10000 = registry.getResourceKey(configuredFeature).map(Object::toString);
+                        Objects.requireNonNull(configuredFeature);
+                        return (String)var10000.orElseGet(configuredFeature::toString);
+                    };
                     worldgenRandom.setFeatureSeed(l, k, j);
 
                     try {
+                        worldGenRegion.setCurrentlyGenerating(supplier3);
                         configuredFeature.place(worldGenRegion, chunkGenerator, worldgenRandom, blockPos);
-                    } catch (Exception var22) {
-                        CrashReport crashReport2 = CrashReport.forThrowable(var22, "Feature placement");
-                        crashReport2.addCategory("Feature").setDetail("Id", (Object)Registry.FEATURE.getKey(configuredFeature.feature)).setDetail("Config", (Object)configuredFeature.config).setDetail("Description", () -> {
-                            return configuredFeature.feature.toString();
-                        });
+                    } catch (Exception var25) {
+                        CrashReport crashReport2 = CrashReport.forThrowable(var25, "Feature placement");
+                        var10000 = crashReport2.addCategory("Feature");
+                        Objects.requireNonNull(supplier3);
+                        var10000.setDetail("Description", supplier3::get);
                         throw new ReportedException(crashReport2);
                     }
                 }
             }
         }
 
+        worldGenRegion.setCurrentlyGenerating((Supplier)null);
     }
 
     public int getFogColor() {

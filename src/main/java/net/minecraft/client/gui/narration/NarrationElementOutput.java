@@ -1,0 +1,27 @@
+package net.minecraft.client.gui.narration;
+
+import com.google.common.collect.ImmutableList;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.network.chat.Component;
+
+@Environment(EnvType.CLIENT)
+public interface NarrationElementOutput {
+    default void add(NarratedElementType narratedElementType, Component component) {
+        this.add(narratedElementType, NarrationThunk.from(component.getString()));
+    }
+
+    default void add(NarratedElementType narratedElementType, String string) {
+        this.add(narratedElementType, NarrationThunk.from(string));
+    }
+
+    default void add(NarratedElementType narratedElementType, Component... components) {
+        this.add(narratedElementType, NarrationThunk.from((List)ImmutableList.copyOf((Object[])components)));
+    }
+
+    void add(NarratedElementType var1, NarrationThunk<?> var2);
+
+    NarrationElementOutput nest();
+}
+

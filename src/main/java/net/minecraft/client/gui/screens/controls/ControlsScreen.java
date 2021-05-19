@@ -27,13 +27,13 @@ public class ControlsScreen extends OptionsSubScreen {
     }
 
     protected void init() {
-        this.addButton(new Button(this.width / 2 - 155, 18, 150, 20, new TranslatableComponent("options.mouse_settings"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 155, 18, 150, 20, new TranslatableComponent("options.mouse_settings"), (button) -> {
             this.minecraft.setScreen(new MouseSettingsScreen(this, this.options));
         }));
-        this.addButton(Option.AUTO_JUMP.createButton(this.options, this.width / 2 - 155 + 160, 18, 150));
+        this.addRenderableWidget(Option.AUTO_JUMP.createButton(this.options, this.width / 2 - 155 + 160, 18, 150));
         this.controlList = new ControlList(this, this.minecraft);
-        this.children.add(this.controlList);
-        this.resetButton = (Button)this.addButton(new Button(this.width / 2 - 155, this.height - 29, 150, 20, new TranslatableComponent("controls.resetAll"), (button) -> {
+        this.addWidget(this.controlList);
+        this.resetButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 29, 150, 20, new TranslatableComponent("controls.resetAll"), (button) -> {
             KeyMapping[] var2 = this.options.keyMappings;
             int var3 = var2.length;
 
@@ -44,7 +44,7 @@ public class ControlsScreen extends OptionsSubScreen {
 
             KeyMapping.resetMapping();
         }));
-        this.addButton(new Button(this.width / 2 - 155 + 160, this.height - 29, 150, 20, CommonComponents.GUI_DONE, (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 155 + 160, this.height - 29, 150, 20, CommonComponents.GUI_DONE, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
     }

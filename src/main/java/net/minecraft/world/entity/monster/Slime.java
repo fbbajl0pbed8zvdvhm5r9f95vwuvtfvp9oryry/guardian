@@ -416,10 +416,8 @@ public class Slime extends Mob implements Enemy {
             LivingEntity livingEntity = this.slime.getTarget();
             if (livingEntity == null) {
                 return false;
-            } else if (!livingEntity.isAlive()) {
-                return false;
             } else {
-                return livingEntity instanceof Player && ((Player)livingEntity).getAbilities().invulnerable ? false : this.slime.getMoveControl() instanceof SlimeMoveControl;
+                return this.slime.canAttack(livingEntity) ? false : this.slime.getMoveControl() instanceof SlimeMoveControl;
             }
         }
 
@@ -432,9 +430,7 @@ public class Slime extends Mob implements Enemy {
             LivingEntity livingEntity = this.slime.getTarget();
             if (livingEntity == null) {
                 return false;
-            } else if (!livingEntity.isAlive()) {
-                return false;
-            } else if (livingEntity instanceof Player && ((Player)livingEntity).getAbilities().invulnerable) {
+            } else if (this.slime.canAttack(livingEntity)) {
                 return false;
             } else {
                 return --this.growTiredTimer > 0;

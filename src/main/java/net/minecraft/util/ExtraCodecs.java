@@ -39,6 +39,10 @@ public class ExtraCodecs {
         };
     }
 
+    public static <T> Codec<List<T>> nonEmptyList(Codec<List<T>> codec) {
+        return codec.flatXmap(nonEmptyListCheck(), nonEmptyListCheck());
+    }
+
     private static final class XorCodec<F, S> implements Codec<Either<F, S>> {
         private final Codec<F> first;
         private final Codec<S> second;

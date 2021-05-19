@@ -20,7 +20,6 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -54,6 +53,7 @@ import net.minecraft.world.entity.ai.behavior.StartCelebratingIfTargetDead;
 import net.minecraft.world.entity.ai.behavior.StopAttackingIfTargetInvalid;
 import net.minecraft.world.entity.ai.behavior.StopBeingAngryIfTargetDead;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
@@ -404,12 +404,12 @@ public class PiglinAi {
             return Optional.empty();
         } else {
             Optional<LivingEntity> optional = BehaviorUtils.getLivingEntityFromUUIDMemory(piglin, MemoryModuleType.ANGRY_AT);
-            if (optional.isPresent() && isAttackAllowed((LivingEntity)optional.get())) {
+            if (optional.isPresent() && Sensor.isEntityAttackable(piglin, (LivingEntity)optional.get())) {
                 return optional;
             } else {
                 Optional optional3;
                 if (brain.hasMemoryValue(MemoryModuleType.UNIVERSAL_ANGER)) {
-                    optional3 = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER);
+                    optional3 = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER);
                     if (optional3.isPresent()) {
                         return optional3;
                     }
@@ -420,7 +420,7 @@ public class PiglinAi {
                     return optional3;
                 } else {
                     Optional<Player> optional4 = brain.getMemory(MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD);
-                    return optional4.isPresent() && isAttackAllowed((LivingEntity)optional4.get()) ? optional4 : Optional.empty();
+                    return optional4.isPresent() && Sensor.isEntityAttackable(piglin, (LivingEntity)optional4.get()) ? optional4 : Optional.empty();
                 }
             }
         }
@@ -479,7 +479,7 @@ public class PiglinAi {
             });
             if (piglin.isBaby()) {
                 brain.setMemoryWithExpiry(MemoryModuleType.AVOID_TARGET, livingEntity, 100L);
-                if (isAttackAllowed(livingEntity)) {
+                if (Sensor.isEntityAttackable(piglin, livingEntity)) {
                     broadcastAngerTarget(piglin, livingEntity);
                 }
 
@@ -494,7 +494,7 @@ public class PiglinAi {
 
     protected static void maybeRetaliate(AbstractPiglin abstractPiglin, LivingEntity livingEntity) {
         if (!abstractPiglin.getBrain().isActive(Activity.AVOID)) {
-            if (isAttackAllowed(livingEntity)) {
+            if (Sensor.isEntityAttackable(abstractPiglin, livingEntity)) {
                 if (!BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(abstractPiglin, livingEntity, 4.0)) {
                     if (livingEntity.getType() == EntityType.PLAYER && abstractPiglin.level.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER)) {
                         setAngerTargetToNearestTargetablePlayerIfFound(abstractPiglin, livingEntity);
@@ -599,7 +599,7 @@ public class PiglinAi {
     }
 
     protected static void setAngerTarget(AbstractPiglin abstractPiglin, LivingEntity livingEntity) {
-        if (isAttackAllowed(livingEntity)) {
+        if (Sensor.isEntityAttackable(abstractPiglin, livingEntity)) {
             abstractPiglin.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             abstractPiglin.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, livingEntity.getUUID(), 600L);
             if (livingEntity.getType() == EntityType.HOGLIN && abstractPiglin.canHunt()) {
@@ -640,7 +640,7 @@ public class PiglinAi {
     }
 
     public static Optional<Player> getNearestVisibleTargetablePlayer(AbstractPiglin abstractPiglin) {
-        return abstractPiglin.getBrain().hasMemoryValue(MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER) ? abstractPiglin.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_TARGETABLE_PLAYER) : Optional.empty();
+        return abstractPiglin.getBrain().hasMemoryValue(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER) ? abstractPiglin.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER) : Optional.empty();
     }
 
     private static void broadcastRetreat(Piglin piglin, LivingEntity livingEntity) {
@@ -736,10 +736,6 @@ public class PiglinAi {
 
     private static boolean isFood(ItemStack itemStack) {
         return itemStack.is((Tag)ItemTags.PIGLIN_FOOD);
-    }
-
-    private static boolean isAttackAllowed(LivingEntity livingEntity) {
-        return EntitySelector.ATTACK_ALLOWED.test(livingEntity);
     }
 
     private static boolean isNearRepellent(Piglin piglin) {

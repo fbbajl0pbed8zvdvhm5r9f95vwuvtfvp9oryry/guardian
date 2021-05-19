@@ -49,24 +49,24 @@ public class SelectWorldScreen extends Screen {
         this.list = new WorldSelectionList(this, this.minecraft, this.width, this.height, 48, this.height - 64, 36, () -> {
             return this.searchBox.getValue();
         }, this.list);
-        this.children.add(this.searchBox);
-        this.children.add(this.list);
-        this.selectButton = (Button)this.addButton(new Button(this.width / 2 - 154, this.height - 52, 150, 20, new TranslatableComponent("selectWorld.select"), (button) -> {
+        this.addWidget(this.searchBox);
+        this.addWidget(this.list);
+        this.selectButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 154, this.height - 52, 150, 20, new TranslatableComponent("selectWorld.select"), (button) -> {
             this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::joinWorld);
         }));
-        this.addButton(new Button(this.width / 2 + 4, this.height - 52, 150, 20, new TranslatableComponent("selectWorld.create"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 4, this.height - 52, 150, 20, new TranslatableComponent("selectWorld.create"), (button) -> {
             this.minecraft.setScreen(CreateWorldScreen.create(this));
         }));
-        this.renameButton = (Button)this.addButton(new Button(this.width / 2 - 154, this.height - 28, 72, 20, new TranslatableComponent("selectWorld.edit"), (button) -> {
+        this.renameButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 154, this.height - 28, 72, 20, new TranslatableComponent("selectWorld.edit"), (button) -> {
             this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::editWorld);
         }));
-        this.deleteButton = (Button)this.addButton(new Button(this.width / 2 - 76, this.height - 28, 72, 20, new TranslatableComponent("selectWorld.delete"), (button) -> {
+        this.deleteButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 76, this.height - 28, 72, 20, new TranslatableComponent("selectWorld.delete"), (button) -> {
             this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::deleteWorld);
         }));
-        this.copyButton = (Button)this.addButton(new Button(this.width / 2 + 4, this.height - 28, 72, 20, new TranslatableComponent("selectWorld.recreate"), (button) -> {
+        this.copyButton = (Button)this.addRenderableWidget(new Button(this.width / 2 + 4, this.height - 28, 72, 20, new TranslatableComponent("selectWorld.recreate"), (button) -> {
             this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::recreateWorld);
         }));
-        this.addButton(new Button(this.width / 2 + 82, this.height - 28, 72, 20, CommonComponents.GUI_CANCEL, (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 82, this.height - 28, 72, 20, CommonComponents.GUI_CANCEL, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
         this.updateButtonStatus(false);

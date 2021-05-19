@@ -63,18 +63,18 @@ public class EditWorldScreen extends Screen {
 
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        Button button = (Button)this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 0 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.resetIcon"), (buttonx) -> {
+        Button button = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 0 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.resetIcon"), (buttonx) -> {
             FileUtils.deleteQuietly(this.levelAccess.getIconFile());
             buttonx.active = false;
         }));
-        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 24 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.openFolder"), (buttonx) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 24 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.openFolder"), (buttonx) -> {
             Util.getPlatform().openFile(this.levelAccess.getLevelPath(LevelResource.ROOT).toFile());
         }));
-        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 48 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.backup"), (buttonx) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 48 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.backup"), (buttonx) -> {
             boolean bl = makeBackupAndShowToast(this.levelAccess);
             this.callback.accept(!bl);
         }));
-        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 72 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.backupFolder"), (buttonx) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 72 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.backupFolder"), (buttonx) -> {
             LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
             Path path = levelStorageSource.getBackupPath();
 
@@ -86,7 +86,7 @@ public class EditWorldScreen extends Screen {
 
             Util.getPlatform().openFile(path.toFile());
         }));
-        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 96 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.optimize"), (buttonx) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 96 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.optimize"), (buttonx) -> {
             this.minecraft.setScreen(new BackupConfirmScreen(this, (bl, bl2) -> {
                 if (bl) {
                     makeBackupAndShowToast(this.levelAccess);
@@ -95,7 +95,7 @@ public class EditWorldScreen extends Screen {
                 this.minecraft.setScreen(OptimizeWorldScreen.create(this.minecraft, this.callback, this.minecraft.getFixerUpper(), this.levelAccess, bl2));
             }, new TranslatableComponent("optimizeWorld.confirm.title"), new TranslatableComponent("optimizeWorld.confirm.description"), true));
         }));
-        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 120 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.export_worldgen_settings"), (buttonx) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 120 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.export_worldgen_settings"), (buttonx) -> {
             RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
 
             DataResult dataResult2;
@@ -160,10 +160,10 @@ public class EditWorldScreen extends Screen {
             });
             this.minecraft.getToasts().addToast(SystemToast.multiline(this.minecraft, SystemToast.SystemToastIds.WORLD_GEN_SETTINGS_TRANSFER, component2, component));
         }));
-        this.renameButton = (Button)this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 144 + 5, 98, 20, new TranslatableComponent("selectWorld.edit.save"), (buttonx) -> {
+        this.renameButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 144 + 5, 98, 20, new TranslatableComponent("selectWorld.edit.save"), (buttonx) -> {
             this.onRename();
         }));
-        this.addButton(new Button(this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, CommonComponents.GUI_CANCEL, (buttonx) -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 2, this.height / 4 + 144 + 5, 98, 20, CommonComponents.GUI_CANCEL, (buttonx) -> {
             this.callback.accept(false);
         }));
         button.active = this.levelAccess.getIconFile().isFile();
@@ -174,7 +174,7 @@ public class EditWorldScreen extends Screen {
         this.nameEdit.setResponder((stringx) -> {
             this.renameButton.active = !stringx.trim().isEmpty();
         });
-        this.children.add(this.nameEdit);
+        this.addWidget(this.nameEdit);
         this.setInitialFocus(this.nameEdit);
     }
 

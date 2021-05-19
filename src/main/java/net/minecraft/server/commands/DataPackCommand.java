@@ -11,6 +11,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -108,9 +109,9 @@ public class DataPackCommand {
         if (list.isEmpty()) {
             commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.list.available.none"), false);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.list.available.success", new Object[]{list.size(), ComponentUtils.formatList(list, (pack) -> {
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.datapack.list.available.success", new Object[]{list.size(), ComponentUtils.formatList(list, (Function)((pack) -> {
                 return pack.getChatLink(false);
-            })}), false);
+            }))}), false);
         }
 
         return list.size();

@@ -191,7 +191,6 @@ public class ServerPlayer extends Player {
         this.recipeBook = new ServerRecipeBook();
         this.lastSectionPos = SectionPos.of(0, 0, 0);
         this.respawnDimension = Level.OVERWORLD;
-        this.textFilteringEnabled = true;
         this.containerSynchronizer = new ContainerSynchronizer() {
             public void sendInitialData(AbstractContainerMenu abstractContainerMenu, NonNullList<ItemStack> nonNullList, ItemStack itemStack, int[] is) {
                 ServerPlayer.this.connection.send(new ClientboundContainerSetContentPacket(abstractContainerMenu.containerId, nonNullList));
@@ -1498,6 +1497,10 @@ public class ServerPlayer extends Player {
         } else {
             return this.textFilteringEnabled || serverPlayer.textFilteringEnabled;
         }
+    }
+
+    public boolean mayInteract(Level level, BlockPos blockPos) {
+        return super.mayInteract(level, blockPos) && level.mayInteract(this, blockPos);
     }
 }
 

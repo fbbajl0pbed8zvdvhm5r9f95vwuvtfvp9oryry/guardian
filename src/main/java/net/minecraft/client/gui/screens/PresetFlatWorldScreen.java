@@ -17,7 +17,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -182,15 +181,15 @@ public class PresetFlatWorldScreen extends Screen {
         Registry<Biome> registry = this.parent.parent.worldGenSettingsComponent.registryHolder().registryOrThrow(Registry.BIOME_REGISTRY);
         this.export.setValue(save(registry, this.parent.settings()));
         this.settings = this.parent.settings();
-        this.children.add(this.export);
+        this.addWidget(this.export);
         this.list = new PresetsList();
-        this.children.add(this.list);
-        this.selectButton = (Button)this.addButton(new Button(this.width / 2 - 155, this.height - 28, 150, 20, new TranslatableComponent("createWorld.customize.presets.select"), (button) -> {
+        this.addWidget(this.list);
+        this.selectButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 28, 150, 20, new TranslatableComponent("createWorld.customize.presets.select"), (button) -> {
             FlatLevelGeneratorSettings flatLevelGeneratorSettings = fromString(registry, this.export.getValue(), this.settings);
             this.parent.setConfig(flatLevelGeneratorSettings);
             this.minecraft.setScreen(this.parent);
         }));
-        this.addButton(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (button) -> {
             this.minecraft.setScreen(this.parent);
         }));
         this.updateButtonValidity(this.list.getSelected() != null);
@@ -285,19 +284,17 @@ public class PresetFlatWorldScreen extends Screen {
     private class PresetsList extends ObjectSelectionList<Entry> {
         public PresetsList() {
             super(PresetFlatWorldScreen.this.minecraft, PresetFlatWorldScreen.this.width, PresetFlatWorldScreen.this.height, 80, PresetFlatWorldScreen.this.height - 37, 24);
+            Iterator var2 = PresetFlatWorldScreen.PRESETS.iterator();
 
-            for(int i = 0; i < PresetFlatWorldScreen.PRESETS.size(); ++i) {
-                this.addEntry(new Entry());
+            while(var2.hasNext()) {
+                PresetInfo presetInfo = (PresetInfo)var2.next();
+                this.addEntry(new Entry(presetInfo));
             }
 
         }
 
         public void setSelected(@Nullable Entry entry) {
             super.setSelected(entry);
-            if (entry != null) {
-                NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{((PresetInfo)PresetFlatWorldScreen.PRESETS.get(this.children().indexOf(entry))).getName()})).getString());
-            }
-
             PresetFlatWorldScreen.this.updateButtonValidity(entry != null);
         }
 
@@ -319,10 +316,15 @@ public class PresetFlatWorldScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         public class Entry extends ObjectSelectionList.Entry<Entry> {
+            private final PresetInfo preset;
+
+            public Entry(PresetInfo presetInfo) {
+                this.preset = presetInfo;
+            }
+
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                PresetInfo presetInfo = (PresetInfo)PresetFlatWorldScreen.PRESETS.get(i);
-                this.blitSlot(poseStack, k, j, presetInfo.icon);
-                PresetFlatWorldScreen.this.font.draw(poseStack, presetInfo.name, (float)(k + 18 + 5), (float)(j + 6), 16777215);
+                this.blitSlot(poseStack, k, j, this.preset.icon);
+                PresetFlatWorldScreen.this.font.draw(poseStack, this.preset.name, (float)(k + 18 + 5), (float)(j + 6), 16777215);
             }
 
             public boolean mouseClicked(double d, double e, int i) {
@@ -335,9 +337,8 @@ public class PresetFlatWorldScreen extends Screen {
 
             void select() {
                 PresetsList.this.setSelected(this);
-                PresetInfo presetInfo = (PresetInfo)PresetFlatWorldScreen.PRESETS.get(PresetsList.this.children().indexOf(this));
                 Registry<Biome> registry = PresetFlatWorldScreen.this.parent.parent.worldGenSettingsComponent.registryHolder().registryOrThrow(Registry.BIOME_REGISTRY);
-                PresetFlatWorldScreen.this.settings = (FlatLevelGeneratorSettings)presetInfo.settings.apply(registry);
+                PresetFlatWorldScreen.this.settings = (FlatLevelGeneratorSettings)this.preset.settings.apply(registry);
                 PresetFlatWorldScreen.this.export.setValue(PresetFlatWorldScreen.save(registry, PresetFlatWorldScreen.this.settings));
                 PresetFlatWorldScreen.this.export.moveCursorToStart();
             }
@@ -351,6 +352,10 @@ public class PresetFlatWorldScreen extends Screen {
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 RenderSystem.setShaderTexture(0, GuiComponent.STATS_ICON_LOCATION);
                 GuiComponent.blit(poseStack, i, j, PresetFlatWorldScreen.this.getBlitOffset(), 0.0F, 0.0F, 18, 18, 128, 128);
+            }
+
+            public Component getNarration() {
+                return new TranslatableComponent("narrator.select", new Object[]{this.preset.getName()});
             }
         }
     }

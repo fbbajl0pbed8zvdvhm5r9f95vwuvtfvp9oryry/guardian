@@ -29,7 +29,6 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -141,11 +140,6 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
 
     public void setSelected(@Nullable WorldListEntry worldListEntry) {
         super.setSelected(worldListEntry);
-        if (worldListEntry != null) {
-            LevelSummary levelSummary = worldListEntry.summary;
-            NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{new TranslatableComponent("narrator.select.world", new Object[]{levelSummary.getLevelName(), new Date(levelSummary.getLastPlayed()), levelSummary.isHardcore() ? new TranslatableComponent("gameMode.hardcore") : new TranslatableComponent("gameMode." + levelSummary.getGameMode().getName()), levelSummary.hasCheats() ? new TranslatableComponent("selectWorld.cheats") : TextComponent.EMPTY, levelSummary.getWorldVersionName()})})).getString());
-        }
-
         this.screen.updateButtonStatus(worldListEntry != null && !worldListEntry.summary.isDisabled());
     }
 
@@ -204,6 +198,20 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
             }
 
             this.icon = this.loadServerIcon();
+        }
+
+        public Component getNarration() {
+            TranslatableComponent translatableComponent = new TranslatableComponent("narrator.select.world", new Object[]{this.summary.getLevelName(), new Date(this.summary.getLastPlayed()), this.summary.isHardcore() ? new TranslatableComponent("gameMode.hardcore") : new TranslatableComponent("gameMode." + this.summary.getGameMode().getName()), this.summary.hasCheats() ? new TranslatableComponent("selectWorld.cheats") : TextComponent.EMPTY, this.summary.getWorldVersionName()});
+            Object component3;
+            if (this.summary.isLocked()) {
+                component3 = CommonComponents.joinForNarration(translatableComponent, WorldSelectionList.WORLD_LOCKED_TOOLTIP);
+            } else if (this.summary.isIncompatibleWorldHeight()) {
+                component3 = CommonComponents.joinForNarration(translatableComponent, WorldSelectionList.WORLD_PRE_WORLDHEIGHT_TOOLTIP);
+            } else {
+                component3 = translatableComponent;
+            }
+
+            return new TranslatableComponent("narrator.select", new Object[]{component3});
         }
 
         public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {

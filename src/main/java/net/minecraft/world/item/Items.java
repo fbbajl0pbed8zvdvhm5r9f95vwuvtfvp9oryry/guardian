@@ -1415,7 +1415,7 @@ public class Items {
         PURPUR_BLOCK = registerBlock(Blocks.PURPUR_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         PURPUR_PILLAR = registerBlock(Blocks.PURPUR_PILLAR, CreativeModeTab.TAB_BUILDING_BLOCKS);
         PURPUR_STAIRS = registerBlock(Blocks.PURPUR_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        SPAWNER = registerBlock(Blocks.SPAWNER);
+        SPAWNER = registerBlock(new BlockItem(Blocks.SPAWNER, (new Item.Properties()).rarity(Rarity.EPIC)));
         OAK_STAIRS = registerBlock(Blocks.OAK_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CHEST = registerBlock(Blocks.CHEST, CreativeModeTab.TAB_DECORATIONS);
         CRAFTING_TABLE = registerBlock(Blocks.CRAFTING_TABLE, CreativeModeTab.TAB_DECORATIONS);
@@ -1544,8 +1544,8 @@ public class Items {
         GREEN_TERRACOTTA = registerBlock(Blocks.GREEN_TERRACOTTA, CreativeModeTab.TAB_BUILDING_BLOCKS);
         RED_TERRACOTTA = registerBlock(Blocks.RED_TERRACOTTA, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BLACK_TERRACOTTA = registerBlock(Blocks.BLACK_TERRACOTTA, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        BARRIER = registerBlock(Blocks.BARRIER);
-        LIGHT = registerBlock(Blocks.LIGHT);
+        BARRIER = registerBlock(new BlockItem(Blocks.BARRIER, (new Item.Properties()).rarity(Rarity.EPIC)));
+        LIGHT = registerBlock(new BlockItem(Blocks.LIGHT, (new Item.Properties()).rarity(Rarity.EPIC)));
         HAY_BLOCK = registerBlock(Blocks.HAY_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WHITE_CARPET = registerBlock(Blocks.WHITE_CARPET, CreativeModeTab.TAB_DECORATIONS);
         ORANGE_CARPET = registerBlock(Blocks.ORANGE_CARPET, CreativeModeTab.TAB_DECORATIONS);
@@ -1624,7 +1624,7 @@ public class Items {
         WARPED_WART_BLOCK = registerBlock(Blocks.WARPED_WART_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         RED_NETHER_BRICKS = registerBlock(Blocks.RED_NETHER_BRICKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BONE_BLOCK = registerBlock(Blocks.BONE_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        STRUCTURE_VOID = registerBlock(Blocks.STRUCTURE_VOID);
+        STRUCTURE_VOID = registerBlock(new BlockItem(Blocks.STRUCTURE_VOID, (new Item.Properties()).rarity(Rarity.EPIC)));
         SHULKER_BOX = registerBlock(new BlockItem(Blocks.SHULKER_BOX, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_DECORATIONS)));
         WHITE_SHULKER_BOX = registerBlock(new BlockItem(Blocks.WHITE_SHULKER_BOX, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_DECORATIONS)));
         ORANGE_SHULKER_BOX = registerBlock(new BlockItem(Blocks.ORANGE_SHULKER_BOX, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_DECORATIONS)));
@@ -2142,7 +2142,7 @@ public class Items {
         LEATHER_HORSE_ARMOR = registerItem((String)"leather_horse_armor", new DyeableHorseArmorItem(3, "leather", (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
         LEAD = registerItem((String)"lead", new LeadItem((new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
         NAME_TAG = registerItem((String)"name_tag", new NameTagItem((new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
-        COMMAND_BLOCK_MINECART = registerItem((String)"command_block_minecart", new MinecartItem(AbstractMinecart.Type.COMMAND_BLOCK, (new Item.Properties()).stacksTo(1)));
+        COMMAND_BLOCK_MINECART = registerItem((String)"command_block_minecart", new MinecartItem(AbstractMinecart.Type.COMMAND_BLOCK, (new Item.Properties()).stacksTo(1).rarity(Rarity.EPIC)));
         MUTTON = registerItem("mutton", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_FOOD).food(Foods.MUTTON)));
         COOKED_MUTTON = registerItem("cooked_mutton", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_FOOD).food(Foods.COOKED_MUTTON)));
         WHITE_BANNER = registerItem((String)"white_banner", new BannerItem(Blocks.WHITE_BANNER, Blocks.WHITE_WALL_BANNER, (new Item.Properties()).stacksTo(16).tab(CreativeModeTab.TAB_DECORATIONS)));
@@ -2182,8 +2182,8 @@ public class Items {
         TOTEM_OF_UNDYING = registerItem("totem_of_undying", new Item((new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_COMBAT).rarity(Rarity.UNCOMMON)));
         SHULKER_SHELL = registerItem("shulker_shell", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         IRON_NUGGET = registerItem("iron_nugget", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
-        KNOWLEDGE_BOOK = registerItem((String)"knowledge_book", new KnowledgeBookItem((new Item.Properties()).stacksTo(1)));
-        DEBUG_STICK = registerItem((String)"debug_stick", new DebugStickItem((new Item.Properties()).stacksTo(1)));
+        KNOWLEDGE_BOOK = registerItem((String)"knowledge_book", new KnowledgeBookItem((new Item.Properties()).stacksTo(1).rarity(Rarity.EPIC)));
+        DEBUG_STICK = registerItem((String)"debug_stick", new DebugStickItem((new Item.Properties()).stacksTo(1).rarity(Rarity.EPIC)));
         MUSIC_DISC_13 = registerItem((String)"music_disc_13", new RecordItem(1, SoundEvents.MUSIC_DISC_13, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.RARE)));
         MUSIC_DISC_CAT = registerItem((String)"music_disc_cat", new RecordItem(2, SoundEvents.MUSIC_DISC_CAT, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.RARE)));
         MUSIC_DISC_BLOCKS = registerItem((String)"music_disc_blocks", new RecordItem(3, SoundEvents.MUSIC_DISC_BLOCKS, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.RARE)));

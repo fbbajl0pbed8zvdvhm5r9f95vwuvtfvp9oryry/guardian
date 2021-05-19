@@ -50,7 +50,7 @@ public interface FormattedText {
         return composite((List)ImmutableList.copyOf((Object[])formattedTexts));
     }
 
-    static FormattedText composite(final List<FormattedText> list) {
+    static FormattedText composite(final List<? extends FormattedText> list) {
         return new FormattedText() {
             public <T> Optional<T> visit(ContentConsumer<T> contentConsumer) {
                 Iterator var2 = list.iterator();

@@ -13,8 +13,8 @@ public class UsedEnderEyeTrigger extends SimpleCriterionTrigger<TriggerInstance>
     }
 
     public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
-        MinMaxBounds.Floats floats = MinMaxBounds.Floats.fromJson(jsonObject.get("distance"));
-        return new TriggerInstance(composite, floats);
+        MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromJson(jsonObject.get("distance"));
+        return new TriggerInstance(composite, doubles);
     }
 
     public void trigger(ServerPlayer serverPlayer, BlockPos blockPos) {
@@ -27,11 +27,11 @@ public class UsedEnderEyeTrigger extends SimpleCriterionTrigger<TriggerInstance>
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        private final MinMaxBounds.Floats level;
+        private final MinMaxBounds.Doubles level;
 
-        public TriggerInstance(EntityPredicate.Composite composite, MinMaxBounds.Floats floats) {
+        public TriggerInstance(EntityPredicate.Composite composite, MinMaxBounds.Doubles doubles) {
             super(UsedEnderEyeTrigger.ID, composite);
-            this.level = floats;
+            this.level = doubles;
         }
 
         public boolean matches(double d) {

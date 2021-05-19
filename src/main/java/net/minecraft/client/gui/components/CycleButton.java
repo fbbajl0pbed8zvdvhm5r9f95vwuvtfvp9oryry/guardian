@@ -8,10 +8,13 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
@@ -59,6 +62,11 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
         this.onValueChange.onValueChange(this, object);
     }
 
+    private T getCycledValue(int i) {
+        List<T> list = this.values.getSelectedList();
+        return list.get(Mth.positiveModulo(this.index + i, list.size()));
+    }
+
     public boolean mouseScrolled(double d, double e, double f) {
         if (f > 0.0) {
             this.cycleValue(-1);
@@ -80,9 +88,13 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
     }
 
     private void updateValue(T object) {
-        Component component = this.displayOnlyValue ? (Component)this.valueStringifier.apply(object) : this.createFullName(object);
-        this.setMessage((Component)component);
+        Component component = this.createLabelForValue(object);
+        this.setMessage(component);
         this.value = object;
+    }
+
+    private Component createLabelForValue(T object) {
+        return (Component)(this.displayOnlyValue ? (Component)this.valueStringifier.apply(object) : this.createFullName(object));
     }
 
     private MutableComponent createFullName(T object) {
@@ -95,6 +107,20 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
 
     protected MutableComponent createNarrationMessage() {
         return (MutableComponent)this.narrationProvider.apply(this);
+    }
+
+    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+        narrationElementOutput.add(NarratedElementType.TITLE, (Component)this.createNarrationMessage());
+        if (this.active) {
+            T object = this.getCycledValue(1);
+            Component component = this.createLabelForValue(object);
+            if (this.isFocused()) {
+                narrationElementOutput.add(NarratedElementType.USAGE, (Component)(new TranslatableComponent("narration.cycle_button.usage.focused", new Object[]{component})));
+            } else {
+                narrationElementOutput.add(NarratedElementType.USAGE, (Component)(new TranslatableComponent("narration.cycle_button.usage.hovered", new Object[]{component})));
+            }
+        }
+
     }
 
     public MutableComponent createDefaultNarrationMessage() {

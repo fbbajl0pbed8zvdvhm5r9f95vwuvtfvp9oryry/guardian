@@ -169,7 +169,7 @@ public class LevelChunk implements ChunkAccess {
         while(var4.hasNext()) {
             Map.Entry<Heightmap.Types, Heightmap> entry = (Map.Entry)var4.next();
             if (ChunkStatus.FULL.heightmapsAfter().contains(entry.getKey())) {
-                this.getOrCreateHeightmapUnprimed((Heightmap.Types)entry.getKey()).setRawData(((Heightmap)entry.getValue()).getRawData());
+                this.setHeightmap((Heightmap.Types)entry.getKey(), ((Heightmap)entry.getValue()).getRawData());
             }
         }
 
@@ -328,10 +328,6 @@ public class LevelChunk implements ChunkAccess {
 
     @Deprecated
     public void addEntity(Entity entity) {
-    }
-
-    public void setHeightmap(Heightmap.Types types, long[] ls) {
-        ((Heightmap)this.heightmaps.get(types)).setRawData(ls);
     }
 
     public int getHeight(Heightmap.Types types, int i, int j) {

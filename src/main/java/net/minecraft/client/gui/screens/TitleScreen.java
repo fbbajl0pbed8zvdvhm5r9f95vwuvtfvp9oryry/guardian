@@ -5,11 +5,14 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Vector3f;
+import com.mojang.realmsclient.RealmsMainScreen;
+import com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,6 +21,7 @@ import net.minecraft.Util;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
@@ -29,8 +33,8 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.realms.RealmsBridge;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
@@ -54,7 +58,6 @@ public class TitleScreen extends Screen {
     private Button resetDemoButton;
     private static final ResourceLocation MINECRAFT_LOGO = new ResourceLocation("textures/gui/title/minecraft.png");
     private static final ResourceLocation MINECRAFT_EDITION = new ResourceLocation("textures/gui/title/edition.png");
-    private boolean realmsNotificationsInitialized;
     private Screen realmsNotificationsScreen;
     private int copyrightWidth;
     private int copyrightX;
@@ -111,23 +114,21 @@ public class TitleScreen extends Screen {
             this.createNormalMenuOptions(j, 24);
         }
 
-        this.addButton(new ImageButton(this.width / 2 - 124, j + 72 + 12, 20, 20, 0, 106, 20, Button.WIDGETS_LOCATION, 256, 256, (button) -> {
+        this.addRenderableWidget(new ImageButton(this.width / 2 - 124, j + 72 + 12, 20, 20, 0, 106, 20, Button.WIDGETS_LOCATION, 256, 256, (button) -> {
             this.minecraft.setScreen(new LanguageSelectScreen(this, this.minecraft.options, this.minecraft.getLanguageManager()));
         }, new TranslatableComponent("narrator.button.language")));
-        this.addButton(new Button(this.width / 2 - 100, j + 72 + 12, 98, 20, new TranslatableComponent("menu.options"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 100, j + 72 + 12, 98, 20, new TranslatableComponent("menu.options"), (button) -> {
             this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options));
         }));
-        this.addButton(new Button(this.width / 2 + 2, j + 72 + 12, 98, 20, new TranslatableComponent("menu.quit"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 2, j + 72 + 12, 98, 20, new TranslatableComponent("menu.quit"), (button) -> {
             this.minecraft.stop();
         }));
-        this.addButton(new ImageButton(this.width / 2 + 104, j + 72 + 12, 20, 20, 0, 0, 20, ACCESSIBILITY_TEXTURE, 32, 64, (button) -> {
+        this.addRenderableWidget(new ImageButton(this.width / 2 + 104, j + 72 + 12, 20, 20, 0, 0, 20, ACCESSIBILITY_TEXTURE, 32, 64, (button) -> {
             this.minecraft.setScreen(new AccessibilityOptionsScreen(this, this.minecraft.options));
         }, new TranslatableComponent("narrator.button.accessibility")));
         this.minecraft.setConnectedToRealms(false);
-        if (this.minecraft.options.realmsNotifications && !this.realmsNotificationsInitialized) {
-            RealmsBridge realmsBridge = new RealmsBridge();
-            this.realmsNotificationsScreen = realmsBridge.getNotificationScreen(this);
-            this.realmsNotificationsInitialized = true;
+        if (this.minecraft.options.realmsNotifications && this.realmsNotificationsScreen == null) {
+            this.realmsNotificationsScreen = new RealmsNotificationsScreen();
         }
 
         if (this.realmsNotificationsEnabled()) {
@@ -137,28 +138,36 @@ public class TitleScreen extends Screen {
     }
 
     private void createNormalMenuOptions(int i, int j) {
-        this.addButton(new Button(this.width / 2 - 100, i, 200, 20, new TranslatableComponent("menu.singleplayer"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 100, i, 200, 20, new TranslatableComponent("menu.singleplayer"), (button) -> {
             this.minecraft.setScreen(new SelectWorldScreen(this));
         }));
         boolean bl = this.minecraft.allowsMultiplayer();
-        Button.OnTooltip onTooltip = bl ? Button.NO_TOOLTIP : (button, poseStack, ix, jx) -> {
-            if (!button.active) {
-                this.renderTooltip(poseStack, this.minecraft.font.split(new TranslatableComponent("title.multiplayer.disabled"), Math.max(this.width / 2 - 43, 170)), ix, jx);
+        Button.OnTooltip onTooltip = bl ? Button.NO_TOOLTIP : new Button.OnTooltip() {
+            private final Component text = new TranslatableComponent("title.multiplayer.disabled");
+
+            public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
+                if (!button.active) {
+                    TitleScreen.this.renderTooltip(poseStack, TitleScreen.this.minecraft.font.split(this.text, Math.max(TitleScreen.this.width / 2 - 43, 170)), i, j);
+                }
+
             }
 
+            public void narrateTooltip(Consumer<Component> consumer) {
+                consumer.accept(this.text);
+            }
         };
-        ((Button)this.addButton(new Button(this.width / 2 - 100, i + j * 1, 200, 20, new TranslatableComponent("menu.multiplayer"), (button) -> {
+        ((Button)this.addRenderableWidget(new Button(this.width / 2 - 100, i + j * 1, 200, 20, new TranslatableComponent("menu.multiplayer"), (button) -> {
             Screen screen = this.minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this);
             this.minecraft.setScreen((Screen)screen);
         }, onTooltip))).active = bl;
-        ((Button)this.addButton(new Button(this.width / 2 - 100, i + j * 2, 200, 20, new TranslatableComponent("menu.online"), (button) -> {
+        ((Button)this.addRenderableWidget(new Button(this.width / 2 - 100, i + j * 2, 200, 20, new TranslatableComponent("menu.online"), (button) -> {
             this.realmsButtonClicked();
         }, onTooltip))).active = bl;
     }
 
     private void createDemoMenuOptions(int i, int j) {
         boolean bl = this.checkDemoWorldPresence();
-        this.addButton(new Button(this.width / 2 - 100, i, 200, 20, new TranslatableComponent("menu.playdemo"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 100, i, 200, 20, new TranslatableComponent("menu.playdemo"), (button) -> {
             if (bl) {
                 this.minecraft.loadLevel("Demo_World");
             } else {
@@ -167,7 +176,7 @@ public class TitleScreen extends Screen {
             }
 
         }));
-        this.resetDemoButton = (Button)this.addButton(new Button(this.width / 2 - 100, i + j * 1, 200, 20, new TranslatableComponent("menu.resetdemo"), (button) -> {
+        this.resetDemoButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, i + j * 1, 200, 20, new TranslatableComponent("menu.resetdemo"), (button) -> {
             LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
 
             try {
@@ -234,8 +243,7 @@ public class TitleScreen extends Screen {
     }
 
     private void realmsButtonClicked() {
-        RealmsBridge realmsBridge = new RealmsBridge();
-        realmsBridge.switchToRealms(this);
+        this.minecraft.setScreen(new RealmsMainScreen(this));
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
@@ -305,11 +313,13 @@ public class TitleScreen extends Screen {
                 fill(poseStack, this.copyrightX, this.height - 1, this.copyrightX + this.copyrightWidth, this.height, 16777215 | n);
             }
 
-            Iterator var12 = this.buttons.iterator();
+            Iterator var12 = this.children().iterator();
 
             while(var12.hasNext()) {
-                AbstractWidget abstractWidget = (AbstractWidget)var12.next();
-                abstractWidget.setAlpha(h);
+                GuiEventListener guiEventListener = (GuiEventListener)var12.next();
+                if (guiEventListener instanceof AbstractWidget) {
+                    ((AbstractWidget)guiEventListener).setAlpha(h);
+                }
             }
 
             super.render(poseStack, i, j, f);

@@ -140,20 +140,21 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
                 }
             });
             readCache.values.put(resourceKey2, DataResult.success(supplier));
-            DataResult<Pair<E, OptionalInt>> dataResult2 = this.resources.parseElement(this.jsonOps, resourceKey, resourceKey2, codec);
-            Optional<Pair<E, OptionalInt>> optional = dataResult2.result();
-            if (optional.isPresent()) {
-                Pair<E, OptionalInt> pair = (Pair)optional.get();
-                writableRegistry.registerOrOverride((OptionalInt)pair.getSecond(), resourceKey2, pair.getFirst(), dataResult2.lifecycle());
-            }
-
+            Optional<DataResult<Pair<E, OptionalInt>>> optional = this.resources.parseElement(this.jsonOps, resourceKey, resourceKey2, codec);
             DataResult dataResult4;
-            if (!optional.isPresent() && writableRegistry.get(resourceKey2) != null) {
+            if (!optional.isPresent()) {
                 dataResult4 = DataResult.success(() -> {
                     return writableRegistry.get(resourceKey2);
                 }, Lifecycle.stable());
             } else {
-                dataResult4 = dataResult2.map((pairx) -> {
+                DataResult<Pair<E, OptionalInt>> dataResult3 = (DataResult)optional.get();
+                Optional<Pair<E, OptionalInt>> optional2 = dataResult3.result();
+                if (optional2.isPresent()) {
+                    Pair<E, OptionalInt> pair = (Pair)optional2.get();
+                    writableRegistry.registerOrOverride((OptionalInt)pair.getSecond(), resourceKey2, pair.getFirst(), dataResult3.lifecycle());
+                }
+
+                dataResult4 = dataResult3.map((pairx) -> {
                     return () -> {
                         return writableRegistry.get(resourceKey2);
                     };
@@ -182,7 +183,7 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
     public interface ResourceAccess {
         Collection<ResourceLocation> listResources(ResourceKey<? extends Registry<?>> var1);
 
-        <E> DataResult<Pair<E, OptionalInt>> parseElement(DynamicOps<JsonElement> var1, ResourceKey<? extends Registry<E>> var2, ResourceKey<E> var3, Decoder<E> var4);
+        <E> Optional<DataResult<Pair<E, OptionalInt>>> parseElement(DynamicOps<JsonElement> var1, ResourceKey<? extends Registry<E>> var2, ResourceKey<E> var3, Decoder<E> var4);
 
         static ResourceAccess forResourceManager(final ResourceManager resourceManager) {
             return new ResourceAccess() {
@@ -192,55 +193,58 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
                     });
                 }
 
-                public <E> DataResult<Pair<E, OptionalInt>> parseElement(DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder) {
+                public <E> Optional<DataResult<Pair<E, OptionalInt>>> parseElement(DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder) {
                     ResourceLocation resourceLocation = resourceKey2.location();
                     String var10002 = resourceLocation.getNamespace();
                     String var10003 = resourceKey.location().getPath();
                     ResourceLocation resourceLocation2 = new ResourceLocation(var10002, var10003 + "/" + resourceLocation.getPath() + ".json");
-
-                    try {
-                        Resource resource = resourceManager.getResource(resourceLocation2);
-
-                        DataResult var11;
+                    if (!resourceManager.hasResource(resourceLocation2)) {
+                        return Optional.empty();
+                    } else {
                         try {
-                            Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+                            Resource resource = resourceManager.getResource(resourceLocation2);
 
+                            Optional var11;
                             try {
-                                JsonParser jsonParser = new JsonParser();
-                                JsonElement jsonElement = jsonParser.parse((Reader)reader);
-                                var11 = decoder.parse(dynamicOps, jsonElement).map((object) -> {
-                                    return Pair.of(object, OptionalInt.empty());
-                                });
-                            } catch (Throwable var14) {
+                                Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+
                                 try {
-                                    reader.close();
-                                } catch (Throwable var13) {
-                                    var14.addSuppressed(var13);
+                                    JsonParser jsonParser = new JsonParser();
+                                    JsonElement jsonElement = jsonParser.parse((Reader)reader);
+                                    var11 = Optional.of(decoder.parse(dynamicOps, jsonElement).map((object) -> {
+                                        return Pair.of(object, OptionalInt.empty());
+                                    }));
+                                } catch (Throwable var14) {
+                                    try {
+                                        reader.close();
+                                    } catch (Throwable var13) {
+                                        var14.addSuppressed(var13);
+                                    }
+
+                                    throw var14;
                                 }
 
-                                throw var14;
+                                reader.close();
+                            } catch (Throwable var15) {
+                                if (resource != null) {
+                                    try {
+                                        resource.close();
+                                    } catch (Throwable var12) {
+                                        var15.addSuppressed(var12);
+                                    }
+                                }
+
+                                throw var15;
                             }
 
-                            reader.close();
-                        } catch (Throwable var15) {
                             if (resource != null) {
-                                try {
-                                    resource.close();
-                                } catch (Throwable var12) {
-                                    var15.addSuppressed(var12);
-                                }
+                                resource.close();
                             }
 
-                            throw var15;
+                            return var11;
+                        } catch (JsonIOException | JsonSyntaxException | IOException var16) {
+                            return Optional.of(DataResult.error("Failed to parse " + resourceLocation2 + " file: " + var16.getMessage()));
                         }
-
-                        if (resource != null) {
-                            resource.close();
-                        }
-
-                        return var11;
-                    } catch (JsonIOException | JsonSyntaxException | IOException var16) {
-                        return DataResult.error("Failed to parse " + resourceLocation2 + " file: " + var16.getMessage());
                     }
                 }
 
@@ -277,11 +281,11 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
                 }).collect(Collectors.toList());
             }
 
-            public <E> DataResult<Pair<E, OptionalInt>> parseElement(DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder) {
+            public <E> Optional<DataResult<Pair<E, OptionalInt>>> parseElement(DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder) {
                 JsonElement jsonElement = (JsonElement)this.data.get(resourceKey2);
-                return jsonElement == null ? DataResult.error("Unknown element: " + resourceKey2) : decoder.parse(dynamicOps, jsonElement).setLifecycle((Lifecycle)this.lifecycles.get(resourceKey2)).map((object) -> {
+                return jsonElement == null ? Optional.of(DataResult.error("Unknown element: " + resourceKey2)) : Optional.of(decoder.parse(dynamicOps, jsonElement).setLifecycle((Lifecycle)this.lifecycles.get(resourceKey2)).map((object) -> {
                     return Pair.of(object, OptionalInt.of(this.ids.getInt(resourceKey2)));
-                });
+                }));
             }
         }
     }

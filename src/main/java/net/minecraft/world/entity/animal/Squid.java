@@ -133,22 +133,22 @@ public class Squid extends WaterAnimal {
             }
 
             Vec3 vec3 = this.getDeltaMovement();
-            float g = Mth.sqrt(getHorizontalDistanceSqr(vec3));
+            double d = Math.sqrt(getHorizontalDistanceSqr(vec3));
             this.yBodyRot += (-((float)Mth.atan2(vec3.x, vec3.z)) * 57.295776F - this.yBodyRot) * 0.1F;
             this.setYRot(this.yBodyRot);
             this.zBodyRot = (float)((double)this.zBodyRot + Math.PI * (double)this.rotateSpeed * 1.5);
-            this.xBodyRot += (-((float)Mth.atan2((double)g, vec3.y)) * 57.295776F - this.xBodyRot) * 0.1F;
+            this.xBodyRot += (-((float)Mth.atan2(d, vec3.y)) * 57.295776F - this.xBodyRot) * 0.1F;
         } else {
             this.tentacleAngle = Mth.abs(Mth.sin(this.tentacleMovement)) * 3.1415927F * 0.25F;
             if (!this.level.isClientSide) {
-                double d = this.getDeltaMovement().y;
+                double e = this.getDeltaMovement().y;
                 if (this.hasEffect(MobEffects.LEVITATION)) {
-                    d = 0.05 * (double)(this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1);
+                    e = 0.05 * (double)(this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1);
                 } else if (!this.isNoGravity()) {
-                    d -= 0.08;
+                    e -= 0.08;
                 }
 
-                this.setDeltaMovement(0.0, d * 0.9800000190734863, 0.0);
+                this.setDeltaMovement(0.0, e * 0.9800000190734863, 0.0);
             }
 
             this.xBodyRot = (float)((double)this.xBodyRot + (double)(-90.0F - this.xBodyRot) * 0.02);

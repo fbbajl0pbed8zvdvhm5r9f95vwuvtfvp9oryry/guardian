@@ -1,12 +1,13 @@
 package net.minecraft.client.gui.screens;
 
+import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.CommonComponents;
@@ -22,6 +23,7 @@ public class ConfirmScreen extends Screen {
     protected Component noButton;
     private int delayTicker;
     protected final BooleanConsumer callback;
+    private final List<Button> exitButtons;
 
     public ConfirmScreen(BooleanConsumer booleanConsumer, Component component, Component component2) {
         this(booleanConsumer, component, component2, CommonComponents.GUI_YES, CommonComponents.GUI_NO);
@@ -30,15 +32,15 @@ public class ConfirmScreen extends Screen {
     public ConfirmScreen(BooleanConsumer booleanConsumer, Component component, Component component2, Component component3, Component component4) {
         super(component);
         this.message = MultiLineLabel.EMPTY;
+        this.exitButtons = Lists.newArrayList();
         this.callback = booleanConsumer;
         this.title2 = component2;
         this.yesButton = component3;
         this.noButton = component4;
     }
 
-    public String getNarrationMessage() {
-        String var10000 = super.getNarrationMessage();
-        return var10000 + ". " + this.title2.getString();
+    public Component getNarrationMessage() {
+        return CommonComponents.joinForNarration(super.getNarrationMessage(), this.title2);
     }
 
     protected void init() {
@@ -48,12 +50,21 @@ public class ConfirmScreen extends Screen {
         Objects.requireNonNull(this.font);
         int i = var10000 * 9;
         int j = Mth.clamp(90 + i + 12, this.height / 6 + 96, this.height - 24);
-        this.addButton(new Button(this.width / 2 - 155, j, 150, 20, this.yesButton, (button) -> {
+        this.exitButtons.clear();
+        this.addButtons(j);
+    }
+
+    protected void addButtons(int i) {
+        this.addExitButton(new Button(this.width / 2 - 155, i, 150, 20, this.yesButton, (button) -> {
             this.callback.accept(true);
         }));
-        this.addButton(new Button(this.width / 2 - 155 + 160, j, 150, 20, this.noButton, (button) -> {
+        this.addExitButton(new Button(this.width / 2 - 155 + 160, i, 150, 20, this.noButton, (button) -> {
             this.callback.accept(false);
         }));
+    }
+
+    protected void addExitButton(Button button) {
+        this.exitButtons.add((Button)this.addRenderableWidget(button));
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
@@ -66,19 +77,19 @@ public class ConfirmScreen extends Screen {
     public void setDelay(int i) {
         this.delayTicker = i;
 
-        AbstractWidget abstractWidget;
-        for(Iterator var2 = this.buttons.iterator(); var2.hasNext(); abstractWidget.active = false) {
-            abstractWidget = (AbstractWidget)var2.next();
+        Button button;
+        for(Iterator var2 = this.exitButtons.iterator(); var2.hasNext(); button.active = false) {
+            button = (Button)var2.next();
         }
 
     }
 
     public void tick() {
         super.tick();
-        AbstractWidget abstractWidget;
+        Button button;
         if (--this.delayTicker == 0) {
-            for(Iterator var1 = this.buttons.iterator(); var1.hasNext(); abstractWidget.active = true) {
-                abstractWidget = (AbstractWidget)var1.next();
+            for(Iterator var1 = this.exitButtons.iterator(); var1.hasNext(); button.active = true) {
+                button = (Button)var1.next();
             }
         }
 

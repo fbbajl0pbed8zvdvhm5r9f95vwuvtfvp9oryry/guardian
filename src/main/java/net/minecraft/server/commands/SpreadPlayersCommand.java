@@ -113,7 +113,7 @@ public class SpreadPlayersCommand {
                 if (m > 0) {
                     position4.x /= (double)m;
                     position4.z /= (double)m;
-                    double p = (double)position4.getLength();
+                    double p = position4.getLength();
                     if (p > 0.0) {
                         position4.normalize();
                         position.moveAway(position4);
@@ -224,13 +224,13 @@ public class SpreadPlayersCommand {
         }
 
         void normalize() {
-            double d = (double)this.getLength();
+            double d = this.getLength();
             this.x /= d;
             this.z /= d;
         }
 
-        float getLength() {
-            return Mth.sqrt(this.x * this.x + this.z * this.z);
+        double getLength() {
+            return Math.sqrt(this.x * this.x + this.z * this.z);
         }
 
         public void moveAway(Position position) {

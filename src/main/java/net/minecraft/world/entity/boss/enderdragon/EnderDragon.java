@@ -222,7 +222,7 @@ public class EnderDragon extends Mob implements Enemy {
                         o = vec32.z - this.getZ();
                         double p = m * m + n * n + o * o;
                         float q = dragonPhaseInstance.getFlySpeed();
-                        double r = (double)Mth.sqrt(m * m + o * o);
+                        double r = Math.sqrt(m * m + o * o);
                         if (r > 0.0) {
                             n = Mth.clamp(n / r, (double)(-q), (double)q);
                         }
@@ -772,8 +772,8 @@ public class EnderDragon extends Mob implements Enemy {
             }
         } else {
             BlockPos blockPos = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.END_PODIUM_LOCATION);
-            float f = Math.max(Mth.sqrt(blockPos.distSqr(this.position(), true)) / 4.0F, 1.0F);
-            h = (double)((float)i / f);
+            double d = Math.max(Math.sqrt(blockPos.distSqr(this.position(), true)) / 4.0, 1.0);
+            h = (double)i / d;
         }
 
         return (float)h;
@@ -860,6 +860,14 @@ public class EnderDragon extends Mob implements Enemy {
             enderDragonParts[i].setId(i + clientboundAddMobPacket.getId());
         }
 
+    }
+
+    public boolean canAttack(LivingEntity livingEntity) {
+        if (!(livingEntity instanceof Player)) {
+            return super.canAttack(livingEntity);
+        } else {
+            return !((Player)livingEntity).getAbilities().invulnerable && !livingEntity.isInvulnerable() && livingEntity.canBeSeenByAnyone();
+        }
     }
 
     static {

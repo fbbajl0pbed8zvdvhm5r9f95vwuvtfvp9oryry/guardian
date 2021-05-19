@@ -70,7 +70,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         int k = j + 16 + 2;
 
         for(int l = 0; l < 7; ++l) {
-            this.tradeOfferButtons[l] = (TradeOfferButton)this.addButton(new TradeOfferButton(i + 5, k, l, (button) -> {
+            this.tradeOfferButtons[l] = (TradeOfferButton)this.addRenderableWidget(new TradeOfferButton(i + 5, k, l, (button) -> {
                 if (button instanceof TradeOfferButton) {
                     this.shopItem = ((TradeOfferButton)button).getIndex() + this.scrollOff;
                     this.postButtonClick();

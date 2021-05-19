@@ -44,10 +44,10 @@ public class DirectJoinServerScreen extends Screen {
 
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.selectButton = (Button)this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 96 + 12, 200, 20, new TranslatableComponent("selectServer.select"), (button) -> {
+        this.selectButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 96 + 12, 200, 20, new TranslatableComponent("selectServer.select"), (button) -> {
             this.onSelect();
         }));
-        this.addButton(new Button(this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20, CommonComponents.GUI_CANCEL, (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20, CommonComponents.GUI_CANCEL, (button) -> {
             this.callback.accept(false);
         }));
         this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 116, 200, 20, new TranslatableComponent("addServer.enterIp"));
@@ -57,7 +57,7 @@ public class DirectJoinServerScreen extends Screen {
         this.ipEdit.setResponder((string) -> {
             this.updateSelectButtonStatus();
         });
-        this.children.add(this.ipEdit);
+        this.addWidget(this.ipEdit);
         this.setInitialFocus(this.ipEdit);
         this.updateSelectButtonStatus();
     }

@@ -157,51 +157,51 @@ public abstract class MinMaxBounds<T extends Number> {
         R create(StringReader var1, @Nullable T var2, @Nullable T var3) throws CommandSyntaxException;
     }
 
-    public static class Floats extends MinMaxBounds<Float> {
-        public static final Floats ANY = new Floats((Float)null, (Float)null);
+    public static class Doubles extends MinMaxBounds<Double> {
+        public static final Doubles ANY = new Doubles((Double)null, (Double)null);
         private final Double minSq;
         private final Double maxSq;
 
-        private static Floats create(StringReader stringReader, @Nullable Float float_, @Nullable Float float_2) throws CommandSyntaxException {
-            if (float_ != null && float_2 != null && float_ > float_2) {
+        private static Doubles create(StringReader stringReader, @Nullable Double double_, @Nullable Double double_2) throws CommandSyntaxException {
+            if (double_ != null && double_2 != null && double_ > double_2) {
                 throw ERROR_SWAPPED.createWithContext(stringReader);
             } else {
-                return new Floats(float_, float_2);
+                return new Doubles(double_, double_2);
             }
         }
 
         @Nullable
-        private static Double squareOpt(@Nullable Float float_) {
-            return float_ == null ? null : float_.doubleValue() * float_.doubleValue();
+        private static Double squareOpt(@Nullable Double double_) {
+            return double_ == null ? null : double_ * double_;
         }
 
-        private Floats(@Nullable Float float_, @Nullable Float float_2) {
-            super(float_, float_2);
-            this.minSq = squareOpt(float_);
-            this.maxSq = squareOpt(float_2);
+        private Doubles(@Nullable Double double_, @Nullable Double double_2) {
+            super(double_, double_2);
+            this.minSq = squareOpt(double_);
+            this.maxSq = squareOpt(double_2);
         }
 
-        public static Floats exactly(float f) {
-            return new Floats(f, f);
+        public static Doubles exactly(double d) {
+            return new Doubles(d, d);
         }
 
-        public static Floats between(float f, float g) {
-            return new Floats(f, g);
+        public static Doubles between(double d, double e) {
+            return new Doubles(d, e);
         }
 
-        public static Floats atLeast(float f) {
-            return new Floats(f, (Float)null);
+        public static Doubles atLeast(double d) {
+            return new Doubles(d, (Double)null);
         }
 
-        public static Floats atMost(float f) {
-            return new Floats((Float)null, f);
+        public static Doubles atMost(double d) {
+            return new Doubles((Double)null, d);
         }
 
-        public boolean matches(float f) {
-            if (this.min != null && (Float)this.min > f) {
+        public boolean matches(double d) {
+            if (this.min != null && (Double)this.min > d) {
                 return false;
             } else {
-                return this.max == null || !((Float)this.max < f);
+                return this.max == null || !((Double)this.max < d);
             }
         }
 
@@ -213,22 +213,22 @@ public abstract class MinMaxBounds<T extends Number> {
             }
         }
 
-        public static Floats fromJson(@Nullable JsonElement jsonElement) {
-            return (Floats)fromJson(jsonElement, ANY, GsonHelper::convertToFloat, Floats::new);
+        public static Doubles fromJson(@Nullable JsonElement jsonElement) {
+            return (Doubles)fromJson(jsonElement, ANY, GsonHelper::convertToDouble, Doubles::new);
         }
 
-        public static Floats fromReader(StringReader stringReader) throws CommandSyntaxException {
-            return fromReader(stringReader, (float_) -> {
-                return float_;
+        public static Doubles fromReader(StringReader stringReader) throws CommandSyntaxException {
+            return fromReader(stringReader, (double_) -> {
+                return double_;
             });
         }
 
-        public static Floats fromReader(StringReader stringReader, Function<Float, Float> function) throws CommandSyntaxException {
-            BoundsFromReaderFactory var10001 = Floats::create;
-            Function var10002 = Float::parseFloat;
+        public static Doubles fromReader(StringReader stringReader, Function<Double, Double> function) throws CommandSyntaxException {
+            BoundsFromReaderFactory var10001 = Doubles::create;
+            Function var10002 = Double::parseDouble;
             BuiltInExceptionProvider var10003 = CommandSyntaxException.BUILT_IN_EXCEPTIONS;
             Objects.requireNonNull(var10003);
-            return (Floats)fromReader(stringReader, var10001, var10002, var10003::readerInvalidFloat, function);
+            return (Doubles)fromReader(stringReader, var10001, var10002, var10003::readerInvalidDouble, function);
         }
     }
 

@@ -7,59 +7,60 @@ import java.util.List;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.TextComponent;
 
 @Environment(EnvType.CLIENT)
 public class PopupScreen extends Screen {
     private static final int BUTTON_PADDING = 20;
     private static final int BUTTON_MARGIN = 5;
     private static final int BUTTON_HEIGHT = 20;
+    private final Component narrationMessage;
     private final FormattedText message;
     private final ImmutableList<ButtonOption> buttonOptions;
     private MultiLineLabel messageLines;
     private int contentTop;
     private int buttonWidth;
 
-    protected PopupScreen(Component component, List<FormattedText> list, ImmutableList<ButtonOption> immutableList) {
+    protected PopupScreen(Component component, List<Component> list, ImmutableList<ButtonOption> immutableList) {
         super(component);
         this.messageLines = MultiLineLabel.EMPTY;
         this.message = FormattedText.composite(list);
+        this.narrationMessage = CommonComponents.joinForNarration(component, ComponentUtils.formatList(list, (Component)TextComponent.EMPTY));
         this.buttonOptions = immutableList;
     }
 
-    public String getNarrationMessage() {
-        String var10000 = super.getNarrationMessage();
-        return var10000 + ". " + this.message.getString();
+    public Component getNarrationMessage() {
+        return this.narrationMessage;
     }
 
-    public void init(Minecraft minecraft, int i, int j) {
-        super.init(minecraft, i, j);
-
+    public void init() {
         ButtonOption buttonOption;
-        for(UnmodifiableIterator var4 = this.buttonOptions.iterator(); var4.hasNext(); this.buttonWidth = Math.max(this.buttonWidth, 20 + this.font.width((FormattedText)buttonOption.message) + 20)) {
-            buttonOption = (ButtonOption)var4.next();
+        for(UnmodifiableIterator var1 = this.buttonOptions.iterator(); var1.hasNext(); this.buttonWidth = Math.max(this.buttonWidth, 20 + this.font.width((FormattedText)buttonOption.message) + 20)) {
+            buttonOption = (ButtonOption)var1.next();
         }
 
-        int k = 5 + this.buttonWidth + 5;
-        int l = k * this.buttonOptions.size();
-        this.messageLines = MultiLineLabel.create(this.font, this.message, l);
+        int i = 5 + this.buttonWidth + 5;
+        int j = i * this.buttonOptions.size();
+        this.messageLines = MultiLineLabel.create(this.font, this.message, j);
         int var10000 = this.messageLines.getLineCount();
         Objects.requireNonNull(this.font);
-        int m = var10000 * 9;
-        this.contentTop = (int)((double)j / 2.0 - (double)m / 2.0);
-        var10000 = this.contentTop + m;
+        int k = var10000 * 9;
+        this.contentTop = (int)((double)this.height / 2.0 - (double)k / 2.0);
+        var10000 = this.contentTop + k;
         Objects.requireNonNull(this.font);
-        int n = var10000 + 9 * 2;
-        int o = (int)((double)i / 2.0 - (double)l / 2.0);
+        int l = var10000 + 9 * 2;
+        int m = (int)((double)this.width / 2.0 - (double)j / 2.0);
 
-        for(UnmodifiableIterator var9 = this.buttonOptions.iterator(); var9.hasNext(); o += k) {
-            ButtonOption buttonOption2 = (ButtonOption)var9.next();
-            this.addButton(new Button(o, n, this.buttonWidth, 20, buttonOption2.message, buttonOption2.onPress));
+        for(UnmodifiableIterator var6 = this.buttonOptions.iterator(); var6.hasNext(); m += i) {
+            ButtonOption buttonOption2 = (ButtonOption)var6.next();
+            this.addRenderableWidget(new Button(m, l, this.buttonWidth, 20, buttonOption2.message, buttonOption2.onPress));
         }
 
     }

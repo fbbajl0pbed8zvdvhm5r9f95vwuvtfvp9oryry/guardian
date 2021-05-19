@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.core.Registry;
@@ -47,12 +46,12 @@ public class CreateBuffetWorldScreen extends Screen {
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.list = new BiomeList();
-        this.children.add(this.list);
-        this.doneButton = (Button)this.addButton(new Button(this.width / 2 - 155, this.height - 28, 150, 20, CommonComponents.GUI_DONE, (button) -> {
+        this.addWidget(this.list);
+        this.doneButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 28, 150, 20, CommonComponents.GUI_DONE, (button) -> {
             this.applySettings.accept(this.biome);
             this.minecraft.setScreen(this.parent);
         }));
-        this.addButton(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (button) -> {
             this.minecraft.setScreen(this.parent);
         }));
         this.list.setSelected((BiomeList.Entry)this.list.children().stream().filter((entry) -> {
@@ -91,7 +90,6 @@ public class CreateBuffetWorldScreen extends Screen {
             super.setSelected(entry);
             if (entry != null) {
                 CreateBuffetWorldScreen.this.biome = entry.biome;
-                NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{CreateBuffetWorldScreen.this.biomes.getKey(entry.biome)})).getString());
             }
 
             CreateBuffetWorldScreen.this.updateButtonValidity();
@@ -113,6 +111,10 @@ public class CreateBuffetWorldScreen extends Screen {
                     this.name = new TextComponent(resourceLocation.toString());
                 }
 
+            }
+
+            public Component getNarration() {
+                return new TranslatableComponent("narrator.select", new Object[]{this.name});
             }
 
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {

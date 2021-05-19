@@ -19,7 +19,7 @@ public class SoundOptionsScreen extends OptionsSubScreen {
 
     protected void init() {
         int i = 0;
-        this.addButton(new VolumeSlider(this.minecraft, this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), SoundSource.MASTER, 310));
+        this.addRenderableWidget(new VolumeSlider(this.minecraft, this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), SoundSource.MASTER, 310));
         i += 2;
         SoundSource[] var2 = SoundSource.values();
         int var3 = var2.length;
@@ -27,7 +27,7 @@ public class SoundOptionsScreen extends OptionsSubScreen {
         for(int var4 = 0; var4 < var3; ++var4) {
             SoundSource soundSource = var2[var4];
             if (soundSource != SoundSource.MASTER) {
-                this.addButton(new VolumeSlider(this.minecraft, this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), soundSource, 150));
+                this.addRenderableWidget(new VolumeSlider(this.minecraft, this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), soundSource, 150));
                 ++i;
             }
         }
@@ -35,8 +35,8 @@ public class SoundOptionsScreen extends OptionsSubScreen {
         int var10003 = this.width / 2 - 75;
         int var10004 = this.height / 6 - 12;
         ++i;
-        this.addButton(Option.SHOW_SUBTITLES.createButton(this.options, var10003, var10004 + 24 * (i >> 1), 150));
-        this.addButton(new Button(this.width / 2 - 100, this.height / 6 + 168, 200, 20, CommonComponents.GUI_DONE, (button) -> {
+        this.addRenderableWidget(Option.SHOW_SUBTITLES.createButton(this.options, var10003, var10004 + 24 * (i >> 1), 150));
+        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 6 + 168, 200, 20, CommonComponents.GUI_DONE, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
     }

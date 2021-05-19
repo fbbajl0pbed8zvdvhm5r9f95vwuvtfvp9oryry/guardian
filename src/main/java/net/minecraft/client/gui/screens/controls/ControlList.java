@@ -15,6 +15,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
@@ -65,7 +68,7 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
 
     @Environment(EnvType.CLIENT)
     public class CategoryEntry extends Entry {
-        private final Component name;
+        final Component name;
         private final int width;
 
         public CategoryEntry(Component component) {
@@ -88,6 +91,18 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
 
         public List<? extends GuiEventListener> children() {
             return Collections.emptyList();
+        }
+
+        public List<? extends NarratableEntry> narratables() {
+            return ImmutableList.of(new NarratableEntry() {
+                public NarratableEntry.NarrationPriority narrationPriority() {
+                    return NarratableEntry.NarrationPriority.HOVERED;
+                }
+
+                public void updateNarration(NarrationElementOutput narrationElementOutput) {
+                    narrationElementOutput.add(NarratedElementType.TITLE, CategoryEntry.this.name);
+                }
+            });
         }
     }
 
@@ -157,6 +172,10 @@ public class ControlList extends ContainerObjectSelectionList<Entry> {
         }
 
         public List<? extends GuiEventListener> children() {
+            return ImmutableList.of(this.changeButton, this.resetButton);
+        }
+
+        public List<? extends NarratableEntry> narratables() {
             return ImmutableList.of(this.changeButton, this.resetButton);
         }
 

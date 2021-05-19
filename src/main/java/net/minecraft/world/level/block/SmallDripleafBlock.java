@@ -56,8 +56,11 @@ public class SmallDripleafBlock extends DoublePlantBlock implements Bonemealable
     }
 
     public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        Direction direction = (Direction)blockState.getValue(FACING);
-        level.setBlock(blockPos.above(), (BlockState)((BlockState)((BlockState)this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER)).setValue(WATERLOGGED, level.isWaterAt(blockPos.above()))).setValue(FACING, direction), 3);
+        if (!level.isClientSide()) {
+            Direction direction = (Direction)blockState.getValue(FACING);
+            level.setBlock(blockPos.above(), (BlockState)((BlockState)((BlockState)this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER)).setValue(WATERLOGGED, level.isWaterAt(blockPos.above()))).setValue(FACING, direction), 3);
+        }
+
     }
 
     public FluidState getFluidState(BlockState blockState) {

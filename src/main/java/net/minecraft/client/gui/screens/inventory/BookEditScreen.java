@@ -137,22 +137,22 @@ public class BookEditScreen extends Screen {
     protected void init() {
         this.clearDisplayCache();
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.signButton = (Button)this.addButton(new Button(this.width / 2 - 100, 196, 98, 20, new TranslatableComponent("book.signButton"), (button) -> {
+        this.signButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, 196, 98, 20, new TranslatableComponent("book.signButton"), (button) -> {
             this.isSigning = true;
             this.updateButtonVisibility();
         }));
-        this.doneButton = (Button)this.addButton(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_DONE, (button) -> {
+        this.doneButton = (Button)this.addRenderableWidget(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_DONE, (button) -> {
             this.minecraft.setScreen((Screen)null);
             this.saveChanges(false);
         }));
-        this.finalizeButton = (Button)this.addButton(new Button(this.width / 2 - 100, 196, 98, 20, new TranslatableComponent("book.finalizeButton"), (button) -> {
+        this.finalizeButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, 196, 98, 20, new TranslatableComponent("book.finalizeButton"), (button) -> {
             if (this.isSigning) {
                 this.saveChanges(true);
                 this.minecraft.setScreen((Screen)null);
             }
 
         }));
-        this.cancelButton = (Button)this.addButton(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_CANCEL, (button) -> {
+        this.cancelButton = (Button)this.addRenderableWidget(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_CANCEL, (button) -> {
             if (this.isSigning) {
                 this.isSigning = false;
             }
@@ -161,10 +161,10 @@ public class BookEditScreen extends Screen {
         }));
         int i = (this.width - 192) / 2;
         int j = true;
-        this.forwardButton = (PageButton)this.addButton(new PageButton(i + 116, 159, true, (button) -> {
+        this.forwardButton = (PageButton)this.addRenderableWidget(new PageButton(i + 116, 159, true, (button) -> {
             this.pageForward();
         }, true));
-        this.backButton = (PageButton)this.addButton(new PageButton(i + 43, 159, false, (button) -> {
+        this.backButton = (PageButton)this.addRenderableWidget(new PageButton(i + 43, 159, false, (button) -> {
             this.pageBack();
         }, true));
         this.updateButtonVisibility();

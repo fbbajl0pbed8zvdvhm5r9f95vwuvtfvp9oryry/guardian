@@ -29,6 +29,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
@@ -86,16 +87,16 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     }
 
     public void initButtons() {
-        this.addButton(new Button(this.width / 2 - 120, this.height - 52, 80, 20, new TranslatableComponent("stat.generalButton"), (buttonx) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 120, this.height - 52, 80, 20, new TranslatableComponent("stat.generalButton"), (buttonx) -> {
             this.setActiveList(this.statsList);
         }));
-        Button button = (Button)this.addButton(new Button(this.width / 2 - 40, this.height - 52, 80, 20, new TranslatableComponent("stat.itemsButton"), (buttonx) -> {
+        Button button = (Button)this.addRenderableWidget(new Button(this.width / 2 - 40, this.height - 52, 80, 20, new TranslatableComponent("stat.itemsButton"), (buttonx) -> {
             this.setActiveList(this.itemStatsList);
         }));
-        Button button2 = (Button)this.addButton(new Button(this.width / 2 + 40, this.height - 52, 80, 20, new TranslatableComponent("stat.mobsButton"), (buttonx) -> {
+        Button button2 = (Button)this.addRenderableWidget(new Button(this.width / 2 + 40, this.height - 52, 80, 20, new TranslatableComponent("stat.mobsButton"), (buttonx) -> {
             this.setActiveList(this.mobsStatsList);
         }));
-        this.addButton(new Button(this.width / 2 - 100, this.height - 28, 200, 20, CommonComponents.GUI_DONE, (buttonx) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 28, 200, 20, CommonComponents.GUI_DONE, (buttonx) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
         if (this.itemStatsList.children().isEmpty()) {
@@ -146,11 +147,12 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
     }
 
     public void setActiveList(@Nullable ObjectSelectionList<?> objectSelectionList) {
-        this.children.remove(this.statsList);
-        this.children.remove(this.itemStatsList);
-        this.children.remove(this.mobsStatsList);
+        if (this.activeList != null) {
+            this.removeWidget(this.activeList);
+        }
+
         if (objectSelectionList != null) {
-            this.children.add(0, objectSelectionList);
+            this.addWidget(objectSelectionList);
             this.activeList = objectSelectionList;
         }
 
@@ -208,10 +210,18 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                 this.statDisplay = new TranslatableComponent(StatsScreen.getTranslationKey(stat));
             }
 
+            private String getValueText() {
+                return this.stat.format(StatsScreen.this.stats.getValue(this.stat));
+            }
+
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
                 GuiComponent.drawString(poseStack, StatsScreen.this.font, this.statDisplay, k + 2, j + 1, i % 2 == 0 ? 16777215 : 9474192);
-                String string = this.stat.format(StatsScreen.this.stats.getValue(this.stat));
+                String string = this.getValueText();
                 GuiComponent.drawString(poseStack, StatsScreen.this.font, string, k + 2 + 213 - StatsScreen.this.font.width(string), j + 1, i % 2 == 0 ? 16777215 : 9474192);
+            }
+
+            public Component getNarration() {
+                return new TranslatableComponent("narrator.select", new Object[]{(new TextComponent("")).append(this.statDisplay).append(" ").append(this.getValueText())});
             }
         }
     }
@@ -236,23 +246,24 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             Set<Item> set = Sets.newIdentityHashSet();
             Iterator var4 = Registry.ITEM.iterator();
 
+            Item item2;
             boolean bl2;
             Iterator var7;
             StatType statType2;
             while(var4.hasNext()) {
-                Item item = (Item)var4.next();
+                item2 = (Item)var4.next();
                 bl2 = false;
                 var7 = this.itemColumns.iterator();
 
                 while(var7.hasNext()) {
                     statType2 = (StatType)var7.next();
-                    if (statType2.contains(item) && StatsScreen.this.stats.getValue(statType2.get(item)) > 0) {
+                    if (statType2.contains(item2) && StatsScreen.this.stats.getValue(statType2.get(item2)) > 0) {
                         bl2 = true;
                     }
                 }
 
                 if (bl2) {
-                    set.add(item);
+                    set.add(item2);
                 }
             }
 
@@ -277,9 +288,11 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
             set.remove(Items.AIR);
             this.statItemList = Lists.newArrayList((Iterable)set);
+            var4 = this.statItemList.iterator();
 
-            for(int i = 0; i < this.statItemList.size(); ++i) {
-                this.addEntry(new ItemRow());
+            while(var4.hasNext()) {
+                item2 = (Item)var4.next();
+                this.addEntry(new ItemRow(item2));
             }
 
         }
@@ -354,7 +367,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
         protected void renderDecorations(PoseStack poseStack, int i, int j) {
             if (j >= this.y0 && j <= this.y1) {
-                ItemRow itemRow = (ItemRow)this.getEntryAtPosition((double)i, (double)j);
+                ItemRow itemRow = (ItemRow)this.getHovered();
                 int k = (this.width - this.getRowWidth()) / 2;
                 if (itemRow != null) {
                     if (i < k + 40 || i > k + 40 + 20) {
@@ -442,18 +455,20 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
         @Environment(EnvType.CLIENT)
         private class ItemRow extends ObjectSelectionList.Entry<ItemRow> {
-            ItemRow() {
+            private final Item item;
+
+            ItemRow(Item item) {
+                this.item = item;
             }
 
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                Item item = (Item)StatsScreen.this.itemStatsList.statItemList.get(i);
-                StatsScreen.this.blitSlot(poseStack, k + 40, j, item);
+                StatsScreen.this.blitSlot(poseStack, k + 40, j, this.item);
 
                 int p;
                 for(p = 0; p < StatsScreen.this.itemStatsList.blockColumns.size(); ++p) {
                     Stat stat2;
-                    if (item instanceof BlockItem) {
-                        stat2 = ((StatType)StatsScreen.this.itemStatsList.blockColumns.get(p)).get(((BlockItem)item).getBlock());
+                    if (this.item instanceof BlockItem) {
+                        stat2 = ((StatType)StatsScreen.this.itemStatsList.blockColumns.get(p)).get(((BlockItem)this.item).getBlock());
                     } else {
                         stat2 = null;
                     }
@@ -462,7 +477,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                 }
 
                 for(p = 0; p < StatsScreen.this.itemStatsList.itemColumns.size(); ++p) {
-                    this.renderStat(poseStack, ((StatType)StatsScreen.this.itemStatsList.itemColumns.get(p)).get(item), k + StatsScreen.this.getColumnX(p + StatsScreen.this.itemStatsList.blockColumns.size()), j, i % 2 == 0);
+                    this.renderStat(poseStack, ((StatType)StatsScreen.this.itemStatsList.itemColumns.get(p)).get(this.item), k + StatsScreen.this.getColumnX(p + StatsScreen.this.itemStatsList.blockColumns.size()), j, i % 2 == 0);
                 }
 
             }
@@ -470,6 +485,10 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             protected void renderStat(PoseStack poseStack, @Nullable Stat<?> stat, int i, int j, boolean bl) {
                 String string = stat == null ? "-" : stat.format(StatsScreen.this.stats.getValue(stat));
                 GuiComponent.drawString(poseStack, StatsScreen.this.font, string, i - StatsScreen.this.font.width(string), j + 5, bl ? 16777215 : 9474192);
+            }
+
+            public Component getNarration() {
+                return new TranslatableComponent("narrator.select", new Object[]{this.item.getDescription()});
             }
         }
     }
@@ -504,7 +523,6 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
         @Environment(EnvType.CLIENT)
         private class MobRow extends ObjectSelectionList.Entry<MobRow> {
-            private final EntityType<?> type;
             private final Component mobName;
             private final Component kills;
             private final boolean hasKills;
@@ -512,7 +530,6 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             private final boolean wasKilledBy;
 
             public MobRow(EntityType<?> entityType) {
-                this.type = entityType;
                 this.mobName = entityType.getDescription();
                 int i = StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED.get(entityType));
                 if (i == 0) {
@@ -548,6 +565,10 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                 var10004 = j + 1;
                 Objects.requireNonNull(StatsScreen.this.font);
                 GuiComponent.drawString(poseStack, var10001, var10002, var10003, var10004 + 9 * 2, this.wasKilledBy ? 9474192 : 6316128);
+            }
+
+            public Component getNarration() {
+                return new TranslatableComponent("narrator.select", new Object[]{CommonComponents.joinForNarration(this.kills, this.killedBy)});
             }
         }
     }

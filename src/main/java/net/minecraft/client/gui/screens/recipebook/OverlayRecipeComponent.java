@@ -13,6 +13,7 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.recipebook.PlaceRecipe;
 import net.minecraft.resources.ResourceLocation;
@@ -225,6 +226,10 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
 
         protected void calculateIngredientsPositions(Recipe<?> recipe) {
             this.placeRecipe(3, 3, -1, recipe, recipe.getIngredients().iterator(), 0);
+        }
+
+        public void updateNarration(NarrationElementOutput narrationElementOutput) {
+            this.defaultButtonNarrationText(narrationElementOutput);
         }
 
         public void addItemToSlot(Iterator<Ingredient> iterator, int i, int j, int k, int l) {

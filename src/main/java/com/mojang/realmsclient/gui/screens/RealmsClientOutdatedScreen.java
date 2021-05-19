@@ -20,32 +20,24 @@ public class RealmsClientOutdatedScreen extends RealmsScreen {
     private final boolean outdated;
 
     public RealmsClientOutdatedScreen(Screen screen, boolean bl) {
+        super(bl ? OUTDATED_TITLE : INCOMPATIBLE_TITLE);
         this.lastScreen = screen;
         this.outdated = bl;
     }
 
     public void init() {
-        this.addButton(new Button(this.width / 2 - 100, row(12), 200, 20, CommonComponents.GUI_BACK, (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 100, row(12), 200, 20, CommonComponents.GUI_BACK, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
-        Component component2;
-        Component[] components2;
-        if (this.outdated) {
-            component2 = INCOMPATIBLE_TITLE;
-            components2 = INCOMPATIBLE_MESSAGES;
-        } else {
-            component2 = OUTDATED_TITLE;
-            components2 = OUTDATED_MESSAGES;
-        }
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, row(3), 16711680);
+        Component[] components = this.outdated ? INCOMPATIBLE_MESSAGES : OUTDATED_MESSAGES;
 
-        drawCenteredString(poseStack, this.font, component2, this.width / 2, row(3), 16711680);
-
-        for(int k = 0; k < components2.length; ++k) {
-            drawCenteredString(poseStack, this.font, components2[k], this.width / 2, row(5) + k * 12, 16777215);
+        for(int k = 0; k < components.length; ++k) {
+            drawCenteredString(poseStack, this.font, components[k], this.width / 2, row(5) + k * 12, 16777215);
         }
 
         super.render(poseStack, i, j, f);

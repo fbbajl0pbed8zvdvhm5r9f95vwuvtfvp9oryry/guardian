@@ -120,6 +120,7 @@ public final class BlockTags {
     public static final Tag.Named<Block> NEEDS_DIAMOND_TOOL;
     public static final Tag.Named<Block> NEEDS_IRON_TOOL;
     public static final Tag.Named<Block> NEEDS_STONE_TOOL;
+    public static final Tag.Named<Block> FEATURES_CANNOT_REPLACE;
 
     private BlockTags() {
     }
@@ -249,6 +250,7 @@ public final class BlockTags {
         NEEDS_DIAMOND_TOOL = bind("needs_diamond_tool");
         NEEDS_IRON_TOOL = bind("needs_iron_tool");
         NEEDS_STONE_TOOL = bind("needs_stone_tool");
+        FEATURES_CANNOT_REPLACE = bind("features_cannot_replace");
     }
 }
 

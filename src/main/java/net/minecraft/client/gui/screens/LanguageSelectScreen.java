@@ -2,14 +2,12 @@ package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Option;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.resources.language.LanguageInfo;
@@ -32,9 +30,9 @@ public class LanguageSelectScreen extends OptionsSubScreen {
 
     protected void init() {
         this.packSelectionList = new LanguageSelectionList(this.minecraft);
-        this.children.add(this.packSelectionList);
-        this.addButton(Option.FORCE_UNICODE_FONT.createButton(this.options, this.width / 2 - 155, this.height - 38, 150));
-        this.addButton(new Button(this.width / 2 - 155 + 160, this.height - 38, 150, 20, CommonComponents.GUI_DONE, (button) -> {
+        this.addWidget(this.packSelectionList);
+        this.addRenderableWidget(Option.FORCE_UNICODE_FONT.createButton(this.options, this.width / 2 - 155, this.height - 38, 150));
+        this.addRenderableWidget(new Button(this.width / 2 - 155 + 160, this.height - 38, 150, 20, CommonComponents.GUI_DONE, (button) -> {
             LanguageSelectionList.Entry entry = (LanguageSelectionList.Entry)this.packSelectionList.getSelected();
             if (entry != null && !entry.language.getCode().equals(this.languageManager.getSelected().getCode())) {
                 this.languageManager.setSelected(entry.language);
@@ -88,14 +86,6 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             return super.getRowWidth() + 50;
         }
 
-        public void setSelected(@Nullable Entry entry) {
-            super.setSelected(entry);
-            if (entry != null) {
-                NarratorChatListener.INSTANCE.sayNow((new TranslatableComponent("narrator.select", new Object[]{entry.language})).getString());
-            }
-
-        }
-
         protected void renderBackground(PoseStack poseStack) {
             LanguageSelectScreen.this.renderBackground(poseStack);
         }
@@ -128,6 +118,10 @@ public class LanguageSelectScreen extends OptionsSubScreen {
 
             private void select() {
                 LanguageSelectionList.this.setSelected(this);
+            }
+
+            public Component getNarration() {
+                return new TranslatableComponent("narrator.select", new Object[]{this.language});
             }
         }
     }

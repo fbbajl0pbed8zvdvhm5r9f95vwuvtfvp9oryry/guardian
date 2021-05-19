@@ -14,10 +14,10 @@ public class OutOfMemoryScreen extends Screen {
     }
 
     protected void init() {
-        this.addButton(new Button(this.width / 2 - 155, this.height / 4 + 120 + 12, 150, 20, new TranslatableComponent("gui.toTitle"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height / 4 + 120 + 12, 150, 20, new TranslatableComponent("gui.toTitle"), (button) -> {
             this.minecraft.setScreen(new TitleScreen());
         }));
-        this.addButton(new Button(this.width / 2 - 155 + 160, this.height / 4 + 120 + 12, 150, 20, new TranslatableComponent("menu.quit"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 155 + 160, this.height / 4 + 120 + 12, 150, 20, new TranslatableComponent("menu.quit"), (button) -> {
             this.minecraft.stop();
         }));
     }

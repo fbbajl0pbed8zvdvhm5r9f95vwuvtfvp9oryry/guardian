@@ -510,9 +510,9 @@ public class Raid {
 
         while(true) {
             ServerPlayer serverPlayer;
-            float g;
             double d;
             double e;
+            double g;
             do {
                 if (!var5.hasNext()) {
                     return;
@@ -521,12 +521,12 @@ public class Raid {
                 serverPlayer = (ServerPlayer)var5.next();
                 Vec3 vec3 = serverPlayer.position();
                 Vec3 vec32 = Vec3.atCenterOf(blockPos);
-                g = Mth.sqrt((vec32.x - vec3.x) * (vec32.x - vec3.x) + (vec32.z - vec3.z) * (vec32.z - vec3.z));
-                d = vec3.x + (double)(13.0F / g) * (vec32.x - vec3.x);
-                e = vec3.z + (double)(13.0F / g) * (vec32.z - vec3.z);
-            } while(!(g <= 64.0F) && !collection.contains(serverPlayer));
+                d = Math.sqrt((vec32.x - vec3.x) * (vec32.x - vec3.x) + (vec32.z - vec3.z) * (vec32.z - vec3.z));
+                e = vec3.x + 13.0 / d * (vec32.x - vec3.x);
+                g = vec3.z + 13.0 / d * (vec32.z - vec3.z);
+            } while(!(d <= 64.0) && !collection.contains(serverPlayer));
 
-            serverPlayer.connection.send(new ClientboundSoundPacket(SoundEvents.RAID_HORN, SoundSource.NEUTRAL, d, serverPlayer.getY(), e, 64.0F, 1.0F));
+            serverPlayer.connection.send(new ClientboundSoundPacket(SoundEvents.RAID_HORN, SoundSource.NEUTRAL, e, serverPlayer.getY(), g, 64.0F, 1.0F));
         }
     }
 

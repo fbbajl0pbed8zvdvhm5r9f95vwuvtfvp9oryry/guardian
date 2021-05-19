@@ -75,7 +75,7 @@ public class EntitySelectorParser {
     private int maxResults;
     private boolean includesEntities;
     private boolean worldLimited;
-    private MinMaxBounds.Floats distance;
+    private MinMaxBounds.Doubles distance;
     private MinMaxBounds.Ints level;
     @Nullable
     private Double x;
@@ -120,7 +120,7 @@ public class EntitySelectorParser {
     }
 
     public EntitySelectorParser(StringReader stringReader, boolean bl) {
-        this.distance = MinMaxBounds.Floats.ANY;
+        this.distance = MinMaxBounds.Doubles.ANY;
         this.level = MinMaxBounds.Ints.ANY;
         this.rotX = WrappedMinMaxBounds.ANY;
         this.rotY = WrappedMinMaxBounds.ANY;
@@ -137,8 +137,8 @@ public class EntitySelectorParser {
         AABB aABB3;
         if (this.deltaX == null && this.deltaY == null && this.deltaZ == null) {
             if (this.distance.getMax() != null) {
-                float f = (Float)this.distance.getMax();
-                aABB3 = new AABB((double)(-f), (double)(-f), (double)(-f), (double)(f + 1.0F), (double)(f + 1.0F), (double)(f + 1.0F));
+                double d = (Double)this.distance.getMax();
+                aABB3 = new AABB(-d, -d, -d, d + 1.0, d + 1.0, d + 1.0);
             } else {
                 aABB3 = null;
             }
@@ -355,12 +355,12 @@ public class EntitySelectorParser {
         this.worldLimited = true;
     }
 
-    public MinMaxBounds.Floats getDistance() {
+    public MinMaxBounds.Doubles getDistance() {
         return this.distance;
     }
 
-    public void setDistance(MinMaxBounds.Floats floats) {
-        this.distance = floats;
+    public void setDistance(MinMaxBounds.Doubles doubles) {
+        this.distance = doubles;
     }
 
     public MinMaxBounds.Ints getLevel() {

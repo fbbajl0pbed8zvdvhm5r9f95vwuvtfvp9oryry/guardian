@@ -30,7 +30,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineLabel;
-import net.minecraft.client.gui.components.TickableWidget;
 import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -59,7 +58,7 @@ import org.lwjgl.PointerBuffer;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 
 @Environment(EnvType.CLIENT)
-public class WorldGenSettingsComponent implements TickableWidget, Widget {
+public class WorldGenSettingsComponent implements Widget {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Component CUSTOM_WORLD_DESCRIPTION = new TranslatableComponent("generator.custom");
     private static final Component AMPLIFIED_HELP_TEXT = new TranslatableComponent("generator.amplified.info");
@@ -99,14 +98,14 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
         createWorldScreen.addWidget(this.seedEdit);
         int i = this.width / 2 - 155;
         int j = this.width / 2 + 5;
-        this.featuresButton = (CycleButton)createWorldScreen.addButton(CycleButton.onOffBuilder(this.settings.generateFeatures()).withCustomNarration((cycleButton) -> {
-            return cycleButton.createDefaultNarrationMessage().append(". ").append((Component)(new TranslatableComponent("selectWorld.mapFeatures.info")));
+        this.featuresButton = (CycleButton)createWorldScreen.addRenderableWidget(CycleButton.onOffBuilder(this.settings.generateFeatures()).withCustomNarration((cycleButton) -> {
+            return CommonComponents.joinForNarration(cycleButton.createDefaultNarrationMessage(), new TranslatableComponent("selectWorld.mapFeatures.info"));
         }).create(i, 100, 150, 20, new TranslatableComponent("selectWorld.mapFeatures"), (cycleButton, boolean_) -> {
             this.settings = this.settings.withFeaturesToggled();
         }));
         this.featuresButton.visible = false;
-        this.typeButton = (CycleButton)createWorldScreen.addButton(CycleButton.builder(WorldPreset::description).withValues((List)WorldPreset.PRESETS.stream().filter(WorldPreset::isVisibleByDefault).collect(Collectors.toList()), WorldPreset.PRESETS).withCustomNarration((cycleButton) -> {
-            return cycleButton.getValue() == WorldPreset.AMPLIFIED ? cycleButton.createDefaultNarrationMessage().append(". ").append(AMPLIFIED_HELP_TEXT) : cycleButton.createDefaultNarrationMessage();
+        this.typeButton = (CycleButton)createWorldScreen.addRenderableWidget(CycleButton.builder(WorldPreset::description).withValues((List)WorldPreset.PRESETS.stream().filter(WorldPreset::isVisibleByDefault).collect(Collectors.toList()), WorldPreset.PRESETS).withCustomNarration((cycleButton) -> {
+            return cycleButton.getValue() == WorldPreset.AMPLIFIED ? CommonComponents.joinForNarration(cycleButton.createDefaultNarrationMessage(), AMPLIFIED_HELP_TEXT) : cycleButton.createDefaultNarrationMessage();
         }).create(j, 100, 150, 20, new TranslatableComponent("selectWorld.mapType"), (cycleButton, worldPreset) -> {
             this.preset = Optional.of(worldPreset);
             this.settings = worldPreset.create(this.registryHolder, this.settings.seed(), this.settings.generateFeatures(), this.settings.generateBonusChest());
@@ -117,11 +116,11 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
         Objects.requireNonNull(var10001);
         var10000.ifPresent(var10001::setValue);
         this.typeButton.visible = false;
-        this.customWorldDummyButton = (Button)createWorldScreen.addButton(new Button(j, 100, 150, 20, CommonComponents.optionNameValue(new TranslatableComponent("selectWorld.mapType"), CUSTOM_WORLD_DESCRIPTION), (button) -> {
+        this.customWorldDummyButton = (Button)createWorldScreen.addRenderableWidget(new Button(j, 100, 150, 20, CommonComponents.optionNameValue(new TranslatableComponent("selectWorld.mapType"), CUSTOM_WORLD_DESCRIPTION), (button) -> {
         }));
         this.customWorldDummyButton.active = false;
         this.customWorldDummyButton.visible = false;
-        this.customizeTypeButton = (Button)createWorldScreen.addButton(new Button(j, 120, 150, 20, new TranslatableComponent("selectWorld.customizeType"), (button) -> {
+        this.customizeTypeButton = (Button)createWorldScreen.addRenderableWidget(new Button(j, 120, 150, 20, new TranslatableComponent("selectWorld.customizeType"), (button) -> {
             WorldPreset.PresetEditor presetEditor = (WorldPreset.PresetEditor)WorldPreset.EDITORS.get(this.preset);
             if (presetEditor != null) {
                 minecraft.setScreen(presetEditor.createEditScreen(createWorldScreen, this.settings));
@@ -129,11 +128,11 @@ public class WorldGenSettingsComponent implements TickableWidget, Widget {
 
         }));
         this.customizeTypeButton.visible = false;
-        this.bonusItemsButton = (CycleButton)createWorldScreen.addButton(CycleButton.onOffBuilder(this.settings.generateBonusChest() && !createWorldScreen.hardCore).create(i, 151, 150, 20, new TranslatableComponent("selectWorld.bonusItems"), (cycleButton, boolean_) -> {
+        this.bonusItemsButton = (CycleButton)createWorldScreen.addRenderableWidget(CycleButton.onOffBuilder(this.settings.generateBonusChest() && !createWorldScreen.hardCore).create(i, 151, 150, 20, new TranslatableComponent("selectWorld.bonusItems"), (cycleButton, boolean_) -> {
             this.settings = this.settings.withBonusChestToggled();
         }));
         this.bonusItemsButton.visible = false;
-        this.importSettingsButton = (Button)createWorldScreen.addButton(new Button(i, 185, 150, 20, new TranslatableComponent("selectWorld.import_worldgen_settings"), (button) -> {
+        this.importSettingsButton = (Button)createWorldScreen.addRenderableWidget(new Button(i, 185, 150, 20, new TranslatableComponent("selectWorld.import_worldgen_settings"), (button) -> {
             String string = TinyFileDialogs.tinyfd_openFileDialog((CharSequence)SELECT_FILE_PROMPT.getString(), (CharSequence)null, (PointerBuffer)null, (CharSequence)null, false);
             if (string != null) {
                 RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();

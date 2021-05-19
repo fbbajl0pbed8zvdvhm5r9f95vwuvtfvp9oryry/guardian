@@ -36,7 +36,7 @@ public class DisconnectedScreen extends Screen {
         int var10003 = this.width / 2 - 100;
         int var10004 = this.height / 2 + this.textHeight / 2;
         Objects.requireNonNull(this.font);
-        this.addButton(new Button(var10003, Math.min(var10004 + 9, this.height - 30), 200, 20, new TranslatableComponent("gui.toMenu"), (button) -> {
+        this.addRenderableWidget(new Button(var10003, Math.min(var10004 + 9, this.height - 30), 200, 20, new TranslatableComponent("gui.toMenu"), (button) -> {
             this.minecraft.setScreen(this.parent);
         }));
     }
