@@ -139,22 +139,23 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
             }
         });
         readCache.values.put(resourceKey2, DataResult.success(supplier));
-        DataResult<Pair<E, OptionalInt>> dataResult2 = this.resources.parseElement(this.jsonOps, resourceKey, resourceKey2, codec);
-        Optional<Pair<E, OptionalInt>> optional = dataResult2.result();
-        if (optional.isPresent()) {
-            Pair<E, OptionalInt> pair = optional.get();
-            writableRegistry.registerOrOverride(pair.getSecond(), resourceKey2, pair.getFirst(), dataResult2.lifecycle());
-        }
-
-        DataResult<Supplier<E>> dataResult3;
-        if (!optional.isPresent() && writableRegistry.get(resourceKey2) != null) {
-            dataResult3 = DataResult.success(() -> writableRegistry.get(resourceKey2), Lifecycle.stable());
+        Optional<DataResult<Pair<E, OptionalInt>>> optional = this.resources.parseElement(this.jsonOps, resourceKey, resourceKey2, codec);
+        DataResult<Supplier<E>> dataResult2;
+        if (!optional.isPresent()) {
+            dataResult2 = DataResult.success(() -> writableRegistry.get(resourceKey2), Lifecycle.stable());
         } else {
-            dataResult3 = dataResult2.map(pair -> () -> writableRegistry.get(resourceKey2));
+            DataResult<Pair<E, OptionalInt>> dataResult3 = optional.get();
+            Optional<Pair<E, OptionalInt>> optional2 = dataResult3.result();
+            if (optional2.isPresent()) {
+                Pair<E, OptionalInt> pair = optional2.get();
+                writableRegistry.registerOrOverride(pair.getSecond(), resourceKey2, pair.getFirst(), dataResult3.lifecycle());
+            }
+
+            dataResult2 = dataResult3.map(pairx -> () -> writableRegistry.get(resourceKey2));
         }
 
-        readCache.values.put(resourceKey2, dataResult3);
-        return dataResult3;
+        readCache.values.put(resourceKey2, dataResult2);
+        return dataResult2;
     }
 
     private <E> RegistryReadOps.ReadCache<E> readCache(ResourceKey<? extends Registry<E>> resourceKey) {
@@ -175,7 +176,7 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
     public interface ResourceAccess {
         Collection<ResourceLocation> listResources(ResourceKey<? extends Registry<?>> resourceKey);
 
-        <E> DataResult<Pair<E, OptionalInt>> parseElement(
+        <E> Optional<DataResult<Pair<E, OptionalInt>>> parseElement(
             DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder
         );
 
@@ -187,13 +188,16 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
                 }
 
                 @Override
-                public <E> DataResult<Pair<E, OptionalInt>> parseElement(
+                public <E> Optional<DataResult<Pair<E, OptionalInt>>> parseElement(
                     DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder
                 ) {
                     ResourceLocation resourceLocation = resourceKey2.location();
                     ResourceLocation resourceLocation2 = new ResourceLocation(
                         resourceLocation.getNamespace(), resourceKey.location().getPath() + "/" + resourceLocation.getPath() + ".json"
                     );
+                    if (!resourceManager.hasResource(resourceLocation2)) {
+                        return Optional.empty();
+                    }
 
                     try (
                         Resource resource = resourceManager.getResource(resourceLocation2);
@@ -201,9 +205,9 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
                     ) {
                         JsonParser jsonParser = new JsonParser();
                         JsonElement jsonElement = jsonParser.parse(reader);
-                        return decoder.parse(dynamicOps, jsonElement).map(object -> Pair.of((E)object, OptionalInt.empty()));
+                        return Optional.of(decoder.parse(dynamicOps, jsonElement).map(object -> Pair.of((E)object, OptionalInt.empty())));
                     } catch (IOException | JsonIOException | JsonSyntaxException exception) {
-                        return DataResult.error("Failed to parse " + resourceLocation2 + " file: " + exception.getMessage());
+                        return Optional.of(DataResult.error("Failed to parse " + resourceLocation2 + " file: " + exception.getMessage()));
                     }
                 }
 
@@ -248,15 +252,17 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
             }
 
             @Override
-            public <E> DataResult<Pair<E, OptionalInt>> parseElement(
+            public <E> Optional<DataResult<Pair<E, OptionalInt>>> parseElement(
                 DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder
             ) {
                 JsonElement jsonElement = this.data.get(resourceKey2);
                 return jsonElement == null
-                    ? DataResult.error("Unknown element: " + resourceKey2)
-                    : decoder.parse(dynamicOps, jsonElement)
-                        .setLifecycle(this.lifecycles.get(resourceKey2))
-                        .map(object -> Pair.of((E)object, OptionalInt.of(this.ids.getInt(resourceKey2))));
+                    ? Optional.of(DataResult.error("Unknown element: " + resourceKey2))
+                    : Optional.of(
+                        decoder.parse(dynamicOps, jsonElement)
+                            .setLifecycle(this.lifecycles.get(resourceKey2))
+                            .map(object -> Pair.of((E)object, OptionalInt.of(this.ids.getInt(resourceKey2))))
+                    );
             }
         }
     }

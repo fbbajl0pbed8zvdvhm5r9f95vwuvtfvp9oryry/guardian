@@ -760,7 +760,7 @@ public class Mth {
     }
 
     public static double length(int i, double d, int j) {
-        return sqrt(i * i + d * d + j * j);
+        return Math.sqrt(i * i + d * d + j * j);
     }
 
     static {

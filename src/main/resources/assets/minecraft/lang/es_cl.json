@@ -2734,6 +2734,7 @@
   "disconnect.quitting": "Desconectando",
   "disconnect.spam": "Expulsado por hacer spam",
   "disconnect.timeout": "Tiempo de espera agotado",
+  "disconnect.unknownHost": "Alojamiento desconocido",
   "editGamerule.default": "Por defecto: %s",
   "editGamerule.title": "Editar las reglas del juego",
   "effect.effectNotFound": "Efecto desconocido: %s",

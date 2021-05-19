@@ -208,12 +208,12 @@ public class Explosion {
         for (int x = 0; x < list.size(); x++) {
             Entity entity = list.get(x);
             if (!entity.ignoreExplosion()) {
-                double y = Mth.sqrt(entity.distanceToSqr(vec3)) / q;
+                double y = Math.sqrt(entity.distanceToSqr(vec3)) / q;
                 if (y <= 1.0) {
                     double z = entity.getX() - this.x;
                     double ab = (entity instanceof PrimedTnt ? entity.getY() : entity.getEyeY()) - this.y;
                     double bb = entity.getZ() - this.z;
-                    double cb = Mth.sqrt(z * z + ab * ab + bb * bb);
+                    double cb = Math.sqrt(z * z + ab * ab + bb * bb);
                     if (cb != 0.0) {
                         z /= cb;
                         ab /= cb;

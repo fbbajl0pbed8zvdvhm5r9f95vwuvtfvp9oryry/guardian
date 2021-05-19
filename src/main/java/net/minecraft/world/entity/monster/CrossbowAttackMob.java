@@ -4,7 +4,6 @@ import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
 import javax.annotation.Nullable;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,7 +38,7 @@ public interface CrossbowAttackMob extends RangedAttackMob {
         Entity entity = projectile;
         double d = livingEntity2.getX() - livingEntity.getX();
         double e = livingEntity2.getZ() - livingEntity.getZ();
-        double h = Mth.sqrt(d * d + e * e);
+        double h = Math.sqrt(d * d + e * e);
         double i = livingEntity2.getY(0.3333333333333333) - entity.getY() + h * 0.2F;
         Vector3f vector3f = this.getProjectileShotVector(livingEntity, new Vec3(d, i, e), f);
         projectile.shoot(vector3f.x(), vector3f.y(), vector3f.z(), g, 14 - livingEntity.level.getDifficulty().getId() * 4);

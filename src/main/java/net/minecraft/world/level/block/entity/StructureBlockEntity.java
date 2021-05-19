@@ -367,14 +367,14 @@ public class StructureBlockEntity extends BlockEntity {
         if (this.mode == StructureMode.LOAD && this.structureName != null) {
             StructureManager structureManager = serverLevel.getStructureManager();
 
-            StructureTemplate structureTemplate;
+            Optional<StructureTemplate> optional;
             try {
-                structureTemplate = structureManager.get(this.structureName);
+                optional = structureManager.get(this.structureName);
             } catch (ResourceLocationException resourceLocationException) {
                 return false;
             }
 
-            return structureTemplate == null ? false : this.loadStructure(serverLevel, bl, structureTemplate);
+            return !optional.isPresent() ? false : this.loadStructure(serverLevel, bl, optional.get());
         } else {
             return false;
         }
@@ -428,7 +428,7 @@ public class StructureBlockEntity extends BlockEntity {
             StructureManager structureManager = serverLevel.getStructureManager();
 
             try {
-                return structureManager.get(this.structureName) != null;
+                return structureManager.get(this.structureName).isPresent();
             } catch (ResourceLocationException resourceLocationException) {
                 return false;
             }

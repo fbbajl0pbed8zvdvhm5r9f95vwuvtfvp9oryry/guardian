@@ -44,7 +44,7 @@ public abstract class TargetGoal extends Goal {
             return false;
         }
 
-        if (!livingEntity.isAlive()) {
+        if (!livingEntity.canBeSeenAsEnemy()) {
             return false;
         }
 
@@ -65,10 +65,6 @@ public abstract class TargetGoal extends Goal {
             } else if (++this.unseenTicks > this.unseenMemoryTicks) {
                 return false;
             }
-        }
-
-        if (!livingEntity.canBeSeenAsEnemy()) {
-            return false;
         }
 
         this.mob.setTarget(livingEntity);

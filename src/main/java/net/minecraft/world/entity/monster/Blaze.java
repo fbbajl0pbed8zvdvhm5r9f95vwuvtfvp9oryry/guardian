@@ -7,7 +7,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -228,7 +227,7 @@ public class Blaze extends Monster {
                         }
 
                         if (this.attackStep > 1) {
-                            float h = Mth.sqrt(Mth.sqrt(d)) * 0.5F;
+                            double h = Math.sqrt(Math.sqrt(d)) * 0.5;
                             if (!this.blaze.isSilent()) {
                                 this.blaze.level.levelEvent(null, 1018, this.blaze.blockPosition(), 0);
                             }

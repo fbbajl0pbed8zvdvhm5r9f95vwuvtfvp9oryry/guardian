@@ -24,7 +24,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -185,7 +184,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
                 double h = entity2.getX() - e;
                 double l = entity2.getEyeY() - f;
                 double m = entity2.getZ() - g;
-                double n = Mth.sqrt(h * h + m * m);
+                double n = Math.sqrt(h * h + m * m);
                 float o = (float)(Mth.atan2(m, h) * 180.0F / (float)Math.PI) - 90.0F;
                 float p = (float)(-(Mth.atan2(l, n) * 180.0F / (float)Math.PI));
                 this.xRotHeads[j] = this.rotlerp(this.xRotHeads[j], p, 40.0F);
@@ -279,34 +278,23 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
 
                     int k = this.getAlternativeTarget(j);
                     if (k > 0) {
-                        Entity entity = this.level.getEntity(k);
-                        if (entity == null || !entity.isAlive() || this.distanceToSqr(entity) > 900.0 || !this.hasLineOfSight(entity)) {
-                            this.setAlternativeTarget(j, 0);
-                        } else if (!EntitySelector.ATTACK_ALLOWED.test(entity)) {
-                            this.setAlternativeTarget(j, 0);
-                        } else {
-                            this.performRangedAttack(j + 1, (LivingEntity)entity);
+                        LivingEntity livingEntity = (LivingEntity)this.level.getEntity(k);
+                        if (livingEntity != null
+                            && this.canAttack(livingEntity)
+                            && !(this.distanceToSqr(livingEntity) > 900.0)
+                            && this.hasLineOfSight(livingEntity)) {
+                            this.performRangedAttack(j + 1, livingEntity);
                             this.nextHeadUpdate[j - 1] = this.tickCount + 40 + this.random.nextInt(20);
                             this.idleHeadUpdates[j - 1] = 0;
+                        } else {
+                            this.setAlternativeTarget(j, 0);
                         }
                     } else {
                         List<LivingEntity> list = this.level
                             .getNearbyEntities(LivingEntity.class, TARGETING_CONDITIONS, this, this.getBoundingBox().inflate(20.0, 8.0, 20.0));
-
-                        for (int l = 0; l < 10 && !list.isEmpty(); l++) {
-                            LivingEntity livingEntity = list.get(this.random.nextInt(list.size()));
-                            if (livingEntity != this && livingEntity.isAlive() && this.hasLineOfSight(livingEntity)) {
-                                if (livingEntity instanceof Player) {
-                                    if (!((Player)livingEntity).getAbilities().invulnerable) {
-                                        this.setAlternativeTarget(j, livingEntity.getId());
-                                    }
-                                } else {
-                                    this.setAlternativeTarget(j, livingEntity.getId());
-                                }
-                                break;
-                            }
-
-                            list.remove(livingEntity);
+                        if (!list.isEmpty()) {
+                            LivingEntity livingEntity2 = list.get(this.random.nextInt(list.size()));
+                            this.setAlternativeTarget(j, livingEntity2.getId());
                         }
                     }
                 }
@@ -321,18 +309,18 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
             if (this.destroyBlocksTick > 0) {
                 this.destroyBlocksTick--;
                 if (this.destroyBlocksTick == 0 && this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-                    int m = Mth.floor(this.getY());
-                    int n = Mth.floor(this.getX());
-                    int o = Mth.floor(this.getZ());
+                    int l = Mth.floor(this.getY());
+                    int m = Mth.floor(this.getX());
+                    int n = Mth.floor(this.getZ());
                     boolean bl = false;
 
-                    for (int p = -1; p <= 1; p++) {
-                        for (int q = -1; q <= 1; q++) {
-                            for (int r = 0; r <= 3; r++) {
-                                int s = n + p;
-                                int t = m + r;
-                                int u = o + q;
-                                BlockPos blockPos = new BlockPos(s, t, u);
+                    for (int o = -1; o <= 1; o++) {
+                        for (int p = -1; p <= 1; p++) {
+                            for (int q = 0; q <= 3; q++) {
+                                int r = m + o;
+                                int s = l + q;
+                                int t = n + p;
+                                BlockPos blockPos = new BlockPos(r, s, t);
                                 BlockState blockState = this.level.getBlockState(blockPos);
                                 if (canDestroy(blockState)) {
                                     bl = this.level.destroyBlock(blockPos, true, this) || bl;
