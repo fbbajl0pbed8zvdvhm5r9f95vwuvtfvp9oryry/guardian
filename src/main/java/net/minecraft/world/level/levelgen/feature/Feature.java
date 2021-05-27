@@ -192,6 +192,20 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         return checkNeighbors(function, blockPos, BlockBehaviour.BlockStateBase::isAir);
     }
 
+    protected void markAboveForPostProcessing(WorldGenLevel worldGenLevel, BlockPos blockPos) {
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+
+        for(int i = 0; i < 2; ++i) {
+            mutableBlockPos.move(Direction.UP);
+            if (worldGenLevel.getBlockState(mutableBlockPos).isAir()) {
+                return;
+            }
+
+            worldGenLevel.getChunk(mutableBlockPos).markPosForPostprocessing(mutableBlockPos);
+        }
+
+    }
+
     static {
         NO_OP = register("no_op", new NoOpFeature(NoneFeatureConfiguration.CODEC));
         TREE = register("tree", new TreeFeature(TreeConfiguration.CODEC));

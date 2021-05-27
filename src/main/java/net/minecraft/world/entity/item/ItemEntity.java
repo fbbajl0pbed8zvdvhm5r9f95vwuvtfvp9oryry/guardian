@@ -116,7 +116,7 @@ public class ItemEntity extends Entity {
                 }
             }
 
-            if (!this.onGround || getHorizontalDistanceSqr(this.getDeltaMovement()) > 9.999999747378752E-6 || (this.tickCount + this.getId()) % 4 == 0) {
+            if (!this.onGround || this.getDeltaMovement().horizontalDistanceSqr() > 9.999999747378752E-6 || (this.tickCount + this.getId()) % 4 == 0) {
                 this.move(MoverType.SELF, this.getDeltaMovement());
                 float g = 0.98F;
                 if (this.onGround) {

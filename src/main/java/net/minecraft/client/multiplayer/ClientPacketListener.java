@@ -1281,7 +1281,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
             if (mobEffect != null) {
                 MobEffectInstance mobEffectInstance = new MobEffectInstance(mobEffect, clientboundUpdateMobEffectPacket.getEffectDurationTicks(), clientboundUpdateMobEffectPacket.getEffectAmplifier(), clientboundUpdateMobEffectPacket.isEffectAmbient(), clientboundUpdateMobEffectPacket.isEffectVisible(), clientboundUpdateMobEffectPacket.effectShowsIcon());
                 mobEffectInstance.setNoCounter(clientboundUpdateMobEffectPacket.isSuperLongDuration());
-                ((LivingEntity)entity).forceAddEffect(mobEffectInstance);
+                ((LivingEntity)entity).forceAddEffect(mobEffectInstance, (Entity)null);
             }
         }
     }

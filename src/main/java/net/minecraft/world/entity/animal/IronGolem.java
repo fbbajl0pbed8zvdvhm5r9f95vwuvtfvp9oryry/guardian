@@ -116,7 +116,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
             --this.offerFlowerTick;
         }
 
-        if (getHorizontalDistanceSqr(this.getDeltaMovement()) > 2.500000277905201E-7 && this.random.nextInt(5) == 0) {
+        if (this.getDeltaMovement().horizontalDistanceSqr() > 2.500000277905201E-7 && this.random.nextInt(5) == 0) {
             int i = Mth.floor(this.getX());
             int j = Mth.floor(this.getY() - 0.20000000298023224);
             int k = Mth.floor(this.getZ());

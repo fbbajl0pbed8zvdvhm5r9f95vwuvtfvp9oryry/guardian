@@ -104,9 +104,10 @@ public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadLis
                         gameProfile = NbtUtils.readGameProfile(compoundTag.getCompound("SkullOwner"));
                     } else if (compoundTag.contains("SkullOwner", 8) && !StringUtils.isBlank(compoundTag.getString("SkullOwner"))) {
                         gameProfile = new GameProfile((UUID)null, compoundTag.getString("SkullOwner"));
-                        gameProfile = SkullBlockEntity.updateGameprofile(gameProfile);
                         compoundTag.remove("SkullOwner");
-                        compoundTag.put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), gameProfile));
+                        SkullBlockEntity.updateGameprofile(gameProfile, (gameProfilex) -> {
+                            compoundTag.put("SkullOwner", NbtUtils.writeGameProfile(new CompoundTag(), gameProfilex));
+                        });
                     }
                 }
 

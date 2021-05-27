@@ -37,6 +37,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.MineshaftConfig
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.OceanRuinConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.RangeDecoratorConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.RuinedPortalConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ShipwreckConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration;
@@ -68,7 +69,7 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
     public static final StructureFeature<NoneFeatureConfiguration> END_CITY;
     public static final StructureFeature<ProbabilityFeatureConfiguration> BURIED_TREASURE;
     public static final StructureFeature<JigsawConfiguration> VILLAGE;
-    public static final StructureFeature<NoneFeatureConfiguration> NETHER_FOSSIL;
+    public static final StructureFeature<RangeDecoratorConfiguration> NETHER_FOSSIL;
     public static final StructureFeature<JigsawConfiguration> BASTION_REMNANT;
     public static final List<StructureFeature<?>> NOISE_AFFECTING_FEATURES;
     private static final ResourceLocation JIGSAW_RENAME;
@@ -277,7 +278,7 @@ public abstract class StructureFeature<C extends FeatureConfiguration> {
         END_CITY = register("EndCity", new EndCityFeature(NoneFeatureConfiguration.CODEC), GenerationStep.Decoration.SURFACE_STRUCTURES);
         BURIED_TREASURE = register("Buried_Treasure", new BuriedTreasureFeature(ProbabilityFeatureConfiguration.CODEC), GenerationStep.Decoration.UNDERGROUND_STRUCTURES);
         VILLAGE = register("Village", new VillageFeature(JigsawConfiguration.CODEC), GenerationStep.Decoration.SURFACE_STRUCTURES);
-        NETHER_FOSSIL = register("Nether_Fossil", new NetherFossilFeature(NoneFeatureConfiguration.CODEC), GenerationStep.Decoration.UNDERGROUND_DECORATION);
+        NETHER_FOSSIL = register("Nether_Fossil", new NetherFossilFeature(RangeDecoratorConfiguration.CODEC), GenerationStep.Decoration.UNDERGROUND_DECORATION);
         BASTION_REMNANT = register("Bastion_Remnant", new BastionFeature(JigsawConfiguration.CODEC), GenerationStep.Decoration.SURFACE_STRUCTURES);
         NOISE_AFFECTING_FEATURES = ImmutableList.of(PILLAGER_OUTPOST, VILLAGE, NETHER_FOSSIL, STRONGHOLD);
         JIGSAW_RENAME = new ResourceLocation("jigsaw");

@@ -535,9 +535,12 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
 
     public void updateNarration(NarrationElementOutput narrationElementOutput) {
         List<NarratableEntry> list = Lists.newArrayList();
-        RecipeBookPage var10000 = this.recipeBookPage;
-        Objects.requireNonNull(list);
-        var10000.listButtons(list::add);
+        this.recipeBookPage.listButtons((abstractWidget) -> {
+            if (abstractWidget.isActive()) {
+                list.add(abstractWidget);
+            }
+
+        });
         list.add(this.searchBox);
         list.add(this.filterButton);
         list.addAll(this.tabButtons);

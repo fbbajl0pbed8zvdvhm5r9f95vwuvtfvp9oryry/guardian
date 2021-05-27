@@ -230,18 +230,22 @@ public class SynchedEntityData {
 
     public void assignValues(List<DataItem<?>> list) {
         this.lock.writeLock().lock();
-        Iterator var2 = list.iterator();
 
-        while(var2.hasNext()) {
-            DataItem<?> dataItem = (DataItem)var2.next();
-            DataItem<?> dataItem2 = (DataItem)this.itemsById.get(dataItem.getAccessor().getId());
-            if (dataItem2 != null) {
-                this.assignValue(dataItem2, dataItem);
-                this.entity.onSyncedDataUpdated(dataItem.getAccessor());
+        try {
+            Iterator var2 = list.iterator();
+
+            while(var2.hasNext()) {
+                DataItem<?> dataItem = (DataItem)var2.next();
+                DataItem<?> dataItem2 = (DataItem)this.itemsById.get(dataItem.getAccessor().getId());
+                if (dataItem2 != null) {
+                    this.assignValue(dataItem2, dataItem);
+                    this.entity.onSyncedDataUpdated(dataItem.getAccessor());
+                }
             }
+        } finally {
+            this.lock.writeLock().unlock();
         }
 
-        this.lock.writeLock().unlock();
         this.isDirty = true;
     }
 

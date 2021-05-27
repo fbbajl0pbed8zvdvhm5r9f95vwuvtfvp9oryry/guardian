@@ -1,28 +1,22 @@
 package net.minecraft.server.commands;
 
-import com.google.common.collect.ImmutableMap;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.UncheckedIOException;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileSystem;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.spi.FileSystemProvider;
 import java.text.SimpleDateFormat;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.UUID;
-import javax.annotation.Nullable;
-import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSource;
@@ -34,7 +28,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerFunctionManager;
-import net.minecraft.util.Mth;
+import net.minecraft.util.TimeUtil;
 import net.minecraft.util.profiling.ProfileResults;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -43,96 +37,42 @@ public class DebugCommand {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final SimpleCommandExceptionType ERROR_NOT_RUNNING = new SimpleCommandExceptionType(new TranslatableComponent("commands.debug.notRunning"));
     private static final SimpleCommandExceptionType ERROR_ALREADY_RUNNING = new SimpleCommandExceptionType(new TranslatableComponent("commands.debug.alreadyRunning"));
-    @Nullable
-    private static final FileSystemProvider ZIP_FS_PROVIDER = (FileSystemProvider)FileSystemProvider.installedProviders().stream().filter((fileSystemProvider) -> {
-        return fileSystemProvider.getScheme().equalsIgnoreCase("jar");
-    }).findFirst().orElse((Object)null);
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("debug").requires((commandSourceStack) -> {
+        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("debug").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(3);
         })).then(Commands.literal("start").executes((commandContext) -> {
             return start((CommandSourceStack)commandContext.getSource());
         }))).then(Commands.literal("stop").executes((commandContext) -> {
             return stop((CommandSourceStack)commandContext.getSource());
-        }))).then(Commands.literal("report").executes((commandContext) -> {
-            return report((CommandSourceStack)commandContext.getSource());
-        }))).then(Commands.literal("function").then(Commands.argument("name", FunctionArgument.functions()).suggests(FunctionCommand.SUGGEST_FUNCTION).executes((commandContext) -> {
+        }))).then(((LiteralArgumentBuilder)Commands.literal("function").requires((commandSourceStack) -> {
+            return commandSourceStack.hasPermission(3);
+        })).then(Commands.argument("name", FunctionArgument.functions()).suggests(FunctionCommand.SUGGEST_FUNCTION).executes((commandContext) -> {
             return traceFunction((CommandSourceStack)commandContext.getSource(), FunctionArgument.getFunctions(commandContext, "name"));
         }))));
     }
 
     private static int start(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
-        if (minecraftServer.isProfiling()) {
+        if (minecraftServer.isTimeProfilerRunning()) {
             throw ERROR_ALREADY_RUNNING.create();
         } else {
-            minecraftServer.startProfiling();
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.debug.started", new Object[]{"Started the debug profiler. Type '/debug stop' to stop it."}), true);
+            minecraftServer.startTimeProfiler();
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.debug.started"), true);
             return 0;
         }
     }
 
     private static int stop(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
         MinecraftServer minecraftServer = commandSourceStack.getServer();
-        if (!minecraftServer.isProfiling()) {
+        if (!minecraftServer.isTimeProfilerRunning()) {
             throw ERROR_NOT_RUNNING.create();
         } else {
-            ProfileResults profileResults = minecraftServer.finishProfiling();
-            File var10002 = minecraftServer.getFile("debug");
-            SimpleDateFormat var10003 = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
-            Date var10004 = new Date();
-            File file = new File(var10002, "profile-results-" + var10003.format(var10004) + ".txt");
-            profileResults.saveResults(file.toPath());
-            float f = (float)profileResults.getNanoDuration() / 1.0E9F;
-            float g = (float)profileResults.getTickDuration() / f;
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.debug.stopped", new Object[]{String.format(Locale.ROOT, "%.2f", f), profileResults.getTickDuration(), String.format("%.2f", g)}), true);
-            return Mth.floor(g);
-        }
-    }
-
-    private static int report(CommandSourceStack commandSourceStack) {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
-        SimpleDateFormat var10000 = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
-        Date var10001 = new Date();
-        String string = "debug-report-" + var10000.format(var10001);
-
-        try {
-            Path path = minecraftServer.getFile("debug").toPath();
-            Files.createDirectories(path);
-            Path path2;
-            if (!SharedConstants.IS_RUNNING_IN_IDE && ZIP_FS_PROVIDER != null) {
-                path2 = path.resolve(string + ".zip");
-                FileSystem fileSystem = ZIP_FS_PROVIDER.newFileSystem(path2, ImmutableMap.of("create", "true"));
-
-                try {
-                    minecraftServer.saveDebugReport(fileSystem.getPath("/"));
-                } catch (Throwable var9) {
-                    if (fileSystem != null) {
-                        try {
-                            fileSystem.close();
-                        } catch (Throwable var8) {
-                            var9.addSuppressed(var8);
-                        }
-                    }
-
-                    throw var9;
-                }
-
-                if (fileSystem != null) {
-                    fileSystem.close();
-                }
-            } else {
-                path2 = path.resolve(string);
-                minecraftServer.saveDebugReport(path2);
-            }
-
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.debug.reportSaved", new Object[]{string}), false);
-            return 1;
-        } catch (IOException var10) {
-            LOGGER.error((String)"Failed to save debug dump", (Throwable)var10);
-            commandSourceStack.sendFailure(new TranslatableComponent("commands.debug.reportFailed"));
-            return 0;
+            ProfileResults profileResults = minecraftServer.stopTimeProfiler();
+            double d = (double)profileResults.getNanoDuration() / (double)TimeUtil.NANOSECONDS_PER_SECOND;
+            double e = (double)profileResults.getTickDuration() / d;
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.debug.stopped", new Object[]{String.format(Locale.ROOT, "%.2f", d), profileResults.getTickDuration(), String.format("%.2f", e)}), true);
+            return (int)e;
         }
     }
 

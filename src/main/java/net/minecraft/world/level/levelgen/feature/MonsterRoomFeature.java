@@ -3,9 +3,11 @@ package net.minecraft.world.level.levelgen.feature;
 import com.mojang.serialization.Codec;
 import java.util.Iterator;
 import java.util.Random;
+import java.util.function.Predicate;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -30,6 +32,7 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
+        Predicate<BlockState> predicate = Feature.isReplaceable(BlockTags.FEATURES_CANNOT_REPLACE.getName());
         BlockPos blockPos = featurePlaceContext.origin();
         Random random = featurePlaceContext.random();
         WorldGenLevel worldGenLevel = featurePlaceContext.level();
@@ -77,15 +80,15 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
                         BlockState blockState = worldGenLevel.getBlockState(blockPos3);
                         if (v != k && w != -1 && x != p && v != l && w != 4 && x != q) {
                             if (!blockState.is(Blocks.CHEST) && !blockState.is(Blocks.SPAWNER)) {
-                                worldGenLevel.setBlock(blockPos3, AIR, 2);
+                                this.safeSetBlock(worldGenLevel, blockPos3, AIR, predicate);
                             }
                         } else if (blockPos3.getY() >= worldGenLevel.getMinBuildHeight() && !worldGenLevel.getBlockState(blockPos3.below()).getMaterial().isSolid()) {
                             worldGenLevel.setBlock(blockPos3, AIR, 2);
                         } else if (blockState.getMaterial().isSolid() && !blockState.is(Blocks.CHEST)) {
                             if (w == -1 && random.nextInt(4) != 0) {
-                                worldGenLevel.setBlock(blockPos3, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 2);
+                                this.safeSetBlock(worldGenLevel, blockPos3, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), predicate);
                             } else {
-                                worldGenLevel.setBlock(blockPos3, Blocks.COBBLESTONE.defaultBlockState(), 2);
+                                this.safeSetBlock(worldGenLevel, blockPos3, Blocks.COBBLESTONE.defaultBlockState(), predicate);
                             }
                         }
                     }
@@ -100,17 +103,17 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
                     BlockPos blockPos4 = new BlockPos(x, bb, cb);
                     if (worldGenLevel.isEmptyBlock(blockPos4)) {
                         int db = 0;
-                        Iterator var22 = Direction.Plane.HORIZONTAL.iterator();
+                        Iterator var23 = Direction.Plane.HORIZONTAL.iterator();
 
-                        while(var22.hasNext()) {
-                            Direction direction = (Direction)var22.next();
+                        while(var23.hasNext()) {
+                            Direction direction = (Direction)var23.next();
                             if (worldGenLevel.getBlockState(blockPos4.relative(direction)).getMaterial().isSolid()) {
                                 ++db;
                             }
                         }
 
                         if (db == 1) {
-                            worldGenLevel.setBlock(blockPos4, StructurePiece.reorient(worldGenLevel, blockPos4, Blocks.CHEST.defaultBlockState()), 2);
+                            this.safeSetBlock(worldGenLevel, blockPos4, StructurePiece.reorient(worldGenLevel, blockPos4, Blocks.CHEST.defaultBlockState()), predicate);
                             RandomizableContainerBlockEntity.setLootTable(worldGenLevel, random, blockPos4, BuiltInLootTables.SIMPLE_DUNGEON);
                             break;
                         }
@@ -118,7 +121,7 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
 
-            worldGenLevel.setBlock(blockPos, Blocks.SPAWNER.defaultBlockState(), 2);
+            this.safeSetBlock(worldGenLevel, blockPos, Blocks.SPAWNER.defaultBlockState(), predicate);
             BlockEntity blockEntity = worldGenLevel.getBlockEntity(blockPos);
             if (blockEntity instanceof SpawnerBlockEntity) {
                 ((SpawnerBlockEntity)blockEntity).getSpawner().setEntityId(this.randomEntityId(random));

@@ -39,7 +39,7 @@ public class DragonSittingScanningPhase extends AbstractDragonSittingPhase {
                     double h = Mth.clamp(Mth.wrapDegrees(180.0 - Mth.atan2(d, e) * 57.2957763671875 - (double)this.dragon.getYRot()), -100.0, 100.0);
                     EnderDragon var10000 = this.dragon;
                     var10000.yRotA *= 0.8F;
-                    float i = Mth.sqrt(d * d + e * e) + 1.0F;
+                    float i = (float)Math.sqrt(d * d + e * e) + 1.0F;
                     float j = i;
                     if (i > 40.0F) {
                         i = 40.0F;

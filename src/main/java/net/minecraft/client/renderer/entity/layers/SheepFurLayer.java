@@ -1,13 +1,17 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.SheepFurModel;
 import net.minecraft.client.model.SheepModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.Sheep;
@@ -24,30 +28,43 @@ public class SheepFurLayer extends RenderLayer<Sheep, SheepModel<Sheep>> {
     }
 
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Sheep sheep, float f, float g, float h, float j, float k, float l) {
-        if (!sheep.isSheared() && !sheep.isInvisible()) {
-            float v;
-            float w;
-            float x;
-            if (sheep.hasCustomName() && "jeb_".equals(sheep.getName().getContents())) {
-                int m = true;
-                int n = sheep.tickCount / 25 + sheep.getId();
-                int o = DyeColor.values().length;
-                int p = n % o;
-                int q = (n + 1) % o;
-                float r = ((float)(sheep.tickCount % 25) + h) / 25.0F;
-                float[] fs = Sheep.getColorArray(DyeColor.byId(p));
-                float[] gs = Sheep.getColorArray(DyeColor.byId(q));
-                v = fs[0] * (1.0F - r) + gs[0] * r;
-                w = fs[1] * (1.0F - r) + gs[1] * r;
-                x = fs[2] * (1.0F - r) + gs[2] * r;
-            } else {
-                float[] hs = Sheep.getColorArray(sheep.getColor());
-                v = hs[0];
-                w = hs[1];
-                x = hs[2];
-            }
+        if (!sheep.isSheared()) {
+            if (sheep.isInvisible()) {
+                Minecraft minecraft = Minecraft.getInstance();
+                boolean bl = minecraft.shouldEntityAppearGlowing(sheep);
+                if (bl) {
+                    ((SheepModel)this.getParentModel()).copyPropertiesTo(this.model);
+                    this.model.prepareMobModel(sheep, f, g, h);
+                    this.model.setupAnim(sheep, f, g, j, k, l);
+                    VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.outline(SHEEP_FUR_LOCATION));
+                    this.model.renderToBuffer(poseStack, vertexConsumer, i, LivingEntityRenderer.getOverlayCoords(sheep, 0.0F), 0.0F, 0.0F, 0.0F, 1.0F);
+                }
 
-            coloredCutoutModelCopyLayerRender(this.getParentModel(), this.model, SHEEP_FUR_LOCATION, poseStack, multiBufferSource, i, sheep, f, g, j, k, l, h, v, w, x);
+            } else {
+                float v;
+                float w;
+                float x;
+                if (sheep.hasCustomName() && "jeb_".equals(sheep.getName().getContents())) {
+                    int m = true;
+                    int n = sheep.tickCount / 25 + sheep.getId();
+                    int o = DyeColor.values().length;
+                    int p = n % o;
+                    int q = (n + 1) % o;
+                    float r = ((float)(sheep.tickCount % 25) + h) / 25.0F;
+                    float[] fs = Sheep.getColorArray(DyeColor.byId(p));
+                    float[] gs = Sheep.getColorArray(DyeColor.byId(q));
+                    v = fs[0] * (1.0F - r) + gs[0] * r;
+                    w = fs[1] * (1.0F - r) + gs[1] * r;
+                    x = fs[2] * (1.0F - r) + gs[2] * r;
+                } else {
+                    float[] hs = Sheep.getColorArray(sheep.getColor());
+                    v = hs[0];
+                    w = hs[1];
+                    x = hs[2];
+                }
+
+                coloredCutoutModelCopyLayerRender(this.getParentModel(), this.model, SHEEP_FUR_LOCATION, poseStack, multiBufferSource, i, sheep, f, g, j, k, l, h, v, w, x);
+            }
         }
     }
 }

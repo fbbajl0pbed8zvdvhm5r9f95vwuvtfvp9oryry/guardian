@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
+import com.google.common.base.MoreObjects;
 import java.util.Iterator;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -51,6 +52,10 @@ public abstract class Projectile extends Entity {
         } else {
             return null;
         }
+    }
+
+    public Entity getEffectSource() {
+        return (Entity)MoreObjects.firstNonNull(this.getOwner(), this);
     }
 
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
@@ -112,7 +117,7 @@ public abstract class Projectile extends Entity {
     public void shoot(double d, double e, double f, float g, float h) {
         Vec3 vec3 = (new Vec3(d, e, f)).normalize().add(this.random.nextGaussian() * 0.007499999832361937 * (double)h, this.random.nextGaussian() * 0.007499999832361937 * (double)h, this.random.nextGaussian() * 0.007499999832361937 * (double)h).scale((double)g);
         this.setDeltaMovement(vec3);
-        double i = Math.sqrt(getHorizontalDistanceSqr(vec3));
+        double i = vec3.horizontalDistance();
         this.setYRot((float)(Mth.atan2(vec3.x, vec3.z) * 57.2957763671875));
         this.setXRot((float)(Mth.atan2(vec3.y, i) * 57.2957763671875));
         this.yRotO = this.getYRot();
@@ -174,7 +179,7 @@ public abstract class Projectile extends Entity {
 
     protected void updateRotation() {
         Vec3 vec3 = this.getDeltaMovement();
-        double d = Math.sqrt(getHorizontalDistanceSqr(vec3));
+        double d = vec3.horizontalDistance();
         this.setXRot(lerpRotation(this.xRotO, (float)(Mth.atan2(vec3.y, d) * 57.2957763671875)));
         this.setYRot(lerpRotation(this.yRotO, (float)(Mth.atan2(vec3.x, vec3.z) * 57.2957763671875)));
     }

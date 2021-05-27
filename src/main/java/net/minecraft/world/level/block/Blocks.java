@@ -934,6 +934,8 @@ public class Blocks {
     public static final Block RAW_IRON_BLOCK;
     public static final Block RAW_COPPER_BLOCK;
     public static final Block RAW_GOLD_BLOCK;
+    public static final Block POTTED_AZALEA;
+    public static final Block POTTED_FLOWERING_AZALEA;
 
     private static ToIntFunction<BlockState> litBlockEmission(int i) {
         return (blockState) -> {
@@ -2013,6 +2015,8 @@ public class Blocks {
         RAW_IRON_BLOCK = register("raw_iron_block", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.RAW_IRON).requiresCorrectToolForDrops().strength(5.0F, 6.0F)));
         RAW_COPPER_BLOCK = register("raw_copper_block", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(5.0F, 6.0F)));
         RAW_GOLD_BLOCK = register("raw_gold_block", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.GOLD).requiresCorrectToolForDrops().strength(5.0F, 6.0F)));
+        POTTED_AZALEA = register("potted_azalea_bush", new FlowerPotBlock(AZALEA, BlockBehaviour.Properties.of(Material.DECORATION).instabreak().noOcclusion()));
+        POTTED_FLOWERING_AZALEA = register("potted_flowering_azalea_bush", new FlowerPotBlock(FLOWERING_AZALEA, BlockBehaviour.Properties.of(Material.DECORATION).instabreak().noOcclusion()));
         Iterator var0 = Registry.BLOCK.iterator();
 
         while(var0.hasNext()) {

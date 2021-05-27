@@ -1,6 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
-import com.mojang.datafixers.util.Function7;
+import com.mojang.datafixers.util.Function8;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -17,6 +17,7 @@ public class GeodeBlockSettings {
     public final BlockStateProvider outerLayerProvider;
     public final List<BlockState> innerPlacements;
     public final ResourceLocation cannotReplace;
+    public final ResourceLocation invalidBlocks;
     public static final Codec<GeodeBlockSettings> CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(BlockStateProvider.CODEC.fieldOf("filling_provider").forGetter((geodeBlockSettings) -> {
             return geodeBlockSettings.fillingProvider;
@@ -32,10 +33,12 @@ public class GeodeBlockSettings {
             return geodeBlockSettings.innerPlacements;
         }), ResourceLocation.CODEC.fieldOf("cannot_replace").forGetter((geodeBlockSettings) -> {
             return geodeBlockSettings.cannotReplace;
-        })).apply(instance, (Function7)(GeodeBlockSettings::new));
+        }), ResourceLocation.CODEC.fieldOf("invalid_blocks").forGetter((geodeBlockSettings) -> {
+            return geodeBlockSettings.invalidBlocks;
+        })).apply(instance, (Function8)(GeodeBlockSettings::new));
     });
 
-    public GeodeBlockSettings(BlockStateProvider blockStateProvider, BlockStateProvider blockStateProvider2, BlockStateProvider blockStateProvider3, BlockStateProvider blockStateProvider4, BlockStateProvider blockStateProvider5, List<BlockState> list, ResourceLocation resourceLocation) {
+    public GeodeBlockSettings(BlockStateProvider blockStateProvider, BlockStateProvider blockStateProvider2, BlockStateProvider blockStateProvider3, BlockStateProvider blockStateProvider4, BlockStateProvider blockStateProvider5, List<BlockState> list, ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
         this.fillingProvider = blockStateProvider;
         this.innerLayerProvider = blockStateProvider2;
         this.alternateInnerLayerProvider = blockStateProvider3;
@@ -43,6 +46,7 @@ public class GeodeBlockSettings {
         this.outerLayerProvider = blockStateProvider5;
         this.innerPlacements = list;
         this.cannotReplace = resourceLocation;
+        this.invalidBlocks = resourceLocation2;
     }
 }
 

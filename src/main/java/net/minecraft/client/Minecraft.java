@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Queues;
 import com.google.common.collect.UnmodifiableIterator;
@@ -38,11 +39,13 @@ import com.mojang.serialization.Lifecycle;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.net.Proxy;
 import java.net.SocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;
@@ -67,8 +70,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
+import net.minecraft.FileUtil;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
+import net.minecraft.SystemReport;
 import net.minecraft.Util;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.item.ItemColors;
@@ -114,10 +119,7 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.profiling.ActiveClientMetricsLogger;
-import net.minecraft.client.profiling.ClientMetricsLogger;
-import net.minecraft.client.profiling.InactiveClientMetricsLogger;
-import net.minecraft.client.profiling.storage.MetricsPersister;
+import net.minecraft.client.profiling.ClientMetricsSamplersProvider;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.GameRenderer;
@@ -204,8 +206,10 @@ import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.Musics;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.FileZipper;
 import net.minecraft.util.FrameTimer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.TimeUtil;
 import net.minecraft.util.Unit;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.profiling.ContinuousProfiler;
@@ -214,6 +218,10 @@ import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.ResultField;
 import net.minecraft.util.profiling.SingleTickProfiler;
+import net.minecraft.util.profiling.metrics.profiling.ActiveMetricsRecorder;
+import net.minecraft.util.profiling.metrics.profiling.InactiveMetricsRecorder;
+import net.minecraft.util.profiling.metrics.profiling.MetricsRecorder;
+import net.minecraft.util.profiling.metrics.storage.MetricsPersister;
 import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -247,6 +255,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.apache.commons.io.Charsets;
+import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
@@ -377,7 +386,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final ContinuousProfiler fpsPieProfiler;
     @Nullable
     private ProfileResults fpsPieResults;
-    private ClientMetricsLogger clientMetricsLogger;
+    private MetricsRecorder metricsRecorder;
     private final ResourceLoadStateTracker reloadStateTracker;
     private String debugPath;
 
@@ -387,7 +396,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.fpsPieProfiler = new ContinuousProfiler(Util.timeSource, () -> {
             return this.fpsPieRenderTicks;
         });
-        this.clientMetricsLogger = InactiveClientMetricsLogger.INSTANCE;
+        this.metricsRecorder = InactiveMetricsRecorder.INSTANCE;
         this.reloadStateTracker = new ResourceLoadStateTracker();
         this.debugPath = "root";
         instance = this;
@@ -646,9 +655,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                     boolean bl2 = this.shouldRenderFpsPie();
                     this.profiler = this.constructProfiler(bl2, singleTickProfiler);
                     this.profiler.startTick();
-                    this.clientMetricsLogger.startTick();
+                    this.metricsRecorder.startTick();
                     this.runTick(!bl);
-                    this.clientMetricsLogger.endTick();
+                    this.metricsRecorder.endTick();
                     this.profiler.endTick();
                     this.finishProfilers(bl2, singleTickProfiler);
                 } catch (OutOfMemoryError var4) {
@@ -1110,7 +1119,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     private ProfilerFiller constructProfiler(boolean bl, @Nullable SingleTickProfiler singleTickProfiler) {
-        if (!bl && !this.clientMetricsLogger.isRecording()) {
+        if (!bl && !this.metricsRecorder.isRecording()) {
             return (ProfilerFiller)(singleTickProfiler == null ? InactiveProfiler.INSTANCE : singleTickProfiler.startTick());
         } else if (bl) {
             if (!this.fpsPieProfiler.isEnabled()) {
@@ -1119,14 +1128,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
 
             ++this.fpsPieRenderTicks;
-            ProfilerFiller profilerFiller = this.clientMetricsLogger.isRecording() ? ProfilerFiller.tee(this.fpsPieProfiler.getFiller(), this.clientMetricsLogger.getProfiler()) : this.fpsPieProfiler.getFiller();
+            ProfilerFiller profilerFiller = this.metricsRecorder.isRecording() ? ProfilerFiller.tee(this.fpsPieProfiler.getFiller(), this.metricsRecorder.getProfiler()) : this.fpsPieProfiler.getFiller();
             return SingleTickProfiler.decorateFiller(profilerFiller, singleTickProfiler);
         } else {
             if (this.fpsPieProfiler.isEnabled()) {
                 this.fpsPieProfiler.disable();
             }
 
-            return SingleTickProfiler.decorateFiller(this.clientMetricsLogger.getProfiler(), singleTickProfiler);
+            return SingleTickProfiler.decorateFiller(this.metricsRecorder.getProfiler(), singleTickProfiler);
         }
     }
 
@@ -1185,19 +1194,141 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         System.gc();
     }
 
-    void debugClientMetricsKeyPressed(Runnable runnable, Consumer<Path> consumer) {
-        if (this.clientMetricsLogger.isRecording()) {
-            this.clientMetricsLogger.end();
+    public boolean debugClientMetricsStart(Consumer<TranslatableComponent> consumer) {
+        if (this.metricsRecorder.isRecording()) {
+            this.debugClientMetricsStop();
+            return false;
         } else {
-            Runnable runnable2 = () -> {
-                this.clientMetricsLogger = InactiveClientMetricsLogger.INSTANCE;
+            Consumer<ProfileResults> consumer2 = (profileResults) -> {
+                int i = profileResults.getTickDuration();
+                double d = (double)profileResults.getNanoDuration() / (double)TimeUtil.NANOSECONDS_PER_SECOND;
+                this.execute(() -> {
+                    consumer.accept(new TranslatableComponent("commands.debug.stopped", new Object[]{String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", (double)i / d)}));
+                });
             };
-            this.clientMetricsLogger = ActiveClientMetricsLogger.createStarted(Util.timeSource, Util.ioPool(), new MetricsPersister(), runnable2, consumer);
-            runnable.run();
+            Consumer<Path> consumer3 = (path) -> {
+                Component component = (new TextComponent(path.toString())).withStyle(ChatFormatting.UNDERLINE).withStyle((style) -> {
+                    return style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, path.toFile().getParent()));
+                });
+                this.execute(() -> {
+                    consumer.accept(new TranslatableComponent("debug.profiling.stop", new Object[]{component}));
+                });
+            };
+            SystemReport systemReport = fillSystemReport(new SystemReport(), this, this.languageManager, this.launchedVersion, this.options);
+            Consumer<List<Path>> consumer4 = (list) -> {
+                Path path = this.archiveProfilingReport(systemReport, list);
+                consumer3.accept(path);
+            };
+            Consumer consumer6;
+            if (this.singleplayerServer == null) {
+                consumer6 = (path) -> {
+                    consumer4.accept(ImmutableList.of(path));
+                };
+            } else {
+                this.singleplayerServer.fillSystemReport(systemReport);
+                CompletableFuture<Path> completableFuture = new CompletableFuture();
+                CompletableFuture<Path> completableFuture2 = new CompletableFuture();
+                CompletableFuture.allOf(completableFuture, completableFuture2).thenRunAsync(() -> {
+                    consumer4.accept(ImmutableList.of((Path)completableFuture.join(), (Path)completableFuture2.join()));
+                }, Util.ioPool());
+                IntegratedServer var10000 = this.singleplayerServer;
+                Consumer var10001 = (profileResults) -> {
+                };
+                Objects.requireNonNull(completableFuture2);
+                var10000.startRecordingMetrics(var10001, completableFuture2::complete);
+                Objects.requireNonNull(completableFuture);
+                consumer6 = completableFuture::complete;
+            }
+
+            this.metricsRecorder = ActiveMetricsRecorder.createStarted(new ClientMetricsSamplersProvider(Util.timeSource, this.levelRenderer), Util.timeSource, Util.ioPool(), new MetricsPersister("client"), (profileResults) -> {
+                this.metricsRecorder = InactiveMetricsRecorder.INSTANCE;
+                consumer2.accept(profileResults);
+            }, consumer6);
+            return true;
         }
     }
 
-    void debugFpsMeterKeyPress(int i) {
+    private void debugClientMetricsStop() {
+        this.metricsRecorder.end();
+        if (this.singleplayerServer != null) {
+            this.singleplayerServer.finishRecordingMetrics();
+        }
+
+    }
+
+    private Path archiveProfilingReport(SystemReport systemReport, List<Path> list) {
+        String string2;
+        if (this.isLocalServer()) {
+            string2 = this.getSingleplayerServer().getWorldData().getLevelName();
+        } else {
+            string2 = this.getCurrentServer().name;
+        }
+
+        Path path2;
+        try {
+            String string3 = String.format("%s-%s-%s", (new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date()), string2, SharedConstants.getCurrentVersion().getId());
+            String string4 = FileUtil.findAvailableName(MetricsPersister.PROFILING_RESULTS_DIR, string3, ".zip");
+            path2 = MetricsPersister.PROFILING_RESULTS_DIR.resolve(string4);
+        } catch (IOException var23) {
+            throw new UncheckedIOException(var23);
+        }
+
+        boolean var18 = false;
+
+        try {
+            var18 = true;
+            FileZipper fileZipper = new FileZipper(path2);
+
+            try {
+                fileZipper.add(Paths.get("system.txt"), systemReport.toLineSeparatedString());
+                fileZipper.add(Paths.get("client").resolve(this.options.getFile().getName()), this.options.dumpOptionsForReport());
+                Objects.requireNonNull(fileZipper);
+                list.forEach(fileZipper::add);
+            } catch (Throwable var22) {
+                try {
+                    fileZipper.close();
+                } catch (Throwable var20) {
+                    var22.addSuppressed(var20);
+                }
+
+                throw var22;
+            }
+
+            fileZipper.close();
+            var18 = false;
+        } finally {
+            if (var18) {
+                Iterator var9 = list.iterator();
+
+                while(var9.hasNext()) {
+                    Path path4 = (Path)var9.next();
+
+                    try {
+                        FileUtils.forceDelete(path4.toFile());
+                    } catch (IOException var19) {
+                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var19);
+                    }
+                }
+
+            }
+        }
+
+        Iterator var26 = list.iterator();
+
+        while(var26.hasNext()) {
+            Path path3 = (Path)var26.next();
+
+            try {
+                FileUtils.forceDelete(path3.toFile());
+            } catch (IOException var21) {
+                LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path3, (Object)var21);
+            }
+        }
+
+        return path2;
+    }
+
+    public void debugFpsMeterKeyPress(int i) {
         if (this.fpsPieResults != null) {
             List<ResultField> list = this.fpsPieResults.getTimes(this.debugPath);
             if (!list.isEmpty()) {
@@ -1818,6 +1949,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
                 GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
                 GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(this.gameDirectory, MinecraftServer.USERID_CACHE_FILE.getName()));
+                gameProfileCache.setExecutor(this);
                 SkullBlockEntity.setProfileCache(gameProfileCache);
                 SkullBlockEntity.setSessionService(minecraftSessionService);
                 GameProfileCache.setUsesAuthentication(false);
@@ -1971,6 +2103,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             MinecraftSessionService minecraftSessionService = authenticationService.createMinecraftSessionService();
             GameProfileRepository gameProfileRepository = authenticationService.createProfileRepository();
             GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(this.gameDirectory, MinecraftServer.USERID_CACHE_FILE.getName()));
+            gameProfileCache.setExecutor(this);
             SkullBlockEntity.setProfileCache(gameProfileCache);
             SkullBlockEntity.setSessionService(minecraftSessionService);
             GameProfileCache.setUsesAuthentication(false);
@@ -2177,13 +2310,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public CrashReport fillReport(CrashReport crashReport) {
-        fillReport(this, this.languageManager, this.launchedVersion, this.options, crashReport);
+        SystemReport systemReport = crashReport.getSystemReport();
+        fillSystemReport(systemReport, this, this.languageManager, this.launchedVersion, this.options);
         if (this.level != null) {
             this.level.fillReportDetails(crashReport);
         }
 
         if (this.singleplayerServer != null) {
-            this.singleplayerServer.fillReport(crashReport.addCategory("Integrated server"));
+            this.singleplayerServer.fillSystemReport(systemReport);
         }
 
         this.reloadStateTracker.fillCrashReport(crashReport);
@@ -2191,23 +2325,27 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public static void fillReport(@Nullable Minecraft minecraft, @Nullable LanguageManager languageManager, String string, @Nullable Options options, CrashReport crashReport) {
-        CrashReportCategory crashReportCategory = crashReport.getSystemDetails();
-        crashReportCategory.setDetail("Launched Version", () -> {
+        SystemReport systemReport = crashReport.getSystemReport();
+        fillSystemReport(systemReport, minecraft, languageManager, string, options);
+    }
+
+    private static SystemReport fillSystemReport(SystemReport systemReport, @Nullable Minecraft minecraft, @Nullable LanguageManager languageManager, String string, Options options) {
+        systemReport.setDetail("Launched Version", () -> {
             return string;
         });
-        crashReportCategory.setDetail("Backend library", RenderSystem::getBackendDescription);
-        crashReportCategory.setDetail("Backend API", RenderSystem::getApiDescription);
-        crashReportCategory.setDetail("Window size", () -> {
+        systemReport.setDetail("Backend library", RenderSystem::getBackendDescription);
+        systemReport.setDetail("Backend API", RenderSystem::getApiDescription);
+        systemReport.setDetail("Window size", () -> {
             return minecraft != null ? minecraft.window.getWidth() + "x" + minecraft.window.getHeight() : "<not initialized>";
         });
-        crashReportCategory.setDetail("GL Caps", RenderSystem::getCapsString);
-        crashReportCategory.setDetail("GL debug messages", () -> {
+        systemReport.setDetail("GL Caps", RenderSystem::getCapsString);
+        systemReport.setDetail("GL debug messages", () -> {
             return GlDebug.isDebugEnabled() ? String.join("\n", GlDebug.getLastOpenGlDebugMessages()) : "<disabled>";
         });
-        crashReportCategory.setDetail("Using VBOs", () -> {
+        systemReport.setDetail("Using VBOs", () -> {
             return "Yes";
         });
-        crashReportCategory.setDetail("Is Modded", () -> {
+        systemReport.setDetail("Is Modded", () -> {
             String string = ClientBrandRetriever.getClientModName();
             if (!"vanilla".equals(string)) {
                 return "Definitely; Client brand changed to '" + string + "'";
@@ -2215,17 +2353,17 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 return Minecraft.class.getSigners() == null ? "Very likely; Jar signature invalidated" : "Probably not. Jar signature remains and client brand is untouched.";
             }
         });
-        crashReportCategory.setDetail("Type", (Object)"Client (map_client.txt)");
+        systemReport.setDetail("Type", "Client (map_client.txt)");
         if (options != null) {
             if (instance != null) {
                 String string2 = instance.getGpuWarnlistManager().getAllWarnings();
                 if (string2 != null) {
-                    crashReportCategory.setDetail("GPU Warnings", (Object)string2);
+                    systemReport.setDetail("GPU Warnings", string2);
                 }
             }
 
-            crashReportCategory.setDetail("Graphics mode", (Object)options.graphicsMode);
-            crashReportCategory.setDetail("Resource Packs", () -> {
+            systemReport.setDetail("Graphics mode", options.graphicsMode.toString());
+            systemReport.setDetail("Resource Packs", () -> {
                 StringBuilder stringBuilder = new StringBuilder();
                 Iterator var2 = options.resourcePacks.iterator();
 
@@ -2246,12 +2384,13 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         if (languageManager != null) {
-            crashReportCategory.setDetail("Current Language", () -> {
+            systemReport.setDetail("Current Language", () -> {
                 return languageManager.getSelected().toString();
             });
         }
 
-        crashReportCategory.setDetail("CPU", GlUtil::getCpuInfo);
+        systemReport.setDetail("CPU", GlUtil::getCpuInfo);
+        return systemReport;
     }
 
     public static Minecraft getInstance() {
@@ -2489,10 +2628,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public <T> MutableSearchTree<T> getSearchTree(SearchRegistry.Key<T> key) {
         return this.searchRegistry.getTree(key);
-    }
-
-    public static int getAverageFps() {
-        return fps;
     }
 
     public FrameTimer getFrameTimer() {

@@ -3,6 +3,7 @@ package net.minecraft.client;
 import com.google.common.base.Charsets;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Splitter;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.io.Files;
@@ -10,6 +11,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.VideoMode;
+import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import java.io.BufferedReader;
@@ -26,6 +28,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -774,6 +777,18 @@ public class Options {
 
     private static String writeMainHand(HumanoidArm humanoidArm) {
         return humanoidArm == HumanoidArm.LEFT ? "left" : "right";
+    }
+
+    public File getFile() {
+        return this.optionsFile;
+    }
+
+    public String dumpOptionsForReport() {
+        ImmutableList<Pair<String, String>> immutableList = ImmutableList.builder().add((Object)Pair.of("ao", String.valueOf(this.ambientOcclusion))).add((Object)Pair.of("biomeBlendRadius", String.valueOf(this.biomeBlendRadius))).add((Object)Pair.of("enableVsync", String.valueOf(this.enableVsync))).add((Object)Pair.of("entityDistanceScaling", String.valueOf(this.entityDistanceScaling))).add((Object)Pair.of("entityShadows", String.valueOf(this.entityShadows))).add((Object)Pair.of("forceUnicodeFont", String.valueOf(this.forceUnicodeFont))).add((Object)Pair.of("fov", String.valueOf(this.fov))).add((Object)Pair.of("fovEffectScale", String.valueOf(this.fovEffectScale))).add((Object)Pair.of("fullscreen", String.valueOf(this.fullscreen))).add((Object)Pair.of("fullscreenResolution", String.valueOf(this.fullscreenVideoModeString))).add((Object)Pair.of("gamma", String.valueOf(this.gamma))).add((Object)Pair.of("glDebugVerbosity", String.valueOf(this.glDebugVerbosity))).add((Object)Pair.of("graphicsMode", String.valueOf(this.graphicsMode))).add((Object)Pair.of("guiScale", String.valueOf(this.guiScale))).add((Object)Pair.of("maxFps", String.valueOf(this.framerateLimit))).add((Object)Pair.of("mipmapLevels", String.valueOf(this.mipmapLevels))).add((Object)Pair.of("narrator", String.valueOf(this.narratorStatus))).add((Object)Pair.of("overrideHeight", String.valueOf(this.overrideHeight))).add((Object)Pair.of("overrideWidth", String.valueOf(this.overrideWidth))).add((Object)Pair.of("particles", String.valueOf(this.particles))).add((Object)Pair.of("reducedDebugInfo", String.valueOf(this.reducedDebugInfo))).add((Object)Pair.of("renderClouds", String.valueOf(this.renderClouds))).add((Object)Pair.of("renderDistance", String.valueOf(this.renderDistance))).add((Object)Pair.of("resourcePacks", String.valueOf(this.resourcePacks))).add((Object)Pair.of("screenEffectScale", String.valueOf(this.screenEffectScale))).add((Object)Pair.of("syncChunkWrites", String.valueOf(this.syncWrites))).add((Object)Pair.of("useNativeTransport", String.valueOf(this.useNativeTransport))).build();
+        return (String)immutableList.stream().map((pair) -> {
+            String var10000 = (String)pair.getFirst();
+            return var10000 + ": " + (String)pair.getSecond();
+        }).collect(Collectors.joining(System.lineSeparator()));
     }
 
     @Environment(EnvType.CLIENT)

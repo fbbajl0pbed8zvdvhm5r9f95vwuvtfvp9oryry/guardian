@@ -29,47 +29,56 @@ public class EntityPredicate {
     private final EntityTypePredicate entityType;
     private final DistancePredicate distanceToPlayer;
     private final LocationPredicate location;
+    private final LocationPredicate steppingOnLocation;
     private final MobEffectsPredicate effects;
     private final NbtPredicate nbt;
     private final EntityFlagsPredicate flags;
     private final EntityEquipmentPredicate equipment;
     private final PlayerPredicate player;
     private final FishingHookPredicate fishingHook;
+    private final LighthingBoltPredicate lighthingBolt;
     private final EntityPredicate vehicle;
+    private final EntityPredicate passenger;
     private final EntityPredicate targetedEntity;
     @Nullable
     private final String team;
     @Nullable
     private final ResourceLocation catType;
 
-    private EntityPredicate(EntityTypePredicate entityTypePredicate, DistancePredicate distancePredicate, LocationPredicate locationPredicate, MobEffectsPredicate mobEffectsPredicate, NbtPredicate nbtPredicate, EntityFlagsPredicate entityFlagsPredicate, EntityEquipmentPredicate entityEquipmentPredicate, PlayerPredicate playerPredicate, FishingHookPredicate fishingHookPredicate, @Nullable String string, @Nullable ResourceLocation resourceLocation) {
+    private EntityPredicate(EntityTypePredicate entityTypePredicate, DistancePredicate distancePredicate, LocationPredicate locationPredicate, LocationPredicate locationPredicate2, MobEffectsPredicate mobEffectsPredicate, NbtPredicate nbtPredicate, EntityFlagsPredicate entityFlagsPredicate, EntityEquipmentPredicate entityEquipmentPredicate, PlayerPredicate playerPredicate, FishingHookPredicate fishingHookPredicate, LighthingBoltPredicate lighthingBoltPredicate, @Nullable String string, @Nullable ResourceLocation resourceLocation) {
         this.entityType = entityTypePredicate;
         this.distanceToPlayer = distancePredicate;
         this.location = locationPredicate;
+        this.steppingOnLocation = locationPredicate2;
         this.effects = mobEffectsPredicate;
         this.nbt = nbtPredicate;
         this.flags = entityFlagsPredicate;
         this.equipment = entityEquipmentPredicate;
         this.player = playerPredicate;
         this.fishingHook = fishingHookPredicate;
+        this.lighthingBolt = lighthingBoltPredicate;
+        this.passenger = this;
         this.vehicle = this;
         this.targetedEntity = this;
         this.team = string;
         this.catType = resourceLocation;
     }
 
-    EntityPredicate(EntityTypePredicate entityTypePredicate, DistancePredicate distancePredicate, LocationPredicate locationPredicate, MobEffectsPredicate mobEffectsPredicate, NbtPredicate nbtPredicate, EntityFlagsPredicate entityFlagsPredicate, EntityEquipmentPredicate entityEquipmentPredicate, PlayerPredicate playerPredicate, FishingHookPredicate fishingHookPredicate, EntityPredicate entityPredicate, EntityPredicate entityPredicate2, @Nullable String string, @Nullable ResourceLocation resourceLocation) {
+    EntityPredicate(EntityTypePredicate entityTypePredicate, DistancePredicate distancePredicate, LocationPredicate locationPredicate, LocationPredicate locationPredicate2, MobEffectsPredicate mobEffectsPredicate, NbtPredicate nbtPredicate, EntityFlagsPredicate entityFlagsPredicate, EntityEquipmentPredicate entityEquipmentPredicate, PlayerPredicate playerPredicate, FishingHookPredicate fishingHookPredicate, LighthingBoltPredicate lighthingBoltPredicate, EntityPredicate entityPredicate, EntityPredicate entityPredicate2, EntityPredicate entityPredicate3, @Nullable String string, @Nullable ResourceLocation resourceLocation) {
         this.entityType = entityTypePredicate;
         this.distanceToPlayer = distancePredicate;
         this.location = locationPredicate;
+        this.steppingOnLocation = locationPredicate2;
         this.effects = mobEffectsPredicate;
         this.nbt = nbtPredicate;
         this.flags = entityFlagsPredicate;
         this.equipment = entityEquipmentPredicate;
         this.player = playerPredicate;
         this.fishingHook = fishingHookPredicate;
+        this.lighthingBolt = lighthingBoltPredicate;
         this.vehicle = entityPredicate;
-        this.targetedEntity = entityPredicate2;
+        this.passenger = entityPredicate2;
+        this.targetedEntity = entityPredicate3;
         this.team = string;
         this.catType = resourceLocation;
     }
@@ -96,31 +105,46 @@ public class EntityPredicate {
 
             if (!this.location.matches(serverLevel, entity.getX(), entity.getY(), entity.getZ())) {
                 return false;
-            } else if (!this.effects.matches(entity)) {
-                return false;
-            } else if (!this.nbt.matches(entity)) {
-                return false;
-            } else if (!this.flags.matches(entity)) {
-                return false;
-            } else if (!this.equipment.matches(entity)) {
-                return false;
-            } else if (!this.player.matches(entity)) {
-                return false;
-            } else if (!this.fishingHook.matches(entity)) {
-                return false;
-            } else if (!this.vehicle.matches(serverLevel, vec3, entity.getVehicle())) {
-                return false;
-            } else if (!this.targetedEntity.matches(serverLevel, vec3, entity instanceof Mob ? ((Mob)entity).getTarget() : null)) {
-                return false;
             } else {
-                if (this.team != null) {
-                    Team team = entity.getTeam();
-                    if (team == null || !this.team.equals(team.getName())) {
+                if (this.steppingOnLocation != LocationPredicate.ANY) {
+                    Vec3 vec32 = Vec3.atCenterOf(entity.getOnPos());
+                    if (!this.steppingOnLocation.matches(serverLevel, vec32.x(), vec32.y(), vec32.z())) {
                         return false;
                     }
                 }
 
-                return this.catType == null || entity instanceof Cat && ((Cat)entity).getResourceLocation().equals(this.catType);
+                if (!this.effects.matches(entity)) {
+                    return false;
+                } else if (!this.nbt.matches(entity)) {
+                    return false;
+                } else if (!this.flags.matches(entity)) {
+                    return false;
+                } else if (!this.equipment.matches(entity)) {
+                    return false;
+                } else if (!this.player.matches(entity)) {
+                    return false;
+                } else if (!this.fishingHook.matches(entity)) {
+                    return false;
+                } else if (!this.lighthingBolt.matches(entity, serverLevel, vec3)) {
+                    return false;
+                } else if (!this.vehicle.matches(serverLevel, vec3, entity.getVehicle())) {
+                    return false;
+                } else if (this.passenger != ANY && entity.getPassengers().stream().noneMatch((entityx) -> {
+                    return this.passenger.matches(serverLevel, vec3, entityx);
+                })) {
+                    return false;
+                } else if (!this.targetedEntity.matches(serverLevel, vec3, entity instanceof Mob ? ((Mob)entity).getTarget() : null)) {
+                    return false;
+                } else {
+                    if (this.team != null) {
+                        Team team = entity.getTeam();
+                        if (team == null || !this.team.equals(team.getName())) {
+                            return false;
+                        }
+                    }
+
+                    return this.catType == null || entity instanceof Cat && ((Cat)entity).getResourceLocation().equals(this.catType);
+                }
             }
         }
     }
@@ -131,6 +155,7 @@ public class EntityPredicate {
             EntityTypePredicate entityTypePredicate = EntityTypePredicate.fromJson(jsonObject.get("type"));
             DistancePredicate distancePredicate = DistancePredicate.fromJson(jsonObject.get("distance"));
             LocationPredicate locationPredicate = LocationPredicate.fromJson(jsonObject.get("location"));
+            LocationPredicate locationPredicate2 = LocationPredicate.fromJson(jsonObject.get("stepping_on"));
             MobEffectsPredicate mobEffectsPredicate = MobEffectsPredicate.fromJson(jsonObject.get("effects"));
             NbtPredicate nbtPredicate = NbtPredicate.fromJson(jsonObject.get("nbt"));
             EntityFlagsPredicate entityFlagsPredicate = EntityFlagsPredicate.fromJson(jsonObject.get("flags"));
@@ -138,10 +163,12 @@ public class EntityPredicate {
             PlayerPredicate playerPredicate = PlayerPredicate.fromJson(jsonObject.get("player"));
             FishingHookPredicate fishingHookPredicate = FishingHookPredicate.fromJson(jsonObject.get("fishing_hook"));
             EntityPredicate entityPredicate = fromJson(jsonObject.get("vehicle"));
-            EntityPredicate entityPredicate2 = fromJson(jsonObject.get("targeted_entity"));
+            EntityPredicate entityPredicate2 = fromJson(jsonObject.get("passenger"));
+            EntityPredicate entityPredicate3 = fromJson(jsonObject.get("targeted_entity"));
+            LighthingBoltPredicate lighthingBoltPredicate = LighthingBoltPredicate.fromJson(jsonObject.get("lightning_bolt"));
             String string = GsonHelper.getAsString(jsonObject, "team", (String)null);
             ResourceLocation resourceLocation = jsonObject.has("catType") ? new ResourceLocation(GsonHelper.getAsString(jsonObject, "catType")) : null;
-            return (new Builder()).entityType(entityTypePredicate).distance(distancePredicate).located(locationPredicate).effects(mobEffectsPredicate).nbt(nbtPredicate).flags(entityFlagsPredicate).equipment(entityEquipmentPredicate).player(playerPredicate).fishingHook(fishingHookPredicate).team(string).vehicle(entityPredicate).targetedEntity(entityPredicate2).catType(resourceLocation).build();
+            return (new Builder()).entityType(entityTypePredicate).distance(distancePredicate).located(locationPredicate).steppingOn(locationPredicate2).effects(mobEffectsPredicate).nbt(nbtPredicate).flags(entityFlagsPredicate).equipment(entityEquipmentPredicate).player(playerPredicate).fishingHook(fishingHookPredicate).lighthingBolt(lighthingBoltPredicate).team(string).vehicle(entityPredicate).passenger(entityPredicate2).targetedEntity(entityPredicate3).catType(resourceLocation).build();
         } else {
             return ANY;
         }
@@ -155,13 +182,16 @@ public class EntityPredicate {
             jsonObject.add("type", this.entityType.serializeToJson());
             jsonObject.add("distance", this.distanceToPlayer.serializeToJson());
             jsonObject.add("location", this.location.serializeToJson());
+            jsonObject.add("stepping_on", this.steppingOnLocation.serializeToJson());
             jsonObject.add("effects", this.effects.serializeToJson());
             jsonObject.add("nbt", this.nbt.serializeToJson());
             jsonObject.add("flags", this.flags.serializeToJson());
             jsonObject.add("equipment", this.equipment.serializeToJson());
             jsonObject.add("player", this.player.serializeToJson());
             jsonObject.add("fishing_hook", this.fishingHook.serializeToJson());
+            jsonObject.add("lightning_bolt", this.lighthingBolt.serializeToJson());
             jsonObject.add("vehicle", this.vehicle.serializeToJson());
+            jsonObject.add("passenger", this.passenger.serializeToJson());
             jsonObject.add("targeted_entity", this.targetedEntity.serializeToJson());
             jsonObject.addProperty("team", this.team);
             if (this.catType != null) {
@@ -177,20 +207,23 @@ public class EntityPredicate {
     }
 
     static {
-        ANY = new EntityPredicate(EntityTypePredicate.ANY, DistancePredicate.ANY, LocationPredicate.ANY, MobEffectsPredicate.ANY, NbtPredicate.ANY, EntityFlagsPredicate.ANY, EntityEquipmentPredicate.ANY, PlayerPredicate.ANY, FishingHookPredicate.ANY, (String)null, (ResourceLocation)null);
+        ANY = new EntityPredicate(EntityTypePredicate.ANY, DistancePredicate.ANY, LocationPredicate.ANY, LocationPredicate.ANY, MobEffectsPredicate.ANY, NbtPredicate.ANY, EntityFlagsPredicate.ANY, EntityEquipmentPredicate.ANY, PlayerPredicate.ANY, FishingHookPredicate.ANY, LighthingBoltPredicate.ANY, (String)null, (ResourceLocation)null);
     }
 
     public static class Builder {
         private EntityTypePredicate entityType;
         private DistancePredicate distanceToPlayer;
         private LocationPredicate location;
+        private LocationPredicate steppingOnLocation;
         private MobEffectsPredicate effects;
         private NbtPredicate nbt;
         private EntityFlagsPredicate flags;
         private EntityEquipmentPredicate equipment;
         private PlayerPredicate player;
         private FishingHookPredicate fishingHook;
+        private LighthingBoltPredicate lighthingBolt;
         private EntityPredicate vehicle;
+        private EntityPredicate passenger;
         private EntityPredicate targetedEntity;
         private String team;
         private ResourceLocation catType;
@@ -199,13 +232,16 @@ public class EntityPredicate {
             this.entityType = EntityTypePredicate.ANY;
             this.distanceToPlayer = DistancePredicate.ANY;
             this.location = LocationPredicate.ANY;
+            this.steppingOnLocation = LocationPredicate.ANY;
             this.effects = MobEffectsPredicate.ANY;
             this.nbt = NbtPredicate.ANY;
             this.flags = EntityFlagsPredicate.ANY;
             this.equipment = EntityEquipmentPredicate.ANY;
             this.player = PlayerPredicate.ANY;
             this.fishingHook = FishingHookPredicate.ANY;
+            this.lighthingBolt = LighthingBoltPredicate.ANY;
             this.vehicle = EntityPredicate.ANY;
+            this.passenger = EntityPredicate.ANY;
             this.targetedEntity = EntityPredicate.ANY;
         }
 
@@ -243,6 +279,11 @@ public class EntityPredicate {
             return this;
         }
 
+        public Builder steppingOn(LocationPredicate locationPredicate) {
+            this.steppingOnLocation = locationPredicate;
+            return this;
+        }
+
         public Builder effects(MobEffectsPredicate mobEffectsPredicate) {
             this.effects = mobEffectsPredicate;
             return this;
@@ -273,8 +314,18 @@ public class EntityPredicate {
             return this;
         }
 
+        public Builder lighthingBolt(LighthingBoltPredicate lighthingBoltPredicate) {
+            this.lighthingBolt = lighthingBoltPredicate;
+            return this;
+        }
+
         public Builder vehicle(EntityPredicate entityPredicate) {
             this.vehicle = entityPredicate;
+            return this;
+        }
+
+        public Builder passenger(EntityPredicate entityPredicate) {
+            this.passenger = entityPredicate;
             return this;
         }
 
@@ -294,7 +345,7 @@ public class EntityPredicate {
         }
 
         public EntityPredicate build() {
-            return new EntityPredicate(this.entityType, this.distanceToPlayer, this.location, this.effects, this.nbt, this.flags, this.equipment, this.player, this.fishingHook, this.vehicle, this.targetedEntity, this.team, this.catType);
+            return new EntityPredicate(this.entityType, this.distanceToPlayer, this.location, this.steppingOnLocation, this.effects, this.nbt, this.flags, this.equipment, this.player, this.fishingHook, this.lighthingBolt, this.vehicle, this.passenger, this.targetedEntity, this.team, this.catType);
         }
     }
 

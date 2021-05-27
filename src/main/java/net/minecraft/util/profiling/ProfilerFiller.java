@@ -1,6 +1,7 @@
 package net.minecraft.util.profiling;
 
 import java.util.function.Supplier;
+import net.minecraft.util.profiling.metrics.MetricCategory;
 
 public interface ProfilerFiller {
     String ROOT = "root";
@@ -18,6 +19,8 @@ public interface ProfilerFiller {
     void popPush(String var1);
 
     void popPush(Supplier<String> var1);
+
+    void markForCharting(MetricCategory var1);
 
     void incrementCounter(String var1);
 
@@ -46,6 +49,11 @@ public interface ProfilerFiller {
                 public void push(Supplier<String> supplier) {
                     profilerFiller.push(supplier);
                     profilerFiller2.push(supplier);
+                }
+
+                public void markForCharting(MetricCategory metricCategory) {
+                    profilerFiller.markForCharting(metricCategory);
+                    profilerFiller2.markForCharting(metricCategory);
                 }
 
                 public void pop() {

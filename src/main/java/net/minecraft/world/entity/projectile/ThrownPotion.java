@@ -133,18 +133,19 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
         AABB aABB = this.getBoundingBox().inflate(4.0, 2.0, 4.0);
         List<LivingEntity> list2 = this.level.getEntitiesOfClass(LivingEntity.class, aABB);
         if (!list2.isEmpty()) {
-            Iterator var5 = list2.iterator();
+            Entity entity2 = this.getEffectSource();
+            Iterator var6 = list2.iterator();
 
             while(true) {
                 LivingEntity livingEntity;
                 double d;
                 do {
                     do {
-                        if (!var5.hasNext()) {
+                        if (!var6.hasNext()) {
                             return;
                         }
 
-                        livingEntity = (LivingEntity)var5.next();
+                        livingEntity = (LivingEntity)var6.next();
                     } while(!livingEntity.isAffectedByPotions());
 
                     d = this.distanceToSqr(livingEntity);
@@ -155,17 +156,17 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
                     e = 1.0;
                 }
 
-                Iterator var11 = list.iterator();
+                Iterator var12 = list.iterator();
 
-                while(var11.hasNext()) {
-                    MobEffectInstance mobEffectInstance = (MobEffectInstance)var11.next();
+                while(var12.hasNext()) {
+                    MobEffectInstance mobEffectInstance = (MobEffectInstance)var12.next();
                     MobEffect mobEffect = mobEffectInstance.getEffect();
                     if (mobEffect.isInstantenous()) {
                         mobEffect.applyInstantenousEffect(this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), e);
                     } else {
                         int i = (int)(e * (double)mobEffectInstance.getDuration() + 0.5);
                         if (i > 20) {
-                            livingEntity.addEffect(new MobEffectInstance(mobEffect, i, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()));
+                            livingEntity.addEffect(new MobEffectInstance(mobEffect, i, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()), entity2);
                         }
                     }
                 }

@@ -315,9 +315,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
                                 int y = this.ticks + p * p * 3121 + p * 45238971 + o * o * 418711 + o * 13761 & 31;
                                 z = -((float)y + f) / 32.0F * (3.0F + random.nextFloat());
-                                double ab = (double)((float)p + 0.5F) - d;
-                                double bb = (double)((float)o + 0.5F) - g;
-                                float cb = Mth.sqrt(ab * ab + bb * bb) / (float)l;
+                                double ab = (double)p + 0.5 - d;
+                                double bb = (double)o + 0.5 - g;
+                                float cb = (float)Math.sqrt(ab * ab + bb * bb) / (float)l;
                                 db = ((1.0F - cb * cb) * 0.5F + 0.5F) * h;
                                 mutableBlockPos.set(p, w, o);
                                 int eb = getLightColor(level, mutableBlockPos);
@@ -339,9 +339,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                 float fb = -((float)(this.ticks & 511) + f) / 512.0F;
                                 z = (float)(random.nextDouble() + (double)n * 0.01 * (double)((float)random.nextGaussian()));
                                 float hb = (float)(random.nextDouble() + (double)(n * (float)random.nextGaussian()) * 0.001);
-                                double ib = (double)((float)p + 0.5F) - d;
-                                double jb = (double)((float)o + 0.5F) - g;
-                                db = Mth.sqrt(ib * ib + jb * jb) / (float)l;
+                                double ib = (double)p + 0.5 - d;
+                                double jb = (double)o + 0.5 - g;
+                                db = (float)Math.sqrt(ib * ib + jb * jb) / (float)l;
                                 float lb = ((1.0F - db * db) * 0.3F + 0.5F) * h;
                                 mutableBlockPos.set(p, w, o);
                                 int mb = getLightColor(level, mutableBlockPos);

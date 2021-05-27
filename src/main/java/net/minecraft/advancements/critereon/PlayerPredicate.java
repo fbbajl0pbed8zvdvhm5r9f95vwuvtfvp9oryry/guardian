@@ -29,16 +29,23 @@ import net.minecraft.stats.StatType;
 import net.minecraft.stats.StatsCounter;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class PlayerPredicate {
     public static final PlayerPredicate ANY = (new Builder()).build();
+    public static final int LOOKING_AT_RANGE = 100;
     private final MinMaxBounds.Ints level;
     @Nullable
     private final GameType gameType;
     private final Map<Stat<?>, MinMaxBounds.Ints> stats;
     private final Object2BooleanMap<ResourceLocation> recipes;
     private final Map<ResourceLocation, AdvancementPredicate> advancements;
+    private final EntityPredicate lookingAt;
 
     private static AdvancementPredicate advancementPredicateFromJson(JsonElement jsonElement) {
         if (jsonElement.isJsonPrimitive()) {
@@ -55,12 +62,13 @@ public class PlayerPredicate {
         }
     }
 
-    PlayerPredicate(MinMaxBounds.Ints ints, @Nullable GameType gameType, Map<Stat<?>, MinMaxBounds.Ints> map, Object2BooleanMap<ResourceLocation> object2BooleanMap, Map<ResourceLocation, AdvancementPredicate> map2) {
+    PlayerPredicate(MinMaxBounds.Ints ints, @Nullable GameType gameType, Map<Stat<?>, MinMaxBounds.Ints> map, Object2BooleanMap<ResourceLocation> object2BooleanMap, Map<ResourceLocation, AdvancementPredicate> map2, EntityPredicate entityPredicate) {
         this.level = ints;
         this.gameType = gameType;
         this.stats = map;
         this.recipes = object2BooleanMap;
         this.advancements = map2;
+        this.lookingAt = entityPredicate;
     }
 
     public boolean matches(Entity entity) {
@@ -107,6 +115,23 @@ public class PlayerPredicate {
                         if (advancement == null || !((AdvancementPredicate)entry3.getValue()).test(playerAdvancements.getOrStartProgress(advancement))) {
                             return false;
                         }
+                    }
+                }
+
+                if (this.lookingAt != EntityPredicate.ANY) {
+                    Vec3 vec3 = serverPlayer.getEyePosition();
+                    Vec3 vec32 = serverPlayer.getViewVector(1.0F);
+                    Vec3 vec33 = vec3.add(vec32.x * 100.0, vec32.y * 100.0, vec32.z * 100.0);
+                    EntityHitResult entityHitResult = ProjectileUtil.getEntityHitResult(serverPlayer.level, serverPlayer, vec3, vec33, (new AABB(vec3, vec33)).inflate(1.0), (entityx) -> {
+                        return !entityx.isSpectator();
+                    }, 0.0F);
+                    if (entityHitResult == null || entityHitResult.getType() != HitResult.Type.ENTITY) {
+                        return false;
+                    }
+
+                    Entity entity2 = entityHitResult.getEntity();
+                    if (!this.lookingAt.matches(serverPlayer, entity2) || !serverPlayer.hasLineOfSight(entity2)) {
+                        return false;
                     }
                 }
 
@@ -164,7 +189,8 @@ public class PlayerPredicate {
                 map2.put(resourceLocation4, advancementPredicate);
             }
 
-            return new PlayerPredicate(ints, gameType, map, object2BooleanMap, map2);
+            EntityPredicate entityPredicate = EntityPredicate.fromJson(jsonObject.get("looking_at"));
+            return new PlayerPredicate(ints, gameType, map, object2BooleanMap, map2, entityPredicate);
         } else {
             return ANY;
         }
@@ -223,6 +249,7 @@ public class PlayerPredicate {
                 jsonObject.add("advancements", jsonObject3);
             }
 
+            jsonObject.add("looking_at", this.lookingAt.serializeToJson());
             return jsonObject;
         }
     }
@@ -287,12 +314,14 @@ public class PlayerPredicate {
         private final Map<Stat<?>, MinMaxBounds.Ints> stats;
         private final Object2BooleanMap<ResourceLocation> recipes;
         private final Map<ResourceLocation, AdvancementPredicate> advancements;
+        private EntityPredicate lookingAt;
 
         public Builder() {
             this.level = MinMaxBounds.Ints.ANY;
             this.stats = Maps.newHashMap();
             this.recipes = new Object2BooleanOpenHashMap();
             this.advancements = Maps.newHashMap();
+            this.lookingAt = EntityPredicate.ANY;
         }
 
         public static Builder player() {
@@ -319,6 +348,11 @@ public class PlayerPredicate {
             return this;
         }
 
+        public Builder setLookingAt(EntityPredicate entityPredicate) {
+            this.lookingAt = entityPredicate;
+            return this;
+        }
+
         public Builder checkAdvancementDone(ResourceLocation resourceLocation, boolean bl) {
             this.advancements.put(resourceLocation, new AdvancementDonePredicate(bl));
             return this;
@@ -330,7 +364,7 @@ public class PlayerPredicate {
         }
 
         public PlayerPredicate build() {
-            return new PlayerPredicate(this.level, this.gameType, this.stats, this.recipes, this.advancements);
+            return new PlayerPredicate(this.level, this.gameType, this.stats, this.recipes, this.advancements, this.lookingAt);
         }
     }
 }

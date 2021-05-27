@@ -799,6 +799,8 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropPottedContents(Blocks.POTTED_WARPED_FUNGUS);
         this.dropPottedContents(Blocks.POTTED_CRIMSON_ROOTS);
         this.dropPottedContents(Blocks.POTTED_WARPED_ROOTS);
+        this.dropPottedContents(Blocks.POTTED_AZALEA);
+        this.dropPottedContents(Blocks.POTTED_FLOWERING_AZALEA);
         this.add(Blocks.ACACIA_SLAB, BlockLoot::createSlabItemTable);
         this.add(Blocks.BIRCH_SLAB, BlockLoot::createSlabItemTable);
         this.add(Blocks.BRICK_SLAB, BlockLoot::createSlabItemTable);
@@ -1317,7 +1319,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
     static {
         HAS_SILK_TOUCH = MatchTool.toolMatches(ItemPredicate.Builder.item().hasEnchantment(new EnchantmentPredicate(Enchantments.SILK_TOUCH, MinMaxBounds.Ints.atLeast(1))));
         HAS_NO_SILK_TOUCH = HAS_SILK_TOUCH.invert();
-        HAS_SHEARS = MatchTool.toolMatches(ItemPredicate.Builder.item().of((ItemLike)Items.SHEARS));
+        HAS_SHEARS = MatchTool.toolMatches(ItemPredicate.Builder.item().of(Items.SHEARS));
         HAS_SHEARS_OR_SILK_TOUCH = HAS_SHEARS.or(HAS_SILK_TOUCH);
         HAS_NO_SHEARS_OR_SILK_TOUCH = HAS_SHEARS_OR_SILK_TOUCH.invert();
         EXPLOSION_RESISTANT = (Set)Stream.of(Blocks.DRAGON_EGG, Blocks.BEACON, Blocks.CONDUIT, Blocks.SKELETON_SKULL, Blocks.WITHER_SKELETON_SKULL, Blocks.PLAYER_HEAD, Blocks.ZOMBIE_HEAD, Blocks.CREEPER_HEAD, Blocks.DRAGON_HEAD, Blocks.SHULKER_BOX, Blocks.BLACK_SHULKER_BOX, Blocks.BLUE_SHULKER_BOX, Blocks.BROWN_SHULKER_BOX, Blocks.CYAN_SHULKER_BOX, Blocks.GRAY_SHULKER_BOX, Blocks.GREEN_SHULKER_BOX, Blocks.LIGHT_BLUE_SHULKER_BOX, Blocks.LIGHT_GRAY_SHULKER_BOX, Blocks.LIME_SHULKER_BOX, Blocks.MAGENTA_SHULKER_BOX, Blocks.ORANGE_SHULKER_BOX, Blocks.PINK_SHULKER_BOX, Blocks.PURPLE_SHULKER_BOX, Blocks.RED_SHULKER_BOX, Blocks.WHITE_SHULKER_BOX, Blocks.YELLOW_SHULKER_BOX).map(ItemLike::asItem).collect(ImmutableSet.toImmutableSet());

@@ -5,7 +5,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Dolphin;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
@@ -86,7 +85,7 @@ public class DolphinJumpGoal extends JumpGoal {
         if (vec3.y * vec3.y < 0.029999999329447746 && this.dolphin.getXRot() != 0.0F) {
             this.dolphin.setXRot(Mth.rotlerp(this.dolphin.getXRot(), 0.0F, 0.2F));
         } else if (vec3.length() > 9.999999747378752E-6) {
-            double d = Math.sqrt(Entity.getHorizontalDistanceSqr(vec3));
+            double d = vec3.horizontalDistance();
             double e = Math.atan2(-vec3.y, d) * 57.2957763671875;
             this.dolphin.setXRot((float)e);
         }

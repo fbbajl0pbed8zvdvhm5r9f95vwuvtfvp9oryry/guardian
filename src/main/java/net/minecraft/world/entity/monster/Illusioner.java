@@ -266,7 +266,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
         }
 
         protected void performSpellCasting() {
-            Illusioner.this.getTarget().addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 400));
+            Illusioner.this.getTarget().addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 400), Illusioner.this);
         }
 
         protected SoundEvent getSpellPrepareSound() {

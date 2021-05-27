@@ -318,6 +318,18 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         return this.entityGetter;
     }
 
+    public boolean isPositionTicking(BlockPos blockPos) {
+        return ((Visibility)this.chunkVisibility.get(ChunkPos.asLong(blockPos))).isTicking();
+    }
+
+    public boolean isPositionTicking(ChunkPos chunkPos) {
+        return ((Visibility)this.chunkVisibility.get(chunkPos.toLong())).isTicking();
+    }
+
+    public boolean areEntitiesLoaded(long l) {
+        return this.chunkLoadStatuses.get(l) == PersistentEntitySectionManager.ChunkLoadStatus.LOADED;
+    }
+
     public void dumpSections(Writer writer) throws IOException {
         CsvOutput csvOutput = CsvOutput.builder().addColumn("x").addColumn("y").addColumn("z").addColumn("visibility").addColumn("load_status").addColumn("entity_count").build(writer);
         this.sectionStorage.getAllChunksWithExistingSections().forEach((l) -> {

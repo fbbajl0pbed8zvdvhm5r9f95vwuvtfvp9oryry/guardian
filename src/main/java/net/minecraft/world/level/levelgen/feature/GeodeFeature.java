@@ -11,6 +11,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -66,7 +67,7 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
             int q = geodeConfiguration.outerWallDistance.sample(random);
             blockPos6 = blockPos.offset(s, p, q);
             blockState2 = worldGenLevel.getBlockState(blockPos6);
-            if (blockState2.isAir() || blockState2.is(Blocks.WATER) || blockState2.is(Blocks.LAVA)) {
+            if (blockState2.isAir() || blockState2.is(BlockTags.GEODE_INVALID_BLOCKS)) {
                 ++m;
                 if (m > geodeConfiguration.invalidBlocksThreshold) {
                     return false;

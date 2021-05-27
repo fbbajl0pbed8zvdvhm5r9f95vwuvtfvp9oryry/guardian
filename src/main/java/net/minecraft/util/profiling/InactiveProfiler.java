@@ -1,7 +1,11 @@
 package net.minecraft.util.profiling;
 
+import com.google.common.collect.ImmutableSet;
+import java.util.Set;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.util.profiling.metrics.MetricCategory;
+import org.apache.commons.lang3.tuple.Pair;
 
 public class InactiveProfiler implements ProfileCollector {
     public static final InactiveProfiler INSTANCE = new InactiveProfiler();
@@ -19,6 +23,9 @@ public class InactiveProfiler implements ProfileCollector {
     }
 
     public void push(Supplier<String> supplier) {
+    }
+
+    public void markForCharting(MetricCategory metricCategory) {
     }
 
     public void pop() {
@@ -43,6 +50,10 @@ public class InactiveProfiler implements ProfileCollector {
     @Nullable
     public ActiveProfiler.PathEntry getEntry(String string) {
         return null;
+    }
+
+    public Set<Pair<String, MetricCategory>> getChartedPaths() {
+        return ImmutableSet.of();
     }
 }
 

@@ -72,8 +72,8 @@ public class BoatModel extends ListModel<Boat> {
 
     private static void animatePaddle(Boat boat, int i, ModelPart modelPart, float f) {
         float g = boat.getRowingTime(i, f);
-        modelPart.xRot = (float)Mth.clampedLerp(-1.0471975803375244, -0.2617993950843811, (double)((Mth.sin(-g) + 1.0F) / 2.0F));
-        modelPart.yRot = (float)Mth.clampedLerp(-0.7853981852531433, 0.7853981852531433, (double)((Mth.sin(-g + 1.0F) + 1.0F) / 2.0F));
+        modelPart.xRot = Mth.clampedLerp(-1.0471976F, -0.2617994F, (Mth.sin(-g) + 1.0F) / 2.0F);
+        modelPart.yRot = Mth.clampedLerp(-0.7853982F, 0.7853982F, (Mth.sin(-g + 1.0F) + 1.0F) / 2.0F);
         if (i == 1) {
             modelPart.yRot = 3.1415927F - modelPart.yRot;
         }

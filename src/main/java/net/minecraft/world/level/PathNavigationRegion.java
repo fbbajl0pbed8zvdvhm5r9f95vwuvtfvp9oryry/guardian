@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -116,6 +117,10 @@ public class PathNavigationRegion implements BlockGetter, CollisionGetter {
 
     public int getHeight() {
         return this.level.getHeight();
+    }
+
+    public ProfilerFiller getProfiler() {
+        return this.level.getProfiler();
     }
 }
 

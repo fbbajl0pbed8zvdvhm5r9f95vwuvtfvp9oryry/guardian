@@ -45,6 +45,7 @@ public class BaseDiskFeature extends Feature<DiskConfiguration> {
                                 BlockState blockState2 = (BlockState)var21.next();
                                 if (blockState2.is(block)) {
                                     worldGenLevel.setBlock(blockPos2, diskConfiguration.state, 2);
+                                    this.markAboveForPostProcessing(worldGenLevel, blockPos2);
                                     bl = true;
                                     bl4 = true;
                                     break;

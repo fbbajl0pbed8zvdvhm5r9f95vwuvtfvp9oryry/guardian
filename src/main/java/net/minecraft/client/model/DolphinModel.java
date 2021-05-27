@@ -48,7 +48,7 @@ public class DolphinModel<T extends Entity> extends HierarchicalModel<T> {
     public void setupAnim(T entity, float f, float g, float h, float i, float j) {
         this.body.xRot = j * 0.017453292F;
         this.body.yRot = i * 0.017453292F;
-        if (Entity.getHorizontalDistanceSqr(entity.getDeltaMovement()) > 1.0E-7) {
+        if (entity.getDeltaMovement().horizontalDistanceSqr() > 1.0E-7) {
             ModelPart var10000 = this.body;
             var10000.xRot += -0.05F - 0.05F * Mth.cos(h * 0.3F);
             this.tail.xRot = -0.1F * Mth.cos(h * 0.3F);

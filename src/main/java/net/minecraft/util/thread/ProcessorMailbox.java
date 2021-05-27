@@ -3,17 +3,15 @@ package net.minecraft.util.thread;
 import com.google.common.collect.ImmutableList;
 import it.unimi.dsi.fastutil.ints.Int2BooleanFunction;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.Util;
-import net.minecraft.util.profiling.registry.MeasuredMetric;
-import net.minecraft.util.profiling.registry.MeasurementCategory;
-import net.minecraft.util.profiling.registry.MeasurementRegistry;
-import net.minecraft.util.profiling.registry.Metric;
-import net.minecraft.util.profiling.registry.ProfilerMeasured;
+import net.minecraft.util.profiling.metrics.MetricCategory;
+import net.minecraft.util.profiling.metrics.MetricSampler;
+import net.minecraft.util.profiling.metrics.MetricsRegistry;
+import net.minecraft.util.profiling.metrics.ProfilerMeasured;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -34,7 +32,7 @@ public class ProcessorMailbox<T> implements ProfilerMeasured, ProcessorHandle<T>
         this.dispatcher = executor;
         this.queue = strictQueue;
         this.name = string;
-        MeasurementRegistry.INSTANCE.add(this);
+        MetricsRegistry.INSTANCE.add(this);
     }
 
     private boolean setAsScheduled() {
@@ -144,11 +142,8 @@ public class ProcessorMailbox<T> implements ProfilerMeasured, ProcessorHandle<T>
         return this.name;
     }
 
-    public List<MeasuredMetric> metrics() {
-        Metric var10002 = new Metric(this.name + "-queuesize");
-        StrictQueue var10003 = this.queue;
-        Objects.requireNonNull(var10003);
-        return ImmutableList.of(new MeasuredMetric(var10002, var10003::size, MeasurementCategory.MAIL_BOX));
+    public List<MetricSampler> profiledMetrics() {
+        return ImmutableList.of(MetricSampler.create(this.name + "-queue-size", MetricCategory.MAIL_BOXES, this::size));
     }
 }
 

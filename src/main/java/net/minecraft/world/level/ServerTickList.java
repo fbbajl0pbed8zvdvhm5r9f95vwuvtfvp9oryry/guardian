@@ -20,7 +20,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -52,7 +51,6 @@ public class ServerTickList<T> implements TickList<T> {
                 i = 65536;
             }
 
-            ServerChunkCache serverChunkCache = this.level.getChunkSource();
             Iterator<TickNextTickData<T>> iterator = this.tickNextTickList.iterator();
             this.level.getProfiler().push("cleaning");
 
@@ -63,7 +61,7 @@ public class ServerTickList<T> implements TickList<T> {
                     break;
                 }
 
-                if (serverChunkCache.isTickingChunk(tickNextTickData2.pos)) {
+                if (this.level.isPositionTickingWithEntitiesLoaded(tickNextTickData2.pos)) {
                     iterator.remove();
                     this.tickNextTickSet.remove(tickNextTickData2);
                     this.currentlyTicking.add(tickNextTickData2);
@@ -74,12 +72,12 @@ public class ServerTickList<T> implements TickList<T> {
             this.level.getProfiler().popPush("ticking");
 
             while((tickNextTickData2 = (TickNextTickData)this.currentlyTicking.poll()) != null) {
-                if (serverChunkCache.isTickingChunk(tickNextTickData2.pos)) {
+                if (this.level.isPositionTickingWithEntitiesLoaded(tickNextTickData2.pos)) {
                     try {
                         this.alreadyTicked.add(tickNextTickData2);
                         this.ticker.accept(tickNextTickData2);
-                    } catch (Throwable var8) {
-                        CrashReport crashReport = CrashReport.forThrowable(var8, "Exception while ticking");
+                    } catch (Throwable var7) {
+                        CrashReport crashReport = CrashReport.forThrowable(var7, "Exception while ticking");
                         CrashReportCategory crashReportCategory = crashReport.addCategory("Block being ticked");
                         CrashReportCategory.populateBlockDetails(crashReportCategory, this.level, tickNextTickData2.pos, (BlockState)null);
                         throw new ReportedException(crashReport);

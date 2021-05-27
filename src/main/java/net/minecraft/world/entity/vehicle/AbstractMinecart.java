@@ -321,7 +321,7 @@ public abstract class AbstractMinecart extends Entity {
             }
 
             this.setRot(this.getYRot(), this.getXRot());
-            if (this.getMinecartType() == AbstractMinecart.Type.RIDEABLE && getHorizontalDistanceSqr(this.getDeltaMovement()) > 0.01) {
+            if (this.getMinecartType() == AbstractMinecart.Type.RIDEABLE && this.getDeltaMovement().horizontalDistanceSqr() > 0.01) {
                 List<Entity> list = this.level.getEntities((Entity)this, this.getBoundingBox().inflate(0.20000000298023224, 0.0, 0.20000000298023224), EntitySelector.pushableBy(this));
                 if (!list.isEmpty()) {
                     for(int o = 0; o < list.size(); ++o) {
@@ -428,14 +428,14 @@ public abstract class AbstractMinecart extends Entity {
             i = -i;
         }
 
-        double l = Math.min(2.0, Math.sqrt(getHorizontalDistanceSqr(vec32)));
+        double l = Math.min(2.0, vec32.horizontalDistance());
         vec32 = new Vec3(l * h / j, vec32.y, l * i / j);
         this.setDeltaMovement(vec32);
         Entity entity = this.getFirstPassenger();
         if (entity instanceof Player) {
             Vec3 vec33 = entity.getDeltaMovement();
-            double m = getHorizontalDistanceSqr(vec33);
-            double n = getHorizontalDistanceSqr(this.getDeltaMovement());
+            double m = vec33.horizontalDistanceSqr();
+            double n = this.getDeltaMovement().horizontalDistanceSqr();
             if (m > 1.0E-4 && n < 0.01) {
                 this.setDeltaMovement(this.getDeltaMovement().add(vec33.x * 0.1, 0.0, vec33.z * 0.1));
                 bl2 = false;
@@ -444,7 +444,7 @@ public abstract class AbstractMinecart extends Entity {
 
         double p;
         if (bl2) {
-            p = Math.sqrt(getHorizontalDistanceSqr(this.getDeltaMovement()));
+            p = this.getDeltaMovement().horizontalDistance();
             if (p < 0.03) {
                 this.setDeltaMovement(Vec3.ZERO);
             } else {
@@ -491,7 +491,7 @@ public abstract class AbstractMinecart extends Entity {
         if (vec34 != null && vec3 != null) {
             double ab = (vec3.y - vec34.y) * 0.05;
             vec37 = this.getDeltaMovement();
-            fb = Math.sqrt(getHorizontalDistanceSqr(vec37));
+            fb = vec37.horizontalDistance();
             if (fb > 0.0) {
                 this.setDeltaMovement(vec37.multiply((fb + ab) / fb, 1.0, (fb + ab) / fb));
             }
@@ -503,13 +503,13 @@ public abstract class AbstractMinecart extends Entity {
         int db = Mth.floor(this.getZ());
         if (cb != blockPos.getX() || db != blockPos.getZ()) {
             vec37 = this.getDeltaMovement();
-            fb = Math.sqrt(getHorizontalDistanceSqr(vec37));
+            fb = vec37.horizontalDistance();
             this.setDeltaMovement(fb * (double)(cb - blockPos.getX()), vec37.y, fb * (double)(db - blockPos.getZ()));
         }
 
         if (bl) {
             vec37 = this.getDeltaMovement();
-            fb = Math.sqrt(getHorizontalDistanceSqr(vec37));
+            fb = vec37.horizontalDistance();
             if (fb > 0.01) {
                 double gb = 0.06;
                 this.setDeltaMovement(vec37.add(vec37.x / fb * 0.06, 0.0, vec37.z / fb * 0.06));

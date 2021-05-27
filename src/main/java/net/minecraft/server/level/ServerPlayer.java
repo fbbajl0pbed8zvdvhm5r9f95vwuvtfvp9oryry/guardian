@@ -1123,21 +1123,21 @@ public class ServerPlayer extends Player {
         this.setShoulderEntityRight(serverPlayer.getShoulderEntityRight());
     }
 
-    protected void onEffectAdded(MobEffectInstance mobEffectInstance) {
-        super.onEffectAdded(mobEffectInstance);
+    protected void onEffectAdded(MobEffectInstance mobEffectInstance, @Nullable Entity entity) {
+        super.onEffectAdded(mobEffectInstance, entity);
         this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), mobEffectInstance));
         if (mobEffectInstance.getEffect() == MobEffects.LEVITATION) {
             this.levitationStartTime = this.tickCount;
             this.levitationStartPos = this.position();
         }
 
-        CriteriaTriggers.EFFECTS_CHANGED.trigger(this);
+        CriteriaTriggers.EFFECTS_CHANGED.trigger(this, entity);
     }
 
-    protected void onEffectUpdated(MobEffectInstance mobEffectInstance, boolean bl) {
-        super.onEffectUpdated(mobEffectInstance, bl);
+    protected void onEffectUpdated(MobEffectInstance mobEffectInstance, boolean bl, @Nullable Entity entity) {
+        super.onEffectUpdated(mobEffectInstance, bl, entity);
         this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), mobEffectInstance));
-        CriteriaTriggers.EFFECTS_CHANGED.trigger(this);
+        CriteriaTriggers.EFFECTS_CHANGED.trigger(this, entity);
     }
 
     protected void onEffectRemoved(MobEffectInstance mobEffectInstance) {
@@ -1147,7 +1147,7 @@ public class ServerPlayer extends Player {
             this.levitationStartPos = null;
         }
 
-        CriteriaTriggers.EFFECTS_CHANGED.trigger(this);
+        CriteriaTriggers.EFFECTS_CHANGED.trigger(this, (Entity)null);
     }
 
     public void teleportTo(double d, double e, double f) {
@@ -1501,6 +1501,11 @@ public class ServerPlayer extends Player {
 
     public boolean mayInteract(Level level, BlockPos blockPos) {
         return super.mayInteract(level, blockPos) && level.mayInteract(this, blockPos);
+    }
+
+    protected void updateUsingItem(ItemStack itemStack) {
+        CriteriaTriggers.USING_ITEM.trigger(this, itemStack);
+        super.updateUsingItem(itemStack);
     }
 }
 

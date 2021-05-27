@@ -1,0 +1,49 @@
+package net.minecraft.advancements.critereon;
+
+import com.google.gson.JsonObject;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+
+public class UsingItemTrigger extends SimpleCriterionTrigger<TriggerInstance> {
+    static final ResourceLocation ID = new ResourceLocation("using_item");
+
+    public ResourceLocation getId() {
+        return ID;
+    }
+
+    public TriggerInstance createInstance(JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext) {
+        ItemPredicate itemPredicate = ItemPredicate.fromJson(jsonObject.get("item"));
+        return new TriggerInstance(composite, itemPredicate);
+    }
+
+    public void trigger(ServerPlayer serverPlayer, ItemStack itemStack) {
+        this.trigger(serverPlayer, (triggerInstance) -> {
+            return triggerInstance.matches(itemStack);
+        });
+    }
+
+    public static class TriggerInstance extends AbstractCriterionTriggerInstance {
+        private final ItemPredicate item;
+
+        public TriggerInstance(EntityPredicate.Composite composite, ItemPredicate itemPredicate) {
+            super(UsingItemTrigger.ID, composite);
+            this.item = itemPredicate;
+        }
+
+        public static TriggerInstance lookingAt(EntityPredicate.Builder builder, ItemPredicate.Builder builder2) {
+            return new TriggerInstance(EntityPredicate.Composite.wrap(builder.build()), builder2.build());
+        }
+
+        public boolean matches(ItemStack itemStack) {
+            return this.item.matches(itemStack);
+        }
+
+        public JsonObject serializeToJson(SerializationContext serializationContext) {
+            JsonObject jsonObject = super.serializeToJson(serializationContext);
+            jsonObject.add("item", this.item.serializeToJson());
+            return jsonObject;
+        }
+    }
+}
+

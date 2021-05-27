@@ -67,7 +67,7 @@ public class EffectCommands {
             Entity entity = (Entity)var8.next();
             if (entity instanceof LivingEntity) {
                 MobEffectInstance mobEffectInstance = new MobEffectInstance(mobEffect, n, i, false, bl);
-                if (((LivingEntity)entity).addEffect(mobEffectInstance)) {
+                if (((LivingEntity)entity).addEffect(mobEffectInstance, commandSourceStack.getEntity())) {
                     ++j;
                 }
             }

@@ -232,8 +232,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         protected final List<StatType<Item>> itemColumns;
         private final int[] iconOffsets = new int[]{3, 4, 1, 2, 5, 6};
         protected int headerPressed = -1;
-        protected final List<Item> statItemList;
-        protected final Comparator<Item> itemStatSorter = new ItemComparator();
+        protected final Comparator<ItemRow> itemStatSorter = new ItemRowComparator();
         @Nullable
         protected StatType<?> sortColumn;
         protected int sortOrder;
@@ -287,8 +286,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             }
 
             set.remove(Items.AIR);
-            this.statItemList = Lists.newArrayList((Iterable)set);
-            var4 = this.statItemList.iterator();
+            var4 = set.iterator();
 
             while(var4.hasNext()) {
                 item2 = (Item)var4.next();
@@ -374,7 +372,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                         return;
                     }
 
-                    Item item = (Item)this.statItemList.get(this.children().indexOf(itemRow));
+                    Item item = itemRow.getItem();
                     this.renderMousehoverTooltip(poseStack, this.getString(item), i, j);
                 } else {
                     Component component = null;
@@ -422,15 +420,17 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                 this.sortOrder = 0;
             }
 
-            this.statItemList.sort(this.itemStatSorter);
+            this.children().sort(this.itemStatSorter);
         }
 
         @Environment(EnvType.CLIENT)
-        private class ItemComparator implements Comparator<Item> {
-            ItemComparator() {
+        private class ItemRowComparator implements Comparator<ItemRow> {
+            ItemRowComparator() {
             }
 
-            public int compare(Item item, Item item2) {
+            public int compare(ItemRow itemRow, ItemRow itemRow2) {
+                Item item = itemRow.getItem();
+                Item item2 = itemRow2.getItem();
                 int k;
                 int n;
                 if (ItemStatisticsList.this.sortColumn == null) {
@@ -459,6 +459,10 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
             ItemRow(Item item) {
                 this.item = item;
+            }
+
+            public Item getItem() {
+                return this.item;
             }
 
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {

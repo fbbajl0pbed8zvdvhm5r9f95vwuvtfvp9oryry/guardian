@@ -12,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -189,20 +190,21 @@ public class Arrow extends AbstractArrow {
 
     protected void doPostHurtEffects(LivingEntity livingEntity) {
         super.doPostHurtEffects(livingEntity);
-        Iterator var2 = this.potion.getEffects().iterator();
+        Entity entity = this.getEffectSource();
+        Iterator var3 = this.potion.getEffects().iterator();
 
         MobEffectInstance mobEffectInstance2;
-        while(var2.hasNext()) {
-            mobEffectInstance2 = (MobEffectInstance)var2.next();
-            livingEntity.addEffect(new MobEffectInstance(mobEffectInstance2.getEffect(), Math.max(mobEffectInstance2.getDuration() / 8, 1), mobEffectInstance2.getAmplifier(), mobEffectInstance2.isAmbient(), mobEffectInstance2.isVisible()));
+        while(var3.hasNext()) {
+            mobEffectInstance2 = (MobEffectInstance)var3.next();
+            livingEntity.addEffect(new MobEffectInstance(mobEffectInstance2.getEffect(), Math.max(mobEffectInstance2.getDuration() / 8, 1), mobEffectInstance2.getAmplifier(), mobEffectInstance2.isAmbient(), mobEffectInstance2.isVisible()), entity);
         }
 
         if (!this.effects.isEmpty()) {
-            var2 = this.effects.iterator();
+            var3 = this.effects.iterator();
 
-            while(var2.hasNext()) {
-                mobEffectInstance2 = (MobEffectInstance)var2.next();
-                livingEntity.addEffect(mobEffectInstance2);
+            while(var3.hasNext()) {
+                mobEffectInstance2 = (MobEffectInstance)var3.next();
+                livingEntity.addEffect(mobEffectInstance2, entity);
             }
         }
 

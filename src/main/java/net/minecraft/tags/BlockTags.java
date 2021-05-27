@@ -121,6 +121,8 @@ public final class BlockTags {
     public static final Tag.Named<Block> NEEDS_IRON_TOOL;
     public static final Tag.Named<Block> NEEDS_STONE_TOOL;
     public static final Tag.Named<Block> FEATURES_CANNOT_REPLACE;
+    public static final Tag.Named<Block> LAVA_POOL_STONE_CANNOT_REPLACE;
+    public static final Tag.Named<Block> GEODE_INVALID_BLOCKS;
 
     private BlockTags() {
     }
@@ -251,6 +253,8 @@ public final class BlockTags {
         NEEDS_IRON_TOOL = bind("needs_iron_tool");
         NEEDS_STONE_TOOL = bind("needs_stone_tool");
         FEATURES_CANNOT_REPLACE = bind("features_cannot_replace");
+        LAVA_POOL_STONE_CANNOT_REPLACE = bind("lava_pool_stone_replaceables");
+        GEODE_INVALID_BLOCKS = bind("geode_invalid_blocks");
     }
 }
 

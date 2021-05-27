@@ -30,6 +30,10 @@ public class FilledProfileResults implements ProfileResults {
             return 0L;
         }
 
+        public long getMaxDuration() {
+            return 0L;
+        }
+
         public long getCount() {
             return 0L;
         }

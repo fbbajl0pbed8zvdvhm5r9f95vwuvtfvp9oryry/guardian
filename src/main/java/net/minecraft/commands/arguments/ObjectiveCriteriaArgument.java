@@ -53,7 +53,7 @@ public class ObjectiveCriteriaArgument implements ArgumentType<ObjectiveCriteria
     }
 
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        List<String> list = Lists.newArrayList((Iterable)ObjectiveCriteria.CRITERIA_BY_NAME.keySet());
+        List<String> list = Lists.newArrayList((Iterable)ObjectiveCriteria.getCustomCriteriaNames());
         Iterator var4 = Registry.STAT_TYPE.iterator();
 
         while(var4.hasNext()) {

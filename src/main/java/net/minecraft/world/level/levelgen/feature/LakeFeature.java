@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -83,20 +84,18 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                     }
                 }
 
-                BlockPos blockPos7;
-                boolean bl3;
                 BlockPos blockPos5;
+                boolean bl3;
                 for(eb = 0; eb < 16; ++eb) {
                     for(bb = 0; bb < 16; ++bb) {
                         for(cb = 0; cb < 8; ++cb) {
                             if (bls[(eb * 16 + bb) * 8 + cb]) {
-                                blockPos7 = blockPos.offset(eb, cb, bb);
+                                blockPos5 = blockPos.offset(eb, cb, bb);
                                 bl3 = cb >= 4;
-                                worldGenLevel.setBlock(blockPos7, bl3 ? AIR : blockStateConfiguration.state, 2);
+                                worldGenLevel.setBlock(blockPos5, bl3 ? AIR : blockStateConfiguration.state, 2);
                                 if (bl3) {
-                                    worldGenLevel.getBlockTicks().scheduleTick(blockPos7, AIR.getBlock(), 0);
-                                    blockPos5 = blockPos7.above();
-                                    this.tryScheduleBlockTick(worldGenLevel, blockPos5, worldGenLevel.getBlockState(blockPos5));
+                                    worldGenLevel.getBlockTicks().scheduleTick(blockPos5, AIR.getBlock(), 0);
+                                    this.markAboveForPostProcessing(worldGenLevel, blockPos5);
                                 }
                             }
                         }
@@ -107,13 +106,13 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                     for(bb = 0; bb < 16; ++bb) {
                         for(cb = 4; cb < 8; ++cb) {
                             if (bls[(eb * 16 + bb) * 8 + cb]) {
-                                blockPos7 = blockPos.offset(eb, cb - 1, bb);
-                                if (isDirt(worldGenLevel.getBlockState(blockPos7)) && worldGenLevel.getBrightness(LightLayer.SKY, blockPos.offset(eb, cb, bb)) > 0) {
-                                    Biome biome = worldGenLevel.getBiome(blockPos7);
+                                blockPos5 = blockPos.offset(eb, cb - 1, bb);
+                                if (isDirt(worldGenLevel.getBlockState(blockPos5)) && worldGenLevel.getBrightness(LightLayer.SKY, blockPos.offset(eb, cb, bb)) > 0) {
+                                    Biome biome = worldGenLevel.getBiome(blockPos5);
                                     if (biome.getGenerationSettings().getSurfaceBuilderConfig().getTopMaterial().is(Blocks.MYCELIUM)) {
-                                        worldGenLevel.setBlock(blockPos7, Blocks.MYCELIUM.defaultBlockState(), 2);
+                                        worldGenLevel.setBlock(blockPos5, Blocks.MYCELIUM.defaultBlockState(), 2);
                                     } else {
-                                        worldGenLevel.setBlock(blockPos7, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                                        worldGenLevel.setBlock(blockPos5, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
                                     }
                                 }
                             }
@@ -128,11 +127,13 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                         for(cb = 0; cb < 16; ++cb) {
                             for(int db = 0; db < 8; ++db) {
                                 bl3 = !bls[(bb * 16 + cb) * 8 + db] && (bb < 15 && bls[((bb + 1) * 16 + cb) * 8 + db] || bb > 0 && bls[((bb - 1) * 16 + cb) * 8 + db] || cb < 15 && bls[(bb * 16 + cb + 1) * 8 + db] || cb > 0 && bls[(bb * 16 + (cb - 1)) * 8 + db] || db < 7 && bls[(bb * 16 + cb) * 8 + db + 1] || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]);
-                                if (bl3 && (db < 4 || random.nextInt(2) != 0) && worldGenLevel.getBlockState(blockPos.offset(bb, db, cb)).getMaterial().isSolid()) {
-                                    blockPos5 = blockPos.offset(bb, db, cb);
-                                    worldGenLevel.setBlock(blockPos5, baseStoneSource.getBaseBlock(blockPos5), 2);
-                                    BlockPos blockPos6 = blockPos5.above();
-                                    this.tryScheduleBlockTick(worldGenLevel, blockPos6, worldGenLevel.getBlockState(blockPos6));
+                                if (bl3 && (db < 4 || random.nextInt(2) != 0)) {
+                                    BlockState blockState = worldGenLevel.getBlockState(blockPos.offset(bb, db, cb));
+                                    if (blockState.getMaterial().isSolid() && !blockState.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
+                                        BlockPos blockPos4 = blockPos.offset(bb, db, cb);
+                                        worldGenLevel.setBlock(blockPos4, baseStoneSource.getBaseBlock(blockPos4), 2);
+                                        this.markAboveForPostProcessing(worldGenLevel, blockPos4);
+                                    }
                                 }
                             }
                         }
@@ -143,9 +144,9 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                     for(eb = 0; eb < 16; ++eb) {
                         for(bb = 0; bb < 16; ++bb) {
                             int gb = true;
-                            blockPos7 = blockPos.offset(eb, 4, bb);
-                            if (worldGenLevel.getBiome(blockPos7).shouldFreeze(worldGenLevel, blockPos7, false)) {
-                                worldGenLevel.setBlock(blockPos7, Blocks.ICE.defaultBlockState(), 2);
+                            blockPos5 = blockPos.offset(eb, 4, bb);
+                            if (worldGenLevel.getBiome(blockPos5).shouldFreeze(worldGenLevel, blockPos5, false)) {
+                                worldGenLevel.setBlock(blockPos5, Blocks.ICE.defaultBlockState(), 2);
                             }
                         }
                     }
@@ -154,13 +155,6 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                 return true;
             }
         }
-    }
-
-    private void tryScheduleBlockTick(WorldGenLevel worldGenLevel, BlockPos blockPos, BlockState blockState) {
-        if (!blockState.isAir()) {
-            worldGenLevel.getBlockTicks().scheduleTick(blockPos, blockState.getBlock(), 0);
-        }
-
     }
 
     static {

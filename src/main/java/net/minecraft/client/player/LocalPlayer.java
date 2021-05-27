@@ -318,9 +318,8 @@ public class LocalPlayer extends AbstractClientPlayer {
                 }
             } else {
                 this.lastHurt = g;
-                this.setHealth(this.getHealth());
                 this.invulnerableTime = 20;
-                this.actuallyHurt(DamageSource.GENERIC, g);
+                this.setHealth(f);
                 this.hurtDuration = 10;
                 this.hurtTime = this.hurtDuration;
             }
@@ -770,6 +769,14 @@ public class LocalPlayer extends AbstractClientPlayer {
         if (this.onGround && this.getAbilities().flying && !this.minecraft.gameMode.isAlwaysFlying()) {
             this.getAbilities().flying = false;
             this.onUpdateAbilities();
+        }
+
+    }
+
+    protected void tickDeath() {
+        ++this.deathTime;
+        if (this.deathTime == 20) {
+            this.remove(Entity.RemovalReason.KILLED);
         }
 
     }

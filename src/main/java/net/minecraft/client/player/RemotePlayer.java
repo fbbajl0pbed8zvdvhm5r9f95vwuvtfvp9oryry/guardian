@@ -58,7 +58,7 @@ public class RemotePlayer extends AbstractClientPlayer {
         this.updateSwingTime();
         float h;
         if (this.onGround && !this.isDeadOrDying()) {
-            h = Math.min(0.1F, Mth.sqrt(getHorizontalDistanceSqr(this.getDeltaMovement())));
+            h = (float)Math.min(0.1, this.getDeltaMovement().horizontalDistance());
         } else {
             h = 0.0F;
         }
