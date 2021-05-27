@@ -136,7 +136,7 @@ public class Pufferfish extends AbstractFish {
     private void touch(Mob mob) {
         int i = this.getPuffState();
         if (mob.hurt(DamageSource.mobAttack(this), 1 + i)) {
-            mob.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * i, 0));
+            mob.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * i, 0), this);
             this.playSound(SoundEvents.PUFFER_FISH_STING, 1.0F, 1.0F);
         }
     }
@@ -149,7 +149,7 @@ public class Pufferfish extends AbstractFish {
                 ((ServerPlayer)player).connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.PUFFER_FISH_STING, 0.0F));
             }
 
-            player.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * i, 0));
+            player.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * i, 0), this);
         }
     }
 

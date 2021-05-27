@@ -103,7 +103,7 @@ public class WitherSkeleton extends AbstractSkeleton {
         }
 
         if (entity instanceof LivingEntity) {
-            ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.WITHER, 200));
+            ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.WITHER, 200), this);
         }
 
         return true;

@@ -124,6 +124,8 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
         AABB aABB = this.getBoundingBox().inflate(4.0, 2.0, 4.0);
         List<LivingEntity> list2 = this.level.getEntitiesOfClass(LivingEntity.class, aABB);
         if (!list2.isEmpty()) {
+            Entity entity2 = this.getEffectSource();
+
             for (LivingEntity livingEntity : list2) {
                 if (livingEntity.isAffectedByPotions()) {
                     double d = this.distanceToSqr(livingEntity);
@@ -143,7 +145,8 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
                                     livingEntity.addEffect(
                                         new MobEffectInstance(
                                             mobEffect, i, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()
-                                        )
+                                        ),
+                                        entity2
                                     );
                                 }
                             }

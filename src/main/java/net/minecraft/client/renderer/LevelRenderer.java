@@ -307,9 +307,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
                                 int y = this.ticks + p * p * 3121 + p * 45238971 + o * o * 418711 + o * 13761 & 31;
                                 float z = -(y + f) / 32.0F * (3.0F + random.nextFloat());
-                                double ab = p + 0.5F - d;
-                                double bb = o + 0.5F - g;
-                                float cb = Mth.sqrt(ab * ab + bb * bb) / l;
+                                double ab = p + 0.5 - d;
+                                double bb = o + 0.5 - g;
+                                float cb = (float)Math.sqrt(ab * ab + bb * bb) / l;
                                 float db = ((1.0F - cb * cb) * 0.5F + 0.5F) * h;
                                 mutableBlockPos.set(p, w, o);
                                 int eb = getLightColor(level, mutableBlockPos);
@@ -347,9 +347,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                 float fb = -((this.ticks & 511) + f) / 512.0F;
                                 float gb = (float)(random.nextDouble() + n * 0.01 * (float)random.nextGaussian());
                                 float hb = (float)(random.nextDouble() + n * (float)random.nextGaussian() * 0.001);
-                                double ib = p + 0.5F - d;
-                                double jb = o + 0.5F - g;
-                                float kb = Mth.sqrt(ib * ib + jb * jb) / l;
+                                double ib = p + 0.5 - d;
+                                double jb = o + 0.5 - g;
+                                float kb = (float)Math.sqrt(ib * ib + jb * jb) / l;
                                 float lb = ((1.0F - kb * kb) * 0.3F + 0.5F) * h;
                                 mutableBlockPos.set(p, w, o);
                                 int mb = getLightColor(level, mutableBlockPos);

@@ -20,7 +20,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
@@ -52,7 +51,6 @@ public class ServerTickList<T> implements TickList<T> {
             i = 65536;
         }
 
-        ServerChunkCache serverChunkCache = this.level.getChunkSource();
         Iterator<TickNextTickData<T>> iterator = this.tickNextTickList.iterator();
         this.level.getProfiler().push("cleaning");
 
@@ -62,7 +60,7 @@ public class ServerTickList<T> implements TickList<T> {
                 break;
             }
 
-            if (serverChunkCache.isTickingChunk(tickNextTickData.pos)) {
+            if (this.level.isPositionTickingWithEntitiesLoaded(tickNextTickData.pos)) {
                 iterator.remove();
                 this.tickNextTickSet.remove(tickNextTickData);
                 this.currentlyTicking.add(tickNextTickData);
@@ -74,7 +72,7 @@ public class ServerTickList<T> implements TickList<T> {
 
         TickNextTickData<T> tickNextTickData2;
         while ((tickNextTickData2 = this.currentlyTicking.poll()) != null) {
-            if (serverChunkCache.isTickingChunk(tickNextTickData2.pos)) {
+            if (this.level.isPositionTickingWithEntitiesLoaded(tickNextTickData2.pos)) {
                 try {
                     this.alreadyTicked.add(tickNextTickData2);
                     this.ticker.accept(tickNextTickData2);

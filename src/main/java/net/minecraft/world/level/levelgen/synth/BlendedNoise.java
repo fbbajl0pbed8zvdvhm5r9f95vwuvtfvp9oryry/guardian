@@ -5,9 +5,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.RandomSource;
 
 public class BlendedNoise {
-    private PerlinNoise minLimitNoise;
-    private PerlinNoise maxLimitNoise;
-    private PerlinNoise mainNoise;
+    private final PerlinNoise minLimitNoise;
+    private final PerlinNoise maxLimitNoise;
+    private final PerlinNoise mainNoise;
 
     public BlendedNoise(PerlinNoise perlinNoise, PerlinNoise perlinNoise2, PerlinNoise perlinNoise3) {
         this.minLimitNoise = perlinNoise;
@@ -30,32 +30,43 @@ public class BlendedNoise {
         boolean bl = true;
         double n = 1.0;
 
-        for (int o = 0; o < 16; o++) {
-            double p = PerlinNoise.wrap(i * d * n);
-            double q = PerlinNoise.wrap(j * e * n);
-            double r = PerlinNoise.wrap(k * d * n);
-            double s = e * n;
-            ImprovedNoise improvedNoise = this.minLimitNoise.getOctaveNoise(o);
+        for (int o = 0; o < 8; o++) {
+            ImprovedNoise improvedNoise = this.mainNoise.getOctaveNoise(o);
             if (improvedNoise != null) {
-                h += improvedNoise.noise(p, q, r, s, j * s) / n;
+                m += improvedNoise.noise(PerlinNoise.wrap(i * f * n), PerlinNoise.wrap(j * g * n), PerlinNoise.wrap(k * f * n), g * n, j * g * n) / n;
             }
 
-            ImprovedNoise improvedNoise2 = this.maxLimitNoise.getOctaveNoise(o);
-            if (improvedNoise2 != null) {
-                l += improvedNoise2.noise(p, q, r, s, j * s) / n;
+            n /= 2.0;
+        }
+
+        double p = (m / 10.0 + 1.0) / 2.0;
+        boolean bl2 = p >= 1.0;
+        boolean bl3 = p <= 0.0;
+        n = 1.0;
+
+        for (int q = 0; q < 16; q++) {
+            double r = PerlinNoise.wrap(i * d * n);
+            double s = PerlinNoise.wrap(j * e * n);
+            double t = PerlinNoise.wrap(k * d * n);
+            double u = e * n;
+            if (!bl2) {
+                ImprovedNoise improvedNoise2 = this.minLimitNoise.getOctaveNoise(q);
+                if (improvedNoise2 != null) {
+                    h += improvedNoise2.noise(r, s, t, u, j * u) / n;
+                }
             }
 
-            if (o < 8) {
-                ImprovedNoise improvedNoise3 = this.mainNoise.getOctaveNoise(o);
+            if (!bl3) {
+                ImprovedNoise improvedNoise3 = this.maxLimitNoise.getOctaveNoise(q);
                 if (improvedNoise3 != null) {
-                    m += improvedNoise3.noise(PerlinNoise.wrap(i * f * n), PerlinNoise.wrap(j * g * n), PerlinNoise.wrap(k * f * n), g * n, j * g * n) / n;
+                    l += improvedNoise3.noise(r, s, t, u, j * u) / n;
                 }
             }
 
             n /= 2.0;
         }
 
-        return Mth.clampedLerp(h / 512.0, l / 512.0, (m / 10.0 + 1.0) / 2.0);
+        return Mth.clampedLerp(h / 512.0, l / 512.0, p);
     }
 }
 

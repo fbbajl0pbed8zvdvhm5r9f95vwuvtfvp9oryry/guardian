@@ -94,6 +94,8 @@ public class Gui extends GuiComponent {
     private static final int LINE_HEIGHT = 10;
     private static final String SPACER = ": ";
     private static final float PORTAL_OVERLAY_ALPHA_MIN = 0.2F;
+    private static final int HEART_SIZE = 9;
+    private static final int HEART_SEPARATION = 8;
     private final Random random = new Random();
     private final Minecraft minecraft;
     private final ItemRenderer itemRenderer;
@@ -766,129 +768,65 @@ public class Gui extends GuiComponent {
             int m = this.screenWidth / 2 - 91;
             int n = this.screenWidth / 2 + 91;
             int o = this.screenHeight - 39;
-            float f = (float)player.getAttributeValue(Attributes.MAX_HEALTH);
+            float f = Math.max((float)player.getAttributeValue(Attributes.MAX_HEALTH), Math.max(j, i));
             int p = Mth.ceil(player.getAbsorptionAmount());
             int q = Mth.ceil((f + p) / 2.0F / 10.0F);
             int r = Math.max(10 - (q - 2), 3);
             int s = o - (q - 1) * r - 10;
             int t = o - 10;
-            int u = p;
-            int v = player.getArmorValue();
-            int w = -1;
+            int u = player.getArmorValue();
+            int v = -1;
             if (player.hasEffect(MobEffects.REGENERATION)) {
-                w = this.tickCount % Mth.ceil(f + 5.0F);
+                v = this.tickCount % Mth.ceil(f + 5.0F);
             }
 
             this.minecraft.getProfiler().push("armor");
 
-            for (int x = 0; x < 10; x++) {
-                if (v > 0) {
-                    int y = m + x * 8;
-                    if (x * 2 + 1 < v) {
-                        this.blit(poseStack, y, s, 34, 9, 9, 9);
+            for (int w = 0; w < 10; w++) {
+                if (u > 0) {
+                    int x = m + w * 8;
+                    if (w * 2 + 1 < u) {
+                        this.blit(poseStack, x, s, 34, 9, 9, 9);
                     }
 
-                    if (x * 2 + 1 == v) {
-                        this.blit(poseStack, y, s, 25, 9, 9, 9);
+                    if (w * 2 + 1 == u) {
+                        this.blit(poseStack, x, s, 25, 9, 9, 9);
                     }
 
-                    if (x * 2 + 1 > v) {
-                        this.blit(poseStack, y, s, 16, 9, 9, 9);
+                    if (w * 2 + 1 > u) {
+                        this.blit(poseStack, x, s, 16, 9, 9, 9);
                     }
                 }
             }
 
             this.minecraft.getProfiler().popPush("health");
-
-            for (int z = Mth.ceil((f + p) / 2.0F) - 1; z >= 0; z--) {
-                int ab = 16;
-                if (u <= 0) {
-                    if (player.hasEffect(MobEffects.POISON)) {
-                        ab += 36;
-                    } else if (player.hasEffect(MobEffects.WITHER)) {
-                        ab += 72;
-                    } else if (player.isFullyFrozen()) {
-                        ab += 126;
-                    }
-                }
-
-                int bb = 0;
-                if (bl) {
-                    bb = 1;
-                }
-
-                int cb = Mth.ceil((z + 1) / 10.0F) - 1;
-                int db = m + z % 10 * 8;
-                int eb = o - cb * r;
-                if (i <= 4) {
-                    eb += this.random.nextInt(2);
-                }
-
-                if (u <= 0 && z == w) {
-                    eb -= 2;
-                }
-
-                int fb = 0;
-                if (player.level.getLevelData().isHardcore()) {
-                    fb = 5;
-                }
-
-                this.blit(poseStack, db, eb, 16 + bb * 9, 9 * fb, 9, 9);
-                if (bl) {
-                    if (z * 2 + 1 < j) {
-                        this.blit(poseStack, db, eb, ab + 54, 9 * fb, 9, 9);
-                    }
-
-                    if (z * 2 + 1 == j) {
-                        this.blit(poseStack, db, eb, ab + 63, 9 * fb, 9, 9);
-                    }
-                }
-
-                if (u > 0) {
-                    if (u == p && p % 2 == 1) {
-                        this.blit(poseStack, db, eb, ab + 153, 9 * fb, 9, 9);
-                        u--;
-                    } else {
-                        this.blit(poseStack, db, eb, ab + 144, 9 * fb, 9, 9);
-                        u -= 2;
-                    }
-                } else {
-                    if (z * 2 + 1 < i) {
-                        this.blit(poseStack, db, eb, ab + 36, 9 * fb, 9, 9);
-                    }
-
-                    if (z * 2 + 1 == i) {
-                        this.blit(poseStack, db, eb, ab + 45, 9 * fb, 9, 9);
-                    }
-                }
-            }
-
+            this.renderHearts(poseStack, player, m, o, r, v, f, i, j, p, bl);
             LivingEntity livingEntity = this.getPlayerVehicleWithHealth();
-            int gb = this.getVehicleMaxHearts(livingEntity);
-            if (gb == 0) {
+            int y = this.getVehicleMaxHearts(livingEntity);
+            if (y == 0) {
                 this.minecraft.getProfiler().popPush("food");
 
-                for (int hb = 0; hb < 10; hb++) {
-                    int ib = o;
-                    int jb = 16;
-                    int kb = 0;
+                for (int z = 0; z < 10; z++) {
+                    int ab = o;
+                    int bb = 16;
+                    int cb = 0;
                     if (player.hasEffect(MobEffects.HUNGER)) {
-                        jb += 36;
-                        kb = 13;
+                        bb += 36;
+                        cb = 13;
                     }
 
                     if (player.getFoodData().getSaturationLevel() <= 0.0F && this.tickCount % (k * 3 + 1) == 0) {
-                        ib += this.random.nextInt(3) - 1;
+                        ab += this.random.nextInt(3) - 1;
                     }
 
-                    int lb = n - hb * 8 - 9;
-                    this.blit(poseStack, lb, ib, 16 + kb * 9, 27, 9, 9);
-                    if (hb * 2 + 1 < k) {
-                        this.blit(poseStack, lb, ib, jb + 36, 27, 9, 9);
+                    int db = n - z * 8 - 9;
+                    this.blit(poseStack, db, ab, 16 + cb * 9, 27, 9, 9);
+                    if (z * 2 + 1 < k) {
+                        this.blit(poseStack, db, ab, bb + 36, 27, 9, 9);
                     }
 
-                    if (hb * 2 + 1 == k) {
-                        this.blit(poseStack, lb, ib, jb + 45, 27, 9, 9);
+                    if (z * 2 + 1 == k) {
+                        this.blit(poseStack, db, ab, bb + 45, 27, 9, 9);
                     }
                 }
 
@@ -896,25 +834,72 @@ public class Gui extends GuiComponent {
             }
 
             this.minecraft.getProfiler().popPush("air");
-            int mb = player.getMaxAirSupply();
-            int nb = Math.min(player.getAirSupply(), mb);
-            if (player.isEyeInFluid(FluidTags.WATER) || nb < mb) {
-                int ob = this.getVisibleVehicleHeartRows(gb) - 1;
-                t -= ob * 10;
-                int pb = Mth.ceil((nb - 2) * 10.0 / mb);
-                int qb = Mth.ceil(nb * 10.0 / mb) - pb;
+            int eb = player.getMaxAirSupply();
+            int fb = Math.min(player.getAirSupply(), eb);
+            if (player.isEyeInFluid(FluidTags.WATER) || fb < eb) {
+                int gb = this.getVisibleVehicleHeartRows(y) - 1;
+                t -= gb * 10;
+                int hb = Mth.ceil((fb - 2) * 10.0 / eb);
+                int ib = Mth.ceil(fb * 10.0 / eb) - hb;
 
-                for (int rb = 0; rb < pb + qb; rb++) {
-                    if (rb < pb) {
-                        this.blit(poseStack, n - rb * 8 - 9, t, 16, 18, 9, 9);
+                for (int jb = 0; jb < hb + ib; jb++) {
+                    if (jb < hb) {
+                        this.blit(poseStack, n - jb * 8 - 9, t, 16, 18, 9, 9);
                     } else {
-                        this.blit(poseStack, n - rb * 8 - 9, t, 25, 18, 9, 9);
+                        this.blit(poseStack, n - jb * 8 - 9, t, 25, 18, 9, 9);
                     }
                 }
             }
 
             this.minecraft.getProfiler().pop();
         }
+    }
+
+    private void renderHearts(PoseStack poseStack, Player player, int i, int j, int k, int l, float f, int m, int n, int o, boolean bl) {
+        Gui.HeartType heartType = Gui.HeartType.forPlayer(player);
+        int p = 9 * (player.level.getLevelData().isHardcore() ? 5 : 0);
+        int q = Mth.ceil(f / 2.0);
+        int r = Mth.ceil(o / 2.0);
+        int s = q * 2;
+
+        for (int t = q + r - 1; t >= 0; t--) {
+            int u = t / 10;
+            int v = t % 10;
+            int w = i + v * 8;
+            int x = j - u * k;
+            if (m + o <= 4) {
+                x += this.random.nextInt(2);
+            }
+
+            if (t < q && t == l) {
+                x -= 2;
+            }
+
+            this.renderHeart(poseStack, Gui.HeartType.CONTAINER, w, x, p, bl, false);
+            int y = t * 2;
+            boolean bl2 = t >= q;
+            if (bl2) {
+                int z = y - s;
+                if (z < o) {
+                    boolean bl3 = z + 1 == o;
+                    this.renderHeart(poseStack, heartType == Gui.HeartType.WITHERED ? heartType : Gui.HeartType.ABSORBING, w, x, p, false, bl3);
+                }
+            }
+
+            if (bl && y < n) {
+                boolean bl4 = y + 1 == n;
+                this.renderHeart(poseStack, heartType, w, x, p, true, bl4);
+            }
+
+            if (y < m) {
+                boolean bl5 = y + 1 == m;
+                this.renderHeart(poseStack, heartType, w, x, p, false, bl5);
+            }
+        }
+    }
+
+    private void renderHeart(PoseStack poseStack, Gui.HeartType heartType, int i, int j, int k, boolean bl, boolean bl2) {
+        this.blit(poseStack, i, j, heartType.getX(bl2, bl), k, 9, 9);
     }
 
     private void renderVehicleHealth(PoseStack poseStack) {
@@ -1258,6 +1243,52 @@ public class Gui extends GuiComponent {
 
     public void clearCache() {
         this.debugScreen.clearChunkCache();
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum HeartType {
+        CONTAINER(0, false),
+        NORMAL(2, true),
+        POISIONED(4, true),
+        WITHERED(6, true),
+        ABSORBING(8, false),
+        FROZEN(9, false);
+
+        private final int index;
+        private final boolean canBlink;
+
+        HeartType(int i, boolean bl) {
+            this.index = i;
+            this.canBlink = bl;
+        }
+
+        public int getX(boolean bl, boolean bl2) {
+            int i;
+            if (this == CONTAINER) {
+                i = bl2 ? 1 : 0;
+            } else {
+                int j = bl ? 1 : 0;
+                int k = this.canBlink && bl2 ? 2 : 0;
+                i = j + k;
+            }
+
+            return 16 + (this.index * 2 + i) * 9;
+        }
+
+        static Gui.HeartType forPlayer(Player player) {
+            Gui.HeartType heartType;
+            if (player.hasEffect(MobEffects.POISON)) {
+                heartType = POISIONED;
+            } else if (player.hasEffect(MobEffects.WITHER)) {
+                heartType = WITHERED;
+            } else if (player.isFullyFrozen()) {
+                heartType = FROZEN;
+            } else {
+                heartType = NORMAL;
+            }
+
+            return heartType;
+        }
     }
 }
 

@@ -62,12 +62,14 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         if (isCharged(itemStack)) {
+            if (player.getOffhandItem().is(Items.CROSSBOW) && !player.getMainHandItem().isEmpty()) {
+                return InteractionResultHolder.fail(itemStack);
+            }
+
             performShooting(level, player, interactionHand, itemStack, getShootingPower(itemStack), 1.0F);
             setCharged(itemStack, false);
             return InteractionResultHolder.consume(itemStack);
-        }
-
-        if (!player.getProjectile(itemStack).isEmpty()) {
+        } else if (!player.getProjectile(itemStack).isEmpty()) {
             if (!isCharged(itemStack)) {
                 this.startSoundPlayed = false;
                 this.midLoadSoundPlayed = false;
