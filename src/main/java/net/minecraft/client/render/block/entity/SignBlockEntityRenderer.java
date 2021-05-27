@@ -20,6 +20,7 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
@@ -29,8 +30,12 @@ import net.minecraft.client.render.entity.model.EntityModelLoader;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.Entity;
 import net.minecraft.text.OrderedText;
+import net.minecraft.util.DyeColor;
 import net.minecraft.util.SignType;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3f;
 
 @Environment(EnvType.CLIENT)
@@ -38,6 +43,8 @@ public class SignBlockEntityRenderer implements BlockEntityRenderer<SignBlockEnt
     public static final int field_32828 = 90;
     private static final int field_32829 = 10;
     private static final String field_32830 = "stick";
+    private static final int field_33962 = -988212;
+    private static final int field_33963 = MathHelper.square(16);
     private final Map<SignType, SignBlockEntityRenderer.SignModel> typeToModel;
     private final TextRenderer textRenderer;
 
@@ -80,26 +87,60 @@ public class SignBlockEntityRenderer implements BlockEntityRenderer<SignBlockEnt
         float l = 0.010416667F;
         matrixStack.translate(0.0, 0.33333334F, 0.046666667F);
         matrixStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
-        int m = signBlockEntity.getTextColor().getSignColor();
-        double d = 0.4;
-        int n = (int)(NativeImage.getRed(m) * 0.4);
-        int o = (int)(NativeImage.getGreen(m) * 0.4);
-        int p = (int)(NativeImage.getBlue(m) * 0.4);
-        int q = NativeImage.getAbgrColor(0, p, o, n);
-        int r = 20;
+        int m = method_37311(signBlockEntity);
+        int n = 20;
         OrderedText[] orderedTexts = signBlockEntity.updateSign(MinecraftClient.getInstance().shouldFilterText(), text -> {
             List<OrderedText> list = this.textRenderer.wrapLines(text, 90);
             return list.isEmpty() ? OrderedText.EMPTY : list.get(0);
         });
+        int o;
+        boolean bl;
+        int p;
+        if (signBlockEntity.isGlowingText()) {
+            o = signBlockEntity.getTextColor().getSignColor();
+            bl = method_37312(signBlockEntity, o);
+            p = 15728880;
+        } else {
+            o = m;
+            bl = false;
+            p = i;
+        }
 
         for (int s = 0; s < 4; s++) {
             OrderedText orderedText = orderedTexts[s];
             float t = -this.textRenderer.getWidth(orderedText) / 2;
-            int u = signBlockEntity.isGlowingText() ? 15728880 : i;
-            this.textRenderer.draw(orderedText, t, s * 10 - 20, q, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, u);
+            if (bl) {
+                this.textRenderer.method_37296(orderedText, t, s * 10 - 20, o, m, matrixStack.peek().getModel(), vertexConsumerProvider, p);
+            } else {
+                this.textRenderer.draw(orderedText, t, s * 10 - 20, o, false, matrixStack.peek().getModel(), vertexConsumerProvider, false, 0, p);
+            }
         }
 
         matrixStack.pop();
+    }
+
+    private static boolean method_37312(SignBlockEntity signBlockEntity, int i) {
+        if (i == DyeColor.BLACK.getSignColor()) {
+            return true;
+        }
+
+        MinecraftClient minecraftClient = MinecraftClient.getInstance();
+        ClientPlayerEntity clientPlayerEntity = minecraftClient.player;
+        if (clientPlayerEntity != null && minecraftClient.options.getPerspective().isFirstPerson() && clientPlayerEntity.isUsingSpyglass()) {
+            return true;
+        }
+
+        Entity entity = minecraftClient.getCameraEntity();
+        return entity != null && entity.squaredDistanceTo(Vec3d.ofCenter(signBlockEntity.getPos())) < field_33963;
+    }
+
+    private static int method_37311(SignBlockEntity signBlockEntity) {
+        int i = signBlockEntity.getTextColor().getSignColor();
+        double d = 0.4;
+        int j = (int)(NativeImage.getRed(i) * 0.4);
+        int k = (int)(NativeImage.getGreen(i) * 0.4);
+        int l = (int)(NativeImage.getBlue(i) * 0.4);
+        return i == DyeColor.BLACK.getSignColor() && signBlockEntity.isGlowingText() ? -988212 : NativeImage.getAbgrColor(0, l, k, j);
     }
 
     public static SignType getSignType(Block block) {

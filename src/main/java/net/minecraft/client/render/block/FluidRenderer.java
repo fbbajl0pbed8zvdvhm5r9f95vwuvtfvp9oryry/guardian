@@ -188,54 +188,56 @@ public class FluidRenderer {
             bl8 = true;
         }
 
-        for (int fc = 0; fc < 4; fc++) {
-            float gc;
+        int fc = this.getLight(world, pos);
+
+        for (int gc = 0; gc < 4; gc++) {
             float hc;
-            double ic;
-            double kc;
+            float ic;
             double jc;
             double lc;
+            double kc;
+            double mc;
             Direction direction;
             boolean bl9;
-            if (fc == 0) {
-                gc = n;
-                hc = q;
-                ic = d;
-                jc = d + 1.0;
-                kc = r + 0.001F;
+            if (gc == 0) {
+                hc = n;
+                ic = q;
+                jc = d;
+                kc = d + 1.0;
                 lc = r + 0.001F;
+                mc = r + 0.001F;
                 direction = Direction.NORTH;
                 bl9 = bl4;
-            } else if (fc == 1) {
-                gc = p;
-                hc = o;
-                ic = d + 1.0;
-                jc = d;
-                kc = r + 1.0 - 0.001F;
+            } else if (gc == 1) {
+                hc = p;
+                ic = o;
+                jc = d + 1.0;
+                kc = d;
                 lc = r + 1.0 - 0.001F;
+                mc = r + 1.0 - 0.001F;
                 direction = Direction.SOUTH;
                 bl9 = bl5;
-            } else if (fc == 2) {
-                gc = o;
-                hc = n;
-                ic = d + 0.001F;
+            } else if (gc == 2) {
+                hc = o;
+                ic = n;
                 jc = d + 0.001F;
-                kc = r + 1.0;
-                lc = r;
+                kc = d + 0.001F;
+                lc = r + 1.0;
+                mc = r;
                 direction = Direction.WEST;
                 bl9 = bl6;
             } else {
-                gc = q;
-                hc = p;
-                ic = d + 1.0 - 0.001F;
+                hc = q;
+                ic = p;
                 jc = d + 1.0 - 0.001F;
-                kc = r;
-                lc = r + 1.0;
+                kc = d + 1.0 - 0.001F;
+                lc = r;
+                mc = r + 1.0;
                 direction = Direction.EAST;
                 bl9 = bl7;
             }
 
-            if (bl9 && !isSideCovered(world, pos, direction, Math.max(gc, hc))) {
+            if (bl9 && !isSideCovered(world, pos, direction, Math.max(hc, ic))) {
                 bl8 = true;
                 BlockPos blockPos = pos.offset(direction);
                 Sprite sprite3 = sprites[1];
@@ -246,25 +248,24 @@ public class FluidRenderer {
                     }
                 }
 
-                float ed = sprite3.getFrameU(0.0);
-                float fd = sprite3.getFrameU(8.0);
-                float gd = sprite3.getFrameV((1.0F - gc) * 16.0F * 0.5F);
+                float fd = sprite3.getFrameU(0.0);
+                float gd = sprite3.getFrameU(8.0);
                 float hd = sprite3.getFrameV((1.0F - hc) * 16.0F * 0.5F);
-                float id = sprite3.getFrameV(8.0);
-                int jd = this.getLight(world, blockPos);
-                float kd = fc < 2 ? l : m;
+                float id = sprite3.getFrameV((1.0F - ic) * 16.0F * 0.5F);
+                float jd = sprite3.getFrameV(8.0);
+                float kd = gc < 2 ? l : m;
                 float ld = k * kd * f;
                 float md = k * kd * g;
                 float nd = k * kd * h;
-                this.vertex(vertexConsumer, ic, e + gc, kc, ld, md, nd, ed, gd, jd);
-                this.vertex(vertexConsumer, jc, e + hc, lc, ld, md, nd, fd, hd, jd);
-                this.vertex(vertexConsumer, jc, e + t, lc, ld, md, nd, fd, id, jd);
-                this.vertex(vertexConsumer, ic, e + t, kc, ld, md, nd, ed, id, jd);
+                this.vertex(vertexConsumer, jc, e + hc, lc, ld, md, nd, fd, hd, fc);
+                this.vertex(vertexConsumer, kc, e + ic, mc, ld, md, nd, gd, id, fc);
+                this.vertex(vertexConsumer, kc, e + t, mc, ld, md, nd, gd, jd, fc);
+                this.vertex(vertexConsumer, jc, e + t, lc, ld, md, nd, fd, jd, fc);
                 if (sprite3 != this.waterOverlaySprite) {
-                    this.vertex(vertexConsumer, ic, e + t, kc, ld, md, nd, ed, id, jd);
-                    this.vertex(vertexConsumer, jc, e + t, lc, ld, md, nd, fd, id, jd);
-                    this.vertex(vertexConsumer, jc, e + hc, lc, ld, md, nd, fd, hd, jd);
-                    this.vertex(vertexConsumer, ic, e + gc, kc, ld, md, nd, ed, gd, jd);
+                    this.vertex(vertexConsumer, jc, e + t, lc, ld, md, nd, fd, jd, fc);
+                    this.vertex(vertexConsumer, kc, e + t, mc, ld, md, nd, gd, jd, fc);
+                    this.vertex(vertexConsumer, kc, e + ic, mc, ld, md, nd, gd, id, fc);
+                    this.vertex(vertexConsumer, jc, e + hc, lc, ld, md, nd, fd, hd, fc);
                 }
             }
         }

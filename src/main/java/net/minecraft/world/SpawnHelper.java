@@ -191,14 +191,11 @@ public final class SpawnHelper {
     private static boolean isAcceptableSpawnPosition(ServerWorld world, Chunk chunk, BlockPos.Mutable pos, double squaredDistance) {
         if (squaredDistance <= 576.0) {
             return false;
+        } else {
+            return world.getSpawnPos().isWithinDistance(new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5), 24.0)
+                ? false
+                : Objects.equals(new ChunkPos(pos), chunk.getPos()) || world.method_37118(pos);
         }
-
-        if (world.getSpawnPos().isWithinDistance(new Vec3d(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5), 24.0)) {
-            return false;
-        }
-
-        ChunkPos chunkPos = new ChunkPos(pos);
-        return Objects.equals(chunkPos, chunk.getPos()) || world.getChunkManager().shouldTickChunk(chunkPos);
     }
 
     private static boolean canSpawn(

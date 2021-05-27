@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_6396;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.resource.ResourcePackManager;
@@ -25,7 +26,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.UserCache;
 import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.util.snooper.Snooper;
@@ -159,12 +159,12 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public void populateCrashReport(CrashReportSection section) {
-        super.populateCrashReport(section);
-        section.add("Type", "Integrated Server (map_client.txt)");
-        section.add(
+    public class_6396 populateCrashReport(class_6396 lvt1) {
+        lvt1.method_37122("Type", "Integrated Server (map_client.txt)");
+        lvt1.method_37123(
             "Is Modded", () -> this.getModdedStatusMessage().orElse("Probably not. Jar signature remains and both client + server brands are untouched.")
         );
+        return lvt1;
     }
 
     @Override

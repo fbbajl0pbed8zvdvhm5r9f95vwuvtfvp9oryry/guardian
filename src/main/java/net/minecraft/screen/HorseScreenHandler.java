@@ -27,7 +27,7 @@ public class HorseScreenHandler extends ScreenHandler {
             }
 
             @Override
-            public boolean doDrawHoveringEffect() {
+            public boolean isEnabled() {
                 return entity.canBeSaddled();
             }
         });
@@ -38,7 +38,7 @@ public class HorseScreenHandler extends ScreenHandler {
             }
 
             @Override
-            public boolean doDrawHoveringEffect() {
+            public boolean isEnabled() {
                 return entity.hasArmorSlot();
             }
 
@@ -129,9 +129,9 @@ public class HorseScreenHandler extends ScreenHandler {
     }
 
     @Override
-    public void close(PlayerEntity player) {
-        super.close(player);
-        this.inventory.onClose(player);
+    public void close(PlayerEntity playerEntity) {
+        super.close(playerEntity);
+        this.inventory.onClose(playerEntity);
     }
 }
 

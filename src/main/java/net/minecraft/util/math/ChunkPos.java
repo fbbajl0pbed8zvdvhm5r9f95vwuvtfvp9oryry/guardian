@@ -41,6 +41,10 @@ public class ChunkPos {
         return chunkX & 4294967295L | (chunkZ & 4294967295L) << 32;
     }
 
+    public static long method_37232(BlockPos blockPos) {
+        return toLong(ChunkSectionPos.getSectionCoord(blockPos.getX()), ChunkSectionPos.getSectionCoord(blockPos.getZ()));
+    }
+
     public static int getPackedX(long pos) {
         return (int)(pos & 4294967295L);
     }

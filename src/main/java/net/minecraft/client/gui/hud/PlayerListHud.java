@@ -29,24 +29,35 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
 
+/**
+ * Responsible for rendering the player list while the {@linkplain
+ * net.minecraft.client.option.GameOptions#keyPlayerList player list
+ * key} is pressed.
+ * 
+ * <p>The current instance used by the client can be obtained by {@code
+ * MinecraftClient.getInstance().inGameHud.getPlayerListHud()}.
+ */
 @Environment(EnvType.CLIENT)
 public class PlayerListHud extends DrawableHelper {
     private static final Ordering<PlayerListEntry> ENTRY_ORDERING = Ordering.from(new PlayerListHud.EntryOrderComparator());
-    public static final int field_32205 = 20;
-    public static final int field_32206 = 16;
-    public static final int field_32207 = 25;
-    public static final int field_32208 = 52;
-    public static final int field_32209 = 61;
-    public static final int field_32210 = 160;
-    public static final int field_32211 = 169;
-    public static final int field_32212 = 70;
-    public static final int field_32213 = 79;
+    public static final int MAX_ROWS = 20;
+    public static final int HEART_OUTLINE_U = 16;
+    public static final int BLINKING_HEART_OUTLINE_U = 25;
+    public static final int HEART_U = 52;
+    public static final int HALF_HEART_U = 61;
+    public static final int GOLDEN_HEART_U = 160;
+    public static final int HALF_GOLDEN_HEART_U = 169;
+    public static final int BLINKING_HEART_U = 70;
+    public static final int BLINKING_HALF_HEART_U = 79;
     private final MinecraftClient client;
     private final InGameHud inGameHud;
     @Nullable
     private Text footer;
     @Nullable
     private Text header;
+    /**
+     * The time, in milliseconds, when this HUD was last set to visible.
+     */
     private long showTime;
     private boolean visible;
 
@@ -55,6 +66,9 @@ public class PlayerListHud extends DrawableHelper {
         this.inGameHud = inGameHud;
     }
 
+    /**
+     * {@return the player name rendered by this HUD}
+     */
     public Text getPlayerName(PlayerListEntry entry) {
         return entry.getDisplayName() != null
             ? this.applyGameModeFormatting(entry, entry.getDisplayName().shallowCopy())
@@ -69,7 +83,7 @@ public class PlayerListHud extends DrawableHelper {
         return entry.getGameMode() == GameMode.SPECTATOR ? name.formatted(Formatting.ITALIC) : name;
     }
 
-    public void tick(boolean visible) {
+    public void setVisible(boolean visible) {
         if (visible && !this.visible) {
             this.showTime = Util.getMeasuringTimeMs();
         }
@@ -77,90 +91,90 @@ public class PlayerListHud extends DrawableHelper {
         this.visible = visible;
     }
 
-    public void render(MatrixStack matrices, int i, Scoreboard scoreboard, @Nullable ScoreboardObjective objective) {
+    public void render(MatrixStack matrices, int scaledWindowWidth, Scoreboard scoreboard, @Nullable ScoreboardObjective objective) {
         ClientPlayNetworkHandler clientPlayNetworkHandler = this.client.player.networkHandler;
         List<PlayerListEntry> list = ENTRY_ORDERING.sortedCopy(clientPlayNetworkHandler.getPlayerList());
+        int i = 0;
         int j = 0;
-        int k = 0;
 
         for (PlayerListEntry playerListEntry : list) {
-            int l = this.client.textRenderer.getWidth(this.getPlayerName(playerListEntry));
-            j = Math.max(j, l);
+            int k = this.client.textRenderer.getWidth(this.getPlayerName(playerListEntry));
+            i = Math.max(i, k);
             if (objective != null && objective.getRenderType() != ScoreboardCriterion.RenderType.HEARTS) {
-                l = this.client.textRenderer.getWidth(" " + scoreboard.getPlayerScore(playerListEntry.getProfile().getName(), objective).getScore());
-                k = Math.max(k, l);
+                k = this.client.textRenderer.getWidth(" " + scoreboard.getPlayerScore(playerListEntry.getProfile().getName(), objective).getScore());
+                j = Math.max(j, k);
             }
         }
 
         list = list.subList(0, Math.min(list.size(), 80));
-        int m = list.size();
-        int n = m;
+        int l = list.size();
+        int m = l;
 
-        int o;
-        for (o = 1; n > 20; n = (m + o - 1) / o) {
-            o++;
+        int n;
+        for (n = 1; m > 20; m = (l + n - 1) / n) {
+            n++;
         }
 
         boolean bl = this.client.isInSingleplayer() || this.client.getNetworkHandler().getConnection().isEncrypted();
-        int p;
+        int o;
         if (objective != null) {
             if (objective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
-                p = 90;
+                o = 90;
             } else {
-                p = k;
+                o = j;
             }
         } else {
-            p = 0;
+            o = 0;
         }
 
-        int s = Math.min(o * ((bl ? 9 : 0) + j + p + 13), i - 50) / o;
-        int t = i / 2 - (s * o + (o - 1) * 5) / 2;
-        int u = 10;
-        int v = s * o + (o - 1) * 5;
+        int r = Math.min(n * ((bl ? 9 : 0) + i + o + 13), scaledWindowWidth - 50) / n;
+        int s = scaledWindowWidth / 2 - (r * n + (n - 1) * 5) / 2;
+        int t = 10;
+        int u = r * n + (n - 1) * 5;
         List<OrderedText> list2 = null;
         if (this.header != null) {
-            list2 = this.client.textRenderer.wrapLines(this.header, i - 50);
+            list2 = this.client.textRenderer.wrapLines(this.header, scaledWindowWidth - 50);
 
             for (OrderedText orderedText : list2) {
-                v = Math.max(v, this.client.textRenderer.getWidth(orderedText));
+                u = Math.max(u, this.client.textRenderer.getWidth(orderedText));
             }
         }
 
         List<OrderedText> list3 = null;
         if (this.footer != null) {
-            list3 = this.client.textRenderer.wrapLines(this.footer, i - 50);
+            list3 = this.client.textRenderer.wrapLines(this.footer, scaledWindowWidth - 50);
 
             for (OrderedText orderedText2 : list3) {
-                v = Math.max(v, this.client.textRenderer.getWidth(orderedText2));
+                u = Math.max(u, this.client.textRenderer.getWidth(orderedText2));
             }
         }
 
         if (list2 != null) {
-            fill(matrices, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list2.size() * 9, Integer.MIN_VALUE);
+            fill(matrices, scaledWindowWidth / 2 - u / 2 - 1, t - 1, scaledWindowWidth / 2 + u / 2 + 1, t + list2.size() * 9, Integer.MIN_VALUE);
 
             for (OrderedText orderedText3 : list2) {
-                int w = this.client.textRenderer.getWidth(orderedText3);
-                this.client.textRenderer.drawWithShadow(matrices, orderedText3, i / 2 - w / 2, u, -1);
-                u += 9;
+                int v = this.client.textRenderer.getWidth(orderedText3);
+                this.client.textRenderer.drawWithShadow(matrices, orderedText3, scaledWindowWidth / 2 - v / 2, t, -1);
+                t += 9;
             }
 
-            u++;
+            t++;
         }
 
-        fill(matrices, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + n * 9, Integer.MIN_VALUE);
-        int x = this.client.options.getTextBackgroundColor(553648127);
+        fill(matrices, scaledWindowWidth / 2 - u / 2 - 1, t - 1, scaledWindowWidth / 2 + u / 2 + 1, t + m * 9, Integer.MIN_VALUE);
+        int w = this.client.options.getTextBackgroundColor(553648127);
 
-        for (int y = 0; y < m; y++) {
-            int z = y / n;
-            int ab = y % n;
-            int bb = t + z * s + z * 5;
-            int cb = u + ab * 9;
-            fill(matrices, bb, cb, bb + s, cb + 8, x);
+        for (int x = 0; x < l; x++) {
+            int y = x / m;
+            int z = x % m;
+            int ab = s + y * r + y * 5;
+            int bb = t + z * 9;
+            fill(matrices, ab, bb, ab + r, bb + 8, w);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            if (y < list.size()) {
-                PlayerListEntry playerListEntry2 = list.get(y);
+            if (x < list.size()) {
+                PlayerListEntry playerListEntry2 = list.get(x);
                 GameProfile gameProfile = playerListEntry2.getProfile();
                 if (bl) {
                     PlayerEntity playerEntity = this.client.world.getPlayerByUuid(gameProfile.getId());
@@ -168,138 +182,140 @@ public class PlayerListHud extends DrawableHelper {
                         && playerEntity.isPartVisible(PlayerModelPart.CAPE)
                         && ("Dinnerbone".equals(gameProfile.getName()) || "Grumm".equals(gameProfile.getName()));
                     RenderSystem.setShaderTexture(0, playerListEntry2.getSkinTexture());
-                    int db = 8 + (bl2 ? 8 : 0);
-                    int eb = 8 * (bl2 ? -1 : 1);
-                    DrawableHelper.drawTexture(matrices, bb, cb, 8, 8, 8.0F, db, 8, eb, 64, 64);
+                    int cb = 8 + (bl2 ? 8 : 0);
+                    int db = 8 * (bl2 ? -1 : 1);
+                    DrawableHelper.drawTexture(matrices, ab, bb, 8, 8, 8.0F, cb, 8, db, 64, 64);
                     if (playerEntity != null && playerEntity.isPartVisible(PlayerModelPart.HAT)) {
-                        int fb = 8 + (bl2 ? 8 : 0);
-                        int gb = 8 * (bl2 ? -1 : 1);
-                        DrawableHelper.drawTexture(matrices, bb, cb, 8, 8, 40.0F, fb, 8, gb, 64, 64);
+                        int eb = 8 + (bl2 ? 8 : 0);
+                        int fb = 8 * (bl2 ? -1 : 1);
+                        DrawableHelper.drawTexture(matrices, ab, bb, 8, 8, 40.0F, eb, 8, fb, 64, 64);
                     }
 
-                    bb += 9;
+                    ab += 9;
                 }
 
                 this.client
                     .textRenderer
                     .drawWithShadow(
-                        matrices, this.getPlayerName(playerListEntry2), bb, cb, playerListEntry2.getGameMode() == GameMode.SPECTATOR ? -1862270977 : -1
+                        matrices, this.getPlayerName(playerListEntry2), ab, bb, playerListEntry2.getGameMode() == GameMode.SPECTATOR ? -1862270977 : -1
                     );
                 if (objective != null && playerListEntry2.getGameMode() != GameMode.SPECTATOR) {
-                    int hb = bb + j + 1;
-                    int ib = hb + p;
-                    if (ib - hb > 5) {
-                        this.renderScoreboardObjective(objective, cb, gameProfile.getName(), hb, ib, playerListEntry2, matrices);
+                    int gb = ab + i + 1;
+                    int hb = gb + o;
+                    if (hb - gb > 5) {
+                        this.renderScoreboardObjective(objective, bb, gameProfile.getName(), gb, hb, playerListEntry2, matrices);
                     }
                 }
 
-                this.renderLatencyIcon(matrices, s, bb - (bl ? 9 : 0), cb, playerListEntry2);
+                this.renderLatencyIcon(matrices, r, ab - (bl ? 9 : 0), bb, playerListEntry2);
             }
         }
 
         if (list3 != null) {
-            u += n * 9 + 1;
-            fill(matrices, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * 9, Integer.MIN_VALUE);
+            t += m * 9 + 1;
+            fill(matrices, scaledWindowWidth / 2 - u / 2 - 1, t - 1, scaledWindowWidth / 2 + u / 2 + 1, t + list3.size() * 9, Integer.MIN_VALUE);
 
             for (OrderedText orderedText4 : list3) {
-                int jb = this.client.textRenderer.getWidth(orderedText4);
-                this.client.textRenderer.drawWithShadow(matrices, orderedText4, i / 2 - jb / 2, u, -1);
-                u += 9;
+                int ib = this.client.textRenderer.getWidth(orderedText4);
+                this.client.textRenderer.drawWithShadow(matrices, orderedText4, scaledWindowWidth / 2 - ib / 2, t, -1);
+                t += 9;
             }
         }
     }
 
-    protected void renderLatencyIcon(MatrixStack matrices, int i, int j, int k, PlayerListEntry entry) {
+    protected void renderLatencyIcon(MatrixStack matrices, int width, int x, int y, PlayerListEntry entry) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, GUI_ICONS_TEXTURE);
-        int l = 0;
-        int m;
+        int i = 0;
+        int j;
         if (entry.getLatency() < 0) {
-            m = 5;
+            j = 5;
         } else if (entry.getLatency() < 150) {
-            m = 0;
+            j = 0;
         } else if (entry.getLatency() < 300) {
-            m = 1;
+            j = 1;
         } else if (entry.getLatency() < 600) {
-            m = 2;
+            j = 2;
         } else if (entry.getLatency() < 1000) {
-            m = 3;
+            j = 3;
         } else {
-            m = 4;
+            j = 4;
         }
 
         this.setZOffset(this.getZOffset() + 100);
-        this.drawTexture(matrices, j + i - 11, k, 0, 176 + m * 8, 10, 8);
+        this.drawTexture(matrices, x + width - 11, y, 0, 176 + j * 8, 10, 8);
         this.setZOffset(this.getZOffset() - 100);
     }
 
-    private void renderScoreboardObjective(ScoreboardObjective objective, int i, String player, int j, int k, PlayerListEntry entry, MatrixStack matrices) {
-        int l = objective.getScoreboard().getPlayerScore(player, objective).getScore();
+    private void renderScoreboardObjective(
+        ScoreboardObjective objective, int y, String player, int startX, int endX, PlayerListEntry entry, MatrixStack matrices
+    ) {
+        int i = objective.getScoreboard().getPlayerScore(player, objective).getScore();
         if (objective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
             RenderSystem.setShaderTexture(0, GUI_ICONS_TEXTURE);
-            long m = Util.getMeasuringTimeMs();
+            long l = Util.getMeasuringTimeMs();
             if (this.showTime == entry.getShowTime()) {
-                if (l < entry.getHealth()) {
-                    entry.method_2978(m);
-                    entry.method_2975(this.inGameHud.getTicks() + 20);
-                } else if (l > entry.getHealth()) {
-                    entry.method_2978(m);
-                    entry.method_2975(this.inGameHud.getTicks() + 10);
+                if (i < entry.getLastHealth()) {
+                    entry.setLastHealthTime(l);
+                    entry.setBlinkingHeartTime(this.inGameHud.getTicks() + 20);
+                } else if (i > entry.getLastHealth()) {
+                    entry.setLastHealthTime(l);
+                    entry.setBlinkingHeartTime(this.inGameHud.getTicks() + 10);
                 }
             }
 
-            if (m - entry.method_2974() > 1000L || this.showTime != entry.getShowTime()) {
-                entry.setHealth(l);
-                entry.method_2965(l);
-                entry.method_2978(m);
+            if (l - entry.getLastHealthTime() > 1000L || this.showTime != entry.getShowTime()) {
+                entry.setLastHealth(i);
+                entry.setHealth(i);
+                entry.setLastHealthTime(l);
             }
 
             entry.setShowTime(this.showTime);
-            entry.setHealth(l);
-            int n = MathHelper.ceil(Math.max(l, entry.method_2960()) / 2.0F);
-            int o = Math.max(MathHelper.ceil(l / 2), Math.max(MathHelper.ceil(entry.method_2960() / 2), 10));
-            boolean bl = entry.method_2961() > this.inGameHud.getTicks() && (entry.method_2961() - this.inGameHud.getTicks()) / 3L % 2L == 1L;
-            if (n > 0) {
-                int p = MathHelper.floor(Math.min((float)(k - j - 4) / o, 9.0F));
-                if (p > 3) {
-                    for (int q = n; q < o; q++) {
-                        this.drawTexture(matrices, j + q * p, i, bl ? 25 : 16, 0, 9, 9);
+            entry.setLastHealth(i);
+            int j = MathHelper.ceil(Math.max(i, entry.getHealth()) / 2.0F);
+            int k = Math.max(MathHelper.ceil(i / 2), Math.max(MathHelper.ceil(entry.getHealth() / 2), 10));
+            boolean bl = entry.getBlinkingHeartTime() > this.inGameHud.getTicks() && (entry.getBlinkingHeartTime() - this.inGameHud.getTicks()) / 3L % 2L == 1L;
+            if (j > 0) {
+                int m = MathHelper.floor(Math.min((float)(endX - startX - 4) / k, 9.0F));
+                if (m > 3) {
+                    for (int n = j; n < k; n++) {
+                        this.drawTexture(matrices, startX + n * m, y, bl ? 25 : 16, 0, 9, 9);
                     }
 
-                    for (int r = 0; r < n; r++) {
-                        this.drawTexture(matrices, j + r * p, i, bl ? 25 : 16, 0, 9, 9);
+                    for (int o = 0; o < j; o++) {
+                        this.drawTexture(matrices, startX + o * m, y, bl ? 25 : 16, 0, 9, 9);
                         if (bl) {
-                            if (r * 2 + 1 < entry.method_2960()) {
-                                this.drawTexture(matrices, j + r * p, i, 70, 0, 9, 9);
+                            if (o * 2 + 1 < entry.getHealth()) {
+                                this.drawTexture(matrices, startX + o * m, y, 70, 0, 9, 9);
                             }
 
-                            if (r * 2 + 1 == entry.method_2960()) {
-                                this.drawTexture(matrices, j + r * p, i, 79, 0, 9, 9);
+                            if (o * 2 + 1 == entry.getHealth()) {
+                                this.drawTexture(matrices, startX + o * m, y, 79, 0, 9, 9);
                             }
                         }
 
-                        if (r * 2 + 1 < l) {
-                            this.drawTexture(matrices, j + r * p, i, r >= 10 ? 160 : 52, 0, 9, 9);
+                        if (o * 2 + 1 < i) {
+                            this.drawTexture(matrices, startX + o * m, y, o >= 10 ? 160 : 52, 0, 9, 9);
                         }
 
-                        if (r * 2 + 1 == l) {
-                            this.drawTexture(matrices, j + r * p, i, r >= 10 ? 169 : 61, 0, 9, 9);
+                        if (o * 2 + 1 == i) {
+                            this.drawTexture(matrices, startX + o * m, y, o >= 10 ? 169 : 61, 0, 9, 9);
                         }
                     }
                 } else {
-                    float f = MathHelper.clamp(l / 20.0F, 0.0F, 1.0F);
-                    int s = (int)((1.0F - f) * 255.0F) << 16 | (int)(f * 255.0F) << 8;
-                    String string = l / 2.0F + "";
-                    if (k - this.client.textRenderer.getWidth(string + "hp") >= j) {
+                    float f = MathHelper.clamp(i / 20.0F, 0.0F, 1.0F);
+                    int p = (int)((1.0F - f) * 255.0F) << 16 | (int)(f * 255.0F) << 8;
+                    String string = i / 2.0F + "";
+                    if (endX - this.client.textRenderer.getWidth(string + "hp") >= startX) {
                         string = string + "hp";
                     }
 
-                    this.client.textRenderer.drawWithShadow(matrices, string, (k + j) / 2 - this.client.textRenderer.getWidth(string) / 2, i, s);
+                    this.client.textRenderer.drawWithShadow(matrices, string, (endX + startX) / 2 - this.client.textRenderer.getWidth(string) / 2, y, p);
                 }
             }
         } else {
-            String string2 = "" + Formatting.YELLOW + l;
-            this.client.textRenderer.drawWithShadow(matrices, string2, k - this.client.textRenderer.getWidth(string2), i, 16777215);
+            String string2 = "" + Formatting.YELLOW + i;
+            this.client.textRenderer.drawWithShadow(matrices, string2, endX - this.client.textRenderer.getWidth(string2), y, 16777215);
         }
     }
 

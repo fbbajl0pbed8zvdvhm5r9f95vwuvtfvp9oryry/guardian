@@ -82,14 +82,12 @@ public class ProjectileAttackGoal extends Goal {
                 return;
             }
 
-            float f = MathHelper.sqrt(d) / this.maxShootRange;
-            float g = f;
-            g = MathHelper.clamp(g, 0.1F, 1.0F);
+            float f = (float)Math.sqrt(d) / this.maxShootRange;
+            float g = MathHelper.clamp(f, 0.1F, 1.0F);
             this.owner.attack(this.target, g);
             this.updateCountdownTicks = MathHelper.floor(f * (this.maxIntervalTicks - this.minIntervalTicks) + this.minIntervalTicks);
         } else if (this.updateCountdownTicks < 0) {
-            float h = MathHelper.sqrt(d) / this.maxShootRange;
-            this.updateCountdownTicks = MathHelper.floor(h * (this.maxIntervalTicks - this.minIntervalTicks) + this.minIntervalTicks);
+            this.updateCountdownTicks = MathHelper.floor(MathHelper.lerp(Math.sqrt(d) / this.maxShootRange, this.minIntervalTicks, this.maxIntervalTicks));
         }
     }
 }

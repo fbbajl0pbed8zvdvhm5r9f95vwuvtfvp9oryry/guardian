@@ -1,5 +1,6 @@
 package net.minecraft.predicate.item;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -9,6 +10,8 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -32,7 +35,7 @@ public class ItemPredicate {
     @Nullable
     private final Tag<Item> tag;
     @Nullable
-    private final Item item;
+    private final Set<Item> item;
     private final NumberRange.IntRange count;
     private final NumberRange.IntRange durability;
     private final EnchantmentPredicate[] enchantments;
@@ -54,7 +57,7 @@ public class ItemPredicate {
 
     public ItemPredicate(
         @Nullable Tag<Item> tag,
-        @Nullable Item item,
+        @Nullable Set<Item> set,
         NumberRange.IntRange count,
         NumberRange.IntRange durability,
         EnchantmentPredicate[] enchantments,
@@ -63,7 +66,7 @@ public class ItemPredicate {
         NbtPredicate nbt
     ) {
         this.tag = tag;
-        this.item = item;
+        this.item = set;
         this.count = count;
         this.durability = durability;
         this.enchantments = enchantments;
@@ -81,7 +84,7 @@ public class ItemPredicate {
             return false;
         }
 
-        if (this.item != null && !stack.isOf(this.item)) {
+        if (this.item != null && !this.item.contains(stack.getItem())) {
             return false;
         }
 
@@ -135,10 +138,17 @@ public class ItemPredicate {
             }
 
             NbtPredicate nbtPredicate = NbtPredicate.fromJson(jsonObject.get("nbt"));
-            Item item = null;
-            if (jsonObject.has("item")) {
-                Identifier identifier = new Identifier(JsonHelper.getString(jsonObject, "item"));
-                item = Registry.ITEM.getOrEmpty(identifier).orElseThrow(() -> new JsonSyntaxException("Unknown item id '" + identifier + "'"));
+            Set<Item> set = null;
+            JsonArray jsonArray = JsonHelper.getArray(jsonObject, "items", null);
+            if (jsonArray != null) {
+                ImmutableSet.Builder<Item> builder = ImmutableSet.builder();
+
+                for (JsonElement jsonElement : jsonArray) {
+                    Identifier identifier = new Identifier(JsonHelper.asString(jsonElement, "item"));
+                    builder.add(Registry.ITEM.getOrEmpty(identifier).orElseThrow(() -> new JsonSyntaxException("Unknown item id '" + identifier + "'")));
+                }
+
+                set = builder.build();
             }
 
             Tag<Item> tag = null;
@@ -156,7 +166,7 @@ public class ItemPredicate {
 
             EnchantmentPredicate[] enchantmentPredicates = EnchantmentPredicate.deserializeAll(jsonObject.get("enchantments"));
             EnchantmentPredicate[] enchantmentPredicates2 = EnchantmentPredicate.deserializeAll(jsonObject.get("stored_enchantments"));
-            return new ItemPredicate(tag, item, intRange, intRange2, enchantmentPredicates, enchantmentPredicates2, potion, nbtPredicate);
+            return new ItemPredicate(tag, set, intRange, intRange2, enchantmentPredicates, enchantmentPredicates2, potion, nbtPredicate);
         } else {
             return ANY;
         }
@@ -169,7 +179,13 @@ public class ItemPredicate {
 
         JsonObject jsonObject = new JsonObject();
         if (this.item != null) {
-            jsonObject.addProperty("item", Registry.ITEM.getId(this.item).toString());
+            JsonArray jsonArray = new JsonArray();
+
+            for (Item item : this.item) {
+                jsonArray.add(Registry.ITEM.getId(item).toString());
+            }
+
+            jsonObject.add("items", jsonArray);
         }
 
         if (this.tag != null) {
@@ -183,23 +199,23 @@ public class ItemPredicate {
         jsonObject.add("durability", this.durability.toJson());
         jsonObject.add("nbt", this.nbt.toJson());
         if (this.enchantments.length > 0) {
-            JsonArray jsonArray = new JsonArray();
+            JsonArray jsonArray2 = new JsonArray();
 
             for (EnchantmentPredicate enchantmentPredicate : this.enchantments) {
-                jsonArray.add(enchantmentPredicate.serialize());
+                jsonArray2.add(enchantmentPredicate.serialize());
             }
 
-            jsonObject.add("enchantments", jsonArray);
+            jsonObject.add("enchantments", jsonArray2);
         }
 
         if (this.storedEnchantments.length > 0) {
-            JsonArray jsonArray2 = new JsonArray();
+            JsonArray jsonArray3 = new JsonArray();
 
             for (EnchantmentPredicate enchantmentPredicate2 : this.storedEnchantments) {
-                jsonArray2.add(enchantmentPredicate2.serialize());
+                jsonArray3.add(enchantmentPredicate2.serialize());
             }
 
-            jsonObject.add("stored_enchantments", jsonArray2);
+            jsonObject.add("stored_enchantments", jsonArray3);
         }
 
         if (this.potion != null) {
@@ -228,7 +244,7 @@ public class ItemPredicate {
         private final List<EnchantmentPredicate> enchantments = Lists.newArrayList();
         private final List<EnchantmentPredicate> storedEnchantments = Lists.newArrayList();
         @Nullable
-        private Item item;
+        private Set<Item> item;
         @Nullable
         private Tag<Item> tag;
         private NumberRange.IntRange count = NumberRange.IntRange.ANY;
@@ -244,8 +260,8 @@ public class ItemPredicate {
             return new ItemPredicate.Builder();
         }
 
-        public ItemPredicate.Builder item(ItemConvertible item) {
-            this.item = item.asItem();
+        public ItemPredicate.Builder item(ItemConvertible... itemConvertibles) {
+            this.item = Stream.of(itemConvertibles).map(ItemConvertible::asItem).collect(ImmutableSet.toImmutableSet());
             return this;
         }
 

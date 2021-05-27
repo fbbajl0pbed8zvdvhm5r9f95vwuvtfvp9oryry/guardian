@@ -337,7 +337,7 @@ public abstract class AbstractMinecartEntity extends Entity {
             }
 
             this.setRotation(this.getYaw(), this.getPitch());
-            if (this.getMinecartType() == AbstractMinecartEntity.Type.RIDEABLE && squaredHorizontalLength(this.getVelocity()) > 0.01) {
+            if (this.getMinecartType() == AbstractMinecartEntity.Type.RIDEABLE && this.getVelocity().method_37268() > 0.01) {
                 List<Entity> list = this.world.getOtherEntities(this, this.getBoundingBox().expand(0.2F, 0.0, 0.2F), EntityPredicates.canBePushedBy(this));
                 if (!list.isEmpty()) {
                     for (int o = 0; o < list.size(); o++) {
@@ -444,14 +444,14 @@ public abstract class AbstractMinecartEntity extends Entity {
             i = -i;
         }
 
-        double l = Math.min(2.0, Math.sqrt(squaredHorizontalLength(vec3d2)));
+        double l = Math.min(2.0, vec3d2.method_37267());
         vec3d2 = new Vec3d(l * h / j, vec3d2.y, l * i / j);
         this.setVelocity(vec3d2);
         Entity entity = this.getFirstPassenger();
         if (entity instanceof PlayerEntity) {
             Vec3d vec3d3 = entity.getVelocity();
-            double m = squaredHorizontalLength(vec3d3);
-            double n = squaredHorizontalLength(this.getVelocity());
+            double m = vec3d3.method_37268();
+            double n = this.getVelocity().method_37268();
             if (m > 1.0E-4 && n < 0.01) {
                 this.setVelocity(this.getVelocity().add(vec3d3.x * 0.1, 0.0, vec3d3.z * 0.1));
                 bl2 = false;
@@ -459,7 +459,7 @@ public abstract class AbstractMinecartEntity extends Entity {
         }
 
         if (bl2) {
-            double o = Math.sqrt(squaredHorizontalLength(this.getVelocity()));
+            double o = this.getVelocity().method_37267();
             if (o < 0.03) {
                 this.setVelocity(Vec3d.ZERO);
             } else {
@@ -504,7 +504,7 @@ public abstract class AbstractMinecartEntity extends Entity {
         if (vec3d4 != null && vec3d != null) {
             double ab = (vec3d.y - vec3d4.y) * 0.05;
             Vec3d vec3d5 = this.getVelocity();
-            double bb = Math.sqrt(squaredHorizontalLength(vec3d5));
+            double bb = vec3d5.method_37267();
             if (bb > 0.0) {
                 this.setVelocity(vec3d5.multiply((bb + ab) / bb, 1.0, (bb + ab) / bb));
             }
@@ -516,13 +516,13 @@ public abstract class AbstractMinecartEntity extends Entity {
         int db = MathHelper.floor(this.getZ());
         if (cb != pos.getX() || db != pos.getZ()) {
             Vec3d vec3d6 = this.getVelocity();
-            double eb = Math.sqrt(squaredHorizontalLength(vec3d6));
+            double eb = vec3d6.method_37267();
             this.setVelocity(eb * (cb - pos.getX()), vec3d6.y, eb * (db - pos.getZ()));
         }
 
         if (bl) {
             Vec3d vec3d7 = this.getVelocity();
-            double fb = Math.sqrt(squaredHorizontalLength(vec3d7));
+            double fb = vec3d7.method_37267();
             if (fb > 0.01) {
                 double gb = 0.06;
                 this.setVelocity(vec3d7.add(vec3d7.x / fb * 0.06, 0.0, vec3d7.z / fb * 0.06));

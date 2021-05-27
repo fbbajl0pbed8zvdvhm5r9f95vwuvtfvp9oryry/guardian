@@ -16,8 +16,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.CommandItemSlot;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
@@ -399,7 +399,7 @@ public abstract class ScreenHandler {
                 ItemStack itemStack7 = this.getCursorStack();
                 player.onPickupSlotClick(itemStack7, slot4.getStack(), clickType);
                 if (!itemStack7.onStackClicked(slot4, clickType, player)
-                    && !itemStack6.onClicked(itemStack7, slot4, clickType, player, this.getCursorCommandItemSlot())) {
+                    && !itemStack6.onClicked(itemStack7, slot4, clickType, player, this.getCursorStackReference())) {
                     if (itemStack6.isEmpty()) {
                         if (!itemStack7.isEmpty()) {
                             int n = clickType == ClickType.LEFT ? itemStack7.getCount() : 1;
@@ -510,8 +510,8 @@ public abstract class ScreenHandler {
         }
     }
 
-    private CommandItemSlot getCursorCommandItemSlot() {
-        return new CommandItemSlot() {
+    private StackReference getCursorStackReference() {
+        return new StackReference() {
             @Override
             public ItemStack get() {
                 return ScreenHandler.this.getCursorStack();
@@ -529,14 +529,9 @@ public abstract class ScreenHandler {
         return true;
     }
 
-    public void close(PlayerEntity player) {
+    public void close(PlayerEntity playerEntity) {
         if (!this.getCursorStack().isEmpty()) {
-            if (player.isAlive() && (!(player instanceof ServerPlayerEntity) || !((ServerPlayerEntity)player).isDisconnected())) {
-                player.getInventory().offer(this.getCursorStack(), false);
-            } else {
-                player.dropItem(this.getCursorStack(), false);
-            }
-
+            playerEntity.dropItem(this.getCursorStack(), false);
             this.setCursorStack(ItemStack.EMPTY);
         }
     }

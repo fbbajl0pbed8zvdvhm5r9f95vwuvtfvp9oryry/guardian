@@ -65,7 +65,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
         this.tickHandSwing();
         float h;
         if (this.onGround && !this.isDead()) {
-            h = Math.min(0.1F, MathHelper.sqrt(squaredHorizontalLength(this.getVelocity())));
+            h = (float)Math.min(0.1, this.getVelocity().method_37267());
         } else {
             h = 0.0F;
         }

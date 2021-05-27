@@ -1,9 +1,9 @@
 # Minecraft
 
-- Minecraft version: `21w20a`
-- Asset index: `https://piston-meta.mojang.com/v1/packages/22ec056697dacf4c6aa1f17700e94994454f9e49/1.17.json`
+- Minecraft version: `1.17-pre1`
+- Asset index: `https://piston-meta.mojang.com/v1/packages/928de7f973076c901a10a186a09812de9027bab5/1.17.json`
 - Mapping type: `yarn`
-- Mapping version: `21w20a+build.19`
+- Mapping version: `1.17-pre1+build.14`
 - Decompiler: `org.vineflower:vineflower:1.13.0-a712f4c930`
 
 **DO NOT REDISTRIBUTE**

@@ -90,7 +90,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
             this.textRenderer.draw(matrices, this.title, 49 + this.backgroundWidth / 2 - this.textRenderer.getWidth(this.title) / 2, 6.0F, 4210752);
         }
 
-        this.textRenderer.draw(matrices, this.displayName, this.playerInventoryTitleX, this.playerInventoryTitleY, 4210752);
+        this.textRenderer.draw(matrices, this.playerInventoryTitle, this.playerInventoryTitleX, this.playerInventoryTitleY, 4210752);
         int l = this.textRenderer.getWidth(TRADES_TEXT);
         this.textRenderer.draw(matrices, TRADES_TEXT, 5 - l / 2 + 48, 6.0F, 4210752);
     }

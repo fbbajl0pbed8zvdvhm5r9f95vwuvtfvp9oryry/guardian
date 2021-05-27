@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_329$class_6411;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -88,6 +89,8 @@ public class InGameHud extends DrawableHelper {
     private static final int field_32170 = 10;
     private static final String field_32171 = ": ";
     private static final float field_32172 = 0.2F;
+    private static final int field_33942 = 9;
+    private static final int field_33943 = 8;
     private final Random random = new Random();
     private final MinecraftClient client;
     private final ItemRenderer itemRenderer;
@@ -350,9 +353,9 @@ public class InGameHud extends DrawableHelper {
             scoreboardObjective2 = scoreboard.getObjectiveForSlot(0);
             if (!this.client.options.keyPlayerList.isPressed()
                 || this.client.isInSingleplayer() && this.client.player.networkHandler.getPlayerList().size() <= 1 && scoreboardObjective2 == null) {
-                this.playerListHud.tick(false);
+                this.playerListHud.setVisible(false);
             } else {
-                this.playerListHud.tick(true);
+                this.playerListHud.setVisible(true);
                 this.playerListHud.render(matrices, this.scaledWidth, scoreboard, scoreboardObjective2);
             }
         }
@@ -761,129 +764,65 @@ public class InGameHud extends DrawableHelper {
             int m = this.scaledWidth / 2 - 91;
             int n = this.scaledWidth / 2 + 91;
             int o = this.scaledHeight - 39;
-            float f = (float)playerEntity.getAttributeValue(EntityAttributes.GENERIC_MAX_HEALTH);
+            float f = Math.max((float)playerEntity.getAttributeValue(EntityAttributes.GENERIC_MAX_HEALTH), Math.max(j, i));
             int p = MathHelper.ceil(playerEntity.getAbsorptionAmount());
             int q = MathHelper.ceil((f + p) / 2.0F / 10.0F);
             int r = Math.max(10 - (q - 2), 3);
             int s = o - (q - 1) * r - 10;
             int t = o - 10;
-            int u = p;
-            int v = playerEntity.getArmor();
-            int w = -1;
+            int u = playerEntity.getArmor();
+            int v = -1;
             if (playerEntity.hasStatusEffect(StatusEffects.REGENERATION)) {
-                w = this.ticks % MathHelper.ceil(f + 5.0F);
+                v = this.ticks % MathHelper.ceil(f + 5.0F);
             }
 
             this.client.getProfiler().push("armor");
 
-            for (int x = 0; x < 10; x++) {
-                if (v > 0) {
-                    int y = m + x * 8;
-                    if (x * 2 + 1 < v) {
-                        this.drawTexture(matrices, y, s, 34, 9, 9, 9);
+            for (int w = 0; w < 10; w++) {
+                if (u > 0) {
+                    int x = m + w * 8;
+                    if (w * 2 + 1 < u) {
+                        this.drawTexture(matrices, x, s, 34, 9, 9, 9);
                     }
 
-                    if (x * 2 + 1 == v) {
-                        this.drawTexture(matrices, y, s, 25, 9, 9, 9);
+                    if (w * 2 + 1 == u) {
+                        this.drawTexture(matrices, x, s, 25, 9, 9, 9);
                     }
 
-                    if (x * 2 + 1 > v) {
-                        this.drawTexture(matrices, y, s, 16, 9, 9, 9);
+                    if (w * 2 + 1 > u) {
+                        this.drawTexture(matrices, x, s, 16, 9, 9, 9);
                     }
                 }
             }
 
             this.client.getProfiler().swap("health");
-
-            for (int z = MathHelper.ceil((f + p) / 2.0F) - 1; z >= 0; z--) {
-                int ab = 16;
-                if (u <= 0) {
-                    if (playerEntity.hasStatusEffect(StatusEffects.POISON)) {
-                        ab += 36;
-                    } else if (playerEntity.hasStatusEffect(StatusEffects.WITHER)) {
-                        ab += 72;
-                    } else if (playerEntity.isFreezing()) {
-                        ab += 126;
-                    }
-                }
-
-                int bb = 0;
-                if (bl) {
-                    bb = 1;
-                }
-
-                int cb = MathHelper.ceil((z + 1) / 10.0F) - 1;
-                int db = m + z % 10 * 8;
-                int eb = o - cb * r;
-                if (i <= 4) {
-                    eb += this.random.nextInt(2);
-                }
-
-                if (u <= 0 && z == w) {
-                    eb -= 2;
-                }
-
-                int fb = 0;
-                if (playerEntity.world.getLevelProperties().isHardcore()) {
-                    fb = 5;
-                }
-
-                this.drawTexture(matrices, db, eb, 16 + bb * 9, 9 * fb, 9, 9);
-                if (bl) {
-                    if (z * 2 + 1 < j) {
-                        this.drawTexture(matrices, db, eb, ab + 54, 9 * fb, 9, 9);
-                    }
-
-                    if (z * 2 + 1 == j) {
-                        this.drawTexture(matrices, db, eb, ab + 63, 9 * fb, 9, 9);
-                    }
-                }
-
-                if (u > 0) {
-                    if (u == p && p % 2 == 1) {
-                        this.drawTexture(matrices, db, eb, ab + 153, 9 * fb, 9, 9);
-                        u--;
-                    } else {
-                        this.drawTexture(matrices, db, eb, ab + 144, 9 * fb, 9, 9);
-                        u -= 2;
-                    }
-                } else {
-                    if (z * 2 + 1 < i) {
-                        this.drawTexture(matrices, db, eb, ab + 36, 9 * fb, 9, 9);
-                    }
-
-                    if (z * 2 + 1 == i) {
-                        this.drawTexture(matrices, db, eb, ab + 45, 9 * fb, 9, 9);
-                    }
-                }
-            }
-
+            this.method_37298(matrices, playerEntity, m, o, r, v, f, i, j, p, bl);
             LivingEntity livingEntity = this.getRiddenEntity();
-            int gb = this.getHeartCount(livingEntity);
-            if (gb == 0) {
+            int y = this.getHeartCount(livingEntity);
+            if (y == 0) {
                 this.client.getProfiler().swap("food");
 
-                for (int hb = 0; hb < 10; hb++) {
-                    int ib = o;
-                    int jb = 16;
-                    int kb = 0;
+                for (int z = 0; z < 10; z++) {
+                    int ab = o;
+                    int bb = 16;
+                    int cb = 0;
                     if (playerEntity.hasStatusEffect(StatusEffects.HUNGER)) {
-                        jb += 36;
-                        kb = 13;
+                        bb += 36;
+                        cb = 13;
                     }
 
                     if (playerEntity.getHungerManager().getSaturationLevel() <= 0.0F && this.ticks % (k * 3 + 1) == 0) {
-                        ib += this.random.nextInt(3) - 1;
+                        ab += this.random.nextInt(3) - 1;
                     }
 
-                    int lb = n - hb * 8 - 9;
-                    this.drawTexture(matrices, lb, ib, 16 + kb * 9, 27, 9, 9);
-                    if (hb * 2 + 1 < k) {
-                        this.drawTexture(matrices, lb, ib, jb + 36, 27, 9, 9);
+                    int db = n - z * 8 - 9;
+                    this.drawTexture(matrices, db, ab, 16 + cb * 9, 27, 9, 9);
+                    if (z * 2 + 1 < k) {
+                        this.drawTexture(matrices, db, ab, bb + 36, 27, 9, 9);
                     }
 
-                    if (hb * 2 + 1 == k) {
-                        this.drawTexture(matrices, lb, ib, jb + 45, 27, 9, 9);
+                    if (z * 2 + 1 == k) {
+                        this.drawTexture(matrices, db, ab, bb + 45, 27, 9, 9);
                     }
                 }
 
@@ -891,25 +830,72 @@ public class InGameHud extends DrawableHelper {
             }
 
             this.client.getProfiler().swap("air");
-            int mb = playerEntity.getMaxAir();
-            int nb = Math.min(playerEntity.getAir(), mb);
-            if (playerEntity.isSubmergedIn(FluidTags.WATER) || nb < mb) {
-                int ob = this.getHeartRows(gb) - 1;
-                t -= ob * 10;
-                int pb = MathHelper.ceil((nb - 2) * 10.0 / mb);
-                int qb = MathHelper.ceil(nb * 10.0 / mb) - pb;
+            int eb = playerEntity.getMaxAir();
+            int fb = Math.min(playerEntity.getAir(), eb);
+            if (playerEntity.isSubmergedIn(FluidTags.WATER) || fb < eb) {
+                int gb = this.getHeartRows(y) - 1;
+                t -= gb * 10;
+                int hb = MathHelper.ceil((fb - 2) * 10.0 / eb);
+                int ib = MathHelper.ceil(fb * 10.0 / eb) - hb;
 
-                for (int rb = 0; rb < pb + qb; rb++) {
-                    if (rb < pb) {
-                        this.drawTexture(matrices, n - rb * 8 - 9, t, 16, 18, 9, 9);
+                for (int jb = 0; jb < hb + ib; jb++) {
+                    if (jb < hb) {
+                        this.drawTexture(matrices, n - jb * 8 - 9, t, 16, 18, 9, 9);
                     } else {
-                        this.drawTexture(matrices, n - rb * 8 - 9, t, 25, 18, 9, 9);
+                        this.drawTexture(matrices, n - jb * 8 - 9, t, 25, 18, 9, 9);
                     }
                 }
             }
 
             this.client.getProfiler().pop();
         }
+    }
+
+    private void method_37298(MatrixStack matrixStack, PlayerEntity playerEntity, int i, int j, int k, int l, float f, int m, int n, int o, boolean bl) {
+        class_329$class_6411 enum_ = class_329$class_6411.method_37301(playerEntity);
+        int p = 9 * (playerEntity.world.getLevelProperties().isHardcore() ? 5 : 0);
+        int q = MathHelper.ceil(f / 2.0);
+        int r = MathHelper.ceil(o / 2.0);
+        int s = q * 2;
+
+        for (int t = q + r - 1; t >= 0; t--) {
+            int u = t / 10;
+            int v = t % 10;
+            int w = i + v * 8;
+            int x = j - u * k;
+            if (m + o <= 4) {
+                x += this.random.nextInt(2);
+            }
+
+            if (t < q && t == l) {
+                x -= 2;
+            }
+
+            this.method_37299(matrixStack, class_329$class_6411.field_33944, w, x, p, bl, false);
+            int y = t * 2;
+            boolean bl2 = t >= q;
+            if (bl2) {
+                int z = y - s;
+                if (z < o) {
+                    boolean bl3 = z + 1 == o;
+                    this.method_37299(matrixStack, enum_ == class_329$class_6411.field_33947 ? enum_ : class_329$class_6411.field_33948, w, x, p, false, bl3);
+                }
+            }
+
+            if (bl && y < n) {
+                boolean bl4 = y + 1 == n;
+                this.method_37299(matrixStack, enum_, w, x, p, true, bl4);
+            }
+
+            if (y < m) {
+                boolean bl5 = y + 1 == m;
+                this.method_37299(matrixStack, enum_, w, x, p, false, bl5);
+            }
+        }
+    }
+
+    private void method_37299(MatrixStack matrixStack, class_329$class_6411 enum_, int i, int j, int k, boolean bl, boolean bl2) {
+        this.drawTexture(matrixStack, i, j, enum_.method_37302(bl2, bl), k, 9, 9);
     }
 
     private void renderMountHealth(MatrixStack matrices) {

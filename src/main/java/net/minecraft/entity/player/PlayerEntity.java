@@ -57,9 +57,9 @@ import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
-import net.minecraft.inventory.CommandItemSlot;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.StackReference;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ElytraItem;
 import net.minecraft.item.ItemStack;
@@ -515,7 +515,7 @@ public abstract class PlayerEntity extends LivingEntity {
         this.setMovementSpeed((float)this.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED));
         float g;
         if (this.onGround && !this.isDead() && !this.isSwimming()) {
-            g = Math.min(0.1F, MathHelper.sqrt(squaredHorizontalLength(this.getVelocity())));
+            g = Math.min(0.1F, (float)this.getVelocity().method_37267());
         } else {
             g = 0.0F;
         }
@@ -1541,19 +1541,19 @@ public abstract class PlayerEntity extends LivingEntity {
     public void increaseTravelMotionStats(double dx, double dy, double dz) {
         if (!this.hasVehicle()) {
             if (this.isSwimming()) {
-                int i = Math.round(MathHelper.sqrt(dx * dx + dy * dy + dz * dz) * 100.0F);
+                int i = Math.round((float)Math.sqrt(dx * dx + dy * dy + dz * dz) * 100.0F);
                 if (i > 0) {
                     this.increaseStat(Stats.SWIM_ONE_CM, i);
                     this.addExhaustion(0.01F * i * 0.01F);
                 }
             } else if (this.isSubmergedIn(FluidTags.WATER)) {
-                int j = Math.round(MathHelper.sqrt(dx * dx + dy * dy + dz * dz) * 100.0F);
+                int j = Math.round((float)Math.sqrt(dx * dx + dy * dy + dz * dz) * 100.0F);
                 if (j > 0) {
                     this.increaseStat(Stats.WALK_UNDER_WATER_ONE_CM, j);
                     this.addExhaustion(0.01F * j * 0.01F);
                 }
             } else if (this.isTouchingWater()) {
-                int k = Math.round(MathHelper.sqrt(dx * dx + dz * dz) * 100.0F);
+                int k = Math.round((float)Math.sqrt(dx * dx + dz * dz) * 100.0F);
                 if (k > 0) {
                     this.increaseStat(Stats.WALK_ON_WATER_ONE_CM, k);
                     this.addExhaustion(0.01F * k * 0.01F);
@@ -1563,7 +1563,7 @@ public abstract class PlayerEntity extends LivingEntity {
                     this.increaseStat(Stats.CLIMB_ONE_CM, (int)Math.round(dy * 100.0));
                 }
             } else if (this.onGround) {
-                int l = Math.round(MathHelper.sqrt(dx * dx + dz * dz) * 100.0F);
+                int l = Math.round((float)Math.sqrt(dx * dx + dz * dz) * 100.0F);
                 if (l > 0) {
                     if (this.isSprinting()) {
                         this.increaseStat(Stats.SPRINT_ONE_CM, l);
@@ -1577,10 +1577,10 @@ public abstract class PlayerEntity extends LivingEntity {
                     }
                 }
             } else if (this.isFallFlying()) {
-                int m = Math.round(MathHelper.sqrt(dx * dx + dy * dy + dz * dz) * 100.0F);
+                int m = Math.round((float)Math.sqrt(dx * dx + dy * dy + dz * dz) * 100.0F);
                 this.increaseStat(Stats.AVIATE_ONE_CM, m);
             } else {
-                int n = Math.round(MathHelper.sqrt(dx * dx + dz * dz) * 100.0F);
+                int n = Math.round((float)Math.sqrt(dx * dx + dz * dz) * 100.0F);
                 if (n > 25) {
                     this.increaseStat(Stats.FLY_ONE_CM, n);
                 }
@@ -1590,7 +1590,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     private void increaseRidingMotionStats(double dx, double dy, double dz) {
         if (this.hasVehicle()) {
-            int i = Math.round(MathHelper.sqrt(dx * dx + dy * dy + dz * dz) * 100.0F);
+            int i = Math.round((float)Math.sqrt(dx * dx + dy * dy + dz * dz) * 100.0F);
             if (i > 0) {
                 Entity entity = this.getVehicle();
                 if (entity instanceof AbstractMinecartEntity) {
@@ -1964,13 +1964,13 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public CommandItemSlot getCommandItemSlot(int mappedIndex) {
+    public StackReference getStackReference(int mappedIndex) {
         if (mappedIndex >= 0 && mappedIndex < this.inventory.main.size()) {
-            return CommandItemSlot.of(this.inventory, mappedIndex);
+            return StackReference.of(this.inventory, mappedIndex);
         }
 
         int i = mappedIndex - 200;
-        return i >= 0 && i < this.enderChestInventory.size() ? CommandItemSlot.of(this.enderChestInventory, i) : super.getCommandItemSlot(mappedIndex);
+        return i >= 0 && i < this.enderChestInventory.size() ? StackReference.of(this.enderChestInventory, i) : super.getStackReference(mappedIndex);
     }
 
     public boolean hasReducedDebugInfo() {
@@ -2107,8 +2107,8 @@ public abstract class PlayerEntity extends LivingEntity {
         if (this.isFallFlying() || this.isUsingRiptide()) {
             Vec3d vec3d = this.getRotationVec(f);
             Vec3d vec3d2 = this.getVelocity();
-            double e = Entity.squaredHorizontalLength(vec3d2);
-            double i = Entity.squaredHorizontalLength(vec3d);
+            double e = vec3d2.method_37268();
+            double i = vec3d.method_37268();
             float l;
             if (e > 0.0 && i > 0.0) {
                 double j = (vec3d2.x * vec3d.x + vec3d2.z * vec3d.z) / Math.sqrt(e * i);

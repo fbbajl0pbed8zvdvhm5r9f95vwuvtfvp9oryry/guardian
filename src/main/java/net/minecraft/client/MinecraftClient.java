@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Queues;
 import com.google.common.hash.Hashing;
@@ -23,11 +24,13 @@ import com.mojang.serialization.Lifecycle;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.net.Proxy;
 import java.net.SocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.SimpleDateFormat;
@@ -50,6 +53,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_6396;
+import net.minecraft.class_6397;
+import net.minecraft.class_6412;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -171,6 +177,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ai.Durations;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
@@ -211,6 +218,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.FileNameUtil;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -251,6 +259,7 @@ import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.storage.LevelStorage;
 import org.apache.commons.io.Charsets;
+import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
@@ -1276,17 +1285,103 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         System.gc();
     }
 
-    void toggleDebugProfiler(Runnable startAction, Consumer<Path> completeAction) {
+    public boolean toggleDebugProfiler(Consumer<TranslatableText> consumer) {
         if (this.debugRecorder.isActive()) {
-            this.debugRecorder.sample();
+            this.method_37286();
+            return false;
+        }
+
+        Consumer<ProfileResult> consumer2 = profileResult -> {
+            int i = profileResult.getTickSpan();
+            double d = (double)profileResult.getTimeSpan() / Durations.field_33868;
+            this.execute(
+                () -> consumer.accept(
+                    new TranslatableText("commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", i / d))
+                )
+            );
+        };
+        Consumer<Path> consumer3 = path -> {
+            Text text = new LiteralText(path.toString())
+                .formatted(Formatting.UNDERLINE)
+                .styled(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, path.toFile().getParent())));
+            this.execute(() -> consumer.accept(new TranslatableText("debug.profiling.stop", text)));
+        };
+        class_6396 lvt4 = method_37274(new class_6396(), this, this.languageManager, this.gameVersion, this.options);
+        Consumer<List<Path>> consumer4 = list -> {
+            Path path = this.method_37275(lvt4, list);
+            consumer3.accept(path);
+        };
+        Consumer<Path> consumer5;
+        if (this.server == null) {
+            consumer5 = path -> consumer4.accept(ImmutableList.of(path));
         } else {
-            Runnable runnable = () -> this.debugRecorder = DummyRecorder.INSTANCE;
-            this.debugRecorder = DebugRecorder.create(Util.nanoTimeSupplier, Util.getIoWorkerExecutor(), new ProfilerDumper(), runnable, completeAction);
-            startAction.run();
+            this.server.method_37324(lvt4);
+            CompletableFuture<Path> completableFuture = new CompletableFuture<>();
+            CompletableFuture<Path> completableFuture2 = new CompletableFuture<>();
+            CompletableFuture.allOf(completableFuture, completableFuture2)
+                .thenRunAsync(() -> consumer4.accept(ImmutableList.of(completableFuture.join(), completableFuture2.join())), Util.getIoWorkerExecutor());
+            this.server.method_37320(profileResult -> {}, completableFuture2::complete);
+            consumer5 = completableFuture::complete;
+        }
+
+        this.debugRecorder = DebugRecorder.method_37191(
+            new class_6412(Util.nanoTimeSupplier, this.worldRenderer),
+            Util.nanoTimeSupplier,
+            Util.getIoWorkerExecutor(),
+            new ProfilerDumper("client"),
+            profileResult -> {
+                this.debugRecorder = DummyRecorder.INSTANCE;
+                consumer2.accept(profileResult);
+            },
+            consumer5
+        );
+        return true;
+    }
+
+    private void method_37286() {
+        this.debugRecorder.sample();
+        if (this.server != null) {
+            this.server.method_37323();
         }
     }
 
-    void handleProfilerKeyPress(int digit) {
+    private Path method_37275(class_6396 lvt1, List<Path> list) {
+        String string;
+        if (this.isInSingleplayer()) {
+            string = this.getServer().getSaveProperties().getLevelName();
+        } else {
+            string = this.getCurrentServerEntry().name;
+        }
+
+        Path path;
+        try {
+            String string3 = String.format(
+                "%s-%s-%s", new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()), string, SharedConstants.getGameVersion().getId()
+            );
+            String string4 = FileNameUtil.getNextUniqueName(ProfilerDumper.DEBUG_PROFILING_DIRECTORY, string3, ".zip");
+            path = ProfilerDumper.DEBUG_PROFILING_DIRECTORY.resolve(string4);
+        } catch (IOException iOException) {
+            throw new UncheckedIOException(iOException);
+        }
+
+        try (class_6397 closeable = new class_6397(path)) {
+            closeable.method_37163(Paths.get("system.txt"), lvt1.method_37120());
+            closeable.method_37163(Paths.get("client").resolve(this.options.method_37294().getName()), this.options.method_37295());
+            list.forEach(closeable::method_37161);
+        } finally {
+            for (Path path4 : list) {
+                try {
+                    FileUtils.forceDelete(path4.toFile());
+                } catch (IOException iOException3) {
+                    LOGGER.warn("Failed to delete temporary profiling result {}", path4, iOException3);
+                }
+            }
+        }
+
+        return path;
+    }
+
+    public void handleProfilerKeyPress(int digit) {
         if (this.tickProfilerResult != null) {
             List<ProfilerTiming> list = this.tickProfilerResult.getTimings(this.openProfilerSection);
             if (!list.isEmpty()) {
@@ -1903,6 +1998,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
                 GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
                 UserCache userCache = new UserCache(gameProfileRepository, new File(this.runDirectory, MinecraftServer.USER_CACHE_FILE.getName()));
+                userCache.method_37157(this);
                 SkullBlockEntity.setUserCache(userCache);
                 SkullBlockEntity.setSessionService(minecraftSessionService);
                 UserCache.setUseRemote(false);
@@ -2075,6 +2171,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             MinecraftSessionService minecraftSessionService = authenticationService.createMinecraftSessionService();
             GameProfileRepository gameProfileRepository = authenticationService.createProfileRepository();
             UserCache userCache = new UserCache(gameProfileRepository, new File(this.runDirectory, MinecraftServer.USER_CACHE_FILE.getName()));
+            userCache.method_37157(this);
             SkullBlockEntity.setUserCache(userCache);
             SkullBlockEntity.setSessionService(minecraftSessionService);
             UserCache.setUseRemote(false);
@@ -2284,13 +2381,14 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     }
 
     public CrashReport addDetailsToCrashReport(CrashReport report) {
-        addSystemDetailsToCrashReport(this, this.languageManager, this.gameVersion, this.options, report);
+        class_6396 lvt2 = report.getSystemDetailsSection();
+        method_37274(lvt2, this, this.languageManager, this.gameVersion, this.options);
         if (this.world != null) {
             this.world.addDetailsToCrashReport(report);
         }
 
         if (this.server != null) {
-            this.server.populateCrashReport(report.addElement("Integrated server"));
+            this.server.method_37324(lvt2);
         }
 
         this.resourceReloadLogger.addReloadSection(report);
@@ -2300,17 +2398,26 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     public static void addSystemDetailsToCrashReport(
         @Nullable MinecraftClient client, @Nullable LanguageManager languageManager, String version, @Nullable GameOptions options, CrashReport report
     ) {
-        CrashReportSection crashReportSection = report.getSystemDetailsSection();
-        crashReportSection.add("Launched Version", () -> version);
-        crashReportSection.add("Backend library", RenderSystem::getBackendDescription);
-        crashReportSection.add("Backend API", RenderSystem::getApiDescription);
-        crashReportSection.add(
-            "Window size", () -> client != null ? client.window.getFramebufferWidth() + "x" + client.window.getFramebufferHeight() : "<not initialized>"
+        class_6396 lvt5 = report.getSystemDetailsSection();
+        method_37274(lvt5, client, languageManager, version, options);
+    }
+
+    private static class_6396 method_37274(
+        class_6396 lvt0, @Nullable MinecraftClient minecraftClient, @Nullable LanguageManager languageManager, String string, GameOptions gameOptions
+    ) {
+        lvt0.method_37123("Launched Version", () -> string);
+        lvt0.method_37123("Backend library", RenderSystem::getBackendDescription);
+        lvt0.method_37123("Backend API", RenderSystem::getApiDescription);
+        lvt0.method_37123(
+            "Window size",
+            () -> minecraftClient != null
+                ? minecraftClient.window.getFramebufferWidth() + "x" + minecraftClient.window.getFramebufferHeight()
+                : "<not initialized>"
         );
-        crashReportSection.add("GL Caps", RenderSystem::getCapsString);
-        crashReportSection.add("GL debug messages", () -> GlDebug.method_36479() ? String.join("\n", GlDebug.method_36478()) : "<disabled>");
-        crashReportSection.add("Using VBOs", () -> "Yes");
-        crashReportSection.add(
+        lvt0.method_37123("GL Caps", RenderSystem::getCapsString);
+        lvt0.method_37123("GL debug messages", () -> GlDebug.method_36479() ? String.join("\n", GlDebug.method_36478()) : "<disabled>");
+        lvt0.method_37123("Using VBOs", () -> "Yes");
+        lvt0.method_37123(
             "Is Modded",
             () -> {
                 String stringx = ClientBrandRetriever.getClientModName();
@@ -2323,26 +2430,26 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 }
             }
         );
-        crashReportSection.add("Type", "Client (map_client.txt)");
-        if (options != null) {
+        lvt0.method_37122("Type", "Client (map_client.txt)");
+        if (gameOptions != null) {
             if (instance != null) {
-                String string = instance.getVideoWarningManager().getWarningsAsString();
-                if (string != null) {
-                    crashReportSection.add("GPU Warnings", string);
+                String string2 = instance.getVideoWarningManager().getWarningsAsString();
+                if (string2 != null) {
+                    lvt0.method_37122("GPU Warnings", string2);
                 }
             }
 
-            crashReportSection.add("Graphics mode", options.graphicsMode);
-            crashReportSection.add("Resource Packs", () -> {
+            lvt0.method_37122("Graphics mode", gameOptions.graphicsMode.toString());
+            lvt0.method_37123("Resource Packs", () -> {
                 StringBuilder stringBuilder = new StringBuilder();
 
-                for (String stringx : options.resourcePacks) {
+                for (String stringx : gameOptions.resourcePacks) {
                     if (stringBuilder.length() > 0) {
                         stringBuilder.append(", ");
                     }
 
                     stringBuilder.append(stringx);
-                    if (options.incompatibleResourcePacks.contains(stringx)) {
+                    if (gameOptions.incompatibleResourcePacks.contains(stringx)) {
                         stringBuilder.append(" (incompatible)");
                     }
                 }
@@ -2352,10 +2459,11 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         if (languageManager != null) {
-            crashReportSection.add("Current Language", () -> languageManager.getLanguage().toString());
+            lvt0.method_37123("Current Language", () -> languageManager.getLanguage().toString());
         }
 
-        crashReportSection.add("CPU", GlDebugInfo::getCpuInfo);
+        lvt0.method_37123("CPU", GlDebugInfo::getCpuInfo);
+        return lvt0;
     }
 
     public static MinecraftClient getInstance() {
@@ -2605,10 +2713,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     public <T> SearchableContainer<T> getSearchableContainer(SearchManager.Key<T> key) {
         return this.searchManager.get(key);
-    }
-
-    public static int getCurrentFps() {
-        return currentFps;
     }
 
     public MetricsData getMetricsData() {

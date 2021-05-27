@@ -1,135 +1,125 @@
 package net.minecraft.client.util.profiler;
 
-import com.google.common.collect.ImmutableMap;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileSystem;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.spi.FileSystemProvider;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.IntSummaryStatistics;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import java.util.stream.Stream;
+import net.minecraft.class_5965$class_6398;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiler.CsvWriter;
-import net.minecraft.util.profiler.TickTimeTracker;
+import net.minecraft.util.profiler.ProfileResult;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Environment(EnvType.CLIENT)
 public class ProfilerDumper {
     public static final Path DEBUG_PROFILING_DIRECTORY = Paths.get("debug/profiling");
     public static final String METRICS_DIRECTORY = "metrics";
     public static final String DEVIATIONS_DIRECTORY = "deviations";
     public static final String FILE_NAME = "profiling.txt";
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final FileSystemProvider FILE_SYSTEM_PROVIDER = FileSystemProvider.installedProviders()
-        .stream()
-        .filter(fileSystemProvider -> fileSystemProvider.getScheme().equalsIgnoreCase("jar"))
-        .findFirst()
-        .orElseThrow(() -> new IllegalStateException("No jar file system provider found"));
+    private final String field_33903;
 
-    public Path createDump(List<Category> categories, List<Sample> deviations, TickTimeTracker timeTracker) {
+    public ProfilerDumper(String string) {
+        this.field_33903 = string;
+    }
+
+    public Path createDump(Set<SamplingRecorder> set, Map<SamplingRecorder, List<Sample>> map, ProfileResult profileResult) {
         try {
             Files.createDirectories(DEBUG_PROFILING_DIRECTORY);
         } catch (IOException iOException) {
             throw new UncheckedIOException(iOException);
         }
 
-        Path path = DEBUG_PROFILING_DIRECTORY.resolve(new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".tmp");
-
-        try (FileSystem fileSystem = FILE_SYSTEM_PROVIDER.newFileSystem(path, ImmutableMap.of("create", "true"))) {
+        try {
+            Path path = Files.createTempDirectory("minecraft-profiling");
+            path.toFile().deleteOnExit();
             Files.createDirectories(DEBUG_PROFILING_DIRECTORY);
-            Path path2 = fileSystem.getPath("/");
+            Path path2 = path.resolve(this.field_33903);
             Path path3 = path2.resolve("metrics");
-
-            for (Category category : categories) {
-                this.writeCategory(category, path3);
+            this.writeCategory(set, path3);
+            if (!map.isEmpty()) {
+                this.method_37212(map, path2.resolve("deviations"));
             }
 
-            if (!deviations.isEmpty()) {
-                this.writeSamples(deviations, path2.resolve("deviations"));
-            }
-
-            this.save(timeTracker, path2);
+            this.save(profileResult, path2);
+            return path;
         } catch (IOException iOException2) {
             throw new UncheckedIOException(iOException2);
         }
-
-        return this.compressAndSave(path);
     }
 
-    private void writeCategory(Category category, Path directory) {
-        String string = category.getName();
-        List<SamplingRecorder> list = category.getSamplers();
-        if (list.isEmpty()) {
-            throw new IllegalArgumentException("Expected at least one sampler for category: " + string);
+    private void writeCategory(Set<SamplingRecorder> set, Path directory) {
+        if (set.isEmpty()) {
+            throw new IllegalArgumentException("Expected at least one sampler to persist");
         }
 
-        IntSummaryStatistics intSummaryStatistics = list.stream().collect(Collectors.summarizingInt(SamplingRecorder::length));
-        if (intSummaryStatistics.getMax() != intSummaryStatistics.getMin()) {
-            throw new IllegalStateException(
-                String.format("Expected all samples within category %s to contain same amount of samples, got %s", category, intSummaryStatistics)
-            );
-        }
+        Map<SamplingChannel, List<SamplingRecorder>> map = set.stream().collect(Collectors.groupingBy(SamplingRecorder::method_37172));
+        map.forEach((samplingChannel, list) -> this.method_37208(samplingChannel, (List<SamplingRecorder>)list, directory));
+    }
 
-        Path path = directory.resolve(Util.replaceInvalidChars(string, Identifier::isPathCharacterValid) + ".csv");
+    private void method_37208(SamplingChannel samplingChannel, List<SamplingRecorder> list, Path path) {
+        Path path2 = path.resolve(Util.replaceInvalidChars(samplingChannel.getName(), Identifier::isPathCharacterValid) + ".csv");
         Writer writer = null;
 
         try {
-            Files.createDirectories(path.getParent());
-            writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8);
+            Files.createDirectories(path2.getParent());
+            writer = Files.newBufferedWriter(path2, StandardCharsets.UTF_8);
             CsvWriter.Header header = CsvWriter.makeHeader();
+            header.addColumn("@tick");
 
             for (SamplingRecorder samplingRecorder : list) {
-                header.addColumn(samplingRecorder.getMetric().getName());
+                header.addColumn(samplingRecorder.method_37171());
             }
 
             CsvWriter csvWriter = header.startBody(writer);
+            List<class_5965$class_6398> list2 = list.stream().map(SamplingRecorder::method_37173).collect(Collectors.toList());
+            int i = list2.stream().mapToInt(class_5965$class_6398::method_37175).summaryStatistics().getMin();
+            int j = list2.stream().mapToInt(class_5965$class_6398::method_37177).summaryStatistics().getMax();
 
-            while (list.get(0).canRead()) {
-                Double[] doubles = list.stream().map(SamplingRecorder::read).toArray(Double[]::new);
-                csvWriter.printRow(doubles);
+            for (int k = i; k <= j; k++) {
+                int l = k;
+                Stream<String> stream = list2.stream().map(lvt1 -> String.valueOf(lvt1.method_37176(l)));
+                Object[] objects = Stream.concat(Stream.of(String.valueOf(k)), stream).toArray(String[]::new);
+                csvWriter.printRow(objects);
             }
 
-            LOGGER.info("Flushed metrics to {}", path);
+            LOGGER.info("Flushed metrics to {}", path2);
         } catch (Exception exception) {
-            LOGGER.error("Could not save profiler results to {}", path, exception);
+            LOGGER.error("Could not save profiler results to {}", path2, exception);
         } finally {
             IOUtils.closeQuietly(writer);
         }
     }
 
-    private void writeSamples(List<Sample> samples, Path directory) {
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss.SSS");
-
-        for (Sample sample : samples) {
-            String string = simpleDateFormat.format(sample.samplingTimer);
-            Path path = directory.resolve(String.format("%d@%s.txt", sample.ticks, string));
-            sample.result.save(path);
-        }
+    private void method_37212(Map<SamplingRecorder, List<Sample>> map, Path path) {
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss.SSS", Locale.UK).withZone(ZoneId.systemDefault());
+        map.forEach(
+            (samplingRecorder, list) -> list.forEach(
+                sample -> {
+                    String string = dateTimeFormatter.format(sample.samplingTimer);
+                    Path path2 = path.resolve(Util.replaceInvalidChars(samplingRecorder.method_37171(), Identifier::isPathCharacterValid))
+                        .resolve(String.format(Locale.ROOT, "%d@%s.txt", sample.ticks, string));
+                    sample.result.save(path2);
+                }
+            )
+        );
     }
 
-    private void save(TickTimeTracker timeTracker, Path directory) {
-        timeTracker.getResult().save(directory.resolve("profiling.txt"));
-    }
-
-    private Path compressAndSave(Path filePath) {
-        try {
-            return Files.move(filePath, filePath.resolveSibling(StringUtils.substringBefore(filePath.getFileName().toString(), ".tmp") + ".zip"));
-        } catch (IOException iOException) {
-            throw new UncheckedIOException(iOException);
-        }
+    private void save(ProfileResult profileResult, Path directory) {
+        profileResult.save(directory.resolve("profiling.txt"));
     }
 }
 
