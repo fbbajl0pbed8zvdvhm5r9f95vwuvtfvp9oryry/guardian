@@ -204,14 +204,12 @@ public final class NaturalSpawner {
     ) {
         if (d <= 576.0) {
             return false;
+        } else {
+            return serverLevel.getSharedSpawnPos()
+                    .closerThan(new Vec3(mutableBlockPos.getX() + 0.5, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5), 24.0)
+                ? false
+                : Objects.equals(new ChunkPos(mutableBlockPos), chunkAccess.getPos()) || serverLevel.isPositionEntityTicking(mutableBlockPos);
         }
-
-        if (serverLevel.getSharedSpawnPos().closerThan(new Vec3(mutableBlockPos.getX() + 0.5, mutableBlockPos.getY(), mutableBlockPos.getZ() + 0.5), 24.0)) {
-            return false;
-        }
-
-        ChunkPos chunkPos = new ChunkPos(mutableBlockPos);
-        return Objects.equals(chunkPos, chunkAccess.getPos()) || serverLevel.getChunkSource().isEntityTickingChunk(chunkPos);
     }
 
     private static boolean isValidSpawnPostitionForType(

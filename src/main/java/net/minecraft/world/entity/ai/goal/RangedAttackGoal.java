@@ -82,14 +82,12 @@ public class RangedAttackGoal extends Goal {
                 return;
             }
 
-            float f = Mth.sqrt(d) / this.attackRadius;
-            float g = f;
-            g = Mth.clamp(g, 0.1F, 1.0F);
+            float f = (float)Math.sqrt(d) / this.attackRadius;
+            float g = Mth.clamp(f, 0.1F, 1.0F);
             this.rangedAttackMob.performRangedAttack(this.target, g);
             this.attackTime = Mth.floor(f * (this.attackIntervalMax - this.attackIntervalMin) + this.attackIntervalMin);
         } else if (this.attackTime < 0) {
-            float h = Mth.sqrt(d) / this.attackRadius;
-            this.attackTime = Mth.floor(h * (this.attackIntervalMax - this.attackIntervalMin) + this.attackIntervalMin);
+            this.attackTime = Mth.floor(Mth.lerp(Math.sqrt(d) / this.attackRadius, this.attackIntervalMin, this.attackIntervalMax));
         }
     }
 }

@@ -191,6 +191,10 @@ public abstract class BlockBehaviour {
         return 0.25F;
     }
 
+    public float getMaxVerticalOffset() {
+        return 0.2F;
+    }
+
     @Deprecated
     public BlockState rotate(BlockState blockState, Rotation rotation) {
         return blockState;
@@ -566,7 +570,7 @@ public abstract class BlockBehaviour {
             long l = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
             float f = block.getMaxHorizontalOffset();
             double d = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
-            double e = offsetType == BlockBehaviour.OffsetType.XYZ ? ((float)(l >> 4 & 15L) / 15.0F - 1.0) * 0.2 : 0.0;
+            double e = offsetType == BlockBehaviour.OffsetType.XYZ ? ((float)(l >> 4 & 15L) / 15.0F - 1.0) * block.getMaxVerticalOffset() : 0.0;
             double g = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
             return new Vec3(d, e, g);
         }

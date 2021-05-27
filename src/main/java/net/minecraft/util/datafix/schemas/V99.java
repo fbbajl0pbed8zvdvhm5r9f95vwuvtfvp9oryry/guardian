@@ -272,7 +272,9 @@ public class V99 extends Schema {
                         "CanDestroy",
                         DSL.list(References.BLOCK_NAME.in(schema)),
                         "CanPlaceOn",
-                        DSL.list(References.BLOCK_NAME.in(schema))
+                        DSL.list(References.BLOCK_NAME.in(schema)),
+                        "Items",
+                        DSL.list(References.ITEM_STACK.in(schema))
                     )
                 ),
                 ADD_NAMES,
