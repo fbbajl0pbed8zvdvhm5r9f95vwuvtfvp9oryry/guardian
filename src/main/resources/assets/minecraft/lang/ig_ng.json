@@ -1130,7 +1130,6 @@
   "commands.data.storage.get": "%s na ebe nchekwa %s mgbe ihe banyere %s bụ %s",
   "commands.data.storage.modified": "Echekwa echekwara %s",
   "commands.data.storage.query": "Nchekwa %s nwere ihe ndia: %s",
-  "commands.debug.stopped": "Akwụsịrị probug profiling mgbe %s sekọnd na %s akọrọ (%s akọrọ kwa nke abụọ)",
   "commands.defaultgamemode.success": "Ndabere egwuregwu mode ugbu a %s",
   "commands.difficulty.query": "Ihe isi ike bụ %s",
   "commands.difficulty.success": "Enyere nsogbu ahụ na %s",
