@@ -84,7 +84,7 @@ public class SystemReport {
     private void ignoreErrors(String string, Runnable runnable) {
         try {
             runnable.run();
-        } catch (Exception var4) {
+        } catch (Throwable var4) {
             LOGGER.warn((String)"Failed retrieving info for group {}", (Object)string, (Object)var4);
         }
 

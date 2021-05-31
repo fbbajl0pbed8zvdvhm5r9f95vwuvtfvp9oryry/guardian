@@ -1031,7 +1031,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.AZALEA_LEAVES, (blockx) -> {
             return createLeavesDrops(blockx, Blocks.AZALEA, NORMAL_LEAVES_SAPLING_CHANCES);
         });
-        this.add(Blocks.AZALEA_LEAVES_FLOWERS, (blockx) -> {
+        this.add(Blocks.FLOWERING_AZALEA_LEAVES, (blockx) -> {
             return createLeavesDrops(blockx, Blocks.FLOWERING_AZALEA, NORMAL_LEAVES_SAPLING_CHANCES);
         });
         LootItemCondition.Builder builder = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.BEETROOTS).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(BeetrootBlock.AGE, 3));

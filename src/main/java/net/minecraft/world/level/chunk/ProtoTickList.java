@@ -67,7 +67,10 @@ public class ProtoTickList<T> implements TickList<T> {
     }
 
     public void scheduleTick(BlockPos blockPos, T object, int i, TickPriority tickPriority) {
-        ChunkAccess.getOrCreateOffsetList(this.toBeTicked, this.levelHeightAccessor.getSectionIndex(blockPos.getY())).add(ProtoChunk.packOffsetCoordinates(blockPos));
+        int j = this.levelHeightAccessor.getSectionIndex(blockPos.getY());
+        if (j >= 0 && j < this.levelHeightAccessor.getSectionsCount()) {
+            ChunkAccess.getOrCreateOffsetList(this.toBeTicked, j).add(ProtoChunk.packOffsetCoordinates(blockPos));
+        }
     }
 
     public boolean willTickThisTick(BlockPos blockPos, T object) {

@@ -604,7 +604,7 @@ public class Features {
         SUPER_BIRCH_BEES_0002 = register("super_birch_bees_0002", Feature.TREE.configured((new TreeConfiguration.TreeConfigurationBuilder(new SimpleStateProvider(Features.States.BIRCH_LOG), new StraightTrunkPlacer(5, 2, 6), new SimpleStateProvider(Features.States.BIRCH_LEAVES), new SimpleStateProvider(Features.States.BIRCH_SAPLING), new BlobFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 3), new TwoLayersFeatureSize(1, 0, 1))).ignoreVines().decorators(ImmutableList.of(Features.Decorators.BEEHIVE_0002)).build()));
         SWAMP_OAK = register("swamp_oak", Feature.TREE.configured((new TreeConfiguration.TreeConfigurationBuilder(new SimpleStateProvider(Features.States.OAK_LOG), new StraightTrunkPlacer(5, 3, 0), new SimpleStateProvider(Features.States.OAK_LEAVES), new SimpleStateProvider(Features.States.OAK_SAPLING), new BlobFoliagePlacer(ConstantInt.of(3), ConstantInt.of(0), 3), new TwoLayersFeatureSize(1, 0, 1))).decorators(ImmutableList.of(LeaveVineDecorator.INSTANCE)).build()));
         JUNGLE_BUSH = register("jungle_bush", Feature.TREE.configured((new TreeConfiguration.TreeConfigurationBuilder(new SimpleStateProvider(Features.States.JUNGLE_LOG), new StraightTrunkPlacer(1, 0, 0), new SimpleStateProvider(Features.States.OAK_LEAVES), new SimpleStateProvider(Features.States.OAK_SAPLING), new BushFoliagePlacer(ConstantInt.of(2), ConstantInt.of(1), 2), new TwoLayersFeatureSize(0, 0, 0))).build()));
-        AZALEA_TREE = register("azalea_tree", Feature.TREE.configured((new TreeConfiguration.TreeConfigurationBuilder(new SimpleStateProvider(Features.States.OAK_LOG), new BendingTrunkPlacer(4, 2, 0, 3, UniformInt.of(1, 2)), new WeightedStateProvider(weightedBlockStateBuilder().add(Features.States.AZALEA_LEAVES, 3).add(Features.States.AZALEA_LEAVES_FLOWERS, 1)), new SimpleStateProvider(Features.States.AZALEA), new RandomSpreadFoliagePlacer(ConstantInt.of(3), ConstantInt.of(0), ConstantInt.of(2), 50), new TwoLayersFeatureSize(1, 0, 1))).dirt(new SimpleStateProvider(Blocks.ROOTED_DIRT.defaultBlockState())).forceDirt().build()));
+        AZALEA_TREE = register("azalea_tree", Feature.TREE.configured((new TreeConfiguration.TreeConfigurationBuilder(new SimpleStateProvider(Features.States.OAK_LOG), new BendingTrunkPlacer(4, 2, 0, 3, UniformInt.of(1, 2)), new WeightedStateProvider(weightedBlockStateBuilder().add(Features.States.AZALEA_LEAVES, 3).add(Features.States.FLOWERING_AZALEA_LEAVES, 1)), new SimpleStateProvider(Features.States.AZALEA), new RandomSpreadFoliagePlacer(ConstantInt.of(3), ConstantInt.of(0), ConstantInt.of(2), 50), new TwoLayersFeatureSize(1, 0, 1))).dirt(new SimpleStateProvider(Blocks.ROOTED_DIRT.defaultBlockState())).forceDirt().build()));
         OAK_BEES_0002 = register("oak_bees_0002", Feature.TREE.configured(((TreeConfiguration)OAK.config()).withDecorators(ImmutableList.of(Features.Decorators.BEEHIVE_0002))));
         OAK_BEES_002 = register("oak_bees_002", Feature.TREE.configured(((TreeConfiguration)OAK.config()).withDecorators(ImmutableList.of(Features.Decorators.BEEHIVE_002))));
         OAK_BEES_005 = register("oak_bees_005", Feature.TREE.configured(((TreeConfiguration)OAK.config()).withDecorators(ImmutableList.of(Features.Decorators.BEEHIVE_005))));
@@ -827,7 +827,7 @@ public class Features {
         protected static final BlockState BIG_DRIPLEAF_SOUTH;
         protected static final BlockState DEEPSLATE;
         protected static final BlockState AZALEA_LEAVES;
-        protected static final BlockState AZALEA_LEAVES_FLOWERS;
+        protected static final BlockState FLOWERING_AZALEA_LEAVES;
         protected static final BlockState AZALEA;
 
         static {
@@ -948,7 +948,7 @@ public class Features {
             BIG_DRIPLEAF_SOUTH = (BlockState)Blocks.BIG_DRIPLEAF.defaultBlockState().setValue(BigDripleafBlock.FACING, Direction.SOUTH);
             DEEPSLATE = Blocks.DEEPSLATE.defaultBlockState();
             AZALEA_LEAVES = Blocks.AZALEA_LEAVES.defaultBlockState();
-            AZALEA_LEAVES_FLOWERS = Blocks.AZALEA_LEAVES_FLOWERS.defaultBlockState();
+            FLOWERING_AZALEA_LEAVES = Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState();
             AZALEA = Blocks.AZALEA.defaultBlockState();
         }
     }

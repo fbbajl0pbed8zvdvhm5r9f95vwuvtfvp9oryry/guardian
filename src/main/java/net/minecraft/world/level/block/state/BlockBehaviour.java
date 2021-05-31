@@ -1011,25 +1011,29 @@ public abstract class BlockBehaviour {
                 }
 
                 this.collisionShape = block.getCollisionShape(blockState, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
-                this.largeCollisionShape = Arrays.stream(Direction.Axis.values()).anyMatch((axis) -> {
-                    return this.collisionShape.min(axis) < 0.0 || this.collisionShape.max(axis) > 1.0;
-                });
-                this.faceSturdy = new boolean[DIRECTIONS.length * SUPPORT_TYPE_COUNT];
-                Direction[] var11 = DIRECTIONS;
-                int var12 = var11.length;
+                if (!this.collisionShape.isEmpty() && block.getOffsetType() != BlockBehaviour.OffsetType.NONE) {
+                    throw new IllegalStateException(String.format("%s has a collision shape and an offset type, but is not marked as dynamicShape in its properties.", Registry.BLOCK.getKey(block)));
+                } else {
+                    this.largeCollisionShape = Arrays.stream(Direction.Axis.values()).anyMatch((axis) -> {
+                        return this.collisionShape.min(axis) < 0.0 || this.collisionShape.max(axis) > 1.0;
+                    });
+                    this.faceSturdy = new boolean[DIRECTIONS.length * SUPPORT_TYPE_COUNT];
+                    Direction[] var11 = DIRECTIONS;
+                    int var12 = var11.length;
 
-                for(var5 = 0; var5 < var12; ++var5) {
-                    Direction direction2 = var11[var5];
-                    SupportType[] var14 = SupportType.values();
-                    int var8 = var14.length;
+                    for(var5 = 0; var5 < var12; ++var5) {
+                        Direction direction2 = var11[var5];
+                        SupportType[] var14 = SupportType.values();
+                        int var8 = var14.length;
 
-                    for(int var9 = 0; var9 < var8; ++var9) {
-                        SupportType supportType = var14[var9];
-                        this.faceSturdy[getFaceSupportIndex(direction2, supportType)] = supportType.isSupporting(blockState, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, direction2);
+                        for(int var9 = 0; var9 < var8; ++var9) {
+                            SupportType supportType = var14[var9];
+                            this.faceSturdy[getFaceSupportIndex(direction2, supportType)] = supportType.isSupporting(blockState, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, direction2);
+                        }
                     }
-                }
 
-                this.isCollisionShapeFullBlock = Block.isShapeFullBlock(blockState.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+                    this.isCollisionShapeFullBlock = Block.isShapeFullBlock(blockState.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+                }
             }
 
             public boolean isFaceSturdy(Direction direction, SupportType supportType) {

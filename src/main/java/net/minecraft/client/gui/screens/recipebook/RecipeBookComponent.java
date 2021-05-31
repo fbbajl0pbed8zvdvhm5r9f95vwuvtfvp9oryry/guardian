@@ -57,10 +57,12 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
     private int height;
     protected final GhostRecipe ghostRecipe = new GhostRecipe();
     private final List<RecipeBookTabButton> tabButtons = Lists.newArrayList();
+    @Nullable
     private RecipeBookTabButton selectedTab;
     protected StateSwitchingButton filterButton;
     protected RecipeBookMenu<?> menu;
     protected Minecraft minecraft;
+    @Nullable
     private EditBox searchBox;
     private String lastSearch = "";
     private ClientRecipeBook book;
@@ -69,25 +71,27 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
     private int timesInventoryChanged;
     private boolean ignoreTextInput;
     private boolean visible;
+    private boolean widthTooNarrow;
 
     public void init(int i, int j, Minecraft minecraft, boolean bl, RecipeBookMenu<?> recipeBookMenu) {
         this.minecraft = minecraft;
         this.width = i;
         this.height = j;
         this.menu = recipeBookMenu;
+        this.widthTooNarrow = bl;
         minecraft.player.containerMenu = recipeBookMenu;
         this.book = minecraft.player.getRecipeBook();
         this.timesInventoryChanged = minecraft.player.getInventory().getTimesChanged();
         this.visible = this.isVisibleAccordingToBookData();
         if (this.visible) {
-            this.initVisuals(bl);
+            this.initVisuals();
         }
 
         minecraft.keyboardHandler.setSendRepeatsToGui(true);
     }
 
-    public void initVisuals(boolean bl) {
-        this.xOffset = bl ? 0 : 86;
+    public void initVisuals() {
+        this.xOffset = this.widthTooNarrow ? 0 : 86;
         int i = (this.width - 147) / 2 - this.xOffset;
         int j = (this.height - 166) / 2;
         this.stackedContents.clear();
@@ -109,10 +113,10 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         this.filterButton = new StateSwitchingButton(i + 110, j + 12, 26, 16, this.book.isFiltering(this.menu));
         this.initFilterButtonTextures();
         this.tabButtons.clear();
-        Iterator var5 = RecipeBookCategories.getCategories(this.menu.getRecipeBookType()).iterator();
+        Iterator var4 = RecipeBookCategories.getCategories(this.menu.getRecipeBookType()).iterator();
 
-        while(var5.hasNext()) {
-            RecipeBookCategories recipeBookCategories = (RecipeBookCategories)var5.next();
+        while(var4.hasNext()) {
+            RecipeBookCategories recipeBookCategories = (RecipeBookCategories)var4.next();
             this.tabButtons.add(new RecipeBookTabButton(recipeBookCategories));
         }
 
@@ -145,9 +149,9 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
-    public int updateScreenPosition(boolean bl, int i, int j) {
+    public int updateScreenPosition(int i, int j) {
         int l;
-        if (this.isVisible() && !bl) {
+        if (this.isVisible() && !this.widthTooNarrow) {
             l = 177 + (i - j - 200) / 2;
         } else {
             l = (i - j) / 2;
@@ -169,6 +173,10 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
     }
 
     protected void setVisible(boolean bl) {
+        if (bl) {
+            this.initVisuals();
+        }
+
         this.visible = bl;
         this.book.setOpen(this.menu.getRecipeBookType(), bl);
         if (!bl) {
@@ -378,7 +386,10 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
                 } while(!recipeBookTabButton.mouseClicked(d, e, i));
 
                 if (this.selectedTab != recipeBookTabButton) {
-                    this.selectedTab.setStateTriggered(false);
+                    if (this.selectedTab != null) {
+                        this.selectedTab.setStateTriggered(false);
+                    }
+
                     this.selectedTab = recipeBookTabButton;
                     this.selectedTab.setStateTriggered(true);
                     this.updateCollections(true);

@@ -77,7 +77,7 @@ public interface NeutralMob {
     }
 
     default boolean isAngryAt(LivingEntity livingEntity) {
-        if (!livingEntity.canBeSeenAsEnemy()) {
+        if (!this.canAttack(livingEntity)) {
             return false;
         } else {
             return livingEntity.getType() == EntityType.PLAYER && this.isAngryAtAllPlayers(livingEntity.level) ? true : livingEntity.getUUID().equals(this.getPersistentAngerTarget());
@@ -120,6 +120,8 @@ public interface NeutralMob {
     void setLastHurtByPlayer(@Nullable Player var1);
 
     void setTarget(@Nullable LivingEntity var1);
+
+    boolean canAttack(LivingEntity var1);
 
     @Nullable
     LivingEntity getTarget();

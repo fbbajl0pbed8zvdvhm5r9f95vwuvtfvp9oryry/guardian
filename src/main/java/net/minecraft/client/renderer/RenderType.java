@@ -58,6 +58,8 @@ public abstract class RenderType extends RenderStateShard {
     private static final Function<ResourceLocation, RenderType> CRUMBLING;
     private static final Function<ResourceLocation, RenderType> TEXT;
     private static final Function<ResourceLocation, RenderType> TEXT_INTENSITY;
+    private static final Function<ResourceLocation, RenderType> TEXT_POLYGON_OFFSET;
+    private static final Function<ResourceLocation, RenderType> TEXT_INTENSITY_POLYGON_OFFSET;
     private static final Function<ResourceLocation, RenderType> TEXT_SEE_THROUGH;
     private static final Function<ResourceLocation, RenderType> TEXT_INTENSITY_SEE_THROUGH;
     private static final RenderType LIGHTNING;
@@ -231,6 +233,14 @@ public abstract class RenderType extends RenderStateShard {
 
     public static RenderType textIntensity(ResourceLocation resourceLocation) {
         return (RenderType)TEXT_INTENSITY.apply(resourceLocation);
+    }
+
+    public static RenderType textPolygonOffset(ResourceLocation resourceLocation) {
+        return (RenderType)TEXT_POLYGON_OFFSET.apply(resourceLocation);
+    }
+
+    public static RenderType textIntensityPolygonOffset(ResourceLocation resourceLocation) {
+        return (RenderType)TEXT_INTENSITY_POLYGON_OFFSET.apply(resourceLocation);
     }
 
     public static RenderType textSeeThrough(ResourceLocation resourceLocation) {
@@ -421,6 +431,12 @@ public abstract class RenderType extends RenderStateShard {
         });
         TEXT_INTENSITY = Util.memoize((resourceLocation) -> {
             return create("text_intensity", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, false, true, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_TEXT_INTENSITY_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).createCompositeState(false));
+        });
+        TEXT_POLYGON_OFFSET = Util.memoize((resourceLocation) -> {
+            return create("text_polygon_offset", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, false, true, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_TEXT_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setLayeringState(POLYGON_OFFSET_LAYERING).createCompositeState(false));
+        });
+        TEXT_INTENSITY_POLYGON_OFFSET = Util.memoize((resourceLocation) -> {
+            return create("text_intensity_polygon_offset", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, false, true, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_TEXT_INTENSITY_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setLayeringState(POLYGON_OFFSET_LAYERING).createCompositeState(false));
         });
         TEXT_SEE_THROUGH = Util.memoize((resourceLocation) -> {
             return create("text_see_through", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS, 256, false, true, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_TEXT_SEE_THROUGH_SHADER).setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false)).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setDepthTestState(NO_DEPTH_TEST).setWriteMaskState(COLOR_WRITE).createCompositeState(false));

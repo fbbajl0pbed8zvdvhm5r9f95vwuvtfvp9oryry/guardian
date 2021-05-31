@@ -136,7 +136,7 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
                 if (weighedSoundEvents.getSubtitle() instanceof TranslatableComponent) {
                     String string = ((TranslatableComponent)weighedSoundEvents.getSubtitle()).getKey();
                     if (!I18n.exists(string) && Registry.SOUND_EVENT.containsKey(resourceLocation2)) {
-                        throw new IllegalArgumentException(String.format("Missing translation %s for sound event: %s", string, resourceLocation2));
+                        LOGGER.error((String)"Missing subtitle {} for sound event: {}", (Object)string, (Object)resourceLocation2);
                     }
                 }
             }
