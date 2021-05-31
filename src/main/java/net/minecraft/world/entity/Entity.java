@@ -1320,7 +1320,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
 
         this.markHurt();
-        return true;
+        return false;
     }
 
     public final Vec3 getViewVector(float f) {

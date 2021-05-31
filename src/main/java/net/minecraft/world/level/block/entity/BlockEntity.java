@@ -63,25 +63,31 @@ public abstract class BlockEntity {
     @Nullable
     public static BlockEntity loadStatic(BlockPos blockPos, BlockState blockState, CompoundTag compoundTag) {
         String string = compoundTag.getString("id");
-        return Registry.BLOCK_ENTITY_TYPE.getOptional(new ResourceLocation(string)).map(blockEntityType -> {
-            try {
-                return blockEntityType.create(blockPos, blockState);
-            } catch (Throwable throwable) {
-                LOGGER.error("Failed to create block entity {}", string, throwable);
-                return null;
-            }
-        }).map(blockEntity -> {
-            try {
-                blockEntity.load(compoundTag);
-                return (BlockEntity)blockEntity;
-            } catch (Throwable throwable) {
-                LOGGER.error("Failed to load data for block entity {}", string, throwable);
-                return null;
-            }
-        }).orElseGet(() -> {
-            LOGGER.warn("Skipping BlockEntity with id {}", string);
+        ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
+        if (resourceLocation == null) {
+            LOGGER.error("Block entity has invalid type: {}", string);
             return null;
-        });
+        } else {
+            return Registry.BLOCK_ENTITY_TYPE.getOptional(resourceLocation).map(blockEntityType -> {
+                try {
+                    return blockEntityType.create(blockPos, blockState);
+                } catch (Throwable throwable) {
+                    LOGGER.error("Failed to create block entity {}", string, throwable);
+                    return null;
+                }
+            }).map(blockEntity -> {
+                try {
+                    blockEntity.load(compoundTag);
+                    return (BlockEntity)blockEntity;
+                } catch (Throwable throwable) {
+                    LOGGER.error("Failed to load data for block entity {}", string, throwable);
+                    return null;
+                }
+            }).orElseGet(() -> {
+                LOGGER.warn("Skipping BlockEntity with id {}", string);
+                return null;
+            });
+        }
     }
 
     public void setChanged() {

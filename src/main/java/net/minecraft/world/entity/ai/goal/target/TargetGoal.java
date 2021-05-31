@@ -44,7 +44,7 @@ public abstract class TargetGoal extends Goal {
             return false;
         }
 
-        if (!livingEntity.canBeSeenAsEnemy()) {
+        if (!this.mob.canAttack(livingEntity)) {
             return false;
         }
 

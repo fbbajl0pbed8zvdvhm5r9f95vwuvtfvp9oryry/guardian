@@ -34,12 +34,12 @@ public class NetherFossilFeature extends StructureFeature<RangeDecoratorConfigur
 
         public void generatePieces(
             RegistryAccess registryAccess,
-            ChunkGenerator chunkGenerator,
+            final ChunkGenerator chunkGenerator,
             StructureManager structureManager,
             ChunkPos chunkPos,
             Biome biome,
             RangeDecoratorConfiguration rangeDecoratorConfiguration,
-            final LevelHeightAccessor levelHeightAccessor
+            LevelHeightAccessor levelHeightAccessor
         ) {
             int i = chunkPos.getMinBlockX() + this.random.nextInt(16);
             int j = chunkPos.getMinBlockZ() + this.random.nextInt(16);
@@ -47,12 +47,12 @@ public class NetherFossilFeature extends StructureFeature<RangeDecoratorConfigur
             WorldGenerationContext worldGenerationContext = new WorldGenerationContext() {
                 @Override
                 public int getMinGenY() {
-                    return levelHeightAccessor.getMinBuildHeight();
+                    return chunkGenerator.getMinY();
                 }
 
                 @Override
                 public int getGenDepth() {
-                    return levelHeightAccessor.getHeight();
+                    return chunkGenerator.getGenDepth();
                 }
             };
             int l = rangeDecoratorConfiguration.height.sample(this.random, worldGenerationContext);
