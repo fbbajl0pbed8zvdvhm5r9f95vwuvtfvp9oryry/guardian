@@ -2,6 +2,7 @@ package net.minecraft.client.font;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_327$class_6415;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.util.math.Matrix4f;
@@ -10,6 +11,7 @@ import net.minecraft.util.math.Matrix4f;
 public class GlyphRenderer {
     private final RenderLayer textLayer;
     private final RenderLayer seeThroughTextLayer;
+    private final RenderLayer field_33999;
     private final float minU;
     private final float maxU;
     private final float minV;
@@ -20,18 +22,19 @@ public class GlyphRenderer {
     private final float maxY;
 
     public GlyphRenderer(
-        RenderLayer textLayer, RenderLayer seeThroughTextLayer, float minU, float maxU, float minV, float maxV, float minX, float maxX, float minY, float maxY
+        RenderLayer textLayer, RenderLayer seeThroughTextLayer, RenderLayer renderLayer, float f, float g, float h, float i, float j, float k, float l, float m
     ) {
         this.textLayer = textLayer;
         this.seeThroughTextLayer = seeThroughTextLayer;
-        this.minU = minU;
-        this.maxU = maxU;
-        this.minV = minV;
-        this.maxV = maxV;
-        this.minX = minX;
-        this.maxX = maxX;
-        this.minY = minY;
-        this.maxY = maxY;
+        this.field_33999 = renderLayer;
+        this.minU = f;
+        this.maxU = g;
+        this.minV = h;
+        this.maxV = i;
+        this.minX = j;
+        this.maxX = k;
+        this.minY = l;
+        this.maxY = m;
     }
 
     public void draw(
@@ -75,8 +78,16 @@ public class GlyphRenderer {
             .next();
     }
 
-    public RenderLayer getLayer(boolean seeThrough) {
-        return seeThrough ? this.seeThroughTextLayer : this.textLayer;
+    public RenderLayer getLayer(class_327$class_6415 enum_) {
+        switch (enum_) {
+            case field_33993:
+            default:
+                return this.textLayer;
+            case field_33994:
+                return this.seeThroughTextLayer;
+            case field_33995:
+                return this.field_33999;
+        }
     }
 
     @Environment(EnvType.CLIENT)

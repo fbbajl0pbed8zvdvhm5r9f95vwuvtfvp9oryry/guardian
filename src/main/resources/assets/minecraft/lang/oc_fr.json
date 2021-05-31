@@ -1702,7 +1702,6 @@
   "commands.data.modify.invalid_index": "Indèxe de lista invalida: %s",
   "commands.data.storage.modified": "Emmagatzematge cambiat %s",
   "commands.data.storage.query": "Lo emmagatzematge %s ten: %s",
-  "commands.debug.started": "Debuta de l'analisi d'errors",
   "commands.difficulty.query": "La difficutat es %s",
   "commands.experience.query.levels": "%s a %s nivèls d'experiança",
   "commands.experience.query.points": "%s a %s punts d'experiança",

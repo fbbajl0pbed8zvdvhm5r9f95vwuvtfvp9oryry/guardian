@@ -40,9 +40,11 @@ public class FlightMoveControl extends MoveControl {
 
             this.entity.setMovementSpeed(i);
             double k = Math.sqrt(d * d + f * f);
-            float l = (float)(-(MathHelper.atan2(e, k) * 180.0F / (float)Math.PI));
-            this.entity.setPitch(this.wrapDegrees(this.entity.getPitch(), l, this.maxPitchChange));
-            this.entity.setUpwardSpeed(e > 0.0 ? i : -i);
+            if (Math.abs(e) > 1.0E-5F || Math.abs(k) > 1.0E-5F) {
+                float l = (float)(-(MathHelper.atan2(e, k) * 180.0F / (float)Math.PI));
+                this.entity.setPitch(this.wrapDegrees(this.entity.getPitch(), l, this.maxPitchChange));
+                this.entity.setUpwardSpeed(e > 0.0 ? i : -i);
+            }
         } else {
             if (!this.noGravity) {
                 this.entity.setNoGravity(false);

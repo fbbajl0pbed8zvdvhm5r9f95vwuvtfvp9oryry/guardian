@@ -63,25 +63,31 @@ public abstract class BlockEntity {
     @Nullable
     public static BlockEntity createFromNbt(BlockPos pos, BlockState state, NbtCompound nbt) {
         String string = nbt.getString("id");
-        return Registry.BLOCK_ENTITY_TYPE.getOrEmpty(new Identifier(string)).map(blockEntityType -> {
-            try {
-                return blockEntityType.instantiate(pos, state);
-            } catch (Throwable throwable) {
-                LOGGER.error("Failed to create block entity {}", string, throwable);
-                return null;
-            }
-        }).map(blockEntity -> {
-            try {
-                blockEntity.readNbt(nbt);
-                return (BlockEntity)blockEntity;
-            } catch (Throwable throwable) {
-                LOGGER.error("Failed to load data for block entity {}", string, throwable);
-                return null;
-            }
-        }).orElseGet(() -> {
-            LOGGER.warn("Skipping BlockEntity with id {}", string);
+        Identifier identifier = Identifier.tryParse(string);
+        if (identifier == null) {
+            LOGGER.error("Block entity has invalid type: {}", string);
             return null;
-        });
+        } else {
+            return Registry.BLOCK_ENTITY_TYPE.getOrEmpty(identifier).map(blockEntityType -> {
+                try {
+                    return blockEntityType.instantiate(pos, state);
+                } catch (Throwable throwable) {
+                    LOGGER.error("Failed to create block entity {}", string, throwable);
+                    return null;
+                }
+            }).map(blockEntity -> {
+                try {
+                    blockEntity.readNbt(nbt);
+                    return (BlockEntity)blockEntity;
+                } catch (Throwable throwable) {
+                    LOGGER.error("Failed to load data for block entity {}", string, throwable);
+                    return null;
+                }
+            }).orElseGet(() -> {
+                LOGGER.warn("Skipping BlockEntity with id {}", string);
+                return null;
+            });
+        }
     }
 
     public void markDirty() {

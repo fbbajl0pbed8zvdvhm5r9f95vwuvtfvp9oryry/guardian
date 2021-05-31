@@ -43,7 +43,7 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!livingEntity.canTakeDamage()) {
+        if (!this.mob.canTarget(livingEntity)) {
             return false;
         }
 

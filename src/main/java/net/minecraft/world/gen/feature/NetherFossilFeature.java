@@ -35,12 +35,12 @@ public class NetherFossilFeature extends StructureFeature<RangeDecoratorConfig> 
 
         public void init(
             DynamicRegistryManager dynamicRegistryManager,
-            ChunkGenerator chunkGenerator,
+            final ChunkGenerator chunkGenerator,
             StructureManager structureManager,
             ChunkPos chunkPos,
             Biome biome,
             RangeDecoratorConfig rangeDecoratorConfig,
-            final HeightLimitView heightLimitView
+            HeightLimitView heightLimitView
         ) {
             int i = chunkPos.getStartX() + this.random.nextInt(16);
             int j = chunkPos.getStartZ() + this.random.nextInt(16);
@@ -48,12 +48,12 @@ public class NetherFossilFeature extends StructureFeature<RangeDecoratorConfig> 
             HeightContext heightContext = new HeightContext() {
                 @Override
                 public int getMinY() {
-                    return heightLimitView.getBottomY();
+                    return chunkGenerator.getMinimumY();
                 }
 
                 @Override
                 public int getMaxY() {
-                    return heightLimitView.getHeight();
+                    return chunkGenerator.getWorldHeight();
                 }
             };
             int l = rangeDecoratorConfig.heightProvider.get(this.random, heightContext);

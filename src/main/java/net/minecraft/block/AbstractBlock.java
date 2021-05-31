@@ -810,6 +810,14 @@ public abstract class AbstractBlock {
                 }
 
                 this.collisionShape = block.getCollisionShape(state, EmptyBlockView.INSTANCE, BlockPos.ORIGIN, ShapeContext.absent());
+                if (!this.collisionShape.isEmpty() && block.getOffsetType() != AbstractBlock.OffsetType.NONE) {
+                    throw new IllegalStateException(
+                        String.format(
+                            "%s has a collision shape and an offset type, but is not marked as dynamicShape in its properties.", Registry.BLOCK.getId(block)
+                        )
+                    );
+                }
+
                 this.exceedsCube = Arrays.stream(Direction.Axis.values())
                     .anyMatch(axis -> this.collisionShape.getMin(axis) < 0.0 || this.collisionShape.getMax(axis) > 1.0);
                 this.solidSides = new boolean[DIRECTIONS.length * SHAPE_TYPE_LENGTH];

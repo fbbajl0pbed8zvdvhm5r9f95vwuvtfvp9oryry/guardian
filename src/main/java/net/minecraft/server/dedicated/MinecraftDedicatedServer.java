@@ -23,7 +23,6 @@ import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_6396;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemGroup;
@@ -43,6 +42,7 @@ import net.minecraft.server.rcon.RconCommandOutput;
 import net.minecraft.server.rcon.RconListener;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.SystemDetails;
 import net.minecraft.util.UserCache;
 import net.minecraft.util.Util;
 import net.minecraft.util.collection.DefaultedList;
@@ -294,10 +294,10 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     }
 
     @Override
-    public class_6396 populateCrashReport(class_6396 lvt1) {
-        lvt1.method_37123("Is Modded", () -> this.getModdedStatusMessage().orElse("Unknown (can't tell)"));
-        lvt1.method_37123("Type", () -> "Dedicated Server (map_server.txt)");
-        return lvt1;
+    public SystemDetails populateCrashReport(SystemDetails systemDetails) {
+        systemDetails.addSection("Is Modded", () -> this.getModdedStatusMessage().orElse("Unknown (can't tell)"));
+        systemDetails.addSection("Type", () -> "Dedicated Server (map_server.txt)");
+        return systemDetails;
     }
 
     @Override
