@@ -73,12 +73,17 @@ public class VineBlock extends Block {
             voxelShape = Shapes.or(voxelShape, WEST_AABB);
         }
 
-        return voxelShape;
+        return voxelShape.isEmpty() ? Shapes.block() : voxelShape;
     }
 
     @Override
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         return this.shapesCache.get(blockState);
+    }
+
+    @Override
+    public boolean propagatesSkylightDown(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return true;
     }
 
     @Override
@@ -216,7 +221,7 @@ public class VineBlock extends Block {
                         BlockState blockState3 = blockState;
 
                         for (Direction direction5 : Direction.Plane.HORIZONTAL) {
-                            if (random.nextBoolean() || !isAcceptableNeighbour(serverLevel, blockPos2.relative(direction5), Direction.UP)) {
+                            if (random.nextBoolean() || !isAcceptableNeighbour(serverLevel, blockPos2.relative(direction5), direction5)) {
                                 blockState3 = blockState3.setValue(getPropertyForFace(direction5), false);
                             }
                         }

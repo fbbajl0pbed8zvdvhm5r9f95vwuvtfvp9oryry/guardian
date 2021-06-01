@@ -41,13 +41,17 @@ public class SmoothSwimmingMoveControl extends MoveControl {
                 float i = (float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
                 if (this.mob.isInWater()) {
                     this.mob.setSpeed(i * this.inWaterSpeedModifier);
-                    float j = -((float)(Mth.atan2(e, Math.sqrt(d * d + f * f)) * 180.0F / (float)Math.PI));
-                    j = Mth.clamp(Mth.wrapDegrees(j), -this.maxTurnX, this.maxTurnX);
-                    this.mob.setXRot(this.rotlerp(this.mob.getXRot(), j, 5.0F));
-                    float k = Mth.cos(this.mob.getXRot() * (float) (Math.PI / 180.0));
-                    float l = Mth.sin(this.mob.getXRot() * (float) (Math.PI / 180.0));
-                    this.mob.zza = k * i;
-                    this.mob.yya = -l * i;
+                    double j = Math.sqrt(d * d + f * f);
+                    if (Math.abs(e) > 1.0E-5F || Math.abs(j) > 1.0E-5F) {
+                        float k = -((float)(Mth.atan2(e, j) * 180.0F / (float)Math.PI));
+                        k = Mth.clamp(Mth.wrapDegrees(k), -this.maxTurnX, this.maxTurnX);
+                        this.mob.setXRot(this.rotlerp(this.mob.getXRot(), k, 5.0F));
+                    }
+
+                    float l = Mth.cos(this.mob.getXRot() * (float) (Math.PI / 180.0));
+                    float m = Mth.sin(this.mob.getXRot() * (float) (Math.PI / 180.0));
+                    this.mob.zza = l * i;
+                    this.mob.yya = -m * i;
                 } else {
                     this.mob.setSpeed(i * this.outsideWaterSpeedModifier);
                 }

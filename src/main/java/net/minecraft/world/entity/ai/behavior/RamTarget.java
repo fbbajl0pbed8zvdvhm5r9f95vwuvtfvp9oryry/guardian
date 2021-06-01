@@ -72,7 +72,7 @@ public class RamTarget<E extends PathfinderMob> extends Behavior<E> {
         Brain<?> brain = pathfinderMob.getBrain();
         if (!list.isEmpty()) {
             LivingEntity livingEntity = list.get(0);
-            livingEntity.hurt(DamageSource.mobAttack(pathfinderMob), this.getDamage.applyAsInt(pathfinderMob));
+            livingEntity.hurt(DamageSource.mobAttack(pathfinderMob).setNoAggro(), this.getDamage.applyAsInt(pathfinderMob));
             float f = livingEntity.isDamageSourceBlocked(DamageSource.mobAttack(pathfinderMob)) ? 0.5F : 1.0F;
             float g = Mth.clamp(pathfinderMob.getSpeed() * 1.65F, 0.2F, 3.0F);
             livingEntity.knockback(f * g * this.getKnockbackForce.applyAsDouble(pathfinderMob), this.ramDirection.x(), this.ramDirection.z());

@@ -15,7 +15,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.concurrent.ExecutionException;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -143,8 +142,9 @@ public class EditWorldScreen extends Screen {
 
                             return DataResult.success(path.toString());
                         });
-                    } catch (InterruptedException | ExecutionException exception) {
-                        dataResult2 = DataResult.error("Could not parse level data!");
+                    } catch (Exception exception) {
+                        LOGGER.warn("Could not parse level data", exception);
+                        dataResult2 = DataResult.error("Could not parse level data: " + exception.getMessage());
                     }
 
                     Component component = new TextComponent(dataResult2.get().map(Function.identity(), PartialResult::message));
