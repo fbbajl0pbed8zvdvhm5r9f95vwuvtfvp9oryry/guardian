@@ -1183,9 +1183,18 @@ public class BlockModelGenerators {
         this.createSimpleFlatItemModel(block);
         ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(block);
         MultiPartGenerator multiPartGenerator = MultiPartGenerator.multiPart(block);
+        Condition.TerminalCondition terminalCondition = (Condition.TerminalCondition)Util.make(Condition.condition(), (terminalConditionx) -> {
+            MULTIFACE_GENERATOR.forEach((booleanProperty, function) -> {
+                if (block.defaultBlockState().hasProperty(booleanProperty)) {
+                    terminalConditionx.term(booleanProperty, false);
+                }
+
+            });
+        });
         MULTIFACE_GENERATOR.forEach((booleanProperty, function) -> {
             if (block.defaultBlockState().hasProperty(booleanProperty)) {
                 multiPartGenerator.with(Condition.condition().term(booleanProperty, true), (Variant)((Variant)function.apply(resourceLocation)));
+                multiPartGenerator.with(terminalCondition, (Variant)((Variant)function.apply(resourceLocation)));
             }
 
         });
@@ -1777,7 +1786,9 @@ public class BlockModelGenerators {
         ResourceLocation resourceLocation7 = ModelTemplates.THREE_CANDLES.createWithSuffix(block, "_three_candles_lit", textureMapping2, this.modelOutput);
         ResourceLocation resourceLocation8 = ModelTemplates.FOUR_CANDLES.createWithSuffix(block, "_four_candles_lit", textureMapping2, this.modelOutput);
         this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block).with(PropertyDispatch.properties(BlockStateProperties.CANDLES, BlockStateProperties.LIT).select(1, false, (Variant)Variant.variant().with(VariantProperties.MODEL, resourceLocation)).select(2, false, (Variant)Variant.variant().with(VariantProperties.MODEL, resourceLocation2)).select(3, false, (Variant)Variant.variant().with(VariantProperties.MODEL, resourceLocation3)).select(4, false, (Variant)Variant.variant().with(VariantProperties.MODEL, resourceLocation4)).select(1, true, (Variant)Variant.variant().with(VariantProperties.MODEL, resourceLocation5)).select(2, true, (Variant)Variant.variant().with(VariantProperties.MODEL, resourceLocation6)).select(3, true, (Variant)Variant.variant().with(VariantProperties.MODEL, resourceLocation7)).select(4, true, (Variant)Variant.variant().with(VariantProperties.MODEL, resourceLocation8))));
-        this.blockStateOutput.accept(createSimpleBlock(block2, ModelTemplates.CANDLE_CAKE.create(block2, TextureMapping.candleCake(block), this.modelOutput)));
+        ResourceLocation resourceLocation9 = ModelTemplates.CANDLE_CAKE.create(block2, TextureMapping.candleCake(block, false), this.modelOutput);
+        ResourceLocation resourceLocation10 = ModelTemplates.CANDLE_CAKE.createWithSuffix(block2, "_lit", TextureMapping.candleCake(block, true), this.modelOutput);
+        this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block2).with(createBooleanModelDispatch(BlockStateProperties.LIT, resourceLocation10, resourceLocation9)));
     }
 
     static {

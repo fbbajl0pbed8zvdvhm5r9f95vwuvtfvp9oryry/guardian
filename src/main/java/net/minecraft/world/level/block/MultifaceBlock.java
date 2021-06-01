@@ -135,9 +135,9 @@ public class MultifaceBlock extends Block {
 
                 blockState4 = blockState;
             } else if (this.isWaterloggable() && blockState.getFluidState().isSourceOfType(Fluids.WATER)) {
-                blockState4 = (BlockState)getEmptyState(this).setValue(BlockStateProperties.WATERLOGGED, true);
+                blockState4 = (BlockState)this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true);
             } else {
-                blockState4 = getEmptyState(this);
+                blockState4 = this.defaultBlockState();
             }
 
             BlockPos blockPos2 = blockPos.relative(direction);
@@ -283,21 +283,14 @@ public class MultifaceBlock extends Block {
         return (BooleanProperty)PROPERTY_BY_DIRECTION.get(direction);
     }
 
-    public static BlockState getEmptyState(Block block) {
-        return getMultifaceStateWithAllFaces(block.defaultBlockState(), false);
-    }
-
     private static BlockState getDefaultMultifaceState(StateDefinition<Block, BlockState> stateDefinition) {
-        return getMultifaceStateWithAllFaces((BlockState)stateDefinition.any(), true);
-    }
-
-    private static BlockState getMultifaceStateWithAllFaces(BlockState blockState, boolean bl) {
+        BlockState blockState = (BlockState)stateDefinition.any();
         Iterator var2 = PROPERTY_BY_DIRECTION.values().iterator();
 
         while(var2.hasNext()) {
             BooleanProperty booleanProperty = (BooleanProperty)var2.next();
             if (blockState.hasProperty(booleanProperty)) {
-                blockState = (BlockState)blockState.setValue(booleanProperty, bl);
+                blockState = (BlockState)blockState.setValue(booleanProperty, false);
             }
         }
 
@@ -316,10 +309,10 @@ public class MultifaceBlock extends Block {
             }
         }
 
-        return voxelShape;
+        return voxelShape.isEmpty() ? Shapes.block() : voxelShape;
     }
 
-    private static boolean hasAnyFace(BlockState blockState) {
+    protected static boolean hasAnyFace(BlockState blockState) {
         return Arrays.stream(DIRECTIONS).anyMatch((direction) -> {
             return hasFace(blockState, direction);
         });

@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.Util;
 import net.minecraft.data.worldgen.SurfaceBuilders;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.carver.CarverConfiguration;
@@ -36,26 +37,26 @@ public class BiomeGenerationSettings {
         return SurfaceBuilders.NOPE;
     }, ImmutableMap.of(), ImmutableList.of(), ImmutableList.of());
     public static final MapCodec<BiomeGenerationSettings> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
-        RecordCodecBuilder var10001 = ConfiguredSurfaceBuilder.CODEC.fieldOf("surface_builder").forGetter((biomeGenerationSettings) -> {
+        RecordCodecBuilder var10001 = ConfiguredSurfaceBuilder.CODEC.fieldOf("surface_builder").flatXmap(ExtraCodecs.nonNullSupplierCheck(), ExtraCodecs.nonNullSupplierCheck()).forGetter((biomeGenerationSettings) -> {
             return biomeGenerationSettings.surfaceBuilder;
         });
         Codec var10002 = GenerationStep.Carving.CODEC;
         Codec var10003 = ConfiguredWorldCarver.LIST_CODEC;
         Logger var10005 = LOGGER;
         Objects.requireNonNull(var10005);
-        RecordCodecBuilder var1 = Codec.simpleMap(var10002, var10003.promotePartial(Util.prefix("Carver: ", var10005::error)), StringRepresentable.keys(GenerationStep.Carving.values())).fieldOf("carvers").forGetter((biomeGenerationSettings) -> {
+        RecordCodecBuilder var1 = Codec.simpleMap(var10002, var10003.promotePartial(Util.prefix("Carver: ", var10005::error)).flatXmap(ExtraCodecs.nonNullSupplierListCheck(), ExtraCodecs.nonNullSupplierListCheck()), StringRepresentable.keys(GenerationStep.Carving.values())).fieldOf("carvers").forGetter((biomeGenerationSettings) -> {
             return biomeGenerationSettings.carvers;
         });
         var10003 = ConfiguredFeature.LIST_CODEC;
         var10005 = LOGGER;
         Objects.requireNonNull(var10005);
-        RecordCodecBuilder var2 = var10003.promotePartial(Util.prefix("Feature: ", var10005::error)).listOf().fieldOf("features").forGetter((biomeGenerationSettings) -> {
+        RecordCodecBuilder var2 = var10003.promotePartial(Util.prefix("Feature: ", var10005::error)).flatXmap(ExtraCodecs.nonNullSupplierListCheck(), ExtraCodecs.nonNullSupplierListCheck()).listOf().fieldOf("features").forGetter((biomeGenerationSettings) -> {
             return biomeGenerationSettings.features;
         });
         Codec var10004 = ConfiguredStructureFeature.LIST_CODEC;
         Logger var10006 = LOGGER;
         Objects.requireNonNull(var10006);
-        return instance.group(var10001, var1, var2, var10004.promotePartial(Util.prefix("Structure start: ", var10006::error)).fieldOf("starts").forGetter((biomeGenerationSettings) -> {
+        return instance.group(var10001, var1, var2, var10004.promotePartial(Util.prefix("Structure start: ", var10006::error)).fieldOf("starts").flatXmap(ExtraCodecs.nonNullSupplierListCheck(), ExtraCodecs.nonNullSupplierListCheck()).forGetter((biomeGenerationSettings) -> {
             return biomeGenerationSettings.structureStarts;
         })).apply(instance, (Function4)(BiomeGenerationSettings::new));
     });

@@ -16,6 +16,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.TheEndBiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -24,7 +25,7 @@ import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 
 public final class LevelStem {
     public static final Codec<LevelStem> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(DimensionType.CODEC.fieldOf("type").forGetter(LevelStem::typeSupplier), ChunkGenerator.CODEC.fieldOf("generator").forGetter(LevelStem::generator)).apply(instance, (App)instance.stable(LevelStem::new));
+        return instance.group(DimensionType.CODEC.fieldOf("type").flatXmap(ExtraCodecs.nonNullSupplierCheck(), ExtraCodecs.nonNullSupplierCheck()).forGetter(LevelStem::typeSupplier), ChunkGenerator.CODEC.fieldOf("generator").forGetter(LevelStem::generator)).apply(instance, (App)instance.stable(LevelStem::new));
     });
     public static final ResourceKey<LevelStem> OVERWORLD;
     public static final ResourceKey<LevelStem> NETHER;

@@ -124,8 +124,8 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
         return dataResult.setPartial((Object)mappedRegistry);
     }
 
-    private <E> DataResult<Supplier<E>> readAndRegisterElement(ResourceKey<? extends Registry<E>> resourceKey, WritableRegistry<E> writableRegistry, Codec<E> codec, ResourceLocation resourceLocation) {
-        ResourceKey<E> resourceKey2 = ResourceKey.create(resourceKey, resourceLocation);
+    private <E> DataResult<Supplier<E>> readAndRegisterElement(ResourceKey<? extends Registry<E>> resourceKey, final WritableRegistry<E> writableRegistry, Codec<E> codec, ResourceLocation resourceLocation) {
+        final ResourceKey<E> resourceKey2 = ResourceKey.create(resourceKey, resourceLocation);
         ReadCache<E> readCache = this.readCache(resourceKey);
         DataResult<Supplier<E>> dataResult = (DataResult)readCache.values.get(resourceKey2);
         if (dataResult != null) {
@@ -143,8 +143,14 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
             Optional<DataResult<Pair<E, OptionalInt>>> optional = this.resources.parseElement(this.jsonOps, resourceKey, resourceKey2, codec);
             DataResult dataResult4;
             if (!optional.isPresent()) {
-                dataResult4 = DataResult.success(() -> {
-                    return writableRegistry.get(resourceKey2);
+                dataResult4 = DataResult.success(new Supplier<E>() {
+                    public E get() {
+                        return writableRegistry.get(resourceKey2);
+                    }
+
+                    public String toString() {
+                        return resourceKey2.toString();
+                    }
                 }, Lifecycle.stable());
             } else {
                 DataResult<Pair<E, OptionalInt>> dataResult3 = (DataResult)optional.get();

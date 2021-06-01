@@ -66,11 +66,15 @@ public class VineBlock extends Block {
             voxelShape = Shapes.or(voxelShape, WEST_AABB);
         }
 
-        return voxelShape;
+        return voxelShape.isEmpty() ? Shapes.block() : voxelShape;
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         return (VoxelShape)this.shapesCache.get(blockState);
+    }
+
+    public boolean propagatesSkylightDown(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return true;
     }
 
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
@@ -223,7 +227,7 @@ public class VineBlock extends Block {
                                 }
 
                                 direction5 = (Direction)var17.next();
-                            } while(!random.nextBoolean() && isAcceptableNeighbour(serverLevel, blockPos2.relative(direction5), Direction.UP));
+                            } while(!random.nextBoolean() && isAcceptableNeighbour(serverLevel, blockPos2.relative(direction5), direction5));
 
                             blockState3 = (BlockState)blockState3.setValue(getPropertyForFace(direction5), false);
                         }

@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.ai.control;
 
+import java.util.Optional;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -51,8 +52,12 @@ public class LookControl implements Control {
 
         if (this.hasWanted) {
             this.hasWanted = false;
-            this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, this.getYRotD(), this.yMaxRotSpeed);
-            this.mob.setXRot(this.rotateTowards(this.mob.getXRot(), this.getXRotD(), this.xMaxRotAngle));
+            this.getYRotD().ifPresent((float_) -> {
+                this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, float_, this.yMaxRotSpeed);
+            });
+            this.getXRotD().ifPresent((float_) -> {
+                this.mob.setXRot(this.rotateTowards(this.mob.getXRot(), float_, this.xMaxRotAngle));
+            });
         } else {
             this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, this.mob.yBodyRot, 10.0F);
         }
@@ -87,18 +92,18 @@ public class LookControl implements Control {
         return this.wantedZ;
     }
 
-    protected float getXRotD() {
+    protected Optional<Float> getXRotD() {
         double d = this.wantedX - this.mob.getX();
         double e = this.wantedY - this.mob.getEyeY();
         double f = this.wantedZ - this.mob.getZ();
         double g = Math.sqrt(d * d + f * f);
-        return (float)(-(Mth.atan2(e, g) * 57.2957763671875));
+        return !(Math.abs(e) > 9.999999747378752E-6) && !(Math.abs(g) > 9.999999747378752E-6) ? Optional.empty() : Optional.of((float)(-(Mth.atan2(e, g) * 57.2957763671875)));
     }
 
-    protected float getYRotD() {
+    protected Optional<Float> getYRotD() {
         double d = this.wantedX - this.mob.getX();
         double e = this.wantedZ - this.mob.getZ();
-        return (float)(Mth.atan2(e, d) * 57.2957763671875) - 90.0F;
+        return !(Math.abs(e) > 9.999999747378752E-6) && !(Math.abs(d) > 9.999999747378752E-6) ? Optional.empty() : Optional.of((float)(Mth.atan2(e, d) * 57.2957763671875) - 90.0F);
     }
 
     protected float rotateTowards(float f, float g, float h) {

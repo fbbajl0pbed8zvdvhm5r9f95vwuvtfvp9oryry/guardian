@@ -151,7 +151,7 @@ public final class ItemStack {
         this.count = compoundTag.getByte("Count");
         if (compoundTag.contains("tag", 10)) {
             this.tag = compoundTag.getCompound("tag");
-            this.getItem().verifyTagAfterLoad(compoundTag);
+            this.getItem().verifyTagAfterLoad(this.tag);
         }
 
         if (this.getItem().canBeDepleted()) {
@@ -539,6 +539,7 @@ public final class ItemStack {
             this.setDamageValue(this.getDamageValue());
         }
 
+        this.getItem().verifyTagAfterLoad(compoundTag);
     }
 
     public Component getHoverName() {
