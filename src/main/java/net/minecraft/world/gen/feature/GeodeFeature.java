@@ -89,7 +89,7 @@ public class GeodeFeature extends Feature<GeodeFeatureConfig> {
         }
 
         List<BlockPos> list3 = Lists.newArrayList();
-        Predicate<BlockState> predicate = notInBlockTagPredicate(geodeFeatureConfig.layerConfig.field_33769);
+        Predicate<BlockState> predicate = notInBlockTagPredicate(geodeFeatureConfig.layerConfig.cannotReplace);
 
         for (BlockPos blockPos3 : BlockPos.iterate(blockPos.add(i, i, i), blockPos.add(j, j, j))) {
             double t = doublePerlinNoiseSampler.sample(blockPos3.getX(), blockPos3.getY(), blockPos3.getZ()) * geodeFeatureConfig.noiseMultiplier;

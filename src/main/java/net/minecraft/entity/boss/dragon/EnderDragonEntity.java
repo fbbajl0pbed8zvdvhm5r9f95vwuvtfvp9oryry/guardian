@@ -265,9 +265,6 @@ public class EnderDragonEntity extends MobEntity implements Monster {
 
                         this.setVelocity(this.getVelocity().add(0.0, n * 0.01, 0.0));
                         this.setYaw(MathHelper.wrapDegrees(this.getYaw()));
-                        double s = MathHelper.clamp(
-                            MathHelper.wrapDegrees(180.0 - MathHelper.atan2(m, o) * 180.0F / (float)Math.PI - this.getYaw()), -50.0, 50.0
-                        );
                         Vec3d vec3d3 = vec3d2.subtract(this.getX(), this.getY(), this.getZ()).normalize();
                         Vec3d vec3d4 = new Vec3d(
                                 MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0)),
@@ -275,13 +272,19 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                                 -MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0))
                             )
                             .normalize();
-                        float t = Math.max(((float)vec3d4.dotProduct(vec3d3) + 0.5F) / 1.5F, 0.0F);
-                        this.yawAcceleration *= 0.8F;
-                        this.yawAcceleration = (float)(this.yawAcceleration + s * phase.getYawAcceleration());
-                        this.setYaw(this.getYaw() + this.yawAcceleration * 0.1F);
+                        float s = Math.max(((float)vec3d4.dotProduct(vec3d3) + 0.5F) / 1.5F, 0.0F);
+                        if (Math.abs(m) > 1.0E-5F || Math.abs(o) > 1.0E-5F) {
+                            double t = MathHelper.clamp(
+                                MathHelper.wrapDegrees(180.0 - MathHelper.atan2(m, o) * 180.0F / (float)Math.PI - this.getYaw()), -50.0, 50.0
+                            );
+                            this.yawAcceleration *= 0.8F;
+                            this.yawAcceleration = (float)(this.yawAcceleration + t * phase.getYawAcceleration());
+                            this.setYaw(this.getYaw() + this.yawAcceleration * 0.1F);
+                        }
+
                         float u = (float)(2.0 / (p + 1.0));
                         float v = 0.06F;
-                        this.updateVelocity(0.06F * (t * u + (1.0F - u)), new Vec3d(0.0, 0.0, -1.0));
+                        this.updateVelocity(0.06F * (s * u + (1.0F - u)), new Vec3d(0.0, 0.0, -1.0));
                         if (this.slowedDownByBlock) {
                             this.move(MovementType.SELF, this.getVelocity().multiply(0.8F));
                         } else {

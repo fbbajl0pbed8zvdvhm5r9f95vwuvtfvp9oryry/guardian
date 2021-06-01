@@ -204,8 +204,8 @@ public class ServerCommandSource implements CommandSource {
             );
     }
 
-    public ServerCommandSource mergeConsumers(ResultConsumer<ServerCommandSource> consumer, BinaryOperator<ResultConsumer<ServerCommandSource>> binaryOperator) {
-        ResultConsumer<ServerCommandSource> resultConsumer = binaryOperator.apply(this.resultConsumer, consumer);
+    public ServerCommandSource mergeConsumers(ResultConsumer<ServerCommandSource> consumer, BinaryOperator<ResultConsumer<ServerCommandSource>> merger) {
+        ResultConsumer<ServerCommandSource> resultConsumer = merger.apply(this.resultConsumer, consumer);
         return this.withConsumer(resultConsumer);
     }
 

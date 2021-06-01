@@ -269,7 +269,8 @@ public class ChunkHolder {
         CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture = this.futuresByStatus.get(i);
         if (completableFuture != null) {
             Either<Chunk, ChunkHolder.Unloaded> either = completableFuture.getNow(null);
-            if (either == null || either.left().isPresent()) {
+            boolean bl = either != null && either.right().isPresent();
+            if (!bl) {
                 return completableFuture;
             }
         }

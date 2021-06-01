@@ -1,5 +1,6 @@
 package net.minecraft;
 
+import java.util.Optional;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.ShulkerEntity;
@@ -19,7 +20,7 @@ class class_1606$class_6376 extends LookControl {
     }
 
     @Override
-    protected float getTargetYaw() {
+    protected Optional<Float> getTargetYaw() {
         Direction direction = this.field_33766.getAttachedFace().getOpposite();
         Vec3f vec3f = ShulkerEntity.field_33765.copy();
         vec3f.rotate(direction.getRotationQuaternion());
@@ -32,12 +33,14 @@ class class_1606$class_6376 extends LookControl {
         Vec3f vec3f3 = new Vec3f((float)d, (float)e, (float)f);
         float g = vec3f2.dot(vec3f3);
         float h = vec3f.dot(vec3f3);
-        return (float)(MathHelper.atan2(-g, h) * 180.0F / (float)Math.PI);
+        return !(Math.abs(g) > 1.0E-5F) && !(Math.abs(h) > 1.0E-5F)
+            ? Optional.empty()
+            : Optional.of((float)(MathHelper.atan2(-g, h) * 180.0F / (float)Math.PI));
     }
 
     @Override
-    protected float getTargetPitch() {
-        return 0.0F;
+    protected Optional<Float> getTargetPitch() {
+        return Optional.of(0.0F);
     }
 }
 

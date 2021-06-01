@@ -41,13 +41,17 @@ public class AquaticMoveControl extends MoveControl {
                 float i = (float)(this.speed * this.entity.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED));
                 if (this.entity.isTouchingWater()) {
                     this.entity.setMovementSpeed(i * this.speedInWater);
-                    float j = -((float)(MathHelper.atan2(e, Math.sqrt(d * d + f * f)) * 180.0F / (float)Math.PI));
-                    j = MathHelper.clamp(MathHelper.wrapDegrees(j), -this.pitchChange, this.pitchChange);
-                    this.entity.setPitch(this.wrapDegrees(this.entity.getPitch(), j, 5.0F));
-                    float k = MathHelper.cos(this.entity.getPitch() * (float) (Math.PI / 180.0));
-                    float l = MathHelper.sin(this.entity.getPitch() * (float) (Math.PI / 180.0));
-                    this.entity.forwardSpeed = k * i;
-                    this.entity.upwardSpeed = -l * i;
+                    double j = Math.sqrt(d * d + f * f);
+                    if (Math.abs(e) > 1.0E-5F || Math.abs(j) > 1.0E-5F) {
+                        float k = -((float)(MathHelper.atan2(e, j) * 180.0F / (float)Math.PI));
+                        k = MathHelper.clamp(MathHelper.wrapDegrees(k), -this.pitchChange, this.pitchChange);
+                        this.entity.setPitch(this.wrapDegrees(this.entity.getPitch(), k, 5.0F));
+                    }
+
+                    float l = MathHelper.cos(this.entity.getPitch() * (float) (Math.PI / 180.0));
+                    float m = MathHelper.sin(this.entity.getPitch() * (float) (Math.PI / 180.0));
+                    this.entity.forwardSpeed = l * i;
+                    this.entity.upwardSpeed = -m * i;
                 } else {
                     this.entity.setMovementSpeed(i * this.speedInAir);
                 }

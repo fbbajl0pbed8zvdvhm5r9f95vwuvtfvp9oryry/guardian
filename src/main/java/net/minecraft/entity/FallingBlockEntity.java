@@ -187,10 +187,12 @@ public class FallingBlockEntity extends Entity {
                                     this.onDestroyedOnLanding(block, blockPos2);
                                     this.dropItem(block);
                                 }
-                            } else if (this.dropItem && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+                            } else {
                                 this.discard();
-                                this.onDestroyedOnLanding(block, blockPos2);
-                                this.dropItem(block);
+                                if (this.dropItem && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
+                                    this.onDestroyedOnLanding(block, blockPos2);
+                                    this.dropItem(block);
+                                }
                             }
                         } else {
                             this.discard();
