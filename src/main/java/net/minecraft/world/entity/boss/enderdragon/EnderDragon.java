@@ -255,7 +255,6 @@ public class EnderDragon extends Mob implements Enemy {
 
                         this.setDeltaMovement(this.getDeltaMovement().add(0.0, n * 0.01, 0.0));
                         this.setYRot(Mth.wrapDegrees(this.getYRot()));
-                        double s = Mth.clamp(Mth.wrapDegrees(180.0 - Mth.atan2(m, o) * 180.0F / (float)Math.PI - this.getYRot()), -50.0, 50.0);
                         Vec3 vec33 = vec32.subtract(this.getX(), this.getY(), this.getZ()).normalize();
                         Vec3 vec34 = new Vec3(
                                 Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)),
@@ -263,13 +262,17 @@ public class EnderDragon extends Mob implements Enemy {
                                 -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0))
                             )
                             .normalize();
-                        float t = Math.max(((float)vec34.dot(vec33) + 0.5F) / 1.5F, 0.0F);
-                        this.yRotA *= 0.8F;
-                        this.yRotA = (float)(this.yRotA + s * dragonPhaseInstance.getTurnSpeed());
-                        this.setYRot(this.getYRot() + this.yRotA * 0.1F);
+                        float s = Math.max(((float)vec34.dot(vec33) + 0.5F) / 1.5F, 0.0F);
+                        if (Math.abs(m) > 1.0E-5F || Math.abs(o) > 1.0E-5F) {
+                            double t = Mth.clamp(Mth.wrapDegrees(180.0 - Mth.atan2(m, o) * 180.0F / (float)Math.PI - this.getYRot()), -50.0, 50.0);
+                            this.yRotA *= 0.8F;
+                            this.yRotA = (float)(this.yRotA + t * dragonPhaseInstance.getTurnSpeed());
+                            this.setYRot(this.getYRot() + this.yRotA * 0.1F);
+                        }
+
                         float u = (float)(2.0 / (p + 1.0));
                         float v = 0.06F;
-                        this.moveRelative(0.06F * (t * u + (1.0F - u)), new Vec3(0.0, 0.0, -1.0));
+                        this.moveRelative(0.06F * (s * u + (1.0F - u)), new Vec3(0.0, 0.0, -1.0));
                         if (this.inWall) {
                             this.move(MoverType.SELF, this.getDeltaMovement().scale(0.8F));
                         } else {
