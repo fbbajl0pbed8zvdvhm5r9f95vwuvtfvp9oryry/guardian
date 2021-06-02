@@ -9,7 +9,6 @@ import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BulkSectionAccess;
@@ -55,7 +54,7 @@ public class OreFeature extends Feature<OreConfiguration> {
         return false;
     }
 
-    protected boolean doPlace(LevelAccessor levelAccessor, Random random, OreConfiguration oreConfiguration, double d, double e, double f, double g, double h, double i, int j, int k, int l, int m, int n) {
+    protected boolean doPlace(WorldGenLevel worldGenLevel, Random random, OreConfiguration oreConfiguration, double d, double e, double f, double g, double h, double i, int j, int k, int l, int m, int n) {
         int o = 0;
         BitSet bitSet = new BitSet(m * n * m);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
@@ -101,7 +100,7 @@ public class OreFeature extends Feature<OreConfiguration> {
             }
         }
 
-        BulkSectionAccess bulkSectionAccess = new BulkSectionAccess(levelAccessor);
+        BulkSectionAccess bulkSectionAccess = new BulkSectionAccess(worldGenLevel);
 
         try {
             for(y = 0; y < p; ++y) {
@@ -125,26 +124,28 @@ public class OreFeature extends Feature<OreConfiguration> {
                                 if (pb * pb + rb * rb < 1.0) {
                                     for(int sb = kb; sb <= nb; ++sb) {
                                         double tb = ((double)sb + 0.5 - hb) / eb;
-                                        if (pb * pb + rb * rb + tb * tb < 1.0 && !levelAccessor.isOutsideBuildHeight(qb)) {
+                                        if (pb * pb + rb * rb + tb * tb < 1.0 && !worldGenLevel.isOutsideBuildHeight(qb)) {
                                             int ub = ob - j + (qb - k) * m + (sb - l) * m * n;
                                             if (!bitSet.get(ub)) {
                                                 bitSet.set(ub);
                                                 mutableBlockPos.set(ob, qb, sb);
-                                                LevelChunkSection levelChunkSection = bulkSectionAccess.getSection(mutableBlockPos);
-                                                if (levelChunkSection != LevelChunk.EMPTY_SECTION) {
-                                                    int vb = SectionPos.sectionRelative(ob);
-                                                    int wb = SectionPos.sectionRelative(qb);
-                                                    int xb = SectionPos.sectionRelative(sb);
-                                                    BlockState blockState = levelChunkSection.getBlockState(vb, wb, xb);
-                                                    Iterator var57 = oreConfiguration.targetStates.iterator();
+                                                if (worldGenLevel.ensureCanWrite(mutableBlockPos)) {
+                                                    LevelChunkSection levelChunkSection = bulkSectionAccess.getSection(mutableBlockPos);
+                                                    if (levelChunkSection != LevelChunk.EMPTY_SECTION) {
+                                                        int vb = SectionPos.sectionRelative(ob);
+                                                        int wb = SectionPos.sectionRelative(qb);
+                                                        int xb = SectionPos.sectionRelative(sb);
+                                                        BlockState blockState = levelChunkSection.getBlockState(vb, wb, xb);
+                                                        Iterator var57 = oreConfiguration.targetStates.iterator();
 
-                                                    while(var57.hasNext()) {
-                                                        OreConfiguration.TargetBlockState targetBlockState = (OreConfiguration.TargetBlockState)var57.next();
-                                                        Objects.requireNonNull(bulkSectionAccess);
-                                                        if (canPlaceOre(blockState, bulkSectionAccess::getBlockState, random, oreConfiguration, targetBlockState, mutableBlockPos)) {
-                                                            levelChunkSection.setBlockState(vb, wb, xb, targetBlockState.state, false);
-                                                            ++o;
-                                                            break;
+                                                        while(var57.hasNext()) {
+                                                            OreConfiguration.TargetBlockState targetBlockState = (OreConfiguration.TargetBlockState)var57.next();
+                                                            Objects.requireNonNull(bulkSectionAccess);
+                                                            if (canPlaceOre(blockState, bulkSectionAccess::getBlockState, random, oreConfiguration, targetBlockState, mutableBlockPos)) {
+                                                                levelChunkSection.setBlockState(vb, wb, xb, targetBlockState.state, false);
+                                                                ++o;
+                                                                break;
+                                                            }
                                                         }
                                                     }
                                                 }

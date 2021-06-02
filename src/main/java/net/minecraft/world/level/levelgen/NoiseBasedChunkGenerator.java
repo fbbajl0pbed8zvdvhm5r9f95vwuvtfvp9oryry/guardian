@@ -5,12 +5,12 @@ import com.google.common.collect.Sets;
 import com.mojang.datafixers.kinds.App;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Random;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -315,26 +315,48 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         } else {
             int m = chunkAccess.getSectionIndex(l * this.cellHeight - 1 + i);
             int n = chunkAccess.getSectionIndex(i);
-            Set<LevelChunkSection> set = Sets.newHashSet();
-
-            for(int o = m; o >= n; --o) {
-                LevelChunkSection levelChunkSection = chunkAccess.getOrCreateSection(o);
-                levelChunkSection.acquire();
-                set.add(levelChunkSection);
-            }
-
             return CompletableFuture.supplyAsync(() -> {
-                return this.doFill(structureFeatureManager, chunkAccess, k, l);
-            }, Util.backgroundExecutor()).thenApplyAsync((chunkAccessx) -> {
-                Iterator var2 = set.iterator();
+                HashSet set = Sets.newHashSet();
+                boolean var15 = false;
 
-                while(var2.hasNext()) {
-                    LevelChunkSection levelChunkSection = (LevelChunkSection)var2.next();
-                    levelChunkSection.release();
+                ChunkAccess var17;
+                try {
+                    var15 = true;
+                    int mx = m;
+
+                    while(true) {
+                        if (mx < n) {
+                            var17 = this.doFill(structureFeatureManager, chunkAccess, k, l);
+                            var15 = false;
+                            break;
+                        }
+
+                        LevelChunkSection levelChunkSection = chunkAccess.getOrCreateSection(mx);
+                        levelChunkSection.acquire();
+                        set.add(levelChunkSection);
+                        --mx;
+                    }
+                } finally {
+                    if (var15) {
+                        Iterator var12 = set.iterator();
+
+                        while(var12.hasNext()) {
+                            LevelChunkSection levelChunkSection3 = (LevelChunkSection)var12.next();
+                            levelChunkSection3.release();
+                        }
+
+                    }
                 }
 
-                return chunkAccessx;
-            }, executor);
+                Iterator var18 = set.iterator();
+
+                while(var18.hasNext()) {
+                    LevelChunkSection levelChunkSection2 = (LevelChunkSection)var18.next();
+                    levelChunkSection2.release();
+                }
+
+                return var17;
+            }, Util.backgroundExecutor());
         }
     }
 
