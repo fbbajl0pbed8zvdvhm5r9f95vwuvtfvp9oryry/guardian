@@ -2160,7 +2160,7 @@
   "commands.debug.function.success.single": "Трассировано %s команд из функции «%s» в выходной файл «%s»",
   "commands.debug.function.traceFailed": "Не удалось трассировать функцию",
   "commands.debug.notRunning": "Профайлер тактов ещё не запущен",
-  "commands.debug.started": "Профилирование тиков запущено",
+  "commands.debug.started": "Профилирование тактов запущено",
   "commands.debug.stopped": "Профилирование тактов остановлено спустя %s секунд и %s тактов (%s тактов в секунду)",
   "commands.defaultgamemode.success": "Новый режим игры по умолчанию: %s",
   "commands.deop.failed": "Ничего не изменилось. Игрок не является оператором",

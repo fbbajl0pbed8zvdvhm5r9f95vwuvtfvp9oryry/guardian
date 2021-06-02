@@ -2160,6 +2160,7 @@
   "commands.debug.function.success.single": "Se han rastreado %s comandos de la función «%s» al archivo resultante %s",
   "commands.debug.function.traceFailed": "Error al rastrear función",
   "commands.debug.notRunning": "El perfilador de ciclos no se ha iniciado",
+  "commands.debug.started": "Se ha iniciado el ciclo de perfilado",
   "commands.debug.stopped": "Se ha detenido el ciclo de perfilado tras %s segundos y %s ciclos (%s ciclos por segundo)",
   "commands.defaultgamemode.success": "El modo de juego por defecto ahora es %s",
   "commands.deop.failed": "Nada cambió: el jugador no era administrador(a)",
