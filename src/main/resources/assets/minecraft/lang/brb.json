@@ -2266,7 +2266,7 @@
   "commands.perf.notRunning": "Prestatieprofileerder nog niet gestart",
   "commands.perf.reportFailed": "Kon geen debugrapport aanmaken",
   "commands.perf.reportSaved": "Debugrapport opgeslagen in %s",
-  "commands.perf.started": "Begonnen met 10 seconden prestaties profileren (gebruik '/debug stop' om vroegtijdig te stoppen)",
+  "commands.perf.started": "Begonnen met 10 seconden prestaties profileren (gebruik '/perf stop' om vroegtijdig te stoppen)",
   "commands.perf.stopped": "Prestatieprofilering gestopt na %s seconde(n) en %s tick(s) (%s tick(s) per seconde)",
   "commands.playsound.failed": "Het geluid is te ver weg om gehoord te worden",
   "commands.playsound.success.multiple": "Geluid %s afgespeeld voor %s spelers",

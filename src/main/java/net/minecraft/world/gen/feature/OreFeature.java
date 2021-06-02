@@ -11,7 +11,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.ChunkSectionCache;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
-import net.minecraft.world.WorldAccess;
 import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.feature.util.FeatureContext;
@@ -55,7 +54,7 @@ public class OreFeature extends Feature<OreFeatureConfig> {
     }
 
     protected boolean generateVeinPart(
-        WorldAccess world,
+        StructureWorldAccess structureWorldAccess,
         Random random,
         OreFeatureConfig config,
         double startX,
@@ -109,7 +108,7 @@ public class OreFeature extends Feature<OreFeatureConfig> {
             }
         }
 
-        try (ChunkSectionCache chunkSectionCache = new ChunkSectionCache(world)) {
+        try (ChunkSectionCache chunkSectionCache = new ChunkSectionCache(structureWorldAccess)) {
             for (int s = 0; s < j; s++) {
                 double t = ds[s * 4 + 3];
                 if (!(t < 0.0)) {
@@ -131,23 +130,25 @@ public class OreFeature extends Feature<OreFeatureConfig> {
                                 if (hb * hb + jb * jb < 1.0) {
                                     for (int kb = cb; kb <= fb; kb++) {
                                         double lb = (kb + 0.5 - w) / t;
-                                        if (hb * hb + jb * jb + lb * lb < 1.0 && !world.isOutOfHeightLimit(ib)) {
+                                        if (hb * hb + jb * jb + lb * lb < 1.0 && !structureWorldAccess.isOutOfHeightLimit(ib)) {
                                             int mb = gb - x + (ib - y) * horizontalSize + (kb - z) * horizontalSize * verticalSize;
                                             if (!bitSet.get(mb)) {
                                                 bitSet.set(mb);
                                                 mutable.set(gb, ib, kb);
-                                                ChunkSection chunkSection = chunkSectionCache.getSection(mutable);
-                                                if (chunkSection != WorldChunk.EMPTY_SECTION) {
-                                                    int nb = ChunkSectionPos.getLocalCoord(gb);
-                                                    int ob = ChunkSectionPos.getLocalCoord(ib);
-                                                    int pb = ChunkSectionPos.getLocalCoord(kb);
-                                                    BlockState blockState = chunkSection.getBlockState(nb, ob, pb);
+                                                if (structureWorldAccess.method_37368(mutable)) {
+                                                    ChunkSection chunkSection = chunkSectionCache.getSection(mutable);
+                                                    if (chunkSection != WorldChunk.EMPTY_SECTION) {
+                                                        int nb = ChunkSectionPos.getLocalCoord(gb);
+                                                        int ob = ChunkSectionPos.getLocalCoord(ib);
+                                                        int pb = ChunkSectionPos.getLocalCoord(kb);
+                                                        BlockState blockState = chunkSection.getBlockState(nb, ob, pb);
 
-                                                    for (OreFeatureConfig.Target target : config.targets) {
-                                                        if (shouldPlace(blockState, chunkSectionCache::getBlockState, random, config, target, mutable)) {
-                                                            chunkSection.setBlockState(nb, ob, pb, target.state, false);
-                                                            i++;
-                                                            break;
+                                                        for (OreFeatureConfig.Target target : config.targets) {
+                                                            if (shouldPlace(blockState, chunkSectionCache::getBlockState, random, config, target, mutable)) {
+                                                                chunkSection.setBlockState(nb, ob, pb, target.state, false);
+                                                                i++;
+                                                                break;
+                                                            }
                                                         }
                                                     }
                                                 }

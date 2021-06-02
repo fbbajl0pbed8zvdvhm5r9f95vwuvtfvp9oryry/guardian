@@ -368,21 +368,23 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
 
         int m = chunk.getSectionIndex(l * this.verticalNoiseResolution - 1 + i);
         int n = chunk.getSectionIndex(i);
-        Set<ChunkSection> set = Sets.newHashSet();
+        return CompletableFuture.supplyAsync(() -> {
+            Set<ChunkSection> set = Sets.newHashSet();
 
-        for (int o = m; o >= n; o--) {
-            ChunkSection chunkSection = chunk.getSection(o);
-            chunkSection.lock();
-            set.add(chunkSection);
-        }
+            try {
+                for (int mx = m; mx >= n; mx--) {
+                    ChunkSection chunkSection = chunk.getSection(mx);
+                    chunkSection.lock();
+                    set.add(chunkSection);
+                }
 
-        return CompletableFuture.<Chunk>supplyAsync(() -> this.populateNoise(accessor, chunk, k, l), Util.getMainWorkerExecutor()).thenApplyAsync(chunkx -> {
-            for (ChunkSection chunkSectionx : set) {
-                chunkSectionx.unlock();
+                return this.populateNoise(accessor, chunk, k, l);
+            } finally {
+                for (ChunkSection chunkSection3 : set) {
+                    chunkSection3.unlock();
+                }
             }
-
-            return chunkx;
-        }, executor);
+        }, Util.getMainWorkerExecutor());
     }
 
     private Chunk populateNoise(StructureAccessor accessor, Chunk chunk, int startY, int noiseSizeY) {
