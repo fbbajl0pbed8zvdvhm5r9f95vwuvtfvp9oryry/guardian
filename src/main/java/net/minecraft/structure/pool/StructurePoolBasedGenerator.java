@@ -155,11 +155,11 @@ public class StructurePoolBasedGenerator {
         final int minY;
         final int currentSize;
 
-        ShapedPoolStructurePiece(PoolStructurePiece poolStructurePiece, MutableObject<VoxelShape> mutableObject, int i, int j) {
-            this.piece = poolStructurePiece;
-            this.pieceShape = mutableObject;
-            this.minY = i;
-            this.currentSize = j;
+        ShapedPoolStructurePiece(PoolStructurePiece piece, MutableObject<VoxelShape> pieceShape, int minY, int currentSize) {
+            this.piece = piece;
+            this.pieceShape = pieceShape;
+            this.minY = minY;
+            this.currentSize = currentSize;
         }
     }
 
@@ -175,31 +175,29 @@ public class StructurePoolBasedGenerator {
 
         StructurePoolGenerator(
             Registry<StructurePool> registry,
-            int i,
+            int maxSize,
             StructurePoolBasedGenerator.PieceFactory pieceFactory,
             ChunkGenerator chunkGenerator,
             StructureManager structureManager,
-            List<? super PoolStructurePiece> list,
+            List<? super PoolStructurePiece> children,
             Random random
         ) {
             this.registry = registry;
-            this.maxSize = i;
+            this.maxSize = maxSize;
             this.pieceFactory = pieceFactory;
             this.chunkGenerator = chunkGenerator;
             this.structureManager = structureManager;
-            this.children = list;
+            this.children = children;
             this.random = random;
         }
 
-        void generatePiece(
-            PoolStructurePiece piece, MutableObject<VoxelShape> mutableObject, int minY, int currentSize, boolean bl, HeightLimitView heightLimitView
-        ) {
+        void generatePiece(PoolStructurePiece piece, MutableObject<VoxelShape> pieceShape, int minY, int currentSize, boolean bl, HeightLimitView world) {
             StructurePoolElement structurePoolElement = piece.getPoolElement();
             BlockPos blockPos = piece.getPos();
             BlockRotation blockRotation = piece.getRotation();
             StructurePool.Projection projection = structurePoolElement.getProjection();
             boolean bl2 = projection == StructurePool.Projection.RIGID;
-            MutableObject<VoxelShape> mutableObject2 = new MutableObject<>();
+            MutableObject<VoxelShape> mutableObject = new MutableObject<>();
             BlockBox blockBox = piece.getBoundingBox();
             int i = blockBox.getMinY();
 
@@ -219,16 +217,16 @@ public class StructurePoolBasedGenerator {
                     Optional<StructurePool> optional2 = this.registry.getOrEmpty(identifier2);
                     if (optional2.isPresent() && (optional2.get().getElementCount() != 0 || Objects.equals(identifier2, StructurePools.EMPTY.getValue()))) {
                         boolean bl3 = blockBox.contains(blockPos3);
-                        MutableObject<VoxelShape> mutableObject3;
+                        MutableObject<VoxelShape> mutableObject2;
                         int l;
                         if (bl3) {
-                            mutableObject3 = mutableObject2;
+                            mutableObject2 = mutableObject;
                             l = i;
-                            if (mutableObject2.getValue() == null) {
-                                mutableObject2.setValue(VoxelShapes.cuboid(Box.from(blockBox)));
+                            if (mutableObject.getValue() == null) {
+                                mutableObject.setValue(VoxelShapes.cuboid(Box.from(blockBox)));
                             }
                         } else {
-                            mutableObject3 = mutableObject;
+                            mutableObject2 = pieceShape;
                             l = minY;
                         }
 
@@ -290,7 +288,7 @@ public class StructurePoolBasedGenerator {
                                         } else {
                                             if (k == -1) {
                                                 k = this.chunkGenerator
-                                                    .getHeightOnGround(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG, heightLimitView);
+                                                    .getHeightOnGround(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG, world);
                                             }
 
                                             s = k - q;
@@ -305,11 +303,11 @@ public class StructurePoolBasedGenerator {
                                         }
 
                                         if (!VoxelShapes.matchesAnywhere(
-                                            mutableObject3.getValue(), VoxelShapes.cuboid(Box.from(blockBox4).contract(0.25)), BooleanBiFunction.ONLY_SECOND
+                                            mutableObject2.getValue(), VoxelShapes.cuboid(Box.from(blockBox4).contract(0.25)), BooleanBiFunction.ONLY_SECOND
                                         )) {
-                                            mutableObject3.setValue(
+                                            mutableObject2.setValue(
                                                 VoxelShapes.combine(
-                                                    mutableObject3.getValue(), VoxelShapes.cuboid(Box.from(blockBox4)), BooleanBiFunction.ONLY_FIRST
+                                                    mutableObject2.getValue(), VoxelShapes.cuboid(Box.from(blockBox4)), BooleanBiFunction.ONLY_FIRST
                                                 )
                                             );
                                             int w = piece.getGroundLevelDelta();
@@ -330,7 +328,7 @@ public class StructurePoolBasedGenerator {
                                             } else {
                                                 if (k == -1) {
                                                     k = this.chunkGenerator
-                                                        .getHeightOnGround(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG, heightLimitView);
+                                                        .getHeightOnGround(blockPos2.getX(), blockPos2.getZ(), Heightmap.Type.WORLD_SURFACE_WG, world);
                                                 }
 
                                                 z = k + r / 2;
@@ -343,7 +341,7 @@ public class StructurePoolBasedGenerator {
                                                 this.structurePieces
                                                     .addLast(
                                                         new StructurePoolBasedGenerator.ShapedPoolStructurePiece(
-                                                            poolStructurePiece, mutableObject3, l, currentSize + 1
+                                                            poolStructurePiece, mutableObject2, l, currentSize + 1
                                                         )
                                                     );
                                             }

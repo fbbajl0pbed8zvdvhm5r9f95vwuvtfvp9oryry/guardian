@@ -529,7 +529,9 @@ public final class ItemStack {
             this.setDamage(this.getDamage());
         }
 
-        this.getItem().postProcessNbt(tag);
+        if (tag != null) {
+            this.getItem().postProcessNbt(tag);
+        }
     }
 
     public Text getName() {
