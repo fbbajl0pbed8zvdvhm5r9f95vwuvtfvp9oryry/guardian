@@ -243,7 +243,10 @@ public class V1460 extends NamespacedSchema {
         schema.registerType(false, References.STRUCTURE_FEATURE, () -> {
             return DSL.optionalFields("Children", DSL.list(DSL.optionalFields("CA", References.BLOCK_STATE.in(schema), "CB", References.BLOCK_STATE.in(schema), "CC", References.BLOCK_STATE.in(schema), "CD", References.BLOCK_STATE.in(schema))));
         });
-        schema.registerType(false, References.OBJECTIVE, DSL::remainder);
+        Map<String, Supplier<TypeTemplate>> map3 = V1451_6.createCriterionTypes(schema);
+        schema.registerType(false, References.OBJECTIVE, () -> {
+            return DSL.hook(DSL.optionalFields("CriteriaType", DSL.taggedChoiceLazy("type", DSL.string(), map3)), V1451_6.UNPACK_OBJECTIVE_ID, V1451_6.REPACK_OBJECTIVE_ID);
+        });
         schema.registerType(false, References.TEAM, DSL::remainder);
         schema.registerType(true, References.UNTAGGED_SPAWNER, () -> {
             return DSL.optionalFields("SpawnPotentials", DSL.list(DSL.fields("Entity", References.ENTITY_TREE.in(schema))), "SpawnData", References.ENTITY_TREE.in(schema));

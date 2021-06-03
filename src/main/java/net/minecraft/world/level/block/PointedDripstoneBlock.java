@@ -242,6 +242,10 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         return voxelShape6.move(vec3.x, 0.0, vec3.z);
     }
 
+    public boolean isCollisionShapeFullBlock(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return false;
+    }
+
     public BlockBehaviour.OffsetType getOffsetType() {
         return BlockBehaviour.OffsetType.XZ;
     }

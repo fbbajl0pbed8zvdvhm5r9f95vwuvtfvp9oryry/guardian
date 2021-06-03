@@ -93,7 +93,7 @@ public class Main {
             Util.startTimerHackThread();
             RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
             Path path = Paths.get("server.properties");
-            DedicatedServerSettings dedicatedServerSettings = new DedicatedServerSettings(registryHolder, path);
+            DedicatedServerSettings dedicatedServerSettings = new DedicatedServerSettings(path);
             dedicatedServerSettings.forceSave();
             Path path2 = Paths.get("eula.txt");
             Eula eula = new Eula(path2);
@@ -143,6 +143,7 @@ public class Main {
 
             serverResources2.updateGlobals();
             RegistryReadOps<Tag> registryReadOps = RegistryReadOps.createAndLoad(NbtOps.INSTANCE, (ResourceManager)serverResources2.getResourceManager(), registryHolder);
+            dedicatedServerSettings.getProperties().getWorldGenSettings(registryHolder);
             WorldData worldData = levelStorageAccess.getDataTag(registryReadOps, dataPackConfig2);
             if (worldData == null) {
                 LevelSettings levelSettings2;
@@ -153,7 +154,7 @@ public class Main {
                 } else {
                     DedicatedServerProperties dedicatedServerProperties = dedicatedServerSettings.getProperties();
                     levelSettings2 = new LevelSettings(dedicatedServerProperties.levelName, dedicatedServerProperties.gamemode, dedicatedServerProperties.hardcore, dedicatedServerProperties.difficulty, false, new GameRules(), dataPackConfig2);
-                    worldGenSettings2 = optionSet.has((OptionSpec)optionSpec4) ? dedicatedServerProperties.worldGenSettings.withBonusChest() : dedicatedServerProperties.worldGenSettings;
+                    worldGenSettings2 = optionSet.has((OptionSpec)optionSpec4) ? dedicatedServerProperties.getWorldGenSettings(registryHolder).withBonusChest() : dedicatedServerProperties.getWorldGenSettings(registryHolder);
                 }
 
                 worldData = new PrimaryLevelData(levelSettings2, worldGenSettings2, Lifecycle.stable());

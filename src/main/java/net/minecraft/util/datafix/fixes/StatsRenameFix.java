@@ -1,11 +1,12 @@
 package net.minecraft.util.datafix.fixes;
 
+import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
-import java.util.Iterator;
+import com.mojang.datafixers.types.templates.TaggedChoice;
 import java.util.Map;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
@@ -20,6 +21,35 @@ public class StatsRenameFix extends DataFix {
     }
 
     protected TypeRewriteRule makeRule() {
+        return TypeRewriteRule.seq(this.createStatRule(), this.createCriteriaRule());
+    }
+
+    private TypeRewriteRule createCriteriaRule() {
+        Type<?> type = this.getOutputSchema().getType(References.OBJECTIVE);
+        Type<?> type2 = this.getInputSchema().getType(References.OBJECTIVE);
+        OpticFinder<?> opticFinder = type2.findField("CriteriaType");
+        TaggedChoice.TaggedChoiceType<?> taggedChoiceType = (TaggedChoice.TaggedChoiceType)opticFinder.type().findChoiceType("type", -1).orElseThrow(() -> {
+            return new IllegalStateException("Can't find choice type for criteria");
+        });
+        Type<?> type3 = (Type)taggedChoiceType.types().get("minecraft:custom");
+        if (type3 == null) {
+            throw new IllegalStateException("Failed to find custom criterion type variant");
+        } else {
+            OpticFinder<?> opticFinder2 = DSL.namedChoice("minecraft:custom", type3);
+            OpticFinder<String> opticFinder3 = DSL.fieldFinder("id", NamespacedSchema.namespacedString());
+            return this.fixTypeEverywhereTyped(this.name, type2, type, (typed) -> {
+                return typed.updateTyped(opticFinder, (typedx) -> {
+                    return typedx.updateTyped(opticFinder2, (typed) -> {
+                        return typed.update(opticFinder3, (string) -> {
+                            return (String)this.renames.getOrDefault(string, string);
+                        });
+                    });
+                });
+            });
+        }
+    }
+
+    private TypeRewriteRule createStatRule() {
         Type<?> type = this.getOutputSchema().getType(References.STATS);
         Type<?> type2 = this.getInputSchema().getType(References.STATS);
         OpticFinder<?> opticFinder = type2.findField("stats");
@@ -29,18 +59,7 @@ public class StatsRenameFix extends DataFix {
             return typed.updateTyped(opticFinder, (typedx) -> {
                 return typedx.updateTyped(opticFinder2, (typed) -> {
                     return typed.update(opticFinder3, (string) -> {
-                        Iterator var2 = this.renames.entrySet().iterator();
-
-                        Map.Entry entry;
-                        do {
-                            if (!var2.hasNext()) {
-                                return string;
-                            }
-
-                            entry = (Map.Entry)var2.next();
-                        } while(!string.equals(entry.getKey()));
-
-                        return (String)entry.getValue();
+                        return (String)this.renames.getOrDefault(string, string);
                     });
                 });
             });
