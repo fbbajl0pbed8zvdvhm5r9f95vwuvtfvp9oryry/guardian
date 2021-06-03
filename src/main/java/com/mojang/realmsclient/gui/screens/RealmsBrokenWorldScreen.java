@@ -242,11 +242,16 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                         this.minecraft
                             .execute(
                                 () -> this.minecraft
-                                    .setScreen(new RealmsLongRunningMcoTaskScreen(this, new OpenServerTask(this.serverData, this, this.mainScreen, true)))
+                                    .setScreen(
+                                        new RealmsLongRunningMcoTaskScreen(
+                                            this, new OpenServerTask(this.serverData, this, this.mainScreen, true, this.minecraft)
+                                        )
+                                    )
                             );
                     } else {
                         try {
-                            this.mainScreen.newScreen().play(realmsClient.getOwnWorld(this.serverId), this);
+                            RealmsServer realmsServer = realmsClient.getOwnWorld(this.serverId);
+                            this.minecraft.execute(() -> this.mainScreen.newScreen().play(realmsServer, this));
                         } catch (RealmsServiceException realmsServiceException) {
                             LOGGER.error("Couldn't get own world");
                             this.minecraft.execute(() -> this.minecraft.setScreen(this.lastScreen));

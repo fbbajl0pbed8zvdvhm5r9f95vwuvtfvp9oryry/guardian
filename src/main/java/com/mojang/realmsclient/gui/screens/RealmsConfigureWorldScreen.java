@@ -304,15 +304,18 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                     RealmsClient realmsClient = RealmsClient.create();
 
                     try {
-                        this.serverData = realmsClient.getOwnWorld(l);
-                        this.disableButtons();
-                        if (this.isMinigame()) {
-                            this.show(this.switchMinigameButton);
-                        } else {
-                            this.show(this.optionsButton);
-                            this.show(this.backupButton);
-                            this.show(this.resetWorldButton);
-                        }
+                        RealmsServer realmsServer = realmsClient.getOwnWorld(l);
+                        this.minecraft.execute(() -> {
+                            this.serverData = realmsServer;
+                            this.disableButtons();
+                            if (this.isMinigame()) {
+                                this.show(this.switchMinigameButton);
+                            } else {
+                                this.show(this.optionsButton);
+                                this.show(this.backupButton);
+                                this.show(this.resetWorldButton);
+                            }
+                        });
                     } catch (RealmsServiceException realmsServiceException) {
                         LOGGER.error("Couldn't get own world");
                         this.minecraft
@@ -548,7 +551,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     public void openTheWorld(boolean bl, Screen screen) {
-        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(screen, new OpenServerTask(this.serverData, this, this.lastScreen, bl)));
+        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(screen, new OpenServerTask(this.serverData, this, this.lastScreen, bl, this.minecraft)));
     }
 
     public void closeTheWorld(Screen screen) {
