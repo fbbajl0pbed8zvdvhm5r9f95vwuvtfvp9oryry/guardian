@@ -2287,7 +2287,7 @@
   "commands.save.alreadyOn": "Penyimpanan sudah pun dihidupkan",
   "commands.save.disabled": "Simpanan automatik dinyahdayakan",
   "commands.save.enabled": "Simpanan automatik kini telah didayakan",
-  "commands.save.failed": "Tidak dapat simpan permainan (terdapat atau tidak ruang cakera yang cukup?)",
+  "commands.save.failed": "Tidak dapat simpan permainan (tidak mempunyai ruang cakera yang cukup?)",
   "commands.save.saving": "Menyimpan permainan (ini mungkin memakan masa!)",
   "commands.save.success": "Telah menyimpan permainan",
   "commands.schedule.cleared.failure": "Tiada jadual dengan id %s",

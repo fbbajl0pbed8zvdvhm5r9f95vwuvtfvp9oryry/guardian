@@ -2155,6 +2155,7 @@
   "commands.debug.function.success.single": "Проследени команди от функция за извеждане на файл",
   "commands.debug.function.traceFailed": "Грешка в проследяването на функцията",
   "commands.debug.notRunning": "Профилирането на стъпки не е стартирано",
+  "commands.debug.started": "Профилирането на стъпки бе стартирано",
   "commands.defaultgamemode.success": "Режимът по подразбиране беше променен на %s",
   "commands.deop.failed": "Нищо не се промени. Играчът не е оператор",
   "commands.deop.success": "%s вече не е оператор на сървъра",
