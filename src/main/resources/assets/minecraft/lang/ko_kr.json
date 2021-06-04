@@ -3921,7 +3921,7 @@
   "narration.button.usage.hovered": "왼쪽 클릭으로 활성화",
   "narration.checkbox": "체크상자: %s",
   "narration.checkbox.usage.focused": "Enter를 눌러 전환",
-  "narration.checkbox.usage.hovered": "왼쪽 클릭으로 전환",
+  "narration.checkbox.usage.hovered": "좌클릭으로 전환",
   "narration.component_list.usage": "Tab을 눌러 다음 요소로 이동",
   "narration.cycle_button.usage.focused": "Enter를 눌러 %s(으)로 전환",
   "narration.cycle_button.usage.hovered": "%s로 전환하려면 왼쪽 클릭하세요",

@@ -1725,6 +1725,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public boolean startRiding(Entity entity, boolean bl) {
+        if (entity == this.vehicle) {
+            return false;
+        }
+
         for (Entity entity2 = entity; entity2.vehicle != null; entity2 = entity2.vehicle) {
             if (entity2.vehicle == this) {
                 return false;

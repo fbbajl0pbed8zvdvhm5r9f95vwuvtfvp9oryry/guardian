@@ -2160,7 +2160,7 @@
   "commands.debug.function.success.single": "%s Befehle da Funktion ‚%s‘ wurdan in de Asgabedatei %s afgezoachnet",
   "commands.debug.function.traceFailed": "Funktion konnt neda afgezoachnet wern",
   "commands.debug.notRunning": "Die Tick-Aufzeichnung ist nicht aktiv",
-  "commands.debug.started": "Starte Tick-Aufzeichung",
+  "commands.debug.started": "Tick-Aufzeichung wurde gestartet",
   "commands.debug.stopped": "Tick-Aufzeichnung wurde nach %s Sekunden und %s Ticks gestoppt (%s Ticks pro Sekunde)",
   "commands.defaultgamemode.success": "Da Standartspümodus auf dea Wöd is jetz %s",
   "commands.deop.failed": "Es is nix vaändat wordn. Dea Spiela is koa Operator",

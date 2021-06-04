@@ -691,18 +691,18 @@ public class ModelBlockRenderer {
             BlockState blockState5 = blockAndTintGetter.getBlockState(mutableBlockPos);
             int l = cache.getLightColor(blockState5, blockAndTintGetter, mutableBlockPos);
             float m = cache.getShadeBrightness(blockState5, blockAndTintGetter, mutableBlockPos);
-            mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[0]).move(direction);
-            boolean bl2 = !blockState2.isViewBlocking(blockAndTintGetter, mutableBlockPos)
-                || blockState2.getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
-            mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[1]).move(direction);
-            boolean bl3 = !blockState3.isViewBlocking(blockAndTintGetter, mutableBlockPos)
-                || blockState3.getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
-            mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[2]).move(direction);
-            boolean bl4 = !blockState4.isViewBlocking(blockAndTintGetter, mutableBlockPos)
-                || blockState4.getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
-            mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[3]).move(direction);
-            boolean bl5 = !blockState5.isViewBlocking(blockAndTintGetter, mutableBlockPos)
-                || blockState5.getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
+            BlockState blockState6 = blockAndTintGetter.getBlockState(mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[0]).move(direction));
+            boolean bl2 = !blockState6.isViewBlocking(blockAndTintGetter, mutableBlockPos)
+                || blockState6.getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
+            BlockState blockState7 = blockAndTintGetter.getBlockState(mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[1]).move(direction));
+            boolean bl3 = !blockState7.isViewBlocking(blockAndTintGetter, mutableBlockPos)
+                || blockState7.getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
+            BlockState blockState8 = blockAndTintGetter.getBlockState(mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[2]).move(direction));
+            boolean bl4 = !blockState8.isViewBlocking(blockAndTintGetter, mutableBlockPos)
+                || blockState8.getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
+            BlockState blockState9 = blockAndTintGetter.getBlockState(mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[3]).move(direction));
+            boolean bl5 = !blockState9.isViewBlocking(blockAndTintGetter, mutableBlockPos)
+                || blockState9.getLightBlock(blockAndTintGetter, mutableBlockPos) == 0;
             float p;
             int q;
             if (!bl4 && !bl2) {
@@ -710,9 +710,9 @@ public class ModelBlockRenderer {
                 q = i;
             } else {
                 mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[0]).move(adjacencyInfo.corners[2]);
-                BlockState blockState6 = blockAndTintGetter.getBlockState(mutableBlockPos);
-                p = cache.getShadeBrightness(blockState6, blockAndTintGetter, mutableBlockPos);
-                q = cache.getLightColor(blockState6, blockAndTintGetter, mutableBlockPos);
+                BlockState blockState10 = blockAndTintGetter.getBlockState(mutableBlockPos);
+                p = cache.getShadeBrightness(blockState10, blockAndTintGetter, mutableBlockPos);
+                q = cache.getLightColor(blockState10, blockAndTintGetter, mutableBlockPos);
             }
 
             float t;
@@ -722,9 +722,9 @@ public class ModelBlockRenderer {
                 u = i;
             } else {
                 mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[0]).move(adjacencyInfo.corners[3]);
-                BlockState blockState7 = blockAndTintGetter.getBlockState(mutableBlockPos);
-                t = cache.getShadeBrightness(blockState7, blockAndTintGetter, mutableBlockPos);
-                u = cache.getLightColor(blockState7, blockAndTintGetter, mutableBlockPos);
+                BlockState blockState11 = blockAndTintGetter.getBlockState(mutableBlockPos);
+                t = cache.getShadeBrightness(blockState11, blockAndTintGetter, mutableBlockPos);
+                u = cache.getLightColor(blockState11, blockAndTintGetter, mutableBlockPos);
             }
 
             float x;
@@ -734,9 +734,9 @@ public class ModelBlockRenderer {
                 y = i;
             } else {
                 mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[1]).move(adjacencyInfo.corners[2]);
-                BlockState blockState8 = blockAndTintGetter.getBlockState(mutableBlockPos);
-                x = cache.getShadeBrightness(blockState8, blockAndTintGetter, mutableBlockPos);
-                y = cache.getLightColor(blockState8, blockAndTintGetter, mutableBlockPos);
+                BlockState blockState12 = blockAndTintGetter.getBlockState(mutableBlockPos);
+                x = cache.getShadeBrightness(blockState12, blockAndTintGetter, mutableBlockPos);
+                y = cache.getLightColor(blockState12, blockAndTintGetter, mutableBlockPos);
             }
 
             float bb;
@@ -746,16 +746,16 @@ public class ModelBlockRenderer {
                 cb = i;
             } else {
                 mutableBlockPos.setWithOffset(blockPos2, adjacencyInfo.corners[1]).move(adjacencyInfo.corners[3]);
-                BlockState blockState9 = blockAndTintGetter.getBlockState(mutableBlockPos);
-                bb = cache.getShadeBrightness(blockState9, blockAndTintGetter, mutableBlockPos);
-                cb = cache.getLightColor(blockState9, blockAndTintGetter, mutableBlockPos);
+                BlockState blockState13 = blockAndTintGetter.getBlockState(mutableBlockPos);
+                bb = cache.getShadeBrightness(blockState13, blockAndTintGetter, mutableBlockPos);
+                cb = cache.getLightColor(blockState13, blockAndTintGetter, mutableBlockPos);
             }
 
             int db = cache.getLightColor(blockState, blockAndTintGetter, blockPos);
             mutableBlockPos.setWithOffset(blockPos, direction);
-            BlockState blockState10 = blockAndTintGetter.getBlockState(mutableBlockPos);
-            if (bitSet.get(0) || !blockState10.isSolidRender(blockAndTintGetter, mutableBlockPos)) {
-                db = cache.getLightColor(blockState10, blockAndTintGetter, mutableBlockPos);
+            BlockState blockState14 = blockAndTintGetter.getBlockState(mutableBlockPos);
+            if (bitSet.get(0) || !blockState14.isSolidRender(blockAndTintGetter, mutableBlockPos)) {
+                db = cache.getLightColor(blockState14, blockAndTintGetter, mutableBlockPos);
             }
 
             float eb = bitSet.get(0)
