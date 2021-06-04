@@ -1764,28 +1764,32 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public boolean startRiding(Entity entity, boolean bl) {
-        for(Entity entity2 = entity; entity2.vehicle != null; entity2 = entity2.vehicle) {
-            if (entity2.vehicle == this) {
-                return false;
-            }
-        }
-
-        if (!bl && (!this.canRide(entity) || !entity.canAddPassenger(this))) {
+        if (entity == this.vehicle) {
             return false;
         } else {
-            if (this.isPassenger()) {
-                this.stopRiding();
+            for(Entity entity2 = entity; entity2.vehicle != null; entity2 = entity2.vehicle) {
+                if (entity2.vehicle == this) {
+                    return false;
+                }
             }
 
-            this.setPose(Pose.STANDING);
-            this.vehicle = entity;
-            this.vehicle.addPassenger(this);
-            entity.getIndirectPassengersStream().filter((entityx) -> {
-                return entityx instanceof ServerPlayer;
-            }).forEach((entityx) -> {
-                CriteriaTriggers.START_RIDING_TRIGGER.trigger((ServerPlayer)entityx);
-            });
-            return true;
+            if (!bl && (!this.canRide(entity) || !entity.canAddPassenger(this))) {
+                return false;
+            } else {
+                if (this.isPassenger()) {
+                    this.stopRiding();
+                }
+
+                this.setPose(Pose.STANDING);
+                this.vehicle = entity;
+                this.vehicle.addPassenger(this);
+                entity.getIndirectPassengersStream().filter((entityx) -> {
+                    return entityx instanceof ServerPlayer;
+                }).forEach((entityx) -> {
+                    CriteriaTriggers.START_RIDING_TRIGGER.trigger((ServerPlayer)entityx);
+                });
+                return true;
+            }
         }
     }
 
