@@ -3910,7 +3910,7 @@
   "multiplayer.texturePrompt.failure.line1": "Outreckoner lode pack couldn't be beseeched",
   "multiplayer.texturePrompt.failure.line2": "Any workings that foreneeds besunderledged lodes might not work as foredeemed",
   "multiplayer.texturePrompt.line1": "This outreckoner redes the brooking of a besunderledged lodepack.",
-  "multiplayer.texturePrompt.line2": "Would you like to download and install it \"automagically\"?",
+  "multiplayer.texturePrompt.line2": "Would you like to download and set it up self-loadingly?",
   "multiplayer.texturePrompt.serverPrompt": "%s\n\nWrit from outreckoner:\n%s",
   "multiplayer.title": "Play Maniplayer",
   "multiplayerWarning.check": "Do not show this screen again",

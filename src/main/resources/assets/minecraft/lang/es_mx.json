@@ -3925,7 +3925,7 @@
   "narration.component_list.usage": "Presiona la tecla Tab para navegar al siguiente elemento",
   "narration.cycle_button.usage.focused": "Presiona la tecla Enter para cambiar a %s",
   "narration.cycle_button.usage.hovered": "Haz clic izquierdo para cambiar a %s",
-  "narration.edit_box": "Casilla de edición: %s",
+  "narration.edit_box": "Casilla de texto: %s",
   "narration.recipe": "Receta para %s",
   "narration.recipe.usage": "Haz clic izquierdo para seleccionar",
   "narration.recipe.usage.more": "Haz clic derecho para mostrar más recetas",

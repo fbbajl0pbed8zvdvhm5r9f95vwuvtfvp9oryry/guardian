@@ -828,6 +828,7 @@ public abstract class MobEntity extends LivingEntity {
 
     @Override
     public void equipStack(EquipmentSlot slot, ItemStack stack) {
+        this.method_37410(stack);
         switch (slot.getType()) {
             case HAND:
                 this.handItems.set(slot.getEntitySlotId(), stack);
@@ -1398,7 +1399,7 @@ public abstract class MobEntity extends LivingEntity {
     protected void removeFromDimension() {
         super.removeFromDimension();
         this.detachLeash(true, false);
-        this.getItemsEquipped().forEach(itemStack -> itemStack.setCount(0));
+        this.getItemsEquipped().forEach(stack -> stack.setCount(0));
     }
 
     @Nullable

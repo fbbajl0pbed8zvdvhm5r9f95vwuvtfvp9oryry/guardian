@@ -2160,7 +2160,7 @@
   "commands.debug.function.success.single": "%s Befehle der Funktion ‚%s‘ wurden in die Ausgabedatei %s aufgezeichnet",
   "commands.debug.function.traceFailed": "Funktion konnte nicht aufgezeichnet werden",
   "commands.debug.notRunning": "Die Tick-Aufzeichnung ist nicht aktiv",
-  "commands.debug.started": "Starte Tick-Aufzeichung",
+  "commands.debug.started": "Tick-Aufzeichung wurde gestartet",
   "commands.debug.stopped": "Tick-Aufzeichnung wurde nach %s Sekunden und %s Ticks gestoppt (%s Ticks pro Sekunde)",
   "commands.defaultgamemode.success": "De Standertspillwies es jetz %s",
   "commands.deop.failed": "Nix hät sich jeängert, dä Spiller is allt keine Operätor",

@@ -103,7 +103,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                         structureWorldAccess.setBlockState(blockPos2, bl2 ? CAVE_AIR : singleStateFeatureConfig.state, Block.NOTIFY_LISTENERS);
                         if (bl2) {
                             structureWorldAccess.getBlockTickScheduler().schedule(blockPos2, CAVE_AIR.getBlock(), 0);
-                            this.method_37256(structureWorldAccess, blockPos2);
+                            this.markBlocksAboveForPostProcessing(structureWorldAccess, blockPos2);
                         }
                     }
                 }
@@ -149,7 +149,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                             if (blockState.getMaterial().isSolid() && !blockState.isIn(BlockTags.LAVA_POOL_STONE_REPLACEABLES)) {
                                 BlockPos blockPos4 = blockPos.add(bb, db, cb);
                                 structureWorldAccess.setBlockState(blockPos4, blockSource.get(blockPos4), Block.NOTIFY_LISTENERS);
-                                this.method_37256(structureWorldAccess, blockPos4);
+                                this.markBlocksAboveForPostProcessing(structureWorldAccess, blockPos4);
                             }
                         }
                     }
