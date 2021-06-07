@@ -3949,7 +3949,7 @@
   "narrator.position.object_list": "Elemento da liña seleccionado %s sen %s",
   "narrator.position.screen": "Elemento de pantalla %s sen %s",
   "narrator.screen.title": "Menú principal",
-  "narrator.screen.usage": "Usa o cursor ou o botón tabulador para seleccionar un elemento",
+  "narrator.screen.usage": "Usa o cursor ou o botón tabulador para seleccionar o elemento",
   "narrator.select": "Seleccionouse: %s",
   "narrator.select.world": "Seleccionouse %s, xogado por última vez %s, %s, %s, versión: %s",
   "narrator.toast.disabled": "Narrador desactivado",
