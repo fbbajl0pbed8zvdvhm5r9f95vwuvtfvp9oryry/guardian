@@ -3949,7 +3949,7 @@
   "narrator.position.object_list": "Zeilenelement %s von %s ausgewählt",
   "narrator.position.screen": "Menü-Element %s von %s",
   "narrator.screen.title": "Hauptmenü",
-  "narrator.screen.usage": "Verwende den Mauszeiger oder die Tabulatortaste, um ein Element auszuwählen",
+  "narrator.screen.usage": "Verwende Mauszeiger oder Tabulatortaste, um ein Element auszuwählen",
   "narrator.select": "Ausgwäid: %s",
   "narrator.select.world": "%s asg'wäid, zuletzt g'spuid: %s, %s, %s, Version:%s",
   "narrator.toast.disabled": "Sprochasgabe deaktiviert",
