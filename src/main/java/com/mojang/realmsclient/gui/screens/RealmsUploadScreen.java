@@ -254,48 +254,48 @@ public class RealmsUploadScreen extends RealmsScreen {
             long l = this.worldId;
 
             try {
-                if (UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
-                    UploadInfo uploadInfo = null;
+                if (!UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
+                    this.status = new TranslatableComponent("mco.upload.close.failure");
+                    return;
+                }
 
-                    for(int i = 0; i < 20; ++i) {
-                        try {
-                            if (this.cancelled) {
-                                this.uploadCancelled();
-                                return;
-                            }
+                UploadInfo uploadInfo = null;
 
-                            uploadInfo = realmsClient.requestUploadInfo(l, UploadTokenCache.get(l));
-                            if (uploadInfo != null) {
-                                break;
-                            }
-                        } catch (RetryCallException var20) {
-                            Thread.sleep((long)(var20.delaySeconds * 1000));
+                for(int i = 0; i < 20; ++i) {
+                    try {
+                        if (this.cancelled) {
+                            this.uploadCancelled();
+                            return;
                         }
-                    }
 
-                    if (uploadInfo == null) {
-                        this.status = new TranslatableComponent("mco.upload.close.failure");
-                        return;
+                        uploadInfo = realmsClient.requestUploadInfo(l, UploadTokenCache.get(l));
+                        if (uploadInfo != null) {
+                            break;
+                        }
+                    } catch (RetryCallException var20) {
+                        Thread.sleep((long)(var20.delaySeconds * 1000));
                     }
+                }
 
-                    UploadTokenCache.put(l, uploadInfo.getToken());
-                    if (!uploadInfo.isWorldClosed()) {
-                        this.status = new TranslatableComponent("mco.upload.close.failure");
-                        return;
-                    }
+                if (uploadInfo == null) {
+                    this.status = new TranslatableComponent("mco.upload.close.failure");
+                    return;
+                }
 
-                    if (this.cancelled) {
-                        this.uploadCancelled();
-                        return;
-                    }
+                UploadTokenCache.put(l, uploadInfo.getToken());
+                if (!uploadInfo.isWorldClosed()) {
+                    this.status = new TranslatableComponent("mco.upload.close.failure");
+                    return;
+                }
 
-                    File file2 = new File(this.minecraft.gameDirectory.getAbsolutePath(), "saves");
-                    file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
-                    if (this.cancelled) {
-                        this.uploadCancelled();
-                        return;
-                    }
+                if (this.cancelled) {
+                    this.uploadCancelled();
+                    return;
+                }
 
+                File file2 = new File(this.minecraft.gameDirectory.getAbsolutePath(), "saves");
+                file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
+                if (!this.cancelled) {
                     if (this.verify(file)) {
                         this.status = new TranslatableComponent("mco.upload.uploading", new Object[]{this.selectedLevel.getLevelName()});
                         FileUpload fileUpload = new FileUpload(file, this.worldId, this.slotId, uploadInfo, this.minecraft.getUser(), SharedConstants.getCurrentVersion().getName(), this.uploadStatus);
@@ -343,7 +343,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                     return;
                 }
 
-                this.status = new TranslatableComponent("mco.upload.close.failure");
+                this.uploadCancelled();
             } catch (IOException var21) {
                 this.setErrorMessage(new TranslatableComponent("mco.upload.failed", new Object[]{var21.getMessage()}));
                 return;

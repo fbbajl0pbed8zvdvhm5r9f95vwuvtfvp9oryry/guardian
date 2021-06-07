@@ -73,8 +73,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public interface DispenseItemBehavior {
+    Logger LOGGER = LogManager.getLogger();
     DispenseItemBehavior NOOP = (blockSource, itemStack) -> {
         return itemStack;
     };
@@ -175,7 +178,14 @@ public interface DispenseItemBehavior {
             public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
                 Direction direction = (Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING);
                 EntityType<?> entityType = ((SpawnEggItem)itemStack.getItem()).getType(itemStack.getTag());
-                entityType.spawn(blockSource.getLevel(), itemStack, (Player)null, blockSource.getPos().relative(direction), MobSpawnType.DISPENSER, direction != Direction.UP, false);
+
+                try {
+                    entityType.spawn(blockSource.getLevel(), itemStack, (Player)null, blockSource.getPos().relative(direction), MobSpawnType.DISPENSER, direction != Direction.UP, false);
+                } catch (Exception var6) {
+                    LOGGER.error((String)"Error while dispensing spawn egg from dispenser at {}", (Object)blockSource.getPos(), (Object)var6);
+                    return ItemStack.EMPTY;
+                }
+
                 itemStack.shrink(1);
                 blockSource.getLevel().gameEvent(GameEvent.ENTITY_PLACE, blockSource.getPos());
                 return itemStack;
