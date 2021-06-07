@@ -10,7 +10,6 @@ import java.util.Queue;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1008$class_6359;
 import net.minecraft.client.util.Untracker;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -25,13 +24,13 @@ import org.lwjgl.opengl.KHRDebug;
 @Environment(EnvType.CLIENT)
 public class GlDebug {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final int field_33669 = 10;
-    private static final Queue<class_1008$class_6359> field_33670 = EvictingQueue.create(10);
+    private static final int DEBUG_MESSAGE_QUEUE_SIZE = 10;
+    private static final Queue<GlDebug.DebugMessage> debugMessages = EvictingQueue.create(10);
     @Nullable
-    private static volatile class_1008$class_6359 field_33671;
+    private static volatile GlDebug.DebugMessage lastDebugMessage;
     private static final List<Integer> KHR_VERBOSITY_LEVELS = ImmutableList.of(37190, 37191, 37192, 33387);
     private static final List<Integer> ARB_VERBOSITY_LEVELS = ImmutableList.of(37190, 37191, 37192);
-    private static boolean field_33672;
+    private static boolean debugMessageEnabled;
 
     private static String unknown(int opcode) {
         return "Unknown (0x" + Integer.toHexString(opcode).toUpperCase() + ")";
@@ -94,35 +93,35 @@ public class GlDebug {
 
     private static void info(int source, int type, int id, int severity, int messageLength, long message, long l) {
         String string = GLDebugMessageCallback.getMessage(messageLength, message);
-        class_1008$class_6359 lvt10;
-        synchronized (field_33670) {
-            lvt10 = field_33671;
-            if (lvt10 != null && lvt10.method_36480(source, type, id, severity, string)) {
-                lvt10.field_33678++;
+        GlDebug.DebugMessage debugMessage;
+        synchronized (debugMessages) {
+            debugMessage = lastDebugMessage;
+            if (debugMessage != null && debugMessage.equals(source, type, id, severity, string)) {
+                debugMessage.count++;
             } else {
-                lvt10 = new class_1008$class_6359(source, type, id, severity, string);
-                field_33670.add(lvt10);
-                field_33671 = lvt10;
+                debugMessage = new GlDebug.DebugMessage(source, type, id, severity, string);
+                debugMessages.add(debugMessage);
+                lastDebugMessage = debugMessage;
             }
         }
 
-        LOGGER.info("OpenGL debug message: {}", lvt10);
+        LOGGER.info("OpenGL debug message: {}", debugMessage);
     }
 
-    public static List<String> method_36478() {
-        synchronized (field_33670) {
-            List<String> list = Lists.newArrayListWithCapacity(field_33670.size());
+    public static List<String> collectDebugMessages() {
+        synchronized (debugMessages) {
+            List<String> list = Lists.newArrayListWithCapacity(debugMessages.size());
 
-            for (class_1008$class_6359 lvt3 : field_33670) {
-                list.add(lvt3 + " x " + lvt3.field_33678);
+            for (GlDebug.DebugMessage debugMessage : debugMessages) {
+                list.add(debugMessage + " x " + debugMessage.count);
             }
 
             return list;
         }
     }
 
-    public static boolean method_36479() {
-        return field_33672;
+    public static boolean isDebugMessageEnabled() {
+        return debugMessageEnabled;
     }
 
     public static void enableDebug(int verbosity, boolean sync) {
@@ -130,7 +129,7 @@ public class GlDebug {
         if (verbosity > 0) {
             GLCapabilities gLCapabilities = GL.getCapabilities();
             if (gLCapabilities.GL_KHR_debug) {
-                field_33672 = true;
+                debugMessageEnabled = true;
                 GL11.glEnable(37600);
                 if (sync) {
                     GL11.glEnable(33346);
@@ -143,7 +142,7 @@ public class GlDebug {
 
                 KHRDebug.glDebugMessageCallback(GLX.make(GLDebugMessageCallback.create(GlDebug::info), Untracker::untrack), 0L);
             } else if (gLCapabilities.GL_ARB_debug_output) {
-                field_33672 = true;
+                debugMessageEnabled = true;
                 if (sync) {
                     GL11.glEnable(33346);
                 }
@@ -155,6 +154,43 @@ public class GlDebug {
 
                 ARBDebugOutput.glDebugMessageCallbackARB(GLX.make(GLDebugMessageARBCallback.create(GlDebug::info), Untracker::untrack), 0L);
             }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class DebugMessage {
+        private final int id;
+        private final int source;
+        private final int type;
+        private final int severity;
+        private final String message;
+        int count = 1;
+
+        DebugMessage(int source, int type, int id, int severity, String message) {
+            this.id = id;
+            this.source = source;
+            this.type = type;
+            this.severity = severity;
+            this.message = message;
+        }
+
+        boolean equals(int source, int type, int id, int severity, String message) {
+            return type == this.type && source == this.source && id == this.id && severity == this.severity && message.equals(this.message);
+        }
+
+        @Override
+        public String toString() {
+            return "id="
+                + this.id
+                + ", source="
+                + GlDebug.getSource(this.source)
+                + ", type="
+                + GlDebug.getType(this.type)
+                + ", severity="
+                + GlDebug.getSeverity(this.severity)
+                + ", message='"
+                + this.message
+                + "'";
         }
     }
 }

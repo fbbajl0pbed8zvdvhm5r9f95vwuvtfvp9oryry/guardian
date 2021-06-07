@@ -73,7 +73,7 @@ public class PistonBlockEntityRenderer implements BlockEntityRenderer<PistonBloc
     }
 
     @Override
-    public int method_33893() {
+    public int getRenderDistance() {
         return 68;
     }
 }

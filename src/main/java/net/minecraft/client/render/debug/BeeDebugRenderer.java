@@ -95,12 +95,12 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
     }
 
     private void removeInvalidBees() {
-        this.bees.entrySet().removeIf(entry -> this.client.world.getEntityById(entry.getValue().entityId) == null);
+        this.bees.entrySet().removeIf(bee -> this.client.world.getEntityById(bee.getValue().entityId) == null);
     }
 
     private void removeOutdatedHives() {
         long l = this.client.world.getTime() - 20L;
-        this.hives.entrySet().removeIf(entry -> entry.getValue().time < l);
+        this.hives.entrySet().removeIf(hive -> hive.getValue().time < l);
     }
 
     private void render() {
@@ -125,9 +125,9 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
                 this.drawHiveInfo(hive, set == null ? Sets.newHashSet() : set);
             }
         });
-        this.getBeesByHive().forEach((blockPos2x, list) -> {
-            if (blockPos.isWithinDistance(blockPos2x, 30.0)) {
-                this.drawHiveBees(blockPos2x, (List<String>)list);
+        this.getBeesByHive().forEach((hivePos, bees) -> {
+            if (blockPos.isWithinDistance(hivePos, 30.0)) {
+                this.drawHiveBees(hivePos, (List<String>)bees);
             }
         });
     }

@@ -235,7 +235,7 @@ public class EvokerEntity extends SpellcastingIllagerEntity {
     class SummonVexGoal extends SpellcastingIllagerEntity.CastSpellGoal {
         private final TargetPredicate closeVexPredicate = TargetPredicate.createNonAttackable()
             .setBaseMaxDistance(16.0)
-            .visibleOnly()
+            .ignoreVisibility()
             .ignoreDistanceScalingFactor();
 
         @Override

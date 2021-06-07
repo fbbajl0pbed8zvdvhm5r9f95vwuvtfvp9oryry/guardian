@@ -708,11 +708,11 @@ public class GameOptions {
         return arm == Arm.LEFT ? "left" : "right";
     }
 
-    public File method_37294() {
+    public File getOptionsFile() {
         return this.optionsFile;
     }
 
-    public String method_37295() {
+    public String collectProfiledOptions() {
         ImmutableList<Pair<String, String>> immutableList = ImmutableList.<Pair<String, String>>builder()
             .add(Pair.of("ao", String.valueOf(this.ao)))
             .add(Pair.of("biomeBlendRadius", String.valueOf(this.biomeBlendRadius)))
@@ -742,7 +742,7 @@ public class GameOptions {
             .add(Pair.of("syncChunkWrites", String.valueOf(this.syncChunkWrites)))
             .add(Pair.of("useNativeTransport", String.valueOf(this.useNativeTransport)))
             .build();
-        return immutableList.stream().map(pair -> pair.getFirst() + ": " + pair.getSecond()).collect(Collectors.joining(System.lineSeparator()));
+        return immutableList.stream().map(option -> option.getFirst() + ": " + option.getSecond()).collect(Collectors.joining(System.lineSeparator()));
     }
 
     @Environment(EnvType.CLIENT)

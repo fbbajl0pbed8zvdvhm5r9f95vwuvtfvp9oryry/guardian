@@ -316,10 +316,10 @@ public class ClientWorld extends World {
             this.getBiome(pos)
                 .getParticleConfig()
                 .ifPresent(
-                    biomeParticleConfig -> {
-                        if (biomeParticleConfig.shouldAddParticle(this.random)) {
+                    config -> {
+                        if (config.shouldAddParticle(this.random)) {
                             this.addParticle(
-                                biomeParticleConfig.getParticle(),
+                                config.getParticle(),
                                 pos.getX() + this.random.nextDouble(),
                                 pos.getY() + this.random.nextDouble(),
                                 pos.getZ() + this.random.nextDouble(),

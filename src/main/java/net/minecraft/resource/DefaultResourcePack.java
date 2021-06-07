@@ -12,7 +12,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.FileSystem;
-import java.nio.file.FileSystemNotFoundException;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -48,14 +47,14 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
                         FileSystem fileSystem;
                         try {
                             fileSystem = FileSystems.getFileSystem(uRI);
-                        } catch (FileSystemNotFoundException fileSystemNotFoundException) {
+                        } catch (Exception exception) {
                             fileSystem = FileSystems.newFileSystem(uRI, Collections.emptyMap());
                         }
 
                         map.put(resourceType, fileSystem);
                     }
-                } catch (URISyntaxException | IOException exception) {
-                    LOGGER.error("Couldn't get a list of all vanilla resources", exception);
+                } catch (URISyntaxException | IOException exception2) {
+                    LOGGER.error("Couldn't get a list of all vanilla resources", exception2);
                 }
             }
         }
