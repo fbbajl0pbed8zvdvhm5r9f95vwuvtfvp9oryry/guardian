@@ -3931,7 +3931,7 @@
   "narration.recipe.usage.more": "오른쪽 클릭으로 더 많은 제작법 표시",
   "narration.selection.usage": "위 또는 아래 키를 눌러 다른 선택지로 이동",
   "narration.slider.usage.focused": "왼쪽 또는 오른쪽 키를 눌러 값 조절",
-  "narration.slider.usage.hovered": "슬라이더를 드래그해 값 변경",
+  "narration.slider.usage.hovered": "슬라이더를 끌어 값 변경",
   "narration.suggestion": "제안 %2$s개 중 %1$s번 선택: %3$s",
   "narration.suggestion.tooltip": "제안 %2$s개 중 %1$s번 선택: %3$s (%4$s)",
   "narrator.button.accessibility": "접근성",
